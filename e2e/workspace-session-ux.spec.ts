@@ -1,13 +1,14 @@
+import { openWorkspaceChannel, openWorkspaceView } from './workspace-navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 
-const access = JSON.parse(await readFile(new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string; jordan: string } };
+const access = JSON.parse(await readFile(process.env['COFORM_TEST_ACCESS_FILE'] ?? new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string; jordan: string } };
 const engagementPath = '/api/engagements/eng-northstar';
 type Snapshot = { documents: Array<{ id: string; title: string }>; [key: string]: unknown };
 
 async function signIn(page: Page, actor: keyof typeof access.tokens, navigate = true) {
-  if (navigate) await page.goto('/');
+  if (navigate) await page.goto('/?engagement=eng-northstar&view=overview');
   await page.getByLabel('Workspace access token').fill(access.tokens[actor]);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
 }
@@ -63,14 +64,14 @@ test('reauthentication after an invalidated session starts another actor with an
   });
   try {
     await signIn(page, 'alex');
-    await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'general', exact: true }).click();
+    await openWorkspaceView(page, 'Conversation');
+    await openWorkspaceChannel(page, 'general');
     await page.getByRole('textbox', { name: 'Message general', exact: true }).fill(draft);
-    await page.getByRole('tab', { name: /^Documents/ }).click();
+    await openWorkspaceView(page, 'Documents');
     await page.getByRole('searchbox', { name: 'Search documents' }).fill(marker);
     await expect(page.locator('.document-card').getByRole('heading', { name: marker, exact: true })).toBeVisible();
-    await page.getByRole('tab', { name: 'Conversation', exact: true }).click();
-    await page.getByRole('button', { name: 'engineering', exact: true }).click();
+    await openWorkspaceView(page, 'Conversation');
+    await openWorkspaceChannel(page, 'engineering');
     await expect.poll(() => privateReadHeld).toBe(true);
 
     // Invalidate the real session without using App's explicit sign-out handler.
@@ -98,14 +99,16 @@ test('reauthentication after an invalidated session starts another actor with an
     expect(await page.evaluate(() => (window as unknown as { sessionUxLeaks: string[] }).sessionUxLeaks)).toEqual([]);
 
     stage = 'jordan'; release();
-    await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
+    await expect(page.locator('dialog.command-modal')).toBeVisible();
     await page.keyboard.press('Escape');
-    await page.getByRole('tab', { name: /^Documents/ }).click();
+    await expect(page.locator('dialog.command-modal')).toHaveCount(0);
+    await openWorkspaceView(page, 'Conversation');
+    await openWorkspaceView(page, 'Documents');
     await expect(page.getByRole('searchbox', { name: 'Search documents' })).toBeVisible();
     await expect(page.locator('body')).not.toContainText(marker);
     await page.keyboard.press('Escape');
-    await page.getByRole('tab', { name: 'Conversation', exact: true }).click();
-    await page.getByRole('button', { name: 'general', exact: true }).click();
+    await openWorkspaceView(page, 'Conversation');
+    await openWorkspaceChannel(page, 'general');
     await expect(page.getByRole('textbox', { name: 'Message general', exact: true })).toHaveValue('');
     expect(await page.evaluate(() => (window as unknown as { sessionUxLeaks: string[] }).sessionUxLeaks)).toEqual([]);
     expect(errors).toEqual([]);
@@ -149,8 +152,8 @@ test('a transient refresh preserves the authorized library but a forbidden refre
   });
   try {
     await signIn(page, 'alex');
-    await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
-    await page.getByRole('tab', { name: /^Documents/ }).click();
+    await openWorkspaceView(page, 'Conversation');
+    await openWorkspaceView(page, 'Documents');
     const search = page.getByRole('searchbox', { name: 'Search documents' });
     await search.fill(marker);
     const document = page.locator('.document-card').getByRole('heading', { name: marker, exact: true });
@@ -197,7 +200,7 @@ test('a late private401 from the previous session preserves the newly authentica
   const responseGate = new Promise<void>((resolve) => { releaseOldResponse = resolve; });
   try {
     await signIn(page, 'alex');
-    await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
+    await openWorkspaceView(page, 'Conversation');
     const snapshotResponse = await page.request.get(engagementPath);
     expect(snapshotResponse.status()).toBe(200);
     const snapshot = await snapshotResponse.json() as {
@@ -233,8 +236,8 @@ test('a late private401 from the previous session preserves the newly authentica
       expect(response.status()).toBe(401);
       await route.fulfill({ response });
     });
-    await page.getByRole('tab', { name: 'Conversation', exact: true }).click();
-    await page.getByRole('button', { name: 'engineering', exact: true }).click();
+    await openWorkspaceView(page, 'Conversation');
+    await openWorkspaceChannel(page, 'engineering');
     await expect.poll(() => freshReadHeld).toBe(true);
     expect((await page.request.delete('/api/auth/session', { headers: { Origin: new URL(page.url()).origin } })).status()).toBe(200);
     executeOldRequest();
@@ -246,8 +249,8 @@ test('a late private401 from the previous session preserves the newly authentica
     await expect(page.getByLabel('Workspace access token')).toBeVisible();
     await page.unroute('**/api/channels/channel-engineering/messages');
     await signIn(page, 'jordan', false);
-    await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'general', exact: true }).click();
+    await openWorkspaceView(page, 'Conversation');
+    await openWorkspaceChannel(page, 'general');
     const composer = page.getByRole('textbox', { name: 'Message general', exact: true });
     await composer.fill(draft);
     await composer.evaluate((element) => {
@@ -271,9 +274,9 @@ test('a late private401 from the previous session preserves the newly authentica
     await expect(composer).toHaveValue(draft);
     expect(await composer.evaluate((element) => element === (window as unknown as { lateSessionDraftNode: Element }).lateSessionDraftNode)).toBe(true);
     await expect(page.getByLabel('Workspace access token')).toHaveCount(0);
-    await page.getByRole('tab', { name: /^Documents/ }).click();
-    await page.getByRole('tab', { name: 'Conversation', exact: true }).click();
-    await page.getByRole('button', { name: 'general', exact: true }).click();
+    await openWorkspaceView(page, 'Documents');
+    await openWorkspaceView(page, 'Conversation');
+    await openWorkspaceChannel(page, 'general');
     await expect(composer).toHaveValue(draft);
     expect(downloads).toBe(0);
     expect(errors).toEqual([]);

@@ -1,16 +1,17 @@
+import { openWorkspaceView } from './workspace-navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 
-const access = JSON.parse(await readFile(new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
+const access = JSON.parse(await readFile(process.env['COFORM_TEST_ACCESS_FILE'] ?? new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
 const engagementPath = '/api/engagements/eng-northstar';
 type DocumentRecord = { id: string; title: string; content: string; revision: number; durableRevision: number };
 
 async function openFreshDocument(page: Page, title: string) {
-  await page.goto('/');
+  await page.goto('/?engagement=eng-northstar&view=overview');
   await page.getByLabel('Workspace access token').fill(access.tokens.alex);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
+  await openWorkspaceView(page, 'Conversation');
   const response = await page.request.post(`${engagementPath}/documents`, {
     headers: { Origin: new URL(page.url()).origin, 'Idempotency-Key': randomUUID() },
     data: { title, content: '<p>Original saved text.</p>' },

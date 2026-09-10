@@ -1,3 +1,4 @@
+import { openWorkspaceView } from './workspace-navigation';
 import { test, expect } from '@playwright/test';
 import { serve, type ServerType } from '@hono/node-server';
 import { randomUUID } from 'node:crypto';
@@ -28,7 +29,7 @@ test('the real account projection appears read-only in Overview and work details
     await page.goto(apiUrl);
     await page.getByLabel('Workspace access token').fill(token);
     await page.getByRole('button', { name: 'Enter workspace' }).click();
-    await page.getByRole('tab', { name: 'Overview', exact: true }).click();
+    await openWorkspaceView(page, 'Overview');
     const allowance = page.getByRole('region', { name: 'Execution allowance', exact: true });
     await expect(allowance.getByText('10m', { exact: true })).toBeVisible();
     await expect(allowance).toContainText('Charged runtime allowance');

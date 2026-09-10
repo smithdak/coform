@@ -29,6 +29,8 @@ import { DocumentProposalApiError, registerDocumentProposalRoutes } from './docu
 import { DocumentSuggestionApiError, registerDocumentSuggestionRoutes } from './document-suggestions.js';
 import { DependencyPlanApiError, registerDependencyPlanRoutes } from './dependency-plans.js';
 import { createDispatcherStore, DispatcherError, registerDispatcherRoutes } from './dispatcher.js';
+import { WorkspaceManagementError, registerWorkspaceManagementRoutes } from './workspace-management.js';
+import { HarnessApiError, registerHarnessApi, type HarnessApiOptions } from './harness-api.js';
 import { DocumentAnchorError } from '@coform/document-sync/anchors';
 import { CanonicalDocumentError } from '@coform/document-sync/canonical';
 import { DeliveryError, DeliveryJobSchema, type DeliveryConfiguration } from '@coform/delivery';
@@ -58,6 +60,7 @@ export type AppOptions = {
   artifactStore?: FileBlobStore;
   executionLimits?: ExecutionLimits;
   dispatcherBindings?: DispatcherBinding[];
+  harness?: HarnessApiOptions;
 };
 
 class HttpError extends Error {
@@ -95,13 +98,14 @@ async function parse<T>(context: ApiContext, schema: z.ZodType<T>, maxBytes = 3_
 
 export async function createApp(options: AppOptions) {
   if (options.deliveryServiceToken && options.serviceToken && matchesSecret(options.deliveryServiceToken, options.serviceToken)) throw new Error('Delivery and general service credentials must be distinct.');
-  const credentials = [options.serviceToken, options.deliveryServiceToken, options.engineeringServiceToken].filter((value): value is string => Boolean(value));
+  const credentials = [options.serviceToken, options.deliveryServiceToken, options.engineeringServiceToken, options.harness?.token].filter((value): value is string => Boolean(value));
   if (new Set(credentials.map(hash)).size !== credentials.length) throw new Error('All service credentials must be distinct.');
   const { database } = options;
   const allowedOrigins = new Set(options.webOrigin.split(',').map((value) => value.trim()).filter(Boolean));
   if (options.seedSample !== false) await seed(database);
   if (options.deliveryServiceToken) await putEntity(database, 'actor', { id: 'service-delivery', kind: 'service', name: 'Local delivery supervisor', role: 'Isolated build, verification, and staging service', availability: 'active' });
   if (options.engineeringServiceToken) await putEntity(database, 'actor', { id: 'service-engineering', kind: 'service', name: 'Engineering supervisor', role: 'Scoped fixture engineering and candidate publication', availability: 'active' });
+  if (options.harness) await putEntity(database, 'actor', { id: 'service-harness', kind: 'service', name: 'Native agent bridge', role: 'Private subscription-backed agent sessions', availability: 'active' });
   const budgets = createExecutionBudgets(database, { ...(options.executionLimits ? { limits: options.executionLimits } : {}), providersConfigured: options.providersConfigured ?? false });
   await budgets.initialize();
   const dispatchers = await createDispatcherStore(database, options.dispatcherBindings ?? []);
@@ -347,7 +351,7 @@ export async function createApp(options: AppOptions) {
     if (actor.kind !== 'service') await membership(sql, actor, scope, write);
   }
 
-  async function command<T>(context: ApiContext, scope: Scope, payload: unknown, action: (sql: SqlConnection, actor: Actor) => Promise<T>, precondition?: (sql: SqlConnection) => Promise<void>): Promise<T> {
+  async function command<T>(context: ApiContext, scope: Scope, payload: unknown, action: (sql: SqlConnection, actor: Actor) => Promise<T>, precondition?: (sql: SqlConnection) => Promise<void>, personal = false): Promise<T> {
     const actor = context.get('actor');
     const key = keySchema.parse(context.req.header('Idempotency-Key'));
     const fingerprint = hash(JSON.stringify({ method: context.req.method, path: context.req.path, payload }));
@@ -357,7 +361,7 @@ export async function createApp(options: AppOptions) {
       // Public writes use browser sessions. Internal canonical writes separately
       // revalidate their body-carried editor token; service commands use grants.
       if (!context.req.path.startsWith('/api/internal/')) await assertPublicCommandSession(context, sql);
-      await authorizeResultScope(sql, actor, scope, true);
+      await authorizeResultScope(sql, actor, scope, !personal);
       // Replaying a receipt must not restore access to a room or source that was revoked.
       if (actor.kind !== 'service') {
         const match = /^\/api\/(channels|messages|work-items|documents|memberships|runs)\/([^/]+)/.exec(context.req.path);
@@ -387,6 +391,7 @@ export async function createApp(options: AppOptions) {
         }
         if (actor.kind !== 'service' && receipt.result && typeof receipt.result === 'object') {
           const retained = receipt.result as Record<string, unknown>;
+          if (retained['channel'] && typeof retained['channel'] === 'object' && 'id' in retained['channel'] && typeof retained['channel'].id === 'string') await channel(sql, retained['channel'].id, actor);
           if (retained['proposal']) await proposals.authorizeReceipt(sql, retained, actor);
           if (retained['target']) {
             const target = DocumentSuggestionTargetSchema.parse(retained['target']);
@@ -440,6 +445,8 @@ export async function createApp(options: AppOptions) {
   }
   async function eventVisible(sql: SqlConnection, actor: ActorRef, event: Record<string, unknown>): Promise<boolean> {
     const payload = event['payload'] as Record<string, unknown>;
+    if (event['type'] === 'attention.updated') return payload['recipientId'] === actor.id && ['message', 'work'].includes(String(payload['sourceKind'])) && typeof payload['sourceId'] === 'string' && await visible(sql, actor, String(payload['sourceKind']), payload['sourceId']);
+    if (String(event['type']).startsWith('channel.') && typeof payload['channelId'] === 'string') return visible(sql, actor, 'channel', payload['channelId']);
     if (typeof payload['revisionId'] === 'string' && (String(event['type']).startsWith('dependency-plan.') || event['type'] === 'work.dependencies-reviewed') && !await visible(sql, actor, 'dependency-plan', payload['revisionId'])) return false;
     for (const value of Object.values(payload)) if (value && typeof value === 'object' && 'prerequisiteBinding' in value && value.prerequisiteBinding) {
       try { await prerequisites.retained(sql, ScopeSchema.parse(event['scope']), PrerequisiteAcceptanceBindingRefSchema.parse(value.prerequisiteBinding), actor); }
@@ -487,6 +494,8 @@ export async function createApp(options: AppOptions) {
   }
 
   app.onError((error, context) => {
+    if (error instanceof HarnessApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
+    if (error instanceof WorkspaceManagementError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof DispatcherError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof CanonicalDocumentError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof DocumentProposalApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
@@ -517,9 +526,10 @@ export async function createApp(options: AppOptions) {
       const token = context.req.header('Authorization')?.replace(/^Bearer /, '');
       const isDelivery = context.req.path.startsWith('/api/internal/delivery/');
       const isEngineering = context.req.path.startsWith('/api/internal/engineering/');
-      const requiredToken = isEngineering ? options.engineeringServiceToken : isDelivery ? options.deliveryServiceToken : options.serviceToken;
+      const isHarness = context.req.path.startsWith('/api/internal/harness/');
+      const requiredToken = isHarness ? options.harness?.token : isEngineering ? options.engineeringServiceToken : isDelivery ? options.deliveryServiceToken : options.serviceToken;
       if (!requiredToken || !token || !matchesSecret(token, requiredToken)) throw new HttpError(401, 'SERVICE_AUTH_REQUIRED', 'Service authentication is required.');
-      const worker = await getEntity<Actor>(database, 'actor', isEngineering ? 'service-engineering' : isDelivery ? 'service-delivery' : 'service-worker');
+      const worker = await getEntity<Actor>(database, 'actor', isHarness ? 'service-harness' : isEngineering ? 'service-engineering' : isDelivery ? 'service-delivery' : 'service-worker');
       if (!worker) throw new HttpError(503, 'NOT_INITIALIZED', 'The installation has not been initialized.');
       context.set('actor', worker);
     } else if (context.req.path.startsWith('/api/') && (!['/api/health', '/api/auth/session'].includes(context.req.path) || (context.req.path === '/api/auth/session' && context.req.method !== 'POST'))) {
@@ -622,8 +632,9 @@ export async function createApp(options: AppOptions) {
     const room = await channel(database, context.req.param('id'), context.get('actor'), true);
     const input = await parse(context, z.strictObject({ body: z.string().trim().min(1).max(20_000), mentions: z.array(idSchema).max(20).default([]), threadId: idSchema.optional() }));
     const result = await command(context, room.scope, input, async (sql, actor) => {
-      await channel(sql, room.id, actor, true);
-      for (const mention of input.mentions) if (!room.memberIds.includes(mention)) throw new HttpError(422, 'INVALID_MENTION', 'Mentioned participants must belong to the channel.');
+      const currentRoom = await channel(sql, room.id, actor, true);
+      if (currentRoom.archivedAt) throw new HttpError(409, 'CHANNEL_ARCHIVED', 'This channel is archived. Its history is available, but new messages cannot be sent.');
+      for (const mention of input.mentions) if (!currentRoom.memberIds.includes(mention)) throw new HttpError(422, 'INVALID_MENTION', 'Mentioned participants must belong to the channel.');
       if (input.threadId) {
         const root = await getEntity<MessageRevision>(sql, 'message', input.threadId);
         if (!root || root.channelId !== room.id || root.threadId !== root.id) throw new HttpError(422, 'INVALID_THREAD', 'The thread does not belong to this channel.');
@@ -642,7 +653,8 @@ export async function createApp(options: AppOptions) {
     await channel(database, current.channelId, context.get('actor'), true);
     const input = await parse(context, z.strictObject({ expectedRevision: revisionSchema, body: z.string().trim().min(1).max(20_000) }));
     return context.json(await command(context, current.scope, input, async (sql, actor) => {
-      await channel(sql, current.channelId, actor, true);
+      const currentRoom = await channel(sql, current.channelId, actor, true);
+      if (currentRoom.archivedAt) throw new HttpError(409, 'CHANNEL_ARCHIVED', 'This channel is archived. Its message history is read-only.');
       const original = await entity<MessageRevision>(sql, 'message', current.id, actor, true, true);
       if (original.author.id !== actor.id) throw new HttpError(403, 'AUTHOR_REQUIRED', 'Only the author can edit this message.');
       assertRevision(original.revision, input.expectedRevision);
@@ -1276,6 +1288,8 @@ export async function createApp(options: AppOptions) {
   const engineering = registerEngineeringRoutes(app, { database, entity, command, parse, authorizedInputs, artifactAudience, persistArtifact, budgets, prerequisites, contextForRun, acceptedRequirements: (sql, work) => requirements.currentRecords(sql, work), assertBusinessBinding: requirements.assertBusinessBinding }, options.engineering);
   const delivery = registerDeliveryRoutes(app, { database, entity, command, parse, authorizedInputs, artifactAudience, persistArtifact, budgets, prerequisites, currentBusinessBinding: requirements.currentBusinessBinding, assertBusinessBinding: requirements.assertBusinessBinding }, options.delivery, allowedOrigins);
   registerDispatcherRoutes(app, { store: dispatchers, parse });
+  const harnessApi = registerHarnessApi(app, { database, budgets, entity, membership, assertSession: assertPublicCommandSession, command, parse }, options.harness);
+  registerWorkspaceManagementRoutes(app, { database, entity, channel, membership, visible, command, parse, nativeAttention: harnessApi.attention });
 
   if (options.webDistDir) {
     app.get('/api/*', (context) => context.json({ error: { code: 'NOT_FOUND', message: 'This API endpoint does not exist.' } }, 404));

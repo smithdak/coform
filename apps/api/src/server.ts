@@ -20,6 +20,7 @@ const app = await createApp({
   artifactStore: createFileBlobStore(resolve(process.env['COFORM_ARTIFACT_DIR'] ?? '../../data/artifacts')),
   sessionTokens: tokens as Record<string, string>,
   dispatcherBindings: DispatcherBindingsSchema.parse(JSON.parse(process.env['COFORM_DISPATCHER_BINDINGS'] ?? '[]')),
+  ...(process.env['COFORM_HARNESS_URL'] && process.env['COFORM_HARNESS_TOKEN'] ? { harness: { url: process.env['COFORM_HARNESS_URL'], token: process.env['COFORM_HARNESS_TOKEN'] } } : {}),
   ...(process.env['COFORM_EXECUTION_LIMITS'] ? { executionLimits: ExecutionLimitsSchema.parse(JSON.parse(process.env['COFORM_EXECUTION_LIMITS'])) } : {}),
   webOrigin: process.env['WEB_ORIGIN'] ?? 'http://localhost:5173',
   ...(process.env['COFORM_SERVICE_TOKEN'] ? { serviceToken: process.env['COFORM_SERVICE_TOKEN'] } : {}),

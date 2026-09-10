@@ -1,6 +1,14 @@
 # UX/UI workstream
 
-Status: the wider panel and Settings follow-up is implemented, reviewed, and installed. The goal remains active pending authorization for two configured execution regression scenarios. Other architecture workstreams remain deferred. This work establishes the evidence below; it does not claim formal parity with T3 Code, Claude, or ChatGPT or complete accessibility compliance.
+Status: the client/Team/Work follow-up is implemented and installed, with a private native subscription harness for both ChatGPT/Codex and Claude. The [current verification record](client-work-verification.md) records the exact source, browser and installation scope. Live account login and a real provider turn remain unverified. The earlier configured execution regression approval remains separate; the complete architecture is unfinished. These checks do not establish formal parity with T3 Code, Claude, ChatGPT, or DeepSeek, or complete accessibility compliance.
+
+## Client spaces, Team, and Work follow-up
+
+A narrow far-left rail switches client spaces and shows attention across authorized spaces. Each client has a Team/Work toggle in the adjacent sidebar. Team defaults to Overview and includes personal Inbox, shared tasks, documents, releases, people and channels. Administrators can create, rename, archive and restore channels. Inbox keeps unread state separate from unresolved work and links directly to the relevant thread, work or private native approval.
+
+Work provides private sessions connected through native ChatGPT/Codex and Claude profiles, with a prompt composer, provider approvals, interruption, nested trajectories, raw events and earlier trace pages. The existing engineering/build controls remain reachable from Work. Settings includes native connections alongside the earlier layout and execution settings. The 480px resizable panel remains available.
+
+The [source gate](../artifacts/client-work-source-verification.json) passes 764 tests with seven environment-dependent skips and strict checks/builds across 16 packages. The [final browser runs](../artifacts/client-work-browser-verification.json) pass 26 scenarios without failures, flakes or skips against isolated data and deterministic providers. Desktop/mobile review confirms the navigation, attention controls and trace layout. [Installation verification](../artifacts/client-work-installation-verification.json) records all six services running, four apps sharing the new image, 367 matched installed source files and preserved historical data/configuration/allowance. Real subscription sign-in and execution are separate from these fixture results.
 
 ## Wider panel and Settings follow-up
 

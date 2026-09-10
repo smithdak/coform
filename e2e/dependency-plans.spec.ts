@@ -1,3 +1,4 @@
+import { openWorkspaceView } from './workspace-navigation';
 import { test, expect, type BrowserContext, type Page, type Request as BrowserRequest } from '@playwright/test';
 import { serve, type ServerType } from '@hono/node-server';
 import { randomUUID } from 'node:crypto';
@@ -46,7 +47,7 @@ async function login(context: BrowserContext, token: string, errors: string[]) {
   contexts.push(context); const page = await context.newPage(); page.setDefaultTimeout(15_000); page.setDefaultNavigationTimeout(15_000);
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(apiUrl); await page.getByLabel('Workspace access token').fill(token); await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await expect(page.getByRole('tab', { name: /^Board/ })).toBeVisible(); return page;
+  await expect(page.locator('#workspace-heading')).toBeVisible(); return page;
 }
 async function command<T>(page: Page, path: string, method: string, body: unknown): Promise<T> {
   const response = await page.request.fetch(apiUrl + path, { method, headers: { Origin: apiUrl, 'Idempotency-Key': randomUUID() }, data: body });
@@ -67,7 +68,7 @@ async function createWork(page: Page, title: string) {
 }
 function modal(page: Page, title: string) { return page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: title, exact: true }) }); }
 async function openWork(page: Page, work: Pick<WorkItem, 'title'>) {
-  await page.getByRole('tab', { name: /^Board/ }).click();
+  await openWorkspaceView(page, 'Board');
   const close = page.getByRole('button', { name: 'Close work details' }); if (await close.isVisible()) await close.click();
   await page.locator('.work-card').filter({ has: page.getByRole('heading', { name: work.title, exact: true }) }).click();
   await expect(page.locator('.work-detail').getByRole('heading', { name: work.title, exact: true })).toBeVisible();
@@ -79,7 +80,7 @@ async function propose(page: Page, changes: { work: WorkItem; dependencies: Work
     await openWork(page, work);
     await expect(page.locator('.detail-properties > div').filter({ has: page.getByText('Revision', { exact: true }) }).locator('strong')).toHaveText(new RegExp(`^${work.revision}\\s+·`));
   }
-  await page.getByRole('tab', { name: /^Board/ }).click();
+  await openWorkspaceView(page, 'Board');
   const close = page.getByRole('button', { name: 'Close work details' }); if (await close.isVisible()) await close.click();
   await page.getByRole('button', { name: 'Dependency plans', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Propose dependency change', exact: true }).click();
@@ -101,7 +102,7 @@ async function propose(page: Page, changes: { work: WorkItem; dependencies: Work
   return result;
 }
 async function openPlan(page: Page, revision: DependencyPlanDetail['revision']) {
-  await page.getByRole('tab', { name: /^Board/ }).click();
+  await openWorkspaceView(page, 'Board');
   await page.getByRole('button', { name: 'Dependency plans', exact: true }).click();
   await page.locator('.dependency-plan-card').filter({ has: page.getByRole('heading', { name: `Dependency plan revision ${revision.revision}`, exact: true }) }).getByRole('button', { name: 'Review plan revision', exact: true }).click();
 }

@@ -61,13 +61,13 @@ export const BudgetReservationSchema = z.strictObject({
   revision: z.number().int().positive(),
   scope: ScopeSchema,
   workItemId: IdSchema,
-  executionKind: z.enum(['document', 'engineering', 'engineering-reconcile', 'delivery-build', 'delivery-integrate', 'delivery-release', 'delivery-reconcile']),
+  executionKind: z.enum(['document', 'engineering', 'engineering-reconcile', 'delivery-build', 'delivery-integrate', 'delivery-release', 'delivery-reconcile', 'harness']),
   executionId: IdSchema,
   attemptId: IdSchema,
   fencingGeneration: z.number().int().positive(),
   workerId: IdSchema.optional(),
   costMinor: z.number().int().nonnegative(),
-  runtimeSeconds: z.number().int().positive().max(120),
+  runtimeSeconds: z.number().int().positive().max(3600),
   generationUnits: z.union([z.literal(0), z.literal(1)]),
   moneyStatus: z.enum(['not-applicable', 'reserved', 'unknown', 'reported']),
   status: z.enum(['reserved', 'dispatched', 'uncertain', 'reconciled', 'released']),
@@ -83,8 +83,9 @@ export const BudgetReservationSchema = z.strictObject({
   if (!dispatched && (value.dispatchedAt || value.deadlineAt || value.workerId)) issue('Undispatched reservations cannot have execution authority');
   if (value.dispatchedAt && value.deadlineAt && Date.parse(value.deadlineAt) - Date.parse(value.dispatchedAt) !== value.runtimeSeconds * 1_000) issue('The deadline must equal the dispatched runtime allowance');
   if (value.dispatchedAt && Date.parse(value.dispatchedAt) < Date.parse(value.createdAt)) issue('Dispatch cannot precede its reservation');
-  const generationUnits = ['document', 'engineering', 'delivery-build'].includes(value.executionKind) ? 1 : 0;
-  if (value.generationUnits !== generationUnits) issue('Document, engineering, and build attempts consume generation allowance');
+  if (value.executionKind === 'harness' ? value.runtimeSeconds < 30 : value.runtimeSeconds > 120) issue('Harness turns require 30–3600 seconds; other execution keeps its 120-second maximum');
+  const generationUnits = ['document', 'engineering', 'delivery-build', 'harness'].includes(value.executionKind) ? 1 : 0;
+  if (value.generationUnits !== generationUnits) issue('Document, engineering, build, and harness attempts consume generation allowance');
   if (value.moneyStatus === 'reported' && value.observedMinor === null) issue('Reported money requires an observation');
   if (value.moneyStatus !== 'reported' && value.observedMinor !== null) issue('Only reported money may have an observation');
   if (value.moneyStatus === 'not-applicable' && value.costMinor !== 0 && value.status !== 'released') issue('Local-only execution cannot reserve provider money');

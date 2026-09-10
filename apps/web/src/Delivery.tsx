@@ -13,7 +13,7 @@ import { readEngineeringCandidate, useEngineering } from './engineering-api';
 const EngineeringPanel = lazy(() => import('./Engineering').then((module) => ({ default: module.EngineeringPanel })));
 
 interface ActiveRelease { environmentId: string; releaseId: string; jobId: string; artifactDigest: string }
-interface DeliverySnapshot {
+export interface DeliverySnapshot {
   repositories: RepositoryRegistration[];
   environments: EnvironmentRegistration[];
   jobs: DeliveryJob[];
@@ -23,7 +23,7 @@ interface DeliveryViewProps { data: EngagementData; actor: Actor; onNotice: (mes
 const pendingStatuses = new Set<DeliveryJob['status']>(['queued', 'running', 'dispatched']);
 const exactCommit = /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/;
 
-function useDelivery(engagementId: string) {
+export function useDelivery(engagementId: string) {
   return useQuery({
     queryKey: ['delivery', engagementId],
     queryFn: () => api<DeliverySnapshot>(`/api/engagements/${engagementId}/delivery`),
@@ -98,11 +98,11 @@ function sourceName(artifactId: string, data: EngagementData) {
   return { artifact, title: title ?? 'Accepted requirements' };
 }
 
-export function CodeView({ data, actor, onNotice, onSelectWork }: DeliveryViewProps & { onSelectWork: (work: WorkItem) => void }) {
+export function CodeView({ data, actor, onNotice, onSelectWork, sessionWorkId, initialJobId }: DeliveryViewProps & { onSelectWork: (work: WorkItem) => void; sessionWorkId?: string; initialJobId?: string }) {
   const delivery = useDelivery(data.engagement.id);
   const refresh = useDeliveryRefresh(data.engagement.id);
   const [requestOpen, setRequestOpen] = useState<boolean>();
-  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const [selectedJobId, setSelectedJobId] = useState<string | null>(initialJobId ?? null);
   const [integrating, setIntegrating] = useState<DeliveryJob | null>(null);
   const resultId = useId();
   const historyId = useId();
@@ -114,18 +114,18 @@ export function CodeView({ data, actor, onNotice, onSelectWork }: DeliveryViewPr
     if (selectedButton) { selectedButton.focus({ preventScroll: true }); selectedButton.scrollIntoView({ block: 'nearest' }); }
   };
   const hash = useLocation({ select: (location) => location.hash });
-  const initialWorkId = new URLSearchParams(hash.replace(/^#/, '')).get('engineering') ?? undefined;
-  const [activity, setActivity] = useState<'build' | 'engineering'>(initialWorkId ? 'engineering' : 'build');
-  useEffect(() => { if (initialWorkId) setActivity('engineering'); }, [initialWorkId]);
-  const builds = (delivery.data?.jobs ?? []).filter((job) => job.kind === 'build').sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+  const initialWorkId = sessionWorkId ?? new URLSearchParams(hash.replace(/^#/, '')).get('engineering') ?? undefined;
+  const [activity, setActivity] = useState<'build' | 'engineering'>(!sessionWorkId && initialWorkId ? 'engineering' : 'build');
+  useEffect(() => { if (!sessionWorkId && initialWorkId) setActivity('engineering'); }, [initialWorkId, sessionWorkId]);
+  const builds = (delivery.data?.jobs ?? []).filter((job) => job.kind === 'build' && (!sessionWorkId || job.workItemId === sessionWorkId)).sort((left, right) => right.createdAt.localeCompare(left.createdAt));
   const selected = builds.find((job) => job.id === selectedJobId) ?? builds[0];
   const requestIsOpen = requestOpen ?? !builds.length;
-  const integrations = (delivery.data?.jobs ?? []).filter(isIntegrationOperation).sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+  const integrations = (delivery.data?.jobs ?? []).filter((job) => isIntegrationOperation(job) && (!sessionWorkId || job.workItemId === sessionWorkId)).sort((left, right) => right.createdAt.localeCompare(left.createdAt));
   return <div className="delivery-view">
-    <div className="surface-header"><div className="surface-title"><Code2 size={18} /><h2>Code & verification</h2><span className="surface-description">Build results and source candidates</span></div><button className="icon-button" aria-label="Refresh delivery records" onClick={() => { void refresh(); }}><RefreshCw size={15} /></button></div>
-    <div className="code-activities" role="group" aria-label="Code activities"><button type="button" aria-pressed={activity === 'build'} onClick={() => setActivity('build')}><ShieldCheck size={14} />Build & verification</button><button type="button" aria-pressed={activity === 'engineering'} onClick={() => setActivity('engineering')}><Code2 size={14} />Engineering fixture</button></div>
+    {!sessionWorkId ? <div className="surface-header"><div className="surface-title"><Code2 size={18} /><h2>Builds & verification</h2><span className="surface-description">Build results and source candidates</span></div><button className="icon-button" aria-label="Refresh delivery records" onClick={() => { void refresh(); }}><RefreshCw size={15} /></button></div> : null}
+    {!sessionWorkId ? <div className="code-activities" role="group" aria-label="Code activities"><button type="button" aria-pressed={activity === 'build'} onClick={() => setActivity('build')}><ShieldCheck size={14} />Build & verification</button><button type="button" aria-pressed={activity === 'engineering'} onClick={() => setActivity('engineering')}><Code2 size={14} />Engineering fixture</button></div> : null}
     {activity === 'engineering' ? <Suspense fallback={<Loading text="Opening engineering…" />}><EngineeringPanel key={`${data.engagement.id}:${initialWorkId ?? ''}`} data={data} actor={actor} onNotice={onNotice} onSelectWork={onSelectWork} initialWorkId={initialWorkId} /></Suspense> : delivery.isPending ? <Loading text="Loading repository connections…" /> : delivery.error ? <div className="delivery-content"><ErrorNotice message={errorMessage(delivery.error)} retry={() => { void delivery.refetch(); }} /></div> : delivery.data ? <div className="delivery-content">
-      {!delivery.data.repositories.length || !delivery.data.environments.length ? <EmptyState icon={<GitBranch size={25} />} title="Connect the work to a real environment" description="An operator must register a scoped repository and staging environment before you can request a build. Their names, exact revisions, and protected checks will appear here." /> : <details className="delivery-request-disclosure" open={requestIsOpen} onToggle={(event) => setRequestOpen(event.currentTarget.open)}><summary><Play size={15} />Request a build</summary><BuildRequest isOpen={requestIsOpen} data={data} actor={actor} delivery={delivery.data} onSelectWork={onSelectWork} onProblem={() => setRequestOpen(true)} onCreated={async (job) => { setSelectedJobId(job.id); await refresh(); onNotice('Build request recorded. Verification results will appear when the supervisor completes the work.'); }} /></details>}
+      {!delivery.data.repositories.length || !delivery.data.environments.length ? <EmptyState icon={<GitBranch size={25} />} title="Connect the work to a real environment" description="An operator must register a scoped repository and staging environment before you can request a build. Their names, exact revisions, and protected checks will appear here." /> : <details className="delivery-request-disclosure" open={requestIsOpen} onToggle={(event) => setRequestOpen(event.currentTarget.open)}><summary><Play size={15} />Request a build</summary><BuildRequest {...(sessionWorkId ? { sessionWorkId } : {})} isOpen={requestIsOpen} data={data} actor={actor} delivery={delivery.data} onSelectWork={onSelectWork} onProblem={() => setRequestOpen(true)} onCreated={async (job) => { setSelectedJobId(job.id); await refresh(); onNotice('Build request recorded. Verification results will appear when the supervisor completes the work.'); }} /></details>}
       <section className="delivery-section"><div className="delivery-section-heading delivery-history-heading"><h3>Build history</h3><span>{builds.length} {builds.length === 1 ? 'request' : 'requests'}</span>{selected ? <button type="button" className="text-button delivery-history-jump" aria-controls={resultId} onClick={readSelectedBuild}>Read selected build<ArrowRight size={14} /></button> : null}</div>
         {builds.length ? <div className="build-history-layout"><div id={historyId} ref={historyList} className="build-history-list" role="group" aria-label="Build requests">{builds.map((job) => <button type="button" key={job.id} className={`build-history-item ${selected?.id === job.id ? 'selected' : ''}`} onClick={() => { setSelectedJobId(job.id); requestAnimationFrame(readSelectedBuild); }} aria-current={selected?.id === job.id ? 'true' : undefined} aria-pressed={selected?.id === job.id}><div><GitCommitHorizontal size={14} /><code>{job.candidateCommit.slice(0, 12)}</code><JobStatus job={job} /></div><strong>{data.workItems.find((work) => work.id === job.workItemId)?.title ?? 'Delivery work'}</strong><span>{dateTime(job.createdAt)}</span></button>)}</div>{selected ? <div id={resultId} ref={resultRegion} className="delivery-result-region" role="region" aria-label="Selected build result" tabIndex={-1}><button type="button" className="text-button delivery-result-back" aria-controls={historyId} onClick={backToHistory}><ArrowLeft size={14} />Back to history</button><BuildDetail job={selected} data={data} delivery={delivery.data} actor={actor} onIntegrate={() => setIntegrating(selected)} /></div> : null}</div> : <div className="delivery-quiet"><GitCommitHorizontal size={20} /><div><strong>No builds have been requested.</strong><p>A request records the exact commits, accepted requirements, and target environment.</p></div></div>}
       </section>
@@ -141,13 +141,13 @@ function focusDeliverySection(element: HTMLElement | null) {
   element.scrollIntoView({ block: 'start' });
 }
 
-function BuildRequest({ data, actor, delivery, onCreated, onSelectWork, onProblem, isOpen }: { isOpen: boolean; data: EngagementData; actor: Actor; delivery: DeliverySnapshot; onCreated: (job: DeliveryJob) => Promise<void>; onSelectWork: (work: WorkItem) => void; onProblem: () => void }) {
+function BuildRequest({ data, actor, delivery, onCreated, onSelectWork, onProblem, isOpen, sessionWorkId }: { sessionWorkId?: string; isOpen: boolean; data: EngagementData; actor: Actor; delivery: DeliverySnapshot; onCreated: (job: DeliveryJob) => Promise<void>; onSelectWork: (work: WorkItem) => void; onProblem: () => void }) {
   const requestHintId = useId();
   const engineering = useEngineering(data.engagement.id);
   const client = useQueryClient();
   const [repositoryId, setRepositoryId] = useState(delivery.repositories[0]?.id ?? '');
   const [environmentId, setEnvironmentId] = useState(delivery.environments[0]?.id ?? '');
-  const [workId, setWorkId] = useState('');
+  const [workId, setWorkId] = useState(sessionWorkId ?? '');
   const [requirementsId, setRequirementsId] = useState('');
   const [baseCommit, setBaseCommit] = useState(delivery.repositories[0]?.baseCommit ?? '');
   const [candidateCommit, setCandidateCommit] = useState(delivery.repositories[0]?.candidateCommit ?? '');
@@ -218,7 +218,7 @@ function BuildRequest({ data, actor, delivery, onCreated, onSelectWork, onProble
     <form onSubmit={(event) => { void submit(event); }}><div className="delivery-form-grid">
       <label>Repository<select value={selectedRepositoryId} disabled={pending || isEngineering} onChange={(event) => { const next = delivery.repositories.find((item) => item.id === event.target.value); setRepositoryId(event.target.value); setBaseCommit(next?.baseCommit ?? ''); setCandidateCommit(next?.candidateCommit ?? ''); }}><option value="" disabled>Select a repository</option>{delivery.repositories.map((item) => <option key={item.id} value={item.id}>{item.name} · binding v{item.revision}</option>)}</select></label>
       <label>Staging environment<select value={environmentId} disabled={pending} onChange={(event) => setEnvironmentId(event.target.value)}><option value="" disabled>Select an environment</option>{delivery.environments.map((item) => <option key={item.id} value={item.id}>{item.name} · revision {item.revision}</option>)}</select></label>
-      <label>Delivery work<select value={workId} disabled={pending} onChange={(event) => { setWorkId(event.target.value); setEngineeringJobId(''); const next = data.workItems.find((item) => item.id === event.target.value); if (next) onSelectWork(next); }} required><option value="">Select a work item</option>{data.workItems.filter((item) => !['running', 'completed', 'cancelled', 'failed'].includes(item.status)).map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+      <label>Delivery work<select value={workId} disabled={pending || Boolean(sessionWorkId)} onChange={(event) => { setWorkId(event.target.value); setEngineeringJobId(''); const next = data.workItems.find((item) => item.id === event.target.value); if (next) onSelectWork(next); }} required><option value="">Select a work item</option>{data.workItems.filter((item) => sessionWorkId ? item.id === sessionWorkId : !['running', 'completed', 'cancelled', 'failed'].includes(item.status)).map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
       <label>Accepted requirements<select value={selectedRequirementsId} disabled={pending || isEngineering} onChange={(event) => setRequirementsId(event.target.value)} required><option value="">Select an accepted version</option>{sources.map((item) => <option key={item.artifact.id} value={item.artifact.id}>{item.title} · {item.artifact.workItemId ? 'deliverable' : 'document'} v{item.artifact.sourceRevision}{item.historical ? ' · earlier accepted' : ''}</option>)}</select></label>
       <label>Base commit<input className="commit-input" value={selectedBaseCommit} readOnly={isEngineering} onChange={(event) => setBaseCommit(event.target.value.toLowerCase())} required pattern="[a-f0-9]{40}([a-f0-9]{24})?" maxLength={64} placeholder="Full commit SHA" spellCheck={false} autoComplete="off" disabled={pending} /><span className="field-help">The exact revision to compare against.</span></label>
       <label>Candidate commit<input className="commit-input" value={selectedCandidateCommit} readOnly={isEngineering} onChange={(event) => setCandidateCommit(event.target.value.toLowerCase())} required pattern="[a-f0-9]{40}([a-f0-9]{24})?" maxLength={64} placeholder="Full commit SHA" spellCheck={false} autoComplete="off" disabled={pending} /><span className="field-help">The exact source revision to build and verify.</span></label>

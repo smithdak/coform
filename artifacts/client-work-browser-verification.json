@@ -1,0 +1,846 @@
+{
+  "recordedAt": "2026-09-10T18:31:43.661958+00:00",
+  "profile": "isolated real API/PGlite/harness bridge with deterministic injected native providers",
+  "sourceManifest": "artifacts/client-work-source-manifest.json",
+  "sourceFingerprint": "a0ae856f83f993fd79c5732cf0c87efe9f9897ee61d26462770c3e47984206e9",
+  "latestResults": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "runs": [
+      "artifacts/client-work-browser-final.log",
+      "artifacts/client-work-browser-navigation-final.log"
+    ],
+    "durationMs": 68183.691
+  },
+  "corrections": [
+    "Client-space default selection made explicit in browser helpers.",
+    "Fixture API mutation calls include the required request Origin.",
+    "Native prompt drafts use separate command recovery keys, fixing the Work rendering crash.",
+    "Delayed search modal must be visible before Escape; mobile focus assertions follow the client-rail first item.",
+    "Mobile screenshots wait for navigation drawer transitions."
+  ],
+  "runs": [
+    {
+      "log": "artifacts/client-work-browser-initial.log",
+      "logSha256": "d03e766f665091f3a0030972482a51113d0dfa67d11ac4217391ede64e23cc3e",
+      "stats": {
+        "startTime": "2026-09-10T18:03:42.675Z",
+        "duration": 85434.02,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 6,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "client-work-navigation.spec.ts",
+          "title": "client rail and Team / Work keep the selected client clear on desktop and mobile",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 15612
+            }
+          ]
+        },
+        {
+          "file": "client-work-navigation.spec.ts",
+          "title": "a channel save recovers once and archive / restore preserves read-only history and exact members",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 16100
+            }
+          ]
+        },
+        {
+          "file": "client-work-navigation.spec.ts",
+          "title": "Inbox read state is personal while action and exact client / thread / work destinations remain intact",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 911
+            }
+          ]
+        },
+        {
+          "file": "harness-work.spec.ts",
+          "title": "a session streams into one persistent answer with complete child trace and an Inbox-linked exact approval",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 15965
+            }
+          ]
+        },
+        {
+          "file": "harness-work.spec.ts",
+          "title": "denial records no file effect, and interrupt stops a later turn while preserving its trace on mobile",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 16231
+            }
+          ]
+        },
+        {
+          "file": "harness-work.spec.ts",
+          "title": "sessions stay private to their owner and Settings reports the injected sign-in state without starting execution",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 15989
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "log": "artifacts/client-work-browser-corrected.log",
+      "logSha256": "6714f74b1ba8ddb9d49246f76f41953238df6b4d0956a056c6db75ae513f9583",
+      "stats": {
+        "startTime": "2026-09-10T18:05:41.112Z",
+        "duration": 57902.146,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 5,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "client-work-navigation.spec.ts",
+          "title": "client rail and Team / Work keep the selected client clear on desktop and mobile",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1618
+            }
+          ]
+        },
+        {
+          "file": "client-work-navigation.spec.ts",
+          "title": "a channel save recovers once and archive / restore preserves read-only history and exact members",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 3388
+            }
+          ]
+        },
+        {
+          "file": "client-work-navigation.spec.ts",
+          "title": "Inbox read state is personal while action and exact client / thread / work destinations remain intact",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 1137
+            }
+          ]
+        },
+        {
+          "file": "harness-work.spec.ts",
+          "title": "a session streams into one persistent answer with complete child trace and an Inbox-linked exact approval",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 16109
+            }
+          ]
+        },
+        {
+          "file": "harness-work.spec.ts",
+          "title": "denial records no file effect, and interrupt stops a later turn while preserving its trace on mobile",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 16255
+            }
+          ]
+        },
+        {
+          "file": "harness-work.spec.ts",
+          "title": "sessions stay private to their owner and Settings reports the injected sign-in state without starting execution",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 15680
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "log": "artifacts/client-work-browser-round3.log",
+      "logSha256": "a234c8951935a23986f7b49ddde968010d79deb1b554041acb6fd45d6c388fc2",
+      "stats": {
+        "startTime": "2026-09-10T18:12:12.754Z",
+        "duration": 30634.078999999998,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "client-work-navigation.spec.ts",
+          "title": "client rail and Team / Work keep the selected client clear on desktop and mobile",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1934
+            }
+          ]
+        },
+        {
+          "file": "client-work-navigation.spec.ts",
+          "title": "a channel save recovers once and archive / restore preserves read-only history and exact members",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 4101
+            }
+          ]
+        },
+        {
+          "file": "client-work-navigation.spec.ts",
+          "title": "Inbox read state is personal while action and exact client / thread / work destinations remain intact",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 4078
+            }
+          ]
+        },
+        {
+          "file": "harness-work.spec.ts",
+          "title": "a session streams into one persistent answer with complete child trace and an Inbox-linked exact approval",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 7448
+            }
+          ]
+        },
+        {
+          "file": "harness-work.spec.ts",
+          "title": "denial records no file effect, and interrupt stops a later turn while preserving its trace on mobile",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 8111
+            }
+          ]
+        },
+        {
+          "file": "harness-work.spec.ts",
+          "title": "sessions stay private to their owner and Settings reports the injected sign-in state without starting execution",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 4107
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "log": "artifacts/client-work-browser-regression.log",
+      "logSha256": "86b9dad592a8bca30a8c0f6c002ead467b8b11265ae281bb16c0c08a73cfe49b",
+      "stats": {
+        "startTime": "2026-09-10T18:13:09.703Z",
+        "duration": 24823.771,
+        "expected": 11,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "accessibility-ux.spec.ts",
+          "title": "implemented workspace views fit the desktop viewport and keep their primary controls reachable",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 3598
+            }
+          ]
+        },
+        {
+          "file": "accessibility-ux.spec.ts",
+          "title": "implemented workspace views fit the mobile viewport and keep their primary controls reachable",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 3642
+            }
+          ]
+        },
+        {
+          "file": "accessibility-ux.spec.ts",
+          "title": "implemented workspace views fit the zoom-reflow viewport and keep their primary controls reachable",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 3658
+            }
+          ]
+        },
+        {
+          "file": "accessibility-ux.spec.ts",
+          "title": "rendered common text, placeholder, avatar, and primary-action colors meet text contrast",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 485
+            }
+          ]
+        },
+        {
+          "file": "execution-settings-ux.spec.ts",
+          "title": "browser-local allowance save retains one exact PUT after response loss, close/reopen and failed refresh",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1913
+            }
+          ]
+        },
+        {
+          "file": "execution-settings-ux.spec.ts",
+          "title": "browser-local changed allowance requires explicit reload before saving a newly reviewed revision",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1744
+            }
+          ]
+        },
+        {
+          "file": "execution-settings-ux.spec.ts",
+          "title": "current non-admin membership exposes allowance without editable policy controls",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1491
+            }
+          ]
+        },
+        {
+          "file": "panel-layout-settings.spec.ts",
+          "title": "desktop panel dragging, keyboard resizing, and reset preserve a numeric preference through reload and navigation",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1368
+            }
+          ]
+        },
+        {
+          "file": "panel-layout-settings.spec.ts",
+          "title": "Settings presets update an open panel and preserve the chosen width through navigation collapse and viewport clamps",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1911
+            }
+          ]
+        },
+        {
+          "file": "panel-layout-settings.spec.ts",
+          "title": "a closed panel reads another tab\u2019s saved width when it reopens without reloading",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 2264
+            }
+          ]
+        },
+        {
+          "file": "panel-layout-settings.spec.ts",
+          "title": "a narrow desktop stacks readable surfaces and mobile Settings opens a full-width People dialog with contained focus",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1654
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "log": "artifacts/client-work-browser-navigation.log",
+      "logSha256": "e358ea87f7444b5e72af9f9eecc2a3971b4b7e16e782de9e366baf61a4a98de8",
+      "stats": {
+        "startTime": "2026-09-10T18:14:38.130Z",
+        "duration": 43816.943999999996,
+        "expected": 7,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "workspace-session-ux.spec.ts",
+          "title": "reauthentication after an invalidated session starts another actor with an empty private cache",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 16657
+            }
+          ]
+        },
+        {
+          "file": "workspace-session-ux.spec.ts",
+          "title": "a transient refresh preserves the authorized library but a forbidden refresh hides cached content",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1269
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "conversation drafts survive tabs and channels, send once, and clear on sign-out",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1202
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "mobile navigation keeps keyboard focus inside, restores it, and the library fits the viewport",
+          "status": "unexpected",
+          "results": [
+            {
+              "status": "failed",
+              "durationMs": 15857
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "a committed message with a lost response retries the same command exactly once after navigation",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 926
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "mobile mention menu fits a touch viewport and supports keyboard selection without sending",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 941
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "work and thread links survive reload and browser history stays aligned with document selection",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1781
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "cancelling document link navigation preserves the draft and restores its matching URL",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1458
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "mobile work and people panels contain focus and restore their trigger on close",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1396
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "log": "artifacts/client-work-browser-final.log",
+      "logSha256": "ab6c6f3213d59a03ad911b8783a33c7e2d8145168a48c9fe9bc0d01cd999a0a6",
+      "stats": {
+        "startTime": "2026-09-10T18:26:59.320Z",
+        "duration": 54932.65,
+        "expected": 17,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "accessibility-ux.spec.ts",
+          "title": "implemented workspace views fit the desktop viewport and keep their primary controls reachable",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 3503
+            }
+          ]
+        },
+        {
+          "file": "accessibility-ux.spec.ts",
+          "title": "implemented workspace views fit the mobile viewport and keep their primary controls reachable",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 3615
+            }
+          ]
+        },
+        {
+          "file": "accessibility-ux.spec.ts",
+          "title": "implemented workspace views fit the zoom-reflow viewport and keep their primary controls reachable",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 3624
+            }
+          ]
+        },
+        {
+          "file": "accessibility-ux.spec.ts",
+          "title": "rendered common text, placeholder, avatar, and primary-action colors meet text contrast",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 482
+            }
+          ]
+        },
+        {
+          "file": "client-work-navigation.spec.ts",
+          "title": "client rail and Team / Work keep the selected client clear on desktop and mobile",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1816
+            }
+          ]
+        },
+        {
+          "file": "client-work-navigation.spec.ts",
+          "title": "a channel save recovers once and archive / restore preserves read-only history and exact members",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 4305
+            }
+          ]
+        },
+        {
+          "file": "client-work-navigation.spec.ts",
+          "title": "Inbox read state is personal while action and exact client / thread / work destinations remain intact",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 4344
+            }
+          ]
+        },
+        {
+          "file": "execution-settings-ux.spec.ts",
+          "title": "browser-local allowance save retains one exact PUT after response loss, close/reopen and failed refresh",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1874
+            }
+          ]
+        },
+        {
+          "file": "execution-settings-ux.spec.ts",
+          "title": "browser-local changed allowance requires explicit reload before saving a newly reviewed revision",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1762
+            }
+          ]
+        },
+        {
+          "file": "execution-settings-ux.spec.ts",
+          "title": "current non-admin membership exposes allowance without editable policy controls",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1497
+            }
+          ]
+        },
+        {
+          "file": "harness-work.spec.ts",
+          "title": "a session streams into one persistent answer with complete child trace and an Inbox-linked exact approval",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 7648
+            }
+          ]
+        },
+        {
+          "file": "harness-work.spec.ts",
+          "title": "denial records no file effect, and interrupt stops a later turn while preserving its trace on mobile",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 7925
+            }
+          ]
+        },
+        {
+          "file": "harness-work.spec.ts",
+          "title": "sessions stay private to their owner and Settings reports the injected sign-in state without starting execution",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 3788
+            }
+          ]
+        },
+        {
+          "file": "panel-layout-settings.spec.ts",
+          "title": "desktop panel dragging, keyboard resizing, and reset preserve a numeric preference through reload and navigation",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1464
+            }
+          ]
+        },
+        {
+          "file": "panel-layout-settings.spec.ts",
+          "title": "Settings presets update an open panel and preserve the chosen width through navigation collapse and viewport clamps",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1942
+            }
+          ]
+        },
+        {
+          "file": "panel-layout-settings.spec.ts",
+          "title": "a closed panel reads another tab\u2019s saved width when it reopens without reloading",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 2438
+            }
+          ]
+        },
+        {
+          "file": "panel-layout-settings.spec.ts",
+          "title": "a narrow desktop stacks readable surfaces and mobile Settings opens a full-width People dialog with contained focus",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1748
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "log": "artifacts/client-work-browser-navigation-final.log",
+      "logSha256": "7752ab041710549c6778e7b01e842dea9d6817838518a9561bfbea998a60a5b1",
+      "stats": {
+        "startTime": "2026-09-10T18:28:14.795Z",
+        "duration": 13251.041000000001,
+        "expected": 9,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "file": "workspace-session-ux.spec.ts",
+          "title": "reauthentication after an invalidated session starts another actor with an empty private cache",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1787
+            }
+          ]
+        },
+        {
+          "file": "workspace-session-ux.spec.ts",
+          "title": "a transient refresh preserves the authorized library but a forbidden refresh hides cached content",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1241
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "conversation drafts survive tabs and channels, send once, and clear on sign-out",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1196
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "mobile navigation keeps keyboard focus inside, restores it, and the library fits the viewport",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1545
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "a committed message with a lost response retries the same command exactly once after navigation",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 864
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "mobile mention menu fits a touch viewport and supports keyboard selection without sending",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 977
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "work and thread links survive reload and browser history stays aligned with document selection",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1754
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "cancelling document link navigation preserves the draft and restores its matching URL",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1525
+            }
+          ]
+        },
+        {
+          "file": "workspace-ux.spec.ts",
+          "title": "mobile work and people panels contain focus and restore their trigger on close",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 1431
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "liveProviderInvocations": 0,
+  "installedAllowanceConsumed": 0,
+  "limits": [
+    "Injected protocol/browser evidence does not verify real subscription authentication or a live provider turn.",
+    "Only the selected 20 existing regression cases and 6 new client Work cases were run in this profile.",
+    "Configured delivery and engineering execution browser gates were not invoked."
+  ],
+  "visualReview": {
+    "reviewed": [
+      "artifacts/screenshots/client-team-desktop.png",
+      "artifacts/screenshots/client-team-mobile.png",
+      "artifacts/screenshots/client-inbox-mobile.png",
+      "artifacts/screenshots/harness-trajectory-desktop.png",
+      "artifacts/screenshots/harness-trajectory-mobile.png"
+    ],
+    "result": "No blocking issue in inspected desktop/mobile scope. Corrected drawer captures and consistent session attention status rechecked in final screenshots.",
+    "scope": "Screenshot review; not a complete accessibility certification."
+  }
+}

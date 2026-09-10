@@ -1,3 +1,4 @@
+import { openWorkspaceView } from './workspace-navigation';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 import { serve, type ServerType } from '@hono/node-server';
 import { randomUUID } from 'node:crypto';
@@ -56,7 +57,7 @@ async function login(context: BrowserContext, token: string, errors: string[]) {
   await page.goto(apiUrl);
   await page.getByLabel('Workspace access token').fill(token);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await expect(page.getByRole('tab', { name: /^Board/ })).toBeVisible();
+  await expect(page.locator('#workspace-heading')).toBeVisible();
   return page;
 }
 
@@ -88,7 +89,7 @@ async function seedReview(alex: Page) {
 }
 
 async function openWork(page: Page, work: Pick<WorkItem, 'title'>) {
-  await page.getByRole('tab', { name: /^Board/ }).click();
+  await openWorkspaceView(page, 'Board');
   const close = page.getByRole('button', { name: 'Close work details' });
   if (await close.isVisible()) await close.click();
   await page.locator('.work-card').filter({ has: page.getByRole('heading', { name: work.title, exact: true }) }).click();

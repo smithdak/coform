@@ -18,9 +18,9 @@ const indexRoute = createRoute({
   validateSearch: (search: Record<string, unknown>) => ({
     engagement: typeof search.engagement === 'string' ? search.engagement : '',
     channel: typeof search.channel === 'string' ? search.channel : '',
-    view: ['conversation', 'board', 'documents', 'overview', 'code', 'releases'].includes(String(search.view))
-      ? (search.view as 'conversation' | 'board' | 'documents' | 'overview' | 'code' | 'releases')
-      : 'conversation' as const,
+    view: ['conversation', 'board', 'documents', 'overview', 'code', 'releases', 'inbox', 'work'].includes(String(search.view))
+      ? (search.view as 'conversation' | 'board' | 'documents' | 'overview' | 'code' | 'releases' | 'inbox' | 'work')
+      : 'overview' as const,
   }),
   component: App,
 });

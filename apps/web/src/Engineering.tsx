@@ -35,11 +35,11 @@ export function EngineeringPanel({ data, actor, onNotice, onSelectWork, initialW
   </div>;
 }
 
-function EngineeringRequest({ data, actor, configuration, initialWorkId, onSelectWork, onCreated }: Omit<EngineeringProps, 'onNotice'> & { configuration: EngineeringSnapshot; onCreated: (job: EngineeringJob) => Promise<void> }) {
+export function EngineeringRequest({ data, actor, configuration, initialWorkId, onSelectWork, onCreated, sessionWorkId }: Omit<EngineeringProps, 'onNotice'> & { sessionWorkId?: string; configuration: EngineeringSnapshot; onCreated: (job: EngineeringJob) => Promise<void> }) {
   const requestHintId = useId();
   const repositories = configuration.repositories;
   const runtimes = configuration.runtimes.filter((runtime) => runtime.enabled && runtime.mode === 'fixture');
-  const [workId, setWorkId] = useState(initialWorkId ?? '');
+  const [workId, setWorkId] = useState(sessionWorkId ?? initialWorkId ?? '');
   const [repositoryKey, setRepositoryKey] = useState('');
   const [runtimeKey, setRuntimeKey] = useState('');
   const [requirementsId, setRequirementsId] = useState('');
@@ -81,7 +81,7 @@ function EngineeringRequest({ data, actor, configuration, initialWorkId, onSelec
   }
   return <form className="engineering-request" onSubmit={(event) => { void submit(event); }}>
     <div className="delivery-form-grid">
-      <label>Engineering work<select value={workId} required disabled={pending} onChange={(event) => { setWorkId(event.target.value); const selected = data.workItems.find((item) => item.id === event.target.value); if (selected) onSelectWork(selected); }}><option value="">Select agent-assigned engineering work</option>{eligibleWork.map((item) => <option key={item.id} value={item.id}>{item.title} · v{item.revision}</option>)}</select></label>
+      <label>Engineering work<select value={workId} required disabled={pending || Boolean(sessionWorkId)} onChange={(event) => { setWorkId(event.target.value); const selected = data.workItems.find((item) => item.id === event.target.value); if (selected) onSelectWork(selected); }}><option value="">Select agent-assigned engineering work</option>{(sessionWorkId ? data.workItems.filter((item) => item.id === sessionWorkId) : eligibleWork).map((item) => <option key={item.id} value={item.id}>{item.title} · v{item.revision}</option>)}</select></label>
       <label>Engineering repository<select value={repositoryKey} required disabled={pending} onChange={(event) => setRepositoryKey(event.target.value)}><option value="">Select an exact repository binding</option>{repositories.map((item) => <option key={`${item.id}:${item.revision}`} value={`${item.id}:${item.revision}:${item.baseCommit}:${item.pathPolicy.version}`}>{item.name} · binding v{item.revision}</option>)}</select></label>
       <label>Configured fixture runtime<select value={runtimeKey} required disabled={pending} onChange={(event) => setRuntimeKey(event.target.value)}><option value="">Select a deterministic fixture</option>{runtimes.map((item) => <option key={`${item.id}:${item.revision}`} value={`${item.id}:${item.revision}`}>{item.id} · {item.adapterVersion} · v{item.revision}</option>)}</select></label>
       <label>Engineering accepted requirements<select value={requirementsId} required disabled={pending} onChange={(event) => setRequirementsId(event.target.value)}><option value="">Select an accepted version</option>{sources.map((item) => <option key={item.artifact.id} value={item.artifact.id}>{item.title} · v{item.artifact.sourceRevision}{item.historical ? ' · earlier accepted' : ''}</option>)}</select></label>

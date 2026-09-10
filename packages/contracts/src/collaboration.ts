@@ -9,6 +9,9 @@ export const ChannelSchema = z.strictObject({
   visibility: z.enum(['internal', 'client']),
   memberIds: z.array(IdSchema),
   createdAt: TimestampSchema,
+  revision: RevisionSchema.optional(),
+  updatedAt: TimestampSchema.optional(),
+  archivedAt: TimestampSchema.optional(),
 });
 export type Channel = z.infer<typeof ChannelSchema>;
 

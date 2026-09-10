@@ -52,11 +52,11 @@ export function DocumentDiscussion({ binding, data, actor, onClose, onSelectWork
         <div className="discussion-thread" aria-label="Originating thread">{thread.messages.map((message) => {
           const author = members.find((member) => member.id === message.author.id) ?? { ...message.author, name: 'Former member', role: '', availability: 'offline' as const };
           return <article className={`discussion-message ${message.id === origin.messageId ? 'discussion-origin-message' : ''}`} data-testid={message.id === origin.messageId ? 'discussion-origin-message' : undefined} key={message.id}>
-            {message.id === origin.messageId ? <span className="discussion-origin-label">WORK ORIGIN · v{origin.messageRevision}</span> : null}<div className="discussion-message-body"><Avatar actor={author} small /><div><MessageBody message={message} author={author} actor={actor} refresh={refresh} onNotice={onNotice} showKind /></div></div>
+            {message.id === origin.messageId ? <span className="discussion-origin-label">WORK ORIGIN · v{origin.messageRevision}</span> : null}<div className="discussion-message-body"><Avatar actor={author} small /><div><MessageBody message={message} author={author} actor={actor} refresh={refresh} onNotice={onNotice} showKind readOnly={Boolean(channel.archivedAt)} /></div></div>
           </article>;
         })}</div>
       </div>
-      <div className="discussion-composer">{actor.kind === 'human' && members.some((member) => member.id === actor.id) ? <Composer actorId={actor.id} key={`${document.id}:${work.id}:${channel.id}:${origin.threadId}`} channel={channel} members={members} threadId={origin.threadId} onSent={refresh} compact onDirtyChange={onDirtyChange} /> : <p className="field-help">Replies require a human session with access to this channel.</p>}<p className="field-help">Replies stay in this thread. Mentions do not start agent execution. Ctrl / ⌘ + Enter to send.</p></div>
+      <div className="discussion-composer">{actor.kind === 'human' && members.some((member) => member.id === actor.id) ? <Composer actorId={actor.id} key={`${document.id}:${work.id}:${channel.id}:${origin.threadId}`} channel={channel} members={members} threadId={origin.threadId} onSent={refresh} compact onDirtyChange={onDirtyChange} /> : <p className="field-help">Replies require a human session with access to this channel.</p>}{!channel.archivedAt ? <p className="field-help">Replies stay in this thread. Mentions do not start agent execution. Ctrl / ⌘ + Enter to send.</p> : null}</div>
     </>}
   </section>;
 }

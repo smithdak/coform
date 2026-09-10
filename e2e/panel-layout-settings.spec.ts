@@ -1,7 +1,8 @@
+import { openWorkspaceView } from './workspace-navigation';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-const access = JSON.parse(await readFile(new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
+const access = JSON.parse(await readFile(process.env['COFORM_TEST_ACCESS_FILE'] ?? new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
 const preferenceKey = 'coform.ui.right-panel-width';
 const panel = (page: Page) => page.locator('.resizable-panel[aria-label="People and agents"]');
 const separator = (page: Page) => page.getByRole('separator', { name: 'Resize People and agents', exact: true });
@@ -16,10 +17,10 @@ async function signIn(page: Page) {
     const path = new URL(request.url()).pathname;
     if (path.startsWith('/api/') && path !== '/api/auth/session' && !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) writes.push(`${request.method()} ${path}`);
   });
-  await page.goto('/');
+  await page.goto('/?engagement=eng-northstar&view=overview');
   await page.getByLabel('Workspace access token').fill(access.tokens.alex);
   await page.getByRole('button', { name: 'Enter workspace', exact: true }).click();
-  await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
+  await openWorkspaceView(page, 'Conversation');
   const readBudget = async () => {
     const response = await page.request.get('/api/engagements/eng-northstar/budget');
     expect(response.status()).toBe(200); return response.json();
@@ -49,7 +50,7 @@ test('desktop panel dragging, keyboard resizing, and reset preserve a numeric pr
   await expect.poll(() => width(panel(page))).toBe(592);
   await expect.poll(() => page.evaluate(key => localStorage.getItem(key), preferenceKey)).toBe('592');
 
-  await page.reload(); await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible(); await openPeople(page);
+  await page.reload(); await openWorkspaceView(page, 'Conversation'); await openPeople(page);
   await expect.poll(() => width(panel(page))).toBe(592);
   await separator(page).focus(); await page.keyboard.press('ArrowLeft'); await expect.poll(() => width(panel(page))).toBe(608);
   await page.keyboard.press('ArrowRight'); await expect.poll(() => width(panel(page))).toBe(592);
@@ -60,7 +61,7 @@ test('desktop panel dragging, keyboard resizing, and reset preserve a numeric pr
   expect(await width(page.locator('.work-surface'))).toBeGreaterThanOrEqual(400);
 
   await panel(page).getByRole('button', { name: 'Close people panel', exact: true }).click();
-  await page.getByRole('tab', { name: 'Overview', exact: true }).click(); await openPeople(page);
+  await openWorkspaceView(page, 'Overview'); await openPeople(page);
   await expect.poll(() => width(panel(page))).toBe(720);
   await separator(page).dblclick(); await expect.poll(() => width(panel(page))).toBe(480);
   await expect.poll(() => page.evaluate(key => localStorage.getItem(key), preferenceKey)).toBe('480');
@@ -79,10 +80,11 @@ test('Settings presets update an open panel and preserve the chosen width throug
   await expect(settings(page).getByRole('slider', { name: 'Right panel width', exact: true })).toHaveValue('640');
 
   await page.setViewportSize({ width: 1180, height: 1000 });
-  await expect.poll(() => width(panel(page))).toBe(540);
+  await expect.poll(async () => await width(panel(page)) + await width(page.locator('.work-surface'))).toBe(await page.locator('.resizable-panel-frame').evaluate(element => element.parentElement!.clientWidth));
+  await expect.poll(() => width(page.locator('.work-surface'))).toBe(400);
   const collapse = settings(page).getByRole('checkbox', { name: /^Collapse navigation/ });
   await collapse.check(); await expect.poll(() => width(panel(page))).toBe(640);
-  await collapse.uncheck(); await expect.poll(() => width(panel(page))).toBe(540);
+  await collapse.uncheck(); await expect.poll(() => width(page.locator('.work-surface'))).toBe(400);
   await expect(settings(page).getByRole('slider', { name: 'Right panel width', exact: true })).toHaveValue('640');
   await expect.poll(() => page.evaluate(key => localStorage.getItem(key), preferenceKey)).toBe('640');
   await settings(page).getByRole('button', { name: 'Close dialog', exact: true }).click();
@@ -126,8 +128,8 @@ test('a closed panel reads another tab’s saved width when it reopens without r
     if (path.startsWith('/api/') && path !== '/api/auth/session' && !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) writes.push(`${request.method()} ${path}`);
   });
   try {
-    await second.setViewportSize({ width: 1440, height: 1000 }); await second.goto('/');
-    await expect(second.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
+    await second.setViewportSize({ width: 1440, height: 1000 }); await second.goto('/?engagement=eng-northstar&view=overview');
+    await openWorkspaceView(second, 'Conversation');
     await second.getByRole('button', { name: 'Open settings', exact: true }).click();
     await settings(second).getByRole('button', { name: /^Extra wide.*640px/ }).click();
     await expect.poll(() => second.evaluate(key => localStorage.getItem(key), preferenceKey)).toBe('640');
@@ -174,7 +176,7 @@ test('a narrow desktop stacks readable surfaces and mobile Settings opens a full
   await page.keyboard.press('Shift+Tab'); expect(await peopleDialog.evaluate(element => element.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Tab'); expect(await peopleDialog.evaluate(element => element.contains(document.activeElement))).toBe(true);
   await assertNoOverflow(page); await page.keyboard.press('Escape'); await expect(peopleDialog).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeFocused();
+  await expect(page.locator('#workspace-heading')).toBeFocused();
   await page.getByRole('button', { name: 'Open settings', exact: true }).click();
   await expect(settings(page).getByRole('slider', { name: 'Right panel width', exact: true })).toHaveValue('560');
   await settings(page).getByRole('button', { name: 'Reset layout preferences', exact: true }).click();

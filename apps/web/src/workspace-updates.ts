@@ -24,7 +24,7 @@ export function createWorkspaceUpdates({ queryClient, engagementId, openStream, 
   delayMs?: number;
 }) {
   const engagementKey = ['engagement', engagementId] as const;
-  const keys: QueryKey[] = [engagementKey, ['messages'], ['dependency-plans', engagementId], ['dependency-plan'], ['work-readiness'], ['prerequisite-binding'], ['message-revisions'], ['delivery', engagementId], ['delivery-job'], ['budget', engagementId], ['engineering', engagementId], ['engineering-candidate'], ['engineering-context'], ['run-context'], ['artifact'], ['condition-source'], ['document-proposals'], ['document-proposal'], ['document-suggestion-requests'], ['document-suggestion-request']];
+  const keys: QueryKey[] = [engagementKey, ['messages'], ['inbox'], ['channel-management', engagementId], ['dependency-plans', engagementId], ['dependency-plan'], ['work-readiness'], ['prerequisite-binding'], ['message-revisions'], ['delivery', engagementId], ['delivery-job'], ['budget', engagementId], ['engineering', engagementId], ['engineering-candidate'], ['engineering-context'], ['run-context'], ['artifact'], ['condition-source'], ['document-proposals'], ['document-proposal'], ['document-suggestion-requests'], ['document-suggestion-request']];
   let disposed = false;
   let stream: WorkspaceEventStream | undefined;
   // Each exact query has an independent queue. In particular, a held private

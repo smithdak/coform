@@ -1,3 +1,4 @@
+import { openWorkspaceChannel, openWorkspaceView, workspaceLink } from './workspace-navigation';
 import { test, expect, type BrowserContext, type Page, type Request as BrowserRequest } from '@playwright/test';
 import { serve, type ServerType } from '@hono/node-server';
 import { randomUUID } from 'node:crypto';
@@ -56,7 +57,7 @@ async function login(context: BrowserContext, token: string, errors: string[]) {
   const page = await context.newPage(); page.setDefaultTimeout(15000); page.setDefaultNavigationTimeout(15000);
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(apiUrl); await page.getByLabel('Workspace access token').fill(token); await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await expect(page.getByRole('tab', { name: /^Documents/ })).toBeVisible(); return page;
+  await expect(page.locator('#workspace-heading')).toBeVisible(); return page;
 }
 async function command<T>(page: Page, path: string, method: string, body: unknown): Promise<T> {
   const response = await page.request.fetch(apiUrl + path, { method, headers: { Origin: apiUrl, 'Idempotency-Key': randomUUID() }, data: body });
@@ -138,8 +139,8 @@ test('two people keep one attributed thread beside a shared live draft without c
   expect((await read<{ document: SharedDocument }>(alex, '/api/documents/' + fixture.document.id)).document.acceptedArtifactId).toBe(fixture.accepted.id);
   expect((await read<BudgetProjection>(alex, '/api/engagements/eng-northstar/budget')).budget).toEqual(budget.budget);
   await alex.screenshot({ path: 'artifacts/screenshots/document-discussion-desktop.png', fullPage: true });
-  await alex.getByRole('tab', { name: 'Conversation', exact: true }).click(); await expect(pane(alex)).toHaveCount(0);
-  await alex.getByRole('button', { name: 'discovery', exact: true }).click();
+  await openWorkspaceView(alex, 'Conversation'); await expect(pane(alex)).toHaveCount(0);
+  await openWorkspaceChannel(alex, 'discovery');
   const message = alex.locator('.message').filter({ hasText: fixture.root.body }); await message.getByRole('button', { name: /1 reply/ }).click();
   await expect(message).toContainText(reply); expect(errors).toEqual([]);
 });
@@ -194,7 +195,7 @@ for (const phase of ['before authorization', 'after commit'] as const) test(`rev
   await Promise.all([...historyHandlers, sendHandled.promise]); await renderPendingResponses(jordan);
   await expect(pane(jordan)).toHaveCount(0); await expect(jordan.getByTestId('discussion-source-revision')).toHaveCount(0);
   await expect(jordan.getByText(fixture.root.body, { exact: true })).toHaveCount(0); await expect(jordan.getByText(text, { exact: true })).toHaveCount(0);
-  const documentsTab = jordan.getByRole('tab', { name: /^Documents/ });
+  const documentsTab = workspaceLink(jordan, 'Documents');
   if (await documentsTab.isVisible()) { await documentsTab.click(); await renderPendingResponses(jordan); await expect(pane(jordan)).toHaveCount(0); }
   expect((await jordan.request.get(apiUrl + channelPath)).status()).toBe(403); expect((await jordan.request.get(apiUrl + historyPath)).status()).toBe(403);
   const messages = await read<{ messages: MessageRevision[] }>(alex, channelPath);
@@ -236,14 +237,14 @@ test('pane changes preserve a pending live edit, and mobile replies retain draft
   await reply.fill(retainedDraft);
   await pane(alex).getByRole('button', { name: 'Close discussion' }).click(); await expect(pane(alex)).toHaveCount(0);
   await openDiscussion(alex); await expect(pane(alex).getByRole('textbox', { name: 'Write a reply' })).toHaveValue(retainedDraft); await sameEditor(alex);
-  await alex.getByRole('tab', { name: 'Conversation', exact: true }).click(); await expect(pane(alex)).toHaveCount(0);
+  await openWorkspaceView(alex, 'Conversation'); await expect(pane(alex)).toHaveCount(0);
   await alex.getByRole('button', { name: 'Open navigation', exact: true }).click();
-  await alex.getByRole('dialog', { name: 'Workspace navigation', exact: true }).getByRole('button', { name: 'discovery', exact: true }).click();
+  await openWorkspaceChannel(alex, 'discovery');
   await expect(alex.getByRole('heading', { name: 'discovery', exact: true })).toBeVisible();
   const originatingMessage = alex.locator('.message').filter({ hasText: fixture.root.body });
   await originatingMessage.getByRole('button', { name: /1 reply/ }).click();
   await expect(originatingMessage.getByRole('textbox', { name: 'Write a reply' })).toHaveValue(retainedDraft);
-  await alex.getByRole('tab', { name: /^Documents/ }).click(); await sameEditor(alex);
+  await openWorkspaceView(alex, 'Documents'); await sameEditor(alex);
   await openDiscussion(alex); await expect(pane(alex).getByRole('textbox', { name: 'Write a reply' })).toHaveValue(retainedDraft);
   await pane(alex).getByRole('button', { name: 'Close discussion' }).click(); await sameEditor(alex);
   expect((await read<{ messages: MessageRevision[] }>(alex, channelPath)).messages.filter(message => message.body === retainedDraft)).toHaveLength(0);

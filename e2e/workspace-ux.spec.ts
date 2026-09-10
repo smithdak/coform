@@ -1,14 +1,15 @@
+import { openWorkspaceChannel, openWorkspaceView } from './workspace-navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 
-const access = JSON.parse(await readFile(new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
+const access = JSON.parse(await readFile(process.env['COFORM_TEST_ACCESS_FILE'] ?? new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
 
 async function signIn(page: Page) {
-  await page.goto('/');
+  await page.goto('/?engagement=eng-northstar&view=overview');
   await page.getByLabel('Workspace access token').fill(access.tokens.alex);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
+  await openWorkspaceView(page, 'Conversation');
 }
 
 test('keyboard search opens authorized documents and work, and document filters recover from no results', async ({ page }) => {
@@ -54,16 +55,16 @@ test('keyboard search opens authorized documents and work, and document filters 
 
 test('conversation drafts survive tabs and channels, send once, and clear on sign-out', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('button', { name: 'general', exact: true }).click();
+  await openWorkspaceChannel(page, 'general');
   const composer = page.getByRole('textbox', { name: 'Message general', exact: true });
   const draft = `UX conversation ${randomUUID()}`;
   await composer.fill(draft);
-  await page.getByRole('tab', { name: /^Board/ }).click();
-  await page.getByRole('tab', { name: 'Conversation', exact: true }).click();
+  await openWorkspaceView(page, 'Board');
+  await openWorkspaceView(page, 'Conversation');
   await expect(composer).toHaveValue(draft);
-  await page.getByRole('button', { name: 'design', exact: true }).click();
+  await openWorkspaceChannel(page, 'design');
   await expect(page.getByRole('textbox', { name: 'Message design', exact: true })).toHaveValue('');
-  await page.getByRole('button', { name: 'general', exact: true }).click();
+  await openWorkspaceChannel(page, 'general');
   await expect(composer).toHaveValue(draft);
   await composer.press('Control+Enter');
   await expect(composer).toHaveValue('');
@@ -73,7 +74,7 @@ test('conversation drafts survive tabs and channels, send once, and clear on sig
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await page.getByLabel('Workspace access token').fill(access.tokens.alex);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await page.getByRole('button', { name: 'general', exact: true }).click();
+  await openWorkspaceChannel(page, 'general');
   await expect(composer).toHaveValue('');
 });
 
@@ -84,14 +85,16 @@ test('mobile navigation keeps keyboard focus inside, restores it, and the librar
   await open.click();
   const navigation = page.getByRole('dialog', { name: 'Workspace navigation' });
   await expect(navigation).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Close navigation', exact: true }).last()).toBeFocused();
+  const firstClient = navigation.getByRole('navigation', { name: 'Client spaces', exact: true }).getByRole('link').first();
+  await expect(firstClient).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(firstClient).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(navigation).toHaveCount(0);
   await expect(open).toBeFocused();
-  await page.getByRole('tab', { name: /^Documents/ }).click();
+  await openWorkspaceView(page, 'Documents');
   await expect(page.getByRole('searchbox', { name: 'Search documents' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: 'artifacts/screenshots/ux-library-mobile-verified.png' });
@@ -99,7 +102,7 @@ test('mobile navigation keeps keyboard focus inside, restores it, and the librar
 
 test('a committed message with a lost response retries the same command exactly once after navigation', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('button', { name: 'general', exact: true }).click();
+  await openWorkspaceChannel(page, 'general');
   const message = `UX lost-response message ${randomUUID()}`;
   const keys: string[] = [];
   let messagePath = '';
@@ -117,8 +120,8 @@ test('a committed message with a lost response retries the same command exactly 
   await page.getByRole('button', { name: 'Send message', exact: true }).click();
   await expect(page.getByText(/Delivery isn’t confirmed/)).toBeVisible();
   await expect(composer).toHaveAttribute('readonly');
-  await page.getByRole('tab', { name: /^Board/ }).click();
-  await page.getByRole('tab', { name: 'Conversation', exact: true }).click();
+  await openWorkspaceView(page, 'Board');
+  await openWorkspaceView(page, 'Conversation');
   await expect(composer).toHaveValue(message);
   await page.getByRole('button', { name: 'Send message', exact: true }).click();
   await expect(composer).toHaveValue('');
@@ -131,7 +134,7 @@ test('a committed message with a lost response retries the same command exactly 
 test('conversation resizing preserves latest-message following and an intentional reading position', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await signIn(page);
-  await page.getByRole('button', { name: 'general', exact: true }).click();
+  await openWorkspaceChannel(page, 'general');
   const stream = page.locator('.conversation-scroll');
   const distance = () => stream.evaluate((element) => element.scrollHeight - element.scrollTop - element.clientHeight);
   await expect.poll(distance).toBeLessThanOrEqual(2);
@@ -184,7 +187,7 @@ test('mobile mention menu fits a touch viewport and supports keyboard selection 
 
 test('work and thread links survive reload and browser history stays aligned with document selection', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('button', { name: 'general', exact: true }).click();
+  await openWorkspaceChannel(page, 'general');
   const lastMessage = page.locator('.message').last();
   await lastMessage.getByRole('button', { name: /^(Reply|\d+ repl)/ }).click();
   await expect(page).toHaveURL(/#thread=/);
@@ -197,7 +200,7 @@ test('work and thread links survive reload and browser history stays aligned wit
   await page.goBack();
   await expect(page).toHaveURL(threadUrl);
   await expect(page.getByRole('textbox', { name: 'Write a reply', exact: true })).toBeVisible();
-  await page.getByRole('tab', { name: /^Board/ }).click();
+  await openWorkspaceView(page, 'Board');
   await page.locator('.work-card').first().click();
   await expect(page).toHaveURL(/#work=/);
   const title = await page.getByRole('complementary', { name: 'Work details' }).getByRole('heading', { level: 2 }).textContent();
@@ -207,7 +210,7 @@ test('work and thread links survive reload and browser history stays aligned wit
   await expect(page.getByRole('complementary', { name: 'Work details' })).toHaveCount(0);
   await page.goBack();
   await expect(page.getByRole('complementary', { name: 'Work details' })).toContainText(title!);
-  await page.getByRole('tab', { name: /^Documents/ }).click();
+  await openWorkspaceView(page, 'Documents');
   await expect(page.getByRole('searchbox', { name: 'Search documents' })).toBeVisible();
   await page.locator('.document-card').first().click();
   await expect(page).toHaveURL(/#document=/);
@@ -221,7 +224,7 @@ test('work and thread links survive reload and browser history stays aligned wit
 
 test('cancelling document link navigation preserves the draft and restores its matching URL', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('tab', { name: /^Documents/ }).click();
+  await openWorkspaceView(page, 'Documents');
   await page.getByRole('button', { name: 'New document', exact: true }).click();
   await page.getByLabel('Document title').fill(`UX navigation draft ${randomUUID().slice(0, 8)}`);
   await page.getByRole('button', { name: 'Create document', exact: true }).click();
@@ -248,7 +251,7 @@ test('cancelling document link navigation preserves the draft and restores its m
 test('mobile work and people panels contain focus and restore their trigger on close', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page);
-  await page.getByRole('tab', { name: /^Board/ }).click();
+  await openWorkspaceView(page, 'Board');
   const work = page.locator('.work-card').first();
   await work.click();
   const details = page.getByRole('dialog', { name: 'Work details', exact: true });
@@ -270,7 +273,7 @@ test('mobile work and people panels contain focus and restore their trigger on c
   expect(await people.evaluate((element) => element.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Escape');
   await expect(people).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: /^Board/ })).toBeFocused();
+  await expect(page.locator('#workspace-heading')).toBeFocused();
 });
 
 test('overview review count opens the complete queue and keeps its filter through reload and work selection', async ({ page }) => {
@@ -278,7 +281,7 @@ test('overview review count opens the complete queue and keeps its filter throug
   const snapshot = await (await page.request.get('/api/engagements/eng-northstar')).json() as { workItems: Array<{ id: string; status: string }> };
   const expected = snapshot.workItems.filter((item) => ['verifying', 'waiting-for-decision'].includes(item.status));
   expect(expected.length).toBeGreaterThan(0);
-  await page.getByRole('tab', { name: 'Overview', exact: true }).click();
+  await openWorkspaceView(page, 'Overview');
   await page.getByRole('button', { name: /^In review / }).click();
   await expect(page).toHaveURL(/#status=review$/);
   await expect(page.getByRole('combobox', { name: 'Filter by status' })).toHaveValue('review');

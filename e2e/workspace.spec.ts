@@ -1,14 +1,16 @@
+import { openWorkspaceView, workspaceLink } from './workspace-navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 
 type Access = { tokens: { alex: string; jordan: string; morgan: string } };
-const access = JSON.parse(await readFile(new URL('../data/local-access.json', import.meta.url), 'utf8')) as Access;
+const access = JSON.parse(await readFile(process.env['COFORM_TEST_ACCESS_FILE'] ?? new URL('../data/local-access.json', import.meta.url), 'utf8')) as Access;
 async function signIn(page: Page, person: keyof Access['tokens']) {
-  await page.goto('/');
+  await page.goto(`/?engagement=${person === 'morgan' ? 'eng-cedar' : 'eng-northstar'}&view=overview`);
   await page.getByLabel('Workspace access token').fill(access.tokens[person]);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await expect(page.getByRole('tab', { name: 'Conversation' })).toBeVisible();
+  if (person === 'morgan') await expect(page.locator('#workspace-heading')).toHaveText('Overview');
+  else await openWorkspaceView(page, 'Conversation');
 }
 
 test('two people share durable conversation and create revision-bound work from it', async ({ browser }) => {
@@ -29,7 +31,7 @@ test('two people share durable conversation and create revision-bound work from 
     await alex.getByRole('textbox', { name: 'Objective', exact: true }).fill('Prepare a requirement with an explicit acceptance example.');
     await alex.getByRole('dialog').getByRole('button', { name: 'Create work' }).click();
     await expect(alex.getByRole('heading', { name: title })).toBeVisible();
-    await jordan.getByRole('tab', { name: /Board/ }).click();
+    await openWorkspaceView(jordan, 'Board');
     await expect(jordan.getByRole('heading', { name: title })).toBeVisible();
     await jordan.reload();
     await expect(jordan.getByRole('heading', { name: title })).toBeVisible();
@@ -43,7 +45,7 @@ test('collaborative edits and deletions get durable receipts and immutable accep
   const alex = await first.newPage(); const jordan = await second.newPage();
   try {
     await Promise.all([signIn(alex, 'alex'), signIn(jordan, 'jordan')]);
-    await alex.getByRole('tab', { name: /Documents/ }).click();
+    await openWorkspaceView(alex, 'Documents');
     await alex.getByRole('button', { name: 'New document', exact: true }).click();
     const title = `Concurrent brief ${randomUUID().slice(0, 8)}`;
     await alex.getByLabel('Document title').fill(title);
@@ -54,7 +56,7 @@ test('collaborative edits and deletions get durable receipts and immutable accep
     await expect(left).toBeEditable();
     await left.fill('A shared campaign brief.');
     await expect(alex.getByText(/Durably saved/)).toBeVisible();
-    await jordan.getByRole('tab', { name: /Documents/ }).click();
+    await openWorkspaceView(jordan, 'Documents');
     await jordan.getByRole('button').filter({ has: jordan.getByRole('heading', { name: title, exact: true }) }).click();
     const right = jordan.getByRole('textbox', { name: 'Live document content' });
     await expect(right).toBeEditable();
@@ -88,7 +90,7 @@ test('collaborative edits and deletions get durable receipts and immutable accep
 
 test('a separate client cannot retrieve or mutate the other engagement', async ({ page }) => {
   await signIn(page, 'morgan');
-  await expect(page.getByRole('button', { name: 'Northstar', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Client spaces', exact: true }).getByRole('link', { name: /Northstar.*client space/i })).toHaveCount(0);
   const denied = await page.request.get('/api/engagements/eng-northstar');
   expect(denied.status()).toBe(403);
   expect(await denied.text()).not.toContain('Campaign');
@@ -102,7 +104,7 @@ test('installed workspace applies an attributed suggestion to both editors and r
   for (const page of [alex, jordan]) { page.setDefaultTimeout(15_000); page.setDefaultNavigationTimeout(15_000); page.on('pageerror', (error) => errors.push(error.message)); }
   try {
     await Promise.all([signIn(alex, 'alex'), signIn(jordan, 'jordan')]);
-    await alex.getByRole('tab', { name: /^Documents/ }).click();
+    await openWorkspaceView(alex, 'Documents');
     await alex.getByRole('button', { name: 'New document', exact: true }).click();
     const title = `Installed suggestion ${randomUUID().slice(0, 8)}`;
     await alex.getByLabel('Document title').fill(title);
@@ -117,7 +119,7 @@ test('installed workspace applies an attributed suggestion to both editors and r
     await alex.getByRole('button', { name: /^Accept v/ }).click();
     const acceptedResponse = await accepting; expect(acceptedResponse.ok()).toBe(true);
     const accepted = await acceptedResponse.json() as { artifact: { id: string; body: string; digest: string } };
-    await jordan.getByRole('tab', { name: /^Documents/ }).click();
+    await openWorkspaceView(jordan, 'Documents');
     await jordan.getByRole('button').filter({ has: jordan.getByRole('heading', { name: title, exact: true }) }).click();
     const right = jordan.getByRole('textbox', { name: 'Live document content' });
     await expect(right).toHaveText('A practical delivery plan.');
@@ -182,18 +184,19 @@ test('installed workspace applies an attributed suggestion to both editors and r
   } finally { await first.close(); await second.close(); }
 });
 
-test('manual drafts survive keyboard tab navigation and the workspace works on mobile', async ({ page }) => {
+test('manual drafts survive keyboard sidebar navigation and the workspace works on mobile', async ({ page }) => {
   await signIn(page, 'alex');
-  await page.getByRole('tab', { name: /Documents/ }).click();
+  await openWorkspaceView(page, 'Documents');
   await page.getByRole('button', { name: 'New document', exact: true }).click();
   await page.getByLabel('Document title').fill(`Draft retention ${randomUUID().slice(0, 8)}`);
   await page.getByRole('button', { name: 'Create document', exact: true }).click();
   const editor = page.getByRole('textbox', { name: 'Document content', exact: true });
   await editor.fill('This unsaved draft must survive a tab switch.');
-  await page.getByRole('tab', { name: /Documents/ }).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', { name: /Documents/ }).click();
+  await workspaceLink(page, 'Documents').focus();
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Shift+Tab');
+  await expect(workspaceLink(page, 'Overview')).toBeFocused(); await page.keyboard.press('Enter');
+  await expect(workspaceLink(page, 'Overview')).toHaveAttribute('aria-current', 'page');
+  await openWorkspaceView(page, 'Documents');
   await expect(editor).toHaveText('This unsaved draft must survive a tab switch.');
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByRole('button', { name: 'Save draft' })).toBeDisabled();

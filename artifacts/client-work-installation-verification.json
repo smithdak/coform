@@ -1,0 +1,53 @@
+{
+  "checkedAt": "2026-09-10T18:31:43.503113+00:00",
+  "before": "artifacts/client-work-installation-before.json",
+  "after": "artifacts/client-work-installation-after.json",
+  "image": "sha256:1c31c2f1f46aa1352a8b01b556bf860cf761adad224cf38b1ae57edb00de94a0",
+  "sourceFingerprint": "a0ae856f83f993fd79c5732cf0c87efe9f9897ee61d26462770c3e47984206e9",
+  "installedSource": "artifacts/client-work-installed-source-verification.json",
+  "equalBeforeAfter": {
+    "budget": true,
+    "canonical": true,
+    "acceptedArtifact": true,
+    "retainedConfiguration": true,
+    "engineeringJobs": true,
+    "deliveryJobs": true,
+    "activeReleases": true,
+    "historicalCanonicalRecord": true
+  },
+  "servicesRunning": 6,
+  "applicationContainersOnSameImage": 4,
+  "allowance": {
+    "revision": 163,
+    "remainingRuntimeSeconds": 600,
+    "remainingAttempts": 2,
+    "activeReservations": 0
+  },
+  "providerInvocations": 0,
+  "installedDomainWritesDuringVerification": 0,
+  "additions": [
+    "Dedicated native bridge service actor configured by API startup.",
+    "Private native bridge configuration and empty per-actor provider profiles on operator host."
+  ],
+  "limits": [
+    "Provider sign-in and live native turns remain unverified.",
+    "Read observations are separate authorized queries, not one database snapshot.",
+    "Historical records compared are explicitly listed in the before and after records."
+  ],
+  "browser": {
+    "record": "artifacts/client-work-installed-browser.json",
+    "status": "passed",
+    "checks": 10,
+    "screenshots": 11,
+    "providerStatus": {
+      "codex": "sign-in-required",
+      "claude": "sign-in-required"
+    }
+  },
+  "nativeBridge": {
+    "unit": "coform-harness.service",
+    "supervision": "transient user service, restart-on-failure",
+    "bind": "172.20.0.1:3104",
+    "bootPersistent": false
+  }
+}

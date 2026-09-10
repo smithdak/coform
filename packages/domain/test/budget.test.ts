@@ -15,6 +15,21 @@ const stopped = { now, executionStopped: true, observedMinor: null, observedRunt
 const authority = { ...worker, executionId: request.executionId, attemptId: request.attemptId };
 
 describe('persisted execution reservations', () => {
+  it('bounds subscription harness turns independently while retaining shared attempt accounting and older execution limits', () => {
+    const account = { ...budget, runtimeLimitSeconds: 5_000 };
+    const admitted = reserveBudget(account, { ...request, executionKind: 'harness', workItemId: 'native-session', runtimeSeconds: 3600 });
+    expect(admitted.reservation).toMatchObject({ executionKind: 'harness', runtimeSeconds: 3600, generationUnits: 1, moneyStatus: 'not-applicable', observedMinor: null });
+    const dispatched = dispatchBudget(admitted.budget, admitted.reservation, worker);
+    expect(dispatched.budget).toMatchObject({ consumedRuntimeSeconds: 3600, consumedGenerations: 1, activeReservations: 1 });
+    expect(dispatched.reservation.deadlineAt).toBe('2026-09-09T13:00:00.000Z');
+    expect(() => reserveBudget(account, { ...request, executionKind: 'harness', runtimeSeconds: 29 })).toThrow('bounded runtime');
+    expect(() => reserveBudget(account, { ...request, executionKind: 'harness', runtimeSeconds: 3601 })).toThrow('bounded runtime');
+    for (const executionKind of ['document', 'engineering', 'delivery-build'] as const) {
+      expect(() => reserveBudget(account, { ...request, executionKind, runtimeSeconds: 121 })).toThrow('bounded runtime');
+      expect(BudgetReservationSchema.safeParse({ ...admitted.reservation, executionKind }).success).toBe(false);
+    }
+  });
+
   it('charges full allowance at dispatch once and never refunds a quick successful attempt', () => {
     const reserved = reserveBudget(budget, request);
     expect(reserved.budget).toMatchObject({ reservedRuntimeSeconds: 60, consumedRuntimeSeconds: 0, reservedGenerations: 1, activeReservations: 1, revision: 2 });

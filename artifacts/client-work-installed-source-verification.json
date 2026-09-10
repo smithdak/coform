@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-09-10T18:31:00.027116+00:00",
+  "filesCompared": 367,
+  "mismatches": [],
+  "sourceFingerprint": "a0ae856f83f993fd79c5732cf0c87efe9f9897ee61d26462770c3e47984206e9",
+  "manifest": "artifacts/client-work-source-manifest.json",
+  "image": "sha256:1c31c2f1f46aa1352a8b01b556bf860cf761adad224cf38b1ae57edb00de94a0",
+  "filesInManifest": 368,
+  "excludedFromImage": [
+    {
+      "path": ".env.example",
+      "reason": "The checked-in Docker ignore pattern .env.* excludes the operator environment template from the image. Its local source hash remains in the manifest."
+    }
+  ]
+}

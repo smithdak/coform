@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "verifiedAt": "2026-09-10T18:28:26.464486Z",
+  "milestone": "client-spaces-team-work-native-harness",
+  "installed": true,
+  "scope": "Source validation only. Full workspace gate plus subsequent focused web tests/build; browser and installation verification are separately linked records.",
+  "source": {
+    "gitHeadAtRecording": "a0a531519c77276021a6ef470b83370fe9bfa463",
+    "includesUncommittedImplementation": true,
+    "binding": "SHA256 digests bind the exact retained check logs. A final installation source manifest is not asserted by this record."
+  },
+  "checks": {
+    "standard": {
+      "command": "pnpm check",
+      "evidence": {
+        "path": "artifacts/client-work-source-check.log",
+        "sha256": "7356044eb1a5273a91e500f0786ebae29b447a104d83570749f2632968aff465",
+        "completedBy": "2026-09-10T18:20:21.651403Z"
+      },
+      "strictPackages": 16,
+      "builtPackages": 16,
+      "operatorScriptsStrict": true,
+      "testTaskCount": 24,
+      "packageTestsPassed": 761,
+      "localSetupTestsPassed": 3,
+      "totalTestsPassed": 764,
+      "skipped": 7,
+      "failed": 0,
+      "packages": [
+        {
+          "name": "@coform/persistence",
+          "passed": 7,
+          "skipped": 0,
+          "total": 7
+        },
+        {
+          "name": "@coform/workflows",
+          "passed": 11,
+          "skipped": 0,
+          "total": 11
+        },
+        {
+          "name": "@coform/contracts",
+          "passed": 34,
+          "skipped": 0,
+          "total": 34
+        },
+        {
+          "name": "@coform/domain",
+          "passed": 180,
+          "skipped": 0,
+          "total": 180
+        },
+        {
+          "name": "@coform/runtime-api",
+          "passed": 6,
+          "skipped": 0,
+          "total": 6
+        },
+        {
+          "name": "@coform/delivery",
+          "passed": 38,
+          "skipped": 2,
+          "total": 40
+        },
+        {
+          "name": "@coform/document-sync",
+          "passed": 36,
+          "skipped": 0,
+          "total": 36
+        },
+        {
+          "name": "@coform/harness",
+          "passed": 34,
+          "skipped": 0,
+          "total": 34
+        },
+        {
+          "name": "@coform/delivery-worker",
+          "passed": 11,
+          "skipped": 0,
+          "total": 11
+        },
+        {
+          "name": "@coform/runner",
+          "passed": 38,
+          "skipped": 0,
+          "total": 38
+        },
+        {
+          "name": "@coform/workflow-worker",
+          "passed": 19,
+          "skipped": 0,
+          "total": 19
+        },
+        {
+          "name": "@coform/runtime-engineering",
+          "passed": 17,
+          "skipped": 0,
+          "total": 17
+        },
+        {
+          "name": "@coform/api",
+          "passed": 198,
+          "skipped": 5,
+          "total": 203
+        },
+        {
+          "name": "@coform/web",
+          "passed": 114,
+          "skipped": 0,
+          "total": 114
+        },
+        {
+          "name": "@coform/realtime",
+          "passed": 1,
+          "skipped": 0,
+          "total": 1
+        },
+        {
+          "name": "@coform/engineering-worker",
+          "passed": 17,
+          "skipped": 0,
+          "total": 17
+        }
+      ],
+      "cacheNote": "Turborepo replayed matching cached entries for unchanged tasks; cached checks are not fresh executions. The standard API run used the default isolated PGlite profile."
+    },
+    "finalWebTests": {
+      "command": "pnpm --filter @coform/web test",
+      "evidence": {
+        "path": "artifacts/client-work-web-final.log",
+        "sha256": "678249b251bcc6e5ec42c9d5a7960cbbc2e650724d9d5e7d4acd8c10ff41bd25",
+        "completedBy": "2026-09-10T18:20:59.644588Z"
+      },
+      "filesPassed": 19,
+      "passed": 114,
+      "failed": 0,
+      "note": "Focused web recheck after the full source gate; not added to the 764 unique source-test total."
+    },
+    "finalWebBuild": {
+      "command": "pnpm --filter @coform/web build",
+      "evidence": {
+        "path": "artifacts/client-work-web-build-final.log",
+        "sha256": "a6f058c8716f6092dc3e277da546a66bc02bc73587d90286b0dda7eaef33e360",
+        "completedBy": "2026-09-10T18:21:00.626489Z"
+      },
+      "strict": true,
+      "built": true,
+      "transformedModules": 2499,
+      "viteVersion": "8.2.2",
+      "buildMilliseconds": 426,
+      "warnings": [
+        "The Documents JavaScript chunk is 581.89 kB minified, exceeding the 500 kB advisory chunk threshold. The build completed successfully."
+      ]
+    }
+  },
+  "standardSkips": [
+    {
+      "package": "@coform/api",
+      "count": 5,
+      "reason": "PostgreSQL concurrency/commit-order cases require TEST_DATABASE_URL and did not run in the standard PGlite profile."
+    },
+    {
+      "package": "@coform/delivery",
+      "count": 2,
+      "reason": "Offline Docker build/deadline cases require COFORM_DELIVERY_DOCKER_IMAGE and did not run in this standard gate."
+    }
+  ],
+  "focusedCapabilityEvidence": {
+    "harnessApi": {
+      "passed": 10,
+      "profile": "Injected fake bridge; private scope/owner authority, durable request recovery, shared allowance, exact stop receipts and native Inbox attention."
+    },
+    "channelAndInboxApi": {
+      "passed": 9,
+      "profile": "Isolated database; channel creation/rename/archive/restore, current ACLs, retained history, per-user read state and client-space filtering."
+    },
+    "harnessPackage": {
+      "passed": 34,
+      "profile": "Injected providers, temporary protocol processes/files, store and workspace protocol tests. No live Codex/Claude account turn."
+    },
+    "processLifetime": {
+      "passed": 4,
+      "profile": "Actual temporary Node processes: abrupt parent death, original deadline, owner cancellation with confirmed group stop, and EPERM with uncertain receipt."
+    }
+  },
+  "boundaries": {
+    "liveProviderLoginVerified": false,
+    "liveSubscriptionTurnVerified": false,
+    "providerAccountsUsedByEvidence": false,
+    "hostIsolation": "Trusted local/operator host. Private application profiles and worktrees are not an OS boundary between mutually untrusted users.",
+    "budget": "Native turn admission reserves shared runtime, attempts and concurrency. Subscription money is not-applicable; no measured provider token or monetary usage is invented.",
+    "postgresEvidenceIncluded": false,
+    "installedExecutionEvidenceIncluded": false
+  },
+  "finalBrowser": {
+    "status": "passed",
+    "record": "artifacts/client-work-browser-verification.json",
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0
+  },
+  "installation": {
+    "status": "passed",
+    "record": "artifacts/client-work-installation-verification.json",
+    "note": "Image source identity, existing installation state and ten read-only installed browser checks pass. Live subscription login and turns remain unverified."
+  }
+}

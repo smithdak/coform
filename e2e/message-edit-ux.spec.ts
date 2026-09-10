@@ -1,9 +1,10 @@
+import { openWorkspaceChannel, openWorkspaceView } from './workspace-navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import type { MessageRevision } from '../packages/contracts/src/index.js';
 
-const access = JSON.parse(await readFile(new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
+const access = JSON.parse(await readFile(process.env['COFORM_TEST_ACCESS_FILE'] ?? new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
 const engagementPath = '/api/engagements/eng-northstar';
 const messagesPath = '/api/channels/channel-general/messages';
 type Command = { key: string; body: string };
@@ -18,11 +19,11 @@ async function executionState(page: Page) {
 }
 
 async function fixture(page: Page) {
-  await page.goto('/');
+  await page.goto('/?engagement=eng-northstar&view=overview');
   await page.getByLabel('Workspace access token').fill(access.tokens.alex);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'general', exact: true }).click();
+  await openWorkspaceView(page, 'Conversation');
+  await openWorkspaceChannel(page, 'general');
   const body = `Synthetic message edit ${randomUUID()}. Human discussion only; no execution requested.`;
   const created = await page.request.post(messagesPath, { headers: { Origin: new URL(page.url()).origin, 'Idempotency-Key': randomUUID() }, data: { body, mentions: [] } });
   expect(created.status()).toBe(201);
@@ -65,8 +66,8 @@ test('a committed message edit survives navigation and retries its original revi
     await article.getByRole('button', { name: 'Save revision', exact: true }).click();
     await expect.poll(() => committed).toBe(true);
     await expect(editor).toBeDisabled();
-    await page.getByRole('tab', { name: /^Board(?:\s|$)/ }).click({ timeout: 15_000 });
-    await page.getByRole('tab', { name: 'Conversation', exact: true }).click();
+    await openWorkspaceView(page, 'Board');
+    await openWorkspaceView(page, 'Conversation');
     await expect(editor).toHaveValue(replacement);
     await expect(editor).toBeDisabled();
     release();

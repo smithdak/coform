@@ -1,8 +1,9 @@
+import { openWorkspaceView } from './workspace-navigation';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { BudgetProjectionSchema, type BudgetProjection } from '../packages/contracts/src/index.js';
 
-const access = JSON.parse(await readFile(new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string; jordan: string } };
+const access = JSON.parse(await readFile(process.env['COFORM_TEST_ACCESS_FILE'] ?? new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string; jordan: string } };
 const budgetPath = '/api/engagements/eng-northstar/budget';
 type Policy = { expectedRevision: number; limitMinor: number; runtimeLimitSeconds: number; generationLimit: number; concurrencyLimit: number };
 type Command = { method: string; key: string; body: string };
@@ -91,10 +92,10 @@ async function budgetFixture(page: Page) {
 }
 
 async function signIn(page: Page, actor: 'alex' | 'jordan') {
-  await page.goto('/');
+  await page.goto('/?engagement=eng-northstar&view=overview');
   await page.getByLabel('Workspace access token').fill(access.tokens[actor]);
   await page.getByRole('button', { name: 'Enter workspace', exact: true }).click();
-  await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
+  await openWorkspaceView(page, 'Conversation');
 }
 
 async function openExecutionSettings(page: Page) {

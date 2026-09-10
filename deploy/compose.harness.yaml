@@ -1,0 +1,6 @@
+# The subscription clients run on the operator host in private user profiles.
+# For Docker, bind the harness to the private coform_default gateway; see the guide.
+services:
+  api:
+    env_file:
+      - ../data/harness/api.env

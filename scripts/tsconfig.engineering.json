@@ -1,6 +1,10 @@
 {
   "extends": "../tsconfig.base.json",
-  "compilerOptions": { "types": ["node"] },
+  "compilerOptions": {
+    "types": [
+      "node"
+    ]
+  },
   "files": [
     "engineering-fixture.ts",
     "engineering-proof.ts",
@@ -19,6 +23,9 @@
     "verify-dispatcher-budget-restart.ts",
     "verify-dispatcher-ambiguity.ts",
     "fixtures/dispatcher-probe.ts",
-    "verify-dispatcher-authority.ts"
+    "verify-dispatcher-authority.ts",
+    "setup-harness.ts",
+    "start-harness.ts",
+    "client-work-fixture.ts"
   ]
 }

@@ -64,7 +64,7 @@ function ExecutionPolicyForm({ engagementId, actor, projection, budgetUnavailabl
   const fields: Array<{ field: ExecutionLimitField; label: string; help: string }> = [
     { field: 'limitMinor', label: `Provider allowance (${projection.budget.currency} minor units)`, help: 'Total monetary admission limit for this accounting period. Provider charges and holds remain recorded.' },
     { field: 'runtimeLimitSeconds', label: 'Runtime allowance (seconds)', help: 'Total shared allowance. Each execution reserves a fixed duration, charged when it starts.' },
-    { field: 'generationLimit', label: 'Execution attempts', help: 'Total document, engineering and build attempts. Already charged and reserved attempts count toward this limit.' },
+    { field: 'generationLimit', label: 'Execution attempts', help: 'Total native harness turns, document, engineering and build attempts. Already charged and reserved attempts count toward this limit.' },
     { field: 'concurrencyLimit', label: 'Concurrent executions', help: 'Maximum shared execution slots. Active and uncertain executions may hold a slot.' },
   ];
   async function refresh(): Promise<BudgetProjection> {

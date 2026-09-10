@@ -1,27 +1,28 @@
+import { openWorkspaceView } from './workspace-navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 
-const access = JSON.parse(await readFile(new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
+const access = JSON.parse(await readFile(process.env['COFORM_TEST_ACCESS_FILE'] ?? new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
 const engagementPath = '/api/engagements/eng-northstar';
 type Kind = 'document' | 'work';
 type Created = { id: string; title: string; revision: number; content?: string; status?: string; customerAcceptance?: string; assignee?: { kind: string } };
 type Snapshot = { documents: Created[]; workItems: Created[]; runs: Array<{ workItemId: string }> };
 
 async function signIn(page: Page) {
-  await page.goto('/');
+  await page.goto('/?engagement=eng-northstar&view=overview');
   await page.getByLabel('Workspace access token').fill(access.tokens.alex);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
+  await openWorkspaceView(page, 'Conversation');
 }
 
 async function fillCreation(page: Page, kind: Kind, title: string) {
   if (kind === 'document') {
-    await page.getByRole('tab', { name: /^Documents/ }).click();
+    await openWorkspaceView(page, 'Documents');
     await page.getByRole('button', { name: 'New document', exact: true }).click();
     await page.getByLabel('Document title', { exact: true }).fill(title);
   } else {
-    await page.getByRole('button', { name: 'New work', exact: true }).click();
+    await page.getByRole('button', { name: 'New task', exact: true }).click();
     await page.getByLabel('Work title', { exact: true }).fill(title);
     await page.getByLabel('Objective', { exact: true }).fill('Synthetic browser recovery check. Keep this human-owned work proposed; do not start any execution.');
     await expect(page.getByRole('combobox', { name: 'Assign to', exact: true })).toHaveValue('');

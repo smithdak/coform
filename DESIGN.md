@@ -186,3 +186,12 @@ Review surfaces keep business condition definitions, evidence, and the resulting
 - Don't treat a source token, screenshot, or passing isolated test as proof that the full UX workstream is complete.
 - Don't hide a changed source or authorization failure behind a stale successful view.
 - Don't use automatic retries or layout changes to silently renew a person's review of a different version.
+
+
+## Client spaces and native Work
+
+A narrow far-left client rail establishes the current client. The adjacent sidebar carries Team/Work and each surface's navigation. Team defaults to Overview; Inbox is always one navigation step away. Channel management remains next to the channel list. Main navigation uses real links with current-page state, including a keyboard-accessible mobile drawer.
+
+Work uses a session list, a readable conversation and prompt composer, and an expandable provider trajectory. The trace defaults open on wide desktops, shares the adjustable 480px panel preference, and stacks when the conversation cannot retain 400px. Raw records remain available behind deliberate disclosure. Agent Markdown uses readable paragraphs, lists, code blocks, and tables. A visible approval banner points to the exact request; the client Inbox also exposes pending requests without equating read state with approval. Account sign-in lives under Agents & execution and in Work's agent connections.
+
+Native account status comes from the provider client. Model labels are provider aliases; the UI does not invent usage totals or successful execution. Private session identity is tied to the current human and full engagement scope.

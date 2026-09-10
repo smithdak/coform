@@ -1,0 +1,647 @@
+{
+  "checkedAt": "2026-09-10T18:30:22.487Z",
+  "profile": "read-only-installed-ux-pre-update",
+  "readiness": {
+    "database": {
+      "status": "ready",
+      "kind": "postgres"
+    },
+    "workflow": {
+      "status": "configured"
+    },
+    "runner": {
+      "status": "configured"
+    },
+    "providers": {
+      "status": "unconfigured"
+    }
+  },
+  "budget": {
+    "budget": {
+      "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+      "scope": {
+        "organizationId": "org-coform",
+        "workspaceId": "workspace-studio",
+        "clientId": "client-northstar",
+        "clientSpaceId": "space-northstar",
+        "engagementId": "eng-northstar"
+      },
+      "revision": 163,
+      "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+      "historicalUsage": "unmetered",
+      "currency": "USD",
+      "limitMinor": 0,
+      "reservedMinor": 0,
+      "observedMinor": 0,
+      "unknownUsage": false,
+      "runtimeLimitSeconds": 4500,
+      "reservedRuntimeSeconds": 0,
+      "consumedRuntimeSeconds": 3900,
+      "generationLimit": 30,
+      "reservedGenerations": 0,
+      "consumedGenerations": 28,
+      "concurrencyLimit": 2,
+      "activeReservations": 0
+    },
+    "availableRuntimeSeconds": 600,
+    "availableGenerations": 2,
+    "availableConcurrency": 2,
+    "unknownMoneyReservations": 0,
+    "activeLegacyHolds": 0
+  },
+  "containers": [
+    {
+      "service": "api",
+      "id": "d91f0ea89fe6e572e701ec0a7f8aab24816d1ce4f43ccafb1d52d6592388b991",
+      "image": "sha256:1c31c2f1f46aa1352a8b01b556bf860cf761adad224cf38b1ae57edb00de94a0",
+      "running": true,
+      "startedAt": "2026-09-10T18:29:00.619244919Z",
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "coform_artifact-data",
+          "destination": "/app/data"
+        }
+      ]
+    },
+    {
+      "service": "postgres",
+      "id": "de2100f89eb64d1f4d014da008d0e2693cef39219d7360c75a27449ae998ae79",
+      "image": "sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7",
+      "running": true,
+      "startedAt": "2026-09-09T13:14:28.974943461Z",
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "coform_postgres-data",
+          "destination": "/var/lib/postgresql"
+        }
+      ]
+    },
+    {
+      "service": "realtime",
+      "id": "6f3a768efc6998e43f1d19b22f4bc3832cdd873057c4d9823a2d8f3a8a04bd89",
+      "image": "sha256:1c31c2f1f46aa1352a8b01b556bf860cf761adad224cf38b1ae57edb00de94a0",
+      "running": true,
+      "startedAt": "2026-09-10T18:29:00.928258786Z",
+      "mounts": []
+    },
+    {
+      "service": "runner",
+      "id": "00abdd1e3e46805bbdfc16008c2008e0b0b9bf762971646336cd1a0563279471",
+      "image": "sha256:1c31c2f1f46aa1352a8b01b556bf860cf761adad224cf38b1ae57edb00de94a0",
+      "running": true,
+      "startedAt": "2026-09-10T18:29:00.931639899Z",
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "coform_runner-data",
+          "destination": "/app/data"
+        }
+      ]
+    },
+    {
+      "service": "temporal",
+      "id": "25bea997bf7d0cd4951937d645f8d1d895d1da3c1088e372a09d86b686b93031",
+      "image": "sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0",
+      "running": true,
+      "startedAt": "2026-09-09T13:18:20.669029386Z",
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "coform_temporal-home",
+          "destination": "/home/temporal"
+        }
+      ]
+    },
+    {
+      "service": "workflow-worker",
+      "id": "881a89e3eed158e3541e92cc958ca4647263dc22fb1d755761dc0b9228e69ae6",
+      "image": "sha256:1c31c2f1f46aa1352a8b01b556bf860cf761adad224cf38b1ae57edb00de94a0",
+      "running": true,
+      "startedAt": "2026-09-10T18:29:03.961179808Z",
+      "mounts": []
+    }
+  ],
+  "canonical": {
+    "documentId": "document-brief",
+    "revision": 4,
+    "durableRevision": 4,
+    "stateRevision": 4,
+    "stateDigest": "b8427fcf9870662cd6f71cbb6b997130fb66d8b4293aa52dbc8565da0ec7188b",
+    "updateDigest": "85cf48291e89ce8de4afc0595a40b92789573b156133ee24ef15488728ba5970",
+    "contentDigest": "80ff77e8fa6b0cb5fb4bf1109ccf6766b7e576ff6fd34c4060d511d4d3f52f27",
+    "contentSha256": "80ff77e8fa6b0cb5fb4bf1109ccf6766b7e576ff6fd34c4060d511d4d3f52f27",
+    "contributors": [
+      {
+        "id": "human-alex",
+        "kind": "human"
+      }
+    ],
+    "attributionComplete": false,
+    "appliedProposalIds": []
+  },
+  "acceptedArtifact": {
+    "id": "ae449cbe-102e-4b80-ae5e-6769e8e583d3",
+    "documentId": "document-brief",
+    "digest": "80ff77e8fa6b0cb5fb4bf1109ccf6766b7e576ff6fd34c4060d511d4d3f52f27",
+    "sourceRevision": 3,
+    "contributors": [
+      {
+        "id": "human-alex",
+        "kind": "human"
+      }
+    ],
+    "attributionComplete": false,
+    "appliedProposalIds": []
+  },
+  "historicalCanonicalRecord": {
+    "path": "artifacts/dispatcher-reupgrade-verification.json",
+    "sha256": "82db03e58af1e1d385dc8492fb4cf6abdbe6abceb433ad527f22e7984e505dae"
+  },
+  "retainedConfiguration": {
+    "record": "artifacts/dispatcher-retained-configuration-before.json",
+    "files": [
+      {
+        "path": "data/business-acceptance/conformance-proof.json",
+        "sha256": "4aab3d642eaec3fac91a3b57db5ba0ab0c1261afe9cfc2182ff2d8b37211b249",
+        "currentSha256": "4aab3d642eaec3fac91a3b57db5ba0ab0c1261afe9cfc2182ff2d8b37211b249"
+      },
+      {
+        "path": "data/business-acceptance/delivery-worker.json",
+        "sha256": "c226c1a5fac14f6ccf997b0d562d754cfe491ac47ae2c5e3c6a006656f0ebbd5",
+        "currentSha256": "c226c1a5fac14f6ccf997b0d562d754cfe491ac47ae2c5e3c6a006656f0ebbd5"
+      },
+      {
+        "path": "data/business-acceptance/fixture.json",
+        "sha256": "2937ca00017e6132e66ef37b7ed5965afabb9dc3a10e7fa4b0938a312718f64c",
+        "currentSha256": "2937ca00017e6132e66ef37b7ed5965afabb9dc3a10e7fa4b0938a312718f64c"
+      },
+      {
+        "path": "data/business-acceptance/worker.json",
+        "sha256": "b0fd561ab084cdbbac7e9f25ca3917c0d1eaf5a39e2eb5aaa9ae20e79fb42fb2",
+        "currentSha256": "b0fd561ab084cdbbac7e9f25ca3917c0d1eaf5a39e2eb5aaa9ae20e79fb42fb2"
+      },
+      {
+        "path": "data/delivery/fixture.json",
+        "sha256": "9c04a17e528e2230a6896868eebcd3dcce80bca2dd2bdae1fbeeec538537703e",
+        "currentSha256": "9c04a17e528e2230a6896868eebcd3dcce80bca2dd2bdae1fbeeec538537703e"
+      },
+      {
+        "path": "data/delivery/worker.json",
+        "sha256": "60ddb479ce149034454c9fab4b9702946aee51fd2e7af3f93742bf41de1bcc7d",
+        "currentSha256": "60ddb479ce149034454c9fab4b9702946aee51fd2e7af3f93742bf41de1bcc7d"
+      },
+      {
+        "path": "data/engineering/conformance-proof.json",
+        "sha256": "529b8db9da7c02f2ba22fd3aa7c24968af5b7148300ee35dc178429b854d6a73",
+        "currentSha256": "529b8db9da7c02f2ba22fd3aa7c24968af5b7148300ee35dc178429b854d6a73"
+      },
+      {
+        "path": "data/engineering/delivery-worker.json",
+        "sha256": "45d8cae7d1b6b0819d22c0368be235a2018310e5687b6f33332a4ef260f7a3b8",
+        "currentSha256": "45d8cae7d1b6b0819d22c0368be235a2018310e5687b6f33332a4ef260f7a3b8"
+      },
+      {
+        "path": "data/engineering/fixture.json",
+        "sha256": "8cbc393f2e9681036c8b9f0e2f085954103b449960db4d65f8631167d36bdd4d",
+        "currentSha256": "8cbc393f2e9681036c8b9f0e2f085954103b449960db4d65f8631167d36bdd4d"
+      },
+      {
+        "path": "data/engineering/worker.json",
+        "sha256": "8f099047121b4442c667990134bb746c051f173c924ab2c71c627a00f7eb74a3",
+        "currentSha256": "8f099047121b4442c667990134bb746c051f173c924ab2c71c627a00f7eb74a3"
+      }
+    ],
+    "allUnchanged": true
+  },
+  "engineeringJobs": [
+    {
+      "id": "e322dd6f-3ce7-43ef-bd25-f97c75f7a11e",
+      "status": "verifying",
+      "budgetReservationId": "5078af66-1cd0-4531-aeef-7d791de1805f",
+      "attemptId": "d40c710b-df1f-480c-94dc-c02f18ef7dc5"
+    },
+    {
+      "id": "39460ed6-a935-40bf-9885-266234296144",
+      "status": "verifying",
+      "budgetReservationId": "efe03de4-9d65-40a8-8cf5-1bf238c166f5",
+      "attemptId": "01da82d9-f4dd-4bcf-a682-106b087c9661"
+    },
+    {
+      "id": "b20d1d43-4318-429f-84f3-85799c3d98c6",
+      "status": "verifying",
+      "budgetReservationId": "5bc6471f-9316-4ca9-876c-88704b74effb",
+      "attemptId": "08d5b555-5bf8-46b2-868c-9a068d37b3d7"
+    },
+    {
+      "id": "bc3e72c1-ac7c-4dd3-98a1-90623762ca98",
+      "status": "verifying",
+      "budgetReservationId": "c3a5b7ae-652b-49c0-9670-5be4fbd6c57b",
+      "attemptId": "26060974-4839-4ebe-a9b8-c9bd5c30e75f"
+    }
+  ],
+  "deliveryJobs": [
+    {
+      "id": "f4e449e9-eea9-453a-9295-2e3b9a58fb23",
+      "kind": "build",
+      "status": "succeeded"
+    },
+    {
+      "id": "60e9ce5f-beb3-47e6-bca4-b6d78e6c9afb",
+      "kind": "release",
+      "status": "succeeded"
+    },
+    {
+      "id": "b1a1b61a-0cc9-4230-b338-389b71ffb33a",
+      "kind": "build",
+      "status": "blocked"
+    },
+    {
+      "id": "9d638256-204e-4cc1-88bf-61121dec4b17",
+      "kind": "build",
+      "status": "succeeded"
+    },
+    {
+      "id": "9f615303-e343-433f-9139-edc93976c187",
+      "kind": "release",
+      "status": "succeeded"
+    },
+    {
+      "id": "2b32d045-3023-42a7-a2de-dbbdcfc45678",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "1763c2c4-4c1c-4e25-a8c4-f61a18e6b8b5",
+      "attemptId": "03400165-4e05-422d-b87d-be300a21411f"
+    },
+    {
+      "id": "29720667-9b89-485c-901b-4a42fda6999d",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "70ecbe65-9684-46e0-9cbe-ec38d27d7beb",
+      "attemptId": "e03c4327-0a75-4e4c-9bc2-9df0b346933d"
+    },
+    {
+      "id": "7a0d6a31-fc8e-4a66-b997-6ad8cf8b6fdb",
+      "kind": "build",
+      "status": "blocked",
+      "budgetReservationId": "c9fa566e-209c-4ba5-99c8-ba7cf2d5d1d4",
+      "attemptId": "96a43526-c2dd-48c1-9a99-9253e5943498"
+    },
+    {
+      "id": "e48a2d20-a4f5-4cf2-8d7f-d07248633aeb",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "24d9f2e1-1bc2-4506-ae22-2ae082f194a9",
+      "attemptId": "11d8b0ea-cd60-4451-b9a0-6f0498d81c9a"
+    },
+    {
+      "id": "715536b3-4ae0-4d2e-af15-5178c30c34c2",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "ba42535a-37cf-483c-bc55-a1fe0ec1d16b",
+      "attemptId": "b05f17e8-927a-4957-8170-c6b34c34ee90"
+    },
+    {
+      "id": "d5bb199c-1ffc-4e1b-a144-66fe731f8370",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "da28e2d1-d0ab-4a24-ba08-558abe05f3a1",
+      "attemptId": "4031d84b-2e24-414d-b989-331441eb9096"
+    },
+    {
+      "id": "b55158df-83f4-4357-bdec-5d8f58e22470",
+      "kind": "integrate",
+      "status": "succeeded",
+      "budgetReservationId": "1c84df7e-01af-4aed-bf94-82e3b0f3e75a",
+      "attemptId": "02f1749c-270c-4978-8447-7de89c2b7ea7"
+    },
+    {
+      "id": "7776a943-6599-4410-bea0-3ccc4f9eb110",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "98880b35-735f-4504-aacb-611d336c4bc1",
+      "attemptId": "762442f4-92b3-4269-aff9-5ec55ed9ea9f"
+    },
+    {
+      "id": "0e1a631e-bdcf-4a6c-94e1-a57bb1bd9ed2",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "6623d347-150f-4eb5-9ae9-44a79be3d7cb",
+      "attemptId": "574b19a2-674b-41cc-9431-35d303d5ab0b"
+    },
+    {
+      "id": "8ab537bc-e232-41fa-8cad-d8b0ff66a7e3",
+      "kind": "integrate",
+      "status": "succeeded",
+      "budgetReservationId": "3c6b8eeb-36f5-4126-8b42-0c55f442462c",
+      "attemptId": "f98bb55b-54a9-48d2-a6e3-270850e88629"
+    },
+    {
+      "id": "cf026934-9a59-4243-bcbd-e3875b4cebed",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "17a544bc-859a-4177-9a86-c2b333d29951",
+      "attemptId": "6df451fc-b8c9-4889-a5b4-5acbf49faacc"
+    },
+    {
+      "id": "2722248a-7f71-465d-bc0e-c54a21b7b457",
+      "kind": "build",
+      "status": "blocked",
+      "budgetReservationId": "9f9cc14b-a4ef-4e09-b1d2-a77817c578e0",
+      "attemptId": "e8d96389-8752-41dd-b02a-5a008749b153"
+    },
+    {
+      "id": "619a06f5-0817-4d5f-8d32-f9a7f8785442",
+      "kind": "build",
+      "status": "blocked",
+      "budgetReservationId": "49299aa5-822a-402e-997b-09782154ba7c",
+      "attemptId": "335f17f4-aa58-4971-aedc-01a8fd5eb0d0"
+    },
+    {
+      "id": "762aa592-169b-4d7b-9483-35c9c0eb82b3",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "9f4a1b95-5ba9-4527-a84b-bb15c73a12f0",
+      "attemptId": "005e0001-d61e-49f3-b0b3-6b38d01d1c09"
+    },
+    {
+      "id": "b431befe-eb1d-4b17-aa42-060153e17212",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "3e73703b-e60d-4753-a5c3-a519af21f7ed",
+      "attemptId": "c897d257-dfc5-4d44-8a0a-447c7c4d4328"
+    },
+    {
+      "id": "ae11c23b-67ce-401c-9437-69fedf563ac0",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "f7a41968-e9a7-43d5-8cae-e054689e7668",
+      "attemptId": "7ee4733a-3f11-4339-a740-593c90023012"
+    },
+    {
+      "id": "120ff81a-cdb0-402c-9b9d-d7b7a568307a",
+      "kind": "integrate",
+      "status": "succeeded",
+      "budgetReservationId": "fabb30e5-f8fc-4f1c-8162-add86b86c11b",
+      "attemptId": "1bf005c0-0371-4847-866f-6f25b0717bc7"
+    },
+    {
+      "id": "aad5b3e7-9245-4b02-b94d-dd4458f10887",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "7a591783-2b60-437e-b1cf-1c97b8665c0c",
+      "attemptId": "d2543de7-f3cd-413d-8503-792b402e43f3"
+    },
+    {
+      "id": "9dd6bf62-37c3-4240-95b2-aedb3bfdfd4d",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "b4285e88-a698-45ac-bd83-09161ff65e78",
+      "attemptId": "29a2043c-c0dd-4fd7-98fd-1b18f83c5f5d"
+    },
+    {
+      "id": "402c38d1-fb0c-49f0-ad3f-e806f41126a5",
+      "kind": "integrate",
+      "status": "succeeded",
+      "budgetReservationId": "8c743768-f1da-43b2-8d8d-d304b31a272a",
+      "attemptId": "2f951792-0d95-485a-88da-59d583f68eb7"
+    },
+    {
+      "id": "da154659-6181-4a14-9acb-caffa944bd98",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "2f9dc2af-f590-4e32-9834-2d78e02f44a3",
+      "attemptId": "bf6b0288-30c1-48df-9c02-de1610d3c0fb"
+    },
+    {
+      "id": "1cfd87b2-6f47-4cc4-a259-b361a03bed0d",
+      "kind": "build",
+      "status": "blocked",
+      "budgetReservationId": "a106302d-e20a-46ad-846e-54c24ae1a0cf",
+      "attemptId": "29bebf33-3fe2-4deb-8acc-c3450bb71cc5"
+    },
+    {
+      "id": "cdc5b8f6-3664-4d4a-ac62-74b82d98ce96",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "7fc18778-f276-4575-aef0-ed18ef60053d",
+      "attemptId": "0a364a4e-8d33-43cb-8a2e-47c02a202fef"
+    },
+    {
+      "id": "3a150e35-f312-4f39-8f46-8c3a4af6c0ed",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "ebaab273-acb4-48e8-9d2d-acf53b85258f",
+      "attemptId": "7b7defc9-d1b1-48f7-820a-2355457ca66c"
+    },
+    {
+      "id": "0f29ecd9-9ddc-4b96-946c-f740dc4aa120",
+      "kind": "build",
+      "status": "blocked",
+      "budgetReservationId": "0d7b6348-7d94-49b6-af2c-c2684427ad8d",
+      "attemptId": "952e72ec-0504-45ae-a424-d6367e8e1aaa"
+    },
+    {
+      "id": "78b8a79d-d87f-48ae-b2fd-38159b2c83f0",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "56a04035-6692-4906-8b84-8513d32e002f",
+      "attemptId": "716737a9-9af3-44bb-a9af-9a4058c4748d"
+    },
+    {
+      "id": "06803e4f-b10c-4924-b2df-673740e3b0b3",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "b6fd8361-2692-4e86-a2e4-81cfac113476",
+      "attemptId": "94cee7a6-413c-4c86-8a50-00a5116759cd"
+    },
+    {
+      "id": "90384ce8-57c6-47c3-84a2-920a93571589",
+      "kind": "build",
+      "status": "blocked",
+      "budgetReservationId": "3720b11c-d6d6-48bf-a60e-5e1ae86e4254",
+      "attemptId": "b4796d92-0dd1-4526-b3a4-ae6213dfeeb5"
+    },
+    {
+      "id": "f8beeab9-9334-4a0e-a6d2-9f26755cc742",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "120858c8-2e37-4569-bca9-275022c78078",
+      "attemptId": "2cae7b9e-3408-4005-8f0e-779c486b4434"
+    },
+    {
+      "id": "c11b002a-ca30-48fe-b4a0-8bbf861df92e",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "56572a1b-6d10-4b86-ab8e-3518778dcab4",
+      "attemptId": "38638558-0795-41a9-a9c3-772fb7272bb1"
+    },
+    {
+      "id": "c9ceb1aa-3d77-46e0-9087-7a6a5034f3c4",
+      "kind": "build",
+      "status": "blocked",
+      "budgetReservationId": "9fe3c3b3-15eb-4c76-8cc1-1fbef52e9f4c",
+      "attemptId": "a3b77872-cc56-45a5-a138-a7cbdf39dab5"
+    },
+    {
+      "id": "b64095b4-d42f-4157-9951-e07aec53498a",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "21e575aa-dd18-4aa4-aaac-e4e63169afc8",
+      "attemptId": "a8a2846b-d353-4bc1-b787-c4016ec23261"
+    },
+    {
+      "id": "6d3917aa-a053-40d1-9f90-f9e305cc3d31",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "a338d1ce-112a-4a1d-95cf-852ad7e58fcf",
+      "attemptId": "892daeba-9c49-468c-9f1c-1b03eb62789d"
+    },
+    {
+      "id": "bb7a89fc-2319-4558-bfcc-91b757f1d6cc",
+      "kind": "build",
+      "status": "blocked",
+      "budgetReservationId": "81229ce7-cbcb-4737-8d88-786bacb6802a",
+      "attemptId": "b62355b0-457f-4afb-8430-41ebaa8d41b7"
+    },
+    {
+      "id": "d72e3267-237c-465b-a1ca-abb0c6a70642",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "295f589f-d438-49fc-9046-ae40adff3916",
+      "attemptId": "da82af7d-b01a-42a4-a76e-8922fc8939ad"
+    },
+    {
+      "id": "0de5ce6d-39c6-4acd-b051-28cc50972581",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "dbb90736-82e1-4176-b7fb-f36f9d87b0b9",
+      "attemptId": "d5da7ef4-4530-4f45-835d-ef391f008792"
+    },
+    {
+      "id": "5948b36e-f4ab-486e-bab1-d7a54d251c87",
+      "kind": "build",
+      "status": "blocked",
+      "budgetReservationId": "4e7da1f2-f78b-491c-8534-708ff4116152",
+      "attemptId": "4d4a426f-34f1-4201-bc43-0f399ce9840b"
+    },
+    {
+      "id": "d65efbcb-8629-4c1e-8dcf-f00925140965",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "051da8d0-e225-45b6-9e9e-0771e178e9c7",
+      "attemptId": "0670a72e-56fa-4cc5-b9b8-ab947c3f130a"
+    },
+    {
+      "id": "8381bc89-98a9-4dbe-a66a-0c8916c8663e",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "8a8f0a35-fd4d-44bb-8462-61d02942e504",
+      "attemptId": "08106228-ddfc-4aa9-a469-1da292869c51"
+    },
+    {
+      "id": "3c74d834-5bc8-4744-a746-c98c43441a88",
+      "kind": "build",
+      "status": "blocked",
+      "budgetReservationId": "90e4100c-bccc-4b02-842d-b370d2675887",
+      "attemptId": "8d811e60-4d75-44a3-aa21-535f89e91f23"
+    },
+    {
+      "id": "eeca7027-07e1-405d-9616-6864f2f77c3c",
+      "kind": "build",
+      "status": "succeeded",
+      "budgetReservationId": "82a4ef85-2b23-428b-a9d0-ed2c63a066e4",
+      "attemptId": "09e89896-79e0-48fa-ae87-97b0ea9ef25f"
+    },
+    {
+      "id": "88cb9f5a-87bb-4eda-b592-c23e2a9602dd",
+      "kind": "release",
+      "status": "succeeded",
+      "budgetReservationId": "df352969-c00b-457f-acb1-903e1ce337d2",
+      "attemptId": "25393428-eb54-43d4-b5b9-4d039e6c05ce"
+    }
+  ],
+  "activeReleases": [
+    {
+      "id": "9e4c04b50a1601f92e3a919e36f36ec20320605044e8d7582cf2dccbf2916cdf",
+      "jobId": "88cb9f5a-87bb-4eda-b592-c23e2a9602dd",
+      "scope": {
+        "clientId": "client-northstar",
+        "workspaceId": "workspace-studio",
+        "engagementId": "eng-northstar",
+        "clientSpaceId": "space-northstar",
+        "organizationId": "org-coform"
+      },
+      "releaseId": "88cb9f5a-87bb-4eda-b592-c23e2a9602dd",
+      "environmentId": "environment-local-staging",
+      "artifactDigest": "5adbd868a4dd6680f2b7d3bd67caf57780088e1ebf65a1fdea31565780aad903"
+    },
+    {
+      "id": "75f92ec66cb361ab56276278c0257f7b02a21ece421da39157773051e5b525da",
+      "jobId": "7776a943-6599-4410-bea0-3ccc4f9eb110",
+      "scope": {
+        "clientId": "client-northstar",
+        "workspaceId": "workspace-studio",
+        "engagementId": "eng-northstar",
+        "clientSpaceId": "space-northstar",
+        "organizationId": "org-coform"
+      },
+      "releaseId": "7776a943-6599-4410-bea0-3ccc4f9eb110",
+      "environmentId": "environment-engineering-staging",
+      "artifactDigest": "0503288fba6f89790ed40a6f2abad850af26badfc6e0b174ac6a71ba457a8c59"
+    },
+    {
+      "id": "31812e10461f4828daffd5e3f8e241635018cfd9c86f859474d805583b78e161",
+      "jobId": "cf026934-9a59-4243-bcbd-e3875b4cebed",
+      "scope": {
+        "clientId": "client-northstar",
+        "workspaceId": "workspace-studio",
+        "engagementId": "eng-northstar",
+        "clientSpaceId": "space-northstar",
+        "organizationId": "org-coform"
+      },
+      "releaseId": "cf026934-9a59-4243-bcbd-e3875b4cebed",
+      "environmentId": "environment-engineering-browser-staging",
+      "artifactDigest": "0503288fba6f89790ed40a6f2abad850af26badfc6e0b174ac6a71ba457a8c59"
+    },
+    {
+      "id": "d2688615949b348eebf95eb3a571b43f7ebae85e94aae714163fa0995a3c97e6",
+      "jobId": "aad5b3e7-9245-4b02-b94d-dd4458f10887",
+      "scope": {
+        "clientId": "client-northstar",
+        "workspaceId": "workspace-studio",
+        "engagementId": "eng-northstar",
+        "clientSpaceId": "space-northstar",
+        "organizationId": "org-coform"
+      },
+      "releaseId": "aad5b3e7-9245-4b02-b94d-dd4458f10887",
+      "environmentId": "environment-business-acceptance-staging",
+      "artifactDigest": "0503288fba6f89790ed40a6f2abad850af26badfc6e0b174ac6a71ba457a8c59"
+    },
+    {
+      "id": "26442bc569cddc7b8318ce2bf44ced2b687093cf92825604b73b159f4643408c",
+      "jobId": "da154659-6181-4a14-9acb-caffa944bd98",
+      "scope": {
+        "clientId": "client-northstar",
+        "workspaceId": "workspace-studio",
+        "engagementId": "eng-northstar",
+        "clientSpaceId": "space-northstar",
+        "organizationId": "org-coform"
+      },
+      "releaseId": "da154659-6181-4a14-9acb-caffa944bd98",
+      "environmentId": "environment-business-acceptance-browser-staging",
+      "artifactDigest": "0503288fba6f89790ed40a6f2abad850af26badfc6e0b174ac6a71ba457a8c59"
+    }
+  ],
+  "operations": {
+    "domainWrites": 0,
+    "providerInvocations": 0,
+    "sessionCreated": true,
+    "sessionClosed": true
+  },
+  "limitations": [
+    "GET responses are separate authorized reads, not one database snapshot.",
+    "Only explicitly listed historical canonical records and configurations were compared."
+  ]
+}

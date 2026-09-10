@@ -13,14 +13,14 @@ export const ExecutionLimitsSchema = z.strictObject({
   providerReservationMinor: z.number().int().positive().optional(),
 });
 export type ExecutionLimits = z.input<typeof ExecutionLimitsSchema>;
-type ExecutionKind = 'document' | 'engineering' | 'engineering-reconcile' | 'delivery-build' | 'delivery-integrate' | 'delivery-release' | 'delivery-reconcile';
+type ExecutionKind = 'document' | 'engineering' | 'engineering-reconcile' | 'delivery-build' | 'delivery-integrate' | 'delivery-release' | 'delivery-reconcile' | 'harness';
 export type BudgetExecution = {
   id: string; scope: Scope; budgetReservationId?: string | undefined; attemptId?: string | undefined;
   fencingGeneration: number; workerId?: string | undefined;
 };
 const fail = (message: string): never => { throw new DomainError('BUDGET_EXHAUSTED', message); };
 export const executionBudgetId = (scope: Scope) => `budget-${createHash('sha256').update(JSON.stringify([scope.organizationId, scope.workspaceId, scope.clientId, scope.clientSpaceId, scope.engagementId])).digest('hex')}`;
-const allowance: Record<ExecutionKind, number> = { document: 120, engineering: 120, 'engineering-reconcile': 30, 'delivery-build': 120, 'delivery-integrate': 30, 'delivery-release': 30, 'delivery-reconcile': 30 };
+const allowance: Record<ExecutionKind, number> = { document: 120, engineering: 120, 'engineering-reconcile': 30, 'delivery-build': 120, 'delivery-integrate': 30, 'delivery-release': 30, 'delivery-reconcile': 30, harness: 300 };
 
 /** Every mutation is called with the engagement advisory lock held by the command transaction. */
 export function createExecutionBudgets(database: Database, options: { limits?: ExecutionLimits; providersConfigured?: boolean } = {}) {
@@ -38,7 +38,7 @@ export function createExecutionBudgets(database: Database, options: { limits?: E
     if (existing) { assertScope(scope, existing.scope); return BudgetSchema.parse(existing); }
     if ((await listEntities<BudgetReservation>(sql, 'budget-reservation', scope.engagementId)).length) return fail('This engagement has reservations but its budget ledger is unavailable. Restore the ledger before admitting execution.');
     type HistoricalExecution = { id: string; status: string; grantId: string; updatedAt?: string; leaseExpiresAt?: string; budgetReservationId?: string; attemptId?: string };
-    const historical = [...(await listEntities<HistoricalExecution>(sql, 'run', scope.engagementId)).map((entry) => ({ ...entry, sourceKind: 'document' })), ...(await listEntities<HistoricalExecution>(sql, 'delivery-job', scope.engagementId)).map((entry) => ({ ...entry, sourceKind: 'delivery' })), ...(await listEntities<HistoricalExecution>(sql, 'engineering-job', scope.engagementId)).map((entry) => ({ ...entry, sourceKind: 'engineering' }))];
+    const historical = [...(await listEntities<HistoricalExecution>(sql, 'run', scope.engagementId)).map((entry) => ({ ...entry, sourceKind: 'document' })), ...(await listEntities<HistoricalExecution>(sql, 'delivery-job', scope.engagementId)).map((entry) => ({ ...entry, sourceKind: 'delivery' })), ...(await listEntities<HistoricalExecution>(sql, 'engineering-job', scope.engagementId)).map((entry) => ({ ...entry, sourceKind: 'engineering' })), ...(await listEntities<HistoricalExecution>(sql, 'harness-turn', scope.engagementId)).map((entry) => ({ ...entry, sourceKind: 'harness' }))];
     if (historical.some((entry) => entry.budgetReservationId || entry.attemptId) || (await listEntities(sql, 'budget-ledger-entry', scope.engagementId)).length || (await listEntities(sql, 'budget-provider-receipt', scope.engagementId)).length) return fail('This engagement has metered execution history but its budget account is missing. Restore the ledger; counters cannot be reset.');
     const history = historical.length;
     // Old workers predate the ledger. Do not invent counters, but quarantine their
@@ -81,12 +81,12 @@ export function createExecutionBudgets(database: Database, options: { limits?: E
         await account(sql, engagement.scope);
       });
     },
-    async admit(sql: SqlConnection, input: { scope: Scope; workItemId: string; executionId: string; executionKind: ExecutionKind; fencingGeneration: number }) {
+    async admit(sql: SqlConnection, input: { scope: Scope; workItemId: string; executionId: string; executionKind: ExecutionKind; fencingGeneration: number; runtimeSeconds?: number }) {
       await reap(sql, input.scope);
       const budget = await account(sql, input.scope);
       if ((await listEntities<{ releaseAt: string }>(sql, 'budget-legacy-hold', input.scope.engagementId)).some((hold) => Date.parse(hold.releaseAt) > Date.now())) return fail('A historical unmetered execution may still be running. New admission is held until its last possible bounded lifetime ends.');
       const moneyApplies = input.executionKind === 'document' && options.providersConfigured === true && (limits.providerReservationMinor ?? 0) > 0 && budget.limitMinor > 0;
-      const result = reserveBudget(budget, { id: randomUUID(), workItemId: input.workItemId, executionKind: input.executionKind, executionId: input.executionId, attemptId: randomUUID(), fencingGeneration: input.fencingGeneration, runtimeSeconds: allowance[input.executionKind], costMinor: moneyApplies ? limits.providerReservationMinor! : 0, moneyApplies, now: now() });
+      const result = reserveBudget(budget, { id: randomUUID(), workItemId: input.workItemId, executionKind: input.executionKind, executionId: input.executionId, attemptId: randomUUID(), fencingGeneration: input.fencingGeneration, runtimeSeconds: input.executionKind === 'harness' ? input.runtimeSeconds ?? allowance.harness : allowance[input.executionKind], costMinor: moneyApplies ? limits.providerReservationMinor! : 0, moneyApplies, now: now() });
       await save(sql, result.budget, result.reservation, 'reserved'); return result.reservation;
     },
     async get(sql: SqlConnection, execution: BudgetExecution) { return reservation(sql, execution); },

@@ -5,6 +5,7 @@ import { api, type EngagementData, type Session } from './api';
 import { Avatar, ErrorNotice, Modal } from './components';
 import { ExecutionSettings } from './ExecutionSettings';
 import { usePanelWidthPreference } from './ResizablePanel';
+import { HarnessConnections } from './HarnessConnections';
 import './settings.css';
 
 type Section = 'layout' | 'execution' | 'access';
@@ -42,13 +43,14 @@ export function Settings({ session, data, workspaceName, collapsed, onCollapsedC
         <section hidden={section !== 'execution'} aria-labelledby="settings-execution-title">
           <header className="settings-section-header"><h3 id="settings-execution-title">Agents & execution</h3><p>{data ? `Limits are shared by everyone working in ${data.engagement.name}.` : 'Choose an engagement to view its execution limits.'}</p></header>
           {data ? <ExecutionSettings engagementId={data.engagement.id} actor={session.actor} /> : null}
+          {data ? <HarnessConnections engagementId={data.engagement.id} actorId={session.actor.id} /> : null}
           <section className="settings-installation" aria-labelledby="settings-connections-title"><h4 id="settings-connections-title">Installation connections</h4>
             {readiness.isPending ? <p role="status">Loading connection configuration…</p> : readiness.error ? <ErrorNotice message="Connection configuration could not be loaded." retry={() => { void readiness.refetch(); }} /> : <dl>{[
-              { label: 'Model provider', status: readiness.data?.providers?.status },
+              { label: 'Document model provider', status: readiness.data?.providers?.status },
               { label: 'Execution runner', status: readiness.data?.runner?.status },
               { label: 'Workflow service', status: readiness.data?.workflow?.status },
             ].map(({ label, status }) => <div key={label}><dt>{label}</dt><dd>{status === 'configured' ? 'Configured' : status === 'unconfigured' ? 'Not configured' : 'Unavailable'}</dd></div>)}</dl>}
-            <p>Provider accounts, models, and runner connections are configured by the installation operator. This status shows configuration, not a completed connection test.</p>
+            <p>Document generation and delivery use these installation connections. Connect your personal Codex and Claude subscriptions above for Work sessions. This status shows configuration, not a completed connection test.</p>
           </section>
         </section>
         <section hidden={section !== 'access'} aria-labelledby="settings-access-title">

@@ -1,12 +1,13 @@
+import { openWorkspaceView, workspaceLink, type WorkspaceDestination } from './workspace-navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 
-const access = JSON.parse(await readFile(new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
+const access = JSON.parse(await readFile(process.env['COFORM_TEST_ACCESS_FILE'] ?? new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
 async function signIn(page: Page) {
-  await page.goto('/');
+  await page.goto('/?engagement=eng-northstar&view=overview');
   await page.getByLabel('Workspace access token').fill(access.tokens.alex);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
+  await openWorkspaceView(page, 'Conversation');
 }
 
 for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width: 390, height: 844, label: 'mobile' }, { width: 720, height: 500, label: 'zoom-reflow' }]) {
@@ -17,10 +18,9 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await signIn(page);
-    for (const view of ['Conversation', 'Board', 'Documents', 'Overview', 'Code', 'Releases']) {
-      const tab = page.getByRole('tab', { name: new RegExp(`^${view}(?: \\d+)?$`) });
-      await tab.click();
-      await expect(tab).toHaveAttribute('aria-selected', 'true');
+    for (const view of ['Conversation', 'Board', 'Documents', 'Overview', 'Code', 'Releases'] satisfies WorkspaceDestination[]) {
+      await openWorkspaceView(page, view);
+      await expect(workspaceLink(page, view)).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('.work-surface .loading-state')).toHaveCount(0);
       await expect(page.locator('.work-surface')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${view}: page overflow`).toBe(true);
@@ -30,7 +30,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
       if (view === 'Board' && viewport.label !== 'desktop') await expect(page.locator('.work-list')).toBeVisible();
       await page.screenshot({ path: `artifacts/screenshots/ux-full-${view.toLowerCase()}-${viewport.label}.png` });
     }
-    await page.getByRole('button', { name: 'New work', exact: true }).click();
+    await page.getByRole('button', { name: 'New task', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
@@ -61,10 +61,10 @@ test('rendered common text, placeholder, avatar, and primary-action colors meet 
       { name: 'conversation body', selector: '.message-text' },
       { name: 'message time', selector: '.message-meta time' },
       { name: 'sidebar avatar', selector: '.user-card .avatar' },
-      { name: 'member stack avatar', selector: '.avatar-stack .avatar:not(.avatar-agent)' },
+      { name: 'current actor avatar', selector: '.topbar .avatar:not(.avatar-agent)' },
       { name: 'composer placeholder', selector: '.composer textarea', pseudo: '::placeholder' },
       { name: 'selected channel', selector: '.channel-selected' },
-      { name: 'primary action', selector: '.engagement-header .button.primary' },
+      { name: 'primary action', selector: '.workspace-section-bar .button.primary' },
       { name: 'live connection text', selector: '.topbar .connection' },
     ].map((sample) => {
       const element = document.querySelector(sample.selector);

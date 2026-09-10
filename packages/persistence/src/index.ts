@@ -94,7 +94,7 @@ export async function listEntities<T>(sql: SqlConnection, kind: string, engageme
 }
 
 export async function putEntity<T extends {
-  id: string; revision?: number; scope?: { clientId: string; engagementId: string };
+  id: string; revision?: number | undefined; scope?: { clientId: string; engagementId: string };
 }>(sql: SqlConnection, kind: string, value: T, immutable = false): Promise<void> {
   await sql.query(
     `INSERT INTO entities (kind,id,client_id,engagement_id,revision,body)

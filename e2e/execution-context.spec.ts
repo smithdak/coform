@@ -1,3 +1,4 @@
+import { openWorkspaceView } from './workspace-navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { serve, type ServerType } from '@hono/node-server';
 import { randomUUID } from 'node:crypto';
@@ -68,7 +69,7 @@ test('an explicitly selected accepted version becomes visible execution context 
   await page.goto(apiUrl);
   await page.getByLabel('Workspace access token').fill(token);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await expect(page.getByRole('tab', { name: 'Conversation' })).toBeVisible();
+  await openWorkspaceView(page, 'Conversation');
 
   const sourceTitle = `Versioned input ${randomUUID().slice(0, 8)}`;
   const created = await command<{ document: SharedDocument }>(page, '/api/engagements/eng-northstar/documents', 'POST', { title: sourceTitle, content: '<p>Historical accepted source. The campaign requires an editorial review.</p>' });
@@ -111,7 +112,7 @@ test('an explicitly selected accepted version becomes visible execution context 
   const definitionRef = (await (await acceptedResponse).json() as { requirementRef: RequirementRef }).requirementRef;
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'New work', exact: true }).click();
+  await page.getByRole('button', { name: 'New task', exact: true }).click();
   const dialog = page.getByRole('dialog');
   const title = `Pinned source work ${randomUUID().slice(0, 8)}`;
   await dialog.getByLabel('Work title').fill(title);
@@ -230,7 +231,7 @@ test('an explicitly selected accepted version becomes visible execution context 
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await page.getByLabel('Workspace access token').fill(reviewerToken);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await page.getByRole('tab', { name: 'Board', exact: false }).click();
+  await openWorkspaceView(page, 'Board');
   await page.getByRole('searchbox', { name: 'Search work items', exact: true }).fill(title);
   await page.locator('.work-card').filter({ hasText: title }).click();
   const details = page.locator('.work-detail');
