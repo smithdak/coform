@@ -26,7 +26,7 @@ test('two people share durable conversation and create revision-bound work from 
     await alex.locator('article').filter({ hasText: message }).getByRole('button', { name: 'Create work' }).click();
     const title = `Traceable work ${randomUUID().slice(0, 8)}`;
     await alex.getByLabel('Work title').fill(title);
-    await alex.getByLabel('Objective & acceptance conditions').fill('Prepare a requirement with an explicit acceptance example.');
+    await alex.getByRole('textbox', { name: 'Objective', exact: true }).fill('Prepare a requirement with an explicit acceptance example.');
     await alex.getByRole('dialog').getByRole('button', { name: 'Create work' }).click();
     await expect(alex.getByRole('heading', { name: title })).toBeVisible();
     await jordan.getByRole('tab', { name: /Board/ }).click();
@@ -136,7 +136,7 @@ test('installed workspace applies an attributed suggestion to both editors and r
       }
       throw new Error('The saved proposal text is missing.');
     });
-    await alex.getByRole('button', { name: 'Suggest replacement', exact: true }).click();
+    await alex.getByRole('button', { name: 'Suggest edit', exact: true }).click();
     const createDialog = alex.getByRole('dialog');
     await createDialog.getByRole('textbox', { name: 'Replacement text', exact: true }).fill('reviewed');
     await createDialog.getByRole('textbox', { name: 'Suggestion reason', exact: true }).fill('Synthetic installed verification: clarify the wording without changing the accepted source.');

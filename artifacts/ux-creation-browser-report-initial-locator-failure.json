@@ -1,0 +1,299 @@
+{
+  "config": {
+    "argv": [
+      "/tmp/coform-node/node_modules/node/bin/node",
+      "/home/dakota/projects/coform/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/creation-recovery.spec.ts",
+      "--reporter=line,json"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "creation-recovery.spec.ts",
+      "file": "creation-recovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "document creation retries a committed but lost response with the same key and body",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11367,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T14:41:42.432Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "99db6feb87db0f2286d1-79ebe0317f23cc381c7e",
+          "file": "creation-recovery.spec.ts",
+          "line": 52,
+          "column": 3
+        },
+        {
+          "title": "document creation retains a successful save across failed refresh and opens without another POST",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13162,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T14:41:53.992Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "99db6feb87db0f2286d1-7401edb21980369ee87c",
+          "file": "creation-recovery.spec.ts",
+          "line": 92,
+          "column": 3
+        },
+        {
+          "title": "work creation retries a committed but lost response with the same key and body",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 19259,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Assign to', { exact: true })\nExpected: \u001b[32m\"\"\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByLabel('Assign to', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Assign to', { exact: true })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Assign to', { exact: true })\nExpected: \u001b[32m\"\"\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByLabel('Assign to', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Assign to', { exact: true })\u001b[22m\n\n    at fillCreation (/home/dakota/projects/coform/e2e/creation-recovery.spec.ts:27:65)\n    at /home/dakota/projects/coform/e2e/creation-recovery.spec.ts:73:7",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/creation-recovery.spec.ts",
+                      "column": 65,
+                      "line": 27
+                    },
+                    "snippet": "  25 |     await page.getByLabel('Work title', { exact: true }).fill(title);\n  26 |     await page.getByLabel('Objective', { exact: true }).fill('Synthetic browser recovery check. Keep this human-owned work proposed; do not start any execution.');\n> 27 |     await expect(page.getByLabel('Assign to', { exact: true })).toHaveValue('');\n     |                                                                 ^\n  28 |   }\n  29 | }\n  30 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/creation-recovery.spec.ts",
+                        "column": 65,
+                        "line": 27
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Assign to', { exact: true })\nExpected: \u001b[32m\"\"\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByLabel('Assign to', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Assign to', { exact: true })\u001b[22m\n\n\n  25 |     await page.getByLabel('Work title', { exact: true }).fill(title);\n  26 |     await page.getByLabel('Objective', { exact: true }).fill('Synthetic browser recovery check. Keep this human-owned work proposed; do not start any execution.');\n> 27 |     await expect(page.getByLabel('Assign to', { exact: true })).toHaveValue('');\n     |                                                                 ^\n  28 |   }\n  29 | }\n  30 |\n    at fillCreation (/home/dakota/projects/coform/e2e/creation-recovery.spec.ts:27:65)\n    at /home/dakota/projects/coform/e2e/creation-recovery.spec.ts:73:7"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T14:42:07.163Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/creation-recovery-work-cre-7c3bb--with-the-same-key-and-body/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/creation-recovery-work-cre-7c3bb--with-the-same-key-and-body/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/creation-recovery-work-cre-7c3bb--with-the-same-key-and-body/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/creation-recovery.spec.ts",
+                    "column": 65,
+                    "line": 27
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "99db6feb87db0f2286d1-96332bb604121fc86973",
+          "file": "creation-recovery.spec.ts",
+          "line": 52,
+          "column": 3
+        },
+        {
+          "title": "work creation retains a successful save across failed refresh and opens without another POST",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 20366,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Assign to', { exact: true })\nExpected: \u001b[32m\"\"\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByLabel('Assign to', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Assign to', { exact: true })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Assign to', { exact: true })\nExpected: \u001b[32m\"\"\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByLabel('Assign to', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Assign to', { exact: true })\u001b[22m\n\n    at fillCreation (/home/dakota/projects/coform/e2e/creation-recovery.spec.ts:27:65)\n    at /home/dakota/projects/coform/e2e/creation-recovery.spec.ts:120:7",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/creation-recovery.spec.ts",
+                      "column": 65,
+                      "line": 27
+                    },
+                    "snippet": "  25 |     await page.getByLabel('Work title', { exact: true }).fill(title);\n  26 |     await page.getByLabel('Objective', { exact: true }).fill('Synthetic browser recovery check. Keep this human-owned work proposed; do not start any execution.');\n> 27 |     await expect(page.getByLabel('Assign to', { exact: true })).toHaveValue('');\n     |                                                                 ^\n  28 |   }\n  29 | }\n  30 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/creation-recovery.spec.ts",
+                        "column": 65,
+                        "line": 27
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Assign to', { exact: true })\nExpected: \u001b[32m\"\"\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByLabel('Assign to', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Assign to', { exact: true })\u001b[22m\n\n\n  25 |     await page.getByLabel('Work title', { exact: true }).fill(title);\n  26 |     await page.getByLabel('Objective', { exact: true }).fill('Synthetic browser recovery check. Keep this human-owned work proposed; do not start any execution.');\n> 27 |     await expect(page.getByLabel('Assign to', { exact: true })).toHaveValue('');\n     |                                                                 ^\n  28 |   }\n  29 | }\n  30 |\n    at fillCreation (/home/dakota/projects/coform/e2e/creation-recovery.spec.ts:27:65)\n    at /home/dakota/projects/coform/e2e/creation-recovery.spec.ts:120:7"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T14:42:28.477Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/creation-recovery-work-cre-a5723--opens-without-another-POST/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/creation-recovery-work-cre-a5723--opens-without-another-POST/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/creation-recovery-work-cre-a5723--opens-without-another-POST/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/creation-recovery.spec.ts",
+                    "column": 65,
+                    "line": 27
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "99db6feb87db0f2286d1-d85857dcbac8a0179f1b",
+          "file": "creation-recovery.spec.ts",
+          "line": 92,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-10T14:41:42.053Z",
+    "duration": 65796.67700000001,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

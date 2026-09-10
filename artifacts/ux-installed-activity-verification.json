@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-09-10T15:45:05.917Z",
+  "status": "passed",
+  "scope": "Installed activity reads current chronological history beyond the original 200-event page, while forward replay still starts from its original cursor. Exact tail and visibility behavior also has a focused PostgreSQL API regression.",
+  "snapshot": {
+    "count": 200,
+    "first": "622",
+    "last": "821",
+    "watermark": "821"
+  },
+  "forwardReplay": {
+    "count": 200,
+    "first": "1",
+    "last": "200"
+  },
+  "domainWrites": 0
+}

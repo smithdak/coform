@@ -1,0 +1,259 @@
+{
+  "config": {
+    "argv": [
+      "/tmp/coform-node/node_modules/node/bin/node",
+      "/home/dakota/projects/coform/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/workspace-ux.spec.ts",
+      "--reporter=list,json"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "workspace-ux.spec.ts",
+      "file": "workspace-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "keyboard search opens authorized documents and work, and document filters recover from no results",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 21454,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('combobox', { name: 'Search work, documents, and channels' })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" getByRole('combobox', { name: 'Search work, documents, and channels' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('combobox', { name: 'Search work, documents, and channels' })\u001b[22m\n\u001b[2m    34 × locator resolved to <input value=\"\" type=\"search\" role=\"combobox\" aria-expanded=\"true\" aria-controls=\"_r_h_\" aria-autocomplete=\"list\" aria-activedescendant=\"_r_h_-0\" aria-label=\"Search work, documents, and channels\" placeholder=\"Search work, documents, and channels…\"/>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('combobox', { name: 'Search work, documents, and channels' })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" getByRole('combobox', { name: 'Search work, documents, and channels' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('combobox', { name: 'Search work, documents, and channels' })\u001b[22m\n\u001b[2m    34 × locator resolved to <input value=\"\" type=\"search\" role=\"combobox\" aria-expanded=\"true\" aria-controls=\"_r_h_\" aria-autocomplete=\"list\" aria-activedescendant=\"_r_h_-0\" aria-label=\"Search work, documents, and channels\" placeholder=\"Search work, documents, and channels…\"/>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/workspace-ux.spec.ts:24:24",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/workspace-ux.spec.ts",
+                      "column": 24,
+                      "line": 24
+                    },
+                    "snippet": "  22 |   await page.keyboard.press('Control+k');\n  23 |   const search = page.getByRole('combobox', { name: 'Search work, documents, and channels' });\n> 24 |   await expect(search).toBeFocused();\n     |                        ^\n  25 |   await search.fill(document.title);\n  26 |   await expect(page.getByRole('option', { name: new RegExp(document.title) })).toHaveCount(1);\n  27 |   await search.press('Enter');"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/workspace-ux.spec.ts",
+                        "column": 24,
+                        "line": 24
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('combobox', { name: 'Search work, documents, and channels' })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" getByRole('combobox', { name: 'Search work, documents, and channels' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('combobox', { name: 'Search work, documents, and channels' })\u001b[22m\n\u001b[2m    34 × locator resolved to <input value=\"\" type=\"search\" role=\"combobox\" aria-expanded=\"true\" aria-controls=\"_r_h_\" aria-autocomplete=\"list\" aria-activedescendant=\"_r_h_-0\" aria-label=\"Search work, documents, and channels\" placeholder=\"Search work, documents, and channels…\"/>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n\n\n  22 |   await page.keyboard.press('Control+k');\n  23 |   const search = page.getByRole('combobox', { name: 'Search work, documents, and channels' });\n> 24 |   await expect(search).toBeFocused();\n     |                        ^\n  25 |   await search.fill(document.title);\n  26 |   await expect(page.getByRole('option', { name: new RegExp(document.title) })).toHaveCount(1);\n  27 |   await search.press('Enter');\n    at /home/dakota/projects/coform/e2e/workspace-ux.spec.ts:24:24"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T14:36:41.040Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-ux-keyboard-sear-88219-ers-recover-from-no-results/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-ux-keyboard-sear-88219-ers-recover-from-no-results/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-ux-keyboard-sear-88219-ers-recover-from-no-results/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/workspace-ux.spec.ts",
+                    "column": 24,
+                    "line": 24
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-39a41f6db6ac95112438",
+          "file": "workspace-ux.spec.ts",
+          "line": 14,
+          "column": 1
+        },
+        {
+          "title": "conversation drafts survive tabs and channels, send once, and clear on sign-out",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8948,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T14:37:03.191Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-42572290ebe36d08e756",
+          "file": "workspace-ux.spec.ts",
+          "line": 50,
+          "column": 1
+        },
+        {
+          "title": "mobile navigation keeps keyboard focus inside, restores it, and the library fits the viewport",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4371,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T14:37:13.727Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-d5330117bc57737d1e58",
+          "file": "workspace-ux.spec.ts",
+          "line": 75,
+          "column": 1
+        },
+        {
+          "title": "a committed message with a lost response retries the same command exactly once after navigation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4092,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T14:37:18.107Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-5899d5320b4b07431c1c",
+          "file": "workspace-ux.spec.ts",
+          "line": 95,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-10T14:36:40.654Z",
+    "duration": 40247.992000000006,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

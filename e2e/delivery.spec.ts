@@ -36,7 +36,7 @@ test('exact committed source is built, verified, human-authorized and usable on 
   await page.getByRole('button', { name: 'New work', exact: true }).click();
   const workDialog = page.getByRole('dialog');
   await workDialog.getByLabel('Work title').fill(title);
-  await workDialog.getByLabel('Objective & acceptance conditions').fill('Synthetic local acceptance: build the exact committed campaign, inspect protected checks, explicitly authorize staging, then exercise the actual served website. Customer acceptance is a separate decision.');
+  await workDialog.getByLabel('Objective', { exact: true }).fill('Synthetic local acceptance: build the exact committed campaign, inspect protected checks, explicitly authorize staging, then exercise the actual served website. Customer acceptance is a separate decision.');
   await workDialog.getByLabel('Assign to').selectOption('human-alex');
   await workDialog.getByRole('checkbox', { name: new RegExp(`${requirementsTitle}.*revision 1`) }).check();
   await workDialog.getByRole('button', { name: 'Create work', exact: true }).click();
@@ -48,12 +48,20 @@ test('exact committed source is built, verified, human-authorized and usable on 
   expect(work.inputArtifactIds).toContain(requirements.id);
 
   await page.getByRole('tab', { name: 'Code', exact: true }).click();
+  const buildRequest = page.locator('.delivery-request-disclosure');
+  await expect(buildRequest).toBeVisible();
+  if (await buildRequest.getAttribute('open') === null) await buildRequest.locator('summary').first().click();
   await page.getByRole('combobox', { name: 'Repository', exact: true }).selectOption(fixture.repositoryId);
   await page.getByRole('combobox', { name: 'Staging environment', exact: true }).selectOption(fixture.environmentId);
   await page.getByRole('combobox', { name: 'Delivery work', exact: true }).selectOption(work.id);
   await page.getByRole('combobox', { name: 'Accepted requirements', exact: true }).selectOption(requirements.id);
   await expect(page.getByRole('textbox', { name: /^Base commit/ })).toHaveValue(fixture.baseCommit);
   await expect(page.getByRole('textbox', { name: /^Candidate commit/ })).toHaveValue(fixture.candidateCommit);
+  await buildRequest.locator('summary').first().click();
+  await expect(page.getByRole('combobox', { name: 'Delivery work', exact: true })).toBeHidden();
+  await buildRequest.locator('summary').first().click();
+  await expect(page.getByRole('combobox', { name: 'Delivery work', exact: true })).toHaveValue(work.id);
+  await expect(page.getByRole('combobox', { name: 'Accepted requirements', exact: true })).toHaveValue(requirements.id);
   await page.locator('.build-request').getByText('Protected verification scope', { exact: true }).click();
   await expect(page.locator('.verification-scope')).toContainText('They do not establish every prose requirement or business outcome.');
   await expect(page.locator('.verification-scope')).toContainText('/details.html');

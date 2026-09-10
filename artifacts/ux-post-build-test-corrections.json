@@ -1,0 +1,44 @@
+{
+  "recordedAt": "2026-09-10T16:09:03.192018+00:00",
+  "scope": "Complete source difference between the initial UX image and final UX image. Both manifests are retained. The final image includes all corrections.",
+  "initialManifest": "artifacts/ux-source-manifest.json",
+  "finalManifest": "artifacts/ux-final-source-manifest.json",
+  "changes": [
+    {
+      "path": "apps/web/src/Documents.tsx",
+      "initialImageSha256": "dc80409d4e91c8b7b6c7e1d9e5f71f8f1b0c5a9326a3fca98756374c5bf6e6e1",
+      "finalImageSha256": "fd44a2fb7dc5b401dad09113ddf4e3e86dcecd6321db87cb70a9678e59ace52a",
+      "scope": "document-to-work navigation affordance"
+    },
+    {
+      "path": "apps/web/src/styles.css",
+      "initialImageSha256": "941aaf0e7a13e8abe9ff84f8dea0fe2b92658654c0e6c913a3f671a528e21f6d",
+      "finalImageSha256": "1ccf2bdbf598066d3a29e3c7772f5def43ffc717f6e56312b3b760ea1150c92b",
+      "scope": "document-to-work navigation affordance"
+    },
+    {
+      "path": "e2e/document-discussion.spec.ts",
+      "initialImageSha256": "d1a23b5d62903ce9e48a819c61b8f555ee4b738f8e6be68ed0d9fe748d8b1ebf",
+      "finalImageSha256": "74e543aab906c9de5a7c378c1bce606340c6cb0bbac96b0016bd0367b0459036",
+      "scope": "test correction"
+    },
+    {
+      "path": "e2e/execution-context.spec.ts",
+      "initialImageSha256": "218aa25bfc216df137c40c91ab9c14e9382e53eaf6bf3f241b8d9f95670cb397",
+      "finalImageSha256": "8976af30aad0010129109b642509d3e3594e758ff09cb89e455e566d4e63ae2f",
+      "scope": "test correction"
+    },
+    {
+      "path": "e2e/workspace-session-ux.spec.ts",
+      "initialImageSha256": "2c42374e1b90223c476ccc56c696b74583896b04c45643fd45c340498bf0c9e6",
+      "finalImageSha256": "537496e9f5a577658f470d346d4005b047f95d2278606b6faf02367fd9cf567d",
+      "scope": "test correction"
+    },
+    {
+      "path": "e2e/workspace.spec.ts",
+      "initialImageSha256": "b7b68504302dd4090abbc87693d2f860eede6e4878468ebd739786533165bfbe",
+      "finalImageSha256": "a6fe2373b953c02b26d6ab54909c730f5d45dfd3c5cef9dfb2ec800a7afa91eb",
+      "scope": "test correction"
+    }
+  ]
+}

@@ -35,9 +35,9 @@ export function DocumentDiscussion({ binding, data, actor, onClose, onSelectWork
   const members = data.members.filter((member) => channel.memberIds.includes(member.id));
   const refresh = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['messages', channel.id] }),
-      queryClient.invalidateQueries({ queryKey: ['message-revisions', origin.messageId] }),
-      queryClient.invalidateQueries({ queryKey: ['engagement', data.engagement.id] }),
+      queryClient.invalidateQueries({ queryKey: ['messages', channel.id] }, { throwOnError: true }),
+      queryClient.invalidateQueries({ queryKey: ['message-revisions', origin.messageId] }, { throwOnError: true }),
+      queryClient.invalidateQueries({ queryKey: ['engagement', data.engagement.id] }, { throwOnError: true }),
     ]);
   };
   useEffect(() => { heading.current?.focus(); heading.current?.scrollIntoView({ block: 'nearest' }); }, []);
@@ -56,7 +56,7 @@ export function DocumentDiscussion({ binding, data, actor, onClose, onSelectWork
           </article>;
         })}</div>
       </div>
-      <div className="discussion-composer">{actor.kind === 'human' && members.some((member) => member.id === actor.id) ? <Composer key={`${document.id}:${work.id}:${channel.id}:${origin.threadId}`} channel={channel} members={members} threadId={origin.threadId} onSent={refresh} compact onDirtyChange={onDirtyChange} /> : <p className="field-help">Replies require a human session with access to this channel.</p>}<p className="field-help">Replies stay in this thread. Mentions do not start agent execution. Ctrl / ⌘ + Enter to send.</p></div>
+      <div className="discussion-composer">{actor.kind === 'human' && members.some((member) => member.id === actor.id) ? <Composer actorId={actor.id} key={`${document.id}:${work.id}:${channel.id}:${origin.threadId}`} channel={channel} members={members} threadId={origin.threadId} onSent={refresh} compact onDirtyChange={onDirtyChange} /> : <p className="field-help">Replies require a human session with access to this channel.</p>}<p className="field-help">Replies stay in this thread. Mentions do not start agent execution. Ctrl / ⌘ + Enter to send.</p></div>
     </>}
   </section>;
 }

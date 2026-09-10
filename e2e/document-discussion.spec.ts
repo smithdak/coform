@@ -203,7 +203,7 @@ for (const phase of ['before authorization', 'after commit'] as const) test(`rev
   expect((await read<{ artifact: ArtifactVersion }>(alex, '/api/artifacts/' + fixture.accepted.id)).artifact).toEqual(fixture.accepted); expect(errors).toEqual([]);
 });
 
-test('pane changes preserve a pending live edit, and keyboard replies plus guarded navigation work on mobile', async ({ browser }) => {
+test('pane changes preserve a pending live edit, and mobile replies retain drafts across navigation', async ({ browser }) => {
   const errors: string[] = []; const alex = await login(await browser.newContext({ viewport: { width: 1440, height: 1000 } }), tokens.alex, errors);
   const fixture = await seed(alex); await openLive(alex, fixture.document.id); await rememberEditor(alex);
   const waiting = gate(); saveHold = { documentId: fixture.document.id, entered: false, released: waiting.promise };
@@ -215,22 +215,41 @@ test('pane changes preserve a pending live edit, and keyboard replies plus guard
   await expect(alex.getByRole('textbox', { name: 'Live document content' })).toHaveText('Pending edit remains attached to the same shared document.');
   waiting.release(); saveHold = undefined; await expect(alex.getByText(/Durably saved · v\d+/)).toBeVisible();
   await openDiscussion(alex); await expect.poll(() => alex.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  const reply = pane(alex).getByRole('textbox', { name: 'Write a reply' }); await reply.fill('Keyboard reply from the mobile discussion.'); await reply.press('Control+Enter');
+  const reply = pane(alex).getByRole('textbox', { name: 'Write a reply' }); await reply.fill('Keyboard reply from the mobile discussion.');
+  let posts = 0;
+  const countPosts = (request: BrowserRequest) => { if (request.method() === 'POST' && request.url().endsWith(channelPath)) posts++; };
+  alex.on('request', countPosts);
+  // Composition confirmation is not a send shortcut. Exercise both the modern
+  // browser signal and the legacy IME key code against the mounted real composer.
+  await reply.evaluate(element => {
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, isComposing: true, bubbles: true, cancelable: true }));
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, keyCode: 229, bubbles: true, cancelable: true }));
+  });
+  await renderPendingResponses(alex); expect(posts).toBe(0);
+  await expect(reply).toHaveValue('Keyboard reply from the mobile discussion.');
+  await reply.press('Control+Enter');
   await expect(pane(alex)).toContainText('Keyboard reply from the mobile discussion.'); await expect(reply).toHaveValue('');
+  expect(posts).toBe(1); alex.off('request', countPosts);
   await pane(alex).getByRole('button', { name: 'Close discussion' }).scrollIntoViewIfNeeded();
   await alex.screenshot({ path: 'artifacts/screenshots/document-discussion-mobile.png', fullPage: true });
-  await reply.fill('Unsent reply stays bound to this originating thread.');
-  alex.once('dialog', async dialog => { expect(dialog.message()).toContain('unsent reply'); await dialog.dismiss(); });
-  await alex.getByRole('tab', { name: 'Conversation', exact: true }).click();
-  await expect(pane(alex)).toBeVisible(); await expect(reply).toHaveValue('Unsent reply stays bound to this originating thread.'); await sameEditor(alex);
-  alex.once('dialog', async dialog => { expect(dialog.message()).toContain('unsent reply'); await dialog.accept(); });
+  const retainedDraft = 'Unsent reply stays bound to this originating thread.';
+  await reply.fill(retainedDraft);
+  await pane(alex).getByRole('button', { name: 'Close discussion' }).click(); await expect(pane(alex)).toHaveCount(0);
+  await openDiscussion(alex); await expect(pane(alex).getByRole('textbox', { name: 'Write a reply' })).toHaveValue(retainedDraft); await sameEditor(alex);
   await alex.getByRole('tab', { name: 'Conversation', exact: true }).click(); await expect(pane(alex)).toHaveCount(0);
+  await alex.getByRole('button', { name: 'Open navigation', exact: true }).click();
+  await alex.getByRole('dialog', { name: 'Workspace navigation', exact: true }).getByRole('button', { name: 'discovery', exact: true }).click();
+  await expect(alex.getByRole('heading', { name: 'discovery', exact: true })).toBeVisible();
+  const originatingMessage = alex.locator('.message').filter({ hasText: fixture.root.body });
+  await originatingMessage.getByRole('button', { name: /1 reply/ }).click();
+  await expect(originatingMessage.getByRole('textbox', { name: 'Write a reply' })).toHaveValue(retainedDraft);
   await alex.getByRole('tab', { name: /^Documents/ }).click(); await sameEditor(alex);
-  await openDiscussion(alex); await expect(pane(alex).getByRole('textbox', { name: 'Write a reply' })).toHaveValue('');
+  await openDiscussion(alex); await expect(pane(alex).getByRole('textbox', { name: 'Write a reply' })).toHaveValue(retainedDraft);
   await pane(alex).getByRole('button', { name: 'Close discussion' }).click(); await sameEditor(alex);
+  expect((await read<{ messages: MessageRevision[] }>(alex, channelPath)).messages.filter(message => message.body === retainedDraft)).toHaveLength(0);
   const { document: standalone } = await command<{ document: SharedDocument }>(alex, '/api/engagements/eng-northstar/documents', 'POST', { title: 'Standalone document without a thread', content: '<p>No conversation link is inferred.</p>' });
   await openLive(alex, standalone.id); await expect(pane(alex)).toHaveCount(0);
-  await expect(alex.getByRole('button', { name: 'Open discussion', exact: true })).toHaveCount(0); await expect(alex.getByText('This document has no linked discussion.', { exact: true })).toBeVisible();
+  await expect(alex.getByRole('button', { name: 'Open discussion', exact: true })).toHaveCount(0); await expect(alex.getByText('This document has no linked discussion.', { exact: true })).toHaveCount(0);
   await expect(alex.getByText('Keyboard reply from the mobile discussion.', { exact: true })).toHaveCount(0); expect(errors).toEqual([]);
 });
 
@@ -253,7 +272,6 @@ test('a successful reply delayed across a document switch cannot clear a differe
   const completion = completedRequest(alex, channelPath, 'POST');
   await pane(alex).getByRole('textbox', { name: 'Write a reply' }).fill(firstReply); await pane(alex).getByRole('button', { name: 'Send message', exact: true }).click();
   await expect.poll(() => committed).toBe(true);
-  alex.once('dialog', async dialog => { expect(dialog.message()).toContain('unsent reply'); await dialog.accept(); });
   await alex.getByRole('button', { name: 'Back to documents', exact: true }).click(); await expect(pane(alex)).toHaveCount(0);
   await alex.getByRole('button').filter({ has: alex.getByRole('heading', { name: second.document.title, exact: true }) }).click();
   await expect(alex.getByRole('heading', { name: second.document.title, exact: true })).toBeVisible();
@@ -262,6 +280,13 @@ test('a successful reply delayed across a document switch cannot clear a differe
   const composer = pane(alex).getByRole('textbox', { name: 'Write a reply' }); await composer.fill(secondDraft);
   wait.release(); expect(await completion).toBe('finished'); await handled.promise; await renderPendingResponses(alex);
   await expect(composer).toHaveValue(secondDraft); await expect(pane(alex)).not.toContainText(firstReply);
+  await alex.getByRole('button', { name: 'Back to documents', exact: true }).click();
+  await alex.getByRole('button').filter({ has: alex.getByRole('heading', { name: first.document.title, exact: true }) }).click();
+  await openDiscussion(alex); await expect(pane(alex).getByRole('textbox', { name: 'Write a reply' })).toHaveValue('');
+  await expect(pane(alex)).toContainText(firstReply);
+  await alex.getByRole('button', { name: 'Back to documents', exact: true }).click();
+  await alex.getByRole('button').filter({ has: alex.getByRole('heading', { name: second.document.title, exact: true }) }).click();
+  await openDiscussion(alex); await expect(pane(alex).getByRole('textbox', { name: 'Write a reply' })).toHaveValue(secondDraft);
   const messages = await read<{ messages: MessageRevision[] }>(alex, channelPath);
   const sent = messages.messages.filter(message => message.body === firstReply); expect(sent).toHaveLength(1); expect(sent[0]!.threadId).toBe(first.root.id);
   expect(messages.messages.filter(message => message.body === secondDraft)).toHaveLength(0);

@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "scope": "Source gate and final shared-dialog follow-up; installed browser gate is recorded separately.",
+  "command": "pnpm check",
+  "packageTestsPassed": 680,
+  "setupTestsPassed": 3,
+  "environmentDependentSkipped": 7,
+  "webTestsPassed": 87,
+  "typecheckPackages": 15,
+  "buildPackages": 15,
+  "followUp": "Shared Modal Tab wrapping added after full source test run; web strict typecheck and production build passed, both isolated Work recovery browser cases passed.",
+  "warnings": [
+    "Existing lazy document-editor chunk exceeds 500 kB minified."
+  ],
+  "providerInvocations": 0,
+  "cacheNote": "Unchanged package checks may reuse matching Turborepo cache entries; skipped cases are not counted as passed.",
+  "environmentDependentSkipScope": {
+    "deliveryDocker": 2,
+    "apiPostgresDispatcher": 5
+  },
+  "followUpBrowserReports": [
+    "artifacts/ux-work-review-final-browser-report.json",
+    "artifacts/ux-decision-eligibility-browser-report.json"
+  ],
+  "finalRuntimeFollowUp": {
+    "files": [
+      "apps/web/src/Documents.tsx",
+      "apps/web/src/styles.css"
+    ],
+    "scope": "Native linked-work button plus scoped text-link style only.",
+    "strictTypecheck": "passed",
+    "productionWebBuild": "passed",
+    "fullAcceptanceJourney": "artifacts/ux-installed-review-journey-final.json",
+    "independentVisualReview": "Both desktop/mobile generated-document work-link captures inspected; no blocking finding."
+  }
+}

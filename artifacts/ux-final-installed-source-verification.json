@@ -1,0 +1,7 @@
+{
+  "checked": 305,
+  "mismatches": [],
+  "sourceFingerprint": "c42e99edf77404a2f40655693b62f03dc751cbd4c57c5ada106447e171d1d2a0",
+  "container": "coform-api-1",
+  "scope": "Runtime/build/test source and configuration; documentation and verification artifacts are excluded."
+}

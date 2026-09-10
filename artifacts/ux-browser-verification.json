@@ -1,0 +1,542 @@
+{
+  "recordedAt": "2026-09-10T16:05:05.647546+00:00",
+  "status": "standard-gate-passed-configured-execution-pending-authorization",
+  "scope": "Latest result for each of the78 browser/service scenarios across the full installed run and focused corrections. This is not a claim of one clean78-case run.",
+  "latestCounts": {
+    "passed": 76,
+    "skipped": 2
+  },
+  "runs": [
+    {
+      "record": "artifacts/ux-installed-browser-standard.json",
+      "sha256": "495e5b16cb34a2537f520d59bf697d88fea2a40283726c44412b2b324109c317",
+      "stats": {
+        "startTime": "2026-09-10T15:44:05.355Z",
+        "duration": 760756.036,
+        "expected": 72,
+        "skipped": 2,
+        "unexpected": 4,
+        "flaky": 0
+      }
+    },
+    {
+      "record": "artifacts/ux-installed-browser-corrections.json",
+      "sha256": "ae0973e9e92e72b3f3c379baa0241b2da3b64829bcd8b3d30f1e2ce4c558ea37",
+      "stats": {
+        "startTime": "2026-09-10T15:57:57.579Z",
+        "duration": 82936.007,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      }
+    },
+    {
+      "record": "artifacts/ux-installed-browser-final-journeys.json",
+      "sha256": "404393b43ef34245d7795b68a072c9669c41b30fbd5e670d26bdeb57cf61786d",
+      "stats": {
+        "startTime": "2026-09-10T16:01:05.678Z",
+        "duration": 32227.351000000002,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "record": "artifacts/ux-installed-review-journey-final.json",
+      "sha256": "a44647fef479c7bd17acc69bec96faa4c398d1582b2b3942098721f8d3427926",
+      "stats": {
+        "startTime": "2026-09-10T16:03:12.395Z",
+        "duration": 13383.479,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "implemented workspace views fit the desktop viewport and keep their primary controls reachable",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "implemented workspace views fit the mobile viewport and keep their primary controls reachable",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "implemented workspace views fit the zoom-reflow viewport and keep their primary controls reachable",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "rendered common text, placeholder, avatar, and primary-action colors meet text contrast",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "budget-display.spec.ts",
+      "title": "the real account projection appears read-only in Overview and work details and refreshes after a policy event",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "creation-recovery.spec.ts",
+      "title": "document creation retries a committed but lost response with the same key and body",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "creation-recovery.spec.ts",
+      "title": "document creation retains a successful save across failed refresh and opens without another POST",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "creation-recovery.spec.ts",
+      "title": "work creation retries a committed but lost response with the same key and body",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "creation-recovery.spec.ts",
+      "title": "work creation retains a successful save across failed refresh and opens without another POST",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "delivery.spec.ts",
+      "title": "exact committed source is built, verified, human-authorized and usable on the separate staging host",
+      "status": "skipped",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "dependency-plans.spec.ts",
+      "title": "two humans review A\u2192B\u2192C, accepted evidence unlocks only B, and an unconfigured provider cannot dispatch it",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "dependency-plans.spec.ts",
+      "title": "removing the last edge still requires an empty-selection review and cannot repurpose the previous candidate",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "dependency-plans.spec.ts",
+      "title": "revocation during an authorized plan read cannot restore private dependency details from its delayed response",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "two people keep one attributed thread beside a shared live draft without changing its work or accepted version",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "a reply-origin document shows the current discussion and exact pinned historical message separately",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "revocation hides discussion and delayed responses before authorization cannot restore it",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "revocation hides discussion and delayed responses after commit cannot restore it",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "pane changes preserve a pending live edit, and mobile replies retain drafts across navigation",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-final-journeys.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "a successful reply delayed across a document switch cannot clear a different thread draft",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-proposal-sync.spec.ts",
+      "title": "an attributed agent suggestion reaches both live editors only after human application while accepted artifacts stay immutable",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-proposal-sync.spec.ts",
+      "title": "identical text recreated inside the original span records one stale decision without changing the live draft",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-proposal-sync.spec.ts",
+      "title": "a pending stale-client update merges with a committed proposal after response loss and never duplicates its application",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-proposals.spec.ts",
+      "title": "two editors durably clear all text and immediately retype without changing an accepted version",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-proposals.spec.ts",
+      "title": "anchored human suggestions preserve peer edits, require explicit decisions, and keep accepted versions immutable",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-proposals.spec.ts",
+      "title": "agent proposals retain their content author and a late application response cannot reopen revoked document content",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-save-ux.spec.ts",
+      "title": "manual save preserves later typing and never replaces acknowledged content with an older snapshot",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-save-ux.spec.ts",
+      "title": "a live durable save remains confirmed when workspace refresh fails and retries only the read",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "a committed suggestion survives response loss and restart without another invocation or proposal",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "same-text recreation during invocation retains the captured proposal and records a stale human decision",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "revoking an actual execution source during invocation prevents publication and repeat execution",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "competing actual executor processes cannot dispatch the same suggestion twice",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "a selection changed before dispatch records a blocker without invoking or charging",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "unchanged provider text records no proposal and frees only the observed local execution slot",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "a dispatched run with a missing journal cannot invoke again or release an unobserved execution slot",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-suggestion-requests.spec.ts",
+      "title": "saved selection runs an explicitly synthetic fenced suggestion and a human separately applies its attributed proposal",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-suggestion-requests.spec.ts",
+      "title": "missing conditions and changed work prevent submission, while an unconfigured executor records a durable undispatched blocker",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "document-suggestion-requests.spec.ts",
+      "title": "a condition sourced from the target draft is rejected before a request or execution can make the document inaccessible",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "engineering.spec.ts",
+      "title": "engineering fixture reaches a verified candidate, separate human integration and usable staged source",
+      "status": "skipped",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "execution-context.spec.ts",
+      "title": "an explicitly selected accepted version becomes visible execution context and a human-refined draft becomes a new review candidate",
+      "status": "passed",
+      "record": "artifacts/ux-installed-review-journey-final.json"
+    },
+    {
+      "file": "message-edit-ux.spec.ts",
+      "title": "a committed message edit survives navigation and retries its original revision and key after a lost response",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "message-edit-ux.spec.ts",
+      "title": "a saved message edit recovers a failed conversation refresh without another PUT",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "message-edit-ux.spec.ts",
+      "title": "an open edit keeps its original base when another revision arrives and cannot overwrite it silently",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "preview-boundary.spec.ts",
+      "title": "cross-site preview redemption carries its own HttpOnly cookie through redirect, scripts, and navigation",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "revocation closes a live document subscription and SSE, denies updates, and prevents later shared content from leaking",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "offline queued CRDT edits cannot reconnect or change persisted content after membership is revoked",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a delayed database commit sends neither peer content nor a new durable receipt before commit",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a rolled-back canonical transaction cannot reach peers or survive a room restart",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a committed update whose response is lost replays after reconnect without a second durable revision",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "offline concurrent insertion and deletion converge with canonical content and deletion-aware durable receipts",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "revoking the author while a persistence request is queued denies it before any durable or peer effect",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a reader revoked after commit but before its response receives neither the new content nor receipt",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "an authorized canonical refresh excludes a reader revoked while that refresh is queued",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "the last client disconnect cannot unload a pending canonical save or split the room queue on reconnect",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "an old lost response after the last client disconnect does not poison a replacement room",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a periodic refresh retains the shared room queue when its last client disconnects",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a lost periodic refresh response cannot poison a later room with the same name",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "an offline editor reconnects with an API-valid complete update larger than one megabyte",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "blocked deliverable explains decision eligibility and links to context and status",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "evidence lost-response recovery keeps notes across close and replays one exact command; decisions require fresh confirmation",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "a confirmed evidence save retries only its failed workspace refresh",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace-session-ux.spec.ts",
+      "title": "reauthentication after an invalidated session starts another actor with an empty private cache",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace-session-ux.spec.ts",
+      "title": "a transient refresh preserves the authorized library but a forbidden refresh hides cached content",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace-session-ux.spec.ts",
+      "title": "a late private401 from the previous session preserves the newly authenticated draft",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-corrections.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "keyboard search opens authorized documents and work, and document filters recover from no results",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "conversation drafts survive tabs and channels, send once, and clear on sign-out",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "mobile navigation keeps keyboard focus inside, restores it, and the library fits the viewport",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "a committed message with a lost response retries the same command exactly once after navigation",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "conversation resizing preserves latest-message following and an intentional reading position",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "mobile mention menu fits a touch viewport and supports keyboard selection without sending",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "work and thread links survive reload and browser history stays aligned with document selection",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "cancelling document link navigation preserves the draft and restores its matching URL",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "mobile work and people panels contain focus and restore their trigger on close",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "overview review count opens the complete queue and keeps its filter through reload and work selection",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "two people share durable conversation and create revision-bound work from it",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-corrections.json"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "collaborative edits and deletions get durable receipts and immutable accepted versions",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "a separate client cannot retrieve or mutate the other engagement",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "installed workspace applies an attributed suggestion to both editors and retains the accepted source version",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "manual drafts survive keyboard tab navigation and the workspace works on mobile",
+      "status": "passed",
+      "record": "artifacts/ux-installed-browser-standard.json"
+    }
+  ],
+  "lastRuntimeChange": {
+    "files": [
+      "apps/web/src/Documents.tsx",
+      "apps/web/src/styles.css"
+    ],
+    "behavior": "A generated document opens its linked work without losing the selected document URL or editor.",
+    "verification": "Web strict typecheck/build and final complete isolated acceptance journey pass; independent desktop/mobile screenshot review has no remaining finding."
+  },
+  "limitations": [
+    "Configured delivery and engineering execution remain unrun after automatic approval rejection.",
+    "The broad run uses the initial UX image; the final link-only runtime change has scoped journey/visual verification before final installation.",
+    "Chromium desktop/mobile/reflow/native-zoom evidence does not establish complete accessibility compliance or comparative benchmark parity."
+  ]
+}

@@ -39,10 +39,19 @@ export function Modal({ title, description, children, onClose, className = '' }:
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    // React's autoFocus runs before showModal. Move focus after the dialog has
+    // entered the top layer, so keyboard users can start with its primary field.
+    dialog?.querySelector<HTMLElement>('[data-autofocus], input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)')?.focus();
     return () => dialog?.close();
   }, []);
-  return <dialog ref={ref} className={`modal ${className}`} onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }} aria-labelledby={titleId}>
-    <div className="modal-header"><div><p className="eyebrow">SHARED WORKSPACE</p><h2 id={titleId}>{title}</h2>{description ? <p className="muted">{description}</p> : null}</div><button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}><X size={20} /></button></div>
+  return <dialog ref={ref} className={`modal ${className}`} onCancel={onClose} onKeyDown={(event) => {
+    if (event.key !== 'Tab' || (event.target as Element).closest('dialog') !== event.currentTarget) return;
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), summary, [contenteditable="true"], [tabindex]')).filter((element) => element.tabIndex >= 0 && element.getClientRects().length && !element.closest('[inert]'));
+    const first = items[0]; const last = items.at(-1);
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  }} onClick={(event) => { const bounds = event.currentTarget.getBoundingClientRect(); if (event.target === event.currentTarget && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) onClose(); }} aria-labelledby={titleId}>
+    <div className="modal-header"><div><h2 id={titleId}>{title}</h2>{description ? <p className="muted">{description}</p> : null}</div><button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}><X size={20} /></button></div>
     {children}
   </dialog>;
 }

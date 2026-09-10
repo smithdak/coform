@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-09-10T16:02:18.847363+00:00",
+  "origin": "http://127.0.0.1:5173",
+  "engagementId": "eng-northstar",
+  "authorizedSnapshotStatus": 200,
+  "documentCount": 87,
+  "workItemCount": 56,
+  "linkedDocumentCount": 0,
+  "runDocumentCount": 0,
+  "renderedVerification": "unavailable: no authorized retained linked document on this preview installation",
+  "sourceReview": {
+    "nativeButton": true,
+    "wrappingText": true,
+    "opensExistingWorkSelection": true,
+    "preservesDocumentHashAndCurrentView": true
+  },
+  "recordMutations": 0,
+  "limitation": "Source inspection does not establish desktop/mobile rendered behavior. Isolated generated-document journeys must verify the actual link."
+}

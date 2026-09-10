@@ -1,0 +1,81 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFile, writeFile } from 'node:fs/promises';
+
+const access = JSON.parse(await readFile(new URL('../data/local-access.json', import.meta.url), 'utf8')) as { tokens: { alex: string } };
+async function signIn(page: Page) {
+  await page.goto('/');
+  await page.getByLabel('Workspace access token').fill(access.tokens.alex);
+  await page.getByRole('button', { name: 'Enter workspace' }).click();
+  await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
+}
+
+for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width: 390, height: 844, label: 'mobile' }, { width: 720, height: 500, label: 'zoom-reflow' }]) {
+  test(`implemented workspace views fit the ${viewport.label} viewport and keep their primary controls reachable`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await signIn(page);
+    for (const view of ['Conversation', 'Board', 'Documents', 'Overview', 'Code', 'Releases']) {
+      const tab = page.getByRole('tab', { name: new RegExp(`^${view}(?: \\d+)?$`) });
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await expect(page.locator('.work-surface .loading-state')).toHaveCount(0);
+      await expect(page.locator('.work-surface')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${view}: page overflow`).toBe(true);
+      expect(await page.locator('.work-surface').evaluate((element) => element.scrollWidth <= element.clientWidth + 1), `${view}: work surface overflow`).toBe(true);
+      if (view === 'Conversation') await expect(page.locator('.composer textarea').first()).toBeInViewport();
+      if (view === 'Documents') await expect(page.getByRole('searchbox', { name: 'Search documents' })).toBeVisible();
+      if (view === 'Board' && viewport.label !== 'desktop') await expect(page.locator('.work-list')).toBeVisible();
+      await page.screenshot({ path: `artifacts/screenshots/ux-full-${view.toLowerCase()}-${viewport.label}.png` });
+    }
+    await page.getByRole('button', { name: 'New work', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('rendered common text, placeholder, avatar, and primary-action colors meet text contrast', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await signIn(page);
+  await expect(page.locator('.message-text').first()).toBeAttached();
+  const samples = await page.evaluate(() => {
+    type Color = [number, number, number, number];
+    const color = (value: string): Color => {
+      const parts = value.match(/[\d.]+/g)?.map(Number) ?? [];
+      return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts[3] ?? 1];
+    };
+    const blend = (front: Color, back: Color): Color => [front[0] * front[3] + back[0] * (1 - front[3]), front[1] * front[3] + back[1] * (1 - front[3]), front[2] * front[3] + back[2] * (1 - front[3]), 1];
+    const background = (element: Element | null): Color => {
+      if (!element) return [255, 255, 255, 1];
+      const own = color(getComputedStyle(element).backgroundColor);
+      return own[3] === 1 ? own : blend(own, background(element.parentElement));
+    };
+    const luminance = (value: Color) => value.slice(0, 3).map((n) => n / 255).map((n) => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4).reduce((sum, n, index) => sum + n * [0.2126, 0.7152, 0.0722][index]!, 0);
+    return [
+      { name: 'conversation body', selector: '.message-text' },
+      { name: 'message time', selector: '.message-meta time' },
+      { name: 'sidebar avatar', selector: '.user-card .avatar' },
+      { name: 'member stack avatar', selector: '.avatar-stack .avatar:not(.avatar-agent)' },
+      { name: 'composer placeholder', selector: '.composer textarea', pseudo: '::placeholder' },
+      { name: 'selected channel', selector: '.channel-selected' },
+      { name: 'primary action', selector: '.engagement-header .button.primary' },
+      { name: 'live connection text', selector: '.topbar .connection' },
+    ].map((sample) => {
+      const element = document.querySelector(sample.selector);
+      if (!element) return { name: sample.name, missing: true, ratio: 0 };
+      const style = getComputedStyle(element, sample.pseudo);
+      const back = background(element);
+      const front = blend(color(style.color), back);
+      const a = luminance(front); const b = luminance(back);
+      return { name: sample.name, foreground: style.color, background: back, ratio: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
+    });
+  });
+  await writeFile('artifacts/ux-rendered-contrast.json', JSON.stringify({ scope: 'Eight rendered samples at 1440x1000; not a whole-product accessibility audit.', samples }, null, 2));
+  for (const sample of samples) expect(sample.ratio, sample.name).toBeGreaterThanOrEqual(4.5);
+});

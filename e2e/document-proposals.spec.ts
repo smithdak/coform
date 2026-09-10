@@ -88,11 +88,11 @@ async function selectText(page: Page, value: string) {
     }
     throw new Error(`The expected text is not present in one rendered text span: ${needle}`);
   }, value);
-  await expect(page.getByRole('button', { name: 'Suggest replacement', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Suggest edit', exact: true })).toBeEnabled();
 }
 async function createSuggestion(page: Page, documentId: string, original: string, replacement: string, reason: string, screenshots = false): Promise<LiveDocumentProposal> {
   await selectText(page, original);
-  await page.getByRole('button', { name: 'Suggest replacement', exact: true }).click();
+  await page.getByRole('button', { name: 'Suggest edit', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Suggest a text replacement' })).toBeVisible();
   await expect(dialog.locator('.suggestion-original')).toContainText(original);
@@ -201,7 +201,7 @@ test('anchored human suggestions preserve peer edits, require explicit decisions
   const documentId = created.document.id;
   const accepted = await command<{ artifact: ArtifactVersion }>(alex, `/api/documents/${documentId}/accept`, 'POST', { expectedRevision: created.document.revision });
   await openLive(alex, documentId); await openLive(jordan, documentId);
-  await expect(alex.getByRole('button', { name: 'Suggest replacement', exact: true })).toBeDisabled();
+  await expect(alex.getByRole('button', { name: 'Suggest edit', exact: true })).toBeDisabled();
   const base = await currentDocument(alex, documentId);
   const proposal = await createSuggestion(alex, documentId, 'clear plans', 'practical plans', 'Use actionable wording while preserving the agreed launch outcomes.', true);
   expect(proposal.author).toEqual({ id: 'human-alex', kind: 'human' });

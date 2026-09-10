@@ -99,7 +99,7 @@ async function selectForAgent(page: Page, selectedText: string, workId: string) 
     }
     throw new Error(`No rendered text span contains ${needle}`);
   }, selectedText);
-  const ask = page.getByRole('button', { name: 'Ask assigned agent', exact: true }); await expect(ask).toBeEnabled(); await ask.click();
+  const ask = page.getByRole('button', { name: 'Ask agent', exact: true }); await expect(ask).toBeEnabled(); await ask.click();
   const dialog = page.getByRole('dialog'); await expect(dialog.getByRole('heading', { name: 'Ask the assigned agent' })).toBeVisible();
   await dialog.getByRole('combobox', { name: 'Assigned document work', exact: true }).selectOption(workId);
   return dialog;

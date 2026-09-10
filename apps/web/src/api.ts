@@ -62,10 +62,10 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, options: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+export async function api<T>(path: string, options: { method?: string; body?: unknown; signal?: AbortSignal; idempotencyKey?: string } = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
-  if (options.method && options.method !== 'GET') headers['Idempotency-Key'] = crypto.randomUUID();
+  if (options.method && options.method !== 'GET') headers['Idempotency-Key'] = options.idempotencyKey ?? crypto.randomUUID();
   const response = await fetch(path, {
     credentials: 'same-origin',
     ...(options.signal ? { signal: options.signal } : {}),
@@ -74,6 +74,9 @@ export async function api<T>(path: string, options: { method?: string; body?: un
     ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
   });
   if (!response.ok) {
+    if (response.status === 401 && path !== '/api/session' && path !== '/api/auth/session' && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('coform:session-expired'));
+    }
     const result = await response.json().catch(() => null) as { error?: { message?: string; code?: string } } | null;
     throw new ApiError(result?.error?.message ?? `Request failed (${response.status}).`, result?.error?.code ?? 'request_failed', response.status);
   }

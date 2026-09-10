@@ -56,7 +56,7 @@ test('engineering fixture reaches a verified candidate, separate human integrati
     await page.getByRole('button', { name: 'New work', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Work title').fill(title);
-    await dialog.getByLabel('Objective & acceptance conditions').fill('Synthetic local engineering fixture: apply operator-prescribed source changes, preserve the protected build, inspect the immutable patch and real Git candidate, then separately authorize development integration and staging. Customer acceptance remains pending.');
+    await dialog.getByLabel('Objective', { exact: true }).fill('Synthetic local engineering fixture: apply operator-prescribed source changes, preserve the protected build, inspect the immutable patch and real Git candidate, then separately authorize development integration and staging. Customer acceptance remains pending.');
     await expect(dialog.getByRole('combobox', { name: 'Execution type', exact: true }).locator('option[value="engineering"]')).toBeEnabled();
     await dialog.getByRole('combobox', { name: 'Execution type', exact: true }).selectOption('engineering');
     await dialog.getByLabel('Assign to').selectOption('agent-analyst');
@@ -143,6 +143,9 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   let build = latest(delivery.jobs.filter((job) => job.kind === 'build' && job.workItemId === work.id));
   if (!build) {
     expect(businessMode, 'Historical mode cannot admit another build.').toBe(true);
+    const buildRequest = page.locator('.delivery-request-disclosure');
+    await expect(buildRequest).toBeVisible();
+    if (await buildRequest.getAttribute('open') === null) await buildRequest.locator('summary').first().click();
     await page.getByRole('combobox', { name: 'Staging environment', exact: true }).selectOption(fixture.environmentId);
     await page.getByRole('combobox', { name: 'Delivery work', exact: true }).selectOption(work.id);
     await page.getByRole('combobox', { name: 'Confirmed engineering candidate', exact: true }).selectOption(engineering.id);

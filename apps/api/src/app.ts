@@ -420,6 +420,14 @@ export async function createApp(options: AppOptions) {
     return rows.map((row) => ({ ...row.body, id: row.sequence, createdAt: new Date(row.created_at).toISOString() }));
   }
 
+  async function recentEvents(sql: SqlConnection, engagementId: string): Promise<Array<Record<string, unknown>>> {
+    // The activity display reads the latest page. Cursor consumers still use the
+    // ascending events() query so their durable history is never skipped.
+    const rows = await sql.query<EventRow>(
+      'SELECT o.sequence::text,o.body,o.created_at FROM outbox o WHERE o.engagement_id = $1 ORDER BY o.sequence DESC LIMIT 200', [engagementId]);
+    return rows.reverse().map((row) => ({ ...row.body, id: row.sequence, createdAt: new Date(row.created_at).toISOString() }));
+  }
+
   async function visible(sql: SqlConnection, actor: ActorRef, kind: string, id: string): Promise<boolean> {
     try {
       if (kind === 'channel') await channel(sql, id, actor);
@@ -599,7 +607,7 @@ export async function createApp(options: AppOptions) {
     const members = allMembers.filter((member) => memberships.some((entry) => entry.actorId === member.id && !entry.revokedAt));
     const channels = allChannels.filter((entry) => entry.memberIds.includes(actor.id) && permittedMembership.channelIds.includes(entry.id));
     const visibleEvents: Array<Record<string, unknown>> = [];
-    for (const event of await events(sql, engagement.id, '0')) if (await eventVisible(sql, actor, event)) visibleEvents.push(event);
+    for (const event of await recentEvents(sql, engagement.id)) if (await eventVisible(sql, actor, event)) visibleEvents.push(event);
     const watermark = (await sql.query<{ watermark: string }>('SELECT COALESCE(max(sequence),0)::text AS watermark FROM outbox WHERE engagement_id = $1', [engagement.id]))[0]!.watermark;
     return context.json({ scope: engagement.scope, engagement, members, channels: channels.filter((room) => permittedMembership.role !== 'guest' || room.visibility === 'client'), workItems: await filterVisible(sql, actor, 'work', workItems), documents: await filterVisible(sql, actor, 'document', documents), artifacts: await filterVisible(sql, actor, 'artifact', artifacts), evidence: await filterVisible(sql, actor, 'evidence', evidence), runs: await filterVisible(sql, actor, 'run', runs), decisions: await filterVisible(sql, actor, 'decision', decisions), requirementVersions: await filterVisible(sql, actor, 'requirement-version', await listEntities<RequirementVersion>(sql, 'requirement-version', engagement.id)), requirementAcceptances: await filterVisible(sql, actor, 'requirement-acceptance', await listEntities<RequirementAcceptance>(sql, 'requirement-acceptance', engagement.id)), events: visibleEvents, watermark });
     });

@@ -1,0 +1,195 @@
+{
+  "scope": "Browser diagnostics retained verbatim; failed initial runs are not counted as passes. ux-browser-verification.json records the latest result per scenario; the final image smoke is additional evidence.",
+  "runs": [
+    {
+      "record": "artifacts/ux-combined-browser-report.json",
+      "sha256": "9b43bf534b74fa6108a75763580926553e03fb18cc11036c2123f5ec05a5574a",
+      "startTime": "2026-09-10T15:09:07.901Z",
+      "duration": 147609.38600000003,
+      "expected": 18,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-creation-browser-report-initial-locator-failure.json",
+      "sha256": "8fdff844e830d93c7274dbe45d8e63a625ef61e96a5f31d6650da398eba44287",
+      "startTime": "2026-09-10T14:41:42.053Z",
+      "duration": 65796.67700000001,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 2,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-creation-browser-report.json",
+      "sha256": "8fdff844e830d93c7274dbe45d8e63a625ef61e96a5f31d6650da398eba44287",
+      "startTime": "2026-09-10T14:41:42.053Z",
+      "duration": 65796.67700000001,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 2,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-creation-work-browser-report.json",
+      "sha256": "617b02d6aa60560e5ee8b492606703ccf082a68032efcfa763012a6cfc6b0472",
+      "startTime": "2026-09-10T14:43:37.804Z",
+      "duration": 23545.747,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-decision-eligibility-browser-report.json",
+      "sha256": "43f1190e1b91441657a1f2dbadd8850bf53b326092163d70133103981008f57c",
+      "startTime": "2026-09-10T15:38:36.756Z",
+      "duration": 5691.72,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-document-save-browser-report.json",
+      "sha256": "728fac3627a13cf3ad272e3bf068cf604deaed5bbc7b9379aaaf0755105737b5",
+      "startTime": "2026-09-10T15:14:50.189Z",
+      "duration": 33005.718,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-final-installed-ui-smoke.json",
+      "sha256": "8f7db197caee781cdb88338d6712c8a8b70a0bd1d0764469d73588330d2d294d",
+      "startTime": "2026-09-10T16:06:53.179Z",
+      "duration": 15049.468,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-first-interactions-report.json",
+      "sha256": "6adf30309e21299603cc768e7b501f3668f8169c2567e9ff85904c8091c66a3c",
+      "startTime": "2026-09-10T14:36:40.654Z",
+      "duration": 40247.992000000006,
+      "expected": 3,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-installed-browser-corrections.json",
+      "sha256": "ae0973e9e92e72b3f3c379baa0241b2da3b64829bcd8b3d30f1e2ce4c558ea37",
+      "startTime": "2026-09-10T15:57:57.579Z",
+      "duration": 82936.007,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 2,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-installed-browser-final-journeys.json",
+      "sha256": "404393b43ef34245d7795b68a072c9669c41b30fbd5e670d26bdeb57cf61786d",
+      "startTime": "2026-09-10T16:01:05.678Z",
+      "duration": 32227.351000000002,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-installed-browser-standard.json",
+      "sha256": "495e5b16cb34a2537f520d59bf697d88fea2a40283726c44412b2b324109c317",
+      "startTime": "2026-09-10T15:44:05.355Z",
+      "duration": 760756.036,
+      "expected": 72,
+      "skipped": 2,
+      "unexpected": 4,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-installed-review-journey-final.json",
+      "sha256": "a44647fef479c7bd17acc69bec96faa4c398d1582b2b3942098721f8d3427926",
+      "startTime": "2026-09-10T16:03:12.395Z",
+      "duration": 13383.479,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-interactions-round2-report.json",
+      "sha256": "3020973093fd1400449c6d5feaa5e2a4d65d7b18b08b51ac1be7ad9c1b5cb6dd",
+      "startTime": "2026-09-10T14:51:21.640Z",
+      "duration": 122018.50700000001,
+      "expected": 9,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-recovery-final-browser-report.json",
+      "sha256": "652d5c63b0c8ebe95ce76afa1ca28696248d9611c390c6c6f7258c393eb27af1",
+      "startTime": "2026-09-10T15:34:09.314Z",
+      "duration": 44418.966,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-save-navigation-browser-report.json",
+      "sha256": "fcbb93b3f858d2e42c7e1b4083974e576ab7d8b3b110ec7c6726a08b9a7da97c",
+      "startTime": "2026-09-10T15:24:58.750Z",
+      "duration": 208392.278,
+      "expected": 15,
+      "skipped": 0,
+      "unexpected": 2,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-session-browser-report-initial-failure.json",
+      "sha256": "79ab23a55aeacc893f65a1f5a91f3aa80c5c02bf314ec804ead1c23dbbb787dd",
+      "startTime": "2026-09-10T14:55:04.164Z",
+      "duration": 41954.856,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 2,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-session-browser-report-refresh-trigger-failure.json",
+      "sha256": "23de37ade86fa085839fc0d8008065a63f9203ef4d993f90c03b8cf2a5a4a5a1",
+      "startTime": "2026-09-10T14:58:34.173Z",
+      "duration": 33924.385,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-session-browser-report.json",
+      "sha256": "23de37ade86fa085839fc0d8008065a63f9203ef4d993f90c03b8cf2a5a4a5a1",
+      "startTime": "2026-09-10T14:58:34.173Z",
+      "duration": 33924.385,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    {
+      "record": "artifacts/ux-work-review-final-browser-report.json",
+      "sha256": "b8dd46a275e747a987beea5d4115afc82e3c73839073b6572136abdc5dc456c6",
+      "startTime": "2026-09-10T15:36:38.571Z",
+      "duration": 11428.251999999999,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  ]
+}

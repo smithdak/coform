@@ -1,0 +1,129 @@
+{
+  "recordedAt": "2026-09-10T15:48:00.248Z",
+  "readOnly": true,
+  "signIn": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 375,
+      "formBottom": 466.21875
+    },
+    "keyboard": {
+      "tokenFieldReachedByTab": true,
+      "focusOutline": "2px solid rgb(44,98,78), 3px offset",
+      "submitReachedByTab": true,
+      "enteredWithKeyboard": true
+    },
+    "nativeZoom": {
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "dpr": 2,
+      "formBottom": 365.7421875
+    },
+    "screenshots": [
+      "artifacts/screenshots/ux-signin-review-desktop.png",
+      "artifacts/screenshots/ux-signin-review-mobile.png",
+      "artifacts/screenshots/ux-signin-review-native-zoom200.png"
+    ]
+  },
+  "people": [
+    {
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "devicePixelRatio": 1,
+      "scrollWidth": 1440,
+      "active": "Close people panel",
+      "tabWithinPanel": false,
+      "escapeClosed": true,
+      "after": {
+        "focused": "View engagement members",
+        "focusVisible": true
+      },
+      "screenshot": "artifacts/screenshots/ux-people-review-desktop.png"
+    },
+    {
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "devicePixelRatio": 1,
+      "scrollWidth": 390,
+      "active": "Close people panel",
+      "tabWithinPanel": true,
+      "escapeClosed": true,
+      "after": {
+        "focused": "Releases",
+        "focusVisible": true
+      },
+      "screenshot": "artifacts/screenshots/ux-people-review-mobile.png"
+    }
+  ],
+  "mobileReload": [
+    {
+      "view": "code",
+      "name": "Code",
+      "selected": "true",
+      "rect": {
+        "x": 329.46875,
+        "y": 104,
+        "width": 60.421875,
+        "height": 43,
+        "top": 104,
+        "right": 389.890625,
+        "bottom": 147,
+        "left": 329.46875
+      },
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "screenshot": "artifacts/screenshots/ux-mobile-reload-code.png"
+    },
+    {
+      "view": "releases",
+      "name": "Releases",
+      "selected": "true",
+      "rect": {
+        "x": 298.3125,
+        "y": 104,
+        "width": 91.1875,
+        "height": 43,
+        "top": 104,
+        "right": 389.5,
+        "bottom": 147,
+        "left": 298.3125
+      },
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "screenshot": "artifacts/screenshots/ux-mobile-reload-releases.png"
+    }
+  ],
+  "errors": [],
+  "peopleNativeZoom": {
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2,
+    "scrollWidth": 720,
+    "closeInitiallyFocused": true,
+    "tabStayedOnClose": true,
+    "escapeClosed": true,
+    "restoredFocus": "Conversation",
+    "screenshot": "artifacts/screenshots/ux-people-review-native-zoom200.png"
+  },
+  "reviewConclusion": "No blocking visual or keyboard issue found in the inspected read-only views. Screenshots were opened and inspected.",
+  "limits": [
+    "Local UX preview, not a separate installed-release certificate.",
+    "Chromium only; this bounded review does not establish complete accessibility compliance.",
+    "No work, messages, conditions, execution, provider, budget, or release records changed; only an isolated human login session was created."
+  ],
+  "consoleErrors": [],
+  "screenshotCapture": "agent-browser native screenshots; initial helper clips were rejected and replaced before final review."
+}

@@ -1,0 +1,155 @@
+{
+  "recordedAt": "2026-09-10T15:44:48.935Z",
+  "source": "Current local UX preview; read-only review, not an installed release certificate.",
+  "zoom": {
+    "mechanism": "Chromium settingsPrivate native default zoom",
+    "before": {
+      "configuredViewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "devicePixelRatio": 1,
+      "visualViewportScale": 1
+    },
+    "setting": 2,
+    "shortcutAttempt": "Control+Equal did not change zoom in headless Chromium; native settings API was used and measured."
+  },
+  "views": [
+    {
+      "view": "Conversation",
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1,
+      "outerWidth": 1280,
+      "outerHeight": 720,
+      "scrollWidth": 720,
+      "selectedTab": "Conversation",
+      "selectedTabVisible": true,
+      "primary": {
+        "name": "Message design",
+        "present": true,
+        "focused": true,
+        "enabled": true,
+        "visibleBounds": true
+      },
+      "screenshot": "artifacts/screenshots/ux-native-zoom200-conversation.png"
+    },
+    {
+      "view": "Board",
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1,
+      "outerWidth": 1280,
+      "outerHeight": 720,
+      "scrollWidth": 720,
+      "selectedTab": "Board53",
+      "selectedTabVisible": true,
+      "primary": {
+        "name": "Dependency plans",
+        "present": true,
+        "focused": true,
+        "enabled": true,
+        "visibleBounds": true
+      },
+      "screenshot": "artifacts/screenshots/ux-native-zoom200-board.png"
+    },
+    {
+      "view": "Documents",
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1,
+      "outerWidth": 1280,
+      "outerHeight": 720,
+      "scrollWidth": 720,
+      "selectedTab": "Documents79",
+      "selectedTabVisible": true,
+      "primary": {
+        "name": "New document",
+        "present": true,
+        "focused": true,
+        "enabled": true,
+        "visibleBounds": true
+      },
+      "screenshot": "artifacts/screenshots/ux-native-zoom200-documents.png"
+    },
+    {
+      "view": "Overview",
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1,
+      "outerWidth": 1280,
+      "outerHeight": 720,
+      "scrollWidth": 720,
+      "selectedTab": "Overview",
+      "selectedTabVisible": true,
+      "primary": {
+        "name": "Blocked",
+        "present": true,
+        "focused": true,
+        "enabled": true,
+        "visibleBounds": true
+      },
+      "screenshot": "artifacts/screenshots/ux-native-zoom200-overview.png"
+    },
+    {
+      "view": "Code",
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1,
+      "outerWidth": 1280,
+      "outerHeight": 720,
+      "scrollWidth": 720,
+      "selectedTab": "Code",
+      "selectedTabVisible": true,
+      "primary": {
+        "name": "Read selected build",
+        "present": true,
+        "focused": true,
+        "enabled": true,
+        "visibleBounds": true
+      },
+      "screenshot": "artifacts/screenshots/ux-native-zoom200-code.png"
+    },
+    {
+      "view": "Releases",
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1,
+      "outerWidth": 1280,
+      "outerHeight": 720,
+      "scrollWidth": 720,
+      "selectedTab": "Releases",
+      "selectedTabVisible": true,
+      "primary": {
+        "name": "Current releases",
+        "present": true,
+        "focused": true,
+        "enabled": true,
+        "visibleBounds": true
+      },
+      "screenshot": "artifacts/screenshots/ux-native-zoom200-releases.png"
+    }
+  ],
+  "search": {
+    "focusedOnOpen": true,
+    "closedByEscape": true,
+    "focusVisible": true
+  },
+  "errors": [],
+  "reviewConclusion": "No blocking visual or keyboard issue found in the inspected read-only views. Screenshots were opened and inspected.",
+  "limits": [
+    "Local UX preview, not a separate installed-release certificate.",
+    "Chromium only; this bounded review does not establish complete accessibility compliance.",
+    "No work, messages, conditions, execution, provider, budget, or release records changed; only an isolated human login session was created."
+  ],
+  "consoleErrors": [],
+  "screenshotCapture": "agent-browser native screenshots; initial helper clips were rejected and replaced before final review."
+}

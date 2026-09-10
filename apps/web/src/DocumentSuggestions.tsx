@@ -61,7 +61,7 @@ export function DocumentSuggestions({ documentId, actor, members, live, saveStat
   if (query.error) return <section className="document-suggestions"><ErrorNotice message={errorMessage(query.error)} retry={() => { void query.refetch(); }} /></section>;
   return <section className="document-suggestions" aria-labelledby="document-suggestions-title">
     <div className="suggestions-heading"><div><h3 id="document-suggestions-title"><MessageSquarePlus size={17} />Suggestions <span>{items.length}</span></h3><p>Review a text replacement before it changes the shared draft.</p></div><button className="icon-button" aria-label="Refresh suggestions" disabled={query.isFetching} onClick={() => { void query.refetch(); }}><RefreshCw size={15} /></button></div>
-    {query.isPending ? <Loading text="Loading document suggestions…" /> : !items.length ? <p className="suggestions-empty">{live ? 'Select saved text in the editor, then choose Suggest replacement.' : 'Enable live editing to select text and suggest a replacement.'}</p> : null}
+    {query.isPending ? <Loading text="Loading document suggestions…" /> : !items.length ? <p className="suggestions-empty">{live ? 'Select saved text in the editor, then choose Suggest edit.' : 'Enable live editing to select text and suggest a replacement.'}</p> : null}
     {linkedProposalId && !query.isPending && !query.isFetching && !linkedProposal ? <p className="field-help" role="status">The linked proposal is not available with your current access.</p> : null}
     {(['pending', 'applied', 'rejected', 'stale'] as const).map((status) => {
       const group = items.filter((item) => (item.decision?.outcome ?? 'pending') === status);

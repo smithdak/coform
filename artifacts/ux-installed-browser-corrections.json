@@ -1,0 +1,328 @@
+{
+  "config": {
+    "argv": [
+      "/tmp/coform-node/node_modules/node/bin/node",
+      "/home/dakota/projects/coform/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/document-discussion.spec.ts",
+      "e2e/execution-context.spec.ts",
+      "e2e/workspace-session-ux.spec.ts",
+      "e2e/workspace.spec.ts",
+      "--grep",
+      "pane changes preserve|an explicitly selected accepted version|a late private401|two people share durable conversation",
+      "--reporter=list,json"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "document-discussion.spec.ts",
+      "file": "document-discussion.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "pane changes preserve a pending live edit, and mobile replies retain drafts across navigation",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 21153,
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('complementary', { name: 'Workspace navigation', exact: true }).getByRole('button', { name: 'discovery', exact: true })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('complementary', { name: 'Workspace navigation', exact: true }).getByRole('button', { name: 'discovery', exact: true })\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/document-discussion.spec.ts:241:144",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/document-discussion.spec.ts",
+                      "column": 144,
+                      "line": 241
+                    },
+                    "snippet": "  239 |   await alex.getByRole('tab', { name: 'Conversation', exact: true }).click(); await expect(pane(alex)).toHaveCount(0);\n  240 |   await alex.getByRole('button', { name: 'Open navigation', exact: true }).click();\n> 241 |   await alex.getByRole('complementary', { name: 'Workspace navigation', exact: true }).getByRole('button', { name: 'discovery', exact: true }).click();\n      |                                                                                                                                                ^\n  242 |   await expect(alex.getByRole('heading', { name: 'discovery', exact: true })).toBeVisible();\n  243 |   const originatingMessage = alex.locator('.message').filter({ hasText: fixture.root.body });\n  244 |   await originatingMessage.getByRole('button', { name: /1 reply/ }).click();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/document-discussion.spec.ts",
+                        "column": 144,
+                        "line": 241
+                      },
+                      "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('complementary', { name: 'Workspace navigation', exact: true }).getByRole('button', { name: 'discovery', exact: true })\u001b[22m\n\n\n  239 |   await alex.getByRole('tab', { name: 'Conversation', exact: true }).click(); await expect(pane(alex)).toHaveCount(0);\n  240 |   await alex.getByRole('button', { name: 'Open navigation', exact: true }).click();\n> 241 |   await alex.getByRole('complementary', { name: 'Workspace navigation', exact: true }).getByRole('button', { name: 'discovery', exact: true }).click();\n      |                                                                                                                                                ^\n  242 |   await expect(alex.getByRole('heading', { name: 'discovery', exact: true })).toBeVisible();\n  243 |   const originatingMessage = alex.locator('.message').filter({ hasText: fixture.root.body });\n  244 |   await originatingMessage.getByRole('button', { name: /1 reply/ }).click();\n    at /home/dakota/projects/coform/e2e/document-discussion.spec.ts:241:144"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T15:57:59.046Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/document-discussion-pane-c-0b4f6-in-drafts-across-navigation/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/document-discussion-pane-c-0b4f6-in-drafts-across-navigation/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/document-discussion-pane-c-0b4f6-in-drafts-across-navigation/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/document-discussion.spec.ts",
+                    "column": 144,
+                    "line": 241
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-ce6fbb84886ee1cc9f7a",
+          "file": "document-discussion.spec.ts",
+          "line": 206,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "execution-context.spec.ts",
+      "file": "execution-context.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "an explicitly selected accepted version becomes visible execution context and a human-refined draft becomes a new review candidate",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 21532,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeDisabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Record', exact: true })\nExpected: disabled\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeDisabled\" getByRole('button', { name: 'Record', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Record', exact: true })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeDisabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Record', exact: true })\nExpected: disabled\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeDisabled\" getByRole('button', { name: 'Record', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Record', exact: true })\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/execution-context.spec.ts:205:75",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/execution-context.spec.ts",
+                      "column": 75,
+                      "line": 205
+                    },
+                    "snippet": "  203 |   expect(submitted.artifact.createdBy).toEqual({ id: 'human-alex', kind: 'human' });\n  204 |   expect(submitted.artifact.contributors).toEqual(expect.arrayContaining([{ id: 'agent-analyst', kind: 'agent' }, { id: 'human-alex', kind: 'human' }]));\n> 205 |   await expect(page.getByRole('button', { name: 'Record', exact: true })).toBeDisabled();\n      |                                                                           ^\n  206 |   const original = await (await page.request.get(`${apiUrl}/api/artifacts/${checkpoint.artifact.id}`)).json() as { artifact: ArtifactVersion };\n  207 |   expect(original.artifact.body).toBe(rawOutput);\n  208 |   await expect(page.getByRole('button', { name: 'Submitted for review', exact: true })).toBeDisabled();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/execution-context.spec.ts",
+                        "column": 75,
+                        "line": 205
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeDisabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Record', exact: true })\nExpected: disabled\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeDisabled\" getByRole('button', { name: 'Record', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Record', exact: true })\u001b[22m\n\n\n  203 |   expect(submitted.artifact.createdBy).toEqual({ id: 'human-alex', kind: 'human' });\n  204 |   expect(submitted.artifact.contributors).toEqual(expect.arrayContaining([{ id: 'agent-analyst', kind: 'agent' }, { id: 'human-alex', kind: 'human' }]));\n> 205 |   await expect(page.getByRole('button', { name: 'Record', exact: true })).toBeDisabled();\n      |                                                                           ^\n  206 |   const original = await (await page.request.get(`${apiUrl}/api/artifacts/${checkpoint.artifact.id}`)).json() as { artifact: ArtifactVersion };\n  207 |   expect(original.artifact.body).toBe(rawOutput);\n  208 |   await expect(page.getByRole('button', { name: 'Submitted for review', exact: true })).toBeDisabled();\n    at /home/dakota/projects/coform/e2e/execution-context.spec.ts:205:75"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T15:58:21.403Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/execution-context-an-expli-19aea-omes-a-new-review-candidate/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/execution-context-an-expli-19aea-omes-a-new-review-candidate/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/execution-context-an-expli-19aea-omes-a-new-review-candidate/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/execution-context.spec.ts",
+                    "column": 75,
+                    "line": 205
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "22e4edc5ebabeec2f87d-ac16c10e44cb4d2315d2",
+          "file": "execution-context.spec.ts",
+          "line": 62,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "workspace-session-ux.spec.ts",
+      "file": "workspace-session-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "a late private401 from the previous session preserves the newly authenticated draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17623,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T15:58:43.906Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "454d0724b4dfa4182df7-d8dce945fc24c38601ec",
+          "file": "workspace-session-ux.spec.ts",
+          "line": 181,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "workspace.spec.ts",
+      "file": "workspace.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "two people share durable conversation and create revision-bound work from it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18697,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T15:59:01.707Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-f2119eef67f0e5d85383",
+          "file": "workspace.spec.ts",
+          "line": 14,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-10T15:57:57.579Z",
+    "duration": 82936.007,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

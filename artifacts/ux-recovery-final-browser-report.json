@@ -1,0 +1,207 @@
+{
+  "config": {
+    "argv": [
+      "/tmp/coform-node/node_modules/node/bin/node",
+      "/home/dakota/projects/coform/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/message-edit-ux.spec.ts",
+      "e2e/work-review-recovery.spec.ts",
+      "--grep",
+      "a committed message edit|evidence lost-response",
+      "--reporter=list,json"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "message-edit-ux.spec.ts",
+      "file": "message-edit-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "a committed message edit survives navigation and retries its original revision and key after a lost response",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21646,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T15:34:10.245Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "728f53e18fbd4d774234-01c36b23ae669c8d6312",
+          "file": "message-edit-ux.spec.ts",
+          "line": 43,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "work-review-recovery.spec.ts",
+      "file": "work-review-recovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "evidence lost-response recovery keeps notes across close and replays one exact command; decisions require fresh confirmation",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 20547,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('dialog', { name: 'Synthetic review recovery 13cb2154', exact: true }).getByRole('button', { name: 'Close dialog', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" getByRole('dialog', { name: 'Synthetic review recovery 13cb2154', exact: true }).getByRole('button', { name: 'Close dialog', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Synthetic review recovery 13cb2154', exact: true }).getByRole('button', { name: 'Close dialog', exact: true })\u001b[22m\n\u001b[2m    34 × locator resolved to <button type=\"button\" class=\"icon-button\" aria-label=\"Close dialog\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('dialog', { name: 'Synthetic review recovery 13cb2154', exact: true }).getByRole('button', { name: 'Close dialog', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" getByRole('dialog', { name: 'Synthetic review recovery 13cb2154', exact: true }).getByRole('button', { name: 'Close dialog', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Synthetic review recovery 13cb2154', exact: true }).getByRole('button', { name: 'Close dialog', exact: true })\u001b[22m\n\u001b[2m    34 × locator resolved to <button type=\"button\" class=\"icon-button\" aria-label=\"Close dialog\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n\n    at fillEvidence (/home/dakota/projects/coform/e2e/work-review-recovery.spec.ts:108:84)\n    at /home/dakota/projects/coform/e2e/work-review-recovery.spec.ts:147:5",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/work-review-recovery.spec.ts",
+                      "column": 84,
+                      "line": 108
+                    },
+                    "snippet": "  106 |   await preview.getByRole('button', { name: 'Download', exact: true }).focus();\n  107 |   await page.keyboard.press('Tab');\n> 108 |   await expect(preview.getByRole('button', { name: 'Close dialog', exact: true })).toBeFocused();\n      |                                                                                    ^\n  109 |   await preview.getByRole('button', { name: 'Close dialog', exact: true }).click();\n  110 |   await panel.getByRole('button', { name: 'Record', exact: true }).click();\n  111 |   await panel.getByRole('combobox', { name: 'Business condition to review', exact: true }).selectOption(conditionVersion);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/work-review-recovery.spec.ts",
+                        "column": 84,
+                        "line": 108
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('dialog', { name: 'Synthetic review recovery 13cb2154', exact: true }).getByRole('button', { name: 'Close dialog', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" getByRole('dialog', { name: 'Synthetic review recovery 13cb2154', exact: true }).getByRole('button', { name: 'Close dialog', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Synthetic review recovery 13cb2154', exact: true }).getByRole('button', { name: 'Close dialog', exact: true })\u001b[22m\n\u001b[2m    34 × locator resolved to <button type=\"button\" class=\"icon-button\" aria-label=\"Close dialog\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n\n\n  106 |   await preview.getByRole('button', { name: 'Download', exact: true }).focus();\n  107 |   await page.keyboard.press('Tab');\n> 108 |   await expect(preview.getByRole('button', { name: 'Close dialog', exact: true })).toBeFocused();\n      |                                                                                    ^\n  109 |   await preview.getByRole('button', { name: 'Close dialog', exact: true }).click();\n  110 |   await panel.getByRole('button', { name: 'Record', exact: true }).click();\n  111 |   await panel.getByRole('combobox', { name: 'Business condition to review', exact: true }).selectOption(conditionVersion);\n    at fillEvidence (/home/dakota/projects/coform/e2e/work-review-recovery.spec.ts:108:84)\n    at /home/dakota/projects/coform/e2e/work-review-recovery.spec.ts:147:5"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T15:34:32.906Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/work-review-recovery-evide-bb140--require-fresh-confirmation/test-failed-2.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/work-review-recovery-evide-bb140--require-fresh-confirmation/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/work-review-recovery-evide-bb140--require-fresh-confirmation/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/work-review-recovery-evide-bb140--require-fresh-confirmation/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/work-review-recovery.spec.ts",
+                    "column": 84,
+                    "line": 108
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "2a180874336612956e52-01b073c6c65dbcf59e67",
+          "file": "work-review-recovery.spec.ts",
+          "line": 127,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-10T15:34:09.314Z",
+    "duration": 44418.966,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

@@ -29,6 +29,7 @@ export function DependencyPlans({ data, actor, initialWorkId, onClose, refresh, 
     for (const detail of result.plans) readPlan(detail, data.engagement.id);
     return result;
   } });
+  const visiblePlans = (query.data?.plans ?? []).filter((detail) => planIsReadable(detail, data)).sort((a, b) => b.revision.revision - a.revision.revision);
   async function refreshed() {
     await Promise.all([refresh(), queryClient.invalidateQueries({ queryKey: ['dependency-plans', data.engagement.id] }), queryClient.invalidateQueries({ queryKey: ['dependency-plan'] }), queryClient.invalidateQueries({ queryKey: ['work-readiness'] })]);
   }
@@ -40,8 +41,8 @@ export function DependencyPlans({ data, actor, initialWorkId, onClose, refresh, 
       await refreshed(); if (mounted.current) { setView({ id: result.revision.id }); onNotice('Dependency plan proposed. A separate human decision is required.'); }
     }} /> : <>
       <div className="dependency-plan-toolbar"><p>Only authorized existing work can be included.</p><button className="button primary small" disabled={actor.kind !== 'human'} onClick={() => setView('compose')}><Plus size={14} />Propose dependency change</button></div>
-      <div className="dependency-plan-history">{query.data.plans.filter((detail) => planIsReadable(detail, data)).sort((a, b) => b.revision.revision - a.revision.revision).map((detail) => <article className="dependency-plan-card" key={detail.revision.id}><div className="dependency-plan-card-meta"><span>{detail.decision ? detail.decision.outcome === 'accepted' ? query.data.acceptedRevisionId === detail.revision.id ? 'Current accepted revision' : 'Accepted revision' : 'Rejected revision' : 'Proposed revision'}</span><span>{dateTime(detail.revision.createdAt)}</span></div><h3>Dependency plan revision {detail.revision.revision}</h3><p>{detail.revision.reason}</p><p className="field-help">Proposed by {data.members.find((member) => member.id === detail.revision.createdBy.id)?.name ?? 'Authorized human'} · Human</p><button className="button secondary small" onClick={() => setView({ id: detail.revision.id })}>Review plan revision</button></article>)}</div>
-      {!query.data.plans.length ? <p className="section-empty">No dependency plan has been recorded. Propose exact existing-work prerequisites for human review.</p> : null}
+      <div className="dependency-plan-history">{visiblePlans.map((detail) => <article className="dependency-plan-card" key={detail.revision.id}><div className="dependency-plan-card-meta"><span>{detail.decision ? detail.decision.outcome === 'accepted' ? query.data.acceptedRevisionId === detail.revision.id ? 'Current accepted revision' : 'Accepted revision' : 'Rejected revision' : 'Proposed revision'}</span><span>{dateTime(detail.revision.createdAt)}</span></div><h3>Dependency plan revision {detail.revision.revision}</h3><p>{detail.revision.reason}</p><p className="field-help">Proposed by {data.members.find((member) => member.id === detail.revision.createdBy.id)?.name ?? 'Authorized human'} · Human</p><button className="button secondary small" onClick={() => setView({ id: detail.revision.id })}>Review plan revision</button></article>)}</div>
+      {!visiblePlans.length ? <p className="section-empty">No dependency plans are available in this view. Propose an ordering change for work you can access.</p> : null}
     </>}
   </Modal>;
 }

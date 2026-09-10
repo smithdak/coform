@@ -1,5 +1,5 @@
 import { PrerequisiteReview, prerequisiteCommand, requiresPrerequisiteReview, RetainedPrerequisite, usePrerequisiteReview } from './WorkPrerequisites';
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDownToLine, ArrowUpRight, Check, Circle, Code2, FileCheck2, GitBranch, GitCommitHorizontal, Play, RefreshCw, ShieldCheck, Terminal } from 'lucide-react';
 import type { Actor, EngineeringJob, WorkItem } from '@coform/contracts';
@@ -27,15 +27,16 @@ export function EngineeringPanel({ data, actor, onNotice, onSelectWork, initialW
   if (query.isPending) return <Loading text="Loading engineering configuration…" />;
   if (query.error) return <div className="delivery-content"><ErrorNotice message={errorMessage(query.error)} retry={() => { void query.refetch(); }} /></div>;
   return <div className="delivery-content engineering-content">
-    <div className="delivery-intro"><span className="eyebrow">PREPARE A SOURCE CANDIDATE</span><h2>A bounded engineering fixture.</h2><p>The configured fixture applies operator-prescribed source changes through authorized file tools. It does not call a model or interpret the requirements as an autonomous coding task.</p></div>
+    <div className="delivery-intro"><h2>A bounded engineering fixture.</h2><p>Apply operator-prescribed changes to a registered repository. This fixture does not call a model or turn requirements into code on its own.</p></div>
     {configuredFixture(query.data) ? <EngineeringRequest data={data} actor={actor} configuration={query.data} initialWorkId={initialWorkId} onSelectWork={onSelectWork} onCreated={async (job) => { setSelectedId(job.id); await refresh(); onNotice('Engineering fixture request recorded. Its durable result will appear in Code.'); }} /> : <EmptyState icon={<Code2 size={24} />} title="Engineering fixture is not configured" description="An operator must register an enabled deterministic fixture and a scoped repository with an exact path policy. Native model runtimes are unavailable in this profile." />}
     <section className="delivery-section"><div className="delivery-section-heading"><h3>Engineering history</h3><button type="button" className="text-button" onClick={() => { void refresh(); }}><RefreshCw size={13} />Refresh</button></div>
-      {jobs.length ? <div className="build-history-layout"><div className="build-history-list" aria-label="Engineering requests">{jobs.map((job) => <button type="button" className={`build-history-item ${selected?.id === job.id ? 'selected' : ''}`} key={job.id} onClick={() => setSelectedId(job.id)} aria-pressed={selected?.id === job.id}><div><Terminal size={13} /><span className="engineering-fixture-label">Fixture</span><EngineeringStatus job={job} /></div><strong>{data.workItems.find((work) => work.id === job.workItemId)?.title ?? 'Engineering work'}</strong><span>{dateTime(job.createdAt)}</span></button>)}</div>{selected ? <EngineeringJobDetail key={selected.id} job={selected} data={data} onSelectWork={onSelectWork} /> : null}</div> : <div className="delivery-quiet"><GitBranch size={21} /><div><strong>No engineering execution has been recorded.</strong><p>A request pins accepted requirements, repository and runtime revisions, the base commit, and the allowed paths.</p></div></div>}
+      {jobs.length ? <div className="build-history-layout"><div className="build-history-list" aria-label="Engineering requests">{jobs.map((job) => <button type="button" className={`build-history-item ${selected?.id === job.id ? 'selected' : ''}`} key={job.id} onClick={() => setSelectedId(job.id)} aria-pressed={selected?.id === job.id}><div><Terminal size={13} /><span className="engineering-fixture-label">Fixture</span><EngineeringStatus job={job} /></div><strong>{data.workItems.find((work) => work.id === job.workItemId)?.title ?? 'Engineering work'}</strong><span>{dateTime(job.createdAt)}</span></button>)}</div>{selected ? <EngineeringJobDetail key={selected.id} job={selected} data={data} onSelectWork={onSelectWork} /> : null}</div> : <div className="delivery-quiet"><GitBranch size={21} /><div><strong>No engineering requests yet.</strong><p>Select engineering work and an accepted source version above to prepare its first candidate.</p></div></div>}
     </section>
   </div>;
 }
 
 function EngineeringRequest({ data, actor, configuration, initialWorkId, onSelectWork, onCreated }: Omit<EngineeringProps, 'onNotice'> & { configuration: EngineeringSnapshot; onCreated: (job: EngineeringJob) => Promise<void> }) {
+  const requestHintId = useId();
   const repositories = configuration.repositories;
   const runtimes = configuration.runtimes.filter((runtime) => runtime.enabled && runtime.mode === 'fixture');
   const [workId, setWorkId] = useState(initialWorkId ?? '');
@@ -54,6 +55,17 @@ function EngineeringRequest({ data, actor, configuration, initialWorkId, onSelec
   const eligibleWork = data.workItems.filter((item) => item.executionKind === 'engineering' && item.assignee.kind === 'agent' && engineeringWorkStatuses.has(item.status));
   const active = configuration.jobs.some((job) => job.workItemId === workId && (['queued', 'running'].includes(job.status) || (job.candidateOperationId && !job.candidateOutcome)));
   const eligible = actor.kind === 'human' && prerequisiteReview.allowed && !missingPlannedInput && work && currentConditions(work, data).length > 0 && eligibleWork.some((item) => item.id === work.id) && repository && runtime && source && !active;
+  const requestHint = actor.kind !== 'human' ? 'Sign in as a human member to request this fixture.'
+    : !work ? 'Choose agent-assigned engineering work to begin.'
+    : !eligibleWork.some((item) => item.id === work.id) ? 'This work is no longer eligible. Choose proposed, ready, blocked, or rework engineering work.'
+    : !currentConditions(work, data).length ? 'Open work details and select accepted business conditions before continuing.'
+    : active ? 'Wait for the existing request or candidate reconciliation to finish.'
+    : !repository ? 'Choose the registered repository revision.'
+    : !runtime ? 'Choose an enabled fixture runtime.'
+    : !source ? 'Choose an accepted requirements version.'
+    : missingPlannedInput ? 'This accepted version must already be one of the planned work’s inputs.'
+    : !prerequisiteReview.allowed ? 'Review the prerequisite outcomes above before requesting execution.'
+    : 'Ready to request the configured source changes.';
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!eligible || !work || !repository || !runtime) return;
@@ -83,7 +95,7 @@ function EngineeringRequest({ data, actor, configuration, initialWorkId, onSelec
     {active ? <p className="field-help">This work has an active request or unresolved candidate publication. Its existing operation must finish or be reconciled before retrying.</p> : null}
     {(repositoryKey && !repository) || (runtimeKey && !runtime) ? <ErrorNotice message="The selected operator configuration changed. Select its current revision before requesting execution." /> : null}
     {error ? <ErrorNotice message={error} /> : null}
-    <div className="delivery-form-footer"><p>Admission checks current conformance, source access, and shared allowance. A checkpoint does not establish a passing build, integration, release, or customer acceptance.</p><button type="submit" className="button primary" disabled={pending || !eligible}><Play size={14} />{pending ? 'Recording request…' : 'Run engineering fixture'}</button></div>
+    <div className="delivery-form-footer"><div className="delivery-form-help"><p id={requestHintId}>{pending ? 'Recording the engineering request…' : requestHint}</p><p className="field-help">Build checks, integration, staging, and customer acceptance remain separate steps.</p></div><button type="submit" className="button primary" aria-describedby={requestHintId} disabled={pending || !eligible}><Play size={14} />{pending ? 'Recording request…' : 'Run engineering fixture'}</button></div>
   </form>;
 }
 
@@ -105,7 +117,7 @@ export function EngineeringJobDetail({ job, data, onSelectWork }: { job: Enginee
     catch (cause) { setError(errorMessage(cause)); }
     finally { setDownloadPending(false); }
   }
-  return <article className="build-detail engineering-job-detail"><div className="build-detail-heading"><div><span className="eyebrow">RECORDED ENGINEERING FIXTURE</span><h3>{work?.title ?? 'Engineering work'}</h3></div><EngineeringStatus job={job} /></div>
+  return <article className="build-detail engineering-job-detail"><div className="build-detail-heading"><div><h3>{work?.title ?? 'Engineering work'}</h3></div><EngineeringStatus job={job} /></div>
     <p className="delivery-summary">{job.summary}</p><p className="field-help">Deterministic fixture · operator-prescribed source changes · no model call.</p>
     <dl className="delivery-metadata"><div><dt>Work revision</dt><dd>{job.workRevision}</dd></div><div><dt>Runtime</dt><dd>{job.runtimeId}</dd></div><div><dt>Repository</dt><dd>{job.repositoryId}</dd></div><div><dt>Requirements digest</dt><dd><code>{job.requirementsDigest}</code></dd></div><div><dt>Requested</dt><dd>{dateTime(job.createdAt)}</dd></div>{job.executionDeadlineAt ? <div><dt>Execution deadline</dt><dd>{dateTime(job.executionDeadlineAt)}</dd></div> : null}</dl>
     {hasCheckpoint ? <div className="engineering-checkpoint"><GitCommitHorizontal size={17} /><div><strong>Durable checkpoint recorded</strong><code>{job.checkpointId}</code><code>{job.checkpointDigest}</code><button type="button" className="text-button" disabled={downloadPending} onClick={() => { void downloadPatch(); }}><ArrowDownToLine size={13} />{downloadPending ? 'Loading verified patch…' : 'Download immutable patch'}</button></div></div> : <div className="delivery-quiet"><GitBranch size={18} /><p>No complete durable checkpoint has been recorded for this request.</p></div>}
@@ -131,5 +143,5 @@ function EngineeringContext({ job, data }: { job: EngineeringJob; data: Engageme
 
 function EngineeringContextContent({ job, data }: { job: EngineeringJob; data: EngagementData }) {
   const query = useQuery({ queryKey: ['engineering-context', job.id], staleTime: 0, retry: false, queryFn: async () => readEngineeringContext(await api<unknown>(`/api/engineering/jobs/${job.id}/context`), job) });
-  return query.isPending ? <p role="status" className="field-help">Loading the authorized immutable context…</p> : query.error ? <ErrorNotice message={errorMessage(query.error)} /> : query.data ? <CapturedContext bundle={query.data.contextBundle} data={data} /> : null;
+  return query.isPending ? <p role="status" className="field-help">Loading the authorized immutable context…</p> : query.error ? <ErrorNotice message={errorMessage(query.error)} retry={() => { void query.refetch(); }} /> : query.data ? <CapturedContext bundle={query.data.contextBundle} data={data} /> : null;
 }

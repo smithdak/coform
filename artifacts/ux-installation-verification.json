@@ -1,0 +1,84 @@
+{
+  "verifiedAt": "2026-09-10T16:09:52.094256+00:00",
+  "status": "installed-ux-checkpoint-configured-execution-pending-authorization",
+  "image": "sha256:ee96b8acc7c1c2b3ecafc1f4900d5ef04ff071d5c3d0ae6a6fedc81932029f75",
+  "applicationContainers": 4,
+  "runningServices": 6,
+  "source": {
+    "record": "artifacts/ux-final-source-manifest.json",
+    "sha256": "55cb3fb6fe50883b35e3d261501e86b5bd5481a51b325939e958f8f1704eccab",
+    "fingerprint": "c42e99edf77404a2f40655693b62f03dc751cbd4c57c5ada106447e171d1d2a0",
+    "files": 305,
+    "installedComparison": {
+      "record": "artifacts/ux-final-installed-source-verification.json",
+      "sha256": "51b6f49c6d107a4ca15750c2a050d416538a771a5d12e0da53c24fb2b68de997"
+    }
+  },
+  "sourceGate": {
+    "record": "artifacts/ux-source-verification.json",
+    "sha256": "6867d164aeb4f8b5a5a8da20a39387d02bdbf72d0244bac81a89fbf4a8a8c3b1"
+  },
+  "browserGate": {
+    "record": "artifacts/ux-browser-verification.json",
+    "sha256": "eb8e3addba4573fdfc3bd55926b743bce2041c1091cdddd617f3ce3e8acd6395"
+  },
+  "finalInstalledUiSmoke": {
+    "record": "artifacts/ux-final-installed-ui-smoke.json",
+    "sha256": "8f7db197caee781cdb88338d6712c8a8b70a0bd1d0764469d73588330d2d294d",
+    "stats": {
+      "startTime": "2026-09-10T16:06:53.179Z",
+      "duration": 15049.468,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "responsiveAndIdentity": [
+    {
+      "record": "artifacts/ux-native-zoom-review.json",
+      "sha256": "df34725c2297ae64d62efa42d25ead0205a4c27ed480952caa7c3b761f524203"
+    },
+    {
+      "record": "artifacts/ux-signin-people-review.json",
+      "sha256": "f781964525381ab5643d9f5f9c84cecad44ecff61aaf61f8ac766432465e4f5c"
+    },
+    {
+      "record": "artifacts/ux-rendered-contrast.json",
+      "sha256": "9f8f911089649a61b174c17a2e99b9bf88b69fc50cd74517e7ca63e15495925b"
+    }
+  ],
+  "installationState": {
+    "record": "artifacts/ux-final-installation-state.json",
+    "sha256": "b8004366d498d8567fc5db0fe826efab60fc65d11da1770711cee110e65b846b"
+  },
+  "beforeState": {
+    "record": "artifacts/ux-installation-before.json",
+    "sha256": "5195b18e283556ee63b3e4385a4173d6751a113b651184ed09476d331d923b2e"
+  },
+  "preserved": {
+    "canonicalDocument": true,
+    "acceptedArtifact": true,
+    "configurationHashes": true,
+    "engineeringJobs": true,
+    "deliveryJobs": true,
+    "activeReleaseIdentities": true
+  },
+  "allowance": {
+    "remainingRuntimeSeconds": 600,
+    "remainingAttempts": 2,
+    "activeReservations": 0,
+    "unknownMoneyReservations": 0,
+    "policyChanged": false,
+    "countersReset": false
+  },
+  "pendingGate": {
+    "record": "artifacts/ux-execution-gate-approval.json",
+    "sha256": "ce4432f1bf6760af627a8c0763a8eea113d192cb17be75fda6e4c19d86b6249e"
+  },
+  "limitations": [
+    "The UX goal remains active until the configured execution regression receives authorization and passes.",
+    "Broad browser results span the first UX image and focused corrections; the final document link has independent desktop/mobile review, a complete acceptance journey, and final installed smoke.",
+    "No comparative benchmark parity or complete accessibility certification is claimed."
+  ]
+}

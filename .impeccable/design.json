@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-10T14:56:55.340Z",
+  "title": "Design System: Coform",
+  "extensions": {
+    "colorMeta": {
+      "green": {
+        "role": "primary",
+        "displayName": "Restrained green"
+      },
+      "green-hover": {
+        "role": "primary",
+        "displayName": "Deep action green"
+      },
+      "green-light": {
+        "role": "primary",
+        "displayName": "Pale green state surface"
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "Action text"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Charcoal"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Secondary text"
+      },
+      "subtle": {
+        "role": "neutral",
+        "displayName": "Tertiary text"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm paper"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White working surface"
+      },
+      "surface-subtle": {
+        "role": "neutral",
+        "displayName": "Quiet neutral surface"
+      },
+      "surface-selected": {
+        "role": "neutral",
+        "displayName": "Selected neutral surface"
+      },
+      "sidebar": {
+        "role": "neutral",
+        "displayName": "Warm navigation surface"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Quiet divider"
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Control boundary"
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Workspace title",
+        "purpose": "The engagement or document title."
+      },
+      "body": {
+        "displayName": "Working text",
+        "purpose": "Conversation and task text; reading content uses its own longer line height."
+      },
+      "reading": {
+        "displayName": "Document prose",
+        "purpose": "Editable and accepted document content."
+      },
+      "label": {
+        "displayName": "Control label",
+        "purpose": "Form and navigation controls."
+      },
+      "metadata": {
+        "displayName": "Supporting metadata",
+        "purpose": "Revision, date, identity, and state details."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popover",
+        "value": "0 8px 28px #24272916, 0 2px 6px #24272908",
+        "purpose": "Menus and other content lifted above the workspace."
+      },
+      {
+        "name": "dialog",
+        "value": "0 20px 70px #24272926",
+        "purpose": "Focused dialogs and the mobile navigation drawer."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-state",
+        "value": "150ms ease",
+        "purpose": "Button backgrounds, borders, and row state changes."
+      },
+      {
+        "name": "navigation-drawer",
+        "value": "180ms",
+        "purpose": "Existing sidebar reveal transition."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Effective immediate transitions and animations with automatic scrolling."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "760px"
+      },
+      {
+        "name": "context-stack",
+        "value": "999px"
+      },
+      {
+        "name": "compact-list",
+        "value": "1050px"
+      },
+      {
+        "name": "intermediate-shell",
+        "value": "1199px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The principal available action, with an explicit visible focus state.",
+      "html": "<button class=\"ds-primary\">New work</button>",
+      "css": ".ds-primary{font-family:var(--font-sans,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:8px 13px;border:1px solid transparent;border-radius:var(--radius,8px);font-size:var(--text-ui,.875rem);font-weight:500;line-height:1.4;cursor:pointer;transition:background 150ms ease,border-color 150ms ease;background:var(--green,#2c624e);color:var(--on-accent,#fff);border-color:var(--green,#2c624e)}.ds-primary:hover:not(:disabled){background:var(--green-hover,#224e3e);border-color:var(--green-hover,#224e3e)}.ds-primary:focus-visible{outline:2px solid var(--green,#2c624e);outline-offset:3px;}.ds-primary:disabled{cursor:not-allowed;background:#e0e8e2;color:#636f67;border-color:#e0e8e2}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A contextual action with a quiet border and the same control scale.",
+      "html": "<button class=\"ds-secondary\">Versions</button>",
+      "css": ".ds-secondary{font-family:var(--font-sans,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:8px 13px;border:1px solid transparent;border-radius:var(--radius,8px);font-size:var(--text-ui,.875rem);font-weight:500;line-height:1.4;cursor:pointer;transition:background 150ms ease,border-color 150ms ease;background:var(--surface,#fff);color:var(--ink,#242729);border-color:var(--line,#dedfd9)}.ds-secondary:hover:not(:disabled){background:var(--surface-subtle,#f3f2ee)}.ds-secondary:focus-visible{outline:2px solid var(--green,#2c624e);outline-offset:3px;}.ds-secondary:disabled{cursor:not-allowed;color:#777d78}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A native field with a persistent label, readable placeholder, and explicit focus.",
+      "html": "<label class=\"ds-field\">Search documents<input type=\"search\" placeholder=\"Search documents\u2026\"></label>",
+      "css": ".ds-field{font-family:var(--font-sans,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif);display:block;font-size:var(--text-ui,.875rem);font-weight:500;color:var(--ink,#242729)}.ds-field input{font-family:var(--font-sans,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif);display:block;margin-top:7px;width:100%;max-width:320px;padding:10px 12px;font-size:var(--text-ui,.875rem);line-height:1.5;border:1px solid var(--line-strong,#b9bdb7);border-radius:var(--radius,8px);color:var(--ink,#242729);background:var(--surface,#fff);caret-color:var(--green,#2c624e)}.ds-field input::placeholder{color:var(--muted,#63676a);opacity:1}.ds-field input:focus-visible{outline:2px solid var(--green,#2c624e);outline-offset:3px;}"
+    },
+    {
+      "name": "Selected navigation",
+      "kind": "nav",
+      "refersTo": "navigation-item",
+      "description": "Current channel identity is emphasized with text weight and a muted selected surface.",
+      "html": "<button class=\"ds-nav\" aria-current=\"page\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M4 9h16M3 15h16M10 3 8 21M16 3l-2 18\"/></svg><span>Design</span></button>",
+      "css": ".ds-nav{font-family:var(--font-sans,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif);display:flex;align-items:center;gap:10px;min-height:36px;width:220px;padding:8px 11px;border:0;border-radius:7px;background:#e3e7df;color:#244c3b;text-align:left;font-size:var(--text-ui,.875rem);font-weight:600;cursor:pointer}.ds-nav:hover{background:var(--surface-selected,#e8e9e3)}.ds-nav:focus-visible{outline:2px solid var(--green,#2c624e);outline-offset:3px;}"
+    },
+    {
+      "name": "Completed status",
+      "kind": "chip",
+      "description": "A noninteractive status label with text and a check; color is supplementary.",
+      "html": "<span class=\"ds-status\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"m20 6-11 11-5-5\"/></svg>Completed</span>",
+      "css": ".ds-status{font-family:var(--font-sans,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif);display:inline-flex;align-items:center;gap:5px;width:max-content;padding:2px 7px;border:1px solid #cfe0d4;border-radius:5px;color:#306548;background:#ecf4ee;font-size:var(--text-xs,.75rem);line-height:1.4;white-space:nowrap}"
+    },
+    {
+      "name": "Work card",
+      "kind": "card",
+      "refersTo": "work-card",
+      "description": "An actionable work summary; this documentation preview uses generic copy, not a stored work record.",
+      "html": "<button class=\"ds-work\"><span class=\"ds-work-reference\">Work summary</span><h4>Prepare the campaign brief</h4><p>A short objective describing the expected result.</p></button>",
+      "css": ".ds-work{font-family:var(--font-sans,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif);display:block;width:260px;max-width:100%;padding:16px;border:1px solid var(--line,#dedfd9);border-radius:var(--radius-card,12px);background:var(--surface,#fff);color:var(--ink,#242729);text-align:left;cursor:pointer;box-shadow:none;transition:border-color 150ms ease}.ds-work-reference{color:var(--muted,#63676a);font-size:var(--text-xs,.75rem)}.ds-work h4{margin:10px 0 8px;font-size:var(--text-reading,1rem);font-weight:600;line-height:1.5}.ds-work p{margin:0;color:var(--muted,#63676a);font-size:var(--text-ui,.875rem);line-height:1.6}.ds-work:hover{border-color:var(--line-strong,#b9bdb7)}.ds-work:focus-visible{outline:2px solid var(--green,#2c624e);outline-offset:3px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A calm, readable work environment",
+    "overview": "Coform is a working application. Warm neutral surfaces, charcoal text, and a restrained green action accent give conversations, documents, and decisions room to be read. Familiar controls and compact navigation support repeated use. The system uses the local operating system's sans serif font; it makes no remote font requests.\n\nThis is an extracted record of the current source, informed by the installed baseline and two rendered UX rounds on 10 September 2026. The corrected library rows measure 92px on desktop and about 121px on mobile; the mobile editor reading area begins at about 379px rather than 590px. Independent reviewers confirmed the conversation, search, document, Code, Releases, and Overview corrections; Work and native-zoom confirmation are recorded in the UX workstream. This document does not establish whole-product accessibility compliance, complete UX coverage, or parity with the user's benchmarks. [PRODUCT.md](PRODUCT.md) owns product truth; [the UX workstream](docs/ux-ui-workstream.md) owns the full completion requirements.",
+    "keyCharacteristics": [
+      "Readable task text with quieter, still legible metadata.",
+      "Compact persistent navigation and context opened when requested.",
+      "Dense collections, generous reading space, and explicit review consequences.",
+      "Semantic states shown with words and supporting icons or color."
+    ],
+    "rules": [],
+    "dos": [
+      "Do use charcoal for the content people came to read, with muted text reserved for supporting information.",
+      "Do preserve explicit agent attribution, exact versions, and the difference between editing, execution, and approval.",
+      "Do reduce repeated introductions and expanded technical detail before reducing text size.",
+      "Do keep important review text readable at the point of confirmation.",
+      "Do verify the rendered result with real accumulated data, keyboard navigation, and small screens."
+    ],
+    "donts": [
+      "Don't introduce remote fonts, invented metrics, pretend execution controls, or decorative activity indicators.",
+      "Don't treat a source token, screenshot, or passing isolated test as proof that the full UX workstream is complete.",
+      "Don't hide a changed source or authorization failure behind a stale successful view.",
+      "Don't use automatic retries or layout changes to silently renew a person's review of a different version."
+    ]
+  }
+}

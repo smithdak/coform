@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from '@tanstack/react-router';
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -6,7 +6,7 @@ import Collaboration from '@tiptap/extension-collaboration';
 import { HocuspocusProvider } from '@hocuspocus/provider';
 import * as Y from 'yjs';
 import { encodeFrontier } from '@coform/document-sync/frontier';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, Bold, Bot, Check, ChevronDown, FileText, GitBranch, Heading2, History, Italic, List, MessageSquare, MessageSquarePlus, Plus, Radio, Save, ShieldCheck, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, Bold, Bot, Check, ChevronDown, FileText, GitBranch, Heading2, History, Italic, List, MessageSquare, MessageSquarePlus, Plus, Radio, Save, Search, ShieldCheck, X } from 'lucide-react';
 import type { Actor, ArtifactVersion, SharedDocument, WorkItem } from '@coform/contracts';
 import { api, errorMessage, type EngagementData } from './api';
 import { dateTime, EmptyState, ErrorNotice, Loading, Modal } from './components';
@@ -16,8 +16,16 @@ import { PrerequisiteReview, prerequisiteCommand, requiresPrerequisiteReview, us
 import { resolveDocumentDiscussion } from './document-discussion';
 import { DocumentSuggestionRequests } from './DocumentSuggestionRequests';
 import { editorSelectionAnchor, type ProposalSelection } from './document-proposals';
+import { CreationIntent } from './creation-intent';
+import { creationRecovery, releaseCreationRecovery } from './creation-recovery';
 
 type WorkspaceDocument = SharedDocument & { collaborationEnabled?: boolean };
+interface DocumentCreationRecovery {
+  open: boolean;
+  title: string;
+  creation: { current: CreationIntent<{ document: SharedDocument }> | null };
+  createdDocument: SharedDocument | null;
+}
 
 interface DiscussionNavigationProps {
   discussionDocumentId: string | null;
@@ -33,11 +41,43 @@ export function Documents({ data, actor, refresh, onNotice, onSelectWork, discus
   const handledLink = useRef<string | null>(null);
   const [navigationError, setNavigationError] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
-  const [title, setTitle] = useState('');
+  const recoveryKey = { actorId: actor.id, engagementId: data.engagement.id, form: 'document:new' };
+  const [recovery] = useState(() => creationRecovery<DocumentCreationRecovery>(recoveryKey, () => ({ open: false, title: '', creation: { current: null }, createdDocument: null })));
+  const [creating, setCreatingState] = useState(recovery.open);
+  const setCreating = (value: boolean) => { recovery.open = value; setCreatingState(value); };
+  const [title, setTitle] = useState(recovery.title);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(recovery.creation.current?.uncertain ? 'A previous save is unconfirmed. Retry save to check the same request.' : '');
   const [dirty, setDirty] = useState(false);
+  const creation = recovery.creation;
+  const [createdDocument, setCreatedDocumentState] = useState<SharedDocument | null>(recovery.createdDocument ?? recovery.creation.current?.saved?.document ?? null);
+  const setCreatedDocument = (value: SharedDocument | null) => { recovery.createdDocument = value; setCreatedDocumentState(value); };
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState<'all' | 'draft' | 'accepted'>('all');
+  const [sort, setSort] = useState<'updated' | 'title-asc' | 'title-desc'>('updated');
+  const library = useMemo(() => {
+    const members = new Map(data.members.map((member) => [member.id, member]));
+    const artifacts = new Map(data.artifacts.map((artifact) => [artifact.id, artifact]));
+    const workItems = new Map(data.workItems.map((work) => [work.id, work]));
+    const runs = new Map((data.runs ?? []).map((run) => [run.id, run]));
+    return data.documents.map((document) => {
+      const author = members.get(document.updatedBy.id);
+      const version = document.acceptedArtifactId ? artifacts.get(document.acceptedArtifactId) : undefined;
+      const linkedWork = document.workItemId ? workItems.get(document.workItemId) : undefined;
+      const originatingRun = document.runId ? runs.get(document.runId) : undefined;
+      const preparedBy = originatingRun ? members.get(originatingRun.actor.id) : undefined;
+      const text = plainText(document.content);
+      return { document, author, version, linkedWork, preparedBy, text, searchText: [document.title, text, author?.name, linkedWork?.title, preparedBy?.name].filter(Boolean).join(' ').toLocaleLowerCase() };
+    });
+  }, [data.documents, data.members, data.artifacts, data.workItems, data.runs]);
+  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const filtered = library.filter((entry) => (status === 'all' || (status === 'accepted' ? Boolean(entry.version) : !entry.version)) && terms.every((term) => entry.searchText.includes(term))).sort((a, b) => {
+    const titleOrder = a.document.title.localeCompare(b.document.title, undefined, { sensitivity: 'base', numeric: true });
+    if (sort !== 'updated') return (sort === 'title-asc' ? titleOrder : -titleOrder) || a.document.id.localeCompare(b.document.id);
+    return Date.parse(b.document.updatedAt) - Date.parse(a.document.updatedAt) || titleOrder || a.document.id.localeCompare(b.document.id);
+  });
+  const hasFilters = terms.length > 0 || status !== 'all';
+  const clearFilters = () => { setQuery(''); setStatus('all'); };
   const selected = data.documents.find((document) => document.id === selectedId) as WorkspaceDocument | undefined;
   const select = (id: string | null) => {
     if (dirty && !window.confirm('This document has unsaved changes. Leave this draft?')) return;
@@ -46,23 +86,96 @@ export function Documents({ data, actor, refresh, onNotice, onSelectWork, discus
     void navigate({ to: '/', search: { engagement: data.engagement.id, channel: '', view: 'documents' }, hash: id ? `document=${encodeURIComponent(id)}` : '' });
   };
   useEffect(() => {
-    if (!linkedDocumentId) { handledLink.current = null; return; }
+    const restoreSelection = () => {
+      // Suppress a second prompt while the replacement navigation commits.
+      handledLink.current = linkedDocumentId;
+      void navigate({ to: '/', search: { engagement: data.engagement.id, channel: '', view: 'documents' }, hash: selectedId ? `document=${encodeURIComponent(selectedId)}` : '', replace: true });
+    };
+    if (!linkedDocumentId) {
+      if (handledLink.current && location.search.view === 'documents' && selectedId) {
+        if (dirty && !window.confirm('This document has unsaved changes. Leave this draft?')) { restoreSelection(); return; }
+        if (!onBeforeDocumentChange()) { restoreSelection(); return; }
+        setSelectedId(null); setDirty(false); setNavigationError('');
+      }
+      handledLink.current = null; return;
+    }
     if (handledLink.current === linkedDocumentId) return;
+    if (selectedId === linkedDocumentId) { handledLink.current = linkedDocumentId; return; }
+    if (dirty && !window.confirm('This document has unsaved changes. Open the linked draft?')) { restoreSelection(); return; }
+    if (!onBeforeDocumentChange()) { restoreSelection(); return; }
     handledLink.current = linkedDocumentId;
-    if (!data.documents.some((document) => document.id === linkedDocumentId)) { setNavigationError('The linked document is not available in this engagement.'); return; }
-    if (selectedId === linkedDocumentId) return;
-    if (dirty && !window.confirm('This document has unsaved changes. Open the linked draft?')) return;
-    if (!onBeforeDocumentChange()) return;
+    if (!data.documents.some((document) => document.id === linkedDocumentId)) {
+      setSelectedId(null); setDirty(false); setNavigationError('The linked document is not available in this engagement.'); return;
+    }
     setSelectedId(linkedDocumentId); setDirty(false); setNavigationError('');
-  }, [linkedDocumentId, data.documents, dirty, selectedId, onBeforeDocumentChange]);
+  }, [linkedDocumentId, location.search.view, data.engagement.id, data.documents, dirty, selectedId, onBeforeDocumentChange, navigate]);
   useEffect(() => { onDocumentSelectionChange(selected?.id ?? null); }, [selected?.id, onDocumentSelectionChange]);
+  function openCreate() {
+    creationRecovery(recoveryKey, () => recovery);
+    creation.current = null; setCreatedDocument(null); setTitle(''); setError(''); setCreating(true);
+    recovery.title = '';
+  }
+  function closeCreate() {
+    if (pending) return;
+    if (creation.current?.uncertain && !window.confirm('This document save is still unconfirmed. It may already be recorded. Close without resolving it?')) return;
+    setCreating(false);
+    releaseCreationRecovery(recoveryKey, recovery);
+  }
   async function create(event: React.FormEvent) {
-    event.preventDefault(); setPending(true); setError('');
-    try { const result = await api<{ document: SharedDocument }>(`/api/engagements/${data.engagement.id}/documents`, { method: 'POST', body: { title: title.trim(), content: '<p></p>' } }); await refresh(); setTitle(''); setCreating(false); setSelectedId(result.document.id); onNotice('Shared document created.'); }
-    catch (cause) { setError(errorMessage(cause)); }
+    event.preventDefault();
+    if (pending) return;
+    const intent = creation.current ?? new CreationIntent<{ document: SharedDocument }>(`/api/engagements/${data.engagement.id}/documents`, { title: title.trim(), content: '<p></p>' });
+    creation.current = intent;
+    recovery.title = title;
+    setPending(true); setError('');
+    try {
+      const result = await intent.execute();
+      setCreatedDocument(result.document);
+      try {
+        await refresh(); setTitle(''); setCreating(false); select(result.document.id); releaseCreationRecovery(recoveryKey, recovery); onNotice('Shared document created.');
+      } catch (cause) { setError(`Your document is saved. The library could not refresh: ${errorMessage(cause)}`); }
+    } catch (cause) {
+      if (!intent.uncertain) creation.current = null;
+      setError(intent.uncertain ? `The save could not be confirmed. Retry save to check the same request. ${errorMessage(cause)}` : errorMessage(cause));
+    }
     finally { setPending(false); }
   }
-  return <div className="documents-view">{navigationError ? <ErrorNotice message={navigationError} /> : null}{selected ? <DocumentView key={selected.id} document={selected} data={data} actor={actor} onBack={() => select(null)} refresh={refresh} onNotice={onNotice} onDirtyChange={setDirty} onSelectWork={onSelectWork} discussionOpen={discussionDocumentId === selected.id} onOpenDiscussion={onOpenDiscussion} /> : <><div className="surface-header"><div className="surface-title"><h2>The shared library</h2><span className="surface-description">Working drafts. Lasting context.</span></div><button className="button secondary small" onClick={() => setCreating(true)}><Plus size={14} />New document</button></div><div className="documents-content"><div className="documents-intro"><span className="document-intro-icon"><FileText size={29} strokeWidth={1.4} /></span><div><h2>Give your ideas a place to grow.</h2><p>Coauthor a draft, save its history, and accept the version that moves your team forward.</p></div></div>{data.documents.length ? <div className="document-grid">{data.documents.map((document) => { const author = data.members.find((member) => member.id === document.updatedBy.id); const version = data.artifacts.find((artifact) => artifact.id === document.acceptedArtifactId); const linkedWork = data.workItems.find((work) => work.id === document.workItemId); const originatingRun = (data.runs ?? []).find((run) => run.id === document.runId); const preparedBy = data.members.find((member) => member.id === originatingRun?.actor.id); return <button className="document-card" key={document.id} onClick={() => select(document.id)}><div className="document-card-top"><FileText size={23} strokeWidth={1.5} /><span className={`document-state ${version ? 'accepted' : ''}`}>{version ? <><ShieldCheck size={11} />Accepted v{version.sourceRevision}</> : 'Working draft'}</span></div><h3>{document.title}</h3>{linkedWork ? <span className="document-work-attribution"><GitBranch size={12} />{linkedWork.title}</span> : null}{document.runId ? <span className="document-agent-attribution">Prepared by {preparedBy?.name ?? 'an agent'} · Agent</span> : null}<p>{plainText(document.content).slice(0, 180) || 'A new space for your team’s ideas.'}</p><div className="document-card-footer"><span>{author?.name.split(' ')[0] ?? 'Team'} · v{document.revision}</span><ArrowRight size={15} /></div></button>; })}<button className="document-new-card" onClick={() => setCreating(true)}><span><Plus size={21} /></span><strong>Start a shared document</strong><p>A brief, a decision, a possibility.</p></button></div> : <EmptyState title="Start with a shared draft" description="Give your engagement a brief, requirements, or a decision record everyone can return to." action={<button className="button primary" onClick={() => setCreating(true)}><Plus size={14} />Create document</button>} />}</div></>}{creating ? <Modal title="A place for your thinking" description="Create a shared document in this engagement." onClose={() => setCreating(false)}><form className="stack-form" onSubmit={(event) => { void create(event); }}><label>Document title<input autoFocus required maxLength={240} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Campaign requirements" /></label>{error ? <ErrorNotice message={error} /> : null}<div className="form-actions"><button className="button secondary" type="button" disabled={pending} onClick={() => setCreating(false)}>Cancel</button><button className="button primary" disabled={pending || !title.trim()}>{pending ? 'Creating…' : 'Create document'}<ArrowRight size={15} /></button></div></form></Modal> : null}</div>;
+  return <div className="documents-view">
+    {navigationError ? <ErrorNotice message={navigationError} /> : null}
+    {selected ? <DocumentView key={selected.id} document={selected} data={data} actor={actor} onBack={() => select(null)} refresh={refresh} onNotice={onNotice} onDirtyChange={setDirty} onSelectWork={onSelectWork} discussionOpen={discussionDocumentId === selected.id} onOpenDiscussion={onOpenDiscussion} /> : <>
+      <div className="surface-header">
+        <div className="surface-title"><h2>Documents</h2><span className="surface-description">Shared drafts and accepted versions</span></div>
+        <button className="button secondary small" onClick={openCreate}><Plus size={14} />New document</button>
+      </div>
+      <div className="documents-content">
+        {library.length > 0 ? <>
+          <div className="document-library-toolbar" role="search" aria-label="Document library">
+            <label className="search-field"><Search size={15} aria-hidden="true" /><input type="search" aria-label="Search documents" placeholder="Search documents…" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+            <label className="document-library-filter"><span>Status</span><select value={status} onChange={(event) => setStatus(event.target.value as typeof status)}><option value="all">All statuses</option><option value="draft">Draft only</option><option value="accepted">Has accepted version</option></select></label>
+            <label className="document-library-sort"><span>Sort</span><select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}><option value="updated">Recently updated</option><option value="title-asc">Title A–Z</option><option value="title-desc">Title Z–A</option></select></label>
+          </div>
+          <div className="document-library-results"><span role="status" aria-live="polite" aria-atomic="true">{hasFilters ? `${filtered.length} of ${library.length} documents` : `${library.length} ${library.length === 1 ? 'document' : 'documents'}`}</span>{hasFilters && filtered.length > 0 ? <button className="text-button" onClick={clearFilters}>Clear filters</button> : null}</div>
+          {filtered.length ? <div className="document-list">{filtered.map(({ document, author, version, linkedWork, preparedBy, text }) => <button className="document-card" key={document.id} onClick={() => select(document.id)}>
+            <FileText className="document-file-icon" size={21} strokeWidth={1.5} aria-hidden="true" />
+            <div className="document-card-copy"><h3>{document.title}</h3><p>{text.slice(0, 180) || 'No content yet.'}</p>
+              {linkedWork ? <span className="document-work-attribution"><GitBranch size={12} aria-hidden="true" />{linkedWork.title}</span> : null}
+              {document.runId ? <span className="document-agent-attribution">Prepared by {preparedBy?.name ?? 'an agent'} · Agent</span> : null}
+            </div>
+            <div className="document-card-meta"><span className={`document-state ${version ? 'accepted' : ''}`}>{version ? <><ShieldCheck size={11} aria-hidden="true" />Accepted v{version.sourceRevision} · Draft v{document.revision}</> : `Draft v${document.revision}`}</span>
+              <div className="document-card-footer"><span>{author?.name ?? 'Team'}</span><time dateTime={document.updatedAt} title={`Updated ${dateTime(document.updatedAt)}`}>{new Date(document.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time></div>
+            </div><ArrowRight className="document-open-icon" size={15} aria-hidden="true" />
+          </button>)}</div> : <EmptyState title="No documents match" description="Try a different search or clear the status filter." icon={<Search size={24} />} action={<button className="button secondary" onClick={clearFilters}>Clear filters</button>} />}
+        </> : <EmptyState title="No documents yet" description="Create a shared draft for a brief, requirements, or a decision record." action={<button className="button primary" onClick={openCreate}><Plus size={14} />Create document</button>} />}
+      </div>
+    </>}
+    {creating ? <Modal title={createdDocument ? 'Document created' : 'New document'} description={createdDocument ? `“${createdDocument.title}” is saved. Open it to continue.` : 'Create a shared draft in this engagement.'} onClose={closeCreate}>
+      <form className="stack-form" onSubmit={(event) => { void create(event); }}>
+        {!createdDocument ? <label>Document title<input autoFocus required disabled={pending || Boolean(creation.current?.uncertain)} maxLength={240} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Campaign requirements" /></label> : null}
+        {error ? <ErrorNotice message={error} /> : null}
+        <div className="form-actions"><button className="button secondary" type="button" disabled={pending} onClick={closeCreate}>{createdDocument ? 'Close' : 'Cancel'}</button><button className="button primary" disabled={pending || (!creation.current && !title.trim())}>{pending ? createdDocument ? 'Opening…' : 'Creating…' : createdDocument ? 'Open saved document' : creation.current?.uncertain ? 'Retry save' : 'Create document'}<ArrowRight size={15} /></button></div>
+      </form>
+    </Modal> : null}
+  </div>;
 }
 
 function DocumentView({ document, data, actor, onBack, refresh, onNotice, onDirtyChange, onSelectWork, discussionOpen, onOpenDiscussion }: { document: WorkspaceDocument; data: EngagementData; actor: Actor; onBack: () => void; refresh: () => Promise<void>; onNotice: (message: string) => void; onDirtyChange: (dirty: boolean) => void; onSelectWork: (work: WorkItem) => void; discussionOpen: boolean; onOpenDiscussion: DiscussionNavigationProps['onOpenDiscussion'] }) {
@@ -109,7 +222,7 @@ function DocumentView({ document, data, actor, onBack, refresh, onNotice, onDirt
     catch (cause) { setError(errorMessage(cause)); }
     finally { setPending(false); }
   }
-  return <div className="document-view"><div className="surface-header"><div className="surface-title"><button className="icon-button" aria-label="Back to documents" onClick={onBack}><ArrowLeft size={18} /></button><h2>Documents</h2></div><div className="document-header-tools"><button className={`button secondary small ${showHistory ? 'selected-button' : ''}`} onClick={() => setShowHistory(!showHistory)}><History size={14} />Versions<span>{versions.length}</span></button>{!live ? <button className="button secondary small" disabled={saveState.dirty} title={saveState.dirty ? 'Save the draft before enabling live editing' : 'Connect to the shared document service'} onClick={() => { setSaveState({ dirty: false, confirmed: false, revision: document.durableRevision }); setLive(true); }}><Radio size={14} />Live editing</button> : <span className="live-document-label"><Radio size={13} />Shared editing</span>}</div></div><div className="document-page"><div className="document-heading"><span className="eyebrow">SHARED DOCUMENT</span><h1>{document.title}</h1>{linkedWork ? <div className="document-origin"><GitBranch size={13} /><span>Working draft for <strong>{linkedWork.title}</strong>{document.runId ? <span> · Prepared by {preparedBy?.name ?? 'an agent'} · Agent</span> : null}</span></div> : null}<div className="document-discussion-action">{discussion.state === 'available' ? <button id={`document-discussion-trigger-${document.id}`} className="button secondary small" aria-expanded={discussionOpen} aria-controls={`document-discussion-${document.id}`} onClick={() => onOpenDiscussion(document.id, discussion.binding.work.id)}><MessageSquare size={14} />{discussionOpen ? 'Discussion' : 'Open discussion'}</button> : <p className="field-help">{discussion.message}</p>}</div><div className="document-metadata"><span>Updated by {data.members.find((member) => member.id === document.updatedBy.id)?.name ?? 'a team member'}</span><span>·</span><time dateTime={document.updatedAt}>{dateTime(document.updatedAt)}</time>{(document.contributors?.length ?? 0) > 1 ? <span className="document-contributors">Contributors: {document.contributors?.map((contributor) => `${data.members.find((member) => member.id === contributor.id)?.name ?? 'Former member'}${contributor.kind === 'agent' ? ' (Agent)' : ''}`).join(', ')}</span> : null}</div></div>{error ? <ErrorNotice message={error} /> : null}{live ? <LiveEditor document={document} onStateChange={stateChanged} refresh={refresh} onSuggest={setProposalSelection} onAskAgent={actor.kind === 'human' ? setAgentSelection : undefined} /> : <DraftEditor document={document} onStateChange={stateChanged} refresh={refresh} onNotice={onNotice} />}<DocumentSuggestionRequests document={document} data={data} actor={actor} live={live} saveState={saveState} selection={agentSelection} onCloseSelection={() => setAgentSelection(null)} refresh={refresh} onNotice={onNotice} onSelectWork={onSelectWork} /><DocumentSuggestions documentId={document.id} actor={actor} members={data.members} live={live} saveState={saveState} selection={proposalSelection} onCloseSelection={() => setProposalSelection(null)} refresh={refresh} onNotice={onNotice} /><div className="document-acceptance"><div><ShieldCheck size={18} /><span><strong>{accepted ? `Accepted revision ${accepted.sourceRevision}` : 'Ready for a shared decision?'}</strong><p>{accepted ? 'Accepted versions remain immutable as the draft evolves.' : 'Accept a durably saved version to preserve the agreed document.'}</p></span></div><button className="button secondary small" disabled={pending || actor.kind !== 'human' || saveState.dirty || !saveState.confirmed || accepted?.sourceRevision === saveState.revision} onClick={() => { void accept(); }}>{pending ? 'Accepting…' : <><Check size={14} />Accept v{saveState.revision}</>}</button></div>{linkedWork ? <div className="document-submit-review"><div><GitBranch size={17} /><span><strong>Return this draft to the work</strong><p>{activeExecution ? 'An execution is still active. Wait for it to finish or hand off the work before submitting.' : ['completed', 'cancelled'].includes(linkedWork.status) ? 'This work is closed. Its accepted candidate stays unchanged.' : alreadySubmitted && currentDraftAccepted && !saveState.dirty ? 'This accepted draft is the current work candidate. It is awaiting independent review.' : !currentDraftAccepted || saveState.dirty ? 'Accept the current draft before submitting it as a work candidate.' : 'Submission creates a new immutable candidate for independent review. Existing evidence stays bound to its previous candidate.'}</p></span></div><button className="button primary small" disabled={pending || !maySubmit} onClick={() => { void submitForReview(); }}>{pending ? 'Submitting…' : alreadySubmitted && currentDraftAccepted && !saveState.dirty ? 'Submitted for review' : 'Submit for review'}<ArrowRight size={14} /></button></div> : null}<DocumentConditions document={document} data={data} actor={actor} refresh={refresh} onNotice={onNotice} />{reviewSubmission && linkedWork ? <DocumentCandidateReview document={document} work={linkedWork} data={data} saveState={saveState} maySubmit={Boolean(maySubmit)} refresh={refresh} onClose={() => setReviewSubmission(false)} onSubmitted={() => { setReviewSubmission(false); onNotice('Document submitted as a new work candidate with its exact prerequisite receipt.'); }} /> : null}{showHistory ? <section className="version-history"><h3>Accepted versions</h3>{versions.length ? versions.map((version) => <div key={version.id}><span className="version-icon"><FileText size={17} /></span><div><strong>Document revision {version.sourceRevision}</strong><span>{dateTime(version.createdAt)} · {data.members.find((member) => member.id === version.createdBy.id)?.name ?? version.createdBy.id}</span><code>{version.digest.slice(0, 24)}…</code></div><button className="icon-button" aria-label={`Download accepted revision ${version.sourceRevision}`} onClick={() => { void download(version.id, `${document.title}-v${version.sourceRevision}.html`).catch((cause) => setError(errorMessage(cause))); }}><ArrowDownToLine size={16} /></button></div>) : <p className="section-empty">Accept a saved draft to create the first immutable version.</p>}</section> : null}</div></div>;
+  return <div className="document-view"><div className="surface-header"><div className="surface-title"><button className="icon-button" aria-label="Back to documents" onClick={onBack}><ArrowLeft size={18} /></button><h2>Documents</h2></div><div className="document-header-tools"><button className={`button secondary small ${showHistory ? 'selected-button' : ''}`} onClick={() => setShowHistory(!showHistory)}><History size={14} />Versions<span>{versions.length}</span></button>{!live ? <button className="button secondary small" disabled={saveState.dirty} title={saveState.dirty ? 'Save the draft before enabling live editing' : 'Connect to the shared document service'} onClick={() => { setSaveState({ dirty: false, confirmed: false, revision: document.durableRevision }); setLive(true); }}><Radio size={14} />Live editing</button> : <span className="live-document-label"><Radio size={13} />Shared editing</span>}</div></div><div className="document-page"><div className="document-heading"><h1>{document.title}</h1>{linkedWork ? <div className="document-origin"><GitBranch size={13} /><span>Working draft for <button type="button" className="document-work-link" onClick={() => onSelectWork(linkedWork)}>{linkedWork.title}</button>{document.runId ? <span> · Prepared by {preparedBy?.name ?? 'an agent'} · Agent</span> : null}</span></div> : null}<div className="document-discussion-action">{discussion.state === 'available' ? <button id={`document-discussion-trigger-${document.id}`} className="button secondary small" aria-expanded={discussionOpen} aria-controls={`document-discussion-${document.id}`} onClick={() => onOpenDiscussion(document.id, discussion.binding.work.id)}><MessageSquare size={14} />{discussionOpen ? 'Discussion' : 'Open discussion'}</button> : discussion.state === 'unavailable' ? <p className="field-help">{discussion.message}</p> : null}</div><div className="document-metadata"><span>{data.members.find((member) => member.id === document.updatedBy.id)?.name ?? 'a team member'}</span><span>·</span><time dateTime={document.updatedAt}>{dateTime(document.updatedAt)}</time>{(document.contributors?.length ?? 0) > 1 ? <span className="document-contributors">Contributors: {document.contributors?.map((contributor) => `${data.members.find((member) => member.id === contributor.id)?.name ?? 'Former member'}${contributor.kind === 'agent' ? ' (Agent)' : ''}`).join(', ')}</span> : null}</div></div>{error ? <ErrorNotice message={error} /> : null}{live ? <LiveEditor document={document} onStateChange={stateChanged} refresh={refresh} onSuggest={setProposalSelection} onAskAgent={actor.kind === 'human' ? setAgentSelection : undefined} /> : <DraftEditor document={document} onStateChange={stateChanged} refresh={refresh} onNotice={onNotice} />}<DocumentSuggestionRequests document={document} data={data} actor={actor} live={live} saveState={saveState} selection={agentSelection} onCloseSelection={() => setAgentSelection(null)} refresh={refresh} onNotice={onNotice} onSelectWork={onSelectWork} /><DocumentSuggestions documentId={document.id} actor={actor} members={data.members} live={live} saveState={saveState} selection={proposalSelection} onCloseSelection={() => setProposalSelection(null)} refresh={refresh} onNotice={onNotice} /><div className="document-acceptance"><div><ShieldCheck size={18} /><span><strong>{accepted ? `Accepted revision ${accepted.sourceRevision}` : 'Ready for a shared decision?'}</strong><p>{accepted ? 'Accepted versions remain immutable as the draft evolves.' : 'Accept a durably saved version to preserve the agreed document.'}</p></span></div><button className="button secondary small" disabled={pending || actor.kind !== 'human' || saveState.dirty || !saveState.confirmed || accepted?.sourceRevision === saveState.revision} onClick={() => { void accept(); }}>{pending ? 'Accepting…' : <><Check size={14} />Accept v{saveState.revision}</>}</button></div>{linkedWork ? <div className="document-submit-review"><div><GitBranch size={17} /><span><strong>Return this draft to the work</strong><p>{activeExecution ? 'An execution is still active. Wait for it to finish or hand off the work before submitting.' : ['completed', 'cancelled'].includes(linkedWork.status) ? 'This work is closed. Its accepted candidate stays unchanged.' : alreadySubmitted && currentDraftAccepted && !saveState.dirty ? 'This accepted draft is the current work candidate. It is awaiting independent review.' : !currentDraftAccepted || saveState.dirty ? 'Accept the current draft before submitting it as a work candidate.' : 'Submission creates a new immutable candidate for independent review. Existing evidence stays bound to its previous candidate.'}</p></span></div><button className="button primary small" disabled={pending || !maySubmit} onClick={() => { void submitForReview(); }}>{pending ? 'Submitting…' : alreadySubmitted && currentDraftAccepted && !saveState.dirty ? 'Submitted for review' : 'Submit for review'}<ArrowRight size={14} /></button></div> : null}<DocumentConditions document={document} data={data} actor={actor} refresh={refresh} onNotice={onNotice} />{reviewSubmission && linkedWork ? <DocumentCandidateReview document={document} work={linkedWork} data={data} saveState={saveState} maySubmit={Boolean(maySubmit)} refresh={refresh} onClose={() => setReviewSubmission(false)} onSubmitted={() => { setReviewSubmission(false); onNotice('Document submitted as a new work candidate with its exact prerequisite receipt.'); }} /> : null}{showHistory ? <section className="version-history"><h3>Accepted versions</h3>{versions.length ? versions.map((version) => <div key={version.id}><span className="version-icon"><FileText size={17} /></span><div><strong>Document revision {version.sourceRevision}</strong><span>{dateTime(version.createdAt)} · {data.members.find((member) => member.id === version.createdBy.id)?.name ?? version.createdBy.id}</span><code>{version.digest.slice(0, 24)}…</code></div><button className="icon-button" aria-label={`Download accepted revision ${version.sourceRevision}`} onClick={() => { void download(version.id, `${document.title}-v${version.sourceRevision}.html`).catch((cause) => setError(errorMessage(cause))); }}><ArrowDownToLine size={16} /></button></div>) : <p className="section-empty">Accept a saved draft to create the first immutable version.</p>}</section> : null}</div></div>;
 }
 
 
@@ -139,19 +252,42 @@ function DraftEditor({ document, onStateChange, refresh, onNotice }: EditorProps
   const [baseRevision, setBaseRevision] = useState(document.revision);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  const [refreshError, setRefreshError] = useState('');
+  const mounted = useRef(false);
+  const saving = useRef(false);
+  const refreshGeneration = useRef(0);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const editor = useEditor({ extensions: [StarterKit], content: document.content, immediatelyRender: false, editorProps: { attributes: { role: 'textbox', 'aria-label': 'Document content', 'aria-multiline': 'true', class: 'rich-editor' } }, onUpdate: () => setDirty(true) });
   useEffect(() => { onStateChange({ dirty, revision: baseRevision, confirmed: !dirty }); }, [dirty, baseRevision, onStateChange]);
   useEffect(() => {
-    if (!dirty && editor && document.revision !== baseRevision) { editor.commands.setContent(document.content, { emitUpdate: false }); setBaseRevision(document.revision); }
-  }, [document.content, document.revision, dirty, editor, baseRevision]);
-  async function save() {
-    if (!editor) return;
-    setPending(true); setError('');
-    try { const result = await api<{ document: SharedDocument }>(`/api/documents/${document.id}`, { method: 'PUT', body: { expectedRevision: baseRevision, content: editor.getHTML() } }); setBaseRevision(result.document.revision); setDirty(false); await refresh(); onNotice('Document revision durably saved.'); }
-    catch (cause) { setError(errorMessage(cause)); }
-    finally { setPending(false); }
+    // A command acknowledgement can be newer than the parent's cached snapshot.
+    // Only a newer snapshot may replace a clean editor, never that older cache.
+    if (!dirty && !pending && editor && document.revision > baseRevision) { editor.commands.setContent(document.content, { emitUpdate: false }); setBaseRevision(document.revision); }
+  }, [document.content, document.revision, dirty, pending, editor, baseRevision]);
+  async function refreshSaved() {
+    const generation = ++refreshGeneration.current;
+    try { await refresh(); if (mounted.current && generation === refreshGeneration.current) setRefreshError(''); }
+    catch (cause) { if (mounted.current && generation === refreshGeneration.current) setRefreshError(`The submitted draft was saved, but workspace details could not refresh. ${errorMessage(cause)}`); }
   }
-  return <><div className="editor-bar">{editor ? <EditorToolbar editor={editor} /> : null}<span className={`document-save-state ${dirty ? 'unsaved' : ''}`}>{dirty ? 'Unsaved changes' : `Saved · v${baseRevision}`}</span><button className="button primary small" disabled={!dirty || pending} onClick={() => { void save(); }}><Save size={13} />{pending ? 'Saving…' : 'Save draft'}</button></div>{editor ? <EditorContent editor={editor} /> : <Loading text="Opening the editor…" />}{document.revision !== baseRevision && dirty ? <div className="info-notice">A newer revision is available. Your draft is preserved; saving will check for conflicts.</div> : null}{error ? <ErrorNotice message={error} /> : null}</>;
+  async function save() {
+    if (!editor || saving.current) return;
+    const submitted = { expectedRevision: baseRevision, content: editor.getHTML() };
+    saving.current = true;
+    setPending(true); setError('');
+    try {
+      const result = await api<{ document: SharedDocument }>(`/api/documents/${document.id}`, { method: 'PUT', body: submitted });
+      if (!mounted.current) return;
+      setBaseRevision(result.document.revision);
+      // The acknowledgement covers only the submitted HTML. Later typing stays
+      // in the editor and requires another save against this acknowledged base.
+      setDirty(editor.getHTML() !== submitted.content);
+      await refreshSaved();
+      if (mounted.current) onNotice(`Document revision ${result.document.revision} durably saved.`);
+    }
+    catch (cause) { if (mounted.current) setError(errorMessage(cause)); }
+    finally { saving.current = false; if (mounted.current) setPending(false); }
+  }
+  return <><div className="editor-bar">{editor ? <EditorToolbar editor={editor} /> : null}<span className={`document-save-state ${dirty ? 'unsaved' : ''}`}>{dirty ? 'Unsaved changes' : `Saved · v${baseRevision}`}</span><button className="button primary small" disabled={!dirty || pending} onClick={() => { void save(); }}><Save size={13} />{pending ? 'Saving…' : 'Save draft'}</button></div>{editor ? <EditorContent editor={editor} /> : <Loading text="Opening the editor…" />}{document.revision > baseRevision && dirty ? <div className="info-notice">A newer revision is available. Your draft is preserved; saving will check for conflicts.</div> : null}{error ? <ErrorNotice message={error} /> : null}{refreshError ? <div className="document-refresh-warning"><ErrorNotice message={refreshError} retry={() => { void refreshSaved(); }} /></div> : null}</>;
 }
 
 function LiveEditor({ document, onStateChange, refresh, onSuggest, onAskAgent }: EditorProps & { onSuggest: (selection: ProposalSelection) => void; onAskAgent: ((selection: ProposalSelection) => void) | undefined }) {
@@ -164,9 +300,18 @@ function LiveEditor({ document, onStateChange, refresh, onSuggest, onAskAgent }:
   const [revision, setRevision] = useState(document.durableRevision);
   const [saved, setSaved] = useState(false);
   const [hasLocalChanges, setHasLocalChanges] = useState(false);
+  const [refreshError, setRefreshError] = useState('');
+  const mounted = useRef(false);
+  const refreshGeneration = useRef(0);
   const receipt = useRef<{ revision: number; stateDigest: string } | null>(null);
-  const callbacks = useRef({ refresh });
-  callbacks.current = { refresh };
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  async function refreshSaved() {
+    const generation = ++refreshGeneration.current;
+    try { await refresh(); if (mounted.current && generation === refreshGeneration.current) setRefreshError(''); }
+    catch (cause) { if (mounted.current && generation === refreshGeneration.current) setRefreshError(`The last document revision was durably saved, but workspace details could not refresh. ${errorMessage(cause)}`); }
+  }
+  const callbacks = useRef({ refresh: refreshSaved });
+  callbacks.current = { refresh: refreshSaved };
 
   useEffect(() => {
     const ydoc = new Y.Doc();
@@ -228,8 +373,10 @@ function LiveEditor({ document, onStateChange, refresh, onSuggest, onAskAgent }:
     const selection = { baseRevision: expected.revision, baseStateDigest: digest, anchor };
     if (kind === 'agent') onAskAgent?.(selection); else onSuggest(selection);
   }
-  useEffect(() => { onStateChange({ dirty: hasLocalChanges || !saved, revision, confirmed: saved && ready && writeAuthorized }); }, [saved, hasLocalChanges, revision, ready, writeAuthorized, onStateChange]);
-  return <><div className="live-editor-status"><span className={`connection ${ready ? 'live' : 'reconnecting'}`}><span />{ready ? writeAuthorized ? 'Connected to shared document' : 'Shared document · read only' : connection === 'connected' ? authenticated ? 'Synchronizing the shared document…' : 'Authenticating document access…' : connection === 'connecting' ? 'Connecting to shared document…' : 'Connection interrupted · reconnecting'}</span><span className={`document-save-state ${!saved ? 'unsaved' : ''}`}>{saved ? `Durably saved · v${revision}` : hasLocalChanges ? 'Changes pending durable save' : 'Awaiting durable confirmation'}</span></div>{liveDocument ? <ConnectedEditor document={liveDocument} connected={ready && writeAuthorized && !error} canSuggest={saved && !hasLocalChanges} canAskAgent={Boolean(onAskAgent)} onSuggest={suggest} /> : <Loading text="Connecting to live editing…" />}{!ready ? <p className="field-help">Editing is available after authentication and initial synchronization with the collaboration service. Previously saved versions remain durable.</p> : null}{error ? <ErrorNotice message={error} /> : null}</>;
+  // Connecting or checking a remote receipt is not an unsaved local edit.
+  // Acceptance still requires a matching durable receipt and authorized sync.
+  useEffect(() => { onStateChange({ dirty: hasLocalChanges, revision, confirmed: saved && ready && writeAuthorized }); }, [saved, hasLocalChanges, revision, ready, writeAuthorized, onStateChange]);
+  return <><div className="live-editor-status"><span className={`connection ${ready ? 'live' : 'reconnecting'}`}><span />{ready ? writeAuthorized ? 'Connected to shared document' : 'Shared document · read only' : connection === 'connected' ? authenticated ? 'Synchronizing the shared document…' : 'Authenticating document access…' : connection === 'connecting' ? 'Connecting to shared document…' : 'Connection interrupted · reconnecting'}</span><span className={`document-save-state ${!saved ? 'unsaved' : ''}`}>{saved ? `Durably saved · v${revision}` : hasLocalChanges ? 'Changes pending durable save' : 'Awaiting durable confirmation'}</span></div>{liveDocument ? <ConnectedEditor document={liveDocument} connected={ready && writeAuthorized && !error} canSuggest={saved && !hasLocalChanges} canAskAgent={Boolean(onAskAgent)} onSuggest={suggest} /> : <Loading text="Connecting to live editing…" />}{!ready ? <p className="field-help">Editing is available after authentication and initial synchronization with the collaboration service. Previously saved versions remain durable.</p> : null}{error ? <ErrorNotice message={error} /> : null}{refreshError ? <div className="document-refresh-warning"><ErrorNotice message={refreshError} retry={() => { void refreshSaved(); }} /></div> : null}</>;
 }
 
 function ConnectedEditor({ document, connected, canSuggest, canAskAgent, onSuggest }: { document: Y.Doc; connected: boolean; canSuggest: boolean; canAskAgent: boolean; onSuggest: (editor: Editor, kind: 'manual' | 'agent') => Promise<void> }) {
@@ -243,7 +390,7 @@ function ConnectedEditor({ document, connected, canSuggest, canAskAgent, onSugge
     setCapturing(true); setSelectionError('');
     try { await onSuggest(editor, kind); } catch (cause) { setSelectionError(errorMessage(cause)); } finally { setCapturing(false); }
   }
-  return <>{editor ? <div className="editor-bar"><EditorToolbar editor={editor} disabled={!connected} /><div className="suggestion-toolbar-actions"><button type="button" className="button secondary small suggestion-toolbar-action" disabled={!connected || !canSuggest || !selected || capturing} title={!selected ? 'Select the saved text you want to replace' : !canSuggest ? 'Wait for durable save confirmation' : 'Preview an attributed replacement without changing the draft'} onClick={() => { void capture('manual'); }}><MessageSquarePlus size={14} />{capturing ? 'Preparing…' : 'Suggest replacement'}</button>{canAskAgent ? <button type="button" className="button secondary small" disabled={!connected || !canSuggest || !selected || capturing} title={!selected ? 'Select the saved text you want the assigned agent to improve' : !canSuggest ? 'Wait for durable save confirmation' : 'Request a suggestion through an assigned document work item'} onClick={() => { void capture('agent'); }}><Bot size={14} />Ask assigned agent</button> : null}</div></div> : null}<EditorContent editor={editor} />{selectionError ? <ErrorNotice message={selectionError} /> : null}</>;
+  return <>{editor ? <div className="editor-bar"><EditorToolbar editor={editor} disabled={!connected} /><span className="editor-selection-help">{!connected ? 'Reconnecting to the document…' : !canSuggest ? 'Waiting for saved changes…' : !selected ? 'Select text for a suggestion.' : 'Text selected for a suggestion.'}</span><div className="suggestion-toolbar-actions"><button type="button" className="button secondary small suggestion-toolbar-action" aria-label={capturing ? 'Preparing suggestion' : 'Suggest edit'} disabled={!connected || !canSuggest || !selected || capturing} title={!selected ? 'Select the saved text you want to replace' : !canSuggest ? 'Wait for durable save confirmation' : 'Preview an attributed replacement without changing the draft'} onClick={() => { void capture('manual'); }}><MessageSquarePlus size={14} />{capturing ? 'Preparing…' : 'Suggest edit'}</button>{canAskAgent ? <button type="button" className="button secondary small" aria-label="Ask agent" disabled={!connected || !canSuggest || !selected || capturing} title={!selected ? 'Select the saved text you want the assigned agent to improve' : !canSuggest ? 'Wait for durable save confirmation' : 'Request a suggestion through an assigned document work item'} onClick={() => { void capture('agent'); }}><Bot size={14} />Ask agent</button> : null}</div></div> : null}<EditorContent editor={editor} />{selectionError ? <ErrorNotice message={selectionError} /> : null}</>;
 }
 
 function EditorToolbar({ editor, disabled = false }: { editor: Editor; disabled?: boolean }) {

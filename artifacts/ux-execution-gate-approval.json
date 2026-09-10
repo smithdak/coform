@@ -1,0 +1,24 @@
+{
+  "status": "pending-user-authorization",
+  "attemptedAction": "Full installed Playwright suite with COFORM_TEST_DELIVERY=1 and COFORM_TEST_ENGINEERING=1",
+  "executed": false,
+  "rejectedBy": "automatic approval review",
+  "reason": "The execution-enabled suite can consume both remaining local execution attempts and mutate shared persistent delivery records; these side effects require additional authorization.",
+  "safeAlternative": "Run the standard suite with both execution opt-ins unset; the two configured cases explicitly skip.",
+  "reviewableRemainingAction": {
+    "cases": [
+      "e2e/delivery.spec.ts",
+      "e2e/engineering.spec.ts"
+    ],
+    "engineeringFixture": "data/business-acceptance/fixture.json (existing successful browser binding)",
+    "expectedAdditionalRuntimeSeconds": 270,
+    "expectedAdditionalAttempts": 2,
+    "providerInvocations": 0,
+    "allowancePolicyChanges": false,
+    "resets": false
+  },
+  "allowanceBefore": {
+    "availableRuntimeSeconds": 600,
+    "availableAttempts": 2
+  }
+}
