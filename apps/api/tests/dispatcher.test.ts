@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
-import { appendEvent, createDatabase, getEntity, putEntity, type Database, type Row } from '@coform/persistence';
+import { appendEvent, createDatabase, getEntity, putEntity, type Database, type Row, type SqlConnection } from '@coform/persistence';
 import {
   dispatcherBindingDigest, type DispatcherBinding, type DispatcherStateResponse,
   type DispatcherIngestResponse, type DispatcherPollResponse, type DispatcherObserveResponse,
@@ -27,10 +27,11 @@ async function observe(value: PendingDispatch, expectedEventSequence = value.new
   return json<DispatcherObserveResponse>(await call(`/pending/${value.workItemId}/observe`, { bindingDigest: digest, expectedEventSequence }));
 }
 async function pendingRows() { return database.query('SELECT * FROM dispatcher_pending_work ORDER BY work_item_id'); }
-async function ready(id = template.id, scope: Scope = template.scope) {
+async function ready(id = template.id, scope: Scope = template.scope, beforeLock?: (sql: SqlConnection) => Promise<void>) {
   // Synthetic metadata fixtures exercise bookkeeping only. Actual run admission
   // retains its separate source/condition/budget checks; no execution is invoked.
   return database.transaction(async (sql) => {
+    await beforeLock?.(sql);
     await sql.query('SELECT pg_advisory_xact_lock(hashtext($1))', [scope.engagementId]);
     const old = await getEntity<WorkItem>(sql, 'work', id) ?? template;
     const work = { ...old, id, scope, revision: old.revision + 1, status: 'ready' as const };
@@ -120,6 +121,17 @@ test('rolls pending upserts back with a failed cursor commit and recovers commit
   app = await createApp(options()); expect((await state()).cursor).toBe('1');
   expect((await call('/ingest', { bindingDigest: digest, expectedCursor: '0' })).status).toBe(409);
   expect(await pendingRows()).toHaveLength(1);
+});
+
+test('retains the exact PostgreSQL bigint maximum through ingestion, reopening and an empty tail', async () => {
+  const maximum = '9223372036854775807';
+  await database.query(`ALTER SEQUENCE outbox_sequence_seq RESTART WITH ${maximum}`);
+  expect(await ready()).toBe(maximum);
+  expect(await ingest('0')).toMatchObject({ cursor: maximum, scanned: 1, readyEvents: 1 });
+  app = await createApp(options());
+  expect((await state()).cursor).toBe(maximum);
+  expect((await poll()).pending[0]!.newestEventSequence).toBe(maximum);
+  expect(await ingest()).toMatchObject({ previousCursor: maximum, cursor: maximum, scanned: 0 });
 });
 
 test('serializes concurrent same-cursor ingest without skipping or duplicating the pending identity', async () => {
@@ -250,5 +262,47 @@ test.skipIf(!process.env['TEST_DATABASE_URL'])('PostgreSQL cleanup cannot remove
   try { newest = await ready(); await ingest(); }
   finally { release.release(); }
   expect(await observing).toMatchObject({ disposition: 'superseded', currentEventSequence: newest! });
+  expect(await pendingRows()).toHaveLength(1);
+});
+
+test.skipIf(!process.env['TEST_DATABASE_URL'])('PostgreSQL recreates intent from a Ready event committed after locked cleanup and before later ingestion', async () => {
+  await ready(); await ingest(); const old = (await poll()).pending[0]!;
+  await changeWork({ status: 'blocked' });
+  const held = gate(); const release = gate(); let armed = false;
+  const delayed: Database = { ...database, transaction: (action) => database.transaction((sql) => action({ query: async <T extends Row>(statement: string, parameters?: unknown[]): Promise<T[]> => {
+    if (armed && statement.startsWith('DELETE FROM dispatcher_pending_work')) {
+      armed = false; held.release(); await release.wait;
+    }
+    return sql.query<T>(statement, parameters);
+  } })) };
+  app = await createApp({ ...options(), database: delayed }); armed = true;
+  const observing = observe(old); await held.wait;
+  const writerStarted = gate(); let writerPid = 0;
+  const writing = ready(template.id, template.scope, async (sql) => {
+    writerPid = (await sql.query<{ pid: number }>('SELECT pg_backend_pid() AS pid'))[0]!.pid;
+    writerStarted.release();
+  });
+  await writerStarted.wait;
+  try {
+    const deadline = Date.now() + 2000; let blocked = false;
+    while (Date.now() < deadline) {
+      const activity = await database.query<{ wait_event: string | null }>('SELECT wait_event FROM pg_stat_activity WHERE pid=$1', [writerPid]);
+      if (activity[0]?.wait_event === 'advisory') { blocked = true; break; }
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(blocked, 'The exact Ready writer must wait for cleanup’s engagement lock').toBe(true);
+  } finally {
+    release.release();
+    await Promise.allSettled([observing, writing]);
+  }
+  expect((await observing).disposition).toBe('removed');
+  const newest = await writing;
+  expect(await pendingRows()).toEqual([]);
+  expect((await state()).cursor).toBe(old.newestEventSequence);
+  expect((await getEntity<WorkItem>(database, 'work', template.id))!.status).toBe('ready');
+  // The committed Ready row was not visible when cleanup observed the old work.
+  // Advancing the later page must recreate its durable intent without a nudge.
+  expect(await ingest()).toMatchObject({ cursor: newest, scanned: 1, readyEvents: 1 });
+  expect(await observe(old)).toMatchObject({ disposition: 'superseded', currentEventSequence: newest });
   expect(await pendingRows()).toHaveLength(1);
 });

@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-09-10T13:34:54.200Z",
+  "consumer": {
+    "binding": {
+      "schemaVersion": 1,
+      "consumerId": "document-ready-local",
+      "installationId": "local:23fb9d89-9e2d-4767-ad5c-eaf5bc37e186",
+      "logicalTemporalTargetId": "local-temporal:1e1e8cdd-45ee-40ff-bc2e-97e576cdc3e4",
+      "namespace": "default",
+      "taskQueue": "coform-delivery-v1",
+      "workflowType": "prepareDeliverable",
+      "workflowIdentityVersion": "prepare-v1",
+      "profileVersion": "document-ready-v1"
+    },
+    "bindingDigest": "88c78c1850856ae93e16f937b2f6318795df1f17449fa529c88a4aa23f2f038f",
+    "cursor": "0",
+    "createdAt": "2026-09-10T13:33:19.598976Z",
+    "updatedAt": "2026-09-10T13:33:19.598976Z"
+  },
+  "pending": [],
+  "apiSqlConsistency": {
+    "immutableBindingEqual": true,
+    "creationIdentityEqual": true,
+    "apiCursorBefore": "0",
+    "sqlCursor": "0",
+    "apiCursorAfter": "0",
+    "cursorMonotone": true,
+    "completePendingSnapshot": true,
+    "timestampPrecision": "postgresql-microseconds-utc"
+  }
+}

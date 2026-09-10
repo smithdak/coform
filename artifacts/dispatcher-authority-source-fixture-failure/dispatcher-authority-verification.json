@@ -1,0 +1,33 @@
+{
+  "status": "failed",
+  "verifiedAt": "2026-09-10T13:14:29.813Z",
+  "namespace": "coform-dispatcher-authority-5bd817b9363542518193d1b8e581e4e8",
+  "databaseSchema": "coform_dispatcher_authority_5bd817b9363542518193d1b8e581e4e8",
+  "error": "Requirement fixture expected 201, received 409: {\"error\":{\"code\":\"ACCEPTED_DOCUMENT_REQUIRED\",\"message\":\"A condition must name an exact accepted document artifact.\"}}",
+  "failureLog": "artifacts/dispatcher-authority-failure.log",
+  "sourceCommit": "d2a5c25e9691ac048117c907c5d47dc755fc2fcc",
+  "sourceDigests": {
+    "apps/workflow-worker/src/server.ts": "4ee19f9f262d7e2aa6187834de187506f6dd1922f7ead36809c5380b54a61545",
+    "apps/workflow-worker/src/coordinator.ts": "a5e441fc3f653bcd63af32a2c0a1208edd0da801c5f935ef772b4fb369841a04",
+    "apps/workflow-worker/src/api.ts": "386a6590e210bc3a0aba3a7b7b1aacc7c49652a240748d258e8804b146552a6e",
+    "apps/workflow-worker/src/temporal.ts": "0bd59910ab630bf07412b36ccf0388a9f73f1777140db2e651d4877ce55ca678",
+    "apps/workflow-worker/src/lifecycle.ts": "383cd499d39eb97940ec252e550b9446ed2ee0e4027390628ae1972fadc32ae5",
+    "apps/api/src/dispatcher.ts": "3eb1feb18c17bed1bc4e13ced4860c77bc57dcbe49c5f39cacc763f00e65f661",
+    "packages/persistence/src/dispatcher.ts": "fd59014883f08f0ccd9195d3d798259059ccfe9c735e4992ad42dc5825b7117f",
+    "packages/workflows/src/index.ts": "b8ac0326cd4f8bbccab1dff8f1471e9f2e1117b3c4df286a2231e72cac947846",
+    "apps/api/src/document-suggestions.ts": "50deae6a2103781063db9fc87f9df1b9d04268c7b5e66d06ed77a42c5933cca0",
+    "packages/domain/src/document-suggestions.ts": "207095bd7e92c985a1afa67e9839c65237ceaaefb6d830a605d205cb262821c2"
+  },
+  "verifierPath": "/tmp/coform-dispatcher-authority/verify.ts",
+  "verifierDigest": "b9d3895eb8d388c3f0b91184992311a7918d5227853f628b7dbd526726406f97",
+  "durationSeconds": 1.286,
+  "cleanup": {
+    "isolatedProcessesStopped": true,
+    "apiListenerStopped": true,
+    "databaseSchemaDropped": true,
+    "temporalNamespaceDeletionRequested": true,
+    "temporalConnectionClosed": true,
+    "temporaryDirectoryRemoved": true
+  },
+  "processCleanup": []
+}

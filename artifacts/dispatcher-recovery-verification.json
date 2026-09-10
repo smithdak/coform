@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "startedAt": "2026-09-10T13:25:04.688Z",
+  "verifiedAt": "2026-09-10T13:27:17.664Z",
+  "stories": [
+    {
+      "script": "scripts/verify-dispatcher-budget-restart.ts",
+      "record": "artifacts/dispatcher-budget-restart-verification.json",
+      "recordDigest": "be1d54f29f563a4deed97bdb5d2448b6723993fdec60b4e0f1cc7231e74730d4",
+      "verifiedAt": "2026-09-10T13:26:02.001Z"
+    },
+    {
+      "script": "scripts/verify-dispatcher-ambiguity.ts",
+      "record": "artifacts/dispatcher-ambiguity-verification.json",
+      "recordDigest": "6cdaeed8f33c2572d4187c469abf2499eb6ab64825a6ba25ebbb91e7cbc67c9b",
+      "verifiedAt": "2026-09-10T13:26:38.544Z"
+    },
+    {
+      "script": "scripts/verify-dispatcher-authority.ts",
+      "record": "artifacts/dispatcher-authority-verification.json",
+      "recordDigest": "540b69e96b57c042382a82a2603db9c918b7428663753e95ee291659652707d4",
+      "verifiedAt": "2026-09-10T13:27:17.348Z"
+    }
+  ],
+  "scope": "Sequential isolated PostgreSQL/API/Temporal/runner recovery and queued-authority stories; no installation upgrade or browser gate is implied."
+}

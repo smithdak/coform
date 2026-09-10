@@ -1,0 +1,33 @@
+{
+  "status": "failed",
+  "verifiedAt": "2026-09-10T13:13:23.213Z",
+  "namespace": "coform-dispatcher-authority-2354cd2cbdcb49aea7d14eac6732fb5f",
+  "databaseSchema": "coform_dispatcher_authority_2354cd2cbdcb49aea7d14eac6732fb5f",
+  "error": "Fixture public/service request failed: {\"workItem\":{\"id\":\"14498976-cb5a-42fb-b144-5235ee40b3c5\",\"scope\":{\"clientId\":\"client-northstar\",\"workspaceId\":\"workspace-studio\",\"engagementId\":\"eng-northstar\",\"clientSpaceId\":\"space-northstar\",\"organizationId\":\"org-coform\"},\"title\":\"Human-authored accepted source fixture\",\"origin\":{\"threadId\":\"40146556-1aed-494c-acaf-8b5d533f3681\",\"channelId\":\"channel-discovery\",\"messageId\":\"40146556-1aed-494c-acaf-8b5d533f3681\",\"messageRevision\":1},\"status\":\"completed\",\"assignee\":{\"id\":\"human-alex\",\"kind\":\"human\"},\"revision\":4,\"createdAt\":\"2026-09-10T13:13:22.500Z\",\"objective\":\"Record a small explicitly reviewed requirement for the queued document.\",\"updatedAt\":\"2026-09-10T13:13:22.938Z\",\"contributors\":[],\"planRevision\":1,\"dependencyIds\":[],\"executionKind\":\"document\",\"policyVersion\":\"private-v1\",\"businessBinding\":{\"planRevision\":1,\"requirements\":[{\"digest\":\"fdd8be63cdc2464dfae6c5e35bcb09c755a67b032b2b82fd85844db6783b2b10\",\"versionId\":\"00849aca-3e7d-4a3f-8b03-bef31e3f4e68\",\"acceptanceId\":\"a766f8b0-07ae-4a98-bccb-f48c13f641ab\",\"requirementId\":\"ebd43f1f-222f-450e-ba3f-42bc5179dfa8\",\"artifactVersionId\":\"dc9564c6-9a37-436a-a77d-b09d79aef59a\"}],\"policyVersion\":\"private-v1\",\"schemaVersion\":1},\"accountableOwner\":{\"id\":\"human-alex\",\"kind\":\"human\"},\"inputArtifactIds\":[],\"artifactVersionId\":\"1f34c2ac-8a24-4448-b621-0da4bcd0ad0b\",\"customerAcceptance\":\"accepted\",\"acceptanceRequirementVersions\":[\"00849aca-3e7d-4a3f-8b03-bef31e3f4e68\"]},\"decision\":{\"id\":\"986c6d3c-804f-469e-98f3-0c09dbd5e56c\",\"scope\":{\"organizationId\":\"org-coform\",\"workspaceId\":\"workspace-studio\",\"clientId\":\"client-northstar\",\"clientSpaceId\":\"space-northstar\",\"engagementId\":\"eng-northstar\"},\"workItemId\":\"14498976-cb5a-42fb-b144-5235ee40b3c5\",\"workRevision\":3,\"artifactDigest\":\"725ce3cf8f97452ec77d50c6832c343f11a5cf712e4b0fcc923c604acec1e95f\",\"requirementVersions\":[\"00849aca-3e7d-4a3f-8b03-bef31e3f4e68\"],\"planRevision\":1,\"policyVersion\":\"private-v1\",\"evidenceIds\":[\"5f946aef-aae5-49f5-89dc-31b25029999f\"],\"actor\":{\"id\":\"human-jordan\",\"kind\":\"human\"},\"outcome\":\"accepted\",\"reason\":\"An independent human accepts this exact manually authored fixture source.\",\"createdAt\":\"2026-09-10T13:13:22.938Z\"}}\n\n201 !== 200\n",
+  "failureLog": "artifacts/dispatcher-authority-failure.log",
+  "sourceCommit": "d2a5c25e9691ac048117c907c5d47dc755fc2fcc",
+  "sourceDigests": {
+    "apps/workflow-worker/src/server.ts": "4ee19f9f262d7e2aa6187834de187506f6dd1922f7ead36809c5380b54a61545",
+    "apps/workflow-worker/src/coordinator.ts": "a5e441fc3f653bcd63af32a2c0a1208edd0da801c5f935ef772b4fb369841a04",
+    "apps/workflow-worker/src/api.ts": "386a6590e210bc3a0aba3a7b7b1aacc7c49652a240748d258e8804b146552a6e",
+    "apps/workflow-worker/src/temporal.ts": "0bd59910ab630bf07412b36ccf0388a9f73f1777140db2e651d4877ce55ca678",
+    "apps/workflow-worker/src/lifecycle.ts": "383cd499d39eb97940ec252e550b9446ed2ee0e4027390628ae1972fadc32ae5",
+    "apps/api/src/dispatcher.ts": "3eb1feb18c17bed1bc4e13ced4860c77bc57dcbe49c5f39cacc763f00e65f661",
+    "packages/persistence/src/dispatcher.ts": "fd59014883f08f0ccd9195d3d798259059ccfe9c735e4992ad42dc5825b7117f",
+    "packages/workflows/src/index.ts": "b8ac0326cd4f8bbccab1dff8f1471e9f2e1117b3c4df286a2231e72cac947846",
+    "apps/api/src/document-suggestions.ts": "50deae6a2103781063db9fc87f9df1b9d04268c7b5e66d06ed77a42c5933cca0",
+    "packages/domain/src/document-suggestions.ts": "207095bd7e92c985a1afa67e9839c65237ceaaefb6d830a605d205cb262821c2"
+  },
+  "verifierPath": "/tmp/coform-dispatcher-authority/verify.ts",
+  "verifierDigest": "48e4edfe19f1425308a4d0dba96cf82524262b346168ba43a9deec523b74618c",
+  "durationSeconds": 1.236,
+  "cleanup": {
+    "isolatedProcessesStopped": true,
+    "apiListenerStopped": true,
+    "databaseSchemaDropped": true,
+    "temporalNamespaceDeletionRequested": true,
+    "temporalConnectionClosed": true,
+    "temporaryDirectoryRemoved": true
+  },
+  "processCleanup": []
+}

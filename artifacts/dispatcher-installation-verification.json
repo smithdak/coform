@@ -1,0 +1,512 @@
+{
+  "status": "passed",
+  "verifiedAt": "2026-09-10T13:46:23.239Z",
+  "milestone": "durable-dispatcher-progress",
+  "installed": true,
+  "image": "sha256:0270c7e4243ae3ffde54a4d3d933462d4507e10d8d5c84c04aff7277a5603b44",
+  "imageConfigDigest": "sha256:8f53bf0fd09c35f7dad67fe8d967e5c44437e2d63e4cb99b3c3a4df4b837639a",
+  "imageManifestDigest": "sha256:792677ac3610795e19eca9a9b5733889155734836844507f924fb24e1e3bbce4",
+  "source": {
+    "manifest": "artifacts/dispatcher-source-manifest.json",
+    "manifestDigest": "9806aedfb554df0163e167d47052216dce336f2940807c58c2041e735e2d6bcd",
+    "capturedAt": "2026-09-10T13:24:10.958Z",
+    "files": 293,
+    "fingerprint": "52b758813edadb9a2cd1f9d90496876e967947f77d4188cbd12d9e7fc0376543",
+    "gate": {
+      "record": "artifacts/dispatcher-source-verification.json",
+      "sha256": "a8b76b93e95136f77017957b764c4c5bb9a2f3bef4440c438f88d09bbc493d2f"
+    }
+  },
+  "build": {
+    "record": "artifacts/dispatcher-image-build.log",
+    "sha256": "853d634ea2d1853fecef03096a041423a30cfad0c83f84387d3437b3b3b15c98",
+    "imageTag": "coform:local",
+    "exportedAndUnpacked": true
+  },
+  "topology": {
+    "record": "artifacts/dispatcher-container-identities.txt",
+    "sha256": "189b4b8f29863bfca244945d4e3da0580390311ab547e5cf5bbd3672fae41a44",
+    "composeServices": 6,
+    "applicationContainersOnRecordedImage": 4,
+    "separateHostSupervisors": 2,
+    "apiOrigin": "http://localhost:3001",
+    "previewOrigin": "http://127.0.0.2:3004",
+    "containers": [
+      {
+        "service": "api",
+        "image": "sha256:0270c7e4243ae3ffde54a4d3d933462d4507e10d8d5c84c04aff7277a5603b44",
+        "status": "running"
+      },
+      {
+        "service": "realtime",
+        "image": "sha256:0270c7e4243ae3ffde54a4d3d933462d4507e10d8d5c84c04aff7277a5603b44",
+        "status": "running"
+      },
+      {
+        "service": "runner",
+        "image": "sha256:0270c7e4243ae3ffde54a4d3d933462d4507e10d8d5c84c04aff7277a5603b44",
+        "status": "running"
+      },
+      {
+        "service": "workflow-worker",
+        "image": "sha256:0270c7e4243ae3ffde54a4d3d933462d4507e10d8d5c84c04aff7277a5603b44",
+        "status": "running"
+      },
+      {
+        "service": "postgres",
+        "image": "sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7",
+        "status": "running"
+      },
+      {
+        "service": "temporal",
+        "image": "sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0",
+        "status": "running"
+      }
+    ]
+  },
+  "checks": {
+    "source": {
+      "command": "pnpm check",
+      "log": "artifacts/dispatcher-final-checks.log",
+      "logDigest": "e28fb45456676ee305b834a467bbe207c18e021fc8ff06e9455b4c7d8fe37305",
+      "strictPackages": 15,
+      "builtPackages": 15,
+      "operatorScriptsStrict": true,
+      "packageTestsPassed": 662,
+      "localSetupTestsPassed": 3,
+      "totalSourceTestsPassed": 665,
+      "packages": [
+        {
+          "name": "@coform/persistence",
+          "passed": 7,
+          "skipped": 0,
+          "total": 7
+        },
+        {
+          "name": "@coform/workflows",
+          "passed": 11,
+          "skipped": 0,
+          "total": 11
+        },
+        {
+          "name": "@coform/contracts",
+          "passed": 34,
+          "skipped": 0,
+          "total": 34
+        },
+        {
+          "name": "@coform/runtime-api",
+          "passed": 6,
+          "skipped": 0,
+          "total": 6
+        },
+        {
+          "name": "@coform/domain",
+          "passed": 179,
+          "skipped": 0,
+          "total": 179
+        },
+        {
+          "name": "@coform/delivery",
+          "passed": 38,
+          "skipped": 2,
+          "total": 40
+        },
+        {
+          "name": "@coform/document-sync",
+          "passed": 36,
+          "skipped": 0,
+          "total": 36
+        },
+        {
+          "name": "@coform/workflow-worker",
+          "passed": 19,
+          "skipped": 0,
+          "total": 19
+        },
+        {
+          "name": "@coform/realtime",
+          "passed": 1,
+          "skipped": 0,
+          "total": 1
+        },
+        {
+          "name": "@coform/delivery-worker",
+          "passed": 11,
+          "skipped": 0,
+          "total": 11
+        },
+        {
+          "name": "@coform/runtime-engineering",
+          "passed": 17,
+          "skipped": 0,
+          "total": 17
+        },
+        {
+          "name": "@coform/web",
+          "passed": 70,
+          "skipped": 0,
+          "total": 70
+        },
+        {
+          "name": "@coform/api",
+          "passed": 178,
+          "skipped": 5,
+          "total": 183
+        },
+        {
+          "name": "@coform/runner",
+          "passed": 38,
+          "skipped": 0,
+          "total": 38
+        },
+        {
+          "name": "@coform/engineering-worker",
+          "passed": 17,
+          "skipped": 0,
+          "total": 17
+        }
+      ],
+      "cacheNote": "Unchanged package checks may reuse matching Turborepo cache entries. Skipped standard cases are recorded by package and are not counted as passed."
+    },
+    "postgres": {
+      "command": "pnpm test:postgres",
+      "log": "artifacts/dispatcher-final-postgres-checks.log",
+      "logDigest": "284ee3c8f74ad2bb0c74aa964df822354e6c9b1a858f5134148779602faf4cb4",
+      "passed": 183,
+      "files": 14,
+      "scope": "Full source API suite against isolated schemas on real PostgreSQL; files serialized, 15-second test timeout."
+    },
+    "isolatedRecovery": {
+      "command": "pnpm verify:dispatcher",
+      "record": "artifacts/dispatcher-recovery-verification.json",
+      "digest": "9656b255995f0bbe4cfd77f3f180ced6bb9e6fbb18b271d733bbfda635240111",
+      "startedAt": "2026-09-10T13:25:04.688Z",
+      "verifiedAt": "2026-09-10T13:27:17.664Z",
+      "stories": [
+        {
+          "script": "scripts/verify-dispatcher-budget-restart.ts",
+          "scriptDigest": "93346fe31e218ad4dc337d3adcc4f7e1d4bf2608b9edd1df0e7b2ad03b5d4011",
+          "record": "artifacts/dispatcher-budget-restart-verification.json",
+          "recordDigest": "be1d54f29f563a4deed97bdb5d2448b6723993fdec60b4e0f1cc7231e74730d4",
+          "verifiedAt": "2026-09-10T13:26:02.001Z",
+          "providerDispatched": false,
+          "cleanup": {
+            "isolatedProcessesStopped": true,
+            "apiListenerStopped": true,
+            "databaseSchemaDropped": true,
+            "temporalNamespaceDeletionRequested": true,
+            "temporalConnectionClosed": true,
+            "temporaryDirectoryRemoved": true
+          },
+          "actualFailedAdmissionRequests": 5,
+          "actualSuccessfulAdmissionRequests": 1
+        },
+        {
+          "script": "scripts/verify-dispatcher-ambiguity.ts",
+          "scriptDigest": "0488d3c20120e1729ee08cca56338e9df69fa17d7a540aa8eee5cf2f641e652a",
+          "record": "artifacts/dispatcher-ambiguity-verification.json",
+          "recordDigest": "6cdaeed8f33c2572d4187c469abf2499eb6ab64825a6ba25ebbb91e7cbc67c9b",
+          "verifiedAt": "2026-09-10T13:26:38.544Z",
+          "providerDispatched": false,
+          "cleanup": {
+            "isolatedChildrenStopped": true,
+            "isolatedSchemaDropped": true,
+            "namespaceDeletionRequested": true,
+            "temporaryStateRemoved": true
+          }
+        },
+        {
+          "script": "scripts/verify-dispatcher-authority.ts",
+          "scriptDigest": "8dd514a26bed7c43f3f0d4c2d888d0e0f2e7a8b84b9520cf00d431f2ca3a8550",
+          "record": "artifacts/dispatcher-authority-verification.json",
+          "recordDigest": "540b69e96b57c042382a82a2603db9c918b7428663753e95ee291659652707d4",
+          "verifiedAt": "2026-09-10T13:27:17.348Z",
+          "providerDispatched": false,
+          "cleanup": {
+            "isolatedProcessesStopped": true,
+            "apiListenerStopped": true,
+            "databaseSchemaDropped": true,
+            "temporalNamespaceDeletionRequested": true,
+            "temporalConnectionClosed": true,
+            "temporaryDirectoryRemoved": true
+          }
+        }
+      ],
+      "scope": "Sequential isolated PostgreSQL/API/Temporal/runner recovery and queued-authority stories; no installation upgrade or browser gate is implied."
+    },
+    "supplementalFixtureBoundary": {
+      "command": "pnpm verify:engineering-boundary",
+      "record": "artifacts/dispatcher-milestone-boundary-verification.json",
+      "digest": "ddf974116050a36d76bd6c5c6da5475cfba115fb6f7103f9f2b97f49aa59e929",
+      "report": "artifacts/dispatcher-milestone-boundary-tests.json",
+      "reportDigest": "d0a00d2d5a72e3de5c327793b71450ac8424c71cb37303e19b08875e48d74ada",
+      "log": "artifacts/dispatcher-engineering-boundary.log",
+      "logDigest": "880aec1c1d6af218eec27854aa0dc97b290bd625cbc98ddadc0e633e8401019b",
+      "passed": 136,
+      "checkedAt": "2026-09-10T13:24:30.372Z",
+      "sourceFingerprint": "a3daf6e734463b6ae6096f12d3e53e2c2b067dedd79f9a0469962f2b04311ac0",
+      "mode": "fixture",
+      "historicalRegistrationsModified": false,
+      "note": "Supplemental fixture protocol evidence; no native account or current conformance registration is created or renewed."
+    },
+    "installedUnconfigured": {
+      "record": "artifacts/dispatcher-installed-unconfigured.json",
+      "sha256": "56355ab790609c752b4ec316bf561750cf7eff3a9a0da40bc09f71be43ff9d40",
+      "workflowId": "prepare:d7b4a708-f671-4b31-b16f-7f616d54c49c:4",
+      "temporalRunId": "01a08b88-3ce8-7e05-bf0e-7033c4dadc00",
+      "apiRunId": "187fd03e-6f45-452a-90eb-3d7f3b9d6345",
+      "prerequisiteBinding": {
+        "id": "0672adc2-cced-4f1d-87b8-c6703f141b9e",
+        "digest": "719649e49e87b930044739d1a09de2463b3f25f151e039c7175a6b58c10ea41d"
+      },
+      "contextBundleId": "dfb397e2-4efa-409c-835a-39d2d52ea985",
+      "contextBundleDigest": "4725f5bd05039f97955a07897de32c4929f9d3bca8dcdc0c5d7aa672be4f52b3",
+      "cursorBefore": "709",
+      "cursorAfter": "732",
+      "readyEventSequence": "728",
+      "providerDispatched": false,
+      "runtimeChargeDelta": 0,
+      "generationChargeDelta": 0,
+      "moneyObservationDelta": 0
+    },
+    "installedRestart": {
+      "record": "artifacts/dispatcher-installed-restart-verification.json",
+      "sha256": "b68e85a7c7b7c468144896eea5d8cd9ad561963f6ba4d5463926f2142ba6747c",
+      "before": {
+        "record": "artifacts/dispatcher-installed-before-restart.json",
+        "sha256": "7324da4e93962e329e03b0d09eaad09e7da75ee21aa196b99adcdfbd6de80bfb"
+      },
+      "after": {
+        "record": "artifacts/dispatcher-installed-after-api-restart.json",
+        "sha256": "e4432a2578cee775f2c9f2d096581808f5daa38d127017289a12d469f378aafd"
+      },
+      "consumerAndCompletePendingPreserved": true,
+      "cursor": "732",
+      "pendingCount": 0,
+      "scope": "Installed API restart preserves the exact consumer and empty pending snapshot; isolated recovery separately proves nonempty pending restart and lost accepted start response. The same installed consumer subsequently advances to cursor778 through browser verification; the post-restart observation is separately dated and bound.",
+      "afterWorkerRestart": {
+        "record": "artifacts/dispatcher-installed-after-worker-restart.json",
+        "sha256": "641428fbb783bcae3f26d17e37670847420fcc70fb503a6c64e7c005abeb8cf1",
+        "observedAt": "2026-09-10T13:46:03.665Z"
+      },
+      "cursorAfterBrowser": "778",
+      "sameConsumerResumedWithoutReset": true
+    },
+    "fullBrowser": {
+      "record": "artifacts/dispatcher-browser-full.json",
+      "sha256": "8eeb524e46ce08b1b7c5e1791662c30304b0663ca65579db2511557549a5302a",
+      "rawReport": {
+        "record": "artifacts/dispatcher-browser-full-report.json",
+        "sha256": "8147472be6a8a4669a429dece92705445d1ea1a5fa8fca0fccb751da4151b8ad"
+      },
+      "testsPassed": 49,
+      "durationMs": 366482.212,
+      "failures": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "scope": "Installed workspace and configured local Git/build/integration/preview scenarios, plus isolated dependency, discussion, context, proposal, suggestion, realtime and preview-boundary fixtures; synthetic content, no live model or native account."
+    },
+    "visual": {
+      "record": "artifacts/dispatcher-browser-visual-verification.json",
+      "sha256": "95ac0cd58b309a13c0953b689369240b85e984af5db5b997c9a2ec08a7e961dd",
+      "screenshot": "artifacts/screenshots/dispatcher-upgraded-signin.png",
+      "screenshotDigest": "b24eb7e65bcdab2500161ce79b977abab83108ff19e61b4c1f4b97dbd9c4a22b",
+      "viewport": {
+        "width": 1280,
+        "height": 577
+      },
+      "visualInspectionCompleted": true,
+      "pageErrors": [],
+      "sessionClosed": true,
+      "mobileVisualInspection": false,
+      "scope": "Actual upgraded sign-in screen; backend milestone has no new frontend layout"
+    }
+  },
+  "configuration": {
+    "upgrade": {
+      "record": "artifacts/dispatcher-configuration-upgrade.json",
+      "sha256": "d1f14a6376b541dd2b7013cc91986220553dc840b33717c40fdcf3b94d935728"
+    },
+    "retained": {
+      "record": "artifacts/dispatcher-retained-configuration-before.json",
+      "sha256": "308d0cd637cced8667951f61e64631523664f79df32dc5292f0944a140f0b142"
+    },
+    "unchangedFiles": [
+      {
+        "path": "data/business-acceptance/conformance-proof.json",
+        "sha256": "4aab3d642eaec3fac91a3b57db5ba0ab0c1261afe9cfc2182ff2d8b37211b249"
+      },
+      {
+        "path": "data/business-acceptance/delivery-worker.json",
+        "sha256": "c226c1a5fac14f6ccf997b0d562d754cfe491ac47ae2c5e3c6a006656f0ebbd5"
+      },
+      {
+        "path": "data/business-acceptance/fixture.json",
+        "sha256": "2937ca00017e6132e66ef37b7ed5965afabb9dc3a10e7fa4b0938a312718f64c"
+      },
+      {
+        "path": "data/business-acceptance/worker.json",
+        "sha256": "b0fd561ab084cdbbac7e9f25ca3917c0d1eaf5a39e2eb5aaa9ae20e79fb42fb2"
+      },
+      {
+        "path": "data/delivery/fixture.json",
+        "sha256": "9c04a17e528e2230a6896868eebcd3dcce80bca2dd2bdae1fbeeec538537703e"
+      },
+      {
+        "path": "data/delivery/worker.json",
+        "sha256": "60ddb479ce149034454c9fab4b9702946aee51fd2e7af3f93742bf41de1bcc7d"
+      },
+      {
+        "path": "data/engineering/conformance-proof.json",
+        "sha256": "529b8db9da7c02f2ba22fd3aa7c24968af5b7148300ee35dc178429b854d6a73"
+      },
+      {
+        "path": "data/engineering/delivery-worker.json",
+        "sha256": "45d8cae7d1b6b0819d22c0368be235a2018310e5687b6f33332a4ef260f7a3b8"
+      },
+      {
+        "path": "data/engineering/fixture.json",
+        "sha256": "8cbc393f2e9681036c8b9f0e2f085954103b449960db4d65f8631167d36bdd4d"
+      },
+      {
+        "path": "data/engineering/worker.json",
+        "sha256": "8f099047121b4442c667990134bb746c051f173c924ab2c71c627a00f7eb74a3"
+      }
+    ],
+    "dispatcherBinding": {
+      "schemaVersion": 1,
+      "consumerId": "document-ready-local",
+      "installationId": "local:23fb9d89-9e2d-4767-ad5c-eaf5bc37e186",
+      "logicalTemporalTargetId": "local-temporal:1e1e8cdd-45ee-40ff-bc2e-97e576cdc3e4",
+      "namespace": "default",
+      "taskQueue": "coform-delivery-v1",
+      "workflowType": "prepareDeliverable",
+      "workflowIdentityVersion": "prepare-v1",
+      "profileVersion": "document-ready-v1"
+    },
+    "bindingDigest": "88c78c1850856ae93e16f937b2f6318795df1f17449fa529c88a4aa23f2f038f",
+    "historicalRegistrationsAndConformanceRetained": true
+  },
+  "retainedData": {
+    "record": "artifacts/dispatcher-reupgrade-verification.json",
+    "sha256": "82db03e58af1e1d385dc8492fb4cf6abdbe6abceb433ad527f22e7984e505dae",
+    "canonicalRevision": 4,
+    "acceptedArtifactId": "ae449cbe-102e-4b80-ae5e-6769e8e583d3",
+    "acceptedArtifactDigest": "80ff77e8fa6b0cb5fb4bf1109ccf6766b7e576ff6fd34c4060d511d4d3f52f27",
+    "acceptedArtifactAndAttributionPreserved": true,
+    "historicalEngineeringJobs": 4,
+    "historicalDeliveryJobs": 44
+  },
+  "businessResumption": {
+    "record": "artifacts/dispatcher-business-resumption.json",
+    "sha256": "e1066aa14d8e9e9f3be95ac7f724088c912831b3b2520bc04931f09db7156761",
+    "previous": {
+      "record": "artifacts/dispatcher-before-business-resumption.json",
+      "sha256": "14aa1b31ac9ca85debf5b803eb07a82a3b7cc1be723eb04b8d9898ba274866d0"
+    },
+    "sameOperations": true,
+    "sameEvidenceAndDecision": true,
+    "sameOriginalAllowance": true,
+    "repositoryReset": false,
+    "workItemId": "48d07d9a-f0be-4e69-8753-0bfc2e6d8d73",
+    "engineeringJobId": "b20d1d43-4318-429f-84f3-85799c3d98c6",
+    "buildJobId": "ae11c23b-67ce-401c-9437-69fedf563ac0",
+    "integrationJobId": "120ff81a-cdb0-402c-9b9d-d7b7a568307a",
+    "releaseJobId": "aad5b3e7-9245-4b02-b94d-dd4458f10887",
+    "businessEvidenceId": "86d5645c-7ccd-41e9-8cde-d24a1cf788e2",
+    "customerDecisionId": "036a12c3-5aa0-4548-9283-b549f6e14bd2",
+    "originalRuntimeCharge": 300,
+    "originalAttemptCharge": 2,
+    "syntheticHumanReview": true
+  },
+  "evaluationAllowance": {
+    "before": {
+      "record": "artifacts/dispatcher-installation-preflight.json",
+      "sha256": "14b5ce858f5feac0d05f7d40bcc2cbfdd7b2e11ea7afc1a4cc551fca301ff52a"
+    },
+    "afterUpgrade": {
+      "record": "artifacts/dispatcher-installation-after-upgrade.json",
+      "sha256": "d10a3612cea8fc1635366effe1606578bab9ca11e8d343524e737b18d06fc245"
+    },
+    "afterBrowser": {
+      "record": "artifacts/dispatcher-installation-after-browser.json",
+      "sha256": "79709c914c2759a573cad6b73eb22836998f2312f549e69c3ef9ef0d7bbd7c11"
+    },
+    "policyChanged": false,
+    "runtimeLimitSeconds": 4500,
+    "generationLimit": 30,
+    "beforeConsumedRuntimeSeconds": 3630,
+    "beforeConsumedGenerations": 26,
+    "consumedRuntimeSeconds": 3900,
+    "consumedGenerations": 28,
+    "additionalRuntimeChargeSeconds": 270,
+    "additionalAttemptCharge": 2,
+    "activeReservations": 0,
+    "unknownMoneyReservations": 0,
+    "activeLegacyHolds": 0,
+    "observedMinor": 0,
+    "reservedMinor": 0,
+    "historicalAccountingMarker": "unmetered",
+    "infrastructureCost": "unmeasured"
+  },
+  "hostSupervisors": {
+    "restart": {
+      "record": "artifacts/dispatcher-supervisor-restart.json",
+      "sha256": "0209a58c506ee40ebf10cbd3a8daf13dc3ce7ec141dd56430a36fb6797f43f40"
+    },
+    "previousStopped": {
+      "record": "artifacts/dispatcher-old-supervisors-stopped.json",
+      "sha256": "82c1249f9b1596e3599aca71bdaae72c99fecbbb985d717b903e4fea85050baf"
+    },
+    "forcedKill": false,
+    "historicalConfigurationPreserved": true,
+    "engineeringMode": "fixture",
+    "currentSupplementalProof": "artifacts/dispatcher-milestone-boundary-verification.json",
+    "registrationRenewed": false
+  },
+  "initialFailures": {
+    "countedAsPassingEvidence": false,
+    "sourceEnvironmentFailure": {
+      "report": "artifacts/dispatcher-engineering-boundary-initial-tests.json",
+      "reportDigest": "bc5e4839adac431b0d000ca409201615e233b8d25015e133ad5bbfbf3c5e2888",
+      "log": "artifacts/dispatcher-engineering-boundary-initial.log",
+      "logDigest": "833be93f1f265074b19cc76dd6b83e0eae742671b87f934622373130c5212265",
+      "passed": 85,
+      "failed": 51,
+      "countedAsPassingEvidence": false,
+      "reason": "Initial sandbox run could not acquire real subprocess flock holders; the authorized process-permission rerun passed all 136 cases."
+    },
+    "isolatedHarnessRecords": [
+      {
+        "record": "artifacts/dispatcher-ambiguity-initial-harness-failure.log",
+        "sha256": "6fd310442245735f78ffe5acbb42827ae15259670ae7e384d06c3681d8a38e04"
+      },
+      {
+        "record": "artifacts/dispatcher-authority-source-fixture-failure/dispatcher-authority-verification.json",
+        "sha256": "a1cdae5157beea7a8fb168145418210afa06c03483499f357e325b8ad18b4cbd"
+      },
+      {
+        "record": "artifacts/dispatcher-authority-failure.log",
+        "sha256": "fd0a5bfd0f6003d21ca23333102b421f1ecf008e8b5eb640a38d3fd9af513067"
+      }
+    ],
+    "note": "Initial isolated ambiguity/provenance/generation harness attempts were corrected before the adopted sequential recovery gate; these are retained failure evidence, not installed browser failures or additional passing tests."
+  },
+  "limitations": [
+    "No live provider or native account was invoked; engineering remains the operator-prescribed fixture and installed document execution blocks before dispatch when unconfigured.",
+    "Local Git, offline static Docker build and filesystem staging evidence does not certify external deployment, enterprise connectors, Windows or CMS environments.",
+    "Restart and ambiguity cases do not establish coordinated backup/restore, cursor reset, target migration, outbox retention or full crash-matrix certification.",
+    "No scheduling fairness, hierarchical delegation budget, long-history capacity or sustained service-objective claim is made.",
+    "Synthetic independent/customer decisions and declared allowance charges do not establish real client acceptance, provider spend or measured infrastructure cost."
+  ],
+  "fullArchitectureComplete": false,
+  "earlierMilestone": {
+    "record": "artifacts/dependency-installation-verification.json",
+    "sha256": "26afcd7ba8f36861ce3f9b929ab18cb5da3e9c64b363dc31e2792ab7cd420318"
+  },
+  "recorder": {
+    "path": "/tmp/coform-record-dispatcher-installation.mjs",
+    "sha256": "811c2b86c27e7a1ff986295e3e4408607e9f55d738b28d69f701bd8f2cf2a1d3"
+  }
+}

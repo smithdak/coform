@@ -1,0 +1,60 @@
+{
+  "status": "passed",
+  "verifiedAt": "2026-09-10T13:07:58.180Z",
+  "sourceCommit": "d2a5c25e9691ac048117c907c5d47dc755fc2fcc",
+  "namespace": "coform-dispatch-ambiguity-a06c9ab55ac543c6a15cd8b3945f800d",
+  "databaseSchema": "coform_dispatch_ambiguity_a06c9ab55ac543c6a15cd8b3945f800d",
+  "consumerId": "ambiguity-a06c9ab55ac543c6a15cd8b3945f800d",
+  "bindingDigest": "e509ed4b93a840b9431e90eea36b01193a150032d195176ddf885066d0300b7a",
+  "workItemId": "e19b0975-506d-46cd-892c-d8f6a69b6336",
+  "readyWorkRevision": 4,
+  "dependencyPlanRevisionId": "2ee710d2-7e81-4335-902c-30171cf5d5fe",
+  "dependencyPlanDecisionId": "682933c8-c815-4333-ab4c-166c51d446ae",
+  "prerequisiteBinding": {
+    "id": "ba6346dd-48ff-4000-bd11-d3a1df19e64b",
+    "digest": "b91eff22389346546f0f4371d30d85678eb3d81a66a0156761f728ccd0a94890"
+  },
+  "contextBundleId": "78fb3b18-af5d-4e7f-805c-9b7a547a73ec",
+  "contextBundleDigest": "f2e1ae6d33f09112ff5f0db28c1515083632f9c5698af3a543a7136d005ae159",
+  "readyEventSequence": "10",
+  "workflowId": "prepare:e19b0975-506d-46cd-892c-d8f6a69b6336:4",
+  "temporalRunId": "01a08b6e-4ea7-71de-a742-a67bec33f559",
+  "apiRunId": "2815cbcb-d497-48b8-b571-1bd736e48d01",
+  "budgetReservationId": "b4dacacb-9298-4c49-bb0b-7a19a8d80324",
+  "providerDispatched": false,
+  "chargedRuntimeSeconds": 0,
+  "chargedGenerations": 0,
+  "monetaryObservationDelta": 0,
+  "twoActualSigkills": [
+    "SIGKILL",
+    "SIGKILL"
+  ],
+  "acceptedStartResult": "started",
+  "restartedStartResult": "already-started",
+  "observations": [
+    {
+      "status": 200,
+      "disposition": "removed",
+      "workStatus": "blocked"
+    }
+  ],
+  "checks": [
+    "Public human work, independently accepted business source/condition, reviewed empty plan and one Ready command",
+    "Exact prerequisite receipt captured at Ready is retained by the eventual run and immutable context",
+    "SIGKILL after durable ingest and before any scheduling",
+    "Actual API/PostgreSQL reopen retains exact cursor and full-scope pending generation",
+    "Real Temporal SDK accepts stable start; injected response is withheld and child SIGKILLed",
+    "No activity worker before retry; no API run or charge exists",
+    "Next persisted due poll gets SDK AlreadyStarted for the same workflow and Temporal run ID",
+    "Production worker/runner completes that original history with one API admission and missing-provider blocker",
+    "Pending removed only by later fresh non-ready API observation",
+    "Undispatched reservation released, zero invocation/runtime/generation/money charge, no generated artifact"
+  ],
+  "durationMs": 33420,
+  "cleanup": {
+    "isolatedChildrenStopped": true,
+    "isolatedSchemaDropped": true,
+    "namespaceDeletionRequested": true,
+    "temporaryStateRemoved": true
+  }
+}

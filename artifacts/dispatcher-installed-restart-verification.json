@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "before": "artifacts/dispatcher-installed-before-restart.json",
+  "after": "artifacts/dispatcher-installed-after-api-restart.json",
+  "consumerAndCompletePendingPreserved": true,
+  "cursor": "732",
+  "pendingCount": 0,
+  "afterWorkerRestart": "artifacts/dispatcher-installed-after-worker-restart.json",
+  "cursorAfterBrowser": "778",
+  "sameConsumerResumedWithoutReset": true,
+  "apiRestartVerifiedAt": "2026-09-10T13:37:33.261310+00:00",
+  "workerRestartObservedAt": "2026-09-10T13:46:03.665Z",
+  "verifiedAt": "2026-09-10T13:46:03.665Z",
+  "afterWorkerRestartDigest": "641428fbb783bcae3f26d17e37670847420fcc70fb503a6c64e7c005abeb8cf1"
+}

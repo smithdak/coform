@@ -14,6 +14,11 @@
     "preflight.ts",
     "setup-local.ts",
     "local-dispatcher-config.ts",
-    "local-dispatcher-config.test.ts"
+    "local-dispatcher-config.test.ts",
+    "verify-dispatcher.ts",
+    "verify-dispatcher-budget-restart.ts",
+    "verify-dispatcher-ambiguity.ts",
+    "fixtures/dispatcher-probe.ts",
+    "verify-dispatcher-authority.ts"
   ]
 }

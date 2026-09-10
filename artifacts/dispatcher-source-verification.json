@@ -1,0 +1,232 @@
+{
+  "status": "passed",
+  "verifiedAt": "2026-09-10T13:30:38.075Z",
+  "milestone": "durable-dispatcher-progress",
+  "installed": false,
+  "scope": "Frozen-source strict/build checks, standard tests, real PostgreSQL cases and isolated recovery/authority evidence. No private-image installation acceptance is implied.",
+  "source": {
+    "manifest": "artifacts/dispatcher-source-manifest.json",
+    "manifestDigest": "9806aedfb554df0163e167d47052216dce336f2940807c58c2041e735e2d6bcd",
+    "capturedAt": "2026-09-10T13:24:10.958Z",
+    "files": 293,
+    "fingerprint": "52b758813edadb9a2cd1f9d90496876e967947f77d4188cbd12d9e7fc0376543"
+  },
+  "checks": {
+    "standard": {
+      "command": "pnpm check",
+      "log": "artifacts/dispatcher-final-checks.log",
+      "logDigest": "e28fb45456676ee305b834a467bbe207c18e021fc8ff06e9455b4c7d8fe37305",
+      "strictPackages": 15,
+      "builtPackages": 15,
+      "operatorScriptsStrict": true,
+      "packageTestsPassed": 662,
+      "localSetupTestsPassed": 3,
+      "totalSourceTestsPassed": 665,
+      "packages": [
+        {
+          "name": "@coform/persistence",
+          "passed": 7,
+          "skipped": 0,
+          "total": 7
+        },
+        {
+          "name": "@coform/workflows",
+          "passed": 11,
+          "skipped": 0,
+          "total": 11
+        },
+        {
+          "name": "@coform/contracts",
+          "passed": 34,
+          "skipped": 0,
+          "total": 34
+        },
+        {
+          "name": "@coform/runtime-api",
+          "passed": 6,
+          "skipped": 0,
+          "total": 6
+        },
+        {
+          "name": "@coform/domain",
+          "passed": 179,
+          "skipped": 0,
+          "total": 179
+        },
+        {
+          "name": "@coform/delivery",
+          "passed": 38,
+          "skipped": 2,
+          "total": 40
+        },
+        {
+          "name": "@coform/document-sync",
+          "passed": 36,
+          "skipped": 0,
+          "total": 36
+        },
+        {
+          "name": "@coform/workflow-worker",
+          "passed": 19,
+          "skipped": 0,
+          "total": 19
+        },
+        {
+          "name": "@coform/realtime",
+          "passed": 1,
+          "skipped": 0,
+          "total": 1
+        },
+        {
+          "name": "@coform/delivery-worker",
+          "passed": 11,
+          "skipped": 0,
+          "total": 11
+        },
+        {
+          "name": "@coform/runtime-engineering",
+          "passed": 17,
+          "skipped": 0,
+          "total": 17
+        },
+        {
+          "name": "@coform/web",
+          "passed": 70,
+          "skipped": 0,
+          "total": 70
+        },
+        {
+          "name": "@coform/api",
+          "passed": 178,
+          "skipped": 5,
+          "total": 183
+        },
+        {
+          "name": "@coform/runner",
+          "passed": 38,
+          "skipped": 0,
+          "total": 38
+        },
+        {
+          "name": "@coform/engineering-worker",
+          "passed": 17,
+          "skipped": 0,
+          "total": 17
+        }
+      ],
+      "cacheNote": "Unchanged package checks may reuse matching Turborepo cache entries. Skipped standard cases are recorded by package and are not counted as passed."
+    },
+    "postgres": {
+      "command": "pnpm test:postgres",
+      "log": "artifacts/dispatcher-final-postgres-checks.log",
+      "logDigest": "284ee3c8f74ad2bb0c74aa964df822354e6c9b1a858f5134148779602faf4cb4",
+      "passed": 183,
+      "files": 14,
+      "scope": "Full source API suite against isolated schemas on real PostgreSQL; files serialized, 15-second test timeout."
+    },
+    "recovery": {
+      "command": "pnpm verify:dispatcher",
+      "record": "artifacts/dispatcher-recovery-verification.json",
+      "digest": "9656b255995f0bbe4cfd77f3f180ced6bb9e6fbb18b271d733bbfda635240111",
+      "startedAt": "2026-09-10T13:25:04.688Z",
+      "verifiedAt": "2026-09-10T13:27:17.664Z",
+      "stories": [
+        {
+          "script": "scripts/verify-dispatcher-budget-restart.ts",
+          "scriptDigest": "93346fe31e218ad4dc337d3adcc4f7e1d4bf2608b9edd1df0e7b2ad03b5d4011",
+          "record": "artifacts/dispatcher-budget-restart-verification.json",
+          "recordDigest": "be1d54f29f563a4deed97bdb5d2448b6723993fdec60b4e0f1cc7231e74730d4",
+          "verifiedAt": "2026-09-10T13:26:02.001Z",
+          "providerDispatched": false,
+          "cleanup": {
+            "isolatedProcessesStopped": true,
+            "apiListenerStopped": true,
+            "databaseSchemaDropped": true,
+            "temporalNamespaceDeletionRequested": true,
+            "temporalConnectionClosed": true,
+            "temporaryDirectoryRemoved": true
+          },
+          "actualFailedAdmissionRequests": 5,
+          "actualSuccessfulAdmissionRequests": 1
+        },
+        {
+          "script": "scripts/verify-dispatcher-ambiguity.ts",
+          "scriptDigest": "0488d3c20120e1729ee08cca56338e9df69fa17d7a540aa8eee5cf2f641e652a",
+          "record": "artifacts/dispatcher-ambiguity-verification.json",
+          "recordDigest": "6cdaeed8f33c2572d4187c469abf2499eb6ab64825a6ba25ebbb91e7cbc67c9b",
+          "verifiedAt": "2026-09-10T13:26:38.544Z",
+          "providerDispatched": false,
+          "cleanup": {
+            "isolatedChildrenStopped": true,
+            "isolatedSchemaDropped": true,
+            "namespaceDeletionRequested": true,
+            "temporaryStateRemoved": true
+          }
+        },
+        {
+          "script": "scripts/verify-dispatcher-authority.ts",
+          "scriptDigest": "8dd514a26bed7c43f3f0d4c2d888d0e0f2e7a8b84b9520cf00d431f2ca3a8550",
+          "record": "artifacts/dispatcher-authority-verification.json",
+          "recordDigest": "540b69e96b57c042382a82a2603db9c918b7428663753e95ee291659652707d4",
+          "verifiedAt": "2026-09-10T13:27:17.348Z",
+          "providerDispatched": false,
+          "cleanup": {
+            "isolatedProcessesStopped": true,
+            "apiListenerStopped": true,
+            "databaseSchemaDropped": true,
+            "temporalNamespaceDeletionRequested": true,
+            "temporalConnectionClosed": true,
+            "temporaryDirectoryRemoved": true
+          }
+        }
+      ],
+      "scope": "Sequential isolated PostgreSQL/API/Temporal/runner recovery and queued-authority stories; no installation upgrade or browser gate is implied."
+    },
+    "engineeringBoundary": {
+      "command": "pnpm verify:engineering-boundary",
+      "record": "artifacts/dispatcher-milestone-boundary-verification.json",
+      "digest": "ddf974116050a36d76bd6c5c6da5475cfba115fb6f7103f9f2b97f49aa59e929",
+      "report": "artifacts/dispatcher-milestone-boundary-tests.json",
+      "reportDigest": "d0a00d2d5a72e3de5c327793b71450ac8424c71cb37303e19b08875e48d74ada",
+      "log": "artifacts/dispatcher-engineering-boundary.log",
+      "logDigest": "880aec1c1d6af218eec27854aa0dc97b290bd625cbc98ddadc0e633e8401019b",
+      "passed": 136,
+      "checkedAt": "2026-09-10T13:24:30.372Z",
+      "sourceFingerprint": "a3daf6e734463b6ae6096f12d3e53e2c2b067dedd79f9a0469962f2b04311ac0",
+      "mode": "fixture",
+      "historicalRegistrationsModified": false,
+      "note": "Supplemental fixture protocol evidence; no native account or current conformance registration is created or renewed."
+    }
+  },
+  "excludedInitialEnvironmentFailure": {
+    "report": "artifacts/dispatcher-engineering-boundary-initial-tests.json",
+    "reportDigest": "bc5e4839adac431b0d000ca409201615e233b8d25015e133ad5bbfbf3c5e2888",
+    "log": "artifacts/dispatcher-engineering-boundary-initial.log",
+    "logDigest": "833be93f1f265074b19cc76dd6b83e0eae742671b87f934622373130c5212265",
+    "passed": 85,
+    "failed": 51,
+    "countedAsPassingEvidence": false,
+    "reason": "Initial sandbox run could not acquire real subprocess flock holders; the authorized process-permission rerun passed all 136 cases."
+  },
+  "previousBoundaryArchive": {
+    "record": "artifacts/dispatcher-before-boundary-verification.json",
+    "digest": "d5779d6ac708f8a54a9c111188be662d114be09c859eeda2ac82c5668ab8a80b",
+    "report": "artifacts/dispatcher-before-boundary-tests.json",
+    "reportDigest": "a96dca340a7b83164f0d6cf865105e0172ad2e88bf6cb28faf0d876a3b479591"
+  },
+  "lastInstalledMilestone": "artifacts/dependency-installation-verification.json",
+  "pending": [
+    "Private image build and installed dispatcher verification",
+    "Preservation of retained records, original operations, allowance counters and configured targets",
+    "Installed browser/service gate and historical business-flow resumption"
+  ],
+  "deliveryDockerChecks": {
+    "rerunForThisSourceGate": false,
+    "note": "No new Docker certification claimed; existing delivery boundary evidence remains separate and installed configured delivery will be exercised by its browser gate."
+  },
+  "fullArchitectureComplete": false,
+  "recorder": {
+    "path": "/tmp/coform-record-dispatcher-source.mjs",
+    "sha256": "142afd329fdb77a45221f7336395969ad48f8501bfe94e30f6e47dc20027f0c9"
+  }
+}

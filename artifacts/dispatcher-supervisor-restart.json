@@ -1,0 +1,16 @@
+{
+  "observedAt": "2026-09-10T13:36:16.570114+00:00",
+  "engineering": {
+    "sessionId": 30989,
+    "workerId": "engineering-local:e3927e6a-7d8e-4556-bcbb-9ef43ed7bb29",
+    "mode": "fixture"
+  },
+  "delivery": {
+    "sessionId": 4443,
+    "workerId": "delivery-local",
+    "previewOrigin": "http://127.0.0.2:3004"
+  },
+  "historicalConfigurationPreserved": true,
+  "currentSupplementalBoundaryProof": "artifacts/dispatcher-milestone-boundary-verification.json",
+  "oldSupervisorsStopRecord": "artifacts/dispatcher-old-supervisors-stopped.json"
+}

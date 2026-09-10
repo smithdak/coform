@@ -1,0 +1,44 @@
+{
+  "files": [
+    {
+      "path": "data/business-acceptance/conformance-proof.json",
+      "sha256": "4aab3d642eaec3fac91a3b57db5ba0ab0c1261afe9cfc2182ff2d8b37211b249"
+    },
+    {
+      "path": "data/business-acceptance/delivery-worker.json",
+      "sha256": "c226c1a5fac14f6ccf997b0d562d754cfe491ac47ae2c5e3c6a006656f0ebbd5"
+    },
+    {
+      "path": "data/business-acceptance/fixture.json",
+      "sha256": "2937ca00017e6132e66ef37b7ed5965afabb9dc3a10e7fa4b0938a312718f64c"
+    },
+    {
+      "path": "data/business-acceptance/worker.json",
+      "sha256": "b0fd561ab084cdbbac7e9f25ca3917c0d1eaf5a39e2eb5aaa9ae20e79fb42fb2"
+    },
+    {
+      "path": "data/delivery/fixture.json",
+      "sha256": "9c04a17e528e2230a6896868eebcd3dcce80bca2dd2bdae1fbeeec538537703e"
+    },
+    {
+      "path": "data/delivery/worker.json",
+      "sha256": "60ddb479ce149034454c9fab4b9702946aee51fd2e7af3f93742bf41de1bcc7d"
+    },
+    {
+      "path": "data/engineering/conformance-proof.json",
+      "sha256": "529b8db9da7c02f2ba22fd3aa7c24968af5b7148300ee35dc178429b854d6a73"
+    },
+    {
+      "path": "data/engineering/delivery-worker.json",
+      "sha256": "45d8cae7d1b6b0819d22c0368be235a2018310e5687b6f33332a4ef260f7a3b8"
+    },
+    {
+      "path": "data/engineering/fixture.json",
+      "sha256": "8cbc393f2e9681036c8b9f0e2f085954103b449960db4d65f8631167d36bdd4d"
+    },
+    {
+      "path": "data/engineering/worker.json",
+      "sha256": "8f099047121b4442c667990134bb746c051f173c924ab2c71c627a00f7eb74a3"
+    }
+  ]
+}

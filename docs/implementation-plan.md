@@ -2,6 +2,8 @@
 
 The architecture is the product specification. This plan sequences work; it does not reduce the complete release to a chat interface. `implementation-status.md` records what has actually been verified.
 
+The [remaining architecture roadmap](remaining-architecture.md) maps the current installed baseline to ten concrete next slices, their dependencies, acceptance gates and external prerequisites.
+
 | Order | Deliverable | Gate before expanding |
 | --- | --- | --- |
 | 1 | Reproducible workspace, contracts, pure invariants, persistence, private sessions | Strict checks and cross-client, revision, idempotency and restart tests pass |

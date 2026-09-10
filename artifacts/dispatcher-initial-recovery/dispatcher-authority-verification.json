@@ -1,0 +1,387 @@
+{
+  "status": "passed",
+  "verifiedAt": "2026-09-10T13:18:19.560Z",
+  "namespace": "coform-dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+  "databaseSchema": "coform_dispatcher_authority_374b877109dc4b9baff4b2874f543f3a",
+  "binding": {
+    "schemaVersion": 1,
+    "consumerId": "dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+    "installationId": "dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+    "logicalTemporalTargetId": "existing-loopback-temporal-authority-fixture",
+    "namespace": "coform-dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+    "taskQueue": "coform-delivery-v1",
+    "workflowType": "prepareDeliverable",
+    "workflowIdentityVersion": "prepare-v1",
+    "profileVersion": "document-ready-v1"
+  },
+  "staged": {
+    "consumer": {
+      "binding": {
+        "schemaVersion": 1,
+        "consumerId": "dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+        "installationId": "dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+        "logicalTemporalTargetId": "existing-loopback-temporal-authority-fixture",
+        "namespace": "coform-dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+        "taskQueue": "coform-delivery-v1",
+        "workflowType": "prepareDeliverable",
+        "workflowIdentityVersion": "prepare-v1",
+        "profileVersion": "document-ready-v1"
+      },
+      "bindingDigest": "b42d9d760cb3914ffcc7ed8c5b3471b6c11233810ae20458e4d3af9b683cd361",
+      "cursor": "27",
+      "createdAt": "2026-09-10T13:17:44.224Z",
+      "updatedAt": "2026-09-10T13:17:45.795Z"
+    },
+    "pending": [
+      {
+        "consumerId": "dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+        "workItemId": "2239565a-afa9-4200-a9fe-c7190eb6dad3",
+        "scope": {
+          "clientId": "client-northstar",
+          "workspaceId": "workspace-studio",
+          "engagementId": "eng-northstar",
+          "clientSpaceId": "space-northstar",
+          "organizationId": "org-coform"
+        },
+        "newestEventSequence": "17"
+      },
+      {
+        "consumerId": "dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+        "workItemId": "76b9936f-252e-415c-9f0e-5d63e2e3ad42",
+        "scope": {
+          "clientId": "client-northstar",
+          "workspaceId": "workspace-studio",
+          "engagementId": "eng-northstar",
+          "clientSpaceId": "space-northstar",
+          "organizationId": "org-coform"
+        },
+        "newestEventSequence": "27"
+      }
+    ]
+  },
+  "expectedPending": [
+    {
+      "consumerId": "dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+      "workItemId": "2239565a-afa9-4200-a9fe-c7190eb6dad3",
+      "scope": {
+        "clientId": "client-northstar",
+        "workspaceId": "workspace-studio",
+        "engagementId": "eng-northstar",
+        "clientSpaceId": "space-northstar",
+        "organizationId": "org-coform"
+      },
+      "newestEventSequence": "17"
+    },
+    {
+      "consumerId": "dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+      "workItemId": "76b9936f-252e-415c-9f0e-5d63e2e3ad42",
+      "scope": {
+        "clientId": "client-northstar",
+        "workspaceId": "workspace-studio",
+        "engagementId": "eng-northstar",
+        "clientSpaceId": "space-northstar",
+        "organizationId": "org-coform"
+      },
+      "newestEventSequence": "31"
+    }
+  ],
+  "finalState": {
+    "consumer": {
+      "binding": {
+        "schemaVersion": 1,
+        "consumerId": "dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+        "installationId": "dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+        "logicalTemporalTargetId": "existing-loopback-temporal-authority-fixture",
+        "namespace": "coform-dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+        "taskQueue": "coform-delivery-v1",
+        "workflowType": "prepareDeliverable",
+        "workflowIdentityVersion": "prepare-v1",
+        "profileVersion": "document-ready-v1"
+      },
+      "bindingDigest": "b42d9d760cb3914ffcc7ed8c5b3471b6c11233810ae20458e4d3af9b683cd361",
+      "cursor": "31",
+      "createdAt": "2026-09-10T13:17:44.224Z",
+      "updatedAt": "2026-09-10T13:17:48.338Z"
+    },
+    "pending": [
+      {
+        "consumerId": "dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+        "workItemId": "2239565a-afa9-4200-a9fe-c7190eb6dad3",
+        "scope": {
+          "clientId": "client-northstar",
+          "workspaceId": "workspace-studio",
+          "engagementId": "eng-northstar",
+          "clientSpaceId": "space-northstar",
+          "organizationId": "org-coform"
+        },
+        "newestEventSequence": "17"
+      },
+      {
+        "consumerId": "dispatcher-authority-374b877109dc4b9baff4b2874f543f3a",
+        "workItemId": "76b9936f-252e-415c-9f0e-5d63e2e3ad42",
+        "scope": {
+          "clientId": "client-northstar",
+          "workspaceId": "workspace-studio",
+          "engagementId": "eng-northstar",
+          "clientSpaceId": "space-northstar",
+          "organizationId": "org-coform"
+        },
+        "newestEventSequence": "31"
+      }
+    ]
+  },
+  "histories": [
+    {
+      "kind": "revoked-accepted-source",
+      "workflowId": "prepare:2239565a-afa9-4200-a9fe-c7190eb6dad3:3",
+      "temporalRunId": "01a08b77-a1df-7d72-96b1-feea94b756a3",
+      "status": "FAILED",
+      "activityAttempts": [
+        5
+      ]
+    },
+    {
+      "kind": "stale-suggestion-work-binding",
+      "workflowId": "prepare:76b9936f-252e-415c-9f0e-5d63e2e3ad42:5",
+      "temporalRunId": "01a08b77-a1f3-714b-94fc-f2b67f7c0c19",
+      "status": "FAILED",
+      "activityAttempts": [
+        5
+      ]
+    }
+  ],
+  "admissions": [
+    {
+      "workItemId": "76b9936f-252e-415c-9f0e-5d63e2e3ad42",
+      "expectedRevision": 5,
+      "status": 409,
+      "code": "STALE_SUGGESTION_TARGET"
+    },
+    {
+      "workItemId": "2239565a-afa9-4200-a9fe-c7190eb6dad3",
+      "expectedRevision": 3,
+      "status": 403,
+      "code": "ACCESS_DENIED"
+    },
+    {
+      "workItemId": "76b9936f-252e-415c-9f0e-5d63e2e3ad42",
+      "expectedRevision": 5,
+      "status": 409,
+      "code": "STALE_SUGGESTION_TARGET"
+    },
+    {
+      "workItemId": "2239565a-afa9-4200-a9fe-c7190eb6dad3",
+      "expectedRevision": 3,
+      "status": 403,
+      "code": "ACCESS_DENIED"
+    },
+    {
+      "workItemId": "76b9936f-252e-415c-9f0e-5d63e2e3ad42",
+      "expectedRevision": 5,
+      "status": 409,
+      "code": "STALE_SUGGESTION_TARGET"
+    },
+    {
+      "workItemId": "2239565a-afa9-4200-a9fe-c7190eb6dad3",
+      "expectedRevision": 3,
+      "status": 403,
+      "code": "ACCESS_DENIED"
+    },
+    {
+      "workItemId": "76b9936f-252e-415c-9f0e-5d63e2e3ad42",
+      "expectedRevision": 5,
+      "status": 409,
+      "code": "STALE_SUGGESTION_TARGET"
+    },
+    {
+      "workItemId": "2239565a-afa9-4200-a9fe-c7190eb6dad3",
+      "expectedRevision": 3,
+      "status": 403,
+      "code": "ACCESS_DENIED"
+    },
+    {
+      "workItemId": "76b9936f-252e-415c-9f0e-5d63e2e3ad42",
+      "expectedRevision": 5,
+      "status": 409,
+      "code": "STALE_SUGGESTION_TARGET"
+    },
+    {
+      "workItemId": "2239565a-afa9-4200-a9fe-c7190eb6dad3",
+      "expectedRevision": 3,
+      "status": 403,
+      "code": "ACCESS_DENIED"
+    }
+  ],
+  "readyEventsBeforeWorker": [
+    {
+      "workItemId": "2239565a-afa9-4200-a9fe-c7190eb6dad3",
+      "count": "1",
+      "latestSequence": "17"
+    },
+    {
+      "workItemId": "76b9936f-252e-415c-9f0e-5d63e2e3ad42",
+      "count": "3",
+      "latestSequence": "31"
+    }
+  ],
+  "readyEvents": [
+    {
+      "workItemId": "2239565a-afa9-4200-a9fe-c7190eb6dad3",
+      "count": "1",
+      "latestSequence": "17"
+    },
+    {
+      "workItemId": "76b9936f-252e-415c-9f0e-5d63e2e3ad42",
+      "count": "3",
+      "latestSequence": "31"
+    }
+  ],
+  "source": {
+    "workItemId": "5a696298-4007-466b-b489-c288f899f629",
+    "artifactVersionId": "ddd9239b-fc12-49a5-838f-60bc976311eb",
+    "artifactDigest": "725ce3cf8f97452ec77d50c6832c343f11a5cf712e4b0fcc923c604acec1e95f",
+    "channelId": "channel-discovery",
+    "sourceMessageId": "0c981d42-4c24-4288-a04b-0238d44b5fad",
+    "sourceMessageRevision": 1,
+    "selectedRequirementVersionId": "4e437b17-0fcb-445c-8456-049950e57128"
+  },
+  "fixtureOnlyMembershipMutation": {
+    "kind": "remove-source-channel-from-agent-membership-under-engagement-lock",
+    "membershipId": "membership-atlas",
+    "actorId": "agent-analyst",
+    "beforeRevision": 1,
+    "afterRevision": 2,
+    "removedChannelId": "channel-discovery",
+    "engagementMembershipRetained": true
+  },
+  "staleSuggestion": {
+    "targetId": "10319ee4-a583-4c94-ab15-90cac7420e7d",
+    "targetDigest": "555bca366056f35b48cec2f35ef7d7ee902c665f4dc2d404e95b555deba49b2d",
+    "capturedWorkRevision": 3,
+    "currentWorkRevision": 5,
+    "publicHandoffs": 2,
+    "readyEventsFromPublicCommands": 3,
+    "originalReadyEventPreserved": true,
+    "note": "Two explicit public handoffs legitimately advance the work revision before its first workflow start, publishing two legitimate new Ready events after the original request. The dispatcher uses only prepare:<workId>:<currentRevision>; it does not fabricate a retry identity or replace the stale captured target."
+  },
+  "budgetBefore": {
+    "budget": {
+      "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+      "scope": {
+        "organizationId": "org-coform",
+        "workspaceId": "workspace-studio",
+        "clientId": "client-northstar",
+        "clientSpaceId": "space-northstar",
+        "engagementId": "eng-northstar"
+      },
+      "revision": 1,
+      "accountingStartedAt": "2026-09-10T13:17:44.215Z",
+      "historicalUsage": "none",
+      "currency": "USD",
+      "limitMinor": 0,
+      "reservedMinor": 0,
+      "observedMinor": 0,
+      "unknownUsage": false,
+      "runtimeLimitSeconds": 600,
+      "reservedRuntimeSeconds": 0,
+      "consumedRuntimeSeconds": 0,
+      "generationLimit": 5,
+      "reservedGenerations": 0,
+      "consumedGenerations": 0,
+      "concurrencyLimit": 2,
+      "activeReservations": 0
+    },
+    "availableRuntimeSeconds": 600,
+    "availableGenerations": 5,
+    "availableConcurrency": 2,
+    "unknownMoneyReservations": 0,
+    "activeLegacyHolds": 0
+  },
+  "budgetAfter": {
+    "budget": {
+      "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+      "scope": {
+        "organizationId": "org-coform",
+        "workspaceId": "workspace-studio",
+        "clientId": "client-northstar",
+        "clientSpaceId": "space-northstar",
+        "engagementId": "eng-northstar"
+      },
+      "revision": 1,
+      "accountingStartedAt": "2026-09-10T13:17:44.215Z",
+      "historicalUsage": "none",
+      "currency": "USD",
+      "limitMinor": 0,
+      "reservedMinor": 0,
+      "observedMinor": 0,
+      "unknownUsage": false,
+      "runtimeLimitSeconds": 600,
+      "reservedRuntimeSeconds": 0,
+      "consumedRuntimeSeconds": 0,
+      "generationLimit": 5,
+      "reservedGenerations": 0,
+      "consumedGenerations": 0,
+      "concurrencyLimit": 2,
+      "activeReservations": 0
+    },
+    "availableRuntimeSeconds": 600,
+    "availableGenerations": 5,
+    "availableConcurrency": 2,
+    "unknownMoneyReservations": 0,
+    "activeLegacyHolds": 0
+  },
+  "providerDispatched": false,
+  "createdExecutions": 0,
+  "createdReservations": 0,
+  "generatedOutputs": 0,
+  "checks": [
+    "Durable ingestion before current source/target changes and before starting the production worker",
+    "Only fixture mutation revokes source-channel membership under the engagement lock; target and engagement membership remain current",
+    "Actual production Temporal activities return exact ACCESS_DENIED for retained source and STALE_SUGGESTION_TARGET for the old captured work binding",
+    "Each actual failed Temporal history exhausts five activity attempts",
+    "Only stable current-revision workflow IDs and no new Ready events after the explicit public request/handoffs",
+    "No run, grant, reservation, context bundle, proposal or generated output",
+    "Both exact pending intents remain at their latest legitimate public Ready generations for later authoritative consideration",
+    "No provider credentials, invocation or budget charges"
+  ],
+  "sourceCommit": "d2a5c25e9691ac048117c907c5d47dc755fc2fcc",
+  "sourceDigests": {
+    "apps/workflow-worker/src/server.ts": "4ee19f9f262d7e2aa6187834de187506f6dd1922f7ead36809c5380b54a61545",
+    "apps/workflow-worker/src/coordinator.ts": "a5e441fc3f653bcd63af32a2c0a1208edd0da801c5f935ef772b4fb369841a04",
+    "apps/workflow-worker/src/api.ts": "386a6590e210bc3a0aba3a7b7b1aacc7c49652a240748d258e8804b146552a6e",
+    "apps/workflow-worker/src/temporal.ts": "0bd59910ab630bf07412b36ccf0388a9f73f1777140db2e651d4877ce55ca678",
+    "apps/workflow-worker/src/lifecycle.ts": "383cd499d39eb97940ec252e550b9446ed2ee0e4027390628ae1972fadc32ae5",
+    "apps/api/src/dispatcher.ts": "3eb1feb18c17bed1bc4e13ced4860c77bc57dcbe49c5f39cacc763f00e65f661",
+    "packages/persistence/src/dispatcher.ts": "fd59014883f08f0ccd9195d3d798259059ccfe9c735e4992ad42dc5825b7117f",
+    "packages/workflows/src/index.ts": "b8ac0326cd4f8bbccab1dff8f1471e9f2e1117b3c4df286a2231e72cac947846",
+    "apps/api/src/document-suggestions.ts": "50deae6a2103781063db9fc87f9df1b9d04268c7b5e66d06ed77a42c5933cca0",
+    "packages/domain/src/document-suggestions.ts": "207095bd7e92c985a1afa67e9839c65237ceaaefb6d830a605d205cb262821c2"
+  },
+  "verifierPath": "/tmp/coform-dispatcher-authority/verify.ts",
+  "verifierDigest": "5bca220b78e1a4495cad57738697079729c0dcc2c5cc765c309482731b543e1e",
+  "durationSeconds": 35.784,
+  "cleanup": {
+    "isolatedProcessesStopped": true,
+    "apiListenerStopped": true,
+    "databaseSchemaDropped": true,
+    "temporalNamespaceDeletionRequested": true,
+    "temporalConnectionClosed": true,
+    "temporaryDirectoryRemoved": true
+  },
+  "processCleanup": [
+    {
+      "label": "isolated unconfigured runner",
+      "pid": 2328029,
+      "exitCode": 0,
+      "signalCode": null,
+      "forcedKill": false
+    },
+    {
+      "label": "isolated production Temporal worker",
+      "pid": 2328037,
+      "exitCode": 0,
+      "signalCode": null,
+      "forcedKill": false
+    }
+  ]
+}

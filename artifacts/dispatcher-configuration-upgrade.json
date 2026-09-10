@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-09-10T13:28:03.060Z",
+  "status": "passed",
+  "existingSettingsPreserved": true,
+  "configuredBinding": {
+    "schemaVersion": 1,
+    "consumerId": "document-ready-local",
+    "installationId": "local:23fb9d89-9e2d-4767-ad5c-eaf5bc37e186",
+    "logicalTemporalTargetId": "local-temporal:1e1e8cdd-45ee-40ff-bc2e-97e576cdc3e4",
+    "namespace": "default",
+    "taskQueue": "coform-delivery-v1",
+    "workflowType": "prepareDeliverable",
+    "workflowIdentityVersion": "prepare-v1",
+    "profileVersion": "document-ready-v1"
+  },
+  "beforeDigest": "327f57a89977dbf93bdd1dc078dbde36ab7a873559672938b4569bcd3abd649f",
+  "afterDigest": "89dd3c86bd23517640788c2aa2669e1429830ec84712de5a42e7e9b81c51e80c"
+}

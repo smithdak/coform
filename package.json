@@ -19,6 +19,7 @@
     "infra:up": "docker compose --env-file .env -f deploy/compose.yaml up -d postgres temporal",
     "private:up": "docker compose --env-file .env -f deploy/compose.yaml --profile app up -d --build",
     "test:postgres": "node --import tsx scripts/test-postgres.ts",
+    "verify:dispatcher": "node --import tsx scripts/verify-dispatcher.ts",
     "setup:delivery": "node --import tsx scripts/setup-delivery.ts",
     "delivery:worker": "node --import tsx scripts/start-delivery-worker.ts",
     "verify:engineering-boundary": "node --import tsx scripts/verify-engineering-boundary.ts",

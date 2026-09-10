@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "recordedAt": "2026-09-10T13:40:02.392591+00:00",
+  "url": "http://localhost:3001",
+  "scope": "Actual upgraded sign-in screen; backend milestone has no new frontend layout",
+  "browser": "agent-browser with installed Chromium",
+  "screenshot": "artifacts/screenshots/dispatcher-upgraded-signin.png",
+  "screenshotDigest": "b24eb7e65bcdab2500161ce79b977abab83108ff19e61b4c1f4b97dbd9c4a22b",
+  "viewport": {
+    "width": 1280,
+    "height": 577
+  },
+  "visualInspectionCompleted": true,
+  "visibleControls": [
+    "Welcome to Coform",
+    "Workspace access token",
+    "Enter workspace"
+  ],
+  "pageErrors": [],
+  "sessionClosed": true,
+  "mobileVisualInspection": false
+}

@@ -1,0 +1,155 @@
+{
+  "status": "passed",
+  "verifiedAt": "2026-09-10T13:36:08.217Z",
+  "verificationId": "e0f78dfe-1f28-49b0-816e-c63435f22682",
+  "workflowId": "prepare:d7b4a708-f671-4b31-b16f-7f616d54c49c:4",
+  "workflowStatus": "WORKFLOW_EXECUTION_STATUS_COMPLETED",
+  "temporalRunId": "01a08b88-3ce8-7e05-bf0e-7033c4dadc00",
+  "activities": [
+    "prepareRun",
+    "executeRun"
+  ],
+  "dispatcher": {
+    "configuredBinding": {
+      "schemaVersion": 1,
+      "consumerId": "document-ready-local",
+      "installationId": "local:23fb9d89-9e2d-4767-ad5c-eaf5bc37e186",
+      "logicalTemporalTargetId": "local-temporal:1e1e8cdd-45ee-40ff-bc2e-97e576cdc3e4",
+      "namespace": "default",
+      "taskQueue": "coform-delivery-v1",
+      "workflowType": "prepareDeliverable",
+      "workflowIdentityVersion": "prepare-v1",
+      "profileVersion": "document-ready-v1"
+    },
+    "bindingDigest": "88c78c1850856ae93e16f937b2f6318795df1f17449fa529c88a4aa23f2f038f",
+    "before": {
+      "binding": {
+        "schemaVersion": 1,
+        "consumerId": "document-ready-local",
+        "installationId": "local:23fb9d89-9e2d-4767-ad5c-eaf5bc37e186",
+        "logicalTemporalTargetId": "local-temporal:1e1e8cdd-45ee-40ff-bc2e-97e576cdc3e4",
+        "namespace": "default",
+        "taskQueue": "coform-delivery-v1",
+        "workflowType": "prepareDeliverable",
+        "workflowIdentityVersion": "prepare-v1",
+        "profileVersion": "document-ready-v1"
+      },
+      "bindingDigest": "88c78c1850856ae93e16f937b2f6318795df1f17449fa529c88a4aa23f2f038f",
+      "cursor": "709",
+      "createdAt": "2026-09-10T13:33:19.598Z",
+      "updatedAt": "2026-09-10T13:35:19.600Z"
+    },
+    "after": {
+      "binding": {
+        "schemaVersion": 1,
+        "consumerId": "document-ready-local",
+        "installationId": "local:23fb9d89-9e2d-4767-ad5c-eaf5bc37e186",
+        "logicalTemporalTargetId": "local-temporal:1e1e8cdd-45ee-40ff-bc2e-97e576cdc3e4",
+        "namespace": "default",
+        "taskQueue": "coform-delivery-v1",
+        "workflowType": "prepareDeliverable",
+        "workflowIdentityVersion": "prepare-v1",
+        "profileVersion": "document-ready-v1"
+      },
+      "bindingDigest": "88c78c1850856ae93e16f937b2f6318795df1f17449fa529c88a4aa23f2f038f",
+      "cursor": "732",
+      "createdAt": "2026-09-10T13:33:19.598Z",
+      "updatedAt": "2026-09-10T13:35:57.630Z"
+    },
+    "readyEventSequence": "728",
+    "pendingWorkCount": 0,
+    "readOnlySqlConsumer": {
+      "binding": {
+        "schemaVersion": 1,
+        "consumerId": "document-ready-local",
+        "installationId": "local:23fb9d89-9e2d-4767-ad5c-eaf5bc37e186",
+        "logicalTemporalTargetId": "local-temporal:1e1e8cdd-45ee-40ff-bc2e-97e576cdc3e4",
+        "namespace": "default",
+        "taskQueue": "coform-delivery-v1",
+        "workflowType": "prepareDeliverable",
+        "workflowIdentityVersion": "prepare-v1",
+        "profileVersion": "document-ready-v1"
+      },
+      "bindingDigest": "88c78c1850856ae93e16f937b2f6318795df1f17449fa529c88a4aa23f2f038f",
+      "cursor": "732",
+      "createdAt": "2026-09-10T13:33:19.598Z",
+      "updatedAt": "2026-09-10T13:35:57.630Z"
+    }
+  },
+  "predecessorWorkId": "2e17b8ab-18fb-4776-986a-bf1f96187196",
+  "predecessorCompletedRevision": 4,
+  "predecessorDecisionRevision": 3,
+  "acceptedArtifactId": "ffe4a361-452f-4f9f-8fa5-d585c82528da",
+  "acceptedArtifactDigest": "f571a4aec7e5b9b5d9fe1932d18154133637a5e2292872b46e06fb24864ac308",
+  "acceptanceDecisionId": "926166c9-0d78-43a3-90ae-3cfbd1901a78",
+  "acceptanceDecisionDigest": "7e1490e2f3264c80c0d694e7a0386d5927a3c4cc5f65225a1fc6d041df19c7fb",
+  "evidenceIds": [
+    "bfe77ce6-0279-40c1-941a-a41bef3071d0"
+  ],
+  "predecessorArtifactId": "ffe4a361-452f-4f9f-8fa5-d585c82528da",
+  "predecessorDecisionId": "926166c9-0d78-43a3-90ae-3cfbd1901a78",
+  "predecessorConditionVersionId": "1bcea077-dcb1-40ca-a2d7-4b07cc0d2a7c",
+  "downstreamConditionVersionId": "0d9bf8b5-9190-4c3e-b667-b69654e70b43",
+  "planRevisionId": "cbc81af4-a9c6-4fc9-abd0-416e3b852fc7",
+  "planRevisionDigest": "2264a4842754435db1646d9b682a91ba8356c82bfbe8afeb94d4c91a91693f18",
+  "planDecisionId": "79f44ab5-7b88-45a5-8db5-5c2591a7c0c6",
+  "planDecisionDigest": "a80037827699d46f959ea0c1306af26b20c68eca4d7252b86509be4196184479",
+  "workItemId": "d7b4a708-f671-4b31-b16f-7f616d54c49c",
+  "readyWorkRevision": 4,
+  "currentWorkRevision": 6,
+  "prerequisiteBinding": {
+    "id": "0672adc2-cced-4f1d-87b8-c6703f141b9e",
+    "digest": "719649e49e87b930044739d1a09de2463b3f25f151e039c7175a6b58c10ea41d"
+  },
+  "prerequisiteBindingId": "0672adc2-cced-4f1d-87b8-c6703f141b9e",
+  "prerequisiteBindingDigest": "719649e49e87b930044739d1a09de2463b3f25f151e039c7175a6b58c10ea41d",
+  "prerequisiteSelectionDigest": "7b913f82ad6183bbdb8c91a46452fa6ca64f038e557e81ae07a7e59cb52030b9",
+  "runId": "187fd03e-6f45-452a-90eb-3d7f3b9d6345",
+  "runStatus": "blocked",
+  "statusSummary": "Model execution is not configured. Set OPENAI_API_KEY and OPENAI_MODEL on the runner, then create an explicit retry.",
+  "contextBundleId": "dfb397e2-4efa-409c-835a-39d2d52ea985",
+  "contextBundleDigest": "4725f5bd05039f97955a07897de32c4929f9d3bca8dcdc0c5d7aa672be4f52b3",
+  "budgetReservationId": "3bd8c874-8e8d-41a4-9600-8333e42a8b1d",
+  "reservationStatus": "released",
+  "providerDispatched": false,
+  "runtimeChargeDelta": 0,
+  "generationChargeDelta": 0,
+  "moneyObservationDelta": 0,
+  "outputDocumentId": null,
+  "outputProposalId": null,
+  "implicitPrerequisiteBodyContext": false,
+  "budgetBefore": {
+    "revision": 151,
+    "runtime": 3630,
+    "generations": 26,
+    "slots": 0,
+    "reservedMinor": 0,
+    "observedMinor": 0
+  },
+  "budgetAfter": {
+    "revision": 153,
+    "runtime": 3630,
+    "generations": 26,
+    "slots": 0,
+    "reservedMinor": 0,
+    "observedMinor": 0
+  },
+  "checks": [
+    "Public human creation and accepted condition selection",
+    "Alex attributed artifact and independent Jordan evidence/customer decision",
+    "Immutable Alex plan proposal and separate Jordan ordering decision",
+    "No automatic Ready or admission on plan acceptance",
+    "Explicit Alex Ready confirms exact prerequisite selection",
+    "Actual outbox and completed Temporal executeRun activity",
+    "Configured dispatcher consumer/binding and actual Temporal namespace/task queue agree",
+    "Durable cursor remains monotone and passes the exact one Ready event",
+    "Read-only SQL confirms pending cleanup after the actual non-ready run",
+    "Exactly one installed run and missing-provider blocker",
+    "No manual admission, dispatch, checkpoint, policy, or provider configuration",
+    "Undispatched reservation released with zero runtime, attempt, and money deltas",
+    "Exact prerequisite receipt retained in Work, run, and context",
+    "Prerequisite artifact body is not implicitly selected as context",
+    "No downstream output, candidate, or customer acceptance",
+    "Original artifact, evidence, decision, plan, and prerequisite receipt remain authorized and unchanged"
+  ]
+}

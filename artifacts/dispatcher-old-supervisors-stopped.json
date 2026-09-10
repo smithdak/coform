@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "stopped": [
+    {
+      "pid": 2007268,
+      "command": "scripts/start-business-acceptance-worker.ts --delivery",
+      "signal": "SIGTERM"
+    },
+    {
+      "pid": 2007377,
+      "command": "scripts/start-business-acceptance-worker.ts",
+      "signal": "SIGTERM"
+    }
+  ],
+  "childPids": [
+    2007281,
+    2007390
+  ],
+  "forcedKill": false
+}
