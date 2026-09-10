@@ -1,0 +1,46 @@
+import { serve } from '@hono/node-server';
+import { createDatabase, createFileBlobStore } from '@coform/persistence';
+import { ExecutionLimitsSchema } from './budgets.js';
+import { createApp } from './app.js';
+import { resolve } from 'node:path';
+import { EngineeringConfigurationSchema, DispatcherBindingsSchema } from '@coform/contracts';
+import { DeliveryConfigurationSchema } from '@coform/delivery';
+
+const database = await createDatabase({
+  ...(process.env['DATABASE_URL'] ? { url: process.env['DATABASE_URL'] } : {}),
+  directory: resolve(process.env['PGLITE_DATA_DIR'] ?? '../../data/coform'),
+});
+let tokens: unknown;
+try { tokens = JSON.parse(process.env['COFORM_SESSION_TOKENS'] ?? '{}'); }
+catch { throw new Error('COFORM_SESSION_TOKENS must be a JSON object mapping private access tokens to human actor IDs.'); }
+if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens) || Object.entries(tokens).some(([key, value]) => key.length < 16 || typeof value !== 'string')) throw new Error('COFORM_SESSION_TOKENS contains invalid token mappings.');
+if (!Object.keys(tokens).length) console.warn('No local access tokens configured. Run the installation setup command before signing in.');
+const app = await createApp({
+  database,
+  artifactStore: createFileBlobStore(resolve(process.env['COFORM_ARTIFACT_DIR'] ?? '../../data/artifacts')),
+  sessionTokens: tokens as Record<string, string>,
+  dispatcherBindings: DispatcherBindingsSchema.parse(JSON.parse(process.env['COFORM_DISPATCHER_BINDINGS'] ?? '[]')),
+  ...(process.env['COFORM_EXECUTION_LIMITS'] ? { executionLimits: ExecutionLimitsSchema.parse(JSON.parse(process.env['COFORM_EXECUTION_LIMITS'])) } : {}),
+  webOrigin: process.env['WEB_ORIGIN'] ?? 'http://localhost:5173',
+  ...(process.env['COFORM_SERVICE_TOKEN'] ? { serviceToken: process.env['COFORM_SERVICE_TOKEN'] } : {}),
+  ...(process.env['COFORM_DELIVERY_SERVICE_TOKEN'] ? { deliveryServiceToken: process.env['COFORM_DELIVERY_SERVICE_TOKEN'] } : {}),
+  ...(process.env['COFORM_ENGINEERING_SERVICE_TOKEN'] ? { engineeringServiceToken: process.env['COFORM_ENGINEERING_SERVICE_TOKEN'] } : {}),
+  ...(process.env['COFORM_ENGINEERING_CONFIG'] ? { engineering: EngineeringConfigurationSchema.parse(JSON.parse(process.env['COFORM_ENGINEERING_CONFIG'])) } : {}),
+  ...(process.env['COFORM_DELIVERY_BINDINGS'] ? { delivery: DeliveryConfigurationSchema.parse(JSON.parse(process.env['COFORM_DELIVERY_BINDINGS'])) } : {}),
+  secureCookies: process.env['COFORM_SECURE_COOKIES'] === 'true',
+  workflowConfigured: Boolean(process.env['TEMPORAL_ADDRESS']),
+  runnerConfigured: Boolean(process.env['COFORM_RUNNER_URL']),
+  providersConfigured: Boolean(process.env['OPENAI_API_KEY'] && process.env['OPENAI_MODEL']),
+  ...(process.env['WEB_DIST_DIR'] ? { webDistDir: process.env['WEB_DIST_DIR'] } : {}),
+});
+const server = serve({ fetch: app.fetch, port: Number(process.env['API_PORT'] ?? 3001), hostname: process.env['API_HOST'] ?? '127.0.0.1' });
+console.log(`Coform API listening at http://${process.env['API_HOST'] ?? '127.0.0.1'}:${process.env['API_PORT'] ?? 3001} (${database.kind})`);
+let closing = false;
+async function shutdown() {
+  if (closing) return;
+  closing = true;
+  server.close();
+  await database.close();
+}
+process.on('SIGTERM', () => { void shutdown(); });
+process.on('SIGINT', () => { void shutdown(); });

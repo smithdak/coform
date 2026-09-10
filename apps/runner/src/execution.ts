@@ -1,0 +1,173 @@
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import { preparationSchema, SuggestionRuntimeResultSchema, type PreparationResult, type PreparationRuntime, type DocumentSuggestionRuntime, type SuggestionRuntimeResult } from '@coform/runtime-api';
+import { DocumentTaskSchema, PrerequisiteAcceptanceBindingRefSchema, samePrerequisiteBinding } from '@coform/contracts';
+import type { RunJournal } from './journal.js';
+import { suggestionExecutionInput, suggestionInvocationBinding, suggestionJournalResult, readSuggestionJournalResult, type SuggestionExecutionInput } from './suggestion-binding.js';
+
+const runSchema = z.object({
+  id: z.string(), status: z.string(), fencingGeneration: z.number().int().positive(),
+  contextBundleId: z.string().optional(), contextBundleDigest: z.string().optional(),
+  budgetReservationId: z.string().optional(), workerId: z.string().optional(), executionDeadlineAt: z.iso.datetime().optional(),
+  attemptId: z.string().optional(), documentTask: DocumentTaskSchema.optional(),
+  prerequisiteBinding: PrerequisiteAcceptanceBindingRefSchema.optional(),
+}).passthrough();
+export const preparationStateSchema = z.object({
+  run: runSchema, work: z.object({ id: z.string(), title: z.string(), objective: z.string() }), bundle: z.unknown().optional(), target: z.unknown().optional(),
+});
+export type PreparationState = z.infer<typeof preparationStateSchema>;
+export interface PreparationApi {
+  current(id: string): Promise<PreparationState>;
+  dispatch(id: string, body: { fencingGeneration: number; workerId: string }, key: string): Promise<{ run: z.infer<typeof runSchema> }>;
+  checkpoint(id: string, body: unknown, key: string): Promise<void>;
+}
+export class PreparationApiError extends Error {
+  constructor(readonly code: string, message: string) { super(message); this.name = 'PreparationApiError'; }
+}
+export function createPreparationApi(config: { url: string; token: string }): PreparationApi {
+  async function request(path: string, body?: unknown, key?: string): Promise<unknown> {
+    const response = await fetch(`${config.url}/api/internal/runs/${path}`, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { Authorization: `Bearer ${config.token}`, 'Content-Type': 'application/json', ...(key ? { 'Idempotency-Key': key } : {}) },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) {
+      const failure = z.object({ error: z.object({ code: z.string(), message: z.string() }) }).safeParse(await response.json().catch(() => ({})));
+      throw new PreparationApiError(failure.success ? failure.data.error.code : 'AUTHORITY_REJECTED', failure.success ? failure.data.error.message : `Execution authority rejected (${response.status})`);
+    }
+    return response.json();
+  }
+  return {
+    async current(id) { return preparationStateSchema.parse(await request(encodeURIComponent(id))); },
+    async dispatch(id, body, key) { return z.object({ run: runSchema }).parse(await request(`${encodeURIComponent(id)}/dispatch`, body, key)); },
+    async checkpoint(id, body, key) { await request(`${encodeURIComponent(id)}/checkpoint`, body, key); },
+  };
+}
+
+/** Dispatch is issued once by the API. Local journals never grant a new invocation. */
+export function createPreparationExecutor(config: {
+  api: PreparationApi; journal: Pick<RunJournal, 'claim' | 'confirm'>; runtime?: PreparationRuntime; suggestionRuntime?: DocumentSuggestionRuntime;
+  workerId: string; signal?: AbortSignal;
+}) {
+  const active = new Map<string, Promise<{ status: string }>>();
+  async function perform(input: { id: string; fencingGeneration: number }): Promise<{ status: string }> {
+    const runKey = `${input.id}:${input.fencingGeneration}`;
+    const base = { fencingGeneration: input.fencingGeneration, workerId: config.workerId };
+    const checkpoint = (status: 'blocked' | 'running', summary: string, key: string, executionStopped = false) => config.api.checkpoint(input.id, { ...base, status, summary, ...(executionStopped ? { executionStopped: true } : {}) }, `${key}:${runKey}`);
+    const current = await config.api.current(input.id);
+    const prerequisiteId = current.run.prerequisiteBinding?.id;
+    const prerequisiteDigest = current.run.prerequisiteBinding?.digest;
+    if (current.run.id !== input.id || current.run.fencingGeneration !== input.fencingGeneration) return { status: 'cancelled' };
+    if (current.run.status !== 'running') return { status: current.run.status };
+    // Another process may still be running. Its fixed deadline and API reconciler own cleanup.
+    if (current.run.workerId && current.run.workerId !== config.workerId) return { status: 'blocked' };
+    const isSuggestion = current.run.documentTask?.kind === 'suggest-document';
+    if (isSuggestion ? !config.suggestionRuntime : !config.runtime) {
+      await checkpoint('blocked', isSuggestion ? 'Model execution is not configured. Set OPENAI_API_KEY and OPENAI_MODEL on the runner, then make a new authorized suggestion request.' : 'Model execution is not configured. Set OPENAI_API_KEY and OPENAI_MODEL on the runner, then create an explicit retry.', 'blocked');
+      return { status: 'blocked' };
+    }
+    const preparation = isSuggestion ? undefined : preparationSchema.safeParse({ title: current.work.title, objective: current.work.objective, contextBundle: current.bundle });
+    let suggestion: SuggestionExecutionInput | undefined;
+    if (isSuggestion) {
+      try { suggestion = suggestionExecutionInput(current); }
+      catch {
+        await checkpoint('blocked', 'The captured selection or execution context is missing, inconsistent, or exceeds its allowance. Make a fresh authorized request.', 'suggestion-context-failed');
+        return { status: 'blocked' };
+      }
+    }
+    if (!isSuggestion && (!preparation?.success || preparation.data.contextBundle.runId !== input.id || preparation.data.contextBundle.workItemId !== current.work.id || preparation.data.contextBundle.id !== current.run.contextBundleId || preparation.data.contextBundle.digest !== current.run.contextBundleDigest || !samePrerequisiteBinding(preparation.data.contextBundle.prerequisiteBinding, current.run.prerequisiteBinding))) {
+      await checkpoint('blocked', 'The recorded execution context is missing or inconsistent. Reconcile the accepted sources before explicitly retrying.', 'context-failed');
+      return { status: 'blocked' };
+    }
+    config.signal?.throwIfAborted();
+    const freshDispatch = !current.run.workerId;
+    let dispatched = current.run;
+    if (freshDispatch) {
+      try { dispatched = (await config.api.dispatch(input.id, base, `dispatch:${runKey}:${config.workerId}`)).run; }
+      catch (error) {
+        if (!(error instanceof PreparationApiError) || error.code !== 'BUDGET_EXHAUSTED' && !(isSuggestion && error.code === 'STALE_ANCHOR')) throw error;
+        await checkpoint('blocked', error.message.slice(0, 20_000), error.code === 'STALE_ANCHOR' ? 'selection-blocked' : 'budget-blocked');
+        return { status: 'blocked' };
+      }
+    }
+    if (dispatched.id !== input.id || dispatched.status !== 'running' || dispatched.fencingGeneration !== input.fencingGeneration || dispatched.workerId !== config.workerId || !dispatched.budgetReservationId || !dispatched.executionDeadlineAt) throw new Error('The dispatch did not provide this process a bounded execution reservation');
+    if (dispatched.prerequisiteBinding?.id !== prerequisiteId || dispatched.prerequisiteBinding?.digest !== prerequisiteDigest) throw new Error('The dispatch changed the admitted prerequisite acceptance proof');
+    const suggestionBinding = suggestion ? suggestionInvocationBinding(suggestion, dispatched, config.workerId) : undefined;
+    const remainingMs = Math.min(120_000, Date.parse(dispatched.executionDeadlineAt) - Date.now());
+    if (remainingMs <= 0) throw new Error('The fixed execution deadline expired before invocation');
+    const receipt = await config.journal.claim(runKey);
+    if (receipt === 'dispatched' || (receipt === 'new' && !freshDispatch)) {
+      await checkpoint('blocked', 'A previous model invocation has an uncertain outcome. Reconcile provider usage before explicitly retrying.', 'uncertain');
+      return { status: 'blocked' };
+    }
+    let result: { kind: 'prepare'; value: PreparationResult } | { kind: 'suggest'; value: SuggestionRuntimeResult };
+    if (typeof receipt === 'object') {
+      if (suggestionBinding) {
+        try { result = { kind: 'suggest', value: readSuggestionJournalResult(suggestionBinding, receipt.result) }; }
+        catch {
+          await checkpoint('blocked', 'The saved suggestion does not match this execution, selection, or context. Reconcile the retained result before explicitly retrying.', 'suggestion-journal-failed');
+          return { status: 'blocked' };
+        }
+      } else result = { kind: 'prepare', value: z.object({ title: z.string(), body: z.string(), runtime: z.string(), usage: z.object({ inputTokens: z.number().optional(), outputTokens: z.number().optional(), costMinor: z.null() }) }).parse(receipt.result) };
+    } else {
+      const authority = new AbortController();
+      const executionSignal = config.signal ? AbortSignal.any([authority.signal, config.signal]) : authority.signal;
+      // Renewals only keep authority current. They cannot extend the fixed reservation deadline.
+      const invocationMs = Math.max(0, Math.min(remainingMs, Date.parse(dispatched.executionDeadlineAt) - Date.now()));
+      if (invocationMs <= 0) {
+        await checkpoint('blocked', 'The fixed execution deadline expired before the provider invocation could begin.', 'deadline-before-invocation');
+        return { status: 'blocked' };
+      }
+      const deadline = setTimeout(() => authority.abort(new Error('Execution runtime allowance expired')), invocationMs);
+      let heartbeat = Promise.resolve();
+      const timer = setInterval(() => {
+        heartbeat = heartbeat.then(() => checkpoint('running', isSuggestion ? 'Preparing a suggestion for the captured selection within its reserved allowance.' : 'Preparing the assigned document within its reserved allowance.', `heartbeat:${randomUUID()}`)).catch(() => { authority.abort(new Error('Execution authority renewal failed')); });
+      }, 20_000);
+      try {
+        executionSignal.throwIfAborted();
+        if (Date.now() >= Date.parse(dispatched.executionDeadlineAt)) throw new Error('The execution deadline expired before invocation');
+        if (suggestion && suggestionBinding && config.suggestionRuntime) {
+          const value = SuggestionRuntimeResultSchema.parse(await config.suggestionRuntime.suggest(suggestion.input, executionSignal));
+          result = { kind: 'suggest', value };
+          await config.journal.confirm(runKey, suggestionJournalResult(suggestionBinding, value));
+        } else if (preparation?.success && config.runtime) {
+          const value = await config.runtime.prepare(preparation.data, executionSignal);
+          result = { kind: 'prepare', value };
+          await config.journal.confirm(runKey, value);
+        } else throw new Error('No matching document runtime is available.');
+        executionSignal.throwIfAborted();
+      } catch {
+        clearInterval(timer); await heartbeat;
+        // Awaiting the runtime proves this local invocation settled. It does not
+        // prove remote provider cancellation or supply a monetary observation.
+        await checkpoint('blocked', 'The provider invocation did not complete with publishable authority. Its charge may be unknown; review the execution before retrying.', 'provider-failed', true);
+        return { status: 'blocked' };
+      } finally { clearTimeout(deadline); clearInterval(timer); await heartbeat; }
+    }
+    config.signal?.throwIfAborted();
+    if (result.kind === 'suggest') {
+      if (!suggestionBinding || !suggestion) throw new Error('The suggestion result has no captured execution binding.');
+      if (result.value.replacement === suggestion.target.anchor.expectedText) {
+        await config.api.checkpoint(input.id, { ...base, status: 'blocked', executionStopped: true,
+          summary: 'The agent returned the selected text unchanged. No proposal was created. Review the instruction and make a fresh request if a change is still needed.',
+          runtime: result.value.runtime, usage: result.value.usage }, `no-change:${runKey}`);
+        return { status: 'blocked' };
+      }
+      await config.api.checkpoint(input.id, { ...base, status: 'verifying', summary: 'Suggestion prepared. A human must review it before the draft changes.', suggestion: { replacement: result.value.replacement, reason: result.value.reason, targetDigest: suggestionBinding.targetDigest, contextBundleDigest: suggestionBinding.contextBundleDigest }, runtime: result.value.runtime, usage: result.value.usage }, `result:${runKey}`);
+    } else await config.api.checkpoint(input.id, { ...base, status: 'verifying', summary: 'Draft prepared. Independent review and stakeholder acceptance are required.', artifact: { title: result.value.title, body: result.value.body }, runtime: result.value.runtime, usage: result.value.usage }, `result:${runKey}`);
+    return { status: 'verifying' };
+  }
+  return {
+    get activeCount() { return active.size; },
+    has(input: { id: string; fencingGeneration: number }) { return active.has(`${input.id}:${input.fencingGeneration}`); },
+    execute(input: { id: string; fencingGeneration: number }): Promise<{ status: string }> {
+      const key = `${input.id}:${input.fencingGeneration}`;
+      const existing = active.get(key);
+      if (existing) return existing;
+      if (active.size >= 1) return Promise.reject(new Error('Runner execution capacity exhausted'));
+      const pending = perform(input).finally(() => active.delete(key));
+      active.set(key, pending);
+      return pending;
+    },
+  };
+}

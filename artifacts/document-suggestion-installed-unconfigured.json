@@ -1,0 +1,61 @@
+{
+  "status": "passed",
+  "verifiedAt": "2026-09-09T20:27:19.971Z",
+  "verificationId": "873cfbbf-0e83-44fc-b0d9-611cbd70d1e9",
+  "workflowId": "prepare:713a9ec9-21e6-4881-be71-e14778704e5b:3",
+  "workflowStatus": "WORKFLOW_EXECUTION_STATUS_COMPLETED",
+  "activities": [
+    "prepareRun",
+    "executeRun"
+  ],
+  "documentId": "b7e00dc1-b5fe-4e7e-ba11-6b82d3a8bdbd",
+  "acceptedArtifactId": "b8d3ba48-9812-4a12-985f-a06c2e555590",
+  "acceptedArtifactDigest": "823b7ec8854026239513b31257e8c43c70200d56142ca32aade63979ca3b6e59",
+  "workItemId": "713a9ec9-21e6-4881-be71-e14778704e5b",
+  "workRevision": 3,
+  "targetId": "27c668e5-d0a5-4ab7-8561-da52e015b3f7",
+  "targetDigest": "845b84df9b5d3986aee07d5348372ed5197b5fc701ea1ead6a91928388676b6b",
+  "targetStateDigest": "6556727eae4582024cc74d7d7c19146ab4581036e96eefaafd03e534ee0d6969",
+  "targetContentDigest": "823b7ec8854026239513b31257e8c43c70200d56142ca32aade63979ca3b6e59",
+  "conditionVersionId": "63cd75da-4044-4327-b00f-22ee5706712e",
+  "conditionArtifactDigest": "8afa957c2839f2f42bb0b316763e099affb81d90400bfec17c419af392d78bad",
+  "runId": "733957e9-fd44-46e9-9519-29431ba470d8",
+  "statusSummary": "Model execution is not configured. Set OPENAI_API_KEY and OPENAI_MODEL on the runner, then make a new authorized suggestion request.",
+  "runStatus": "blocked",
+  "contextBundleId": "167f5fc4-13a4-4f16-aee2-dbd60cb535b8",
+  "contextBundleDigest": "47a1efc00541b98782320989e51da12eae733dc8f41b03f933a79f9054c5c6ff",
+  "budgetReservationId": "6f366f57-a6a7-45e9-bd94-6aa3fe22b165",
+  "reservationStatus": "released",
+  "providerDispatched": false,
+  "runtimeChargeDelta": 0,
+  "generationChargeDelta": 0,
+  "moneyObservationDelta": 0,
+  "outputProposalId": null,
+  "budgetBefore": {
+    "revision": 112,
+    "runtime": 2820,
+    "generations": 20,
+    "slots": 0,
+    "reservedMinor": 0,
+    "observedMinor": 0
+  },
+  "budgetAfter": {
+    "revision": 114,
+    "runtime": 2820,
+    "generations": 20,
+    "slots": 0,
+    "reservedMinor": 0,
+    "observedMinor": 0
+  },
+  "checks": [
+    "Public human saved-span request and independently accepted source",
+    "Actual outbox and completed Temporal executeRun activity",
+    "Exactly one task-bound API run",
+    "Installed unconfigured runner produced explicit blocker",
+    "No manual admission, dispatch or checkpoint",
+    "Undispatched reservation released without runtime, attempt or monetary charge",
+    "Complete immutable condition and source context retained",
+    "No proposal, draft edit, candidate or customer acceptance",
+    "Canonical draft and prior accepted snapshot unchanged"
+  ]
+}

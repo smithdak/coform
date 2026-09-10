@@ -1,0 +1,144 @@
+import { createHash } from 'node:crypto';
+import { afterEach, expect, test, vi } from 'vitest';
+import { ContextManifestSchema, type PrerequisiteAcceptanceBindingRef } from '@coform/contracts';
+import type { PreparationResult, PreparationRuntime } from '@coform/runtime-api';
+import { createPreparationExecutor, PreparationApiError, type PreparationApi, type PreparationState } from './execution.js';
+
+const result: PreparationResult = { title: 'Synthetic draft', body: 'Explicit protocol fixture; no model was called.', runtime: 'fixture', usage: { costMinor: null } };
+function fixture(duration = 120_000, prerequisiteBinding?: PrerequisiteAcceptanceBindingRef) {
+  const manifest = ContextManifestSchema.parse({ id: 'context-1', scope: { organizationId: 'org', workspaceId: 'workspace', clientId: 'client', clientSpaceId: 'space', engagementId: 'engagement' }, runId: 'run-1', workItemId: 'work-1', workRevision: 2, actor: { id: 'agent', kind: 'agent' }, issuedBy: { id: 'human', kind: 'human' }, objective: 'Prepare acceptance examples', sources: [], omissions: [], retrieval: { version: 'explicit-sources-v1', maxCharacters: 60_000 }, createdAt: '2026-09-09T13:00:00.000Z', ...(prerequisiteBinding ? { prerequisiteBinding } : {}) });
+  const digest = createHash('sha256').update(JSON.stringify(manifest)).digest('hex');
+  const state: PreparationState = { run: { id: 'run-1', status: 'running', fencingGeneration: 1, contextBundleId: manifest.id, contextBundleDigest: digest, budgetReservationId: 'reservation-1' }, work: { id: 'work-1', title: 'Draft', objective: manifest.objective }, bundle: { ...manifest, digest } };
+  if (prerequisiteBinding) state.run.prerequisiteBinding = { ...prerequisiteBinding };
+  const checkpoint = vi.fn<PreparationApi['checkpoint']>(async (_id, raw) => {
+    const body = raw as { status: string };
+    if (body.status !== 'running') state.run.status = body.status;
+  });
+  const dispatch = vi.fn<PreparationApi['dispatch']>(async (_id, body) => {
+    if (state.run.workerId) throw new Error('This attempt was already dispatched');
+    state.run = { ...state.run, workerId: body.workerId, executionDeadlineAt: new Date(Date.now() + duration).toISOString() };
+    return { run: structuredClone(state.run) };
+  });
+  const api: PreparationApi = { current: async () => structuredClone(state), dispatch, checkpoint };
+  const journal = { claim: vi.fn(async (): Promise<'new' | 'dispatched' | { result: unknown }> => 'new'), confirm: vi.fn(async () => undefined) };
+  const runtime: PreparationRuntime = { prepare: vi.fn(async () => result) };
+  const input = { id: 'run-1', fencingGeneration: 1 };
+  return { state, api, dispatch, checkpoint, journal, runtime, input };
+}
+afterEach(() => vi.useRealTimers());
+
+test('missing provider blocks before dispatch and leaves provider usage unreported', async () => {
+  const f = fixture();
+  const execution = createPreparationExecutor({ api: f.api, journal: f.journal, workerId: 'worker-1' });
+  expect(await execution.execute(f.input)).toEqual({ status: 'blocked' });
+  expect(f.dispatch).not.toHaveBeenCalled(); expect(f.journal.claim).not.toHaveBeenCalled();
+  expect(f.checkpoint.mock.calls[0]?.[1]).not.toHaveProperty('usage');
+});
+
+test('a missing explicit provider allowance becomes a precise pre-dispatch blocker', async () => {
+  const f = fixture();
+  f.dispatch.mockRejectedValue(new PreparationApiError('BUDGET_EXHAUSTED', 'Configure an explicit provider allowance before dispatch.'));
+  expect(await createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).toEqual({ status: 'blocked' });
+  expect(f.checkpoint.mock.calls.at(-1)?.[1]).toMatchObject({ status: 'blocked', summary: 'Configure an explicit provider allowance before dispatch.' });
+  expect(f.runtime.prepare).not.toHaveBeenCalled(); expect(f.journal.claim).not.toHaveBeenCalled();
+});
+
+test('competing processes cannot turn one durable attempt into two model invocations', async () => {
+  const f = fixture();
+  const first = createPreparationExecutor({ ...f, workerId: 'worker-1' });
+  const second = createPreparationExecutor({ ...f, workerId: 'worker-2' });
+  const outcomes = await Promise.allSettled([first.execute(f.input), second.execute(f.input)]);
+  expect(outcomes.filter((outcome) => outcome.status === 'fulfilled')).toHaveLength(1);
+  expect(f.runtime.prepare).toHaveBeenCalledTimes(1);
+  expect(f.journal.confirm).toHaveBeenCalledTimes(1);
+  expect(f.checkpoint.mock.calls.at(-1)?.[1]).toMatchObject({ status: 'verifying', usage: { costMinor: null } });
+});
+
+test('a process restart and a lost local journal do not authorize a repeated dispatched attempt', async () => {
+  const f = fixture();
+  await f.dispatch(f.input.id, { ...f.input, workerId: 'worker-1' }, 'original');
+  const restarted = createPreparationExecutor({ ...f, workerId: 'worker-2' });
+  expect(await restarted.execute(f.input)).toEqual({ status: 'blocked' });
+  expect(f.checkpoint).not.toHaveBeenCalled();
+  const missingJournal = createPreparationExecutor({ ...f, workerId: 'worker-1' });
+  expect(await missingJournal.execute(f.input)).toEqual({ status: 'blocked' });
+  expect(f.runtime.prepare).not.toHaveBeenCalled();
+  expect(f.dispatch).toHaveBeenCalledTimes(1);
+});
+
+test('heartbeats cannot extend the fixed execution deadline', async () => {
+  vi.useFakeTimers();
+  const f = fixture(45_000);
+  f.runtime.prepare = vi.fn(async (_input, signal) => new Promise<PreparationResult>((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true })));
+  const pending = createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input);
+  await vi.advanceTimersByTimeAsync(40_000);
+  expect(f.checkpoint.mock.calls.filter((call) => (call[1] as { status: string }).status === 'running')).toHaveLength(2);
+  expect(f.journal.confirm).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(5_001);
+  expect(await pending).toEqual({ status: 'blocked' });
+  expect(f.runtime.prepare).toHaveBeenCalledTimes(1);
+  expect(f.checkpoint.mock.calls.at(-1)?.[1]).toMatchObject({ status: 'blocked' });
+  expect(f.checkpoint.mock.calls.some((call) => (call[1] as { status: string }).status === 'verifying')).toBe(false);
+});
+
+test('a slow journal crossing the fixed deadline cannot start the provider', async () => {
+  vi.useFakeTimers();
+  const f = fixture(1_000);
+  f.journal.claim.mockImplementation(async () => { await new Promise((resolve) => setTimeout(resolve, 1_001)); return 'new'; });
+  const pending = createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input);
+  await vi.advanceTimersByTimeAsync(1_002);
+  expect(await pending).toEqual({ status: 'blocked' });
+  expect(f.runtime.prepare).not.toHaveBeenCalled();
+  expect(f.journal.confirm).not.toHaveBeenCalled();
+});
+
+test('authority loss aborts the in-flight provider and cannot publish its result', async () => {
+  vi.useFakeTimers();
+  const f = fixture();
+  f.checkpoint.mockImplementation(async (_id, raw) => { if ((raw as { status: string }).status === 'running') throw new Error('Authority revoked'); });
+  f.runtime.prepare = vi.fn(async (_input, signal) => new Promise<PreparationResult>((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true })));
+  const pending = createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input);
+  await vi.advanceTimersByTimeAsync(20_001);
+  expect(await pending).toEqual({ status: 'blocked' });
+  expect(f.journal.confirm).not.toHaveBeenCalled();
+  expect(f.checkpoint.mock.calls.at(-1)?.[1]).toMatchObject({ status: 'blocked' });
+});
+
+test('a transport failure after durable dispatch never starts a provider invocation', async () => {
+  const f = fixture();
+  const dispatch = f.api.dispatch;
+  f.api.dispatch = async (...args) => { await dispatch(...args); throw new Error('Lost dispatch response'); };
+  const executor = createPreparationExecutor({ ...f, workerId: 'worker-1' });
+  await expect(executor.execute(f.input)).rejects.toThrow('Lost dispatch response');
+  expect(await executor.execute(f.input)).toEqual({ status: 'blocked' });
+  expect(f.runtime.prepare).not.toHaveBeenCalled();
+});
+
+test.each(['replaced', 'digest-changed', 'removed', 'added'] as const)('ordinary dispatch rejects a %s prerequisite proof before journal or provider invocation', async (change) => {
+  const proof = { id: 'accepted-prerequisites', digest: 'a'.repeat(64) };
+  const f = fixture(120_000, change === 'added' ? undefined : proof);
+  const dispatch = f.api.dispatch;
+  f.api.dispatch = async (...args) => {
+    const reply = await dispatch(...args);
+    if (change === 'removed') delete reply.run.prerequisiteBinding;
+    else reply.run.prerequisiteBinding = { id: change === 'replaced' ? 'another-receipt' : proof.id, digest: change === 'digest-changed' ? 'b'.repeat(64) : proof.digest };
+    return reply;
+  };
+  await expect(createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).rejects.toThrow('prerequisite acceptance proof');
+  expect(f.journal.claim).not.toHaveBeenCalled(); expect(f.runtime.prepare).not.toHaveBeenCalled(); expect(f.checkpoint).not.toHaveBeenCalled();
+});
+
+test('ordinary preparation cannot use a context with a different prerequisite receipt', async () => {
+  const f = fixture(120_000, { id: 'accepted-prerequisites', digest: 'a'.repeat(64) });
+  f.state.run.prerequisiteBinding = { id: 'different-receipt', digest: 'b'.repeat(64) };
+  expect(await createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).toEqual({ status: 'blocked' });
+  expect(f.dispatch).not.toHaveBeenCalled(); expect(f.journal.claim).not.toHaveBeenCalled(); expect(f.runtime.prepare).not.toHaveBeenCalled();
+});
+
+test('same-process retries publish a durable result without new dispatch or model work', async () => {
+  const f = fixture();
+  await f.dispatch(f.input.id, { ...f.input, workerId: 'worker-1' }, 'original');
+  f.journal.claim.mockResolvedValue({ result });
+  expect(await createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).toEqual({ status: 'verifying' });
+  expect(f.runtime.prepare).not.toHaveBeenCalled(); expect(f.dispatch).toHaveBeenCalledTimes(1);
+});

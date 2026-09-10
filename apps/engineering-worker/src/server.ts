@@ -1,0 +1,23 @@
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { EngineeringWorkerConfigSchema } from './config.js';
+import { createEngineeringApi } from './api.js';
+import { createEngineeringWorker } from './worker.js';
+
+const configPath = process.env['COFORM_ENGINEERING_CONFIG'];
+const token = process.env['COFORM_ENGINEERING_SERVICE_TOKEN'];
+if (!configPath || !token) throw new Error('COFORM_ENGINEERING_CONFIG and a dedicated COFORM_ENGINEERING_SERVICE_TOKEN are required');
+if (token === process.env['COFORM_SERVICE_TOKEN'] || token === process.env['COFORM_DELIVERY_SERVICE_TOKEN']) throw new Error('Engineering authority must use a separate credential');
+const config = EngineeringWorkerConfigSchema.parse(JSON.parse(await readFile(configPath, 'utf8')));
+const workerId = `${config.installationId.slice(0, 80)}:${randomUUID()}`;
+const api = createEngineeringApi({ apiUrl: process.env['COFORM_API_URL'] ?? 'http://127.0.0.1:3001', token, workerId });
+const worker = createEngineeringWorker(config, api, workerId);
+const shutdown = new AbortController();
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => shutdown.abort(new Error('Engineering supervisor is stopping')));
+console.log(JSON.stringify({ event: 'engineering.supervisor.ready', workerId, mode: 'fixture' }));
+while (!shutdown.signal.aborted) {
+  try { const job = await worker.runNext(shutdown.signal); if (job) console.log(JSON.stringify({ event: 'engineering.job.checkpoint', jobId: job.id, status: job.status })); }
+  catch (error) { console.error(JSON.stringify({ event: 'engineering.supervisor.retry', message: error instanceof Error ? error.message : 'Engineering API is unavailable' })); }
+  await sleep(1_000, undefined, { signal: shutdown.signal }).catch(() => undefined);
+}

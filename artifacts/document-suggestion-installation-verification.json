@@ -1,0 +1,140 @@
+{
+  "verifiedAt": "2026-09-09T20:33:59.979Z",
+  "status": "passed",
+  "milestone": "fenced-provider-backed-document-suggestion-execution",
+  "image": "sha256:cc7cb3d735194ff57bb7fc714f18d0f03d2581eb9f80a8f878c370e2c9129d83",
+  "imageConfigDigest": "sha256:0e963b897ffb23bd60c142cbfc7b9d2bcadf80c04d0f9a87da10b86d331d9097",
+  "imageManifestDigest": "sha256:b184e784105f17ee4cf5785532fefdfd888db1cb1195f936c953a6d2ee4984d4",
+  "source": {
+    "manifest": "artifacts/document-suggestion-source-manifest.json",
+    "files": 238,
+    "fingerprint": "633f4edbeefc7be47548f2f9c198e5051f877d2d754297e017a5146114708733"
+  },
+  "topology": {
+    "composeServices": 6,
+    "applicationContainersOnRecordedImage": 4,
+    "separateHostSupervisors": [
+      "engineering",
+      "delivery"
+    ],
+    "apiOrigin": "http://localhost:3001",
+    "previewOrigin": "http://127.0.0.2:3004",
+    "record": "artifacts/document-suggestion-container-identities.txt"
+  },
+  "checks": {
+    "source": {
+      "command": "pnpm check",
+      "testsPassed": 505,
+      "typecheckedPackages": 15,
+      "builtPackages": 15,
+      "packages": {
+        "@coform/workflows": 11,
+        "@coform/contracts": 25,
+        "@coform/persistence": 7,
+        "@coform/domain": 151,
+        "@coform/document-sync": 36,
+        "@coform/delivery": 38,
+        "@coform/runtime-api": 6,
+        "@coform/realtime": 1,
+        "@coform/runner": 26,
+        "@coform/web": 38,
+        "@coform/api": 128,
+        "@coform/runtime-engineering": 17,
+        "@coform/delivery-worker": 8,
+        "@coform/engineering-worker": 13
+      },
+      "packageTestConcurrency": 1,
+      "log": "artifacts/document-suggestion-source-checks.log",
+      "note": "Package tests serialized after two existing real-Git tests timed out alongside API tests. Original assertions and five-second test deadlines retained. Initial failure log archived separately."
+    },
+    "postgres": {
+      "command": "pnpm test:postgres",
+      "testsPassed": 128,
+      "durationMs": 124350,
+      "serializedFiles": true,
+      "log": "artifacts/document-suggestion-postgres-checks.log"
+    },
+    "docker": {
+      "testsPassed": 2,
+      "report": "artifacts/document-suggestion-docker-tests.json",
+      "scope": "Explicit opt-in offline build/verification/staging and absolute container deadline after supervisor death; the other 17 tests in this file were filtered and passed in the standard suite."
+    },
+    "execution": {
+      "testsPassed": 7,
+      "durationMs": 18183.984,
+      "report": "artifacts/document-suggestion-execution-report.json",
+      "scope": "Actual isolated HTTP API, executor, disk journal, persistence and WebSocket services with injected synthetic provider only: response loss, concurrent edits, same-text stale decision, revoked input, competing workers, stale pre-dispatch selection, unchanged output and missing journal accounting."
+    },
+    "isolatedBrowser": {
+      "testsPassed": 3,
+      "durationMs": 27806.923,
+      "report": "artifacts/document-suggestion-browser-report.json",
+      "scope": "Actual isolated Chromium/API/WebSocket: human request, synthetic result, human application, attribution, accepted-version immutability, unconfigured blocker, saved revision and independent-source rejection. Final applied-history screenshot action awaits installed full-suite run.",
+      "finalScreenshotActionCoveredByFullSuite": true
+    },
+    "fixtureBoundary": {
+      "testsPassed": 130,
+      "sourceFingerprint": "82abb39ddd55bd9d698ef8d880b533c943db5c49caa1108d5bfb9ed085f04d26",
+      "proof": "artifacts/document-suggestion-milestone-boundary-verification.json",
+      "report": "artifacts/document-suggestion-milestone-boundary-tests.json"
+    },
+    "installedUnconfigured": {
+      "record": "artifacts/document-suggestion-installed-unconfigured.json",
+      "workflowId": "prepare:713a9ec9-21e6-4881-be71-e14778704e5b:3",
+      "runId": "733957e9-fd44-46e9-9519-29431ba470d8",
+      "workflowStatus": "WORKFLOW_EXECUTION_STATUS_COMPLETED",
+      "providerDispatched": false,
+      "consumedRuntimeDelta": 0,
+      "consumedAttemptDelta": 0,
+      "reservationReleased": true
+    },
+    "fullBrowser": {
+      "testsPassed": 40,
+      "durationMs": 278839.52499999997,
+      "failures": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "record": "artifacts/document-suggestion-browser-full.json",
+      "scope": "Installed workspace/proposal and configured delivery/engineering stories plus isolated budget, context, proposal, suggestion, realtime and preview-boundary services."
+    },
+    "browserLayout": {
+      "mobileWidth": 390,
+      "horizontalOverflow": false,
+      "screenshots": "artifacts/screenshots/document-agent-*",
+      "scope": "Actual browser assertions plus visually inspected request, applied history and blocked desktop/mobile states."
+    }
+  },
+  "retainedData": {
+    "canonicalInitialization": "artifacts/document-suggestion-reupgrade-verification.json",
+    "acceptedArtifactId": "ae449cbe-102e-4b80-ae5e-6769e8e583d3",
+    "acceptedArtifactDigest": "80ff77e8fa6b0cb5fb4bf1109ccf6766b7e576ff6fd34c4060d511d4d3f52f27",
+    "acceptedArtifactAndAttributionPreserved": true,
+    "canonicalRevisionAfterRepeatedInitialization": 4
+  },
+  "businessResumption": {
+    "record": "artifacts/document-suggestion-business-resumption.json",
+    "sameOperations": true,
+    "sameEvidenceAndDecision": true,
+    "sameOriginalAllowance": true,
+    "repositoryReset": false
+  },
+  "evaluationAllowance": {
+    "record": "artifacts/document-suggestion-evaluation-policy.json",
+    "addedAttemptUnits": 4,
+    "historicalCountersPreserved": true,
+    "providerMoneyLimitUnchanged": true
+  },
+  "correctedFailure": {
+    "record": "artifacts/document-suggestion-browser-initial-failure-report.json",
+    "issue": "A source derived from the target draft became cyclic after proposal application.",
+    "resolution": "Reject unsupported target-source lineage before request effects, and verify every prior reader against the prospective applied draft inside the canonical transaction; rollback the complete application on failure."
+  },
+  "limitations": [
+    "Synthetic injected provider outputs verify execution authority, persistence and recovery; no model or native account was invoked.",
+    "The actual installed Temporal path was verified with provider configuration absent; model quality, remote cancellation and billing conformance require their own configured evaluation.",
+    "One saved uniform text span, independent accepted source lineage and up to64 applied proposals per document; request retry needs a fresh captured target.",
+    "Human proposal application, artifact acceptance and customer acceptance remain separate actions.",
+    "No external deployment or real customer approval; this private evaluation installation does not meet the full architecture release gates."
+  ],
+  "earlierMilestone": "artifacts/document-proposal-installation-verification.json"
+}

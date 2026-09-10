@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
+import type { BudgetProjection, BudgetReservation, ContextBundle } from '../packages/contracts/src/index.js';
+import { contextDigestMatches } from '../apps/api/src/context.js';
+
+process.loadEnvFile('.env');
+if (process.env['OPENAI_API_KEY'] && process.env['OPENAI_MODEL']) throw new Error('This deterministic preflight expects no configured paid provider. Use a separate evaluation installation to test missing-provider recovery.');
+const base = process.env['COFORM_API_URL'] ?? 'http://127.0.0.1:3001';
+const origin = process.env['COFORM_TEST_ORIGIN'] ?? new URL(base).origin;
+const access = JSON.parse(await readFile('data/local-access.json', 'utf8')) as { tokens: { alex: string } };
+const login = await fetch(`${base}/api/auth/session`, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ token: access.tokens.alex }) });
+assert.equal(login.status, 200, 'Local session must authenticate');
+const cookie = login.headers.get('set-cookie')?.split(';')[0];
+assert.ok(cookie);
+async function request<T>(path: string, method = 'GET', body?: unknown, key = randomUUID()): Promise<T> {
+  const response = await fetch(`${base}${path}`, { method, headers: { Cookie: cookie!, Origin: origin, 'Content-Type': 'application/json', 'Idempotency-Key': key }, ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(15_000) });
+  assert.ok(response.ok, `${path} returned ${response.status}`);
+  return response.json() as Promise<T>;
+}
+const created = await request<{ workItem: { id: string; revision: number } }>('/api/engagements/eng-northstar/work-items', 'POST', { title: `Runtime preflight ${randomUUID().slice(0, 8)}`, objective: 'Verify missing model configuration produces an explicit blocker through Temporal and the runner, without a fabricated artifact.', assigneeId: 'agent-analyst' });
+const budgetBefore = await request<BudgetProjection>('/api/engagements/eng-northstar/budget');
+const key = randomUUID();
+const readyBody = { expectedRevision: created.workItem.revision, status: 'ready' };
+await request(`/api/work-items/${created.workItem.id}`, 'PATCH', readyBody, key);
+await request(`/api/work-items/${created.workItem.id}`, 'PATCH', readyBody, key);
+console.log(JSON.stringify({ event: 'workflow.requested', workItemId: created.workItem.id }));
+type Snapshot = { workItems: Array<{ id: string; status: string }>; runs: Array<{ id: string; workItemId: string; status: string; summary: string; contextBundleId?: string; contextBundleDigest?: string }>; artifacts: Array<{ workItemId?: string }> };
+let result: Snapshot | undefined;
+const pollSeconds = Number(process.env['COFORM_WORKFLOW_POLL_SECONDS'] ?? 30);
+assert.ok(Number.isInteger(pollSeconds) && pollSeconds >= 5 && pollSeconds <= 120);
+for (let attempt = 0; attempt < pollSeconds; attempt++) {
+  result = await request<Snapshot>('/api/engagements/eng-northstar');
+  if (result.workItems.find((work) => work.id === created.workItem.id)?.status === 'blocked') break;
+  await sleep(1000);
+}
+assert.ok(result);
+assert.equal(result.workItems.find((work) => work.id === created.workItem.id)?.status, 'blocked');
+const runs = result.runs.filter((run) => run.workItemId === created.workItem.id);
+assert.equal(runs.length, 1, 'Duplicate delivery must not duplicate the run');
+assert.match(runs[0]!.summary, /not configured/);
+assert.equal(result.artifacts.filter((artifact) => artifact.workItemId === created.workItem.id).length, 0);
+const run = runs[0]!;
+const { bundle } = await request<{ bundle: ContextBundle }>(`/api/runs/${run.id}/context`);
+assert.equal(bundle.runId, run.id);
+assert.equal(bundle.workItemId, created.workItem.id);
+assert.equal(bundle.id, run.contextBundleId);
+assert.equal(bundle.digest, run.contextBundleDigest);
+assert.ok(contextDigestMatches(bundle), 'The durable workflow must retain its exact immutable captured inputs');
+const budgetAfter = await request<BudgetProjection>('/api/engagements/eng-northstar/budget');
+assert.equal(budgetAfter.budget.consumedRuntimeSeconds, budgetBefore.budget.consumedRuntimeSeconds, 'Missing-provider preflight cannot charge dispatched runtime');
+assert.equal(budgetAfter.budget.consumedGenerations, budgetBefore.budget.consumedGenerations, 'No provider attempt was dispatched');
+assert.equal(budgetAfter.budget.activeReservations, budgetBefore.budget.activeReservations, 'The preflight releases its execution slot');
+const authoritative = await fetch(`${base}/api/internal/runs/${run.id}`, { headers: { Authorization: `Bearer ${process.env['COFORM_SERVICE_TOKEN']}` }, signal: AbortSignal.timeout(15_000) });
+assert.equal(authoritative.status, 200);
+const { reservation } = await authoritative.json() as { reservation: BudgetReservation };
+assert.equal(reservation.executionId, run.id);
+assert.equal(reservation.status, 'released');
+assert.equal(reservation.dispatchedAt, undefined);
+assert.equal(reservation.observedMinor, null, 'No fabricated provider cost observation');
+const evidence = { budgetReservationId: reservation.id, reservationStatus: reservation.status, providerDispatched: false, verifiedAt: new Date().toISOString(), workflowId: `prepare:${created.workItem.id}:2`, workItemId: created.workItem.id, runId: run.id, contextBundleId: bundle.id, contextBundleDigest: bundle.digest, status: 'passed', checks: ['Authenticated human request', 'Idempotent ready command', 'Durable outbox dispatch', 'Temporal activity invokes runner', 'Immutable captured context matches the recorded run digest', 'Missing provider recorded as blocker', 'Exactly one run', 'Undispatched allowance and slot released without invented usage', 'No fabricated output'] };
+await mkdir('artifacts', { recursive: true });
+await writeFile('artifacts/workflow-verification.json', `${JSON.stringify(evidence, null, 2)}\n`);
+console.log(JSON.stringify(evidence, null, 2));

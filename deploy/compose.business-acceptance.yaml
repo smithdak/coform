@@ -1,0 +1,6 @@
+# Combined historical and business-acceptance registrations are loaded only into the API.
+# The two trusted supervisors run separately on the operator host with their own credentials.
+services:
+  api:
+    env_file:
+      - ../data/business-acceptance/api.env

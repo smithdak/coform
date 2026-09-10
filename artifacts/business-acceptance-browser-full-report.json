@@ -1,0 +1,379 @@
+{
+  "metadata": {
+    "actualWorkers": 1
+  },
+  "startTime": 1788977009123,
+  "duration": 119787.136,
+  "files": [
+    {
+      "fileId": "bd43f770f8b63cb2ad22",
+      "fileName": "budget-display.spec.ts",
+      "tests": [
+        {
+          "testId": "bd43f770f8b63cb2ad22-a626a10daf187e09d0e6",
+          "title": "the real account projection appears read-only in Overview and work details and refreshes after a policy event",
+          "projectName": "",
+          "location": {
+            "file": "budget-display.spec.ts",
+            "line": 9,
+            "column": 1
+          },
+          "duration": 3441,
+          "annotations": [],
+          "tags": [],
+          "outcome": "expected",
+          "path": [],
+          "ok": true,
+          "results": [
+            {
+              "attachments": [],
+              "startTime": "2026-09-09T18:03:30.259Z",
+              "workerIndex": 0
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    },
+    {
+      "fileId": "6be646c84a0e17f5bcd7",
+      "fileName": "delivery.spec.ts",
+      "tests": [
+        {
+          "testId": "6be646c84a0e17f5bcd7-28f6232474ef9356c11c",
+          "title": "exact committed source is built, verified, human-authorized and usable on the separate staging host",
+          "projectName": "",
+          "location": {
+            "file": "delivery.spec.ts",
+            "line": 11,
+            "column": 1
+          },
+          "duration": 32493,
+          "annotations": [],
+          "tags": [],
+          "outcome": "expected",
+          "path": [],
+          "ok": true,
+          "results": [
+            {
+              "attachments": [],
+              "startTime": "2026-09-09T18:03:35.227Z",
+              "workerIndex": 0
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    },
+    {
+      "fileId": "86b5a1c8e15732d231bd",
+      "fileName": "engineering.spec.ts",
+      "tests": [
+        {
+          "testId": "86b5a1c8e15732d231bd-72e0f39931cab1cd9b07",
+          "title": "engineering fixture reaches a verified candidate, separate human integration and usable staged source",
+          "projectName": "",
+          "location": {
+            "file": "engineering.spec.ts",
+            "line": 22,
+            "column": 1
+          },
+          "duration": 16356,
+          "annotations": [],
+          "tags": [],
+          "outcome": "expected",
+          "path": [],
+          "ok": true,
+          "results": [
+            {
+              "attachments": [],
+              "startTime": "2026-09-09T18:04:09.074Z",
+              "workerIndex": 0
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    },
+    {
+      "fileId": "22e4edc5ebabeec2f87d",
+      "fileName": "execution-context.spec.ts",
+      "tests": [
+        {
+          "testId": "22e4edc5ebabeec2f87d-ac16c10e44cb4d2315d2",
+          "title": "an explicitly selected accepted version becomes visible execution context and a human-refined draft becomes a new review candidate",
+          "projectName": "",
+          "location": {
+            "file": "execution-context.spec.ts",
+            "line": 62,
+            "column": 1
+          },
+          "duration": 9386,
+          "annotations": [],
+          "tags": [],
+          "outcome": "expected",
+          "path": [],
+          "ok": true,
+          "results": [
+            {
+              "attachments": [],
+              "startTime": "2026-09-09T18:04:25.450Z",
+              "workerIndex": 0
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    },
+    {
+      "fileId": "abe741b0c14f269fdf53",
+      "fileName": "preview-boundary.spec.ts",
+      "tests": [
+        {
+          "testId": "abe741b0c14f269fdf53-e6bd322912fed28d9733",
+          "title": "cross-site preview redemption carries its own HttpOnly cookie through redirect, scripts, and navigation",
+          "projectName": "",
+          "location": {
+            "file": "preview-boundary.spec.ts",
+            "line": 4,
+            "column": 1
+          },
+          "duration": 312,
+          "annotations": [],
+          "tags": [],
+          "outcome": "expected",
+          "path": [],
+          "ok": true,
+          "results": [
+            {
+              "attachments": [],
+              "startTime": "2026-09-09T18:04:34.854Z",
+              "workerIndex": 0
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    },
+    {
+      "fileId": "8da85e70967ae76ced29",
+      "fileName": "realtime-access.spec.ts",
+      "tests": [
+        {
+          "testId": "8da85e70967ae76ced29-b74c2819fe07c7257d11",
+          "title": "revocation closes a live document subscription and SSE, denies updates, and prevents later shared content from leaking",
+          "projectName": "",
+          "location": {
+            "file": "realtime-access.spec.ts",
+            "line": 128,
+            "column": 1
+          },
+          "duration": 2579,
+          "annotations": [],
+          "tags": [],
+          "outcome": "expected",
+          "path": [],
+          "ok": true,
+          "results": [
+            {
+              "attachments": [],
+              "startTime": "2026-09-09T18:04:35.436Z",
+              "workerIndex": 0
+            }
+          ]
+        },
+        {
+          "testId": "8da85e70967ae76ced29-30fa2b11f2cfcd1cce98",
+          "title": "offline queued CRDT edits cannot reconnect or change persisted content after membership is revoked",
+          "projectName": "",
+          "location": {
+            "file": "realtime-access.spec.ts",
+            "line": 161,
+            "column": 1
+          },
+          "duration": 1819,
+          "annotations": [],
+          "tags": [],
+          "outcome": "expected",
+          "path": [],
+          "ok": true,
+          "results": [
+            {
+              "attachments": [
+                {
+                  "name": "stderr",
+                  "contentType": "text/plain"
+                }
+              ],
+              "startTime": "2026-09-09T18:04:38.024Z",
+              "workerIndex": 0
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "total": 2,
+        "expected": 2,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    },
+    {
+      "fileId": "b163ed09f68681248ada",
+      "fileName": "workspace.spec.ts",
+      "tests": [
+        {
+          "testId": "b163ed09f68681248ada-f2119eef67f0e5d85383",
+          "title": "two people share durable conversation and create revision-bound work from it",
+          "projectName": "",
+          "location": {
+            "file": "workspace.spec.ts",
+            "line": 14,
+            "column": 1
+          },
+          "duration": 11411,
+          "annotations": [],
+          "tags": [],
+          "outcome": "expected",
+          "path": [],
+          "ok": true,
+          "results": [
+            {
+              "attachments": [],
+              "startTime": "2026-09-09T18:04:41.188Z",
+              "workerIndex": 0
+            }
+          ]
+        },
+        {
+          "testId": "b163ed09f68681248ada-fcaa4de4c7b72be2c125",
+          "title": "collaborative edits and deletions get durable receipts and immutable accepted versions",
+          "projectName": "",
+          "location": {
+            "file": "workspace.spec.ts",
+            "line": 41,
+            "column": 1
+          },
+          "duration": 23594,
+          "annotations": [],
+          "tags": [],
+          "outcome": "expected",
+          "path": [],
+          "ok": true,
+          "results": [
+            {
+              "attachments": [],
+              "startTime": "2026-09-09T18:04:52.608Z",
+              "workerIndex": 0
+            }
+          ]
+        },
+        {
+          "testId": "b163ed09f68681248ada-8b9178138df354c7395a",
+          "title": "a separate client cannot retrieve or mutate the other engagement",
+          "projectName": "",
+          "location": {
+            "file": "workspace.spec.ts",
+            "line": 89,
+            "column": 1
+          },
+          "duration": 438,
+          "annotations": [],
+          "tags": [],
+          "outcome": "expected",
+          "path": [],
+          "ok": true,
+          "results": [
+            {
+              "attachments": [],
+              "startTime": "2026-09-09T18:05:17.540Z",
+              "workerIndex": 0
+            }
+          ]
+        },
+        {
+          "testId": "b163ed09f68681248ada-aa38853f13a69ea5b109",
+          "title": "manual drafts survive keyboard tab navigation and the workspace works on mobile",
+          "projectName": "",
+          "location": {
+            "file": "workspace.spec.ts",
+            "line": 97,
+            "column": 1
+          },
+          "duration": 16060,
+          "annotations": [],
+          "tags": [],
+          "outcome": "expected",
+          "path": [],
+          "ok": true,
+          "results": [
+            {
+              "attachments": [],
+              "startTime": "2026-09-09T18:05:17.986Z",
+              "workerIndex": 0
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "total": 4,
+        "expected": 4,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    }
+  ],
+  "projectNames": [
+    ""
+  ],
+  "stats": {
+    "total": 11,
+    "expected": 11,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "ok": true
+  },
+  "errors": [],
+  "options": {},
+  "machines": []
+}

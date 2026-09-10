@@ -1,0 +1,22 @@
+{
+  "phase": "historical engineering image before business acceptance update",
+  "checkedAt": "2026-09-09T17:53:44.304Z",
+  "results": [
+    {
+      "path": "/api/engagements/eng-northstar",
+      "elapsedMs": 826,
+      "workItems": 22,
+      "events": 200
+    },
+    {
+      "path": "/api/engagements/eng-northstar/engineering",
+      "elapsedMs": 16,
+      "jobs": 2
+    },
+    {
+      "path": "/api/engagements/eng-northstar/delivery",
+      "elapsedMs": 199,
+      "jobs": 20
+    }
+  ]
+}

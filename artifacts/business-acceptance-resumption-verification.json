@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "verifiedAt": "2026-09-09T17:58:00.965Z",
+  "elapsedMs": 15629,
+  "workItemId": "48d07d9a-f0be-4e69-8753-0bfc2e6d8d73",
+  "customerDecisionId": "036a12c3-5aa0-4548-9283-b549f6e14bd2",
+  "sameOperations": true,
+  "sameEvidenceAndDecision": true,
+  "sameChargedAllowance": true,
+  "repositoryReset": false,
+  "providerInvocation": false
+}

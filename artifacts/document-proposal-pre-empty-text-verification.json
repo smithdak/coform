@@ -1,0 +1,80 @@
+{
+  "checkedAt": "2026-09-09T19:20:31.762Z",
+  "status": "passed",
+  "gate": "canonical-document-and-proposals-source-and-isolated-services",
+  "installed": false,
+  "source": {
+    "manifest": "artifacts/document-proposal-source-manifest.json",
+    "files": 220,
+    "fingerprint": "597676cfdf96e52acee11e1448d79b38f0362bdf90b67796f5ef16b49d29df62"
+  },
+  "standard": {
+    "command": "pnpm check",
+    "testsPassed": 424,
+    "typecheckedPackages": 15,
+    "builtPackages": 15,
+    "packages": {
+      "@coform/contracts": 17,
+      "@coform/workflows": 11,
+      "@coform/persistence": 7,
+      "@coform/document-sync": 33,
+      "@coform/runtime-api": 2,
+      "@coform/domain": 122,
+      "@coform/delivery": 38,
+      "@coform/realtime": 1,
+      "@coform/runner": 10,
+      "@coform/delivery-worker": 8,
+      "@coform/web": 32,
+      "@coform/runtime-engineering": 17,
+      "@coform/engineering-worker": 13,
+      "@coform/api": 113
+    },
+    "packageTestConcurrency": 2,
+    "log": "artifacts/document-proposal-source-checks.log",
+    "note": "Valid unchanged Turborepo results reused. Package concurrency was bounded after an initial five-second Git-test timeout under competing suites; assertions and runtime deadlines were unchanged."
+  },
+  "postgres": {
+    "command": "pnpm test:postgres",
+    "testsPassed": 113,
+    "durationMs": 106420,
+    "serializedFiles": true,
+    "log": "artifacts/document-proposal-postgres-checks.log"
+  },
+  "realtime": {
+    "testsPassed": 14,
+    "durationMs": 32423.529999999995,
+    "report": "artifacts/realtime-lifecycle-report.json",
+    "scope": "Actual isolated HTTP/WebSocket, canonical commit/rollback/response loss, source revocation, room lifecycle, and greater-than-1MB offline reconnect."
+  },
+  "proposalSynchronization": {
+    "testsPassed": 3,
+    "durationMs": 8667.422,
+    "report": "artifacts/document-proposal-sync-report.json",
+    "scope": "Actual isolated API and WebSocket; synthetic agent session; human application, same-text stale decision, lost response, queued concurrent update and restart."
+  },
+  "browser": {
+    "testsPassed": 2,
+    "durationMs": 19749.981000000003,
+    "report": "artifacts/document-proposals-browser-report.json",
+    "scope": "Actual isolated Chromium/API/WebSocket; human and synthetic agent proposals, stale/reject history, immutable accepted artifacts and revoked late response.",
+    "note": "Subsequent mobile-submit reachability and screenshot-only assertions await the combined installed-suite run."
+  },
+  "fixtureBoundary": {
+    "testsPassed": 130,
+    "sourceFingerprint": "fa42a29b15c3f66b56113e8ecdde9fbce562c2879078387b086b4e5e2335cc14",
+    "proof": "artifacts/document-proposal-milestone-boundary-verification.json",
+    "report": "artifacts/document-proposal-milestone-boundary-tests.json"
+  },
+  "explicitE2ETypecheck": [
+    "e2e/document-proposal-sync.spec.ts",
+    "e2e/document-proposals.spec.ts",
+    "e2e/realtime-access.spec.ts",
+    "e2e/workspace.spec.ts"
+  ],
+  "limitations": [
+    "The rebuilt private installation has not yet passed its final gate.",
+    "Agent proposal identities in these tests are synthetic; no model or native account was invoked.",
+    "Fresh creation requires the current canonical frontier; single uniform text spans and up to64 applied proposals per document are supported.",
+    "Same-document prior-artifact source cycles remain conservatively denied."
+  ]
+}

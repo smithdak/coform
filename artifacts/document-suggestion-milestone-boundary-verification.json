@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "mode": "fixture",
+  "profileVersion": "brokered-files@1",
+  "adapterId": "deterministic-files",
+  "adapterVersion": "fixture@1",
+  "checkedAt": "2026-09-09T20:24:01.863Z",
+  "sourceFingerprint": "82abb39ddd55bd9d698ef8d880b533c943db5c49caa1108d5bfb9ed085f04d26",
+  "status": "passed",
+  "passedTests": 130,
+  "report": "artifacts/engineering-boundary-tests.json",
+  "checks": [
+    {
+      "id": "deny-before-effect",
+      "result": "passed"
+    },
+    {
+      "id": "filesystem-boundary",
+      "result": "passed"
+    },
+    {
+      "id": "network-boundary",
+      "result": "passed"
+    },
+    {
+      "id": "cancellation",
+      "result": "passed"
+    },
+    {
+      "id": "session-reconciliation",
+      "result": "passed"
+    },
+    {
+      "id": "usage-semantics",
+      "result": "passed"
+    }
+  ]
+}

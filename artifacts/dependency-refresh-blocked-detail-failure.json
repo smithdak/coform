@@ -1,0 +1,23 @@
+{
+  "recordedAt": "2026-09-09T22:51:23.630497+00:00",
+  "status": "failed",
+  "stats": {
+    "startTime": "2026-09-09T22:47:49.036Z",
+    "duration": 86516.256,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "sourceFingerprint": "73f61ae5d31c680197c61a5f2c20113df9c86ddae5b652d582dbd5f75cb1a157",
+  "imageBuiltButNotInstalled": "sha256:13ee928ad7b82ead38f34b5e6df24a0f649c5f121b0a6a93ab61787af6726631",
+  "cause": "A held authorized detail query blocked the global refresh coordinator before the engagement authority snapshot could refresh after membership revocation.",
+  "fixtureFinding": "The held-read route also incorrectly asserted200 for subsequent legitimately denied requests; it must hold only the original authorized response.",
+  "correction": "Independent refresh queues; App mutation refresh waits only for its engagement snapshot. Secondary detail reads cannot block current engagement authority.",
+  "rawReport": "artifacts/dependency-refresh-blocked-detail-browser-report.json",
+  "traces": "artifacts/dependency-refresh-blocked-detail-test-results",
+  "correctionStatus": "final-installed-gate-passed",
+  "correctedSourceFingerprint": "8f3eefcb6f8aa24ec344d6dbfb9cfa61bc1507c7da820a2a5644daa60471d5a6",
+  "correctedSourceGate": "artifacts/dependency-verification.json",
+  "finalInstallationRecord": "artifacts/dependency-installation-verification.json"
+}

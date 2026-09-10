@@ -1,0 +1,29 @@
+{
+  "verifiedAt": "2026-09-09T15:49:19.746Z",
+  "status": "passed",
+  "namespace": "coform-budget-resume-79f5168ee7e94189adaa6b7b6c5ff288",
+  "databaseSchema": "coform_budget_resume_79f5168ee7e94189adaa6b7b6c5ff288",
+  "workflowId": "prepare:b0c479dd-356c-4910-b50a-40569f1cc200:2",
+  "failedTemporalRunId": "01a086db-83dd-7395-be31-9f212dc8dc83",
+  "completedTemporalRunId": "01a086db-fd11-75a4-9779-7ee431753674",
+  "apiRunId": "0427dfc8-1fee-4097-ad46-f3dc8693c56b",
+  "providerDispatched": false,
+  "failedAdmissionRequests": 5,
+  "successfulAdmissionRequests": 1,
+  "checks": [
+    "Isolated PostgreSQL schema, Temporal namespace, API, runner and worker",
+    "Runner received no provider credentials and readiness stayed blocked",
+    "One work.ready event",
+    "Actual HTTP budget denial through five failed Temporal activity attempts",
+    "Human revision-bound capacity increase only",
+    "Same workflow ID restarted after FAILED with a different Temporal run ID",
+    "Exactly one API execution and one released undispatched reservation",
+    "No charged runtime, consumed attempts, monetary observation, or generated artifact"
+  ],
+  "cleanup": {
+    "isolatedProcessesStopped": true,
+    "databaseSchemaDropped": true,
+    "temporaryDirectoryRemoved": true,
+    "temporalNamespaceDeletionRequested": true
+  }
+}

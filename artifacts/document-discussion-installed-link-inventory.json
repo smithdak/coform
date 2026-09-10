@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-09-09T21:03:51.262Z",
+  "baseUrl": "http://localhost:3001",
+  "actorId": "human-alex",
+  "method": "Authorized human-session API reads; no content bodies or credentials retained.",
+  "installationBoundary": "ADR0008 image is installed. This read-only inventory determines whether retained records can populate its linked discussion pane; separate browser evidence establishes rendering and behavior.",
+  "mutations": [
+    "session sign-in",
+    "session sign-out"
+  ],
+  "engagements": [
+    {
+      "engagementId": "eng-northstar",
+      "counts": {
+        "documents": 46,
+        "workItems": 34,
+        "channels": 5,
+        "workWithOrigin": 11,
+        "documentsWithWorkId": 0,
+        "documentsWithAuthorizedOriginWork": 0,
+        "eligible": 0
+      },
+      "eligible": [],
+      "unavailable": []
+    }
+  ],
+  "eligibleDocumentCount": 0
+}

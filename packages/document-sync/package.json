@@ -1,0 +1,19 @@
+{
+  "name": "@coform/document-sync",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { "./canonical": "./src/canonical.ts", "./frontier": "./src/frontier.ts", "./anchors": "./src/anchors.ts" },
+  "scripts": { "test": "vitest run", "typecheck": "tsc --noEmit", "build": "tsc --noEmit" },
+  "dependencies": {
+    "@coform/contracts": "workspace:*",
+    "@hocuspocus/transformer": "catalog:",
+    "@tiptap/core": "catalog:",
+    "@tiptap/html": "catalog:",
+    "@tiptap/starter-kit": "catalog:",
+    "happy-dom": "catalog:",
+    "yjs": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": { "@types/node": "catalog:", "typescript": "catalog:", "vitest": "catalog:" }
+}

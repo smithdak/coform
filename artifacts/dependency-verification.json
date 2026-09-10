@@ -1,0 +1,109 @@
+{
+  "checkedAt": "2026-09-09T22:58:48.288Z",
+  "status": "passed",
+  "gate": "reviewed-dependency-plans-and-prerequisite-acceptance-source",
+  "installed": false,
+  "source": {
+    "manifest": "artifacts/dependency-source-manifest.json",
+    "files": 262,
+    "fingerprint": "8f3eefcb6f8aa24ec344d6dbfb9cfa61bc1507c7da820a2a5644daa60471d5a6"
+  },
+  "standard": {
+    "command": "pnpm check",
+    "testsPassed": 616,
+    "typecheckedPackages": 15,
+    "builtPackages": 15,
+    "packages": {
+      "@coform/persistence": 7,
+      "@coform/contracts": 31,
+      "@coform/workflows": 11,
+      "@coform/delivery": 38,
+      "@coform/runtime-api": 6,
+      "@coform/document-sync": 36,
+      "@coform/domain": 167,
+      "@coform/runner": 38,
+      "@coform/delivery-worker": 11,
+      "@coform/runtime-engineering": 17,
+      "@coform/api": 166,
+      "@coform/web": 70,
+      "@coform/realtime": 1,
+      "@coform/engineering-worker": 17
+    },
+    "packageTestConcurrency": 1,
+    "log": "artifacts/dependency-source-checks.log"
+  },
+  "postgres": {
+    "command": "pnpm test:postgres, followed by the corrected failing test on PostgreSQL",
+    "testsPassed": 166,
+    "durationMs": 233440,
+    "serializedFiles": true,
+    "log": "artifacts/dependency-postgres-checks.log",
+    "completeRun": {
+      "passed": 165,
+      "failed": 1,
+      "total": 166,
+      "correction": "The old SSE test parser treated the new named empty refresh hint as a domain event. Production source is unchanged between the full run and focused correction."
+    },
+    "focusedCorrection": {
+      "passed": 1,
+      "unrelatedExcluded": 18,
+      "log": "artifacts/dependency-sse-parser-postgres-check.log",
+      "test": "revoked engineering provenance hides derived jobs and events and invalidates existing staging preview tickets"
+    },
+    "sourceDeltaSinceCompleteRun": [
+      "apps/api/tests/engineering-delivery.test.ts"
+    ],
+    "additionalNonApiChangesCoveredBySourceAndBrowserChecks": [
+      "apps/web/src/workspace-updates.test.ts",
+      "apps/web/src/workspace-updates.ts",
+      "e2e/dependency-plans.spec.ts"
+    ],
+    "allDistinctCasesPassed": true
+  },
+  "browser": {
+    "testsPassed": 3,
+    "durationMs": 73177.241,
+    "report": "artifacts/dependency-browser-report.json",
+    "scope": "Actual isolated Chromium/API/persistence/SSE: two human plan decisions, independent evidence and customer acceptance, exact explicit start, reviewed-empty resubmission on mobile, and settled delayed authorized responses after membership revocation. Unconfigured execution uses explicitly synthetic service admission/dispatch/stop, with no provider invocation."
+  },
+  "engineeringAndDeliveryApi": {
+    "testsPassed": 19,
+    "log": "artifacts/dependency-effects-api-checks.log",
+    "scope": "Actual public human condition, plan and acceptance commands; synthetic authenticated engineering/build/integration/staging service assertions. Exact original receipt persists through all stages; revocation blocks renewed effect authority and publication."
+  },
+  "fixtureBoundary": {
+    "testsPassed": 136,
+    "sourceFingerprint": "164d83bce25465284cf207f81035b138d9dc787f85c9fceca7de5fa698dd7300",
+    "proof": "artifacts/dependency-milestone-boundary-verification.json",
+    "report": "artifacts/dependency-milestone-boundary-tests.json",
+    "reused": false
+  },
+  "docker": {
+    "testsPassed": 2,
+    "log": "artifacts/dependency-docker-checks.log",
+    "scope": "Real offline committed-source build, protected HTTP verification and local staging; absolute container deadline after supervisor death. Seventeen unrelated cases excluded by the targeted selection; covered by the standard suite."
+  },
+  "correctedFindings": [
+    "Canonical scope normalization for PostgreSQL JSONB order",
+    "Fieldwise immutable dependency plan and origin identity comparisons",
+    "Original removed-edge read authorization",
+    "Atomic post-capture source validation",
+    "Pinned optional prerequisite references on engineering, delivery and runner renewals",
+    "Explicit same-ordering reaffirmation and exact refreshed decision retry",
+    "Historical review retains its original business policy",
+    "Per-instance accessible dialog title identities",
+    "Warm cached review activation requires a new authorized result and a new confirmation on reopen",
+    "Incomplete-build regression uses actual selected conditions and a reviewed plan",
+    "Whole multi-stage API scenarios use bounded 15-second test time while preserving effect deadlines",
+    "SSE begins from the authorized snapshot watermark and coalesces slow reads with a fresh trailing pass",
+    "Logout during event authorization prevents subsequent content or refresh publication",
+    "Filtered source changes send only an empty refresh hint so current projections remove revoked sources",
+    "Slow detail reads cannot block the independent engagement authority refresh queue"
+  ],
+  "limitations": [
+    "The installed image gate is separate and pending.",
+    "Engineering protocol fixtures are distinct from the real Git/Docker adapter checks.",
+    "There is no automatic start, automatic decomposition, model planner, or recursive delegation.",
+    "Only the depends-on-customer-accepted-work edge is implemented in this profile."
+  ]
+}

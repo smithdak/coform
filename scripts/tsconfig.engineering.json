@@ -1,0 +1,19 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "files": [
+    "engineering-fixture.ts",
+    "engineering-proof.ts",
+    "verify-engineering-boundary.ts",
+    "setup-engineering.ts",
+    "setup-business-acceptance.ts",
+    "start-business-acceptance-worker.ts",
+    "start-engineering-worker.ts",
+    "verify-engineering.ts",
+    "test-postgres.ts",
+    "preflight.ts",
+    "setup-local.ts",
+    "local-dispatcher-config.ts",
+    "local-dispatcher-config.test.ts"
+  ]
+}

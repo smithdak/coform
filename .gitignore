@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.turbo/
+.env
+.env.*
+!.env.example
+data/
+*.tsbuildinfo
+playwright-report/
+test-results/
+artifacts/screenshots/
+# Raw local execution captures may contain session headers and are not publication artifacts.
+artifacts/**/*.zip
+artifacts/**/*.png
+artifacts/**/*.log
+artifacts/**/error-context.md
+.agents/
+.codex/

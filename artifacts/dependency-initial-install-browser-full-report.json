@@ -1,0 +1,2071 @@
+{
+  "config": {
+    "argv": [
+      "/tmp/coform-node/node_modules/node/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "--reporter=list,json,html"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ],
+      [
+        "html"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "budget-display.spec.ts",
+      "file": "budget-display.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the real account projection appears read-only in Overview and work details and refreshes after a policy event",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3493,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:20:12.261Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bd43f770f8b63cb2ad22-a626a10daf187e09d0e6",
+          "file": "budget-display.spec.ts",
+          "line": 9,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "delivery.spec.ts",
+      "file": "delivery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "exact committed source is built, verified, human-authorized and usable on the separate staging host",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 18157,
+                  "error": {
+                    "message": "TimeoutError: locator.check: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').getByRole('checkbox', { name: /Protected staging requirements deeaedeb.*revision 1/ })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.check: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').getByRole('checkbox', { name: /Protected staging requirements deeaedeb.*revision 1/ })\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/delivery.spec.ts:41:100",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/delivery.spec.ts",
+                      "column": 100,
+                      "line": 41
+                    },
+                    "snippet": "  39 |   await workDialog.getByLabel('Objective & acceptance conditions').fill('Synthetic local acceptance: build the exact committed campaign, inspect protected checks, explicitly authorize staging, then exercise the actual served website. Customer acceptance is a separate decision.');\n  40 |   await workDialog.getByLabel('Assign to').selectOption('human-alex');\n> 41 |   await workDialog.getByRole('checkbox', { name: new RegExp(`${requirementsTitle}.*revision 1`) }).check();\n     |                                                                                                    ^\n  42 |   await workDialog.getByRole('button', { name: 'Create work', exact: true }).click();\n  43 |   await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();\n  44 |   const initialState = await get<{ workItems: WorkItem[] }>(page, engagementPath);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/delivery.spec.ts",
+                        "column": 100,
+                        "line": 41
+                      },
+                      "message": "TimeoutError: locator.check: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').getByRole('checkbox', { name: /Protected staging requirements deeaedeb.*revision 1/ })\u001b[22m\n\n\n  39 |   await workDialog.getByLabel('Objective & acceptance conditions').fill('Synthetic local acceptance: build the exact committed campaign, inspect protected checks, explicitly authorize staging, then exercise the actual served website. Customer acceptance is a separate decision.');\n  40 |   await workDialog.getByLabel('Assign to').selectOption('human-alex');\n> 41 |   await workDialog.getByRole('checkbox', { name: new RegExp(`${requirementsTitle}.*revision 1`) }).check();\n     |                                                                                                    ^\n  42 |   await workDialog.getByRole('button', { name: 'Create work', exact: true }).click();\n  43 |   await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();\n  44 |   const initialState = await get<{ workItems: WorkItem[] }>(page, engagementPath);\n    at /home/dakota/projects/coform/e2e/delivery.spec.ts:41:100"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:20:15.961Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/delivery-exact-committed-s-9425b-n-the-separate-staging-host/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/delivery-exact-committed-s-9425b-n-the-separate-staging-host/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/delivery-exact-committed-s-9425b-n-the-separate-staging-host/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/delivery.spec.ts",
+                    "column": 100,
+                    "line": 41
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "6be646c84a0e17f5bcd7-28f6232474ef9356c11c",
+          "file": "delivery.spec.ts",
+          "line": 11,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "dependency-plans.spec.ts",
+      "file": "dependency-plans.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "two humans review A→B→C, accepted evidence unlocks only B, and an unconfigured provider cannot dispatch it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 33036,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:20:35.187Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e0abbaa1ddacb8a02e37-a2fc36ae0354040c8f89",
+          "file": "dependency-plans.spec.ts",
+          "line": 153,
+          "column": 1
+        },
+        {
+          "title": "removing the last edge still requires an empty-selection review and cannot repurpose the previous candidate",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 26958,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:21:08.428Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e0abbaa1ddacb8a02e37-658c1481c469ced0a779",
+          "file": "dependency-plans.spec.ts",
+          "line": 210,
+          "column": 1
+        },
+        {
+          "title": "revocation during an authorized plan read cannot restore private dependency details from its delayed response",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6236,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:21:35.398Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e0abbaa1ddacb8a02e37-a1bccd56d35ab3bbf347",
+          "file": "dependency-plans.spec.ts",
+          "line": 266,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "document-discussion.spec.ts",
+      "file": "document-discussion.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "two people keep one attributed thread beside a shared live draft without changing its work or accepted version",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9336,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:21:41.667Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-ed3d86692271f9f08954",
+          "file": "document-discussion.spec.ts",
+          "line": 120,
+          "column": 1
+        },
+        {
+          "title": "a reply-origin document shows the current discussion and exact pinned historical message separately",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4911,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:21:51.015Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-451f70a8fd8547359624",
+          "file": "document-discussion.spec.ts",
+          "line": 147,
+          "column": 1
+        },
+        {
+          "title": "revocation hides discussion and delayed responses before authorization cannot restore it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6353,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:21:55.937Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-fede0fb31fff89e52a3f",
+          "file": "document-discussion.spec.ts",
+          "line": 163,
+          "column": 72
+        },
+        {
+          "title": "revocation hides discussion and delayed responses after commit cannot restore it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6034,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "[beforeHandleMessage] Document authorization or persistence failed (403)\n"
+                    },
+                    {
+                      "text": "closing connection c10cebc9-4246-41df-91e4-60c01f1a1c14 (while handling 5058d9cc-d2cd-4992-aedc-e9299e5bfb8c) because of exception Error: Document authorization or persistence failed (403)\n    at request \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:49:29\u001b[90m)\u001b[39m\n\u001b[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)\u001b[39m\n    at authorize \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:54:22\u001b[90m)\u001b[39m\n    at Object.beforeHandleMessage \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:150:7\u001b[90m)\u001b[39m\n    at Connection.processMessages \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mnode_modules/\u001b[4m.pnpm\u001b[24m/@hocuspocus+server@4.7.0_y-protocols@1.0.7_yjs@13.6.32__yjs@13.6.32/node_modules/\u001b[4m@hocuspocus/server\u001b[24m/src/Connection.ts:271:5\u001b[90m)\u001b[39m\n    at \u001b[90mfile:///home/dakota/projects/coform/\u001b[39mnode_modules/\u001b[4m.pnpm\u001b[24m/@hocuspocus+server@4.7.0_y-protocols@1.0.7_yjs@13.6.32__yjs@13.6.32/node_modules/\u001b[4m@hocuspocus/server\u001b[24m/src/ClientConnection.ts:281:4\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:02.305Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-a51546f10f20909e9687",
+          "file": "document-discussion.spec.ts",
+          "line": 163,
+          "column": 72
+        },
+        {
+          "title": "pane changes preserve a pending live edit, and keyboard replies plus guarded navigation work on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6969,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:08.351Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-43a63c67ea168313a511",
+          "file": "document-discussion.spec.ts",
+          "line": 206,
+          "column": 1
+        },
+        {
+          "title": "a successful reply delayed across a document switch cannot clear a different thread draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7376,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:15.333Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-4ab5cf55d07aff9c8acd",
+          "file": "document-discussion.spec.ts",
+          "line": 237,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "document-proposal-sync.spec.ts",
+      "file": "document-proposal-sync.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "an attributed agent suggestion reaches both live editors only after human application while accepted artifacts stay immutable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2571,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:22.732Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "93c38f412e623b047577-df35e1807498fb5a0dee",
+          "file": "document-proposal-sync.spec.ts",
+          "line": 130,
+          "column": 1
+        },
+        {
+          "title": "identical text recreated inside the original span records one stale decision without changing the live draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1703,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:25.313Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "93c38f412e623b047577-b5bc487fd0dba5700931",
+          "file": "document-proposal-sync.spec.ts",
+          "line": 155,
+          "column": 1
+        },
+        {
+          "title": "a pending stale-client update merges with a committed proposal after response loss and never duplicates its application",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2250,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:27.025Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "93c38f412e623b047577-1b02b8d817eab2dce9c3",
+          "file": "document-proposal-sync.spec.ts",
+          "line": 170,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "document-proposals.spec.ts",
+      "file": "document-proposals.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "two editors durably clear all text and immediately retype without changing an accepted version",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4183,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:29.297Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "254d9fd3d6c534ad357f-6da66d899d73f65e584f",
+          "file": "document-proposals.spec.ts",
+          "line": 141,
+          "column": 1
+        },
+        {
+          "title": "anchored human suggestions preserve peer edits, require explicit decisions, and keep accepted versions immutable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8259,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:33.497Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "254d9fd3d6c534ad357f-0b598ae6c3a400c2fcc0",
+          "file": "document-proposals.spec.ts",
+          "line": 195,
+          "column": 1
+        },
+        {
+          "title": "agent proposals retain their content author and a late application response cannot reopen revoked document content",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6098,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "[beforeHandleMessage] Document authorization or persistence failed (403)\n"
+                    },
+                    {
+                      "text": "closing connection d07f2d8f-50c3-405d-b4a1-504e52751eef (while handling 3d007c58-8891-4596-b498-99518d075124) because of exception Error: Document authorization or persistence failed (403)\n    at request \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:49:29\u001b[90m)\u001b[39m\n\u001b[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)\u001b[39m\n    at authorize \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:54:22\u001b[90m)\u001b[39m\n    at Object.beforeHandleMessage \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:150:7\u001b[90m)\u001b[39m\n    at Connection.processMessages \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mnode_modules/\u001b[4m.pnpm\u001b[24m/@hocuspocus+server@4.7.0_y-protocols@1.0.7_yjs@13.6.32__yjs@13.6.32/node_modules/\u001b[4m@hocuspocus/server\u001b[24m/src/Connection.ts:271:5\u001b[90m)\u001b[39m\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:41.768Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "254d9fd3d6c534ad357f-328c7d70a5ee43bbf802",
+          "file": "document-proposals.spec.ts",
+          "line": 260,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "document-suggestion-execution.spec.ts",
+      "file": "document-suggestion-execution.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "a committed suggestion survives response loss and restart without another invocation or proposal",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3438,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:47.926Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "001cc949019e951c5fe2-1d794f75ebc8ceb47906",
+          "file": "document-suggestion-execution.spec.ts",
+          "line": 125,
+          "column": 1
+        },
+        {
+          "title": "same-text recreation during invocation retains the captured proposal and records a stale human decision",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2361,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:51.373Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "001cc949019e951c5fe2-7a1fabfc52e4d9b3497a",
+          "file": "document-suggestion-execution.spec.ts",
+          "line": 153,
+          "column": 1
+        },
+        {
+          "title": "revoking an actual execution source during invocation prevents publication and repeat execution",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1956,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:53.742Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "001cc949019e951c5fe2-2c0a3a373175417cc618",
+          "file": "document-suggestion-execution.spec.ts",
+          "line": 167,
+          "column": 1
+        },
+        {
+          "title": "competing actual executor processes cannot dispatch the same suggestion twice",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2214,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:55.705Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "001cc949019e951c5fe2-c127d1af1980bf261a72",
+          "file": "document-suggestion-execution.spec.ts",
+          "line": 181,
+          "column": 1
+        },
+        {
+          "title": "a selection changed before dispatch records a blocker without invoking or charging",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2112,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:22:57.928Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "001cc949019e951c5fe2-4517928013eb03dcd581",
+          "file": "document-suggestion-execution.spec.ts",
+          "line": 193,
+          "column": 1
+        },
+        {
+          "title": "unchanged provider text records no proposal and frees only the observed local execution slot",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1996,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:23:00.048Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "001cc949019e951c5fe2-5346e6646f36832d8f77",
+          "file": "document-suggestion-execution.spec.ts",
+          "line": 210,
+          "column": 1
+        },
+        {
+          "title": "a dispatched run with a missing journal cannot invoke again or release an unobserved execution slot",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1938,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:23:02.052Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "001cc949019e951c5fe2-d3024a0dc9f9c89236fb",
+          "file": "document-suggestion-execution.spec.ts",
+          "line": 224,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "document-suggestion-requests.spec.ts",
+      "file": "document-suggestion-requests.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "saved selection runs an explicitly synthetic fenced suggestion and a human separately applies its attributed proposal",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12921,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:23:04.006Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ae293c185e6605c2156-531e5c3ac56f8068a5b9",
+          "file": "document-suggestion-requests.spec.ts",
+          "line": 128,
+          "column": 1
+        },
+        {
+          "title": "missing conditions and changed work prevent submission, while an unconfigured executor records a durable undispatched blocker",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7382,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:23:16.938Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ae293c185e6605c2156-e60ff7c4bc659135c8ef",
+          "file": "document-suggestion-requests.spec.ts",
+          "line": 188,
+          "column": 1
+        },
+        {
+          "title": "a condition sourced from the target draft is rejected before a request or execution can make the document inaccessible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3134,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:23:24.329Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ae293c185e6605c2156-933f63dfbd130fb1c5e1",
+          "file": "document-suggestion-requests.spec.ts",
+          "line": 218,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "engineering.spec.ts",
+      "file": "engineering.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "engineering fixture reaches a verified candidate, separate human integration and usable staged source",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 23719,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:23:27.481Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "86b5a1c8e15732d231bd-72e0f39931cab1cd9b07",
+          "file": "engineering.spec.ts",
+          "line": 22,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "execution-context.spec.ts",
+      "file": "execution-context.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "an explicitly selected accepted version becomes visible execution context and a human-refined draft becomes a new review candidate",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9843,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:23:51.227Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "22e4edc5ebabeec2f87d-ac16c10e44cb4d2315d2",
+          "file": "execution-context.spec.ts",
+          "line": 62,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "preview-boundary.spec.ts",
+      "file": "preview-boundary.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "cross-site preview redemption carries its own HttpOnly cookie through redirect, scripts, and navigation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 340,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:01.091Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "abe741b0c14f269fdf53-e6bd322912fed28d9733",
+          "file": "preview-boundary.spec.ts",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "realtime-access.spec.ts",
+      "file": "realtime-access.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "revocation closes a live document subscription and SSE, denies updates, and prevents later shared content from leaking",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2671,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:01.451Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-b74c2819fe07c7257d11",
+          "file": "realtime-access.spec.ts",
+          "line": 246,
+          "column": 1
+        },
+        {
+          "title": "offline queued CRDT edits cannot reconnect or change persisted content after membership is revoked",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1842,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "[onAuthenticate] Document authorization or persistence failed (403)\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:04.131Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-30fa2b11f2cfcd1cce98",
+          "file": "realtime-access.spec.ts",
+          "line": 279,
+          "column": 1
+        },
+        {
+          "title": "a delayed database commit sends neither peer content nor a new durable receipt before commit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1661,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:05.985Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-f1196dd1639ab62239fe",
+          "file": "realtime-access.spec.ts",
+          "line": 312,
+          "column": 1
+        },
+        {
+          "title": "a rolled-back canonical transaction cannot reach peers or survive a room restart",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1940,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "API request failed {\n  name: \u001b[32m'Error'\u001b[39m,\n  path: \u001b[32m'/api/internal/documents/8f1e2539-9051-4311-a1a7-7518ac11100f/state'\u001b[39m\n}\n"
+                    },
+                    {
+                      "text": "[beforeSync] Document authorization or persistence failed (500)\n"
+                    },
+                    {
+                      "text": "closing connection 3ee4abe3-46e3-4826-94b9-88a3a87e832d (while handling 8f1e2539-9051-4311-a1a7-7518ac11100f) because of exception Error: Document authorization or persistence failed (500)\n    at request \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:49:29\u001b[90m)\u001b[39m\n\u001b[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)\u001b[39m\n    at \u001b[90mfile:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:176:26\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:07.656Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-5a2dc1e47db27e0047b3",
+          "file": "realtime-access.spec.ts",
+          "line": 335,
+          "column": 1
+        },
+        {
+          "title": "a committed update whose response is lost replays after reconnect without a second durable revision",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1888,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "[beforeSync] Document authorization or persistence failed (503)\n"
+                    },
+                    {
+                      "text": "closing connection 127e7e8e-5007-4671-bee1-f6e7647f314d (while handling 2f1d7b78-62b1-4a09-a345-4f9be2190c75) because of exception Error: Document authorization or persistence failed (503)\n    at request \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:49:29\u001b[90m)\u001b[39m\n\u001b[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)\u001b[39m\n    at \u001b[90mfile:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:176:26\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:09.607Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-4a84670b51b5761df2e0",
+          "file": "realtime-access.spec.ts",
+          "line": 364,
+          "column": 1
+        },
+        {
+          "title": "offline concurrent insertion and deletion converge with canonical content and deletion-aware durable receipts",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2312,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:11.505Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-d3df1f13841f698b1907",
+          "file": "realtime-access.spec.ts",
+          "line": 394,
+          "column": 1
+        },
+        {
+          "title": "revoking the author while a persistence request is queued denies it before any durable or peer effect",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1537,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "[beforeSync] Document authorization or persistence failed (403)\n"
+                    },
+                    {
+                      "text": "closing connection 48336494-594d-454c-83b9-305ae9257c8c (while handling ffbc2572-9ed2-4e24-be43-ce230fcc6cd7) because of exception Error: Document authorization or persistence failed (403)\n    at request \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:49:29\u001b[90m)\u001b[39m\n\u001b[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)\u001b[39m\n    at \u001b[90mfile:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:176:26\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:13.829Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-f6d05b53f2fe3ed7a5b9",
+          "file": "realtime-access.spec.ts",
+          "line": 428,
+          "column": 1
+        },
+        {
+          "title": "a reader revoked after commit but before its response receives neither the new content nor receipt",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1610,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:15.377Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-9c5ba1cc0a2de73b36b8",
+          "file": "realtime-access.spec.ts",
+          "line": 447,
+          "column": 1
+        },
+        {
+          "title": "an authorized canonical refresh excludes a reader revoked while that refresh is queued",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2141,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:16.996Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-4e0ff429c8f31d92ffbd",
+          "file": "realtime-access.spec.ts",
+          "line": 468,
+          "column": 1
+        },
+        {
+          "title": "the last client disconnect cannot unload a pending canonical save or split the room queue on reconnect",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1987,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:19.148Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-e0dda8c6e52609b3cb00",
+          "file": "realtime-access.spec.ts",
+          "line": 497,
+          "column": 1
+        },
+        {
+          "title": "an old lost response after the last client disconnect does not poison a replacement room",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1921,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "[beforeSync] Document authorization or persistence failed (503)\n"
+                    },
+                    {
+                      "text": "closing connection dcec7b69-6efc-4465-b42a-535a7051bd64 (while handling a6bd569d-eb15-4cc3-88d4-449fb6eb131d) because of exception Error: Document authorization or persistence failed (503)\n    at request \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:49:29\u001b[90m)\u001b[39m\n\u001b[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)\u001b[39m\n    at \u001b[90mfile:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:176:26\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:21.144Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-ab2e6a40d1f44775d1b8",
+          "file": "realtime-access.spec.ts",
+          "line": 522,
+          "column": 1
+        },
+        {
+          "title": "a periodic refresh retains the shared room queue when its last client disconnects",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2726,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:23.074Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-54c6cee7999fc8ad3b0b",
+          "file": "realtime-access.spec.ts",
+          "line": 547,
+          "column": 1
+        },
+        {
+          "title": "a lost periodic refresh response cannot poison a later room with the same name",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2657,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:25.810Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-6deb73cc804049cfd87e",
+          "file": "realtime-access.spec.ts",
+          "line": 564,
+          "column": 1
+        },
+        {
+          "title": "an offline editor reconnects with an API-valid complete update larger than one megabyte",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2179,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:28.476Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8da85e70967ae76ced29-d1b3c05ad3867b5e078a",
+          "file": "realtime-access.spec.ts",
+          "line": 579,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "workspace.spec.ts",
+      "file": "workspace.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "two people share durable conversation and create revision-bound work from it",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 20460,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Traceable work 89b4ef28' })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Traceable work 89b4ef28' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Traceable work 89b4ef28' })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Traceable work 89b4ef28' })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Traceable work 89b4ef28' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Traceable work 89b4ef28' })\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/workspace.spec.ts:31:62",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/workspace.spec.ts",
+                      "column": 62,
+                      "line": 31
+                    },
+                    "snippet": "  29 |     await alex.getByLabel('Objective & acceptance conditions').fill('Prepare a requirement with an explicit acceptance example.');\n  30 |     await alex.getByRole('dialog').getByRole('button', { name: 'Create work' }).click();\n> 31 |     await expect(alex.getByRole('heading', { name: title })).toBeVisible();\n     |                                                              ^\n  32 |     await jordan.getByRole('tab', { name: /Board/ }).click();\n  33 |     await expect(jordan.getByRole('heading', { name: title })).toBeVisible();\n  34 |     await jordan.reload();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/workspace.spec.ts",
+                        "column": 62,
+                        "line": 31
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Traceable work 89b4ef28' })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Traceable work 89b4ef28' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Traceable work 89b4ef28' })\u001b[22m\n\n\n  29 |     await alex.getByLabel('Objective & acceptance conditions').fill('Prepare a requirement with an explicit acceptance example.');\n  30 |     await alex.getByRole('dialog').getByRole('button', { name: 'Create work' }).click();\n> 31 |     await expect(alex.getByRole('heading', { name: title })).toBeVisible();\n     |                                                              ^\n  32 |     await jordan.getByRole('tab', { name: /Board/ }).click();\n  33 |     await expect(jordan.getByRole('heading', { name: title })).toBeVisible();\n  34 |     await jordan.reload();\n    at /home/dakota/projects/coform/e2e/workspace.spec.ts:31:62"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:30.673Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-two-people-share-0c027-revision-bound-work-from-it/test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-two-people-share-0c027-revision-bound-work-from-it/test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-two-people-share-0c027-revision-bound-work-from-it/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-two-people-share-0c027-revision-bound-work-from-it/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/workspace.spec.ts",
+                    "column": 62,
+                    "line": 31
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-f2119eef67f0e5d85383",
+          "file": "workspace.spec.ts",
+          "line": 14,
+          "column": 1
+        },
+        {
+          "title": "collaborative edits and deletions get durable receipts and immutable accepted versions",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 19618,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Concurrent brief 521a6f58', exact: true })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Concurrent brief 521a6f58', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Concurrent brief 521a6f58', exact: true })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Concurrent brief 521a6f58', exact: true })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Concurrent brief 521a6f58', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Concurrent brief 521a6f58', exact: true })\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/workspace.spec.ts:51:75",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/workspace.spec.ts",
+                      "column": 75,
+                      "line": 51
+                    },
+                    "snippet": "  49 |     await alex.getByLabel('Document title').fill(title);\n  50 |     await alex.getByRole('button', { name: 'Create document', exact: true }).click();\n> 51 |     await expect(alex.getByRole('heading', { name: title, exact: true })).toBeVisible();\n     |                                                                           ^\n  52 |     await alex.getByRole('button', { name: 'Live editing', exact: true }).click();\n  53 |     const left = alex.getByRole('textbox', { name: 'Live document content' });\n  54 |     await expect(left).toBeEditable();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/workspace.spec.ts",
+                        "column": 75,
+                        "line": 51
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Concurrent brief 521a6f58', exact: true })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Concurrent brief 521a6f58', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Concurrent brief 521a6f58', exact: true })\u001b[22m\n\n\n  49 |     await alex.getByLabel('Document title').fill(title);\n  50 |     await alex.getByRole('button', { name: 'Create document', exact: true }).click();\n> 51 |     await expect(alex.getByRole('heading', { name: title, exact: true })).toBeVisible();\n     |                                                                           ^\n  52 |     await alex.getByRole('button', { name: 'Live editing', exact: true }).click();\n  53 |     const left = alex.getByRole('textbox', { name: 'Live document content' });\n  54 |     await expect(left).toBeEditable();\n    at /home/dakota/projects/coform/e2e/workspace.spec.ts:51:75"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:24:51.832Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-collaborative-ed-5b487-immutable-accepted-versions/test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-collaborative-ed-5b487-immutable-accepted-versions/test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-collaborative-ed-5b487-immutable-accepted-versions/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-collaborative-ed-5b487-immutable-accepted-versions/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/workspace.spec.ts",
+                    "column": 75,
+                    "line": 51
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-fcaa4de4c7b72be2c125",
+          "file": "workspace.spec.ts",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "title": "a separate client cannot retrieve or mutate the other engagement",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 453,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:25:12.213Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-8b9178138df354c7395a",
+          "file": "workspace.spec.ts",
+          "line": 89,
+          "column": 1
+        },
+        {
+          "title": "installed workspace applies an attributed suggestion to both editors and retains the accepted source version",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 19597,
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Live editing', exact: true })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Live editing', exact: true })\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/workspace.spec.ts:110:75",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/workspace.spec.ts",
+                      "column": 75,
+                      "line": 110
+                    },
+                    "snippet": "  108 |     await alex.getByLabel('Document title').fill(title);\n  109 |     await alex.getByRole('button', { name: 'Create document', exact: true }).click();\n> 110 |     await alex.getByRole('button', { name: 'Live editing', exact: true }).click();\n      |                                                                           ^\n  111 |     const left = alex.getByRole('textbox', { name: 'Live document content' });\n  112 |     await expect(left).toHaveAttribute('aria-readonly', 'false');\n  113 |     await expect(alex.getByText(/Durably saved · v\\d+/)).toBeVisible();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/workspace.spec.ts",
+                        "column": 75,
+                        "line": 110
+                      },
+                      "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Live editing', exact: true })\u001b[22m\n\n\n  108 |     await alex.getByLabel('Document title').fill(title);\n  109 |     await alex.getByRole('button', { name: 'Create document', exact: true }).click();\n> 110 |     await alex.getByRole('button', { name: 'Live editing', exact: true }).click();\n      |                                                                           ^\n  111 |     const left = alex.getByRole('textbox', { name: 'Live document content' });\n  112 |     await expect(left).toHaveAttribute('aria-readonly', 'false');\n  113 |     await expect(alex.getByText(/Durably saved · v\\d+/)).toBeVisible();\n    at /home/dakota/projects/coform/e2e/workspace.spec.ts:110:75"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:25:12.852Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-installed-worksp-ac173-the-accepted-source-version/test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-installed-worksp-ac173-the-accepted-source-version/test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-installed-worksp-ac173-the-accepted-source-version/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/workspace-installed-worksp-ac173-the-accepted-source-version/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/workspace.spec.ts",
+                    "column": 75,
+                    "line": 110
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-2ff39d6e139a0d9b445a",
+          "file": "workspace.spec.ts",
+          "line": 97,
+          "column": 1
+        },
+        {
+          "title": "manual drafts survive keyboard tab navigation and the workspace works on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 31838,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T22:25:33.043Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b163ed09f68681248ada-aa38853f13a69ea5b109",
+          "file": "workspace.spec.ts",
+          "line": 185,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-09T22:20:10.806Z",
+    "duration": 354344.85199999996,
+    "expected": 45,
+    "skipped": 0,
+    "unexpected": 4,
+    "flaky": 0
+  }
+}

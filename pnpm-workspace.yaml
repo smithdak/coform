@@ -1,0 +1,61 @@
+packages:
+  - apps/*
+  - packages/*
+  - packs/*
+verifyDepsBeforeRun: false
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+  protobufjs: true
+catalog:
+  '@tiptap/core': '3.31.3'
+  'happy-dom': '20.14.0'
+  'ws': '8.21.3'
+  '@types/ws': '8.18.1'
+  '@temporalio/activity': '1.23.0'
+  '@hocuspocus/transformer': '4.7.0'
+  '@tiptap/pm': '3.31.3'
+  '@tiptap/html': '3.31.3'
+  'typescript': '7.0.2'
+  'turbo': '2.10.12'
+  'tsx': '4.23.13'
+  'zod': '4.5.4'
+  'hono': '4.13.7'
+  '@hono/node-server': '2.1.1'
+  '@electric-sql/pglite': '0.5.8'
+  'postgres': '3.4.9'
+  'vitest': '5.0.0'
+  '@types/node': '24.10.0'
+  'react': '19.2.8'
+  'react-dom': '19.2.8'
+  '@types/react': '19.2.18'
+  '@types/react-dom': '19.2.7'
+  '@vitejs/plugin-react': '6.1.1'
+  '@tanstack/react-query': '5.102.8'
+  '@tanstack/react-router': '1.170.33'
+  'lucide-react': '1.43.0'
+  '@temporalio/client': '1.23.0'
+  '@temporalio/worker': '1.23.0'
+  '@temporalio/workflow': '1.23.0'
+  '@temporalio/testing': '1.23.0'
+  '@hocuspocus/server': '4.7.0'
+  '@hocuspocus/provider': '4.6.0'
+  'yjs': '13.6.32'
+  '@tiptap/react': '3.31.3'
+  '@tiptap/starter-kit': '3.31.3'
+  '@tiptap/extension-collaboration': '3.31.3'
+  '@playwright/test': '1.63.0'
+  'fast-check': '4.9.0'
+  'ai': '7.0.94'
+  '@ai-sdk/openai': '4.0.62'
+  'drizzle-orm': '0.45.2'
+  'vite': '8.2.2'
+minimumReleaseAgeExclude:
+  - '@ai-sdk/gateway@4.0.76'
+  - '@ai-sdk/provider-utils@5.0.37'
+  - '@ai-sdk/provider@4.0.11'
+  - '@hocuspocus/common@4.7.0'
+  - '@hocuspocus/server@4.7.0'
+  - ai@7.0.94
+  - '@ai-sdk/openai@4.0.62'
+  - '@hocuspocus/transformer@4.7.0'

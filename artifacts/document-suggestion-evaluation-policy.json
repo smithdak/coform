@@ -1,0 +1,71 @@
+{
+  "checkedAt": "2026-09-09T20:18:06.267Z",
+  "status": "passed",
+  "reason": "Four additional local evaluation attempt units for the fenced document suggestion installation and regression suite; all historical charges and zero provider-money policy retained.",
+  "before": {
+    "budget": {
+      "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+      "scope": {
+        "organizationId": "org-coform",
+        "workspaceId": "workspace-studio",
+        "clientId": "client-northstar",
+        "clientSpaceId": "space-northstar",
+        "engagementId": "eng-northstar"
+      },
+      "revision": 111,
+      "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+      "historicalUsage": "unmetered",
+      "currency": "USD",
+      "limitMinor": 0,
+      "reservedMinor": 0,
+      "observedMinor": 0,
+      "unknownUsage": false,
+      "runtimeLimitSeconds": 3600,
+      "reservedRuntimeSeconds": 0,
+      "consumedRuntimeSeconds": 2820,
+      "generationLimit": 20,
+      "reservedGenerations": 0,
+      "consumedGenerations": 20,
+      "concurrencyLimit": 2,
+      "activeReservations": 0
+    },
+    "availableRuntimeSeconds": 780,
+    "availableGenerations": 0,
+    "availableConcurrency": 2,
+    "unknownMoneyReservations": 0,
+    "activeLegacyHolds": 0
+  },
+  "after": {
+    "budget": {
+      "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+      "scope": {
+        "organizationId": "org-coform",
+        "workspaceId": "workspace-studio",
+        "clientId": "client-northstar",
+        "clientSpaceId": "space-northstar",
+        "engagementId": "eng-northstar"
+      },
+      "revision": 112,
+      "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+      "historicalUsage": "unmetered",
+      "currency": "USD",
+      "limitMinor": 0,
+      "reservedMinor": 0,
+      "observedMinor": 0,
+      "unknownUsage": false,
+      "runtimeLimitSeconds": 3600,
+      "reservedRuntimeSeconds": 0,
+      "consumedRuntimeSeconds": 2820,
+      "generationLimit": 24,
+      "reservedGenerations": 0,
+      "consumedGenerations": 20,
+      "concurrencyLimit": 2,
+      "activeReservations": 0
+    },
+    "availableRuntimeSeconds": 780,
+    "availableGenerations": 4,
+    "availableConcurrency": 2,
+    "unknownMoneyReservations": 0,
+    "activeLegacyHolds": 0
+  }
+}

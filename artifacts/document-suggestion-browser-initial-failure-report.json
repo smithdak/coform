@@ -1,0 +1,187 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/document-suggestion-requests.spec.ts",
+      "--reporter=list,json",
+      "--max-failures=1"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "document-suggestion-requests.spec.ts",
+      "file": "document-suggestion-requests.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "saved selection runs an explicitly synthetic fenced suggestion and a human separately applies its attributed proposal",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 26453,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('textbox', { name: 'Live document content' })\nExpected: \u001b[32m\"Outside note. Choose \u001b[7mprecise\u001b[27m words.\"\u001b[39m\nReceived: \u001b[31m\"Outside note. Choose \u001b[7mclear\u001b[27m words.\"\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('textbox', { name: 'Live document content' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('textbox', { name: 'Live document content' })\u001b[22m\n\u001b[2m    34 × locator resolved to <div role=\"textbox\" translate=\"no\" aria-readonly=\"true\" aria-multiline=\"true\" contenteditable=\"false\" aria-label=\"Live document content\" class=\"tiptap ProseMirror rich-editor\">…</div>\u001b[22m\n\u001b[2m       - unexpected value \"Outside note. Choose clear words.\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('textbox', { name: 'Live document content' })\nExpected: \u001b[32m\"Outside note. Choose \u001b[7mprecise\u001b[27m words.\"\u001b[39m\nReceived: \u001b[31m\"Outside note. Choose \u001b[7mclear\u001b[27m words.\"\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('textbox', { name: 'Live document content' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('textbox', { name: 'Live document content' })\u001b[22m\n\u001b[2m    34 × locator resolved to <div role=\"textbox\" translate=\"no\" aria-readonly=\"true\" aria-multiline=\"true\" contenteditable=\"false\" aria-label=\"Live document content\" class=\"tiptap ProseMirror rich-editor\">…</div>\u001b[22m\n\u001b[2m       - unexpected value \"Outside note. Choose clear words.\"\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/document-suggestion-requests.spec.ts:176:61",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/document-suggestion-requests.spec.ts",
+                      "column": 61,
+                      "line": 176
+                    },
+                    "snippet": "  174 |   const decision = jordan.getByRole('dialog'); await decision.getByRole('textbox', { name: 'Suggestion decision reason', exact: true }).fill('I reviewed the synthetic wording and choose to apply it.'); await decision.getByRole('checkbox').check();\n  175 |   await decision.getByRole('button', { name: 'Confirm apply to draft', exact: true }).click();\n> 176 |   await expect(decision).toHaveCount(0); await expect(left).toHaveText('Outside note. Choose precise words.'); await expect(right).toHaveText('Outside note. Choose precise words.');\n      |                                                             ^\n  177 |   await expect(jordan.getByText(/Durably saved · v\\d+/)).toBeVisible();\n  178 |   await expect(proposal).toContainText('Applied by Jordan Lee · Human'); await expect(proposal).toContainText('Content author: Atlas · Agent');\n  179 |   const retained = await read<{ artifact: ArtifactVersion }>(alex, `/api/artifacts/${accepted.id}`); expect(retained.artifact.body).toBe(accepted.body); expect(retained.artifact.digest).toBe(accepted.digest);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/document-suggestion-requests.spec.ts",
+                        "column": 61,
+                        "line": 176
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('textbox', { name: 'Live document content' })\nExpected: \u001b[32m\"Outside note. Choose \u001b[7mprecise\u001b[27m words.\"\u001b[39m\nReceived: \u001b[31m\"Outside note. Choose \u001b[7mclear\u001b[27m words.\"\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('textbox', { name: 'Live document content' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('textbox', { name: 'Live document content' })\u001b[22m\n\u001b[2m    34 × locator resolved to <div role=\"textbox\" translate=\"no\" aria-readonly=\"true\" aria-multiline=\"true\" contenteditable=\"false\" aria-label=\"Live document content\" class=\"tiptap ProseMirror rich-editor\">…</div>\u001b[22m\n\u001b[2m       - unexpected value \"Outside note. Choose clear words.\"\u001b[22m\n\n\n  174 |   const decision = jordan.getByRole('dialog'); await decision.getByRole('textbox', { name: 'Suggestion decision reason', exact: true }).fill('I reviewed the synthetic wording and choose to apply it.'); await decision.getByRole('checkbox').check();\n  175 |   await decision.getByRole('button', { name: 'Confirm apply to draft', exact: true }).click();\n> 176 |   await expect(decision).toHaveCount(0); await expect(left).toHaveText('Outside note. Choose precise words.'); await expect(right).toHaveText('Outside note. Choose precise words.');\n      |                                                             ^\n  177 |   await expect(jordan.getByText(/Durably saved · v\\d+/)).toBeVisible();\n  178 |   await expect(proposal).toContainText('Applied by Jordan Lee · Human'); await expect(proposal).toContainText('Content author: Atlas · Agent');\n  179 |   const retained = await read<{ artifact: ArtifactVersion }>(alex, `/api/artifacts/${accepted.id}`); expect(retained.artifact.body).toBe(accepted.body); expect(retained.artifact.digest).toBe(accepted.digest);\n    at /home/dakota/projects/coform/e2e/document-suggestion-requests.spec.ts:176:61"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T20:03:47.302Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/document-suggestion-reques-e7c5c-ies-its-attributed-proposal/test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/document-suggestion-reques-e7c5c-ies-its-attributed-proposal/test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/document-suggestion-reques-e7c5c-ies-its-attributed-proposal/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/document-suggestion-reques-e7c5c-ies-its-attributed-proposal/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/document-suggestion-requests.spec.ts",
+                    "column": 61,
+                    "line": 176
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "4ae293c185e6605c2156-531e5c3ac56f8068a5b9",
+          "file": "document-suggestion-requests.spec.ts",
+          "line": 128,
+          "column": 1
+        },
+        {
+          "title": "missing conditions and changed work prevent submission, while an unconfigured executor records a durable undispatched blocker",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4ae293c185e6605c2156-e60ff7c4bc659135c8ef",
+          "file": "document-suggestion-requests.spec.ts",
+          "line": 186,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "\u001b[31mTesting stopped early after 1 maximum allowed failures.\u001b[39m"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-09-09T20:03:46.043Z",
+    "duration": 28379.69,
+    "expected": 0,
+    "skipped": 1,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

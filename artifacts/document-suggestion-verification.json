@@ -1,0 +1,80 @@
+{
+  "checkedAt": "2026-09-09T20:25:05.275Z",
+  "status": "passed",
+  "gate": "fenced-document-suggestion-source-and-isolated-services",
+  "installed": false,
+  "source": {
+    "manifest": "artifacts/document-suggestion-source-manifest.json",
+    "files": 238,
+    "fingerprint": "633f4edbeefc7be47548f2f9c198e5051f877d2d754297e017a5146114708733"
+  },
+  "standard": {
+    "command": "pnpm check",
+    "testsPassed": 505,
+    "typecheckedPackages": 15,
+    "builtPackages": 15,
+    "packages": {
+      "@coform/workflows": 11,
+      "@coform/contracts": 25,
+      "@coform/persistence": 7,
+      "@coform/domain": 151,
+      "@coform/document-sync": 36,
+      "@coform/delivery": 38,
+      "@coform/runtime-api": 6,
+      "@coform/realtime": 1,
+      "@coform/runner": 26,
+      "@coform/web": 38,
+      "@coform/api": 128,
+      "@coform/runtime-engineering": 17,
+      "@coform/delivery-worker": 8,
+      "@coform/engineering-worker": 13
+    },
+    "packageTestConcurrency": 1,
+    "log": "artifacts/document-suggestion-source-checks.log",
+    "note": "Package tests serialized after two existing real-Git tests timed out alongside API tests. Original assertions and five-second test deadlines retained. Initial failure log archived separately."
+  },
+  "postgres": {
+    "command": "pnpm test:postgres",
+    "testsPassed": 128,
+    "durationMs": 124350,
+    "serializedFiles": true,
+    "log": "artifacts/document-suggestion-postgres-checks.log"
+  },
+  "docker": {
+    "testsPassed": 2,
+    "report": "artifacts/document-suggestion-docker-tests.json",
+    "scope": "Explicit opt-in offline build/verification/staging and absolute container deadline after supervisor death; the other 17 tests in this file were filtered and passed in the standard suite."
+  },
+  "execution": {
+    "testsPassed": 7,
+    "durationMs": 18183.984,
+    "report": "artifacts/document-suggestion-execution-report.json",
+    "scope": "Actual isolated HTTP API, executor, disk journal, persistence and WebSocket services with injected synthetic provider only: response loss, concurrent edits, same-text stale decision, revoked input, competing workers, stale pre-dispatch selection, unchanged output and missing journal accounting."
+  },
+  "browser": {
+    "testsPassed": 3,
+    "durationMs": 27806.923,
+    "report": "artifacts/document-suggestion-browser-report.json",
+    "scope": "Actual isolated Chromium/API/WebSocket: human request, synthetic result, human application, attribution, accepted-version immutability, unconfigured blocker, saved revision and independent-source rejection. Final applied-history screenshot action awaits installed full-suite run."
+  },
+  "fixtureBoundary": {
+    "testsPassed": 130,
+    "sourceFingerprint": "82abb39ddd55bd9d698ef8d880b533c943db5c49caa1108d5bfb9ed085f04d26",
+    "proof": "artifacts/document-suggestion-milestone-boundary-verification.json",
+    "report": "artifacts/document-suggestion-milestone-boundary-tests.json"
+  },
+  "explicitE2ETypecheck": [
+    "e2e/document-suggestion-execution.spec.ts",
+    "e2e/document-suggestion-requests.spec.ts"
+  ],
+  "correctedFailure": {
+    "record": "artifacts/document-suggestion-browser-initial-failure-report.json",
+    "issue": "A source derived from the target draft became cyclic after proposal application.",
+    "resolution": "Reject unsupported target-source lineage before request effects, and verify every prior reader against the prospective applied draft inside the canonical transaction; rollback the complete application on failure."
+  },
+  "limitations": [
+    "Installed actual Temporal unconfigured-provider path and final full suite remain a separate gate.",
+    "Injected provider results do not establish model quality, remote cancellation, billing conformance or paid/native execution.",
+    "Initial profile requires one saved uniform text span, independent accepted source lineage, explicit human application and fresh request for retry."
+  ]
+}

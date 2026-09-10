@@ -1,0 +1,17 @@
+{
+  "verifiedAt": "2026-09-09T13:51:36.394Z",
+  "status": "passed",
+  "workItemId": "91d93472-297c-409d-9433-acd6fd6705e3",
+  "workflowId": "prepare:91d93472-297c-409d-9433-acd6fd6705e3:2",
+  "interruptedAttempt": 1,
+  "recoveredAttempt": 2,
+  "checks": [
+    "Runner deliberately unavailable",
+    "Work persisted and Temporal reserved a run",
+    "Executing activity observed before immediate worker restart",
+    "Runner restored before lease expiry",
+    "Temporal history confirms heartbeat timeout and activity retry",
+    "Temporal workflow completed",
+    "Exactly one run; missing provider remained an explicit blocker"
+  ]
+}

@@ -1,0 +1,186 @@
+import { join } from 'node:path';
+import { z } from 'zod';
+import { EngineeringAttemptSchema, EngineeringBrokerActionSchema, EngineeringBrokerRequestSchema, EngineeringJobSchema, RepositoryCandidateReceiptSchema, ScopeSchema, type EngineeringAttempt, type EngineeringJob, type RepositoryCandidateReceipt } from '@coform/contracts';
+import { assertEngineeringEligibility } from '@coform/domain';
+import { createEngineeringCandidateStore, createLocalEnvironmentLock, digest, loadEngineeringRepositoryBase, scopeDigest, type CandidatePublicationIntent } from '@coform/delivery';
+import { createEngineeringWorkspaceStore, runDeterministicEngineeringFixture } from '@coform/runtime-engineering';
+import type { EngineeringApi } from './api.js';
+import { EngineeringApiError } from './api.js';
+import { EngineeringWorkerConfigSchema, type EngineeringWorkerConfig } from './config.js';
+import { privateDirectory, readJournal, writeJournal } from './storage.js';
+
+const JournalSchema = z.strictObject({ version: z.literal(1), jobId: z.string(), attemptId: z.string(), workerId: z.string(), scope: ScopeSchema,
+  stage: z.enum(['admitting', 'dispatched', 'checkpoint', 'publishing', 'candidate', 'settled', 'uncertain']),
+  attempt: EngineeringAttemptSchema.optional(), request: EngineeringBrokerRequestSchema.optional(), action: EngineeringBrokerActionSchema.optional(),
+  candidateOperationId: z.string().optional(), receipt: RepositoryCandidateReceiptSchema.optional(), summary: z.string().optional(),
+});
+type Journal = z.infer<typeof JournalSchema>;
+class AttemptAlreadyRecorded extends Error {}
+export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api: EngineeringApi, workerId: string, options: { clock?: () => Date; heartbeatMs?: number } = {}) {
+  const config = EngineeringWorkerConfigSchema.parse(structuredClone(rawConfig));
+  const clock = options.clock ?? (() => new Date());
+  const repositoryLock = (signal?: AbortSignal) => createLocalEnvironmentLock(join(config.candidateJournalRoot, '.repository-locks'), signal);
+  let preferObservation = false;
+  const lastObservationAttempt = new Map<string, number>();
+  function repository(job: Pick<EngineeringJob, 'repositoryId' | 'scope'>) {
+    const target = config.repositories.find((entry) => entry.id === job.repositoryId && scopeDigest(entry.scope) === scopeDigest(job.scope));
+    if (!target) throw new Error('The scoped engineering repository is not registered on this supervisor');
+    return target;
+  }
+  function compareAttempt(job: EngineeringJob, attempt: EngineeringAttempt) {
+    const target = repository(job);
+    const fixture = config.fixtures.find((entry) => entry.runtimeId === attempt.runtimeId && entry.repositoryId === target.id);
+    if (attempt.workerId !== workerId || attempt.runId !== job.id || attempt.attemptId !== job.attemptId || attempt.fencingGeneration !== job.fencingGeneration || attempt.deadlineAt !== job.executionDeadlineAt || scopeDigest(attempt.scope) !== scopeDigest(job.scope)) throw new Error('The API returned a different engineering execution binding');
+    if (!fixture || attempt.mode !== 'fixture' || attempt.status !== 'dispatched' || attempt.runtimeRevision !== fixture.runtimeRevision || attempt.adapterVersion !== fixture.adapterVersion || attempt.repositoryRevision !== target.revision || attempt.baseCommit !== target.baseCommit) throw new Error('Only the exact configured deterministic fixture and pinned repository base may execute');
+    return { target, fixture };
+  }
+  async function run(jobValue: EngineeringJob, parentSignal?: AbortSignal): Promise<EngineeringJob> {
+    let job = EngineeringJobSchema.parse(jobValue);
+    // Copy the admitted identity: an API response must not replace the proof,
+    // including by mutating a previously returned object in place.
+    const prerequisiteId = job.prerequisiteBinding?.id;
+    const prerequisiteDigest = job.prerequisiteBinding?.digest;
+    const acceptJob = (value: EngineeringJob): EngineeringJob => {
+      const current = EngineeringJobSchema.parse(value);
+      if (current.prerequisiteBinding?.id !== prerequisiteId || current.prerequisiteBinding?.digest !== prerequisiteDigest) {
+        throw new Error('The API changed the admitted prerequisite acceptance proof');
+      }
+      return current;
+    };
+    const compareCurrentAttempt = (current: EngineeringJob, attempt: EngineeringAttempt) => compareAttempt(acceptJob(current), attempt);
+    // A server-dispatched attempt is never permission to invoke a missing local session again.
+    if (job.status !== 'queued' || job.workerId || job.executionDeadlineAt) throw new Error('Existing engineering attempts require observation; they cannot be executed again');
+    const target = repository(job);
+    if (!config.fixtures.some((fixture) => fixture.repositoryId === target.id && fixture.runtimeId === job.runtimeId)) throw new Error('No operator-configured deterministic fixture matches this job');
+    await privateDirectory(config.dataRoot);
+    await privateDirectory(config.candidateJournalRoot);
+    const journalRoot = join(config.dataRoot, 'attempts'); await privateDirectory(journalRoot);
+    const path = join(journalRoot, `${digest(JSON.stringify([scopeDigest(job.scope), job.id, job.attemptId]))}.json`);
+    return createLocalEnvironmentLock(join(config.dataRoot, 'attempt-locks'), parentSignal)(job.attemptId, async () => {
+      if (await readJournal(path) !== undefined) throw new AttemptAlreadyRecorded('The durable attempt marker already exists; reconcile instead of repeating fixture execution');
+      parentSignal?.throwIfAborted();
+      let journal: Journal = { version: 1, jobId: job.id, attemptId: job.attemptId, workerId, scope: job.scope, stage: 'admitting' };
+      await writeJournal(path, journal);
+      const controller = new AbortController();
+      const cancel = () => controller.abort(parentSignal?.reason ?? new Error('Engineering supervisor stopped'));
+      parentSignal?.addEventListener('abort', cancel, { once: true }); if (parentSignal?.aborted) cancel();
+      let deadlineTimer: ReturnType<typeof setTimeout> | undefined; let heartbeatTimer: ReturnType<typeof setInterval> | undefined;
+      let heartbeat: Promise<void> = Promise.resolve(); let heartbeatBusy = false;
+      const stopHeartbeat = async () => { if (heartbeatTimer) clearInterval(heartbeatTimer); await heartbeat; };
+      let dispatched = false;
+      try {
+        const reply = await api.dispatch(job); const attempt = EngineeringAttemptSchema.parse(reply.attempt);
+        dispatched = true;
+        job = acceptJob(reply.job);
+        const { fixture } = compareCurrentAttempt(job, attempt);
+        const remaining = Date.parse(attempt.deadlineAt) - clock().getTime();
+        if (remaining <= 0 || remaining > 120_000) throw new Error('The engineering execution deadline is absent, expired or exceeds this profile');
+        const current = () => { controller.signal.throwIfAborted(); if (clock().getTime() >= Date.parse(attempt.deadlineAt)) throw new Error('The fixed engineering execution allowance expired'); };
+        deadlineTimer = setTimeout(() => controller.abort(new Error('The fixed engineering execution allowance expired')), remaining);
+        journal = { ...journal, stage: 'dispatched', attempt }; await writeJournal(path, journal);
+        const authority = await api.authority(job); await assertEngineeringEligibility({ ...authority, now: clock().toISOString() }); current();
+        heartbeatTimer = setInterval(() => {
+          if (heartbeatBusy || controller.signal.aborted) return;
+          heartbeatBusy = true;
+          heartbeat = api.heartbeat(job).then((fresh) => { compareCurrentAttempt(fresh, attempt); current(); }).catch((error: unknown) => { controller.abort(error); }).finally(() => { heartbeatBusy = false; });
+        }, options.heartbeatMs ?? 10_000);
+        const workspace = await createEngineeringWorkspaceStore({ root: join(config.dataRoot, 'workspaces'), withWorkspaceLock: createLocalEnvironmentLock(join(config.dataRoot, 'workspace-locks'), controller.signal), now: () => clock().toISOString(),
+          loadAuthority: async () => { current(); const snapshot = await api.authority(job); current(); return snapshot; },
+          loadBase: async (binding, signal) => { current(); compareCurrentAttempt(job, binding); return repositoryLock(signal)(`${scopeDigest(job.scope)}:${target.id}`, () => loadEngineeringRepositoryBase({ ...target, executionDeadlineAt: attempt.deadlineAt }, binding.baseCommit, signal)); },
+        });
+        const result = await runDeterministicEngineeringFixture({ attempt, tools: workspace, replacements: fixture.replacements, signal: controller.signal }); current();
+        journal = { ...journal, stage: 'checkpoint', request: result.request, action: result.action }; await writeJournal(path, journal);
+        const exported = await workspace.exportCheckpoint(result.request, result.action, controller.signal); current();
+        job = acceptJob(await api.checkpoint(job, { checkpoint: result.checkpoint, patchArtifact: result.patchArtifact, files: exported.files, complete: false })); current();
+        // API checkpoint advancement must retain the original request/action when exporting its exact local receipt.
+        const source = await workspace.exportCheckpoint(result.request, result.action, controller.signal); current();
+        const prepared = await api.candidateIntent(job, result.checkpoint.digest); job = acceptJob(prepared.job);
+        if (prepared.checkpoint.digest !== result.checkpoint.digest) throw new Error('The publication grant named a different immutable checkpoint');
+        journal = { ...journal, stage: 'publishing', candidateOperationId: prepared.operationId }; await writeJournal(path, journal);
+        let effectDispatched = false;
+        const candidates = createEngineeringCandidateStore({ root: config.candidateJournalRoot, bindings: [target], publisher: { id: 'service-engineering', kind: 'service' }, withRepositoryLock: repositoryLock(controller.signal), clock, signal: controller.signal, executionDeadlineAt: attempt.deadlineAt,
+          authorize: async (operation) => {
+            current(); if (operation.kind !== 'publish' || operation.input.operationId !== prepared.operationId || operation.input.checkpoint.digest !== result.checkpoint.digest) throw new Error('This worker only holds its exact candidate publication grant');
+            await api.candidateAuthority(job, prepared.operationId, effectDispatched); current();
+          },
+          recordIntent: async (intent) => {
+            current(); if (intent.kind !== 'candidate-publication') throw new Error('Development integration is a separate authority');
+            await api.candidateDispatch(job, intent); effectDispatched = true;
+            await api.candidateAuthority(job, prepared.operationId, true); current();
+          },
+        });
+        const receipt = await candidates.publish({ operationId: prepared.operationId, checkpoint: result.checkpoint, files: source.files, commit: { ...config.committer, authorName: `Coform fixture ${attempt.actor.id}`, authorEmail: `${digest(attempt.actor.id)}@fixture.coform.invalid`, timestamp: result.checkpoint.createdAt, message: `Coform deterministic fixture candidate\n\nAttempt: ${attempt.attemptId}\nCheckpoint: ${result.checkpoint.digest}` } }); current();
+        journal = { ...journal, stage: 'candidate', receipt }; await writeJournal(path, journal);
+        await stopHeartbeat(); current();
+        // All broker/Git work has completed. This API receipt alone may free the execution slot.
+        const completed = acceptJob(await api.candidate(job, receipt));
+        journal = { ...journal, stage: 'settled' }; await writeJournal(path, journal); return completed;
+      } catch (error) {
+        controller.abort(error); await stopHeartbeat();
+        const summary = error instanceof Error ? error.message : 'Engineering execution outcome requires reconciliation';
+        journal = { ...journal, stage: 'uncertain', summary }; await writeJournal(path, journal);
+        if (dispatched) {
+          try { return acceptJob(await api.blocked(job, summary)); }
+          catch { /* A rejected failure receipt cannot restore authority or release held execution time. */ }
+        }
+        throw error;
+      } finally {
+        if (deadlineTimer) clearTimeout(deadlineTimer); await stopHeartbeat(); parentSignal?.removeEventListener('abort', cancel);
+      }
+    });
+  }
+  const worker = {
+    run,
+    async runNext(signal?: AbortSignal) {
+      signal?.throwIfAborted();
+      const matches = (entry: EngineeringJob) => config.repositories.some((repository) => repository.id === entry.repositoryId && scopeDigest(repository.scope) === scopeDigest(entry.scope)) && config.fixtures.some((fixture) => fixture.repositoryId === entry.repositoryId && fixture.runtimeId === entry.runtimeId);
+      const observe = async (): Promise<EngineeringJob | undefined> => {
+        for (const job of (await api.recoverable()).filter(matches)) {
+          const now = clock().getTime();
+          if (!job.candidateOperationId || job.candidateOutcome || !job.executionDeadlineAt || Date.parse(job.executionDeadlineAt) > now || now - (lastObservationAttempt.get(job.id) ?? 0) < 30_000) continue;
+          lastObservationAttempt.set(job.id, now);
+          try { const result = await worker.reconcile(job.id, job.candidateOperationId, signal); preferObservation = false; return result; }
+          catch (error) { if (!(error instanceof EngineeringApiError) || !['RUN_ACTIVE', 'BUDGET_EXHAUSTED', 'CANDIDATE_PENDING', 'IMMUTABLE_VERSION', 'STALE_FENCE'].includes(error.code)) throw error; }
+        }
+        return undefined;
+      };
+      if (preferObservation) { const result = await observe(); if (result) return result; }
+      for (const job of (await api.queued()).filter(matches)) {
+        try { const result = await run(job, signal); preferObservation = true; return result; }
+        catch (error) { if (!(error instanceof AttemptAlreadyRecorded)) throw error; }
+      }
+      return observe();
+    },
+    async reconcile(jobId: string, operationId: string, signal?: AbortSignal): Promise<EngineeringJob> {
+      signal?.throwIfAborted();
+      await privateDirectory(config.candidateJournalRoot);
+      const original = await api.claimObservation(jobId); const target = repository(original.job); const observation = original.observation;
+      const remaining = Date.parse(observation.executionDeadlineAt) - clock().getTime();
+      if (observation.workerId !== workerId || observation.jobId !== jobId || observation.operationId !== operationId || observation.status !== 'running' || remaining <= 0 || remaining > 30_000) throw new Error('The recovery claim returned a different or expired bounded observer');
+      const controller = new AbortController(); const cancel = () => controller.abort(signal?.reason ?? new Error('Candidate observation stopped'));
+      signal?.addEventListener('abort', cancel, { once: true }); if (signal?.aborted) cancel();
+      const timer = setTimeout(() => controller.abort(new Error('The candidate observation allowance expired')), remaining);
+      const current = () => { controller.signal.throwIfAborted(); if (clock().getTime() >= Date.parse(observation.executionDeadlineAt)) throw new Error('The candidate observation allowance expired'); };
+      let originalIntent = original.intent;
+      const store = createEngineeringCandidateStore({ root: config.candidateJournalRoot, bindings: [target], publisher: { id: 'service-engineering', kind: 'service' }, withRepositoryLock: repositoryLock(controller.signal), clock, signal: controller.signal, executionDeadlineAt: observation.executionDeadlineAt,
+        authorize: async (operation) => {
+          current();
+          if (operation.kind !== 'reconcile') throw new Error('Recovery only observes the original Git operation');
+          const fresh = await api.observation(observation); current();
+          if (fresh.observation.id !== observation.id || fresh.observation.executionDeadlineAt !== observation.executionDeadlineAt || fresh.observation.workerId !== workerId || fresh.observation.fencingGeneration !== observation.fencingGeneration) throw new Error('Another observer owns this reconciliation');
+          if (originalIntent && fresh.intent?.fingerprint !== originalIntent.fingerprint) throw new Error('The historical Git intent changed');
+        }, recordIntent: async () => { throw new Error('Recovery cannot dispatch repository effects'); },
+      });
+      try {
+        if (!originalIntent) {
+          const local = await store.readIntent({ scope: original.job.scope, repositoryId: target.id, repositoryRevision: target.revision, operationId });
+          if (!local || local.kind !== 'candidate-publication') throw new Error('No durable Git effect intent is available; no filesystem outcome can be inferred');
+          current(); await api.restoreIntent(observation, local); originalIntent = local;
+        }
+        const result = await store.reconcile({ scope: original.job.scope, repositoryId: target.id, repositoryRevision: target.revision, operationId, originalIntent }); current();
+        return api.observed(observation, result.status === 'confirmed' ? { status: 'confirmed', receipt: RepositoryCandidateReceiptSchema.parse(result.receipt) } : result);
+      } finally { clearTimeout(timer); signal?.removeEventListener('abort', cancel); }
+    },
+  };
+  return worker;
+}

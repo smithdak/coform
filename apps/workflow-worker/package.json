@@ -1,0 +1,27 @@
+{
+  "name": "@coform/workflow-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@temporalio/activity": "catalog:",
+    "@coform/workflows": "workspace:*",
+    "@temporalio/client": "catalog:",
+    "@temporalio/worker": "catalog:",
+    "zod": "catalog:",
+    "@coform/contracts": "workspace:*",
+    "@coform/domain": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

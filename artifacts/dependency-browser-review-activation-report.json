@@ -1,0 +1,231 @@
+{
+  "config": {
+    "argv": [
+      "/tmp/coform-node/node_modules/node/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/dependency-plans.spec.ts",
+      "--workers=1",
+      "--reporter=list,json"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "dependency-plans.spec.ts",
+      "file": "dependency-plans.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "two humans review A→B→C, accepted evidence unlocks only B, and an unconfigured provider cannot dispatch it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 33366,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T21:58:27.495Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e0abbaa1ddacb8a02e37-a2fc36ae0354040c8f89",
+          "file": "dependency-plans.spec.ts",
+          "line": 142,
+          "column": 1
+        },
+        {
+          "title": "removing the last edge still requires an empty-selection review and cannot repurpose the previous candidate",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 37901,
+                  "error": {
+                    "message": "TimeoutError: locator.check: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.work-detail').getByRole('checkbox', { name: 'I reviewed this exact prerequisite acceptance selection.', exact: true })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.check: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.work-detail').getByRole('checkbox', { name: 'I reviewed this exact prerequisite acceptance selection.', exact: true })\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/dependency-plans.spec.ts:225:143",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/dependency-plans.spec.ts",
+                      "column": 143,
+                      "line": 225
+                    },
+                    "snippet": "  223 |   await alex.getByRole('textbox', { name: 'Deliverable content', exact: true }).fill('Ready for independent review. This new human version explicitly retains the reviewed empty prerequisite set.');\n  224 |   await expect(alex.locator('.work-detail').getByRole('button', { name: 'Publish version', exact: true })).toBeDisabled();\n> 225 |   await alex.locator('.work-detail').getByRole('checkbox', { name: 'I reviewed this exact prerequisite acceptance selection.', exact: true }).check();\n      |                                                                                                                                               ^\n  226 |   await alex.locator('.work-detail').getByRole('button', { name: 'Publish version', exact: true }).click();\n  227 |   await expect.poll(async () => (await currentWork(alex, b.workItem.id)).artifactVersionId).not.toBe(prior.artifact.id);\n  228 |   const updated = await currentWork(alex, b.workItem.id); const fresh = (await read<{ artifact: ArtifactVersion }>(alex, `/api/artifacts/${updated.artifactVersionId}`)).artifact;"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/dependency-plans.spec.ts",
+                        "column": 143,
+                        "line": 225
+                      },
+                      "message": "TimeoutError: locator.check: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.work-detail').getByRole('checkbox', { name: 'I reviewed this exact prerequisite acceptance selection.', exact: true })\u001b[22m\n\n\n  223 |   await alex.getByRole('textbox', { name: 'Deliverable content', exact: true }).fill('Ready for independent review. This new human version explicitly retains the reviewed empty prerequisite set.');\n  224 |   await expect(alex.locator('.work-detail').getByRole('button', { name: 'Publish version', exact: true })).toBeDisabled();\n> 225 |   await alex.locator('.work-detail').getByRole('checkbox', { name: 'I reviewed this exact prerequisite acceptance selection.', exact: true }).check();\n      |                                                                                                                                               ^\n  226 |   await alex.locator('.work-detail').getByRole('button', { name: 'Publish version', exact: true }).click();\n  227 |   await expect.poll(async () => (await currentWork(alex, b.workItem.id)).artifactVersionId).not.toBe(prior.artifact.id);\n  228 |   const updated = await currentWork(alex, b.workItem.id); const fresh = (await read<{ artifact: ArtifactVersion }>(alex, `/api/artifacts/${updated.artifactVersionId}`)).artifact;\n    at /home/dakota/projects/coform/e2e/dependency-plans.spec.ts:225:143"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T21:59:01.091Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-removing--e7034-pose-the-previous-candidate/test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-removing--e7034-pose-the-previous-candidate/test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-removing--e7034-pose-the-previous-candidate/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-removing--e7034-pose-the-previous-candidate/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/dependency-plans.spec.ts",
+                    "column": 143,
+                    "line": 225
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "e0abbaa1ddacb8a02e37-658c1481c469ced0a779",
+          "file": "dependency-plans.spec.ts",
+          "line": 199,
+          "column": 1
+        },
+        {
+          "title": "revocation during an authorized plan read cannot restore private dependency details from its delayed response",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6639,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T21:59:40.296Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e0abbaa1ddacb8a02e37-a1bccd56d35ab3bbf347",
+          "file": "dependency-plans.spec.ts",
+          "line": 241,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-09T21:58:26.205Z",
+    "duration": 81076.04,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

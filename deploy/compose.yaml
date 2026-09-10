@@ -1,0 +1,83 @@
+name: coform
+
+services:
+  postgres:
+    image: postgres:18.3-alpine@sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7
+    environment:
+      POSTGRES_USER: coform
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run pnpm setup:local}
+      POSTGRES_DB: coform
+    ports: ['127.0.0.1:5432:5432']
+    volumes: [postgres-data:/var/lib/postgresql]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U coform -d coform']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  temporal:
+    image: temporalio/temporal:1.6.1@sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0
+    command: ['server', 'start-dev', '--ip', '0.0.0.0', '--db-filename', '/home/temporal/temporal.db', '--ui-ip', '0.0.0.0']
+    ports: ['127.0.0.1:7233:7233', '127.0.0.1:8233:8233']
+    volumes: [temporal-home:/home/temporal]
+
+  api:
+    profiles: [app]
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    image: coform:local
+    command: ['pnpm', '--filter', '@coform/api', 'start']
+    env_file: ../.env
+    environment:
+      API_HOST: 0.0.0.0
+      DATABASE_URL: postgres://coform:${POSTGRES_PASSWORD}@postgres:5432/coform
+      WEB_DIST_DIR: /app/apps/web/dist
+      COFORM_RUNNER_URL: http://runner:3003
+    ports: ['127.0.0.1:3001:3001']
+    depends_on:
+      postgres: { condition: service_healthy }
+    volumes: [artifact-data:/app/data]
+    init: true
+
+  realtime:
+    profiles: [app]
+    image: coform:local
+    command: ['pnpm', '--filter', '@coform/realtime', 'start']
+    env_file: ../.env
+    environment:
+      REALTIME_HOST: 0.0.0.0
+      COFORM_API_URL: http://api:3001
+    ports: ['127.0.0.1:3002:3002']
+    depends_on: [api]
+    init: true
+
+  runner:
+    profiles: [app]
+    image: coform:local
+    command: ['pnpm', '--filter', '@coform/runner', 'start']
+    env_file: ../.env
+    environment:
+      COFORM_RUNNER_HOST: 0.0.0.0
+      COFORM_API_URL: http://api:3001
+      COFORM_RUNNER_DATA_DIR: /app/data/runner
+    volumes: [runner-data:/app/data]
+    depends_on: [api]
+    init: true
+
+  workflow-worker:
+    profiles: [app]
+    image: coform:local
+    command: ['pnpm', '--filter', '@coform/workflow-worker', 'start']
+    env_file: ../.env
+    environment:
+      COFORM_API_URL: http://api:3001
+      COFORM_RUNNER_URL: http://runner:3003
+      TEMPORAL_ADDRESS: temporal:7233
+    depends_on: [api, temporal, runner]
+    restart: on-failure
+    init: true
+
+volumes:
+  postgres-data:
+  temporal-home:
+  artifact-data:
+  runner-data:

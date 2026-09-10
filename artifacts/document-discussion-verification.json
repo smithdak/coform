@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-09-09T20:56:27.054Z",
+  "status": "passed",
+  "gate": "linked-document-discussion-and-public-command-session-source",
+  "installed": false,
+  "source": {
+    "manifest": "artifacts/document-discussion-source-manifest.json",
+    "files": 244,
+    "fingerprint": "448957f8523a7b972bfd2a3230f96c049ff9290f5113fd54265c55fe73d3a3ca"
+  },
+  "standard": {
+    "command": "pnpm check",
+    "testsPassed": 526,
+    "typecheckedPackages": 15,
+    "builtPackages": 15,
+    "packages": {
+      "@coform/workflows": 11,
+      "@coform/contracts": 25,
+      "@coform/persistence": 7,
+      "@coform/delivery": 38,
+      "@coform/domain": 151,
+      "@coform/document-sync": 36,
+      "@coform/runtime-api": 6,
+      "@coform/delivery-worker": 8,
+      "@coform/runner": 26,
+      "@coform/runtime-engineering": 17,
+      "@coform/realtime": 1,
+      "@coform/web": 45,
+      "@coform/api": 142,
+      "@coform/engineering-worker": 13
+    },
+    "packageTestConcurrency": 1,
+    "log": "artifacts/document-discussion-source-checks.log",
+    "note": "Unchanged valid package results reused; changed API and web packages checked and built."
+  },
+  "postgres": {
+    "command": "pnpm test:postgres",
+    "testsPassed": 142,
+    "durationMs": 130620,
+    "serializedFiles": true,
+    "log": "artifacts/document-discussion-postgres-checks.log"
+  },
+  "browser": {
+    "testsPassed": 6,
+    "durationMs": 42900.212,
+    "report": "artifacts/document-discussion-browser-report.json",
+    "scope": "Actual isolated Chromium/API/WebSocket services: attributed replies beside concurrent edits, pinned reply-origin revision, before-authorization and after-commit revocation, all held response completions, pending-save editor identity, mobile keyboard/navigation, and late reply across two authorized threads. Final full suite also covers the shared public-command session guard added after this initial six-case run."
+  },
+  "fixtureBoundary": {
+    "testsPassed": 130,
+    "sourceFingerprint": "82abb39ddd55bd9d698ef8d880b533c943db5c49caa1108d5bfb9ed085f04d26",
+    "proof": "artifacts/document-suggestion-milestone-boundary-verification.json",
+    "report": "artifacts/document-suggestion-milestone-boundary-tests.json",
+    "reused": true,
+    "note": "Verified current complete engineering-boundary source fingerprint matches the prior proof; no runtime, delivery, domain, contract or dependency change in this slice."
+  },
+  "explicitE2ETypecheck": [
+    "e2e/document-discussion.spec.ts"
+  ],
+  "sessionAuthority": {
+    "publicCommands": "Current cookie session and actor identity revalidated after the engagement lock and before source checks and cached receipts.",
+    "internalCollaboration": "Existing bearer plus explicit editor session in request body retained.",
+    "regressions": "Fourteen focused cases cover message sends/edits and fresh/cached work creation across queued logout, SQL-clock expiry and revoked membership."
+  },
+  "limitations": [
+    "The final installed image gate is separate and still pending.",
+    "Generated document setup uses explicitly synthetic service checkpoints, with no model or native account invocation.",
+    "Only the existing document-work-origin relationship opens a discussion; standalone linking and autonomous mentions are not implemented."
+  ]
+}

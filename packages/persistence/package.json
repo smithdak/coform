@@ -1,0 +1,10 @@
+{
+  "name": "@coform/persistence",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./dispatcher": "./src/dispatcher.ts" },
+  "scripts": { "build": "tsc --noEmit", "typecheck": "tsc --noEmit", "test": "vitest run --passWithNoTests" },
+  "dependencies": { "@electric-sql/pglite": "catalog:", "postgres": "catalog:", "drizzle-orm": "catalog:" },
+  "devDependencies": { "@types/node": "catalog:", "typescript": "catalog:", "vitest": "catalog:" }
+}

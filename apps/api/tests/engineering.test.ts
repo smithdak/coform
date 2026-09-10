@@ -1,0 +1,305 @@
+import { randomUUID } from 'node:crypto';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
+import {
+  ArtifactVersionSchema, EngineeringBrokerRequestSchema, EngineeringConfigurationSchema,
+  RepositoryCandidateReceiptSchema, WorkspaceCheckpointSchema,
+  engineeringCheckpointPayload, engineeringManifestPayload,
+  type ArtifactVersion, type Budget, type BudgetReservation, type EngineeringAttempt,
+  type EngineeringConfiguration, type EngineeringJob, type EngineeringObservation, type Membership, type SharedDocument, type WorkItem,
+} from '@coform/contracts';
+import { engineeringDigest, engineeringFileManifest, type EngineeringEligibilityInput } from '@coform/domain';
+import { engineeringFixture } from '../../../packages/domain/src/engineering-fixture.js';
+import { CandidatePublicationIntentSchema, engineeringCandidateRefId } from '@coform/delivery';
+import { createDatabase, getEntity, listEntities, putEntity, type Database } from '@coform/persistence';
+import { selectAcceptedRequirement } from './fixtures/requirements.js';
+import { createApp } from '../src/app.js';
+import { cedarScope, northstarScope as scope } from '../src/seed.js';
+
+const origin = 'http://localhost:5173';
+const serviceToken = 'engineering-api-fixture-service-token';
+const workerId = 'engineering-test-supervisor';
+const schema = `coform_engineering_${randomUUID().replaceAll('-', '')}`;
+let database: Database; let app: Awaited<ReturnType<typeof createApp>>; let cookie: string;
+let configuration: EngineeringConfiguration;
+type Authority = EngineeringEligibilityInput & { attempt: EngineeringAttempt };
+async function json<T>(response: Response, status = 200): Promise<T> {
+  const body = await response.json(); expect(response.status, JSON.stringify(body)).toBe(status); return body as T;
+}
+async function login(token = 'engineering-alex-token') {
+  const response = await app.request('/api/auth/session', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+  await json(response); cookie = response.headers.get('set-cookie')!.split(';')[0]!;
+}
+const request = (path: string, body?: unknown, method = body ? 'POST' : 'GET', key = randomUUID()) => app.request(`/api${path}`, { method, headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json', 'Idempotency-Key': key }, ...(body ? { body: JSON.stringify(body) } : {}) });
+const internal = (path: string, body?: unknown, key = randomUUID(), token = serviceToken) => app.request(`/api/internal/engineering${path}`, { method: body ? 'POST' : 'GET', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'Idempotency-Key': key }, ...(body ? { body: JSON.stringify(body) } : {}) });
+const fence = (job: EngineeringJob) => ({ workerId, fencingGeneration: job.fencingGeneration });
+const query = (job: EngineeringJob) => `workerId=${workerId}&fencingGeneration=${job.fencingGeneration}`;
+async function requirements() {
+  const created = await json<{ document: SharedDocument }>(await request('/engagements/eng-northstar/documents', { title: 'Synthetic engineering API requirements', content: '<p>Change the fixture heading. This protocol test does not run a model or Git.</p>' }), 201);
+  return json<{ artifact: ArtifactVersion; document: SharedDocument }>(await request(`/documents/${created.document.id}/accept`, { expectedRevision: 1 }));
+}
+async function newWork(executionKind = 'engineering', extra = {}) {
+  const work = (await json<{ workItem: WorkItem }>(await request('/engagements/eng-northstar/work-items', { title: 'Engineering API fixture', objective: 'Produce an attributed source change under explicit path authority.', assigneeId: 'agent-analyst', executionKind, ...extra }), 201)).workItem;
+  return (await selectAcceptedRequirement((path, method, body) => request(path.slice(4), body, method), work)).workItem;
+}
+const admission = (work: WorkItem, artifact: ArtifactVersion) => ({ expectedRevision: work.revision, repositoryId: configuration.repositories[0]!.id, repositoryRevision: 1, baseCommit: 'a'.repeat(40), pathPolicyVersion: configuration.repositories[0]!.pathPolicy.version, runtimeId: configuration.runtimes[0]!.id, runtimeRevision: 1, requirementsArtifactId: artifact.id });
+async function queued() {
+  const accepted = await requirements(); const work = await newWork(); const input = admission(work, accepted.artifact); const key = randomUUID();
+  const result = await json<{ job: EngineeringJob; workItem: WorkItem }>(await request(`/work-items/${work.id}/engineering`, input, 'POST', key), 201);
+  expect(await json(await request(`/work-items/${work.id}/engineering`, input, 'POST', key), 201)).toEqual(result);
+  return { ...result, accepted };
+}
+async function running() {
+  const queuedJob = await queued();
+  const result = await json<{ job: EngineeringJob; attempt: EngineeringAttempt; reservation: BudgetReservation }>(await internal(`/jobs/${queuedJob.job.id}/dispatch`, fence(queuedJob.job)));
+  return { ...queuedJob, ...result };
+}
+async function authority(job: EngineeringJob) { return (await json<{ authority: Authority }>(await internal(`/jobs/${job.id}/authority?${query(job)}`))).authority; }
+async function checkpointPayload(job: EngineeringJob, body = 'export const title = "Updated fixture";') {
+  const loaded = await authority(job);
+  const files = [{ path: 'src/client.js', kind: 'regular' as const, body }];
+  const manifest = await engineeringFileManifest(files);
+  const patchBody = JSON.stringify({ profile: 'synthetic-api-protocol', files });
+  const patchArtifact = ArtifactVersionSchema.parse({ id: randomUUID(), scope, workItemId: job.workItemId, revision: job.workRevision, sourceRevision: job.workRevision, contextBundleId: loaded.spec.contextBundleId, digest: await engineeringDigest(patchBody), body: patchBody, mediaType: 'application/vnd.coform.engineering-patch+json', createdBy: loaded.attempt.actor, contributors: [loaded.spec.work.accountableOwner, loaded.attempt.actor], attributionComplete: true, createdAt: new Date().toISOString(), audience: loaded.spec.outputAudience, durable: true });
+  const { id: _id, status: _status, checkpointId: _checkpointId, checkpointDigest: _checkpointDigest, ...binding } = loaded.attempt;
+  let checkpoint = WorkspaceCheckpointSchema.parse({ id: randomUUID(), ...binding, previousDigest: loaded.attempt.checkpointDigest ?? null, files: manifest, sourceDigest: await engineeringDigest(engineeringManifestPayload(manifest)), patchArtifactId: patchArtifact.id, patchDigest: patchArtifact.digest, contributors: patchArtifact.contributors, audience: patchArtifact.audience, durable: true, createdBy: loaded.attempt.actor, createdAt: new Date().toISOString(), digest: '0'.repeat(64) });
+  checkpoint = { ...checkpoint, digest: await engineeringDigest(engineeringCheckpointPayload(checkpoint)) };
+  return { ...fence(job), checkpoint, patchArtifact, files, complete: false as const };
+}
+async function preparedCandidate() {
+  const run = await running(); const payload = await checkpointPayload(run.job);
+  let job = (await json<{ job: EngineeringJob }>(await internal(`/jobs/${run.job.id}/checkpoint`, payload))).job;
+  const prepared = await json<{ job: EngineeringJob; operationId: string }>(await internal(`/jobs/${job.id}/candidate-intent`, { ...fence(job), checkpointDigest: payload.checkpoint.digest }));
+  job = prepared.job;
+  const initial = CandidatePublicationIntentSchema.parse({ kind: 'candidate-publication', operationId: prepared.operationId, scope, repositoryId: configuration.repositories[0]!.id, repositoryRevision: 1, location: { rootPath: '/tmp/synthetic-repository', rootIdentity: 'fixture-device:1', gitDirectory: '/tmp/synthetic-repository/.git', gitIdentity: 'fixture-device:2', configuredRef: 'refs/heads/main', integrationRef: 'refs/heads/main', effectLockPath: '/tmp/synthetic-repository/.git/coform-lock', effectLockIdentity: 'fixture-device:3' }, checkpoint: payload.checkpoint, commit: { authorName: 'Fixture Agent', authorEmail: 'fixture@invalid.local', committerName: 'Trusted Fixture Service', committerEmail: 'service@invalid.local', message: 'Synthetic protocol receipt, not actual Git execution', timestamp: new Date().toISOString() }, candidateCommit: 'b'.repeat(40), candidateRefId: engineeringCandidateRefId(payload.checkpoint), createdBy: { id: 'service-engineering', kind: 'service' }, fingerprint: '0'.repeat(64) });
+  const { fingerprint: _fingerprint, ...manifest } = initial;
+  const intent = { ...initial, fingerprint: await engineeringDigest(JSON.stringify(manifest)) };
+  const { id: _id, previousDigest: _previous, patchArtifactId: _patchId, patchDigest: _patchDigest, durable: _durable, createdBy: _creator, createdAt: _created, digest: _digest, ...binding } = payload.checkpoint;
+  const receipt = RepositoryCandidateReceiptSchema.parse({ id: randomUUID(), ...binding, operationId: intent.operationId, checkpointId: payload.checkpoint.id, checkpointDigest: payload.checkpoint.digest, candidateCommit: intent.candidateCommit, candidateRefId: intent.candidateRefId, status: 'confirmed', createdBy: intent.createdBy, observedAt: new Date().toISOString() });
+  return { ...run, job, payload, intent, receipt };
+}
+async function dispatchCandidate(result: Awaited<ReturnType<typeof preparedCandidate>>) {
+  return json(await internal(`/jobs/${result.job.id}/candidate-dispatch`, { ...fence(result.job), operationId: result.intent.operationId, intent: result.intent }));
+}
+beforeAll(async () => { database = await createDatabase(process.env['TEST_DATABASE_URL'] ? { url: process.env['TEST_DATABASE_URL'], schema } : {}); }, 30_000);
+beforeEach(async () => {
+  await database.query('TRUNCATE entities,sessions,outbox,command_receipts,document_updates,operation_journal RESTART IDENTITY');
+  const fixture = await engineeringFixture(); const observedAt = new Date(Date.now() - 60_000).toISOString();
+  configuration = EngineeringConfigurationSchema.parse({ repositories: [{ ...fixture.repository, scope, name: 'Explicit protocol fixture repository' }, { ...fixture.repository, id: 'foreign-repository', scope: cedarScope, name: 'Another client repository' }], runtimes: [{ ...fixture.runtime, scope }], conformance: [{ record: { ...fixture.conformance, scope, observedAt, expiresAt: new Date(Date.now() + 3600_000).toISOString(), recordedBy: { id: 'human-alex', kind: 'human' } }, evidence: fixture.conformanceEvidence.map((artifact) => ({ ...artifact, scope, createdBy: { id: 'human-alex', kind: 'human' }, audience: ['human-alex'], createdAt: observedAt })) }] });
+  app = await createApp({ database, webOrigin: origin, serviceToken: 'general-service-test-token', deliveryServiceToken: 'delivery-service-test-token', engineeringServiceToken: serviceToken, engineering: configuration, sessionTokens: { 'engineering-alex-token': 'human-alex', 'engineering-morgan-token': 'human-morgan' } });
+  await login();
+});
+afterEach(() => { vi.useRealTimers(); });
+afterAll(async () => { if (process.env['TEST_DATABASE_URL']) await database.query(`DROP SCHEMA "${schema}" CASCADE`); await database.close(); });
+
+test('isolates the supervisor credential and categorically rejects native configuration', async () => {
+  expect((await internal('/jobs', undefined, randomUUID(), 'general-service-test-token')).status).toBe(401);
+  expect((await internal('/jobs', undefined, randomUUID(), 'delivery-service-test-token')).status).toBe(401);
+  expect((await request('/internal/engineering/jobs')).status).toBe(401);
+  await expect(createApp({ database, webOrigin: origin, sessionTokens: {}, seedSample: false, engineering: { ...configuration, runtimes: [{ ...configuration.runtimes[0]!, mode: 'native' }] } })).rejects.toThrow('Native execution is unavailable');
+  await expect(createApp({ database, webOrigin: origin, sessionTokens: {}, seedSample: false, engineeringServiceToken: serviceToken, serviceToken })).rejects.toThrow('must be distinct');
+});
+
+test('keeps engineering work out of the document dispatcher and requires legacy document work to select conditions', async () => {
+  let work = await newWork();
+  work = (await json<{ workItem: WorkItem }>(await request(`/work-items/${work.id}`, { expectedRevision: work.revision, status: 'ready' }, 'PATCH'))).workItem;
+  const post = (current: WorkItem) => app.request('/api/internal/runs', { method: 'POST', headers: { Authorization: 'Bearer general-service-test-token', 'Content-Type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify({ workItemId: current.id, expectedRevision: current.revision }) });
+  expect((await post(work)).status).toBe(409);
+  const legacy = (await getEntity<WorkItem>(database, 'work', 'work-discovery'))!;
+  const ready = { ...legacy, status: 'ready' as const }; await putEntity(database, 'work', ready);
+  expect(ready.executionKind).toBeUndefined(); expect((await post(ready)).status).toBe(409);
+  const selected = (await selectAcceptedRequirement((path, method, body) => request(path.slice(4), body, method), ready)).workItem;
+  const prepared = (await json<{ workItem: WorkItem }>(await request(`/work-items/${selected.id}`, { expectedRevision: selected.revision, status: 'ready' }, 'PATCH'))).workItem;
+  expect((await post(prepared)).status).toBe(201);
+});
+
+test('reserves once, charges once at dispatch, and preserves the worker and absolute deadline', async () => {
+  const { job: queuedJob } = await queued();
+  let account = (await listEntities<Budget>(database, 'execution-budget', scope.engagementId))[0]!;
+  expect(account).toMatchObject({ reservedRuntimeSeconds: 120, consumedRuntimeSeconds: 0, reservedGenerations: 1 });
+  const first = await json<{ job: EngineeringJob; reservation: BudgetReservation }>(await internal(`/jobs/${queuedJob.id}/dispatch`, fence(queuedJob)));
+  const second = await json<{ job: EngineeringJob }>(await internal(`/jobs/${queuedJob.id}/dispatch`, fence(queuedJob)));
+  expect(second.job.executionDeadlineAt).toBe(first.job.executionDeadlineAt);
+  expect((await internal(`/jobs/${queuedJob.id}/dispatch`, { ...fence(queuedJob), workerId: 'other-worker' })).status).toBe(409);
+  const heartbeat = await json<{ job: EngineeringJob }>(await internal(`/jobs/${queuedJob.id}/heartbeat`, fence(queuedJob)));
+  expect(heartbeat.job.executionDeadlineAt).toBe(first.job.executionDeadlineAt);
+  account = (await listEntities<Budget>(database, 'execution-budget', scope.engagementId))[0]!;
+  expect(account).toMatchObject({ reservedRuntimeSeconds: 0, consumedRuntimeSeconds: 120, consumedGenerations: 1, activeReservations: 1 });
+  expect(first.reservation.moneyStatus).toBe('not-applicable');
+});
+
+test('serves the exact recorded engineering condition context under current original source access', async () => {
+  const { job } = await queued();
+  const result = await request(`/engineering/jobs/${job.id}/context`);
+  const { spec, contextBundle } = await json<{ spec: EngineeringEligibilityInput['spec']; contextBundle: EngineeringEligibilityInput['contextBundle'] }>(result);
+  expect(spec.work.businessBinding).toEqual(job.businessBinding);
+  for (const selected of spec.work.businessBinding!.requirements) expect(contextBundle.sources.find((entry) => entry.id === selected.artifactVersionId)?.body).toContain('requested business outcome');
+  const condition = (await getEntity<ArtifactVersion>(database, 'artifact', spec.work.businessBinding!.requirements[0]!.artifactVersionId))!;
+  const source = JSON.parse(condition.body) as { source: { artifactVersionId: string } };
+  const artifact = (await getEntity<ArtifactVersion>(database, 'artifact', source.source.artifactVersionId))!;
+  await putEntity(database, 'artifact', { ...artifact, audience: artifact.audience.filter((actor) => actor !== 'human-alex') });
+  expect((await request(`/engineering/jobs/${job.id}/context`)).status).toBe(403);
+});
+
+test('rejects stale, cross-client, unaccepted, and cyclic sources before creating an attempt', async () => {
+  const accepted = await requirements(); const work = await newWork(); const input = admission(work, accepted.artifact);
+  expect((await request(`/work-items/${work.id}/engineering`, { ...input, repositoryId: 'foreign-repository' })).status).toBe(403);
+  expect((await request(`/work-items/${work.id}/engineering`, { ...input, baseCommit: 'c'.repeat(40) })).status).toBe(409);
+  expect((await request(`/work-items/${work.id}/engineering`, { ...input, hostPath: '/etc' })).status).toBe(400);
+  const unaccepted = { ...accepted.artifact, id: randomUUID() }; await putEntity(database, 'artifact', unaccepted, true);
+  expect((await request(`/work-items/${work.id}/engineering`, { ...input, requirementsArtifactId: unaccepted.id })).status).toBe(409);
+  await putEntity(database, 'document', { ...accepted.document, workItemId: work.id });
+  expect((await request(`/work-items/${work.id}/engineering`, input)).status).toBe(403);
+  expect(await listEntities(database, 'engineering-job')).toHaveLength(0);
+  expect(await listEntities(database, 'budget-reservation')).toHaveLength(0);
+});
+
+test('rechecks source audience before authority, checkpoint, queued-job reads, and cached heartbeat', async () => {
+  const run = await running(); const payload = await checkpointPayload(run.job); const key = randomUUID();
+  await json(await internal(`/jobs/${run.job.id}/heartbeat`, fence(run.job), key));
+  await putEntity(database, 'artifact', { ...run.accepted.artifact, audience: ['human-jordan'] });
+  expect((await internal(`/jobs/${run.job.id}/heartbeat`, fence(run.job), key)).status).toBe(403);
+  expect((await internal(`/jobs/${run.job.id}/checkpoint`, payload)).status).toBe(403);
+  expect((await internal(`/jobs/${run.job.id}/authority?${query(run.job)}`)).status).toBe(403);
+  expect((await request(`/engineering/jobs/${run.job.id}`)).status).toBe(403);
+  expect((await json<{ jobs: EngineeringJob[] }>(await request('/engagements/eng-northstar/engineering'))).jobs).toHaveLength(0);
+  await json(await internal('/jobs'));
+  expect((await getEntity<EngineeringJob>(database, 'engineering-job', run.job.id))?.status).toBe('blocked');
+  expect((await getEntity<BudgetReservation>(database, 'budget-reservation', run.job.budgetReservationId))?.status).toBe('uncertain');
+});
+
+test('broker requests bind current file action digest, path policy, and real reservation ownership', async () => {
+  const { job } = await running(); const loaded = await authority(job);
+  const { id: _id, status: _status, ...binding } = loaded.attempt;
+  const action = { operation: 'repository.readFiles' as const, paths: ['src/client.js'] };
+  const brokerRequest = EngineeringBrokerRequestSchema.parse({ id: randomUUID(), ...binding, operation: action.operation, expectedCheckpointDigest: null, bodyDigest: await engineeringDigest(JSON.stringify(action)) });
+  expect((await internal(`/jobs/${job.id}/authority`, { request: brokerRequest, action })).status).toBe(200);
+  expect((await internal(`/jobs/${job.id}/authority`, { request: brokerRequest, action: { ...action, paths: ['secret.env'] } })).status).toBe(409);
+  expect((await internal(`/jobs/${job.id}/authority`, { request: { ...brokerRequest, budgetReservationId: 'forged' }, action })).status).toBe(409);
+});
+
+test('checks immutable patch attribution and anchors while keeping intermediate execution active', async () => {
+  const { job } = await running(); const payload = await checkpointPayload(job); const key = randomUUID();
+  expect((await internal(`/jobs/${job.id}/checkpoint`, { ...payload, complete: true })).status).toBe(400);
+  expect((await internal(`/jobs/${job.id}/checkpoint`, { ...payload, patchArtifact: { ...payload.patchArtifact, body: 'forged' } })).status).toBe(409);
+  const result = await json<{ job: EngineeringJob }>(await internal(`/jobs/${job.id}/checkpoint`, payload, key));
+  expect(await json(await internal(`/jobs/${job.id}/checkpoint`, payload, key))).toEqual(result);
+  expect(result.job.status).toBe('running');
+  expect((await getEntity<BudgetReservation>(database, 'budget-reservation', job.budgetReservationId))?.status).toBe('dispatched');
+  expect((await internal(`/jobs/${job.id}/checkpoint`, payload)).status).toBe(409);
+  const next = await checkpointPayload(result.job, 'export const title = "Second checkpoint";');
+  expect((await internal(`/jobs/${job.id}/checkpoint`, next)).status).toBe(200);
+});
+
+test('requires full durable Git intent before candidate effect and validates its exact receipt', async () => {
+  const run = await preparedCandidate(); const { job, receipt, intent, payload } = run;
+  expect((await internal(`/jobs/${job.id}/candidate-authority?${query(job)}&operationId=${intent.operationId}`)).status).toBe(200);
+  expect((await internal(`/jobs/${job.id}/candidate-authority?${query(job)}&operationId=${intent.operationId}&effect=true`)).status).toBe(409);
+  expect((await internal(`/jobs/${job.id}/candidate`, { ...fence(job), receipt })).status).toBe(409);
+  expect((await internal(`/jobs/${job.id}/checkpoint`, { ...payload, checkpoint: { ...payload.checkpoint, id: randomUUID() } })).status).toBe(409);
+  await dispatchCandidate(run);
+  expect((await internal(`/jobs/${job.id}/candidate-authority?${query(job)}&operationId=${intent.operationId}&effect=true`)).status).toBe(200);
+  expect((await internal(`/jobs/${job.id}/candidate`, { ...fence(job), receipt: { ...receipt, candidateCommit: 'd'.repeat(40) } })).status).toBe(409);
+  const key = randomUUID(); const result = await json<{ job: EngineeringJob }>(await internal(`/jobs/${job.id}/candidate`, { ...fence(job), receipt }, key));
+  expect(await json(await internal(`/jobs/${job.id}/candidate`, { ...fence(job), receipt }, key))).toEqual(result);
+  expect(result.job).toMatchObject({ status: 'verifying', candidateReceiptId: receipt.id, candidateCommit: receipt.candidateCommit });
+  const work = (await getEntity<WorkItem>(database, 'work', job.workItemId))!;
+  expect(work).toMatchObject({ status: 'verifying', customerAcceptance: 'pending', artifactVersionId: payload.patchArtifact.id });
+  expect((await getEntity<BudgetReservation>(database, 'budget-reservation', job.budgetReservationId))?.status).toBe('reconciled');
+  expect(await listEntities(database, 'decision')).toHaveLength(0);
+  expect(JSON.stringify(await json(await request(`/engineering/jobs/${job.id}`)))).not.toContain('/tmp/');
+  await login('engineering-morgan-token');
+  expect((await request(`/engineering/candidates/${receipt.id}`)).status).toBe(403);
+});
+
+test('holds a fenced worker slot and prevents a new attempt until candidate observation resolves uncertainty', async () => {
+  const run = await preparedCandidate(); await dispatchCandidate(run);
+  await json(await internal(`/jobs/${run.job.id}/blocked`, { ...fence(run.job), summary: 'Synthetic lost publication response; inspect the original target.' }));
+  let work = (await getEntity<WorkItem>(database, 'work', run.job.workItemId))!;
+  expect((await request(`/work-items/${work.id}/engineering`, admission(work, run.accepted.artifact))).status).toBe(409);
+  expect((await getEntity<BudgetReservation>(database, 'budget-reservation', run.job.budgetReservationId))?.status).toBe('uncertain');
+  expect((await internal(`/jobs/${run.job.id}/candidate-reconciliation/claim`, { workerId })).status).toBe(409);
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(Date.now() + 125_000);
+  const { observation } = await json<{ observation: EngineeringObservation }>(await internal(`/jobs/${run.job.id}/candidate-reconciliation/claim`, { workerId }));
+  const observer = { workerId, fencingGeneration: observation.fencingGeneration };
+  const observed = await json<{ intent: unknown }>(await internal(`/jobs/${run.job.id}/candidate-reconciliation?operationId=${run.intent.operationId}&workerId=${workerId}&fencingGeneration=${observation.fencingGeneration}`));
+  expect(observed.intent).toEqual(run.intent);
+  await json(await internal(`/jobs/${run.job.id}/candidate-reconciliation`, { ...observer, operationId: run.intent.operationId, result: 'not-published' }));
+  work = (await getEntity<WorkItem>(database, 'work', run.job.workItemId))!;
+  expect((await request(`/work-items/${work.id}/engineering`, admission(work, run.accepted.artifact))).status).toBe(201);
+});
+
+test('records recovered candidate truth without repeating publication after lease expiry', async () => {
+  const run = await preparedCandidate(); await dispatchCandidate(run);
+  await putEntity(database, 'engineering-job', { ...run.job, leaseExpiresAt: new Date(Date.now() - 1000).toISOString() });
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(Date.now() + 125_000);
+  const { observation } = await json<{ observation: EngineeringObservation }>(await internal(`/jobs/${run.job.id}/candidate-reconciliation/claim`, { workerId }));
+  const observer = { workerId, fencingGeneration: observation.fencingGeneration };
+  await json(await internal(`/jobs/${run.job.id}/candidate-reconciliation?operationId=${run.intent.operationId}&workerId=${workerId}&fencingGeneration=${observation.fencingGeneration}`));
+  expect((await internal(`/jobs/${run.job.id}/candidate-authority?${query(run.job)}&operationId=${run.intent.operationId}&effect=true`)).status).toBe(409);
+  await json(await internal(`/jobs/${run.job.id}/candidate-reconciliation`, { ...observer, operationId: run.intent.operationId, result: 'confirmed', receipt: run.receipt }));
+  expect((await getEntity<EngineeringJob>(database, 'engineering-job', run.job.id))?.candidateOutcome).toBe('confirmed');
+  expect((await getEntity<WorkItem>(database, 'work', run.job.workItemId))?.customerAcceptance).toBe('pending');
+  expect(await listEntities(database, 'engineering-candidate')).toHaveLength(1);
+});
+
+test('fences engineering on handoff and rejects prior worker replay', async () => {
+  const run = await running();
+  await json(await request(`/work-items/${run.job.workItemId}`, { expectedRevision: run.job.workRevision, assigneeId: 'human-alex', reason: 'Human takeover of the engineering work.' }, 'PATCH'));
+  const changed = (await getEntity<EngineeringJob>(database, 'engineering-job', run.job.id))!;
+  expect(changed.fencingGeneration).toBeGreaterThan(run.job.fencingGeneration);
+  expect((await internal(`/jobs/${run.job.id}/heartbeat`, fence(run.job))).status).toBe(409);
+  const membership = (await getEntity<Membership>(database, 'membership', 'membership-alex'))!;
+  await putEntity(database, 'membership', { ...membership, revokedAt: new Date().toISOString() });
+  expect((await request(`/engineering/jobs/${run.job.id}`)).status).toBe(403);
+});
+
+test('candidate observation has a separate bounded reservation and cannot reuse another observer worker', async () => {
+  const run = await preparedCandidate(); await dispatchCandidate(run);
+  await json(await internal(`/jobs/${run.job.id}/blocked`, { ...fence(run.job), summary: 'Unknown candidate response.' }));
+  expect((await internal(`/jobs/${run.job.id}/candidate-reconciliation/claim`, { workerId })).status).toBe(409);
+  expect((await json<{ jobs: EngineeringJob[] }>(await internal('/jobs?status=blocked'))).jobs).toHaveLength(0);
+  expect((await getEntity<BudgetReservation>(database, 'budget-reservation', run.job.budgetReservationId))?.status).toBe('uncertain');
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(Date.now() + 125_000);
+  expect((await json<{ jobs: EngineeringJob[] }>(await internal('/jobs?status=blocked'))).jobs.map((job) => job.id)).toEqual([run.job.id]);
+  const key = randomUUID();
+  const result = await json<{ observation: EngineeringObservation }>(await internal(`/jobs/${run.job.id}/candidate-reconciliation/claim`, { workerId }, key));
+  expect(await json(await internal(`/jobs/${run.job.id}/candidate-reconciliation/claim`, { workerId }, key))).toEqual(result);
+  const held = (await getEntity<BudgetReservation>(database, 'budget-reservation', result.observation.budgetReservationId))!;
+  expect(held).toMatchObject({ executionKind: 'engineering-reconcile', runtimeSeconds: 30, generationUnits: 0, workerId, status: 'dispatched' });
+  expect(held.id).not.toBe(run.job.budgetReservationId);
+  expect((await getEntity<BudgetReservation>(database, 'budget-reservation', run.job.budgetReservationId))?.status).toBe('reconciled');
+  expect((await internal(`/jobs/${run.job.id}/candidate-reconciliation/claim`, { workerId: 'new-worker' })).status).toBe(409);
+  expect((await internal(`/jobs/${run.job.id}/candidate-reconciliation?operationId=${run.intent.operationId}&workerId=new-worker&fencingGeneration=${result.observation.fencingGeneration}`)).status).toBe(409);
+  vi.setSystemTime(Date.now() + 35_000);
+  const next = await json<{ observation: EngineeringObservation }>(await internal(`/jobs/${run.job.id}/candidate-reconciliation/claim`, { workerId: 'new-worker' }));
+  expect(next.observation.fencingGeneration).toBeGreaterThan(result.observation.fencingGeneration);
+  expect(next.observation.budgetReservationId).not.toBe(held.id);
+  expect((await listEntities<Budget>(database, 'execution-budget', scope.engagementId))[0]).toMatchObject({ consumedRuntimeSeconds: 180, consumedGenerations: 1 });
+});
+
+test('an authorized observer can restore the original private intent without restoring publication authority', async () => {
+  const run = await preparedCandidate();
+  await json(await internal(`/jobs/${run.job.id}/blocked`, { ...fence(run.job), summary: 'Local durable intent exists but its API dispatch response was lost.' }));
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(Date.now() + 125_000);
+  const result = await json<{ observation: EngineeringObservation; intent: unknown }>(await internal(`/jobs/${run.job.id}/candidate-reconciliation/claim`, { workerId }));
+  expect(result.intent).toBeNull();
+  const observer = { workerId, fencingGeneration: result.observation.fencingGeneration, operationId: run.intent.operationId };
+  expect((await internal(`/jobs/${run.job.id}/candidate-reconciliation/intent`, { ...observer, intent: { ...run.intent, fingerprint: 'f'.repeat(64) } })).status).toBe(409);
+  await json(await internal(`/jobs/${run.job.id}/candidate-reconciliation/intent`, { ...observer, intent: run.intent }));
+  expect((await internal(`/jobs/${run.job.id}/candidate-authority?${query(run.job)}&operationId=${run.intent.operationId}&effect=true`)).status).toBe(409);
+  const key = randomUUID(); const completed = await json(await internal(`/jobs/${run.job.id}/candidate-reconciliation`, { ...observer, result: 'confirmed', receipt: run.receipt }, key));
+  expect(await json(await internal(`/jobs/${run.job.id}/candidate-reconciliation`, { ...observer, result: 'confirmed', receipt: run.receipt }, key))).toEqual(completed);
+});
+
+test('original candidate observation remains available to its requester after the executing agent loses membership', async () => {
+  const run = await preparedCandidate(); await dispatchCandidate(run);
+  await json(await internal(`/jobs/${run.job.id}/blocked`, { ...fence(run.job), summary: 'Unknown original publication result; only observation may recover it.' }));
+  const agentMembership = (await listEntities<Membership>(database, 'membership', scope.engagementId)).find((member) => member.actorId === 'agent-analyst')!;
+  await putEntity(database, 'membership', { ...agentMembership, revokedAt: new Date().toISOString() });
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(Date.now() + 125_000);
+  const { observation } = await json<{ observation: EngineeringObservation }>(await internal(`/jobs/${run.job.id}/candidate-reconciliation/claim`, { workerId }));
+  await json(await internal(`/jobs/${run.job.id}/candidate-reconciliation`, { workerId, fencingGeneration: observation.fencingGeneration, operationId: run.intent.operationId, result: 'confirmed', receipt: run.receipt }));
+  expect((await getEntity<EngineeringJob>(database, 'engineering-job', run.job.id))?.candidateOutcome).toBe('confirmed');
+  expect((await internal(`/jobs/${run.job.id}/candidate-authority?${query(run.job)}&operationId=${run.intent.operationId}&effect=true`)).status).toBe(409);
+  expect((await getEntity<WorkItem>(database, 'work', run.job.workItemId))?.customerAcceptance).toBe('pending');
+});

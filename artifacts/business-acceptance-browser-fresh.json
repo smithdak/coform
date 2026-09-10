@@ -1,0 +1,45 @@
+{
+  "kind": "configured-business-acceptance-browser",
+  "source": "Playwright embedded report.json read before the full suite started",
+  "imageManifestDigest": "sha256:b26d1288974fd504eda851bad16ea3e92367a8abe8e75dd8a88cfde0d6f53864",
+  "fixturePath": "data/business-acceptance/fixture.json",
+  "fixtureBinding": "browser",
+  "freshExecution": true,
+  "durationMs": 68725.46299999999,
+  "stats": {
+    "total": 1,
+    "expected": 1,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "ok": true
+  },
+  "tests": [
+    {
+      "file": "e2e/engineering.spec.ts",
+      "title": "engineering fixture reaches a verified candidate, separate human integration and usable staged source",
+      "durationMs": 68060,
+      "startedAt": "2026-09-09T18:01:48.854Z",
+      "outcome": "expected"
+    }
+  ],
+  "observations": [
+    "Exact condition and original accepted source bodies/digests in execution context",
+    "Real fixture Git candidate and protected Docker build",
+    "Separate explicit human development integration and staging authorization",
+    "Customer acceptance pending immediately after staging",
+    "Independent Jordan preview ticket, rendered heading, actual button interaction and navigation",
+    "Jordan condition-specific passing evidence and explicit customer acceptance"
+  ],
+  "screenshots": [
+    "artifacts/screenshots/engineering-candidate.png",
+    "artifacts/screenshots/engineering-integration-authorization.png",
+    "artifacts/screenshots/engineering-staged-result.png",
+    "artifacts/screenshots/engineering-staged-mobile.png",
+    "artifacts/screenshots/engineering-business-decision.png"
+  ],
+  "limitations": [
+    "Deterministic operator-configured fixture; no model or native provider execution",
+    "Subsequent full-suite engineering scenario resumes these recorded effects"
+  ]
+}

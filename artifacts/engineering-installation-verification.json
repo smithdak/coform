@@ -1,0 +1,75 @@
+{
+  "verifiedAt": "2026-09-09 17:14:22 UTC",
+  "status": "passed",
+  "milestone": "deterministic-engineering-through-private-staging",
+  "image": "sha256:6ac5a1232d8a92b066aa3b1565baf16ecaa787412bff6e2ecc3dcdf393aae750",
+  "imageConfigDigest": "sha256:c2deebc5699a541c494ad9119df1ac73e3dbb908d545a49fb2b766d262606dd4",
+  "topology": {
+    "composeServices": 6,
+    "applicationContainersOnRecordedImage": 4,
+    "separateHostSupervisors": [
+      "engineering",
+      "delivery"
+    ],
+    "apiOrigin": "http://localhost:3001",
+    "previewOrigin": "http://127.0.0.2:3004"
+  },
+  "checks": {
+    "standard": {
+      "command": "pnpm check",
+      "testsPassed": 302,
+      "typecheckedPackages": 14,
+      "builtPackages": 14,
+      "typecheckedOperatorScripts": 7,
+      "note": "Final source check includes derived artifact/evidence authorization and both delivery retry UI corrections. Unchanged package checks reused valid local Turborepo results."
+    },
+    "postgres": {
+      "command": "node --import tsx scripts/test-postgres.ts",
+      "testsPassed": 75,
+      "note": "Final API source after the derived artifact/evidence correction; subsequent implementation changes were in the web UI and operator scripts."
+    },
+    "additionalDocker": {
+      "testsPassed": 2,
+      "note": "Actual cached-image build and independent container deadline after host supervisor termination."
+    },
+    "fixtureBoundary": {
+      "report": "artifacts/engineering-boundary-verification.json",
+      "testsPassed": 106,
+      "sourceFingerprint": "8426befdbf48789fca779833794759ce3e47ce756133a9886d3510361f413eac"
+    },
+    "browser": {
+      "scenariosPassed": 11,
+      "failures": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "durationMilliseconds": 83726.343,
+      "report": "playwright-report/index.html",
+      "deliveryRetrySeconds": 19.8,
+      "engineeringResumeSeconds": 9.2
+    },
+    "freshEngineering": {
+      "report": "artifacts/engineering-verification.json",
+      "originalImage": "sha256:1b09cd04e8e0aed870830c916186f3fb4ac7fdb5e9163a0082a824756f39fa3c",
+      "chargedRuntimeSeconds": 300,
+      "attempts": 2,
+      "reservations": 4,
+      "remainingActiveReservations": 0,
+      "resumeReusedOriginalOperations": true
+    },
+    "freshEngineeringBrowser": {
+      "durationSeconds": 29.8,
+      "originalImage": "sha256:1b09cd04e8e0aed870830c916186f3fb4ac7fdb5e9163a0082a824756f39fa3c",
+      "note": "A separate repository performed actual source changes, build, human integration, staging, preview click/navigation, and cookie separation. The final suite reused those existing operations."
+    }
+  },
+  "limits": {
+    "syntheticSource": true,
+    "deterministicFixture": true,
+    "nativeAccountExecution": false,
+    "modelCalls": 0,
+    "externalDeployment": false,
+    "customerAcceptance": "pending",
+    "completeArchitectureCertified": false
+  },
+  "next": "Preserve immutable accepted business conditions separately from protected delivery checks; require explicit condition-specific evidence for customer acceptance."
+}

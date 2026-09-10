@@ -1,0 +1,266 @@
+{
+  "kind": "fenced-document-suggestion-full-browser-suite",
+  "image": "sha256:cc7cb3d735194ff57bb7fc714f18d0f03d2581eb9f80a8f878c370e2c9129d83",
+  "sourceFingerprint": "633f4edbeefc7be47548f2f9c198e5051f877d2d754297e017a5146114708733",
+  "fixturePath": "data/business-acceptance/fixture.json",
+  "deliveryEnabled": true,
+  "engineeringEnabled": true,
+  "engineeringResumedExistingAcceptedRecords": true,
+  "durationMs": 278839.52499999997,
+  "startTime": "2026-09-09T20:28:22.619Z",
+  "stats": {
+    "total": 40,
+    "startTime": "2026-09-09T20:28:22.619Z",
+    "duration": 278839.52499999997,
+    "expected": 40,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0,
+    "ok": true
+  },
+  "tests": [
+    {
+      "file": "budget-display.spec.ts",
+      "title": "the real account projection appears read-only in Overview and work details and refreshes after a policy event",
+      "durationMs": 3297,
+      "outcome": "expected"
+    },
+    {
+      "file": "delivery.spec.ts",
+      "title": "exact committed source is built, verified, human-authorized and usable on the separate staging host",
+      "durationMs": 38696,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-proposal-sync.spec.ts",
+      "title": "an attributed agent suggestion reaches both live editors only after human application while accepted artifacts stay immutable",
+      "durationMs": 2734,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-proposal-sync.spec.ts",
+      "title": "identical text recreated inside the original span records one stale decision without changing the live draft",
+      "durationMs": 2221,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-proposal-sync.spec.ts",
+      "title": "a pending stale-client update merges with a committed proposal after response loss and never duplicates its application",
+      "durationMs": 2619,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-proposals.spec.ts",
+      "title": "two editors durably clear all text and immediately retype without changing an accepted version",
+      "durationMs": 4235,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-proposals.spec.ts",
+      "title": "anchored human suggestions preserve peer edits, require explicit decisions, and keep accepted versions immutable",
+      "durationMs": 8813,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-proposals.spec.ts",
+      "title": "agent proposals retain their content author and a late application response cannot reopen revoked document content",
+      "durationMs": 6591,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "a committed suggestion survives response loss and restart without another invocation or proposal",
+      "durationMs": 3341,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "same-text recreation during invocation retains the captured proposal and records a stale human decision",
+      "durationMs": 2710,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "revoking an actual execution source during invocation prevents publication and repeat execution",
+      "durationMs": 1861,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "competing actual executor processes cannot dispatch the same suggestion twice",
+      "durationMs": 2129,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "a selection changed before dispatch records a blocker without invoking or charging",
+      "durationMs": 2186,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "unchanged provider text records no proposal and frees only the observed local execution slot",
+      "durationMs": 2065,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "a dispatched run with a missing journal cannot invoke again or release an unobserved execution slot",
+      "durationMs": 2049,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-suggestion-requests.spec.ts",
+      "title": "saved selection runs an explicitly synthetic fenced suggestion and a human separately applies its attributed proposal",
+      "durationMs": 14058,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-suggestion-requests.spec.ts",
+      "title": "missing conditions and changed work prevent submission, while an unconfigured executor records a durable undispatched blocker",
+      "durationMs": 7155,
+      "outcome": "expected"
+    },
+    {
+      "file": "document-suggestion-requests.spec.ts",
+      "title": "a condition sourced from the target draft is rejected before a request or execution can make the document inaccessible",
+      "durationMs": 3280,
+      "outcome": "expected"
+    },
+    {
+      "file": "engineering.spec.ts",
+      "title": "engineering fixture reaches a verified candidate, separate human integration and usable staged source",
+      "durationMs": 20121,
+      "outcome": "expected"
+    },
+    {
+      "file": "execution-context.spec.ts",
+      "title": "an explicitly selected accepted version becomes visible execution context and a human-refined draft becomes a new review candidate",
+      "durationMs": 9777,
+      "outcome": "expected"
+    },
+    {
+      "file": "preview-boundary.spec.ts",
+      "title": "cross-site preview redemption carries its own HttpOnly cookie through redirect, scripts, and navigation",
+      "durationMs": 324,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "revocation closes a live document subscription and SSE, denies updates, and prevents later shared content from leaking",
+      "durationMs": 2932,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "offline queued CRDT edits cannot reconnect or change persisted content after membership is revoked",
+      "durationMs": 2083,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a delayed database commit sends neither peer content nor a new durable receipt before commit",
+      "durationMs": 1737,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a rolled-back canonical transaction cannot reach peers or survive a room restart",
+      "durationMs": 2106,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a committed update whose response is lost replays after reconnect without a second durable revision",
+      "durationMs": 2191,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "offline concurrent insertion and deletion converge with canonical content and deletion-aware durable receipts",
+      "durationMs": 2385,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "revoking the author while a persistence request is queued denies it before any durable or peer effect",
+      "durationMs": 1532,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a reader revoked after commit but before its response receives neither the new content nor receipt",
+      "durationMs": 1679,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "an authorized canonical refresh excludes a reader revoked while that refresh is queued",
+      "durationMs": 2172,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "the last client disconnect cannot unload a pending canonical save or split the room queue on reconnect",
+      "durationMs": 1940,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "an old lost response after the last client disconnect does not poison a replacement room",
+      "durationMs": 1903,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a periodic refresh retains the shared room queue when its last client disconnects",
+      "durationMs": 2665,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a lost periodic refresh response cannot poison a later room with the same name",
+      "durationMs": 2648,
+      "outcome": "expected"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "an offline editor reconnects with an API-valid complete update larger than one megabyte",
+      "durationMs": 2138,
+      "outcome": "expected"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "two people share durable conversation and create revision-bound work from it",
+      "durationMs": 17598,
+      "outcome": "expected"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "collaborative edits and deletions get durable receipts and immutable accepted versions",
+      "durationMs": 35796,
+      "outcome": "expected"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "a separate client cannot retrieve or mutate the other engagement",
+      "durationMs": 405,
+      "outcome": "expected"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "installed workspace applies an attributed suggestion to both editors and retains the accepted source version",
+      "durationMs": 33823,
+      "outcome": "expected"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "manual drafts survive keyboard tab navigation and the workspace works on mobile",
+      "durationMs": 18186,
+      "outcome": "expected"
+    }
+  ],
+  "rawReportPath": "artifacts/document-suggestion-browser-full-report.json",
+  "htmlReportPath": "playwright-report/index.html",
+  "sourceCorrectionsDuringFinalInstalledRun": false
+}

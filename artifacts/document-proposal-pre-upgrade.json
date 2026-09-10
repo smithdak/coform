@@ -1,0 +1,67 @@
+{
+  "capturedAt": "2026-09-09T18:58:40.590Z",
+  "purpose": "Retain actual legacy synchronized state and its immutable accepted artifact before the canonical proposal image upgrade.",
+  "document": {
+    "id": "document-brief",
+    "scope": {
+      "clientId": "client-northstar",
+      "workspaceId": "workspace-studio",
+      "engagementId": "eng-northstar",
+      "clientSpaceId": "space-northstar",
+      "organizationId": "org-coform"
+    },
+    "title": "Campaign publishing brief",
+    "content": "<h1>Campaign publishing brief</h1><p>This is a sample starting brief. Replace these assumptions with evidence from your client.</p><h2>Objective</h2><p>Make it easier for the team to prepare, review, and publish a campaign with a clear record of approval.</p><h2>Questions to resolve</h2><ul><li><p>Who owns content review and final approval?</p></li><li><p>Which systems publish the campaign today?</p></li><li><p>What evidence is required before release?</p></li></ul><p></p>",
+    "revision": 3,
+    "updatedAt": "2026-09-09T16:38:13.566Z",
+    "updatedBy": {
+      "id": "human-alex",
+      "kind": "human"
+    },
+    "contributors": [
+      {
+        "id": "human-alex",
+        "kind": "human"
+      }
+    ],
+    "durableRevision": 3,
+    "acceptedArtifactId": "ae449cbe-102e-4b80-ae5e-6769e8e583d3",
+    "attributionComplete": false,
+    "collaborationEnabled": true
+  },
+  "artifact": {
+    "id": "ae449cbe-102e-4b80-ae5e-6769e8e583d3",
+    "body": "<h1>Campaign publishing brief</h1><p>This is a sample starting brief. Replace these assumptions with evidence from your client.</p><h2>Objective</h2><p>Make it easier for the team to prepare, review, and publish a campaign with a clear record of approval.</p><h2>Questions to resolve</h2><ul><li><p>Who owns content review and final approval?</p></li><li><p>Which systems publish the campaign today?</p></li><li><p>What evidence is required before release?</p></li></ul><p></p>",
+    "scope": {
+      "clientId": "client-northstar",
+      "workspaceId": "workspace-studio",
+      "engagementId": "eng-northstar",
+      "clientSpaceId": "space-northstar",
+      "organizationId": "org-coform"
+    },
+    "digest": "80ff77e8fa6b0cb5fb4bf1109ccf6766b7e576ff6fd34c4060d511d4d3f52f27",
+    "bodyRef": "v1/623189a9e177a949af71b2dba5799357467e979ce9904f1ae61214ccbdffa855/7724ef5f67db0d1c9e8780288d11d1dcd305380749971e5771d68a182a21c151/7ff045f3039093c201660b85a5a7ad957abb5f4e9f92629841bd1a5b199cc2d4/80ff77e8fa6b0cb5fb4bf1109ccf6766b7e576ff6fd34c4060d511d4d3f52f27/body",
+    "durable": true,
+    "audience": [
+      "human-alex",
+      "agent-analyst",
+      "human-jordan"
+    ],
+    "revision": 3,
+    "createdAt": "2026-09-09T16:38:25.750Z",
+    "createdBy": {
+      "id": "human-alex",
+      "kind": "human"
+    },
+    "mediaType": "text/html",
+    "documentId": "document-brief",
+    "contributors": [
+      {
+        "id": "human-alex",
+        "kind": "human"
+      }
+    ],
+    "sourceRevision": 3,
+    "attributionComplete": false
+  }
+}

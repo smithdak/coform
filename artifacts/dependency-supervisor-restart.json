@@ -1,0 +1,19 @@
+{
+  "stoppedAt": "2026-09-09T22:16:41.595991+00:00",
+  "graceful": true,
+  "oldParentPids": [
+    1859095,
+    1859121
+  ],
+  "oldChildPids": [
+    1859133,
+    1859145
+  ],
+  "journalsPreserved": true,
+  "restartedAt": "2026-09-09T22:18:25.623714+00:00",
+  "engineeringWorkerId": "engineering-local:1a7de740-e002-4494-afed-2cff792fcbe4",
+  "deliveryWorkerId": "delivery-local",
+  "engineeringSessionId": 34782,
+  "deliverySessionId": 6968,
+  "sourceFingerprint": "5913fbab227d73d94be4647ef75728dad8786eb8bcdb52f85f7feedec02f4429"
+}

@@ -1,0 +1,302 @@
+{
+  "config": {
+    "argv": [
+      "/tmp/coform-node/node_modules/node/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/document-discussion.spec.ts",
+      "--max-failures=1",
+      "--reporter=list,json"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "document-discussion.spec.ts",
+      "file": "document-discussion.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "two people keep one attributed thread beside a shared live draft without changing its work or accepted version",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10268,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T20:47:14.836Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-ed3d86692271f9f08954",
+          "file": "document-discussion.spec.ts",
+          "line": 120,
+          "column": 1
+        },
+        {
+          "title": "a reply-origin document shows the current discussion and exact pinned historical message separately",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4891,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T20:47:27.273Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-451f70a8fd8547359624",
+          "file": "document-discussion.spec.ts",
+          "line": 147,
+          "column": 1
+        },
+        {
+          "title": "revocation hides discussion and delayed responses before authorization cannot restore it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6008,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "[beforeHandleMessage] Document authorization or persistence failed (403)\n"
+                    },
+                    {
+                      "text": "closing connection 5525b53a-f470-4e4b-b1d7-bf27d6ca259e (while handling bc663b1d-4b24-44d9-bb9e-6d621aac133d) because of exception Error: Document authorization or persistence failed (403)\n    at request \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:49:29\u001b[90m)\u001b[39m\n\u001b[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)\u001b[39m\n    at authorize \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:54:22\u001b[90m)\u001b[39m\n    at Object.beforeHandleMessage \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:150:7\u001b[90m)\u001b[39m\n    at Connection.processMessages \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mnode_modules/\u001b[4m.pnpm\u001b[24m/@hocuspocus+server@4.7.0_y-protocols@1.0.7_yjs@13.6.32__yjs@13.6.32/node_modules/\u001b[4m@hocuspocus/server\u001b[24m/src/Connection.ts:271:5\u001b[90m)\u001b[39m\n    at \u001b[90mfile:///home/dakota/projects/coform/\u001b[39mnode_modules/\u001b[4m.pnpm\u001b[24m/@hocuspocus+server@4.7.0_y-protocols@1.0.7_yjs@13.6.32__yjs@13.6.32/node_modules/\u001b[4m@hocuspocus/server\u001b[24m/src/ClientConnection.ts:281:4\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-09-09T20:47:32.177Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-fede0fb31fff89e52a3f",
+          "file": "document-discussion.spec.ts",
+          "line": 163,
+          "column": 72
+        },
+        {
+          "title": "revocation hides discussion and delayed responses after commit cannot restore it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5970,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "[beforeHandleMessage] Document authorization or persistence failed (403)\n"
+                    },
+                    {
+                      "text": "closing connection c0b8d6c1-c254-46ce-bb7c-ac74fd2f72d3 (while handling 04cb4a73-5e5f-43ba-9b9f-9a365f2f7cbe) because of exception Error: Document authorization or persistence failed (403)\n    at request \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:49:29\u001b[90m)\u001b[39m\n\u001b[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)\u001b[39m\n    at authorize \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:54:22\u001b[90m)\u001b[39m\n    at Object.beforeHandleMessage \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:150:7\u001b[90m)\u001b[39m\n    at Connection.processMessages \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mnode_modules/\u001b[4m.pnpm\u001b[24m/@hocuspocus+server@4.7.0_y-protocols@1.0.7_yjs@13.6.32__yjs@13.6.32/node_modules/\u001b[4m@hocuspocus/server\u001b[24m/src/Connection.ts:271:5\u001b[90m)\u001b[39m\n    at \u001b[90mfile:///home/dakota/projects/coform/\u001b[39mnode_modules/\u001b[4m.pnpm\u001b[24m/@hocuspocus+server@4.7.0_y-protocols@1.0.7_yjs@13.6.32__yjs@13.6.32/node_modules/\u001b[4m@hocuspocus/server\u001b[24m/src/ClientConnection.ts:281:4\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-09-09T20:47:38.197Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-a51546f10f20909e9687",
+          "file": "document-discussion.spec.ts",
+          "line": 163,
+          "column": 72
+        },
+        {
+          "title": "pane changes preserve a pending live edit, and keyboard replies plus guarded navigation work on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6853,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T20:47:44.179Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-43a63c67ea168313a511",
+          "file": "document-discussion.spec.ts",
+          "line": 206,
+          "column": 1
+        },
+        {
+          "title": "a successful reply delayed across a document switch cannot clear a different thread draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7261,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T20:47:51.043Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-4ab5cf55d07aff9c8acd",
+          "file": "document-discussion.spec.ts",
+          "line": 237,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-09T20:47:13.570Z",
+    "duration": 42900.212,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

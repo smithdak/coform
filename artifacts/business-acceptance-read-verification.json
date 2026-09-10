@@ -1,0 +1,23 @@
+{
+  "phase": "business acceptance image after primary smoke and safe resumption",
+  "checkedAt": "2026-09-09T18:03:08.174Z",
+  "image": "sha256:b26d1288974fd504eda851bad16ea3e92367a8abe8e75dd8a88cfde0d6f53864",
+  "results": [
+    {
+      "path": "/api/engagements/eng-northstar",
+      "elapsedMs": 1256,
+      "workItems": 24,
+      "events": 200
+    },
+    {
+      "path": "/api/engagements/eng-northstar/engineering",
+      "elapsedMs": 48,
+      "jobs": 4
+    },
+    {
+      "path": "/api/engagements/eng-northstar/delivery",
+      "elapsedMs": 337,
+      "jobs": 26
+    }
+  ]
+}

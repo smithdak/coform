@@ -1,0 +1,68 @@
+{
+  "verifiedAt": "2026-09-10T12:50:08.718639+00:00",
+  "status": "source-checks-passed-installation-pending",
+  "milestone": "durable-dispatcher-progress-in-progress",
+  "source": {
+    "manifest": "artifacts/dispatcher-precommit-source-manifest.json",
+    "files": 288,
+    "fingerprint": "3e17807404ce0b8544ae5b2833d1bb00d1db38ec7ff4b72b2cde384e824225e3"
+  },
+  "checks": {
+    "sourceCommand": "pnpm check",
+    "packageTestsPassed": 661,
+    "packages": {
+      "@coform/contracts": 34,
+      "@coform/persistence": 7,
+      "@coform/workflows": 11,
+      "@coform/delivery": 38,
+      "@coform/domain": 179,
+      "@coform/document-sync": 36,
+      "@coform/runtime-api": 6,
+      "@coform/workflow-worker": 19,
+      "@coform/runtime-engineering": 17,
+      "@coform/delivery-worker": 11,
+      "@coform/runner": 38,
+      "@coform/web": 70,
+      "@coform/api": 177,
+      "@coform/realtime": 1,
+      "@coform/engineering-worker": 17
+    },
+    "localSetupTestsPassed": 3,
+    "localSetupCommand": "node --import tsx scripts/local-dispatcher-config.test.ts",
+    "totalSourceTestsPassed": 664,
+    "typecheckedPackages": 15,
+    "builtPackages": 15,
+    "focusedPostgresTestsPassed": 18,
+    "focusedPgliteTestsPassed": 14,
+    "postgresOnlyExcludedFromPglite": 4,
+    "workerTestsPassed": 19
+  },
+  "logs": {
+    "artifacts/dispatcher-precommit-checks.log": {
+      "sha256": "6503f7cdda7f0c3f9e1228802bda34e5ba9ec4d03cf3cc66fde300c10fffc0cb",
+      "retainedLocally": true
+    },
+    "artifacts/dispatcher-local-setup-tests.log": {
+      "sha256": "4c4c0bd252c079850cdc59a883957acd2772e0f3217a77c0cdebbb7171a97819",
+      "retainedLocally": true
+    },
+    "artifacts/dispatcher-postgres-checks.log": {
+      "sha256": "cdb098c763500ceec5508eae3b55ed507d2fc282fce6d04e1fe4817f19887561",
+      "retainedLocally": true
+    },
+    "artifacts/dispatcher-api-checks.log": {
+      "sha256": "ef211d03dc079f4eb2b28c76995f8c8a66bc774817efd59cf9883593248642f8",
+      "retainedLocally": true
+    }
+  },
+  "testRunnerNote": "Root local-setup checks were rerun directly through node:test to show all three named cases after replacing the file-isolated invocation. The final package script uses that direct invocation.",
+  "installedMilestone": "artifacts/dependency-installation-verification.json",
+  "notYetVerified": [
+    "Isolated actual Temporal restart and accepted-start response loss for durable dispatcher",
+    "Failed admission across worker/API restart followed by same-ID recovery",
+    "New dispatcher image installation and retained-data/browser checks"
+  ],
+  "installedDatabaseModified": false,
+  "providerInvocations": 0,
+  "finalFormattingOnlyChanges": "Removed redundant EOF blank lines and allowed intentional Markdown hard breaks in Git whitespace checks."
+}

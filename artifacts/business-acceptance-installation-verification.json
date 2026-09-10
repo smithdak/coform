@@ -1,0 +1,119 @@
+{
+  "verifiedAt": "2026-09-09T18:07:39.514Z",
+  "status": "passed",
+  "milestone": "accepted-business-conditions-through-private-staging-and-independent-customer-decision",
+  "image": "sha256:b26d1288974fd504eda851bad16ea3e92367a8abe8e75dd8a88cfde0d6f53864",
+  "imageConfigDigest": "sha256:f28296e65291e89898f0f23754cb4b00c4cec68d6b3e11b4f7520f15b83b01a4",
+  "imageManifestDigest": "sha256:dc59f44d034800a902367ed7f73c255f7722a8301d67e29d61da5ba5432ef4fd",
+  "topology": {
+    "composeServices": 6,
+    "applicationContainersOnRecordedImage": 4,
+    "separateHostSupervisors": [
+      "engineering",
+      "delivery"
+    ],
+    "apiOrigin": "http://localhost:3001",
+    "previewOrigin": "http://127.0.0.2:3004"
+  },
+  "source": {
+    "manifest": "artifacts/business-acceptance-source-manifest.json",
+    "files": 199,
+    "fingerprint": "ab09a62a940ef6c27d25fa965d3eb32856be00835afead45f482ce26a54c3b9e",
+    "note": "Verified source before subsequent document work; operator PostgreSQL harness serialization/timeout changed after image build, production sources unchanged."
+  },
+  "checks": {
+    "standard": {
+      "command": "pnpm check",
+      "testsPassed": 352,
+      "typecheckedPackages": 14,
+      "builtPackages": 14,
+      "explicitlyTypecheckedOperatorScripts": 10,
+      "importedAdditionalOperatorScript": "business-acceptance-proof.ts",
+      "note": "Valid unchanged Turborepo package checks reused; final API suite includes source authorization and immutable historical receipt regressions."
+    },
+    "postgres": {
+      "command": "node --import tsx scripts/test-postgres.ts",
+      "testsPassed": 93,
+      "durationMs": 109890,
+      "note": "Actual PostgreSQL. Files serialized because all test schemas share advisory lock identities; 15-second test harness timeout covers multi-command stories. Runtime lease/deadline and within-test concurrent command assertions unchanged."
+    },
+    "docker": {
+      "testsPassed": 2,
+      "scope": [
+        "actual offline Docker build, HTTP verification and staging",
+        "reserved container deadline independently enforced after supervisor termination"
+      ]
+    },
+    "fixtureBoundary": {
+      "testsPassed": 130,
+      "sourceFingerprint": "76527502e11544e5a1a825207d33c307bb32e307f87541678c81b4d1b67dee58",
+      "proof": "artifacts/business-acceptance-milestone-boundary-verification.json",
+      "report": "artifacts/business-acceptance-milestone-boundary-tests.json"
+    },
+    "isolatedDocumentUI": {
+      "testsPassed": 1,
+      "scope": "Condition creation/acceptance/selection, synthetic document execution, coauthor submission, independent evidence and explicit customer decision"
+    },
+    "installedReadOnlyUI": {
+      "status": "passed",
+      "mobileWidth": 390,
+      "horizontalOverflow": false,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "historicalCodeAndReleasesVisible": true,
+      "screenshots": "artifacts/screenshots/business-readonly-*"
+    },
+    "installedFreshBrowser": {
+      "testsPassed": 1,
+      "scenarioDurationMs": 68060,
+      "totalDurationMs": 68725.46299999999,
+      "record": "artifacts/business-acceptance-browser-fresh.json"
+    },
+    "installedFullBrowser": {
+      "testsPassed": 11,
+      "totalDurationMs": 119787.136,
+      "failures": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "record": "artifacts/business-acceptance-browser-full.json",
+      "rawReport": "artifacts/business-acceptance-browser-full-report.json"
+    },
+    "authorizedReadLatency": {
+      "record": "artifacts/business-acceptance-read-verification.json",
+      "note": "Point observations with retained local history, not load or service objective proof."
+    }
+  },
+  "actualServiceFlow": {
+    "record": "artifacts/business-acceptance-verification-fresh.json",
+    "durationMs": 45944,
+    "workItemId": "48d07d9a-f0be-4e69-8753-0bfc2e6d8d73",
+    "candidateCommit": "db7eb40069710f1c7ac6551cde69cb5680a921bf",
+    "releaseJobId": "aad5b3e7-9245-4b02-b94d-dd4458f10887",
+    "customerDecisionId": "036a12c3-5aa0-4548-9283-b549f6e14bd2",
+    "exactConditionAndSourceInContext": true,
+    "businessBindingPreservedThroughDelivery": true,
+    "protectedOnlyAcceptanceDenied": true,
+    "customerPendingAfterStaging": true,
+    "independentBrowserEvidenceAndExplicitCustomerDecision": true,
+    "finalWorkStatus": "completed",
+    "finalCustomerAcceptance": "accepted",
+    "chargedRuntimeSeconds": 300,
+    "consumedAttempts": 2,
+    "activeReservationsAtCompletion": 0
+  },
+  "safeResumption": {
+    "record": "artifacts/business-acceptance-resumption-verification.json",
+    "durationMs": 15629,
+    "sameOperations": true,
+    "sameEvidenceAndDecision": true,
+    "sameChargedAllowance": true,
+    "repositoryReset": false
+  },
+  "limitations": [
+    "Synthetic operator-configured deterministic execution and synthetic human identities/decisions; no real customer approval.",
+    "No model calls, native account invocation, or external deployment.",
+    "Protected deployment checks are separate from human business evidence.",
+    "Live attributed document proposals, native adapter conformance, automatic business evaluators, and the full architecture remain unfinished."
+  ],
+  "earlierMilestone": "artifacts/engineering-installation-verification.json"
+}

@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { DeliveryJobSchema, EnvironmentRegistrationSchema, type DeliveryJob } from '@coform/delivery';
+import { EngineeringJobSchema, WorkItemSchema } from '@coform/contracts';
+import { deliveryStatus, engineeringBuildCandidateIsCurrent, hasIntegrationReceipt, IntegrationReceipt, isIntegrationOperation, requiredDeliveryWorkRevision } from './Delivery';
+
+const scope = { organizationId: 'org-fixture', workspaceId: 'workspace-fixture', clientId: 'client-fixture', clientSpaceId: 'space-fixture', engagementId: 'eng-fixture' };
+const digest = 'a'.repeat(64);
+const baseCommit = 'b'.repeat(40);
+const candidateCommit = 'c'.repeat(40);
+const files = [{ path: 'index.html', digest, byteLength: 1 }];
+const businessBinding = { schemaVersion: 1 as const, requirements: [{ requirementId: 'condition-fixture', versionId: 'business-outcome@1', artifactVersionId: 'condition-artifact-fixture', digest, acceptanceId: 'condition-acceptance-fixture' }], planRevision: 3, policyVersion: 'business-policy@1' };
+function fixture(): DeliveryJob {
+  const engineeringCandidate = {
+    id: 'candidate-receipt-fixture', scope, specId: 'spec-fixture', specDigest: digest, workItemId: 'work-fixture', workRevision: 2,
+    runId: 'engineering-job-fixture', attemptId: 'engineering-attempt-fixture', actor: { id: 'agent-fixture', kind: 'agent' },
+    runtimeId: 'runtime-fixture', runtimeRevision: 1, adapterVersion: 'fixture@1', mode: 'fixture', conformanceId: 'conformance-fixture',
+    repositoryId: 'repository-fixture', repositoryRevision: 1, baseCommit, contextBundleId: 'context-fixture', contextBundleDigest: digest,
+    budgetReservationId: 'reservation-fixture', grantId: 'grant-fixture', grantGeneration: 1, workspaceId: 'source-workspace-fixture',
+    workerId: 'worker-fixture', fencingGeneration: 1, deadlineAt: '2026-09-09T12:02:00.000Z', operationId: 'publication-fixture',
+    checkpointId: 'checkpoint-fixture', checkpointDigest: digest, candidateCommit, candidateRefId: 'private-ref-fixture',
+    sourceDigest: digest, files, contributors: [{ id: 'agent-fixture', kind: 'agent' }], audience: ['human-fixture'], status: 'confirmed',
+    createdBy: { id: 'service-fixture', kind: 'service' }, observedAt: '2026-09-09T12:00:00.000Z',
+  };
+  return DeliveryJobSchema.parse({
+    id: 'integration-job-fixture', scope, revision: 1, kind: 'integrate', status: 'succeeded', summary: 'Explicit display fixture.',
+    workItemId: 'work-fixture', workRevision: 3, requestedBy: { id: 'human-fixture', kind: 'human' }, repositoryId: 'repository-fixture', repositoryRevision: 1,
+    environmentId: 'environment-fixture', environmentRevision: 1, verificationProfileDigest: digest, requirementVersions: ['served-files@1'], planRevision: 1,
+    policyVersion: 'policy@1', businessBinding, requirementsArtifactId: 'requirements-fixture', requirementsDigest: digest, baseCommit, candidateCommit,
+    grantId: 'integration-grant-fixture', fencingGeneration: 1, createdAt: '2026-09-09T12:00:00.000Z', updatedAt: '2026-09-09T12:00:00.000Z',
+    engineeringCandidate, candidate: { id: 'snapshot-fixture', scope, repositoryId: 'repository-fixture', baseCommit, candidateCommit, sourceDigest: digest, files, snapshotRef: 'snapshot-fixture' },
+    output: { record: { id: 'build-fixture', scope, candidateId: 'snapshot-fixture', sourceDigest: digest, profileVersion: 'offline-node-build@1', imageDigest: digest, artifactDigest: digest, files, exitCode: 0, logDigest: digest }, files: [{ path: 'index.html', body: 'x' }], log: 'Display fixture only' },
+    verification: { id: 'verification-fixture', scope, buildId: 'build-fixture', candidateId: 'snapshot-fixture', artifactDigest: digest, sourceDigest: digest, profileVersion: 'static-campaign-verifier@1', profileDigest: digest, verifier: { id: 'verifier-fixture', kind: 'service' }, checks: [{ requirementVersion: 'served-files@1', result: 'passed' }], logDigest: digest },
+    operationId: 'integration-operation-fixture', integrationReceipt: { id: 'integration-receipt-fixture', operationId: 'integration-operation-fixture', scope, repositoryId: 'repository-fixture', repositoryRevision: 1, baseCommit, candidateCommit, candidateReceiptId: engineeringCandidate.id, checkpointDigest: digest, sourceDigest: digest, authorizationId: 'human-authorization-fixture', buildId: 'build-fixture', verificationId: 'verification-fixture', artifactDigest: digest, status: 'confirmed', observedAt: '2026-09-09T12:01:00.000Z' },
+  });
+}
+
+// These records test UI claims only; real Git/Docker effects are verified separately.
+describe('separate development integration display', () => {
+  it('labels Git integration distinctly from staging and preserves pending customer acceptance', () => {
+    const job = fixture();
+    expect(deliveryStatus(job).label).toBe('Integration confirmed');
+    const html = renderToStaticMarkup(<IntegrationReceipt job={job} />);
+    expect(html).toContain(candidateCommit);
+    expect(html).toContain('Staging release and customer acceptance remain separate decisions.');
+    expect(html).not.toContain('Promotion receipt');
+    expect(isIntegrationOperation(job)).toBe(true);
+    expect(isIntegrationOperation({ ...job, kind: 'reconcile', sourceIntegrationJobId: job.id })).toBe(true);
+  });
+
+  it('does not claim integration without the receipt for the exact checkpoint, build, and evidence', () => {
+    const original = fixture();
+    const { integrationReceipt: _receipt, ...missing } = original;
+    expect(hasIntegrationReceipt(missing)).toBe(false);
+    expect(deliveryStatus(missing).label).toBe('Result incomplete');
+    for (const changed of [{ checkpointDigest: 'd'.repeat(64) }, { buildId: 'other-build' }, { verificationId: 'other-evidence' }, { candidateCommit: baseCommit }]) {
+      const job = { ...original, integrationReceipt: { ...original.integrationReceipt!, ...changed } };
+      expect(hasIntegrationReceipt(job)).toBe(false);
+      expect(renderToStaticMarkup(<IntegrationReceipt job={job} />)).toBe('');
+    }
+  });
+
+  it('keeps nonintegration reconciliation separate from a successful ref update', () => {
+    const { integrationReceipt: _receipt, ...original } = fixture();
+    const job: DeliveryJob = { ...original, kind: 'reconcile', sourceIntegrationJobId: original.id, reconciliation: 'not-integrated' };
+    expect(deliveryStatus(job).label).toBe('Not integrated');
+    expect(deliveryStatus({ ...job, status: 'uncertain' }).label).toBe('Needs reconciliation');
+    expect(renderToStaticMarkup(<IntegrationReceipt job={job} />)).toBe('');
+    expect(deliveryStatus({ ...fixture(), status: 'dispatched' }).label).toBe('Integrating');
+  });
+
+  it('holds retry admission until the work projection catches up with recorded delivery revisions', () => {
+    const blocked: DeliveryJob = { ...fixture(), kind: 'build', status: 'blocked', workRevision: 2, resultWorkRevision: 3 };
+    const latest = requiredDeliveryWorkRevision(blocked.workItemId, [blocked, { ...blocked, workItemId: 'unrelated-work', workRevision: 90, resultWorkRevision: 91 }]);
+    expect(latest).toBe(3);
+    expect(1 < latest).toBe(true);
+    expect(2 < latest).toBe(true);
+    expect(3 < latest).toBe(false);
+    const { resultWorkRevision: _resultRevision, ...admitted } = blocked;
+    expect(requiredDeliveryWorkRevision(blocked.workItemId, [admitted])).toBe(2);
+    expect(requiredDeliveryWorkRevision('new-work', [blocked])).toBe(0);
+  });
+
+  it('retains an engineering candidate only for the exact latest blocked build and unchanged target', () => {
+    const source = fixture();
+    const receipt = source.engineeringCandidate!;
+    const engineering = EngineeringJobSchema.parse({ id: receipt.runId, scope, revision: 4, workItemId: source.workItemId, workRevision: 2,
+      requestedBy: source.requestedBy, specId: receipt.specId, runtimeId: receipt.runtimeId, repositoryId: receipt.repositoryId,
+      requirementsArtifactId: source.requirementsArtifactId, requirementsDigest: source.requirementsDigest, businessBinding, status: 'verifying', summary: 'Fixture candidate recorded',
+      budgetReservationId: receipt.budgetReservationId, attemptId: receipt.attemptId, grantId: receipt.grantId, workspaceId: receipt.workspaceId,
+      fencingGeneration: receipt.fencingGeneration, checkpointId: receipt.checkpointId, checkpointDigest: receipt.checkpointDigest,
+      candidateOperationId: receipt.operationId, candidateOutcome: 'confirmed', candidateReceiptId: receipt.id, candidateCommit: receipt.candidateCommit,
+      artifactVersionId: 'patch-fixture', resultWorkRevision: 3, createdAt: source.createdAt, updatedAt: source.updatedAt });
+    const work = WorkItemSchema.parse({ id: source.workItemId, scope, revision: 5, title: 'Retry the same fixture build', objective: 'Use the retained immutable source',
+      executionKind: 'engineering', status: 'blocked', customerAcceptance: 'pending', accountableOwner: source.requestedBy, assignee: receipt.actor,
+      contributors: [receipt.actor], dependencyIds: [], acceptanceRequirementVersions: businessBinding.requirements.map((ref) => ref.versionId), planRevision: businessBinding.planRevision,
+      policyVersion: businessBinding.policyVersion, businessBinding, inputArtifactIds: [source.requirementsArtifactId], artifactVersionId: engineering.artifactVersionId,
+      createdAt: source.createdAt, updatedAt: source.updatedAt });
+    const environment = EnvironmentRegistrationSchema.parse({ id: source.environmentId, name: 'Fixture target', scope, revision: source.environmentRevision,
+      requirementVersions: source.requirementVersions, planRevision: source.planRevision, policyVersion: source.policyVersion,
+      verificationProfileDigest: source.verificationProfileDigest, verifierActorId: 'verifier-fixture', requiredText: ['fixture'], navigationPath: '/details.html' });
+    const previous: DeliveryJob = { ...source, id: 'blocked-build', kind: 'build', status: 'blocked', workRevision: 4, resultWorkRevision: 5,
+      engineeringSourceJobId: engineering.id, engineeringPatchArtifactId: engineering.artifactVersionId };
+    const delivery = { jobs: [previous], repositories: [{ id: source.repositoryId, name: 'Fixture repository', scope, revision: source.repositoryRevision, baseCommit }] };
+    expect(engineeringBuildCandidateIsCurrent(engineering, work, delivery, environment)).toBe(true);
+    expect(source.requirementVersions).not.toEqual(work.acceptanceRequirementVersions);
+    expect(source.planRevision).not.toBe(work.planRevision);
+    expect(source.policyVersion).not.toBe(work.policyVersion);
+    for (const changed of [{ revision: 6 }, { artifactVersionId: 'other-patch' }, { inputArtifactIds: [] }, { policyVersion: 'changed-policy' }, { status: 'verifying' as const }]) {
+      expect(engineeringBuildCandidateIsCurrent(engineering, { ...work, ...changed }, delivery, environment)).toBe(false);
+    }
+    for (const changed of [{ status: 'succeeded' as const }, { engineeringSourceJobId: 'other-source' }, { engineeringPatchArtifactId: 'other-patch' },
+      { requirementsArtifactId: 'other-requirements' }, { requirementsDigest: 'd'.repeat(64) }, { candidateCommit: baseCommit }, { baseCommit: candidateCommit }]) {
+      expect(engineeringBuildCandidateIsCurrent(engineering, work, { ...delivery, jobs: [{ ...previous, ...changed }] }, environment)).toBe(false);
+    }
+    expect(engineeringBuildCandidateIsCurrent(engineering, work, { ...delivery, jobs: [{ ...previous, businessBinding: { ...businessBinding, requirements: [{ ...businessBinding.requirements[0]!, acceptanceId: 'different-human-decision' }] } }] }, environment)).toBe(false);
+    expect(engineeringBuildCandidateIsCurrent(engineering, work, delivery, { ...environment, id: 'another-environment' })).toBe(false);
+    expect(engineeringBuildCandidateIsCurrent(engineering, work, delivery, { ...environment, revision: 2 })).toBe(false);
+    expect(engineeringBuildCandidateIsCurrent(engineering, work, { ...delivery, repositories: delivery.repositories.map((repository) => ({ ...repository, revision: 2 })) }, environment)).toBe(false);
+    expect(engineeringBuildCandidateIsCurrent(engineering, work, { ...delivery, jobs: [previous, { ...previous, id: 'newer-success', workRevision: 6, status: 'succeeded' }] }, environment)).toBe(false);
+    expect(engineeringBuildCandidateIsCurrent(engineering, { ...work, revision: 3, status: 'verifying' }, { ...delivery, jobs: [] }, environment)).toBe(true);
+  });
+});

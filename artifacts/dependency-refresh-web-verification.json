@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "scope": "Web source checks only; installed refresh verification is pending",
+  "testCommand": "pnpm --filter @coform/web test",
+  "tests": 69,
+  "testFiles": 10,
+  "testDurationSeconds": 1.21,
+  "buildCommand": "pnpm --filter @coform/web build",
+  "strictTypecheck": "passed via tsc --noEmit before Vite",
+  "productionBuild": "passed",
+  "viteBuildMilliseconds": 540,
+  "sourceSha256": {
+    "apps/web/src/App.tsx": "d5cf578970f907fe8d175858e524ae3798ca607eb2470e4837d92b9f7855ced6",
+    "apps/web/src/api.ts": "77719fcef004efa224798179eb6511b752ba685a2c3a038ac8a637145550adb3",
+    "apps/web/src/workspace-updates.ts": "4d1e73768c4bf7714709d40b3ea72090caea653563114ae838466882643234d3",
+    "apps/web/src/workspace-updates.test.ts": "d6bcb27ee49734d8f160c4e5a27ca202ba0a07c66c75077df8681138278683f2"
+  },
+  "transcripts": [
+    "artifacts/dependency-refresh-web-tests.log",
+    "artifacts/dependency-refresh-web-build.log"
+  ],
+  "transcriptProvenance": "Retained from completed tool stdout; no rerun during image capture",
+  "review": "Independent read-only review cleared epoch ordering, offline cached-success rejection, and private display barriers."
+}

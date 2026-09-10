@@ -1,0 +1,46 @@
+{
+  "verifiedAt": "2026-09-09T18:30:04.833Z",
+  "status": "passed",
+  "milestone": "canonical-document-source-and-isolated-service-gate",
+  "installed": false,
+  "sourceManifest": "artifacts/canonical-document-source-manifest.json",
+  "sourceFingerprint": "c714774fb2c601c3d7a2b0c6db9add64bf7cf465c8ce1cbd715f53cfd8769344",
+  "checks": {
+    "standard": {
+      "command": "pnpm check",
+      "testsPassed": 392,
+      "typecheckedPackages": 15,
+      "builtPackages": 15,
+      "apiTests": 100,
+      "documentSyncTests": 33,
+      "anchorHelperTestsWithinDocumentSync": 27
+    },
+    "postgres": {
+      "command": "node --import tsx scripts/test-postgres.ts",
+      "testsPassed": 100,
+      "durationMs": 113210,
+      "scope": "Actual local PostgreSQL isolated schemas, including additive canonical metadata migration"
+    },
+    "realtime": {
+      "testsPassed": 9,
+      "durationMs": 22862.122000000003,
+      "report": "artifacts/canonical-document-realtime-report.json",
+      "signalListenersWarning": false,
+      "scope": [
+        "no peer update or confirmation before commit",
+        "rollback broadcasts no edit",
+        "committed response loss and restart retain one revision",
+        "offline insertion/deletion convergence",
+        "queued author revocation",
+        "reader revocation after commit and before broadcast",
+        "revocation during canonical refresh",
+        "prior live and offline access regressions"
+      ]
+    }
+  },
+  "limits": [
+    "Canonical source and isolated HTTP/WebSocket service verification; private image not rebuilt for this slice yet.",
+    "Anchor helper is independently tested groundwork; proposal commands and editor workflow are subsequent implementation.",
+    "No model or native invocation or external deployment."
+  ]
+}

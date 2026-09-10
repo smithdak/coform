@@ -1,0 +1,30 @@
+{
+  "name": "@coform/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@coform/contracts": "workspace:*",
+    "@coform/domain": "workspace:*",
+    "@coform/delivery": "workspace:*",
+    "@coform/persistence": "workspace:*",
+    "hono": "catalog:",
+    "@hono/node-server": "catalog:",
+    "zod": "catalog:",
+    "@coform/document-sync": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "yjs": "catalog:"
+  }
+}

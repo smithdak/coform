@@ -1,0 +1,14 @@
+{
+  "verifiedAt": "2026-09-09T18:22:28.373Z",
+  "status": "passed",
+  "scenario": "completed-primary-recheck-after-unrelated-browser-execution",
+  "installedImage": "sha256:b26d1288974fd504eda851bad16ea3e92367a8abe8e75dd8a88cfde0d6f53864",
+  "originalFlow": "artifacts/business-acceptance-verification-fresh.json",
+  "originalOperationsAndReservationsPreserved": true,
+  "originalBusinessEvidenceAndDecisionPreserved": true,
+  "additionalRuntimeAllowance": 0,
+  "additionalAttempts": 0,
+  "freshExecutionCommandsDisabled": true,
+  "repositoryReset": false,
+  "providerInvocation": false
+}

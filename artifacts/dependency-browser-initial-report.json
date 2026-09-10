@@ -1,0 +1,321 @@
+{
+  "config": {
+    "argv": [
+      "/tmp/coform-node/node_modules/node/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/dependency-plans.spec.ts",
+      "--workers=1",
+      "--reporter=list,json"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "dependency-plans.spec.ts",
+      "file": "dependency-plans.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "two humans review A→B→C, accepted evidence unlocks only B, and an unconfigured provider cannot dispatch it",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 19327,
+                  "error": {
+                    "message": "TimeoutError: locator.selectOption: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Propose dependency change', exact: true }).getByLabel('Affected work', { exact: true })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.selectOption: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Propose dependency change', exact: true }).getByLabel('Affected work', { exact: true })\u001b[22m\n\n    at propose (/home/dakota/projects/coform/e2e/dependency-plans.spec.ts:75:63)\n    at /home/dakota/projects/coform/e2e/dependency-plans.spec.ts:134:20",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/dependency-plans.spec.ts",
+                      "column": 63,
+                      "line": 75
+                    },
+                    "snippet": "  73 |   const dialog = page.getByRole('dialog', { name: 'Propose dependency change', exact: true });\n  74 |   for (const change of changes) {\n> 75 |     await dialog.getByLabel('Affected work', { exact: true }).selectOption(change.work.id);\n     |                                                               ^\n  76 |     const group = dialog.getByRole('group', { name: `Prerequisites for ${change.work.title}`, exact: true });\n  77 |     for (const checkbox of await group.getByRole('checkbox').all()) if (await checkbox.isChecked()) await checkbox.uncheck();\n  78 |     for (const dependency of change.dependencies) await group.getByRole('checkbox', { name: `Wait for ${dependency.title}`, exact: true }).check();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/dependency-plans.spec.ts",
+                        "column": 63,
+                        "line": 75
+                      },
+                      "message": "TimeoutError: locator.selectOption: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Propose dependency change', exact: true }).getByLabel('Affected work', { exact: true })\u001b[22m\n\n\n  73 |   const dialog = page.getByRole('dialog', { name: 'Propose dependency change', exact: true });\n  74 |   for (const change of changes) {\n> 75 |     await dialog.getByLabel('Affected work', { exact: true }).selectOption(change.work.id);\n     |                                                               ^\n  76 |     const group = dialog.getByRole('group', { name: `Prerequisites for ${change.work.title}`, exact: true });\n  77 |     for (const checkbox of await group.getByRole('checkbox').all()) if (await checkbox.isChecked()) await checkbox.uncheck();\n  78 |     for (const dependency of change.dependencies) await group.getByRole('checkbox', { name: `Wait for ${dependency.title}`, exact: true }).check();\n    at propose (/home/dakota/projects/coform/e2e/dependency-plans.spec.ts:75:63)\n    at /home/dakota/projects/coform/e2e/dependency-plans.spec.ts:134:20"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T21:47:56.590Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-two-human-5de93-provider-cannot-dispatch-it/test-failed-2.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-two-human-5de93-provider-cannot-dispatch-it/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-two-human-5de93-provider-cannot-dispatch-it/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-two-human-5de93-provider-cannot-dispatch-it/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/dependency-plans.spec.ts",
+                    "column": 63,
+                    "line": 75
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "e0abbaa1ddacb8a02e37-a2fc36ae0354040c8f89",
+          "file": "dependency-plans.spec.ts",
+          "line": 129,
+          "column": 1
+        },
+        {
+          "title": "removing the last edge still requires an empty-selection review and cannot repurpose the previous candidate",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 18929,
+                  "error": {
+                    "message": "TimeoutError: locator.selectOption: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.work-detail').getByLabel('Business condition to review', { exact: true })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.selectOption: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.work-detail').getByLabel('Business condition to review', { exact: true })\u001b[22m\n\n    at acceptViaUi (/home/dakota/projects/coform/e2e/dependency-plans.spec.ts:116:75)\n    at /home/dakota/projects/coform/e2e/dependency-plans.spec.ts:190:55",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/dependency-plans.spec.ts",
+                      "column": 75,
+                      "line": 116
+                    },
+                    "snippet": "  114 |   await page.getByRole('dialog').getByRole('button', { name: 'Close dialog' }).click();\n  115 |   await panel.getByRole('button', { name: 'Record', exact: true }).click();\n> 116 |   await panel.getByLabel('Business condition to review', { exact: true }).selectOption(requirementId);\n      |                                                                           ^\n  117 |   await panel.getByLabel('Review result', { exact: true }).selectOption('passed');\n  118 |   await panel.getByLabel('Environment / source', { exact: true }).fill('Isolated browser: exact human-authored synthetic text.');\n  119 |   await panel.getByLabel('What did you verify?', { exact: true }).fill('I read this exact version and observed Ready for independent review. This synthetic review makes no real-client or automated-build claim.');"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/dependency-plans.spec.ts",
+                        "column": 75,
+                        "line": 116
+                      },
+                      "message": "TimeoutError: locator.selectOption: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.work-detail').getByLabel('Business condition to review', { exact: true })\u001b[22m\n\n\n  114 |   await page.getByRole('dialog').getByRole('button', { name: 'Close dialog' }).click();\n  115 |   await panel.getByRole('button', { name: 'Record', exact: true }).click();\n> 116 |   await panel.getByLabel('Business condition to review', { exact: true }).selectOption(requirementId);\n      |                                                                           ^\n  117 |   await panel.getByLabel('Review result', { exact: true }).selectOption('passed');\n  118 |   await panel.getByLabel('Environment / source', { exact: true }).fill('Isolated browser: exact human-authored synthetic text.');\n  119 |   await panel.getByLabel('What did you verify?', { exact: true }).fill('I read this exact version and observed Ready for independent review. This synthetic review makes no real-client or automated-build claim.');\n    at acceptViaUi (/home/dakota/projects/coform/e2e/dependency-plans.spec.ts:116:75)\n    at /home/dakota/projects/coform/e2e/dependency-plans.spec.ts:190:55"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T21:48:17.318Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-removing--e7034-pose-the-previous-candidate/test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-removing--e7034-pose-the-previous-candidate/test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-removing--e7034-pose-the-previous-candidate/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-removing--e7034-pose-the-previous-candidate/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/dependency-plans.spec.ts",
+                    "column": 75,
+                    "line": 116
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "e0abbaa1ddacb8a02e37-658c1481c469ced0a779",
+          "file": "dependency-plans.spec.ts",
+          "line": 186,
+          "column": 1
+        },
+        {
+          "title": "revocation during an authorized plan read cannot restore private dependency details from its delayed response",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 18235,
+                  "error": {
+                    "message": "TimeoutError: locator.selectOption: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Propose dependency change', exact: true }).getByLabel('Affected work', { exact: true })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.selectOption: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Propose dependency change', exact: true }).getByLabel('Affected work', { exact: true })\u001b[22m\n\n    at propose (/home/dakota/projects/coform/e2e/dependency-plans.spec.ts:75:63)\n    at /home/dakota/projects/coform/e2e/dependency-plans.spec.ts:231:20",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/dependency-plans.spec.ts",
+                      "column": 63,
+                      "line": 75
+                    },
+                    "snippet": "  73 |   const dialog = page.getByRole('dialog', { name: 'Propose dependency change', exact: true });\n  74 |   for (const change of changes) {\n> 75 |     await dialog.getByLabel('Affected work', { exact: true }).selectOption(change.work.id);\n     |                                                               ^\n  76 |     const group = dialog.getByRole('group', { name: `Prerequisites for ${change.work.title}`, exact: true });\n  77 |     for (const checkbox of await group.getByRole('checkbox').all()) if (await checkbox.isChecked()) await checkbox.uncheck();\n  78 |     for (const dependency of change.dependencies) await group.getByRole('checkbox', { name: `Wait for ${dependency.title}`, exact: true }).check();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/dependency-plans.spec.ts",
+                        "column": 63,
+                        "line": 75
+                      },
+                      "message": "TimeoutError: locator.selectOption: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Propose dependency change', exact: true }).getByLabel('Affected work', { exact: true })\u001b[22m\n\n\n  73 |   const dialog = page.getByRole('dialog', { name: 'Propose dependency change', exact: true });\n  74 |   for (const change of changes) {\n> 75 |     await dialog.getByLabel('Affected work', { exact: true }).selectOption(change.work.id);\n     |                                                               ^\n  76 |     const group = dialog.getByRole('group', { name: `Prerequisites for ${change.work.title}`, exact: true });\n  77 |     for (const checkbox of await group.getByRole('checkbox').all()) if (await checkbox.isChecked()) await checkbox.uncheck();\n  78 |     for (const dependency of change.dependencies) await group.getByRole('checkbox', { name: `Wait for ${dependency.title}`, exact: true }).check();\n    at propose (/home/dakota/projects/coform/e2e/dependency-plans.spec.ts:75:63)\n    at /home/dakota/projects/coform/e2e/dependency-plans.spec.ts:231:20"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T21:48:37.409Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-revocatio-83da0-s-from-its-delayed-response/test-failed-2.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-revocatio-83da0-s-from-its-delayed-response/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-revocatio-83da0-s-from-its-delayed-response/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/dependency-plans-revocatio-83da0-s-from-its-delayed-response/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/dependency-plans.spec.ts",
+                    "column": 63,
+                    "line": 75
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "e0abbaa1ddacb8a02e37-a1bccd56d35ab3bbf347",
+          "file": "dependency-plans.spec.ts",
+          "line": 228,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-09T21:47:55.383Z",
+    "duration": 60701.356,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

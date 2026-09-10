@@ -1,0 +1,23 @@
+{
+  "budgetReservationId": "7f652dbe-c7a6-4ee2-98c9-ffd3f2b73e0e",
+  "reservationStatus": "released",
+  "providerDispatched": false,
+  "verifiedAt": "2026-09-09T15:45:19.397Z",
+  "workflowId": "prepare:187d2374-2115-4f1f-ba5a-85679d694796:2",
+  "workItemId": "187d2374-2115-4f1f-ba5a-85679d694796",
+  "runId": "1cc05199-9aa6-4eb1-9300-e192ca0c9611",
+  "contextBundleId": "3f6ad348-2ad8-4a2f-8d06-f4489ce068f9",
+  "contextBundleDigest": "ccd9f70318d46a897ae7d3c1927e3663f0ffbbffd38f6e663db7ece598acdc9a",
+  "status": "passed",
+  "checks": [
+    "Authenticated human request",
+    "Idempotent ready command",
+    "Durable outbox dispatch",
+    "Temporal activity invokes runner",
+    "Immutable captured context matches the recorded run digest",
+    "Missing provider recorded as blocker",
+    "Exactly one run",
+    "Undispatched allowance and slot released without invented usage",
+    "No fabricated output"
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "verifiedAt": "2026-09-09T21:10:40.651Z",
+  "status": "passed",
+  "milestone": "linked-document-discussion-and-public-command-session-authority",
+  "image": "sha256:43106f799feffedaf15273c37def09cd762a6640ac7c2bf004de39d66bfd7ea0",
+  "imageConfigDigest": "sha256:3fe2645a7b8050781a356ef51acd9ef9c988f09a1a9f4bf9743ac7dd56bae429",
+  "imageManifestDigest": "sha256:18972cef82e6d8c172bca46181a990f6f4ff97ab2c1c79314bc6f5b4ae1589ec",
+  "source": {
+    "manifest": "artifacts/document-discussion-source-manifest.json",
+    "files": 244,
+    "fingerprint": "448957f8523a7b972bfd2a3230f96c049ff9290f5113fd54265c55fe73d3a3ca"
+  },
+  "topology": {
+    "composeServices": 6,
+    "applicationContainersOnRecordedImage": 4,
+    "separateHostSupervisors": [
+      "engineering",
+      "delivery"
+    ],
+    "apiOrigin": "http://localhost:3001",
+    "previewOrigin": "http://127.0.0.2:3004",
+    "record": "artifacts/document-discussion-container-identities.txt"
+  },
+  "checks": {
+    "source": {
+      "command": "pnpm check",
+      "testsPassed": 526,
+      "typecheckedPackages": 15,
+      "builtPackages": 15,
+      "packages": {
+        "@coform/workflows": 11,
+        "@coform/contracts": 25,
+        "@coform/persistence": 7,
+        "@coform/delivery": 38,
+        "@coform/domain": 151,
+        "@coform/document-sync": 36,
+        "@coform/runtime-api": 6,
+        "@coform/delivery-worker": 8,
+        "@coform/runner": 26,
+        "@coform/runtime-engineering": 17,
+        "@coform/realtime": 1,
+        "@coform/web": 45,
+        "@coform/api": 142,
+        "@coform/engineering-worker": 13
+      },
+      "packageTestConcurrency": 1,
+      "log": "artifacts/document-discussion-source-checks.log",
+      "note": "Unchanged valid package results reused; changed API and web packages checked and built."
+    },
+    "postgres": {
+      "command": "pnpm test:postgres",
+      "testsPassed": 142,
+      "durationMs": 130620,
+      "serializedFiles": true,
+      "log": "artifacts/document-discussion-postgres-checks.log"
+    },
+    "isolatedBrowser": {
+      "testsPassed": 6,
+      "durationMs": 42900.212,
+      "report": "artifacts/document-discussion-browser-report.json",
+      "scope": "Actual isolated Chromium/API/WebSocket services: attributed replies beside concurrent edits, pinned reply-origin revision, before-authorization and after-commit revocation, all held response completions, pending-save editor identity, mobile keyboard/navigation, and late reply across two authorized threads. Final full suite also covers the shared public-command session guard added after this initial six-case run.",
+      "sharedPublicSessionGuardCoveredByFullSuite": true
+    },
+    "fixtureBoundary": {
+      "testsPassed": 130,
+      "sourceFingerprint": "82abb39ddd55bd9d698ef8d880b533c943db5c49caa1108d5bfb9ed085f04d26",
+      "proof": "artifacts/document-suggestion-milestone-boundary-verification.json",
+      "report": "artifacts/document-suggestion-milestone-boundary-tests.json",
+      "reused": true,
+      "note": "Verified current complete engineering-boundary source fingerprint matches the prior proof; no runtime, delivery, domain, contract or dependency change in this slice."
+    },
+    "installedUnconfigured": {
+      "record": "artifacts/document-discussion-installed-unconfigured.json",
+      "workflowId": "prepare:9d4ab675-4cba-4a02-80b8-44a22a28e1cb:3",
+      "runId": "5ab86487-3a3d-4594-93df-e19fbeb57315",
+      "workflowStatus": "WORKFLOW_EXECUTION_STATUS_COMPLETED",
+      "providerDispatched": false,
+      "consumedRuntimeDelta": 0,
+      "consumedAttemptDelta": 0,
+      "reservationReleased": true
+    },
+    "installedLinkInventory": {
+      "record": "artifacts/document-discussion-installed-link-inventory.json",
+      "eligibleDocuments": 0,
+      "populatedPaneVerifiedWith": "Isolated actual API, persistence, collaboration and browser fixtures; retained installation has no eligible document-work-origin link."
+    },
+    "fullBrowser": {
+      "testsPassed": 46,
+      "durationMs": 318881.81100000005,
+      "failures": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "record": "artifacts/document-discussion-browser-full.json",
+      "scope": "Installed workspace/proposal and configured delivery/engineering stories plus isolated discussion, budget, context, proposal, suggestion, realtime and preview-boundary services."
+    },
+    "browserLayout": {
+      "mobileWidth": 390,
+      "horizontalOverflow": false,
+      "screenshots": "artifacts/screenshots/document-discussion-*",
+      "scope": "Actual browser assertions plus visually inspected adjacent editor/thread, separate pinned/current source versions and stacked mobile pane."
+    }
+  },
+  "retainedData": {
+    "canonicalInitialization": "artifacts/document-discussion-reupgrade-verification.json",
+    "acceptedArtifactId": "ae449cbe-102e-4b80-ae5e-6769e8e583d3",
+    "acceptedArtifactDigest": "80ff77e8fa6b0cb5fb4bf1109ccf6766b7e576ff6fd34c4060d511d4d3f52f27",
+    "acceptedArtifactAndAttributionPreserved": true,
+    "canonicalRevisionAfterRepeatedInitialization": 4
+  },
+  "businessResumption": {
+    "record": "artifacts/document-discussion-business-resumption.json",
+    "sameOperations": true,
+    "sameEvidenceAndDecision": true,
+    "sameOriginalAllowance": true,
+    "repositoryReset": false
+  },
+  "evaluationAllowance": {
+    "existingPolicyRecord": "artifacts/document-suggestion-evaluation-policy.json",
+    "policyChangedForThisMilestone": false,
+    "historicalCountersPreserved": true,
+    "providerMoneyLimitUnchanged": true,
+    "afterBrowserRecord": "artifacts/document-discussion-installation-after-browser.json",
+    "consumedRuntimeSeconds": 3360,
+    "consumedGenerations": 24,
+    "activeReservations": 0
+  },
+  "sessionAuthority": {
+    "publicCommands": "Current cookie session and actor identity revalidated after the engagement lock and before source checks and cached receipts.",
+    "internalCollaboration": "Existing bearer plus explicit editor session in request body retained.",
+    "regressions": "Fourteen focused cases cover message sends/edits and fresh/cached work creation across queued logout, SQL-clock expiry and revoked membership."
+  },
+  "limitations": [
+    "Discussion uses an existing document-work-origin relationship; standalone thread linking and autonomous mentions are not implemented.",
+    "Retained installation records contain no eligible linked document; the populated discussion pane is verified with isolated services, not claimed as an installed retained-data scenario.",
+    "Linked document browser fixtures use explicitly synthetic preparation checkpoints through actual API and collaboration services; no model or native account was invoked.",
+    "The actual installed Temporal unconfigured-provider path and retained canonical/business records were rechecked on the new image.",
+    "Document acceptance, work acceptance, independent evidence and customer decisions remain separate actions.",
+    "No external deployment or real customer approval; this private evaluation installation does not meet the full architecture release gates."
+  ],
+  "earlierMilestone": "artifacts/document-suggestion-installation-verification.json"
+}

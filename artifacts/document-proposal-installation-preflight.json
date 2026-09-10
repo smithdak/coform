@@ -1,0 +1,187 @@
+{
+  "checkedAt": "2026-09-09T19:10:35.695Z",
+  "readiness": {
+    "database": {
+      "status": "ready",
+      "kind": "postgres"
+    },
+    "workflow": {
+      "status": "configured"
+    },
+    "runner": {
+      "status": "unconfigured"
+    },
+    "providers": {
+      "status": "unconfigured"
+    }
+  },
+  "budget": {
+    "budget": {
+      "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+      "scope": {
+        "organizationId": "org-coform",
+        "workspaceId": "workspace-studio",
+        "clientId": "client-northstar",
+        "clientSpaceId": "space-northstar",
+        "engagementId": "eng-northstar"
+      },
+      "revision": 91,
+      "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+      "historicalUsage": "unmetered",
+      "currency": "USD",
+      "limitMinor": 0,
+      "reservedMinor": 0,
+      "observedMinor": 0,
+      "unknownUsage": false,
+      "runtimeLimitSeconds": 3600,
+      "reservedRuntimeSeconds": 0,
+      "consumedRuntimeSeconds": 2280,
+      "generationLimit": 20,
+      "reservedGenerations": 0,
+      "consumedGenerations": 16,
+      "concurrencyLimit": 2,
+      "activeReservations": 0
+    },
+    "availableRuntimeSeconds": 1320,
+    "availableGenerations": 4,
+    "availableConcurrency": 2,
+    "unknownMoneyReservations": 0,
+    "activeLegacyHolds": 0
+  },
+  "engineeringJobs": [
+    {
+      "id": "e322dd6f-3ce7-43ef-bd25-f97c75f7a11e",
+      "status": "verifying"
+    },
+    {
+      "id": "39460ed6-a935-40bf-9885-266234296144",
+      "status": "verifying"
+    },
+    {
+      "id": "b20d1d43-4318-429f-84f3-85799c3d98c6",
+      "status": "verifying"
+    },
+    {
+      "id": "bc3e72c1-ac7c-4dd3-98a1-90623762ca98",
+      "status": "verifying"
+    }
+  ],
+  "deliveryJobs": [
+    {
+      "id": "f4e449e9-eea9-453a-9295-2e3b9a58fb23",
+      "status": "succeeded"
+    },
+    {
+      "id": "60e9ce5f-beb3-47e6-bca4-b6d78e6c9afb",
+      "status": "succeeded"
+    },
+    {
+      "id": "b1a1b61a-0cc9-4230-b338-389b71ffb33a",
+      "status": "blocked"
+    },
+    {
+      "id": "9d638256-204e-4cc1-88bf-61121dec4b17",
+      "status": "succeeded"
+    },
+    {
+      "id": "9f615303-e343-433f-9139-edc93976c187",
+      "status": "succeeded"
+    },
+    {
+      "id": "2b32d045-3023-42a7-a2de-dbbdcfc45678",
+      "status": "succeeded"
+    },
+    {
+      "id": "29720667-9b89-485c-901b-4a42fda6999d",
+      "status": "succeeded"
+    },
+    {
+      "id": "7a0d6a31-fc8e-4a66-b997-6ad8cf8b6fdb",
+      "status": "blocked"
+    },
+    {
+      "id": "e48a2d20-a4f5-4cf2-8d7f-d07248633aeb",
+      "status": "succeeded"
+    },
+    {
+      "id": "715536b3-4ae0-4d2e-af15-5178c30c34c2",
+      "status": "succeeded"
+    },
+    {
+      "id": "d5bb199c-1ffc-4e1b-a144-66fe731f8370",
+      "status": "succeeded"
+    },
+    {
+      "id": "b55158df-83f4-4357-bdec-5d8f58e22470",
+      "status": "succeeded"
+    },
+    {
+      "id": "7776a943-6599-4410-bea0-3ccc4f9eb110",
+      "status": "succeeded"
+    },
+    {
+      "id": "0e1a631e-bdcf-4a6c-94e1-a57bb1bd9ed2",
+      "status": "succeeded"
+    },
+    {
+      "id": "8ab537bc-e232-41fa-8cad-d8b0ff66a7e3",
+      "status": "succeeded"
+    },
+    {
+      "id": "cf026934-9a59-4243-bcbd-e3875b4cebed",
+      "status": "succeeded"
+    },
+    {
+      "id": "2722248a-7f71-465d-bc0e-c54a21b7b457",
+      "status": "blocked"
+    },
+    {
+      "id": "619a06f5-0817-4d5f-8d32-f9a7f8785442",
+      "status": "blocked"
+    },
+    {
+      "id": "762aa592-169b-4d7b-9483-35c9c0eb82b3",
+      "status": "succeeded"
+    },
+    {
+      "id": "b431befe-eb1d-4b17-aa42-060153e17212",
+      "status": "succeeded"
+    },
+    {
+      "id": "ae11c23b-67ce-401c-9437-69fedf563ac0",
+      "status": "succeeded"
+    },
+    {
+      "id": "120ff81a-cdb0-402c-9b9d-d7b7a568307a",
+      "status": "succeeded"
+    },
+    {
+      "id": "aad5b3e7-9245-4b02-b94d-dd4458f10887",
+      "status": "succeeded"
+    },
+    {
+      "id": "9dd6bf62-37c3-4240-95b2-aedb3bfdfd4d",
+      "status": "succeeded"
+    },
+    {
+      "id": "402c38d1-fb0c-49f0-ad3f-e806f41126a5",
+      "status": "succeeded"
+    },
+    {
+      "id": "da154659-6181-4a14-9acb-caffa944bd98",
+      "status": "succeeded"
+    },
+    {
+      "id": "1cfd87b2-6f47-4cc4-a259-b361a03bed0d",
+      "status": "blocked"
+    },
+    {
+      "id": "cdc5b8f6-3664-4d4a-ac62-74b82d98ce96",
+      "status": "succeeded"
+    },
+    {
+      "id": "3a150e35-f312-4f39-8f46-8c3a4af6c0ed",
+      "status": "succeeded"
+    }
+  ]
+}

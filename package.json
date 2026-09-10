@@ -1,0 +1,51 @@
+{
+  "name": "coform",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=22.23.0"
+  },
+  "scripts": {
+    "dev": "tsx scripts/with-env.ts turbo run dev --filter=@coform/web --filter=@coform/api",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck && tsc --project scripts/tsconfig.engineering.json",
+    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts",
+    "test:e2e": "playwright test",
+    "check": "pnpm typecheck && pnpm test && pnpm build",
+    "dev:full": "tsx scripts/with-env.ts turbo run dev --filter=!@coform/delivery-worker --filter=!@coform/engineering-worker",
+    "preflight": "tsx scripts/preflight.ts",
+    "setup:local": "node --import tsx scripts/setup-local.ts",
+    "infra:up": "docker compose --env-file .env -f deploy/compose.yaml up -d postgres temporal",
+    "private:up": "docker compose --env-file .env -f deploy/compose.yaml --profile app up -d --build",
+    "test:postgres": "node --import tsx scripts/test-postgres.ts",
+    "setup:delivery": "node --import tsx scripts/setup-delivery.ts",
+    "delivery:worker": "node --import tsx scripts/start-delivery-worker.ts",
+    "verify:engineering-boundary": "node --import tsx scripts/verify-engineering-boundary.ts",
+    "verify:engineering": "node --import tsx scripts/verify-engineering.ts",
+    "verify:business-acceptance": "node --import tsx scripts/verify-engineering.ts --business-acceptance",
+    "setup:business-acceptance": "node --import tsx scripts/setup-business-acceptance.ts",
+    "business-acceptance:worker": "node --import tsx scripts/start-business-acceptance-worker.ts",
+    "business-acceptance:delivery-worker": "node --import tsx scripts/start-business-acceptance-worker.ts --delivery",
+    "private:business-acceptance": "docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.delivery.yaml -f deploy/compose.engineering.yaml -f deploy/compose.business-acceptance.yaml --profile app up -d --build",
+    "setup:engineering": "node --import tsx scripts/setup-engineering.ts",
+    "engineering:worker": "node --import tsx scripts/start-engineering-worker.ts",
+    "engineering:delivery-worker": "node --import tsx scripts/start-engineering-worker.ts --delivery",
+    "private:engineering": "docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.delivery.yaml -f deploy/compose.engineering.yaml --profile app up -d --build",
+    "private:delivery": "docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.delivery.yaml --profile app up -d --build"
+  },
+  "devDependencies": {
+    "zod": "catalog:",
+    "@hono/node-server": "catalog:",
+    "@hocuspocus/provider": "catalog:",
+    "yjs": "catalog:",
+    "ws": "catalog:",
+    "@types/ws": "catalog:",
+    "typescript": "catalog:",
+    "turbo": "catalog:",
+    "tsx": "catalog:",
+    "vitest": "catalog:",
+    "@types/node": "catalog:",
+    "@playwright/test": "catalog:"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "recordedAt": "2026-09-09T22:32:06.227859+00:00",
+  "status": "failed",
+  "image": "sha256:d485ebbe5f32200f02987e4ab205319d86aafe7cf467793d3dae5526b185dc4a",
+  "sourceFingerprint": "5913fbab227d73d94be4647ef75728dad8786eb8bcdb52f85f7feedec02f4429",
+  "stats": {
+    "startTime": "2026-09-09T22:20:10.806Z",
+    "duration": 354344.85199999996,
+    "expected": 45,
+    "skipped": 0,
+    "unexpected": 4,
+    "flaky": 0
+  },
+  "cause": "App starts SSE from zero; history replay repeatedly invalidates and supersedes in-flight snapshot refreshes, so successful newer authorized snapshots never reach the UI.",
+  "evidence": [
+    "Seven delivery snapshots contain the exact accepted source while the UI retains its initial snapshot.",
+    "All three workspace create requests return201 and newer snapshots contain the created entity; UI stays stale before editing begins.",
+    "Snapshot uses one REPEATABLE READ transaction; no backend projection or CRDT defect is indicated by these failures."
+  ],
+  "affectedTests": [
+    "delivery.spec.ts:11",
+    "workspace.spec.ts:14",
+    "workspace.spec.ts:41",
+    "workspace.spec.ts:97"
+  ],
+  "log": "artifacts/dependency-initial-install-browser-full.log",
+  "rawReport": "artifacts/dependency-initial-install-browser-full-report.json",
+  "traces": "artifacts/dependency-initial-install-test-results",
+  "allowanceRecord": "artifacts/dependency-initial-install-after-browser.json",
+  "consumedRuntimeDelta": 0,
+  "consumedAttemptDelta": 0,
+  "correctionStatus": "final-installed-gate-passed",
+  "correctedSourceFingerprint": "8f3eefcb6f8aa24ec344d6dbfb9cfa61bc1507c7da820a2a5644daa60471d5a6",
+  "correctedSourceGate": "artifacts/dependency-verification.json",
+  "finalInstallationRecord": "artifacts/dependency-installation-verification.json"
+}

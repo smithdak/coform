@@ -1,0 +1,6 @@
+# Optional local delivery metadata and authority are supplied only to the API.
+# The Docker-capable supervisor runs on the operator host, outside the model runner.
+services:
+  api:
+    env_file:
+      - ../data/delivery/api.env

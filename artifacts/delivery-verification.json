@@ -1,0 +1,48 @@
+{
+  "verifiedAt": "2026-09-09T15:46:19.464Z",
+  "status": "passed",
+  "syntheticFixture": true,
+  "externalDeployment": false,
+  "workItemId": "65320219-3d7c-4ea5-8d25-5ef713b551a5",
+  "requirementsArtifactId": "5f29dada-5241-4fc4-b487-5a9c00c3821a",
+  "requirementsDigest": "25796fa1c5544a091f8ebec6353b1a546c7a2fe2aed867b51507390014fc223b",
+  "buildJobId": "2b32d045-3023-42a7-a2de-dbbdcfc45678",
+  "releaseJobId": "29720667-9b89-485c-901b-4a42fda6999d",
+  "baseCommit": "bf399b31c548f688fd157f8976eee72d5eb6a348",
+  "candidateCommit": "b5d092245d60f93f763720521d201d21aff73cc7",
+  "sourceDigest": "c2a56dab139bb9fdfdd23ccc230516c33af666d3c9d6870885c063096da16b87",
+  "artifactDigest": "5adbd868a4dd6680f2b7d3bd67caf57780088e1ebf65a1fdea31565780aad903",
+  "verifierProfileDigest": "77977f9241164893b55a9f158692b78e612892b512c9e6d3ef8795fa14fcc9c2",
+  "evidenceIds": [
+    "1425ebbc-f906-41bf-86cd-979cfa6cd504",
+    "9b770770-07f7-4b95-aa59-51bf18df5a9d",
+    "a05d18e8-d246-4ca2-b0b1-16ee14f22b23"
+  ],
+  "authorizationId": "14d54493-5844-4c87-96e6-36efed176064",
+  "operationId": "29720667-9b89-485c-901b-4a42fda6999d",
+  "previewOrigin": "http://127.0.0.2:3004",
+  "budget": {
+    "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+    "buildReservationId": "1763c2c4-4c1c-4e25-a8c4-f61a18e6b8b5",
+    "releaseReservationId": "70ecbe65-9684-46e0-9cbe-ec38d27d7beb",
+    "chargedRuntimeSeconds": 150,
+    "consumedAttempts": 1,
+    "activeReservations": 0,
+    "historicalUsage": "unmetered"
+  },
+  "checks": [
+    "New synthetic work and accepted requirements",
+    "Idempotent build request",
+    "Actual Git candidate built inside offline Docker",
+    "Independent protected HTTP checks",
+    "Explicit synthetic human-session staging authorization",
+    "Idempotent release request",
+    "Durable dispatch and exact filesystem receipt",
+    "Unauthenticated preview denied",
+    "Separate cookie host and HttpOnly preview ticket",
+    "Every served asset matches its immutable digest",
+    "Work remains verifying with customer acceptance pending",
+    "No model run",
+    "Durable runtime and attempt charged once; completed slots released"
+  ]
+}

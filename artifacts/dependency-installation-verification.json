@@ -1,0 +1,211 @@
+{
+  "verifiedAt": "2026-09-09T23:11:07.517Z",
+  "status": "passed",
+  "milestone": "reviewed-dependency-plans-and-prerequisite-acceptance",
+  "image": "sha256:49b26ad9a011f6e496a4151335466f08e0dcd336cae7e739310344bc3328996d",
+  "imageConfigDigest": "sha256:b5add0f293e19d794795cce32cd34a39744f86f155d561ab062a309de1ed3813",
+  "imageManifestDigest": "sha256:3c1fcba2a12f983c896dca30496a79433265fe7fe479bb29cae109dbdea05bf4",
+  "source": {
+    "manifest": "artifacts/dependency-source-manifest.json",
+    "files": 262,
+    "fingerprint": "8f3eefcb6f8aa24ec344d6dbfb9cfa61bc1507c7da820a2a5644daa60471d5a6"
+  },
+  "topology": {
+    "composeServices": 6,
+    "applicationContainersOnRecordedImage": 4,
+    "separateHostSupervisors": [
+      "engineering",
+      "delivery"
+    ],
+    "apiOrigin": "http://localhost:3001",
+    "previewOrigin": "http://127.0.0.2:3004",
+    "record": "artifacts/dependency-container-identities.txt"
+  },
+  "checks": {
+    "source": {
+      "command": "pnpm check",
+      "testsPassed": 616,
+      "typecheckedPackages": 15,
+      "builtPackages": 15,
+      "packages": {
+        "@coform/persistence": 7,
+        "@coform/contracts": 31,
+        "@coform/workflows": 11,
+        "@coform/delivery": 38,
+        "@coform/runtime-api": 6,
+        "@coform/document-sync": 36,
+        "@coform/domain": 167,
+        "@coform/runner": 38,
+        "@coform/delivery-worker": 11,
+        "@coform/runtime-engineering": 17,
+        "@coform/api": 166,
+        "@coform/web": 70,
+        "@coform/realtime": 1,
+        "@coform/engineering-worker": 17
+      },
+      "packageTestConcurrency": 1,
+      "log": "artifacts/dependency-source-checks.log"
+    },
+    "postgres": {
+      "command": "pnpm test:postgres, followed by the corrected failing test on PostgreSQL",
+      "testsPassed": 166,
+      "durationMs": 233440,
+      "serializedFiles": true,
+      "log": "artifacts/dependency-postgres-checks.log",
+      "completeRun": {
+        "passed": 165,
+        "failed": 1,
+        "total": 166,
+        "correction": "The old SSE test parser treated the new named empty refresh hint as a domain event. Production source is unchanged between the full run and focused correction."
+      },
+      "focusedCorrection": {
+        "passed": 1,
+        "unrelatedExcluded": 18,
+        "log": "artifacts/dependency-sse-parser-postgres-check.log",
+        "test": "revoked engineering provenance hides derived jobs and events and invalidates existing staging preview tickets"
+      },
+      "sourceDeltaSinceCompleteRun": [
+        "apps/api/tests/engineering-delivery.test.ts"
+      ],
+      "additionalNonApiChangesCoveredBySourceAndBrowserChecks": [
+        "apps/web/src/workspace-updates.test.ts",
+        "apps/web/src/workspace-updates.ts",
+        "e2e/dependency-plans.spec.ts"
+      ],
+      "allDistinctCasesPassed": true
+    },
+    "isolatedBrowser": {
+      "testsPassed": 3,
+      "durationMs": 73177.241,
+      "report": "artifacts/dependency-browser-report.json",
+      "scope": "Actual isolated Chromium/API/persistence/SSE: two human plan decisions, independent evidence and customer acceptance, exact explicit start, reviewed-empty resubmission on mobile, and settled delayed authorized responses after membership revocation. Unconfigured execution uses explicitly synthetic service admission/dispatch/stop, with no provider invocation."
+    },
+    "engineeringAndDeliveryApi": {
+      "testsPassed": 19,
+      "log": "artifacts/dependency-effects-api-checks.log",
+      "scope": "Actual public human condition, plan and acceptance commands; synthetic authenticated engineering/build/integration/staging service assertions. Exact original receipt persists through all stages; revocation blocks renewed effect authority and publication."
+    },
+    "fixtureBoundary": {
+      "testsPassed": 136,
+      "sourceFingerprint": "164d83bce25465284cf207f81035b138d9dc787f85c9fceca7de5fa698dd7300",
+      "proof": "artifacts/dependency-milestone-boundary-verification.json",
+      "report": "artifacts/dependency-milestone-boundary-tests.json",
+      "reused": false
+    },
+    "docker": {
+      "testsPassed": 2,
+      "log": "artifacts/dependency-docker-checks.log",
+      "scope": "Real offline committed-source build, protected HTTP verification and local staging; absolute container deadline after supervisor death. Seventeen unrelated cases excluded by the targeted selection; covered by the standard suite."
+    },
+    "installedUnconfigured": {
+      "record": "artifacts/dependency-installed-unconfigured.json",
+      "workflowId": "prepare:c0b12c9b-7f69-4ab5-8182-20baef0d0a22:4",
+      "runId": "f00b47a1-f297-462f-a94e-3d31fe24a2f6",
+      "workflowStatus": "WORKFLOW_EXECUTION_STATUS_COMPLETED",
+      "prerequisiteBinding": {
+        "id": "c3128395-c8b2-4bad-8614-08421ef6dd28",
+        "digest": "b73b31cff256852e0eef1ff05f63e567689a4e12a0a919c35b45c1373e746672"
+      },
+      "planRevisionId": "881615a3-fe5e-4b8d-ab93-44302e0fd24b",
+      "predecessorArtifactId": "47fb15dc-7f7e-42e9-a2f6-7a936dc83858",
+      "predecessorDecisionId": "874c24a9-4997-4021-8a5c-6df062b5bb41",
+      "providerDispatched": false,
+      "consumedRuntimeDelta": 0,
+      "consumedAttemptDelta": 0,
+      "reservationReleased": true
+    },
+    "fullBrowser": {
+      "testsPassed": 49,
+      "durationMs": 358969.131,
+      "failures": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "record": "artifacts/dependency-browser-full.json",
+      "scope": "Installed workspace/proposal and configured delivery/engineering stories plus isolated dependency, discussion, budget, context, proposal, suggestion, realtime and preview-boundary services."
+    },
+    "browserLayout": {
+      "mobileWidth": 390,
+      "horizontalOverflow": false,
+      "screenshots": "artifacts/screenshots/dependency-*",
+      "scope": "Actual browser assertions and visual inspection of exact accepted outcome review, retained receipt and narrow-screen resubmission."
+    }
+  },
+  "retainedData": {
+    "canonicalInitialization": "artifacts/dependency-reupgrade-verification.json",
+    "acceptedArtifactId": "ae449cbe-102e-4b80-ae5e-6769e8e583d3",
+    "acceptedArtifactDigest": "80ff77e8fa6b0cb5fb4bf1109ccf6766b7e576ff6fd34c4060d511d4d3f52f27",
+    "acceptedArtifactAndAttributionPreserved": true,
+    "canonicalRevisionAfterRepeatedInitialization": 4
+  },
+  "businessResumption": {
+    "record": "artifacts/dependency-business-resumption.json",
+    "sameOperations": true,
+    "sameEvidenceAndDecision": true,
+    "sameOriginalAllowance": true,
+    "repositoryReset": false
+  },
+  "runtimeCompatibility": {
+    "adapterVersion": "fixture@1",
+    "profileVersion": "brokered-files@1",
+    "historicalRegistrationsAndConformanceRetained": true,
+    "originalPhysicalTargetsAndJournalsRetained": true,
+    "currentSourceProof": "artifacts/dependency-milestone-boundary-verification.json",
+    "note": "The new matching source proof is separate compatibility evidence. Original runtime/conformance records keep their original checks, timestamps and identities; they are not relabeled as the new 136-test result."
+  },
+  "evaluationAllowance": {
+    "policyRecord": "artifacts/dependency-evaluation-policy.json",
+    "policyChangedForThisMilestone": true,
+    "additionalRuntimeAllowanceSeconds": 900,
+    "additionalAttemptUnits": 6,
+    "historicalCountersPreserved": true,
+    "providerMoneyLimitUnchanged": true,
+    "afterBrowserRecord": "artifacts/dependency-installation-after-browser.json",
+    "consumedRuntimeSeconds": 3630,
+    "consumedGenerations": 26,
+    "activeReservations": 0
+  },
+  "correctedFindings": [
+    "Canonical scope normalization for PostgreSQL JSONB order",
+    "Fieldwise immutable dependency plan and origin identity comparisons",
+    "Original removed-edge read authorization",
+    "Atomic post-capture source validation",
+    "Pinned optional prerequisite references on engineering, delivery and runner renewals",
+    "Explicit same-ordering reaffirmation and exact refreshed decision retry",
+    "Historical review retains its original business policy",
+    "Per-instance accessible dialog title identities",
+    "Warm cached review activation requires a new authorized result and a new confirmation on reopen",
+    "Incomplete-build regression uses actual selected conditions and a reviewed plan",
+    "Whole multi-stage API scenarios use bounded 15-second test time while preserving effect deadlines",
+    "SSE begins from the authorized snapshot watermark and coalesces slow reads with a fresh trailing pass",
+    "Logout during event authorization prevents subsequent content or refresh publication",
+    "Filtered source changes send only an empty refresh hint so current projections remove revoked sources",
+    "Slow detail reads cannot block the independent engagement authority refresh queue"
+  ],
+  "initialInstalledFailure": {
+    "record": "artifacts/dependency-initial-install-failure.json",
+    "testsPassed": 45,
+    "testsFailed": 4,
+    "noConsumedAllowance": true,
+    "tracesPreserved": true,
+    "finalSuiteUsesCorrectedSource": true
+  },
+  "heldDetailRefreshRegression": {
+    "record": "artifacts/dependency-refresh-blocked-detail-failure.json",
+    "tracesPreserved": true,
+    "independentAuthorityRefreshVerifiedBeforeOldResponseRelease": true,
+    "finalIsolatedAndInstalledSuitesPassed": true
+  },
+  "hostSupervisorCompatibility": {
+    "restartRecord": "artifacts/dependency-supervisor-restart.json",
+    "runtimeSourceUnchangedSinceRestart": true,
+    "currentEngineeringProofFingerprint": "164d83bce25465284cf207f81035b138d9dc787f85c9fceca7de5fa698dd7300"
+  },
+  "limitations": [
+    "The dependency edge requires customer-accepted work; other graph edge types and automatic planning/scheduling are separate work.",
+    "The actual installed planned document path reaches the unconfigured provider blocker through Temporal, without manual admission or checkpoint.",
+    "Engineering/delivery prerequisite propagation uses authenticated synthetic API protocol assertions plus separate real Git/Docker adapter checks; the full installed engineering story resumes the original accepted unplanned records.",
+    "Prerequisite bodies enter model context only through explicit selected inputs.",
+    "No model/native account invocation, external client deployment or real customer approval is claimed; the full architecture release gates remain open."
+  ],
+  "earlierMilestone": "artifacts/document-discussion-installation-verification.json"
+}

@@ -1,0 +1,132 @@
+{
+  "verifiedAt": "2026-09-09T19:41:17.651Z",
+  "status": "passed",
+  "milestone": "canonical-durable-collaboration-and-attributed-document-proposals",
+  "image": "sha256:4d7ec88a605083d7589d3e27ac0255d05c47d6b9d164b0401cf9fffbe984708d",
+  "imageConfigDigest": "sha256:e416eb5adf2d626c53b983b8baf29a1408c6fa6fc3814ff99f6c46aad71824e9",
+  "imageManifestDigest": "sha256:cfc6c74c8c6b3972658f437a2fc377ebddebb59113e48ee5ff126f570611843e",
+  "source": {
+    "manifest": "artifacts/document-proposal-source-manifest.json",
+    "files": 220,
+    "fingerprint": "852358fdc93a0f0088d0375558dd14f7c4ed377a3a7e2a2e66de90630584bdb9"
+  },
+  "topology": {
+    "composeServices": 6,
+    "applicationContainersOnRecordedImage": 4,
+    "separateHostSupervisors": [
+      "engineering",
+      "delivery"
+    ],
+    "apiOrigin": "http://localhost:3001",
+    "previewOrigin": "http://127.0.0.2:3004",
+    "record": "artifacts/document-proposal-container-identities.txt"
+  },
+  "checks": {
+    "source": {
+      "command": "pnpm check",
+      "testsPassed": 427,
+      "typecheckedPackages": 15,
+      "builtPackages": 15,
+      "packages": {
+        "@coform/persistence": 7,
+        "@coform/contracts": 17,
+        "@coform/workflows": 11,
+        "@coform/runtime-api": 2,
+        "@coform/domain": 122,
+        "@coform/delivery": 38,
+        "@coform/delivery-worker": 8,
+        "@coform/runner": 10,
+        "@coform/runtime-engineering": 17,
+        "@coform/document-sync": 36,
+        "@coform/web": 32,
+        "@coform/realtime": 1,
+        "@coform/engineering-worker": 13,
+        "@coform/api": 113
+      },
+      "packageTestConcurrency": 2,
+      "log": "artifacts/document-proposal-source-checks.log",
+      "note": "Valid unchanged Turborepo results reused. Package concurrency was bounded after an initial five-second Git-test timeout under competing suites; assertions and runtime deadlines were unchanged."
+    },
+    "postgres": {
+      "command": "pnpm test:postgres",
+      "testsPassed": 113,
+      "durationMs": 107110,
+      "serializedFiles": true,
+      "log": "artifacts/document-proposal-postgres-checks.log"
+    },
+    "realtime": {
+      "testsPassed": 14,
+      "durationMs": 32423.529999999995,
+      "report": "artifacts/realtime-lifecycle-report.json",
+      "scope": "Actual isolated HTTP/WebSocket, canonical commit/rollback/response loss, source revocation, room lifecycle, and greater-than-1MB offline reconnect."
+    },
+    "proposalSynchronization": {
+      "testsPassed": 3,
+      "durationMs": 8667.422,
+      "report": "artifacts/document-proposal-sync-report.json",
+      "scope": "Actual isolated API and WebSocket; synthetic agent session; human application, same-text stale decision, lost response, queued concurrent update and restart."
+    },
+    "isolatedBrowser": {
+      "testsPassed": 3,
+      "durationMs": 22562.28,
+      "report": "artifacts/document-empty-edit-browser-report.json",
+      "scope": "Actual isolated Chromium/API/WebSocket; human and synthetic agent proposals, stale/reject history, immutable accepted artifacts, revoked late response, durable empty paragraphs and immediate delete/retype."
+    },
+    "fixtureBoundary": {
+      "testsPassed": 130,
+      "sourceFingerprint": "fa42a29b15c3f66b56113e8ecdde9fbce562c2879078387b086b4e5e2335cc14",
+      "proof": "artifacts/document-proposal-milestone-boundary-verification.json",
+      "report": "artifacts/document-proposal-milestone-boundary-tests.json"
+    },
+    "installedDeletionRegression": {
+      "testsPassed": 1,
+      "durationMs": 26449.622,
+      "record": "artifacts/document-proposal-installed-deletion-report.json"
+    },
+    "fullBrowser": {
+      "testsPassed": 30,
+      "durationMs": 202895.21,
+      "failures": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "record": "artifacts/document-proposal-browser-full.json",
+      "scope": "Installed workspace/proposal and configured delivery/engineering stories plus isolated budget, context, proposal, realtime, and preview-boundary services."
+    },
+    "browserLayout": {
+      "mobileWidth": 390,
+      "horizontalOverflow": false,
+      "submitActionReachable": true,
+      "screenshots": "artifacts/screenshots/document-proposal-*",
+      "scope": "Actual proposal browser assertions and visually inspected desktop/mobile request and history screenshots."
+    }
+  },
+  "retainedData": {
+    "firstCanonicalUpgrade": "artifacts/document-proposal-upgrade-verification.json",
+    "correctedImageIdempotency": "artifacts/document-proposal-reupgrade-verification.json",
+    "acceptedArtifactId": "ae449cbe-102e-4b80-ae5e-6769e8e583d3",
+    "acceptedArtifactDigest": "80ff77e8fa6b0cb5fb4bf1109ccf6766b7e576ff6fd34c4060d511d4d3f52f27",
+    "acceptedArtifactAndAttributionPreserved": true,
+    "canonicalRevisionAfterRepeatedInitialization": 4
+  },
+  "businessResumption": {
+    "record": "artifacts/document-proposal-business-resumption.json",
+    "sameOperations": true,
+    "sameEvidenceAndDecision": true,
+    "sameOriginalAllowance": true,
+    "repositoryReset": false
+  },
+  "correctedFailure": {
+    "issue": "Deleting all text retained an empty Yjs text node whose empty content list differed from omitted node content during schema comparison.",
+    "resolution": "Normalize only empty schema-node child lists for comparison, preserving original CRDT state, attributes and marks.",
+    "archivedFailedBrowser": "artifacts/document-proposal-empty-text-failure-report.json",
+    "regressions": "Three canonical package cases, actual isolated empty/immediate-retype browser case, and installed two-editor regression."
+  },
+  "limitations": [
+    "Synthetic agent sessions establish proposal attribution and authority behavior; the fenced provider-backed suggestion runtime is the next slice.",
+    "No model or native account invocation, external deployment, or real customer approval.",
+    "Fresh proposal creation requires current saved state; initial anchors support one uniform text span and up to 64 applied proposals per document.",
+    "Same-document prior-artifact source cycles remain conservatively denied.",
+    "This private evaluation installation does not meet the full architecture release gates."
+  ],
+  "earlierMilestone": "artifacts/business-acceptance-installation-verification.json"
+}

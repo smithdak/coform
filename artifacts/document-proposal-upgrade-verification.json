@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-09-09T19:15:36.966Z",
+  "status": "passed",
+  "profile": "actual-private-installation-legacy-canonical-upgrade",
+  "documentId": "document-brief",
+  "beforeRevision": 3,
+  "afterRevision": 4,
+  "acceptedArtifactId": "ae449cbe-102e-4b80-ae5e-6769e8e583d3",
+  "acceptedArtifactDigest": "80ff77e8fa6b0cb5fb4bf1109ccf6766b7e576ff6fd34c4060d511d4d3f52f27",
+  "canonicalStateDigest": "b8427fcf9870662cd6f71cbb6b997130fb66d8b4293aa52dbc8565da0ec7188b",
+  "canonicalContentDigest": "80ff77e8fa6b0cb5fb4bf1109ccf6766b7e576ff6fd34c4060d511d4d3f52f27",
+  "initializationReplayedWithoutNewRevision": true,
+  "attributionPreserved": true,
+  "acceptedArtifactPreserved": true,
+  "snapshot": "artifacts/document-proposal-pre-upgrade.json"
+}

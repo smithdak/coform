@@ -1,0 +1,6 @@
+# Both separate supervisor credentials and their public registrations are loaded only into the API.
+# Engineering and Docker-capable delivery supervisors run separately on the operator host.
+services:
+  api:
+    env_file:
+      - ../data/engineering/api.env
