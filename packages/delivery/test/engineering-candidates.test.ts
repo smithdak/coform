@@ -51,7 +51,10 @@ test('publishes one real attributed commit and preserves the operator branch, ch
   expect(await git(f.repo, 'rev-parse', 'refs/heads/main')).toBe(f.input.checkpoint.baseCommit);
   expect(await git(f.repo, 'rev-parse', engineeringCandidateRef(receipt))).toBe(receipt.candidateCommit);
   expect((await execute('git', ['-C', f.repo, 'show', `${receipt.candidateCommit}:index.html`])).stdout).toBe('\uFEFF<h1>Changed candidate</h1>');
-  expect(await git(f.repo, 'show', '-s', '--format=%an|%ae|%cn|%ce|%aI', receipt.candidateCommit)).toBe('Engineering fixture actor|engineering-agent@localhost|Trusted fixture supervisor|engineering-supervisor@localhost|2026-09-09T18:00:00+00:00');
+  // Git versions render UTC as either Z or +00:00. Compare exact epoch values
+  // while retaining strict author and committer attribution checks.
+  const timestamp = Date.parse(fixedNow) / 1000;
+  expect(await git(f.repo, 'show', '-s', '--format=%an|%ae|%cn|%ce|%at|%ct', receipt.candidateCommit)).toBe(`Engineering fixture actor|engineering-agent@localhost|Trusted fixture supervisor|engineering-supervisor@localhost|${timestamp}|${timestamp}`);
   expect(await f.store.publish(f.input)).toEqual(receipt); expect(await git(f.repo, 'rev-list', '--all', '--count')).toBe('2');
   expect(await readFile(join(f.repo, '.git/index'))).toEqual(beforeIndex); expect(await readFile(join(f.repo, 'index.html'))).toEqual(beforeTree);
   expect(f.intents).toHaveLength(1);
