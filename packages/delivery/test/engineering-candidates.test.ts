@@ -80,7 +80,9 @@ test('rejects protected paths, invalid checkpoint content and cross-scope public
   expect(await git(f.repo, 'for-each-ref', '--format=%(refname)', 'refs/coform/candidates')).toBe('');
 });
 
-test('requires trusted receipt validation and exact private candidate plus base for pre-integration snapshots', async () => {
+// This case performs several real Git snapshots and receipt checks. Package-local
+// runs use Vitest's 5s default, which can expire on a busy hosted runner.
+test('requires trusted receipt validation and exact private candidate plus base for pre-integration snapshots', { timeout: 15_000 }, async () => {
   const f = await fixture(); const receipt = await f.store.publish(f.input);
   const input = { scope, repositoryId: f.binding.id, baseCommit: receipt.baseCommit, candidateCommit: receipt.candidateCommit, candidateReceipt: receipt };
   const untrusted = createLocalRepositoryStore(join(root, 'untrusted-snapshots'), [f.binding]);

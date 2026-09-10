@@ -36,6 +36,8 @@ Final image: `sha256:ee96b8acc7c1c2b3ecafc1f4900d5ef04ff071d5c3d0ae6a6fedc819320
 
 The [final installed state](../artifacts/ux-final-installation-state.json) preserves the canonical document, accepted artifact, all 10 recorded configuration hashes, engineering/delivery operations, active release identities, and allowance. 600 seconds and two attempts remain; active reservations and unknown-money holds are zero. No provider was invoked, and no allowance policy was changed or reset. The last image update contains the document-work link and the corrected test steps; its broad regression evidence is supplemented by the complete acceptance journey, independent desktop/mobile review, and final installed UI smoke check.
 
+Post-push verification of `2333791` found a [hosted CI timeout](https://github.com/smithdak/coform/actions/runs/34500697726) in the existing Git snapshot/receipt integration test. Package-local Vitest uses a five-second default; this case had previously approached that bound and passed the isolated local reproduction in 2.8 seconds. A test-only follow-up gives this one case 15 seconds, preserving all assertions and runtime deadlines. The delivery package then passed 38 tests with two configured Docker skips, plus strict typechecking. The installed image and its recorded manifest predate this test-harness change; application runtime files are unchanged.
+
 ## Remaining authorization
 
 [Automatic approval review](../artifacts/ux-execution-gate-approval.json) rejected the execution-enabled full suite because it could consume both remaining attempts and mutate shared delivery records. The rejected command did not execute. The standard suite ran with both opt-ins unset.
