@@ -1,8 +1,20 @@
 # UX/UI workstream
 
-Status: the UX checkpoint is implemented, reviewed, and installed. The goal remains active pending authorization for two configured execution regression scenarios. Other architecture workstreams remain deferred. This work establishes the evidence below; it does not claim formal parity with T3 Code, Claude, or ChatGPT or complete accessibility compliance.
+Status: the wider panel and Settings follow-up is implemented, reviewed, and installed. The goal remains active pending authorization for two configured execution regression scenarios. Other architecture workstreams remain deferred. This work establishes the evidence below; it does not claim formal parity with T3 Code, Claude, or ChatGPT or complete accessibility compliance.
 
-## Current result
+## Wider panel and Settings follow-up
+
+The right panel now starts at 480px, supports pointer and keyboard resizing, and remembers a preferred width from 360–720px in this browser. It preserves at least 400px for the main surface when split, stacks on narrower desktop layouts, and uses the full width for mobile Work and People dialogs. Settings presets update open panels immediately; cross-tab changes are picked up after reopening.
+
+Work details lead with the title, status, assignee, exact deliverable version, qualifying condition coverage, and one state-specific next action. Recovery remains prominent. Objective, accepted inputs, allowance details, and exact artifact identifiers are secondary disclosures.
+
+Settings is available in the sidebar and top bar. Layout preferences are editable by the current user. Agents & execution exposes the existing administrator-only engagement policy with exact revision checks, stable save retries, retained drafts and confirmed-save/failed-refresh separation. Installation connections and People & access show actual configuration and membership; model credentials, invitations, role changes and access-token administration remain operator-managed or unavailable in this app. UI testing does not change installed policies.
+
+The [follow-up browser record](../artifacts/ux-panel-settings-browser-verification.json) verifies 31 unique scenarios across a 26-pass/one-failure initial run and seven passing follow-ups. The corrected failure was visible keyboard focus after Settings → People → close. Policy-save cases use fully intercepted browser-local projections and receipts, while checking that the actual installed allowance remains unchanged. The [source gate](../artifacts/ux-panel-settings-source-verification.json) passes 692 tests (including 96 web tests), with seven environment-dependent skips and checks/builds across 15 packages. No configured execution scenario is included.
+
+The follow-up image is `sha256:89cf9e72b1c40341d5141a7ed6cf7cb69303afb5bd9dd1009068957a864f81e9`. Its [installed source comparison](../artifacts/ux-panel-settings-installed-source-verification.json) matches all 317 source/configuration files. Before/after inspection preserves the canonical document, accepted artifact, ten configuration hashes, engineering/delivery jobs, active releases and exact budget projection. The [visual review](../artifacts/ux-panel-settings-visual-review.json) inspects six current desktop/mobile source-preview captures without a blocking finding. All [nine final installed interaction scenarios](../artifacts/ux-panel-settings-installed-browser.json) pass, including the desktop-to-mobile Settings focus correction. The original checkpoint records below remain historical evidence.
+
+## Original UX checkpoint
 
 Navigation is compact and searchable, context opens when requested, and selected work, threads, document links, and review filters survive appropriate navigation. Conversation drafts remain in actor-scoped memory. Document and work collections have useful discovery controls and truthful state labels. Work leads with deliverable review, selected conditions, independent evidence, and the customer decision. Code and Releases provide counted section navigation, readable outcomes, explicit blocked-state guidance, and exact receipts in context.
 

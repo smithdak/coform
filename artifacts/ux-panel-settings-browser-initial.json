@@ -1,0 +1,1090 @@
+{
+  "config": {
+    "argv": [
+      "/tmp/coform-node/node_modules/node/bin/node",
+      "/home/dakota/projects/coform/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/panel-layout-settings.spec.ts",
+      "e2e/workspace-ux.spec.ts",
+      "e2e/accessibility-ux.spec.ts",
+      "e2e/work-review-recovery.spec.ts",
+      "e2e/document-discussion.spec.ts",
+      "e2e/execution-context.spec.ts",
+      "--reporter=json"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "accessibility-ux.spec.ts",
+      "file": "accessibility-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "implemented workspace views fit the desktop viewport and keep their primary controls reachable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9245,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:31:24.471Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-8aa2d78057584d436328",
+          "file": "accessibility-ux.spec.ts",
+          "line": 13,
+          "column": 3
+        },
+        {
+          "title": "implemented workspace views fit the mobile viewport and keep their primary controls reachable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8845,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:31:33.942Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-ff1b677d19cc33a94458",
+          "file": "accessibility-ux.spec.ts",
+          "line": 13,
+          "column": 3
+        },
+        {
+          "title": "implemented workspace views fit the zoom-reflow viewport and keep their primary controls reachable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8907,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:31:42.796Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-e8490a464b63da48fb64",
+          "file": "accessibility-ux.spec.ts",
+          "line": 13,
+          "column": 3
+        },
+        {
+          "title": "rendered common text, placeholder, avatar, and primary-action colors meet text contrast",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5377,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:31:51.712Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-0e03adf51d2aae6ea394",
+          "file": "accessibility-ux.spec.ts",
+          "line": 43,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "document-discussion.spec.ts",
+      "file": "document-discussion.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "two people keep one attributed thread beside a shared live draft without changing its work or accepted version",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10523,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:31:57.525Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-ed3d86692271f9f08954",
+          "file": "document-discussion.spec.ts",
+          "line": 120,
+          "column": 1
+        },
+        {
+          "title": "a reply-origin document shows the current discussion and exact pinned historical message separately",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4962,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:32:08.065Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-451f70a8fd8547359624",
+          "file": "document-discussion.spec.ts",
+          "line": 147,
+          "column": 1
+        },
+        {
+          "title": "revocation hides discussion and delayed responses before authorization cannot restore it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5512,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "[beforeHandleMessage] Document authorization or persistence failed (403)\n"
+                    },
+                    {
+                      "text": "closing connection 0f83cac9-92c4-426c-bfa5-5d0ecbcc8e71 (while handling ea2f1452-9448-4a9d-ab2b-f8ad45e3f8e9) because of exception Error: Document authorization or persistence failed (403)\n    at request \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:49:29\u001b[90m)\u001b[39m\n\u001b[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)\u001b[39m\n    at authorize \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:54:22\u001b[90m)\u001b[39m\n    at Object.beforeHandleMessage \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mapps/realtime/src/application.ts:150:7\u001b[90m)\u001b[39m\n    at Connection.processMessages \u001b[90m(file:///home/dakota/projects/coform/\u001b[39mnode_modules/\u001b[4m.pnpm\u001b[24m/@hocuspocus+server@4.7.0_y-protocols@1.0.7_yjs@13.6.32__yjs@13.6.32/node_modules/\u001b[4m@hocuspocus/server\u001b[24m/src/Connection.ts:271:5\u001b[90m)\u001b[39m\n    at \u001b[90mfile:///home/dakota/projects/coform/\u001b[39mnode_modules/\u001b[4m.pnpm\u001b[24m/@hocuspocus+server@4.7.0_y-protocols@1.0.7_yjs@13.6.32__yjs@13.6.32/node_modules/\u001b[4m@hocuspocus/server\u001b[24m/src/ClientConnection.ts:281:4\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:32:13.040Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-fede0fb31fff89e52a3f",
+          "file": "document-discussion.spec.ts",
+          "line": 163,
+          "column": 72
+        },
+        {
+          "title": "revocation hides discussion and delayed responses after commit cannot restore it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6366,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:32:18.565Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-a51546f10f20909e9687",
+          "file": "document-discussion.spec.ts",
+          "line": 163,
+          "column": 72
+        },
+        {
+          "title": "pane changes preserve a pending live edit, and mobile replies retain drafts across navigation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7731,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:32:24.944Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-ce6fbb84886ee1cc9f7a",
+          "file": "document-discussion.spec.ts",
+          "line": 206,
+          "column": 1
+        },
+        {
+          "title": "a successful reply delayed across a document switch cannot clear a different thread draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8581,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:32:32.686Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7412c1ff5f3e9e0ff2cc-4ab5cf55d07aff9c8acd",
+          "file": "document-discussion.spec.ts",
+          "line": 256,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "execution-context.spec.ts",
+      "file": "execution-context.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "an explicitly selected accepted version becomes visible execution context and a human-refined draft becomes a new review candidate",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9525,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:32:41.287Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "22e4edc5ebabeec2f87d-ac16c10e44cb4d2315d2",
+          "file": "execution-context.spec.ts",
+          "line": 62,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "panel-layout-settings.spec.ts",
+      "file": "panel-layout-settings.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "desktop panel dragging, keyboard resizing, and reset preserve a numeric preference through reload and navigation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12421,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:32:50.827Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9c1664bbd5a25d25bc0-859d16cf58aa2c5841b6",
+          "file": "panel-layout-settings.spec.ts",
+          "line": 40,
+          "column": 1
+        },
+        {
+          "title": "Settings presets update an open panel and preserve the chosen width through navigation collapse and viewport clamps",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6706,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:33:03.257Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9c1664bbd5a25d25bc0-3f21c7a6c3edc26366a3",
+          "file": "panel-layout-settings.spec.ts",
+          "line": 70,
+          "column": 1
+        },
+        {
+          "title": "a narrow desktop stacks readable surfaces and mobile Settings opens a full-width People dialog with contained focus",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 21865,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('tab', { name: 'Conversation', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" getByRole('tab', { name: 'Conversation', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('tab', { name: 'Conversation', exact: true })\u001b[22m\n\u001b[2m    34 × locator resolved to <button role=\"tab\" tabindex=\"0\" class=\"tab active\" aria-selected=\"true\" id=\"tab-conversation\" aria-controls=\"workspace-view\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('tab', { name: 'Conversation', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" getByRole('tab', { name: 'Conversation', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('tab', { name: 'Conversation', exact: true })\u001b[22m\n\u001b[2m    34 × locator resolved to <button role=\"tab\" tabindex=\"0\" class=\"tab active\" aria-selected=\"true\" id=\"tab-conversation\" aria-controls=\"workspace-view\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/panel-layout-settings.spec.ts:134:78",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/panel-layout-settings.spec.ts",
+                      "column": 78,
+                      "line": 134
+                    },
+                    "snippet": "  132 |   await page.keyboard.press('Tab'); expect(await peopleDialog.evaluate(element => element.contains(document.activeElement))).toBe(true);\n  133 |   await assertNoOverflow(page); await page.keyboard.press('Escape'); await expect(peopleDialog).toHaveCount(0);\n> 134 |   await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeFocused();\n      |                                                                              ^\n  135 |   await page.getByRole('button', { name: 'Open settings', exact: true }).click();\n  136 |   await expect(settings(page).getByRole('slider', { name: 'Right panel width', exact: true })).toHaveValue('560');\n  137 |   await settings(page).getByRole('button', { name: 'Reset layout preferences', exact: true }).click();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/panel-layout-settings.spec.ts",
+                        "column": 78,
+                        "line": 134
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('tab', { name: 'Conversation', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" getByRole('tab', { name: 'Conversation', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('tab', { name: 'Conversation', exact: true })\u001b[22m\n\u001b[2m    34 × locator resolved to <button role=\"tab\" tabindex=\"0\" class=\"tab active\" aria-selected=\"true\" id=\"tab-conversation\" aria-controls=\"workspace-view\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n\n\n  132 |   await page.keyboard.press('Tab'); expect(await peopleDialog.evaluate(element => element.contains(document.activeElement))).toBe(true);\n  133 |   await assertNoOverflow(page); await page.keyboard.press('Escape'); await expect(peopleDialog).toHaveCount(0);\n> 134 |   await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeFocused();\n      |                                                                              ^\n  135 |   await page.getByRole('button', { name: 'Open settings', exact: true }).click();\n  136 |   await expect(settings(page).getByRole('slider', { name: 'Right panel width', exact: true })).toHaveValue('560');\n  137 |   await settings(page).getByRole('button', { name: 'Reset layout preferences', exact: true }).click();\n    at /home/dakota/projects/coform/e2e/panel-layout-settings.spec.ts:134:78"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:33:09.971Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/dakota/projects/coform/test-results/panel-layout-settings-a-na-4c408-dialog-with-contained-focus/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/dakota/projects/coform/test-results/panel-layout-settings-a-na-4c408-dialog-with-contained-focus/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/dakota/projects/coform/test-results/panel-layout-settings-a-na-4c408-dialog-with-contained-focus/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/panel-layout-settings.spec.ts",
+                    "column": 78,
+                    "line": 134
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "a9c1664bbd5a25d25bc0-4a93f531a41d48782fc5",
+          "file": "panel-layout-settings.spec.ts",
+          "line": 101,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "work-review-recovery.spec.ts",
+      "file": "work-review-recovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "blocked deliverable explains decision eligibility and links to context and status",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4423,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:33:32.862Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a180874336612956e52-e9f211905100e08989d1",
+          "file": "work-review-recovery.spec.ts",
+          "line": 127,
+          "column": 1
+        },
+        {
+          "title": "evidence lost-response recovery keeps notes across close and replays one exact command; decisions require fresh confirmation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4826,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:33:37.505Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a180874336612956e52-01b073c6c65dbcf59e67",
+          "file": "work-review-recovery.spec.ts",
+          "line": 152,
+          "column": 1
+        },
+        {
+          "title": "a confirmed evidence save retries only its failed workspace refresh",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4265,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:33:42.342Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a180874336612956e52-16f852e8eb16d7ed47ec",
+          "file": "work-review-recovery.spec.ts",
+          "line": 215,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "workspace-ux.spec.ts",
+      "file": "workspace-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "keyboard search opens authorized documents and work, and document filters recover from no results",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9873,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:33:46.630Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-39a41f6db6ac95112438",
+          "file": "workspace-ux.spec.ts",
+          "line": 14,
+          "column": 1
+        },
+        {
+          "title": "conversation drafts survive tabs and channels, send once, and clear on sign-out",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11456,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:33:56.511Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-42572290ebe36d08e756",
+          "file": "workspace-ux.spec.ts",
+          "line": 55,
+          "column": 1
+        },
+        {
+          "title": "mobile navigation keeps keyboard focus inside, restores it, and the library fits the viewport",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6635,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:34:07.978Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-d5330117bc57737d1e58",
+          "file": "workspace-ux.spec.ts",
+          "line": 80,
+          "column": 1
+        },
+        {
+          "title": "a committed message with a lost response retries the same command exactly once after navigation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5871,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:34:14.625Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-5899d5320b4b07431c1c",
+          "file": "workspace-ux.spec.ts",
+          "line": 100,
+          "column": 1
+        },
+        {
+          "title": "conversation resizing preserves latest-message following and an intentional reading position",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6755,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:34:20.507Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-bf786c1bbb19c88540e9",
+          "file": "workspace-ux.spec.ts",
+          "line": 131,
+          "column": 1
+        },
+        {
+          "title": "mobile mention menu fits a touch viewport and supports keyboard selection without sending",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6037,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:34:27.275Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-2981e068ac098ac1cca5",
+          "file": "workspace-ux.spec.ts",
+          "line": 153,
+          "column": 1
+        },
+        {
+          "title": "work and thread links survive reload and browser history stays aligned with document selection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 20138,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:34:33.322Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-f77db4b8c1db351c0fee",
+          "file": "workspace-ux.spec.ts",
+          "line": 185,
+          "column": 1
+        },
+        {
+          "title": "cancelling document link navigation preserves the draft and restores its matching URL",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16047,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:34:53.468Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-5d08deabc4bd66128944",
+          "file": "workspace-ux.spec.ts",
+          "line": 222,
+          "column": 1
+        },
+        {
+          "title": "mobile work and people panels contain focus and restore their trigger on close",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6256,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:35:09.526Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-82181a007bb28f843f29",
+          "file": "workspace-ux.spec.ts",
+          "line": 248,
+          "column": 1
+        },
+        {
+          "title": "overview review count opens the complete queue and keeps its filter through reload and work selection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13854,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:35:15.793Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-1bef204bc100b8b7773f",
+          "file": "workspace-ux.spec.ts",
+          "line": 276,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-10T16:31:23.554Z",
+    "duration": 246254.22499999998,
+    "expected": 26,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "checkedAt": "2026-09-10T16:56:40.216438+00:00",
+  "filesCompared": 317,
+  "mismatches": [],
+  "sourceFingerprint": "1c46c9172aafaf24b73ec342da79ce8d66b5606d9264e169ba5d72c1a355d5c2",
+  "manifest": "artifacts/ux-panel-settings-source-manifest.json",
+  "image": "sha256:89cf9e72b1c40341d5141a7ed6cf7cb69303afb5bd9dd1009068957a864f81e9"
+}

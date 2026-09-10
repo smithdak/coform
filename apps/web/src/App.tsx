@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
-import { ArrowRight, CircleHelp, Code2, FileText, Hash, LayoutDashboard, LayoutList, LockKeyhole, LogOut, Menu, MessageSquare, PanelLeftClose, PanelLeftOpen, Plus, Rocket, Search, Users, X } from 'lucide-react';
+import { ArrowRight, CircleHelp, Code2, FileText, Hash, LayoutDashboard, LayoutList, LockKeyhole, LogOut, Menu, MessageSquare, PanelLeftClose, PanelLeftOpen, Plus, Rocket, Search, Settings as SettingsIcon, Users, X } from 'lucide-react';
 import type { WorkItem } from '@coform/contracts';
 import { api, ApiError, errorMessage, type EngagementData, type Session } from './api';
 import { Avatar, ErrorNotice, Loading, Logo, statusLabels } from './components';
@@ -19,6 +19,8 @@ import { ContextPanel, Overview } from './Overview';
 import { WorkspaceSearch } from './WorkspaceSearch';
 import { clearConversationDrafts } from './conversation-drafts';
 import { clearCreationRecoveries } from './creation-recovery';
+import { ResizablePanel } from './ResizablePanel';
+const Settings = lazy(async () => ({ default: (await import('./Settings')).Settings }));
 
 export function App() {
   const queryClient = useQueryClient();
@@ -96,6 +98,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
   const [smallScreen, setSmallScreen] = useState(() => window.matchMedia('(max-width: 760px)').matches);
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('coform:sidebar-collapsed') === 'true'; } catch { return false; } });
   const [showSearch, setShowSearch] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const sidebar = useRef<HTMLElement>(null);
   const contextPanel = useRef<HTMLElement>(null);
   const mobileTrigger = useRef<HTMLButtonElement>(null);
@@ -180,7 +183,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
     const frame = requestAnimationFrame(() => contextPanel.current?.querySelector<HTMLButtonElement>('button[aria-label^="Close"]')?.focus());
     return () => {
       cancelAnimationFrame(frame);
-      if (previous?.isConnected && previous.getClientRects().length && !previous.closest('[inert]')) previous.focus();
+      if (previous?.isConnected && previous !== document.body && previous.getClientRects().length && !previous.closest('[inert]')) previous.focus();
       else document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
     };
   }, [panelIdentity]);
@@ -227,6 +230,15 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
   const selectWork = (work: WorkItem) => { if (!closeDiscussion()) return; setSelectedWorkId(work.id); setShowPeople(false); };
   const openDependencyPlans = (workId?: string) => setDependencyPlans({ engagementId, ...(workId ? { workId } : {}) });
   const createWork = () => { if (!closeDiscussion()) return; setSourceMessage(undefined); setShowCreateWork(true); };
+  const closeSettings = () => {
+    setShowSettings(false);
+    // The original sidebar trigger may have been collapsed from inside Settings.
+    requestAnimationFrame(() => {
+      const trigger = document.querySelector<HTMLButtonElement>('button[aria-label="Open settings"]');
+      if (trigger?.getClientRects().length && !trigger.closest('[inert]')) trigger.focus();
+      else contextPanel.current?.querySelector<HTMLButtonElement>('button[aria-label^="Close"]')?.focus();
+    });
+  };
   async function signOut() {
     setGlobalError('');
     try { await api('/api/auth/session', { method: 'DELETE' }); clearConversationDrafts(); clearCreationRecoveries(); await queryClient.cancelQueries(); queryClient.clear(); await onSessionEnded(); }
@@ -255,10 +267,10 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
       <nav className="space-nav">{spaces.map((space) => <button className={`space-item ${space.id === selectedSpace.id ? 'space-selected' : ''}`} key={space.id} onClick={() => { if (!closeDiscussion()) return; void navigate({ to: '/', search: { engagement: space.engagementId, channel: '', view: 'conversation' } }); setShowPeople(false); setMobileNav(false); }}><span className="client-symbol">{space.name.slice(0, 1)}</span><span>{space.name}</span>{space.id === selectedSpace.id ? <span className="selected-dot" /> : null}</button>)}</nav>
       <div className="nav-section-label channel-label">Channels <span>{data?.channels.length ?? '—'}</span></div>
       <nav className="channel-nav">{data?.channels.map((item) => <button key={item.id} className={`nav-item ${channel?.id === item.id && search.view === 'conversation' ? 'channel-selected' : ''}`} onClick={() => changeView('conversation', item.id)}>{item.visibility === 'client' ? <LockKeyhole size={16} /> : <Hash size={17} />}<span>{item.name.replace(/^#/, '')}</span></button>)}</nav>
-      <div className="sidebar-bottom"><div className="user-card"><Avatar actor={session.actor} small /><div><strong>{session.actor.name}</strong><span>{session.actor.role}</span></div><button type="button" className="icon-button" title="Sign out" aria-label="Sign out" onClick={() => { void signOut(); }}><LogOut size={16} /></button></div></div>
+      <div className="sidebar-bottom"><button type="button" className="nav-item settings-entry" onClick={() => { setMobileNav(false); setShowSettings(true); }}><SettingsIcon size={17} />Settings</button><div className="user-card"><Avatar actor={session.actor} small /><div><strong>{session.actor.name}</strong><span>{session.actor.role}</span></div><button type="button" className="icon-button" title="Sign out" aria-label="Sign out" onClick={() => { void signOut(); }}><LogOut size={16} /></button></div></div>
     </aside>
     <div className="workspace-main" inert={smallScreen && mobileNav}>
-      <header className="topbar" inert={mobileContext}><div className="breadcrumb"><button ref={mobileTrigger} className="icon-button mobile-only" aria-label="Open navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={20} /></button>{collapsed && !smallScreen ? <button className="icon-button" aria-label="Expand navigation" title="Expand navigation" onClick={() => setCollapsed(false)}><PanelLeftOpen size={19} /></button> : null}<span className="breadcrumb-client">{selectedSpace.name}</span><span className="breadcrumb-slash">/</span><span>{data?.engagement.name ?? 'Engagement'}</span><span className="private-pill"><LockKeyhole size={11} />Private</span></div><div className="topbar-right"><span className={`connection ${connection}`} role="status" aria-label={connection === 'live' ? 'Live updates' : connection === 'connecting' ? 'Connecting to workspace updates' : 'Reconnecting to workspace updates'} title="Connection to durable workspace updates"><span />{connection === 'live' ? 'Live updates' : connection === 'connecting' ? 'Connecting' : 'Reconnecting'}</span><Avatar actor={session.actor} small /></div></header>
+      <header className="topbar" inert={mobileContext}><div className="breadcrumb"><button ref={mobileTrigger} className="icon-button mobile-only" aria-label="Open navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={20} /></button>{collapsed && !smallScreen ? <button className="icon-button" aria-label="Expand navigation" title="Expand navigation" onClick={() => setCollapsed(false)}><PanelLeftOpen size={19} /></button> : null}<span className="breadcrumb-client">{selectedSpace.name}</span><span className="breadcrumb-slash">/</span><span>{data?.engagement.name ?? 'Engagement'}</span><span className="private-pill"><LockKeyhole size={11} />Private</span></div><div className="topbar-right"><button type="button" className="icon-button settings-topbar" aria-label="Open settings" title="Settings" onClick={() => setShowSettings(true)}><SettingsIcon size={18} /></button><span className={`connection ${connection}`} role="status" aria-label={connection === 'live' ? 'Live updates' : connection === 'connecting' ? 'Connecting to workspace updates' : 'Reconnecting to workspace updates'} title="Connection to durable workspace updates"><span />{connection === 'live' ? 'Live updates' : connection === 'connecting' ? 'Connecting' : 'Reconnecting'}</span><Avatar actor={session.actor} small /></div></header>
       {globalError ? <ErrorNotice message={globalError} /> : null}
       {engagement.isPending ? <Loading /> : !data && engagement.error ? <ErrorNotice message={errorMessage(engagement.error)} retry={() => { void engagement.refetch(); }} /> : data ? <>
         {engagement.error ? <div className="workspace-refresh-error"><ErrorNotice message="The workspace could not refresh. Showing the last loaded version." retry={() => { void engagement.refetch(); }} /></div> : null}
@@ -274,7 +286,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
             {search.view === 'code' ? <Suspense fallback={<Loading text="Opening repository delivery…" />}><CodeView data={data} actor={session.actor} onNotice={setNotification} onSelectWork={selectWork} /></Suspense> : null}
             {search.view === 'releases' ? <Suspense fallback={<Loading text="Opening release history…" />}><ReleasesView data={data} actor={session.actor} onNotice={setNotification} /></Suspense> : null}
           </main>
-          {activeDiscussion || selectedWork || showPeople ? <aside ref={contextPanel} role={mobileContext ? 'dialog' : undefined} aria-modal={mobileContext || undefined} onKeyDown={(event) => {
+          {activeDiscussion || selectedWork || showPeople ? <ResizablePanel ref={contextPanel} role={mobileContext ? 'dialog' : undefined} aria-modal={mobileContext || undefined} onKeyDown={(event) => {
             if (event.key === 'Escape' && !document.querySelector('dialog[open]') && !activeDiscussion) {
               event.preventDefault(); contextPanel.current?.querySelector<HTMLButtonElement>('button[aria-label^="Close"]')?.click();
             }
@@ -284,7 +296,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
               if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
               else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
             }
-          }} className={`context-panel ${activeDiscussion ? 'discussion-panel context-visible' : selectedWork || showPeople ? 'context-visible' : ''}`} aria-label={activeDiscussion ? 'Document discussion' : selectedWork ? 'Work details' : showPeople ? 'People and agents' : 'Engagement context'}>{activeDiscussion ? <DocumentDiscussion key={`${activeDiscussion.document.id}:${activeDiscussion.work.id}:${activeDiscussion.origin.channelId}:${activeDiscussion.origin.threadId}`} binding={activeDiscussion} data={data} actor={session.actor} onClose={() => { closeDiscussion(true); }} onSelectWork={selectWork} onNotice={setNotification} onDirtyChange={onDiscussionDirtyChange} /> : selectedWork ? <WorkDetail key={selectedWork.id} work={selectedWork} data={data} actor={session.actor} onClose={() => setSelectedWorkId(null)} refresh={refresh} onNotice={setNotification} onOpenDependencyPlans={() => openDependencyPlans(selectedWork.id)} /> : <ContextPanel data={data} peopleOnly={showPeople} onClose={() => setShowPeople(false)} onSelectWork={selectWork} />}</aside> : null}
+          }} className={`context-panel ${activeDiscussion ? 'discussion-panel context-visible' : selectedWork || showPeople ? 'context-visible' : ''}`} aria-label={activeDiscussion ? 'Document discussion' : selectedWork ? 'Work details' : showPeople ? 'People and agents' : 'Engagement context'}>{activeDiscussion ? <DocumentDiscussion key={`${activeDiscussion.document.id}:${activeDiscussion.work.id}:${activeDiscussion.origin.channelId}:${activeDiscussion.origin.threadId}`} binding={activeDiscussion} data={data} actor={session.actor} onClose={() => { closeDiscussion(true); }} onSelectWork={selectWork} onNotice={setNotification} onDirtyChange={onDiscussionDirtyChange} /> : selectedWork ? <WorkDetail key={selectedWork.id} work={selectedWork} data={data} actor={session.actor} onClose={() => setSelectedWorkId(null)} refresh={refresh} onNotice={setNotification} onOpenDependencyPlans={() => openDependencyPlans(selectedWork.id)} /> : <ContextPanel data={data} peopleOnly={showPeople} onClose={() => setShowPeople(false)} onSelectWork={selectWork} />}</ResizablePanel> : null}
         </div>
         {showSearch ? <WorkspaceSearch data={data} onClose={() => setShowSearch(false)} onWork={(work) => { if (!closeDiscussion()) return; setShowPeople(false); void navigate({ to: '/', search: { engagement: engagementId, channel: channel?.id ?? '', view: 'board' }, hash: `work=${encodeURIComponent(work.id)}` }); }} onChannel={(item) => changeView('conversation', item.id)} onDocument={(document) => {
           if (!closeDiscussion()) return;
@@ -294,6 +306,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
         {dependencyPlans?.engagementId === engagementId ? <Suspense fallback={<Loading text="Opening dependency plans…" />}><DependencyPlans key={engagementId} data={data} actor={session.actor} {...(dependencyPlans.workId ? { initialWorkId: dependencyPlans.workId } : {})} onClose={() => setDependencyPlans(null)} refresh={refresh} onNotice={setNotification} /></Suspense> : null}
         {showCreateWork ? <CreateWorkModal actorId={session.actor.id} data={data} {...(sourceMessage ? { sourceMessage } : {})} onClose={() => setShowCreateWork(false)} onCreated={async (work) => { await refresh(); setShowCreateWork(false); setSelectedWorkId(work.id); setNotification('Work item created.'); }} /> : null}
       </> : null}
+      {showSettings ? <Suspense fallback={<Loading text="Opening settings…" />}><Settings session={session} {...(data ? { data } : {})} workspaceName={selectedSpace.workspaceName} collapsed={collapsed} onCollapsedChange={setCollapsed} onClose={closeSettings} onOpenPeople={() => { setShowSettings(false); if (!closeDiscussion()) return; setSelectedWorkId(null); setShowPeople(true); }} /></Suspense> : null}
       {notification ? <div className="toast" role="status" inert={mobileContext}><span className="toast-dot" />{notification}<button className="icon-button" aria-label="Dismiss notification" onClick={() => setNotification('')}><X size={14} /></button></div> : null}
     </div>
   </div>;

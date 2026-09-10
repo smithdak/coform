@@ -1,0 +1,424 @@
+{
+  "config": {
+    "argv": [
+      "/tmp/coform-node/node_modules/node/bin/node",
+      "/home/dakota/projects/coform/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/panel-layout-settings.spec.ts",
+      "e2e/execution-settings-ux.spec.ts",
+      "e2e/accessibility-ux.spec.ts",
+      "--grep-invert",
+      "zoom-reflow|rendered common",
+      "--reporter=json"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "accessibility-ux.spec.ts",
+      "file": "accessibility-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "implemented workspace views fit the desktop viewport and keep their primary controls reachable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7256,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:55:44.841Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-8aa2d78057584d436328",
+          "file": "accessibility-ux.spec.ts",
+          "line": 13,
+          "column": 3
+        },
+        {
+          "title": "implemented workspace views fit the mobile viewport and keep their primary controls reachable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7027,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:55:52.263Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-ff1b677d19cc33a94458",
+          "file": "accessibility-ux.spec.ts",
+          "line": 13,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "execution-settings-ux.spec.ts",
+      "file": "execution-settings-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "browser-local allowance save retains one exact PUT after response loss, close/reopen and failed refresh",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5564,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:55:59.384Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "browser-local-settings-boundary",
+                      "contentType": "application/json",
+                      "body": "ewogICJtb2RlIjogImJyb3dzZXItbG9jYWwgYnVkZ2V0IHByb2plY3Rpb25zIGFuZCBjb21tYW5kIHJlY2VpcHRzOyBhY3R1YWwgcHVibGljIHNpZ24taW4gYW5kIG1lbWJlcnNoaXAgcmVhZHMiLAogICJpbnN0YWxsZWRCdWRnZXRJZCI6ICJidWRnZXQtMjNiZWEyOWM3NjYxNDZkN2E2YjkzYTE4YmU1NzExM2M3NTMwNzgzOTUyMzFiMTUxZTJiMjE0ZThhN2ZhZjAzNCIsCiAgImluc3RhbGxlZFJldmlzaW9uIjogMTYzLAogICJpbnN0YWxsZWRSdW50aW1lTGltaXRTZWNvbmRzIjogNDUwMCwKICAiaW5zdGFsbGVkR2VuZXJhdGlvbkxpbWl0IjogMzAsCiAgImluc3RhbGxlZEJ1ZGdldFVuY2hhbmdlZCI6IHRydWUsCiAgInNpbXVsYXRlZFBvbGljeVJlcXVlc3RzIjogMiwKICAic2ltdWxhdGVkUG9saWN5UmVjZWlwdHMiOiAxLAogICJmb3J3YXJkZWRQb2xpY3lSZXF1ZXN0cyI6IDAKfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c1de8d8402542122b3a-e420c22c233afc2087ea",
+          "file": "execution-settings-ux.spec.ts",
+          "line": 108,
+          "column": 1
+        },
+        {
+          "title": "browser-local changed allowance requires explicit reload before saving a newly reviewed revision",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4903,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:56:04.958Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "browser-local-settings-boundary",
+                      "contentType": "application/json",
+                      "body": "ewogICJtb2RlIjogImJyb3dzZXItbG9jYWwgYnVkZ2V0IHByb2plY3Rpb25zIGFuZCBjb21tYW5kIHJlY2VpcHRzOyBhY3R1YWwgcHVibGljIHNpZ24taW4gYW5kIG1lbWJlcnNoaXAgcmVhZHMiLAogICJpbnN0YWxsZWRCdWRnZXRJZCI6ICJidWRnZXQtMjNiZWEyOWM3NjYxNDZkN2E2YjkzYTE4YmU1NzExM2M3NTMwNzgzOTUyMzFiMTUxZTJiMjE0ZThhN2ZhZjAzNCIsCiAgImluc3RhbGxlZFJldmlzaW9uIjogMTYzLAogICJpbnN0YWxsZWRSdW50aW1lTGltaXRTZWNvbmRzIjogNDUwMCwKICAiaW5zdGFsbGVkR2VuZXJhdGlvbkxpbWl0IjogMzAsCiAgImluc3RhbGxlZEJ1ZGdldFVuY2hhbmdlZCI6IHRydWUsCiAgInNpbXVsYXRlZFBvbGljeVJlcXVlc3RzIjogMSwKICAic2ltdWxhdGVkUG9saWN5UmVjZWlwdHMiOiAxLAogICJmb3J3YXJkZWRQb2xpY3lSZXF1ZXN0cyI6IDAKfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c1de8d8402542122b3a-f0dfac571d2e9c09576c",
+          "file": "execution-settings-ux.spec.ts",
+          "line": 150,
+          "column": 1
+        },
+        {
+          "title": "current non-admin membership exposes allowance without editable policy controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5075,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:56:09.872Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "browser-local-settings-boundary",
+                      "contentType": "application/json",
+                      "body": "ewogICJtb2RlIjogImJyb3dzZXItbG9jYWwgYnVkZ2V0IHByb2plY3Rpb25zIGFuZCBjb21tYW5kIHJlY2VpcHRzOyBhY3R1YWwgcHVibGljIHNpZ24taW4gYW5kIG1lbWJlcnNoaXAgcmVhZHMiLAogICJpbnN0YWxsZWRCdWRnZXRJZCI6ICJidWRnZXQtMjNiZWEyOWM3NjYxNDZkN2E2YjkzYTE4YmU1NzExM2M3NTMwNzgzOTUyMzFiMTUxZTJiMjE0ZThhN2ZhZjAzNCIsCiAgImluc3RhbGxlZFJldmlzaW9uIjogMTYzLAogICJpbnN0YWxsZWRSdW50aW1lTGltaXRTZWNvbmRzIjogNDUwMCwKICAiaW5zdGFsbGVkR2VuZXJhdGlvbkxpbWl0IjogMzAsCiAgImluc3RhbGxlZEJ1ZGdldFVuY2hhbmdlZCI6IHRydWUsCiAgInNpbXVsYXRlZFBvbGljeVJlcXVlc3RzIjogMCwKICAic2ltdWxhdGVkUG9saWN5UmVjZWlwdHMiOiAwLAogICJmb3J3YXJkZWRQb2xpY3lSZXF1ZXN0cyI6IDAKfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c1de8d8402542122b3a-150c4c59420b9346e6b0",
+          "file": "execution-settings-ux.spec.ts",
+          "line": 177,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "panel-layout-settings.spec.ts",
+      "file": "panel-layout-settings.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "desktop panel dragging, keyboard resizing, and reset preserve a numeric preference through reload and navigation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9345,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:56:14.963Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9c1664bbd5a25d25bc0-859d16cf58aa2c5841b6",
+          "file": "panel-layout-settings.spec.ts",
+          "line": 40,
+          "column": 1
+        },
+        {
+          "title": "Settings presets update an open panel and preserve the chosen width through navigation collapse and viewport clamps",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5594,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:56:24.316Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9c1664bbd5a25d25bc0-3f21c7a6c3edc26366a3",
+          "file": "panel-layout-settings.spec.ts",
+          "line": 70,
+          "column": 1
+        },
+        {
+          "title": "a closed panel reads another tab’s saved width when it reopens without reloading",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11348,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:56:29.917Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9c1664bbd5a25d25bc0-6b36ff851e509c13ba31",
+          "file": "panel-layout-settings.spec.ts",
+          "line": 114,
+          "column": 1
+        },
+        {
+          "title": "a narrow desktop stacks readable surfaces and mobile Settings opens a full-width People dialog with contained focus",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5519,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T16:56:41.273Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9c1664bbd5a25d25bc0-4a93f531a41d48782fc5",
+          "file": "panel-layout-settings.spec.ts",
+          "line": 144,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-10T16:55:44.441Z",
+    "duration": 62490.516,
+    "expected": 9,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

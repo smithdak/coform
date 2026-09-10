@@ -1,0 +1,111 @@
+.resizable-panel-frame {
+  position: relative;
+  flex: 0 0 var(--right-panel-width);
+  width: var(--right-panel-width);
+  min-width: 0;
+  min-height: 0;
+}
+.resizable-panel-frame > .resizable-panel.context-panel {
+  display: block;
+  position: static;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-width: 0;
+  box-shadow: none;
+}
+.panel-resize-handle {
+  position: absolute;
+  z-index: 5;
+  inset: 0 auto 0 -7px;
+  width: 14px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.panel-resize-handle > span {
+  position: absolute;
+  top: 40px;
+  left: 5px;
+  width: 4px;
+  height: 40px;
+  border-radius: 4px;
+  background: var(--line-strong);
+}
+.panel-resize-handle:hover > span,
+.panel-resize-handle:focus-visible > span,
+.resizable-panel-frame[data-resizing] .panel-resize-handle > span {
+  background: var(--green);
+}
+.panel-resize-handle:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+.resizable-panel-frame[data-resizing] { user-select: none; }
+
+/* Override the older discussion breakpoint using the actual measured workspace. */
+.content-layout:has(> .resizable-panel-frame[data-panel-layout="split"]) {
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+}
+.content-layout:has(> .resizable-panel-frame[data-panel-layout="split"]) > .work-surface {
+  flex: 1;
+  min-width: 400px;
+  min-height: 0;
+  overflow: auto;
+}
+.content-layout:has(> .resizable-panel-frame[data-panel-layout="split"]) .document-tab { height: 100%; }
+.resizable-panel-frame[data-panel-layout="split"] .document-discussion { height: 100%; }
+.resizable-panel-frame[data-panel-layout="split"] .discussion-scroll { flex: 1; min-height: 0; overflow: auto; }
+
+.content-layout:has(> .resizable-panel-frame[data-panel-layout="stacked"]) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.content-layout:has(> .resizable-panel-frame[data-panel-layout="stacked"]) > .work-surface {
+  flex: 1 1 40%;
+  min-height: 0;
+  overflow: auto;
+}
+.resizable-panel-frame[data-panel-layout="stacked"] {
+  flex: 1 1 60%;
+  width: 100%;
+  overflow: auto;
+}
+.resizable-panel-frame[data-panel-layout="stacked"] > .resizable-panel {
+  border-left: 0;
+  border-top: 1px solid var(--line);
+}
+.resizable-panel-frame[data-panel-layout="stacked"] .document-discussion { height: 100%; }
+.resizable-panel-frame[data-panel-layout="stacked"] .discussion-scroll { min-height: 0; overflow: auto; }
+
+@media (pointer: coarse) {
+  .panel-resize-handle { width: 24px; left: -12px; }
+  .panel-resize-handle > span { left: 10px; }
+}
+@media (max-width: 760px) {
+  .resizable-panel-frame[data-panel-layout="mobile"] { display: contents; }
+  .resizable-panel-frame > .resizable-panel.context-panel.context-visible {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 40;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    background: var(--paper);
+    box-shadow: var(--shadow-dialog);
+  }
+  .has-discussion > .resizable-panel-frame > .resizable-panel.discussion-panel {
+    position: static;
+    height: auto;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    box-shadow: none;
+    overflow: visible;
+  }
+  .panel-resize-handle { display: none; }
+}

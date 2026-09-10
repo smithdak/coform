@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-10T14:56:55.340Z",
+  "generatedAt": "2026-09-10T16:36:15.760Z",
   "title": "Design System: Coform",
   "extensions": {
     "colorMeta": {
@@ -118,10 +118,6 @@
         "value": "760px"
       },
       {
-        "name": "context-stack",
-        "value": "999px"
-      },
-      {
         "name": "compact-list",
         "value": "1050px"
       },
@@ -153,7 +149,7 @@
       "kind": "input",
       "refersTo": "input",
       "description": "A native field with a persistent label, readable placeholder, and explicit focus.",
-      "html": "<label class=\"ds-field\">Search documents<input type=\"search\" placeholder=\"Search documents\u2026\"></label>",
+      "html": "<label class=\"ds-field\">Search documents<input type=\"search\" placeholder=\"Search documents…\"></label>",
       "css": ".ds-field{font-family:var(--font-sans,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif);display:block;font-size:var(--text-ui,.875rem);font-weight:500;color:var(--ink,#242729)}.ds-field input{font-family:var(--font-sans,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif);display:block;margin-top:7px;width:100%;max-width:320px;padding:10px 12px;font-size:var(--text-ui,.875rem);line-height:1.5;border:1px solid var(--line-strong,#b9bdb7);border-radius:var(--radius,8px);color:var(--ink,#242729);background:var(--surface,#fff);caret-color:var(--green,#2c624e)}.ds-field input::placeholder{color:var(--muted,#63676a);opacity:1}.ds-field input:focus-visible{outline:2px solid var(--green,#2c624e);outline-offset:3px;}"
     },
     {
@@ -182,14 +178,35 @@
   ],
   "narrative": {
     "northStar": "A calm, readable work environment",
-    "overview": "Coform is a working application. Warm neutral surfaces, charcoal text, and a restrained green action accent give conversations, documents, and decisions room to be read. Familiar controls and compact navigation support repeated use. The system uses the local operating system's sans serif font; it makes no remote font requests.\n\nThis is an extracted record of the current source, informed by the installed baseline and two rendered UX rounds on 10 September 2026. The corrected library rows measure 92px on desktop and about 121px on mobile; the mobile editor reading area begins at about 379px rather than 590px. Independent reviewers confirmed the conversation, search, document, Code, Releases, and Overview corrections; Work and native-zoom confirmation are recorded in the UX workstream. This document does not establish whole-product accessibility compliance, complete UX coverage, or parity with the user's benchmarks. [PRODUCT.md](PRODUCT.md) owns product truth; [the UX workstream](docs/ux-ui-workstream.md) owns the full completion requirements.",
+    "overview": "Coform is a working application. Warm neutral surfaces, charcoal text, and a restrained green action accent give conversations, documents, and decisions room to be read. Familiar controls and compact navigation support repeated use. The system uses the local operating system's sans serif font; it makes no remote font requests.\n\nThis is an extracted record of the current source, informed by the installed baseline and two rendered UX rounds on 10 September 2026. The corrected library rows measure 92px on desktop and about 121px on mobile; the mobile editor reading area begins at about 379px rather than 590px. Independent reviewers confirmed the conversation, search, document, Code, Releases, and Overview corrections; Work and native-zoom confirmation are recorded in the UX workstream. The adjustable panel, Next step hierarchy, and Settings follow-up has 31 passing browser scenarios across focused runs, nine final installed checks, and an independent six-capture desktop/mobile review. See the UX workstream for scope and limits. This document does not establish whole-product accessibility compliance, complete UX coverage, or parity with the user's benchmarks. [PRODUCT.md](PRODUCT.md) owns product truth; [the UX workstream](docs/ux-ui-workstream.md) owns the full completion requirements.",
     "keyCharacteristics": [
       "Readable task text with quieter, still legible metadata.",
       "Compact persistent navigation and context opened when requested.",
       "Dense collections, generous reading space, and explicit review consequences.",
       "Semantic states shown with words and supporting icons or color."
     ],
-    "rules": [],
+    "rules": [
+      {
+        "name": "The Readable Context Rule",
+        "body": "The right panel defaults to 480px, with a preferred width between 360px and 720px. Its actual split width is clamped to leave at least 400px for the main workspace. If the available desktop workspace cannot fit both minimum widths, the panel stacks below the main surface. At 760px and below, Work and People use a full-width dialog; document discussion remains stacked with its document. Temporary size constraints preserve the preferred width.",
+        "section": "layout"
+      },
+      {
+        "name": "The Adjustable Context Rule",
+        "body": "In split layout, the panel's left divider supports pointer dragging and keyboard resizing. Left Arrow widens it, Right Arrow narrows it, Shift increases the step from 16px to 48px, and Home and End select the currently available bounds. Double-click restores 480px. Settings offers the same width preference and a layout reset. The preference is saved in this browser, with an in-memory fallback when storage is unavailable; it stores no work content or authority and is not an account-wide setting.",
+        "section": "layout"
+      },
+      {
+        "name": "The Next Step Rule",
+        "body": "Work details lead with the title, actual status, assignee, current deliverable, and qualifying evidence coverage for the selected conditions. A concise Next step names the current unmet requirement or recorded outcome and points to an existing section or Code activity. It does not start work, retry a command, or approve anything. An unresolved command takes priority over this summary. Deliverable, conditions, evidence, and customer decision remain together; execution history and prerequisites stay visible in Context & activity, while objective, accepted inputs, allowance, and exact deliverable identity use disclosures. A recorded suggestion is described as recorded, since its human decision may already exist.",
+        "section": "components"
+      },
+      {
+        "name": "The Settings Scope Rule",
+        "body": "Settings is reachable from the sidebar and top bar, with Layout, Agents & execution, and People & access sections. Layout provides browser-local width and navigation preferences, including 480px, 560px, and 640px width presets and reset. Agents & execution shows the engagement's recorded allowance; an authorized human administrator can edit the existing provider, runtime, attempt, and concurrency limits through an explicit revision-bound save. Limits preserve recorded usage and reservations, and increasing them can allow already-ready work to start. Uncertain saves retain the exact request for an explicit retry; a confirmed save with a failed refresh retries the read. Installation connections report configuration only, not successful connectivity, and provider accounts, model selection, and runner configuration remain operator-managed. People & access shows the current account and authorized membership counts and opens the existing people panel; invitations, role changes, and access-token management remain unavailable in the app.",
+        "section": "components"
+      }
+    ],
     "dos": [
       "Do use charcoal for the content people came to read, with muted text reserved for supporting information.",
       "Do preserve explicit agent attribution, exact versions, and the difference between editing, execution, and approval.",

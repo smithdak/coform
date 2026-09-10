@@ -1,0 +1,60 @@
+{
+  "verifiedAt": "2026-09-10T16:58:14.799336+00:00",
+  "status": "installed-panel-settings-checkpoint-configured-execution-pending-authorization",
+  "image": "sha256:89cf9e72b1c40341d5141a7ed6cf7cb69303afb5bd9dd1009068957a864f81e9",
+  "sourceFingerprint": "1c46c9172aafaf24b73ec342da79ce8d66b5606d9264e169ba5d72c1a355d5c2",
+  "sourceFiles": 317,
+  "applicationContainers": 4,
+  "runningServices": 6,
+  "source": {
+    "record": "artifacts/ux-panel-settings-source-verification.json",
+    "sha256": "f2c20d85361c6131d596cc356312c264dd037762ba59158cf1bb653eb6a5d287"
+  },
+  "sourceComparison": {
+    "record": "artifacts/ux-panel-settings-installed-source-verification.json",
+    "sha256": "0e02e7287630d0b325f31bf270bbb44db1e67c3fc48e54f692e264be168d1d46"
+  },
+  "browser": {
+    "record": "artifacts/ux-panel-settings-browser-verification.json",
+    "sha256": "0d59f2bd7c6c76a92937d16536829a16e5e2b75615a7aae657c4a67c81b14e9d"
+  },
+  "installedBrowser": {
+    "record": "artifacts/ux-panel-settings-installed-browser.json",
+    "sha256": "5365f5a86eedca57bc8a30bace983b1493f44afbfb1a231cc9b85d2153545d57"
+  },
+  "visual": {
+    "record": "artifacts/ux-panel-settings-visual-review.json",
+    "sha256": "aeab423adc017d6af94e5659982eacb97f5239d37259ca9264ce8870150a8c00"
+  },
+  "before": {
+    "record": "artifacts/ux-panel-settings-installation-before.json",
+    "sha256": "11c056021e7ee403ec388d200481db294a201c228ed15bd88795847ba2734e27"
+  },
+  "after": {
+    "record": "artifacts/ux-panel-settings-installation-after.json",
+    "sha256": "9323167a8e36ddd0e20b70a18d02c3797d5b5198bd7466fda70304f6a4c597e8"
+  },
+  "preserved": [
+    "canonical document and accepted artifact",
+    "ten configuration hashes",
+    "engineering jobs",
+    "delivery jobs and active releases",
+    "exact budget projection"
+  ],
+  "allowance": {
+    "remainingRuntimeSeconds": 600,
+    "remainingAttempts": 2,
+    "policyChanged": false,
+    "countersReset": false
+  },
+  "pendingGate": {
+    "record": "artifacts/ux-execution-gate-approval.json",
+    "sha256": "ce4432f1bf6760af627a8c0763a8eea113d192cb17be75fda6e4c19d86b6249e"
+  },
+  "limitations": [
+    "Execution-policy save tests use fully intercepted browser-local projections and receipts; installed policies are unchanged.",
+    "Provider/model configuration and invitation/role/token administration remain operator-managed or unavailable in the app.",
+    "Configured delivery/engineering execution checks still need additional authorization.",
+    "Visual review is scoped to six source-preview captures; installed behavior is verified separately. No whole-product accessibility or benchmark parity certification."
+  ]
+}

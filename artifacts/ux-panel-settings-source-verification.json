@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "command": "pnpm check",
+  "packageTestsPassed": 689,
+  "setupTestsPassed": 3,
+  "totalPassed": 692,
+  "environmentDependentSkipped": 7,
+  "webTestsPassed": 96,
+  "typecheckPackages": 15,
+  "buildPackages": 15,
+  "packageTestCounts": {
+    "@coform/contracts": 34,
+    "@coform/workflows": 11,
+    "@coform/persistence": 7,
+    "@coform/domain": 179,
+    "@coform/document-sync": 36,
+    "@coform/delivery": 38,
+    "@coform/runtime-api": 6,
+    "@coform/delivery-worker": 11,
+    "@coform/runtime-engineering": 17,
+    "@coform/workflow-worker": 19,
+    "@coform/api": 179,
+    "@coform/web": 96,
+    "@coform/realtime": 1,
+    "@coform/runner": 38,
+    "@coform/engineering-worker": 17
+  },
+  "cacheNote": "Unchanged package checks may reuse matching Turbo cache entries. Skips are excluded from the pass count.",
+  "scope": "Panel sizing and persistence, Work hierarchy, Settings access and exact policy-save recovery; standard source gates preserve previous package checks.",
+  "warnings": [
+    "Existing lazy document editor bundle exceeds 500 kB minified."
+  ],
+  "providerInvocations": 0,
+  "installedPolicyChanges": 0,
+  "sourceManifest": "artifacts/ux-panel-settings-source-manifest.json",
+  "sourceManifestSha256": "85554ea6ea0c8ad9373e90101e25fe4e7d8688766d07885a75e11153a40f303b",
+  "finalFocusGuard": "Full pnpm check passed again after the Settings close fallback for desktop-to-mobile resizing."
+}

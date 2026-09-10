@@ -1,0 +1,264 @@
+{
+  "scope": "Current panel, Settings, Work review, navigation, accessibility and human document journey; latest passing result across full focused run and corrections.",
+  "runs": [
+    {
+      "path": "artifacts/ux-panel-settings-browser-initial.json",
+      "sha256": "affd85ebe05771432ad43bf27d50350550146364e160f7724dcf59e977d09fbf",
+      "stats": {
+        "startTime": "2026-09-10T16:31:23.554Z",
+        "duration": 246254.22499999998,
+        "expected": 26,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "path": "artifacts/ux-panel-settings-browser-followup.json",
+      "sha256": "75f875d4047db5a7024c17a2b3d949c210cbb15bfea2193a1bf70a346655af76",
+      "stats": {
+        "startTime": "2026-09-10T16:38:24.413Z",
+        "duration": 57046.182,
+        "expected": 7,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "path": "artifacts/ux-panel-settings-initial-installed-browser.json",
+      "sha256": "c05533692e7c8ae230f2dc00db9f9f91157d1b5330af1dbec1d20304aa2e89fc",
+      "stats": {
+        "startTime": "2026-09-10T16:46:29.759Z",
+        "duration": 62640.62,
+        "expected": 9,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "path": "artifacts/ux-panel-settings-final-focus-browser.json",
+      "sha256": "ae4cf0cfb1814bf3dbdbd8984f9966a7dd509c095965248387d35ec85c919996",
+      "stats": {
+        "startTime": "2026-09-10T16:50:20.754Z",
+        "duration": 7678.647,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "path": "artifacts/ux-panel-settings-installed-browser.json",
+      "sha256": "5365f5a86eedca57bc8a30bace983b1493f44afbfb1a231cc9b85d2153545d57",
+      "stats": {
+        "startTime": "2026-09-10T16:55:44.441Z",
+        "duration": 62490.516,
+        "expected": 9,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    }
+  ],
+  "uniqueScenarios": 31,
+  "passed": 31,
+  "failed": 0,
+  "installedPolicyWrites": 0,
+  "policyFixture": "Execution settings browser tests intercept every browser budget request; only APIRequestContext GETs observe the unchanged installed budget.",
+  "scenarios": [
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "implemented workspace views fit the desktop viewport and keep their primary controls reachable",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-installed-browser.json"
+    },
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "implemented workspace views fit the mobile viewport and keep their primary controls reachable",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-installed-browser.json"
+    },
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "implemented workspace views fit the zoom-reflow viewport and keep their primary controls reachable",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "rendered common text, placeholder, avatar, and primary-action colors meet text contrast",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "two people keep one attributed thread beside a shared live draft without changing its work or accepted version",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "a reply-origin document shows the current discussion and exact pinned historical message separately",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "revocation hides discussion and delayed responses before authorization cannot restore it",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "revocation hides discussion and delayed responses after commit cannot restore it",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "pane changes preserve a pending live edit, and mobile replies retain drafts across navigation",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "a successful reply delayed across a document switch cannot clear a different thread draft",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "execution-context.spec.ts",
+      "title": "an explicitly selected accepted version becomes visible execution context and a human-refined draft becomes a new review candidate",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "panel-layout-settings.spec.ts",
+      "title": "desktop panel dragging, keyboard resizing, and reset preserve a numeric preference through reload and navigation",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-installed-browser.json"
+    },
+    {
+      "file": "panel-layout-settings.spec.ts",
+      "title": "Settings presets update an open panel and preserve the chosen width through navigation collapse and viewport clamps",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-installed-browser.json"
+    },
+    {
+      "file": "panel-layout-settings.spec.ts",
+      "title": "a narrow desktop stacks readable surfaces and mobile Settings opens a full-width People dialog with contained focus",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-installed-browser.json"
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "blocked deliverable explains decision eligibility and links to context and status",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "evidence lost-response recovery keeps notes across close and replays one exact command; decisions require fresh confirmation",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "a confirmed evidence save retries only its failed workspace refresh",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "keyboard search opens authorized documents and work, and document filters recover from no results",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "conversation drafts survive tabs and channels, send once, and clear on sign-out",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "mobile navigation keeps keyboard focus inside, restores it, and the library fits the viewport",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "a committed message with a lost response retries the same command exactly once after navigation",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "conversation resizing preserves latest-message following and an intentional reading position",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "mobile mention menu fits a touch viewport and supports keyboard selection without sending",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "work and thread links survive reload and browser history stays aligned with document selection",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "cancelling document link navigation preserves the draft and restores its matching URL",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "mobile work and people panels contain focus and restore their trigger on close",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "overview review count opens the complete queue and keeps its filter through reload and work selection",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-browser-initial.json"
+    },
+    {
+      "file": "execution-settings-ux.spec.ts",
+      "title": "browser-local allowance save retains one exact PUT after response loss, close/reopen and failed refresh",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-installed-browser.json"
+    },
+    {
+      "file": "execution-settings-ux.spec.ts",
+      "title": "browser-local changed allowance requires explicit reload before saving a newly reviewed revision",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-installed-browser.json"
+    },
+    {
+      "file": "execution-settings-ux.spec.ts",
+      "title": "current non-admin membership exposes allowance without editable policy controls",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-installed-browser.json"
+    },
+    {
+      "file": "panel-layout-settings.spec.ts",
+      "title": "a closed panel reads another tab\u2019s saved width when it reopens without reloading",
+      "status": "expected",
+      "report": "artifacts/ux-panel-settings-installed-browser.json"
+    }
+  ],
+  "limitations": [
+    "The initial focused run passed26 and failed1 focus-return assertion; the corrected scenario passes in the follow-up.",
+    "Configured delivery and engineering execution remain pending authorization."
+  ],
+  "installedScenariosPassed": 9,
+  "finalFocusCorrection": "Closing Settings after desktop-to-mobile resize returns focus to the visible context panel; focused source story and final installed suite pass."
+}

@@ -1,0 +1,87 @@
+{
+  "checkedAt": "2026-09-10T16:53:55.548Z",
+  "origin": "http://127.0.0.1:5173",
+  "scope": "Current source preview visual captures; installed image is verified separately.",
+  "captures": [
+    {
+      "name": "Work desktop",
+      "path": "artifacts/screenshots/ux-panel-after-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "label": "desktop"
+      },
+      "nextStep": "Review the recorded blocker",
+      "pageOverflow": false,
+      "panelOverflow": false,
+      "panelWidth": 480,
+      "titleFontSize": "22px"
+    },
+    {
+      "name": "Settings layout desktop",
+      "path": "artifacts/screenshots/ux-settings-layout-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "label": "desktop"
+      },
+      "dialogOverflow": false,
+      "dialogWidth": 900
+    },
+    {
+      "name": "Settings execution desktop",
+      "path": "artifacts/screenshots/ux-settings-execution-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "label": "desktop"
+      }
+    },
+    {
+      "name": "Work mobile",
+      "path": "artifacts/screenshots/ux-panel-after-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "label": "mobile"
+      },
+      "nextStep": "Review the recorded blocker",
+      "pageOverflow": false,
+      "panelOverflow": false,
+      "panelWidth": 390,
+      "titleFontSize": "20px"
+    },
+    {
+      "name": "Settings layout mobile",
+      "path": "artifacts/screenshots/ux-settings-layout-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "label": "mobile"
+      },
+      "dialogOverflow": false,
+      "dialogWidth": 370
+    },
+    {
+      "name": "Settings execution mobile",
+      "path": "artifacts/screenshots/ux-settings-execution-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "label": "mobile"
+      }
+    }
+  ],
+  "domainWrites": 0,
+  "independentReview": {
+    "scope": "Six current source-preview screenshots and the desktop baseline",
+    "blockingFindings": 0,
+    "notes": [
+      "480px desktop and full-width mobile work details keep status, facts and next action readable.",
+      "Settings layout and execution controls wrap cleanly; the mobile section strip scrolls horizontally."
+    ],
+    "sourceFingerprint": "1c46c9172aafaf24b73ec342da79ce8d66b5606d9264e169ba5d72c1a355d5c2"
+  },
+  "sessionSignOutRequested": true,
+  "browserClosed": true
+}

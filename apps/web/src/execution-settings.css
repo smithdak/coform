@@ -1,0 +1,19 @@
+.execution-settings { display: grid; gap: 24px; min-width: 0; }
+.execution-settings-loading, .execution-settings-readonly { color: var(--muted); line-height: 1.6; }
+.execution-settings-form { display: grid; gap: 18px; min-width: 0; }
+.execution-settings-heading h3 { margin: 0 0 8px; font-size: 16px; }
+.execution-settings-heading p, .execution-settings-revision { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.execution-settings-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; padding: 0; border: 0; margin: 0; min-width: 0; }
+.execution-settings-field { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.execution-settings-field label { font-size: 14px; font-weight: 600; }
+.execution-settings-field input { width: 100%; font-variant-numeric: tabular-nums; }
+.execution-settings-field p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.execution-settings-notice { padding: 14px; background: var(--surface-subtle, #f3f2ee); border-radius: 8px; font-size: 14px; }
+.execution-settings-notice p { margin: 6px 0 12px; line-height: 1.5; }
+.execution-settings-notice p:last-child { margin-bottom: 0; }
+.execution-settings-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 600px) {
+  .execution-settings-fields { grid-template-columns: minmax(0, 1fr); }
+  .execution-settings-field input { font-size: 16px; }
+  .execution-settings-actions .button { flex: 1 1 auto; min-height: 44px; }
+}

@@ -1,0 +1,203 @@
+/* Work review hierarchy. Panel geometry and resizing belong to the shell. */
+.work-detail .detail-scroll {
+  min-height: 0;
+  padding: 20px 24px 28px;
+  container-type: inline-size;
+}
+
+.work-detail .work-detail-title {
+  display: block;
+}
+
+.work-detail .work-detail-title h2 {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1.35;
+  letter-spacing: -.3px;
+  overflow-wrap: anywhere;
+}
+
+.work-detail .work-detail-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.work-detail .work-acceptance-state,
+.work-detail .work-detail-assignee {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.work-detail .work-detail-assignee {
+  margin: 10px 0 0;
+}
+
+.work-detail .work-detail-assignee strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.work-detail .work-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin: 18px 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.work-detail .work-detail-facts dt {
+  margin: 0 0 5px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.work-detail .work-detail-facts dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.work-detail .work-next-step {
+  margin: 0 0 18px;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--green);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+}
+
+.work-detail .work-next-step-attention {
+  border-left-color: #986828;
+}
+
+.work-detail .work-next-step h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.work-detail .work-next-step p {
+  margin: 7px 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.work-detail .work-next-step .button {
+  min-height: 40px;
+  max-width: 100%;
+  font-size: 14px;
+  white-space: normal;
+  text-align: left;
+}
+
+.work-detail .detail-section h3,
+.work-detail .work-detail-group-title {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.work-detail .detail-section-heading .text-button,
+.work-detail .inline-form label,
+.work-detail .inline-form .button,
+.work-detail .field-help,
+.work-detail .section-empty {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.work-detail .condition-text > p,
+.work-detail .evidence-card > p,
+.work-detail .execution-summary,
+.work-detail .inline-form textarea {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.work-detail .work-objective > summary,
+.work-detail .work-artifact-identity > summary,
+.work-detail .work-detail-disclosure > summary {
+  min-height: 36px;
+  padding: 8px 0;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.work-detail .work-objective {
+  margin: 0 0 12px;
+}
+
+.work-detail .work-artifact-identity {
+  margin-top: 6px;
+}
+
+.work-detail .work-artifact-identity dl {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 8px 12px;
+  margin: 4px 0 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.work-detail .work-artifact-identity dt {
+  color: var(--muted);
+}
+
+.work-detail .work-artifact-identity dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.work-detail .work-detail-disclosure {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.work-detail .work-detail-disclosure > summary {
+  color: var(--ink);
+}
+
+.work-detail .work-detail-disclosure > summary > span {
+  margin-left: 6px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.work-detail .work-detail-disclosure > .detail-section {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 0;
+}
+
+@container (max-width: 360px) {
+  .work-detail .work-detail-title h2 { font-size: 20px; }
+  .work-detail .work-detail-facts { gap: 12px; }
+  .work-detail .work-next-step { padding: 13px; }
+}
+
+@media (max-width: 760px) {
+  .work-detail .detail-scroll { padding: 18px 20px 28px; }
+}
