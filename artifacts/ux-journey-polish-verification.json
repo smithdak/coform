@@ -1,0 +1,116 @@
+{
+  "recordedAt": "2026-09-11T17:07:24.638559+00:00",
+  "status": "bounded UX pass implemented and verified; broader goal remains open",
+  "baseCommit": "4700fb525b817e208ee4846a23a623341c9e88a5",
+  "sourceFingerprint": "e070d8867efe12319693edaba047b37e5e905b47dd86df3d691a9ea4356c4128",
+  "sourceManifest": "artifacts/ux-journey-polish-source-manifest.json",
+  "installedImage": "sha256:10dbd610c31d8a2c0ed30604e6d8f64c1e1e21c3d081624968ade0d22585ed08",
+  "sourceChecks": {
+    "webTests": 156,
+    "webFiles": 27,
+    "webTestsLog": "artifacts/ux-journey-polish-web-tests-final.log",
+    "strictProductionBuild": "artifacts/ux-journey-polish-web-build-recovery.log",
+    "strictAffectedBrowserSpecs": "artifacts/ux-journey-polish-e2e-types-final.log",
+    "containerBuild": "artifacts/ux-journey-polish-image-build-final.log",
+    "finalOfflineFrontendLayer": "artifacts/ux-journey-polish-image-build-recovery.log",
+    "imageSourceProof": "artifacts/ux-journey-polish-image-source.json",
+    "servedAssets": "artifacts/ux-journey-polish-served-assets.json"
+  },
+  "browser": {
+    "latestRecordedOutcomes": {
+      "skipped": 2,
+      "passed": 132
+    },
+    "reconciliation": "artifacts/ux-journey-polish-browser-reconciliation.json",
+    "successiveRuns": [
+      {
+        "path": "artifacts/ux-journey-polish-browser.json",
+        "stats": {
+          "startTime": "2026-09-11T16:25:26.749Z",
+          "duration": 838185.1730000001,
+          "expected": 107,
+          "skipped": 2,
+          "unexpected": 19,
+          "flaky": 0
+        }
+      },
+      {
+        "path": "artifacts/ux-journey-polish-browser-correction.json",
+        "stats": {
+          "startTime": "2026-09-11T16:43:28.371Z",
+          "duration": 235568.218,
+          "expected": 21,
+          "skipped": 0,
+          "unexpected": 4,
+          "flaky": 0
+        }
+      },
+      {
+        "path": "artifacts/ux-journey-polish-plan-confirmation.json",
+        "stats": {
+          "startTime": "2026-09-11T16:52:24.257Z",
+          "duration": 15676.167,
+          "expected": 2,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      },
+      {
+        "path": "artifacts/ux-journey-polish-browser-final.json",
+        "stats": {
+          "startTime": "2026-09-11T16:54:38.796Z",
+          "duration": 53566.487,
+          "expected": 7,
+          "skipped": 0,
+          "unexpected": 1,
+          "flaky": 0
+        }
+      },
+      {
+        "path": "artifacts/ux-journey-polish-browser-recovery.json",
+        "stats": {
+          "startTime": "2026-09-11T16:57:23.038Z",
+          "duration": 9392.869999999999,
+          "expected": 2,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      }
+    ],
+    "singleCleanFinalSuite": false
+  },
+  "manualReview": {
+    "report": "artifacts/ux-journey-polish-manual-confirmation.json",
+    "imagesViewed": 16,
+    "materialVisualFindings": 0,
+    "impeccableAutomatedDetectorRan": false
+  },
+  "installed": {
+    "report": "artifacts/ux-journey-polish-installed.json",
+    "flows": 8,
+    "screenshots": 24,
+    "pageErrors": 0,
+    "unexpectedWrites": 0,
+    "recordsUnchanged": true,
+    "preservation": "artifacts/ux-journey-polish-installation-verification.json",
+    "nativeSessions": "artifacts/ux-journey-polish-native-after.json",
+    "additionalIdleSessionBeforeInstall": "artifacts/ux-journey-polish-native-preapply-change.json",
+    "hostContinuity": "artifacts/ux-journey-polish-host-continuity.json",
+    "authenticationContinuity": "artifacts/ux-journey-polish-session-continuity.json",
+    "cleanup": "artifacts/ux-journey-polish-cleanup.json"
+  },
+  "existingNativeEvidence": "artifacts/ux-journey-polish-existing-native-evidence.json",
+  "limitations": [
+    "Initial failures and all corrections are retained; outcome counts reconcile successive runs and do not claim one clean full suite on final source.",
+    "One initial new plan test dispatched a POST that did not receive a response before its assertion timed out. Cause remains unproven; instrumented bounded confirmation returned201 in157ms without timeout or product guard changes.",
+    "Impeccable launcher/detector unavailable; direct context and manual review were used. Static image review does not establish complete accessibility or benchmark parity.",
+    "Configured engineering and delivery execution profiles were skipped. Exact handoffs used authorized synthetic projections; no installed candidate currently exposed the setup/integration handoff state.",
+    "No installed provider turn, allowance change, build, integration, promotion, customer decision, or work mutation was performed in this pass. Existing live Codex final-response/stopped-receipt evidence does not establish live Claude or every native journey.",
+    "Recorded allowance remains revision169,180seconds,0attempts,0active reservations. No limits or usage were reset.",
+    "The first Compose command omitted the required .env file and stopped before service changes; the API-only retry used the existing file.",
+    "The existing Vite chunk-size warning remains."
+  ],
+  "goalCompleted": false
+}

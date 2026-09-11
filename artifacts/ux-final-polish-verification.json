@@ -1,0 +1,67 @@
+{
+  "recordedAt": "2026-09-11T17:39:49.360278+00:00",
+  "result": "passed",
+  "scope": "Final corrections to the full frontend journey polish: document/reader titles, focused session history, truthful catalog states. Prior full-journey evidence and the complete requirement audit remain linked.",
+  "sourceFingerprint": "7652d500292e2182490248b4c0af623988ea8594b84abb2ab1bc7dfb0d39c3b5",
+  "sourceManifest": "artifacts/ux-final-polish-source-manifest.json",
+  "image": "sha256:4f1ce66242f122fa8c4bd6b6023de5ed404d66fc727d2b21349448b2f35120e3",
+  "imageSourceProof": "artifacts/ux-final-polish-image-source.json",
+  "previousFullJourneyCheckpoint": "artifacts/ux-journey-polish-verification.json",
+  "goalRequirementAudit": "artifacts/ux-goal-requirements-audit.json",
+  "evidence": {
+    "source-checks": "artifacts/ux-final-polish-source-checks.json",
+    "browser-reconciliation": "artifacts/ux-final-polish-browser-reconciliation.json",
+    "personal-confirmation": "artifacts/ux-final-polish-personal-confirmation.json",
+    "collaboration-confirmation": "artifacts/ux-final-polish-collaboration-confirmation.json",
+    "installed": "artifacts/ux-final-polish-installed.json",
+    "installed-confirmation": "artifacts/ux-final-polish-installed-confirmation.json",
+    "installation-verification": "artifacts/ux-final-polish-installation-verification.json",
+    "native-before": "artifacts/ux-final-polish-native-before.json",
+    "native-after": "artifacts/ux-final-polish-native-after.json",
+    "host-continuity": "artifacts/ux-final-polish-host-continuity.json",
+    "session-continuity": "artifacts/ux-final-polish-session-continuity.json",
+    "served-assets": "artifacts/ux-final-polish-served-assets.json",
+    "cleanup": "artifacts/ux-final-polish-cleanup.json"
+  },
+  "outcomes": {
+    "webTests": 164,
+    "webTestFiles": 27,
+    "strictAffectedBrowserSpecs": 6,
+    "productionTypecheckAndBuild": "passed",
+    "initialBrowserRun": {
+      "passed": 9,
+      "failed": 5
+    },
+    "boundedBrowserConfirmation": {
+      "passed": 11,
+      "failed": 0
+    },
+    "currentPassUniqueScenariosWithLatestPass": 18,
+    "broaderSuccessiveBrowserOutcomes": {
+      "passed": 138,
+      "skipped": 2
+    },
+    "independentFixtureCapturesViewed": 16,
+    "installedReadOnlyFlows": 4,
+    "installedCaptures": 12,
+    "rootInstalledCapturesViewed": 4,
+    "packagedSourceFilesMatched": 415,
+    "servedAssetFilesMatched": 30,
+    "installedDomainWrites": 0,
+    "installedProviderInvocations": 0,
+    "nativeSessionsPreserved": 4
+  },
+  "corrections": [
+    "Matching authored document H1 supplies the title; stable named document region retains focus across initial load, local edits and remote transactions.",
+    "HTML/Markdown readers omit matching leading text-only H1s; full originals, fingerprints, links, image references, later headings and distinct headings remain available.",
+    "All sessions contains search/history; explicit New session restores scoped drafts and uncertain-command recovery.",
+    "Agent-option loading and errors are explicit; Retry preserves transcript/draft and no unavailable-capability claim appears before a successful catalog read."
+  ],
+  "limits": [
+    "The broader browser outcomes reconcile successive bounded runs, not one clean final full-suite execution.",
+    "Rich-text modal and unavailable-catalog states use explicitly isolated GET projections; no installed task link or provider command was created for verification.",
+    "Live provider conformance and architecture release gates remain separate work, as recorded in implementation status.",
+    "The design assessment is professional judgment against supplied product/design criteria, not a claim of comparative market leadership.",
+    "Existing Vite chunk-size warning remains."
+  ]
+}

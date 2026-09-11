@@ -1,0 +1,875 @@
+{
+  "recordedAt": "2026-09-11T17:39:19.369121+00:00",
+  "previous": "artifacts/ux-journey-polish-browser-reconciliation.json",
+  "runs": [
+    {
+      "report": "artifacts/ux-final-polish-browser-final.json",
+      "outcomes": {
+        "passed": 9,
+        "failed": 3,
+        "timedOut": 2
+      },
+      "errors": []
+    },
+    {
+      "report": "artifacts/ux-final-polish-browser-correction.json",
+      "outcomes": {
+        "passed": 11
+      },
+      "errors": []
+    }
+  ],
+  "currentPassUniqueScenarios": 18,
+  "latestRecordedOutcomes": {
+    "passed": 138,
+    "skipped": 2
+  },
+  "scenarios": [
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "Work session discovery and creation fit 390px with readable inputs",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "Work session discovery and creation fit 720px with readable inputs",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "implemented workspace views fit the desktop viewport and keep their primary controls reachable",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "implemented workspace views fit the mobile viewport and keep their primary controls reachable",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "implemented workspace views fit the zoom-reflow viewport and keep their primary controls reachable",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "mobile client navigation and Inbox actions are reachable touch targets",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "accessibility-ux.spec.ts",
+      "title": "rendered common text, placeholder, avatar, and primary-action colors meet text contrast",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "artifact-titles.spec.ts",
+      "title": "rich-text artifact modals keep one matching title and exact source at 1440px",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "file": "artifact-titles.spec.ts",
+      "title": "rich-text artifact modals keep one matching title and exact source at 390px",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "file": "budget-display.spec.ts",
+      "title": "the real account projection appears read-only in Overview and work details and refreshes after a policy event",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "client-work-navigation.spec.ts",
+      "title": "Inbox read state is personal while action and exact client / thread / work destinations remain intact",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "client-work-navigation.spec.ts",
+      "title": "a channel save recovers once and archive / restore preserves read-only history and exact members",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "client-work-navigation.spec.ts",
+      "title": "a deliverable opens as readable files and returns focus after close on desktop and mobile",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "client-work-navigation.spec.ts",
+      "title": "channel member search stays usable with a large team and preserves selected members",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "client-work-navigation.spec.ts",
+      "title": "one persistent sidebar keeps My work, shared pages, channels, and the selected client clear",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "creation-recovery.spec.ts",
+      "title": "document creation retains a successful save across failed refresh and opens without another POST",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "creation-recovery.spec.ts",
+      "title": "document creation retries a committed but lost response with the same key and body",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "creation-recovery.spec.ts",
+      "title": "work creation retains a successful save across failed refresh and opens without another POST",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "creation-recovery.spec.ts",
+      "title": "work creation retries a committed but lost response with the same key and body",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "delivery-handoffs.spec.ts",
+      "title": "delivery handoffs retain the exact record and task through refresh at 1440px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "delivery-handoffs.spec.ts",
+      "title": "delivery handoffs retain the exact record and task through refresh at 390px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "delivery.spec.ts",
+      "title": "exact committed source is built, verified, human-authorized and usable on the separate staging host",
+      "status": "skipped",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "dependency-plans.spec.ts",
+      "title": "a decision made during background plan refresh handles changed review",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-plan-confirmation.json"
+    },
+    {
+      "file": "dependency-plans.spec.ts",
+      "title": "a decision made during background plan refresh handles closed review",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "dependency-plans.spec.ts",
+      "title": "a decision made during background plan refresh handles unavailable review",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "dependency-plans.spec.ts",
+      "title": "a decision made during background plan refresh handles unchanged review",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-plan-confirmation.json"
+    },
+    {
+      "file": "dependency-plans.spec.ts",
+      "title": "removing the last edge still requires an empty-selection review and cannot repurpose the previous candidate",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "dependency-plans.spec.ts",
+      "title": "revocation during an authorized plan read cannot restore private dependency details from its delayed response",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "dependency-plans.spec.ts",
+      "title": "two humans review A\u2192B\u2192C, accepted evidence unlocks only B, and an unconfigured provider cannot dispatch it",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "a reply-origin document shows the current discussion and exact pinned historical message separately",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "a successful reply delayed across a document switch cannot clear a different thread draft",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "pane changes preserve a pending live edit, and mobile replies retain drafts across navigation",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "revocation hides discussion and delayed responses after commit cannot restore it",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "revocation hides discussion and delayed responses before authorization cannot restore it",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-discussion.spec.ts",
+      "title": "two people keep one attributed thread beside a shared live draft without changing its work or accepted version",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-navigation-focus.spec.ts",
+      "title": "document title follows the authored heading without changing content or taking focus on desktop",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "file": "document-navigation-focus.spec.ts",
+      "title": "document title follows the authored heading without changing content or taking focus on mobile",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "file": "document-navigation-focus.spec.ts",
+      "title": "document versions are visible at their trigger and keyboard navigation returns to the library on desktop",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "file": "document-navigation-focus.spec.ts",
+      "title": "document versions are visible at their trigger and keyboard navigation returns to the library on mobile",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "file": "document-proposal-sync.spec.ts",
+      "title": "a pending stale-client update merges with a committed proposal after response loss and never duplicates its application",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-proposal-sync.spec.ts",
+      "title": "an attributed agent suggestion reaches both live editors only after human application while accepted artifacts stay immutable",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-proposal-sync.spec.ts",
+      "title": "identical text recreated inside the original span records one stale decision without changing the live draft",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-proposals.spec.ts",
+      "title": "agent proposals retain their content author and a late application response cannot reopen revoked document content",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-proposals.spec.ts",
+      "title": "anchored human suggestions preserve peer edits, require explicit decisions, and keep accepted versions immutable",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-proposals.spec.ts",
+      "title": "two editors durably clear all text and immediately retype without changing an accepted version",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-save-ux.spec.ts",
+      "title": "a live durable save remains confirmed when workspace refresh fails and retries only the read",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-save-ux.spec.ts",
+      "title": "manual save preserves later typing and never replaces acknowledged content with an older snapshot",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "a committed suggestion survives response loss and restart without another invocation or proposal",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "a dispatched run with a missing journal cannot invoke again or release an unobserved execution slot",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "a selection changed before dispatch records a blocker without invoking or charging",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "competing actual executor processes cannot dispatch the same suggestion twice",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "revoking an actual execution source during invocation prevents publication and repeat execution",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "same-text recreation during invocation retains the captured proposal and records a stale human decision",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-suggestion-execution.spec.ts",
+      "title": "unchanged provider text records no proposal and frees only the observed local execution slot",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-suggestion-requests.spec.ts",
+      "title": "a condition sourced from the target draft is rejected before a request or execution can make the document inaccessible",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-suggestion-requests.spec.ts",
+      "title": "missing conditions and changed work prevent submission, while an unconfigured executor records a durable undispatched blocker",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "document-suggestion-requests.spec.ts",
+      "title": "saved selection runs an explicitly synthetic fenced suggestion and a human separately applies its attributed proposal",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "engineering-overview.spec.ts",
+      "title": "engineering overview opens only the requested form or result and retains review context at 1440px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "engineering-overview.spec.ts",
+      "title": "engineering overview opens only the requested form or result and retains review context at 390px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "engineering.spec.ts",
+      "title": "engineering fixture reaches a verified candidate, separate human integration and usable staged source",
+      "status": "skipped",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "execution-context.spec.ts",
+      "title": "an explicitly selected accepted version becomes visible execution context and a human-refined draft becomes a new review candidate",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "execution-settings-ux.spec.ts",
+      "title": "browser-local allowance save retains one exact PUT after response loss, close/reopen and failed refresh",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "execution-settings-ux.spec.ts",
+      "title": "browser-local changed allowance requires explicit reload before saving a newly reviewed revision",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "execution-settings-ux.spec.ts",
+      "title": "current non-admin membership exposes allowance without editable policy controls",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "focus-traps.spec.ts",
+      "title": "common modal keyboard wrapping follows disclosure visibility at 1440px",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "file": "focus-traps.spec.ts",
+      "title": "common modal keyboard wrapping follows disclosure visibility at 390px",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "file": "harness-sharing.spec.ts",
+      "title": "an explicitly linked session shares automatic progress and its opted-in response after its owner leaves",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "My work switches private sessions in one channel and retains unsent prompts at 1440px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "My work switches private sessions in one channel and retains unsent prompts at 390px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "a session streams into one persistent answer with complete child trace and an Inbox-linked exact approval",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "an open sharing draft requires review after another client changes or unlinks its task",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "an unfinished approval answer survives switching away without sending a decision",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "denial records no file effect, and interrupt stops a later turn while preserving its trace on mobile",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "mobile session creation returns focus to its retained request and retries the same command",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "session setup returns from connections with its draft and keyboard focus at 1440px",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-final.json"
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "session setup returns from connections with its draft and keyboard focus at 390px",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-final.json"
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "sessions stay private to their owner and Settings reports the injected sign-in state without starting execution",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "task sharing starts with progress only and retains an exact change before unlinking future turns",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "inbox-authority-ux.spec.ts",
+      "title": "a successful reduced Inbox projection removes a prior read announcement as well as its row",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "inbox-task-panel.spec.ts",
+      "title": "Inbox task panel preserves the list, history and exact return control on desktop",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "inbox-task-panel.spec.ts",
+      "title": "Inbox task panel preserves the list, history and exact return control on mobile keyboard",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "message-edit-ux.spec.ts",
+      "title": "a committed message edit survives navigation and retries its original revision and key after a lost response",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "message-edit-ux.spec.ts",
+      "title": "a saved message edit recovers a failed conversation refresh without another PUT",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "message-edit-ux.spec.ts",
+      "title": "an open edit keeps its original base when another revision arrives and cannot overwrite it silently",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "message-edit-ux.spec.ts",
+      "title": "message editing keeps keyboard focus through cancel and save without stealing it after a detour",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "overview-refinement.spec.ts",
+      "title": "Overview keeps task queues, in-context details and operational facts reachable on desktop",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "overview-refinement.spec.ts",
+      "title": "Overview keeps task queues, in-context details and operational facts reachable on mobile",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "panel-layout-settings.spec.ts",
+      "title": "Settings presets update an open panel and preserve the chosen width through navigation collapse and viewport clamps",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "panel-layout-settings.spec.ts",
+      "title": "a closed panel reads another tab\u2019s saved width when it reopens without reloading",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "panel-layout-settings.spec.ts",
+      "title": "a narrow desktop stacks readable surfaces and mobile Settings opens a full-width People dialog with contained focus",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "panel-layout-settings.spec.ts",
+      "title": "desktop panel dragging, keyboard resizing, and reset preserve a numeric preference through reload and navigation",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "preview-boundary.spec.ts",
+      "title": "cross-site preview redemption carries its own HttpOnly cookie through redirect, scripts, and navigation",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a committed update whose response is lost replays after reconnect without a second durable revision",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a delayed database commit sends neither peer content nor a new durable receipt before commit",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a lost periodic refresh response cannot poison a later room with the same name",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a periodic refresh retains the shared room queue when its last client disconnects",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a reader revoked after commit but before its response receives neither the new content nor receipt",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "a rolled-back canonical transaction cannot reach peers or survive a room restart",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "an authorized canonical refresh excludes a reader revoked while that refresh is queued",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "an offline editor reconnects with an API-valid complete update larger than one megabyte",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "an old lost response after the last client disconnect does not poison a replacement room",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "offline concurrent insertion and deletion converge with canonical content and deletion-aware durable receipts",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "offline queued CRDT edits cannot reconnect or change persisted content after membership is revoked",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "revocation closes a live document subscription and SSE, denies updates, and prevents later shared content from leaking",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "revoking the author while a persistence request is queued denies it before any durable or peer effect",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "realtime-access.spec.ts",
+      "title": "the last client disconnect cannot unload a pending canonical save or split the room queue on reconnect",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "releases-overview.spec.ts",
+      "title": "release lists preserve filters and focus while exposing exact review boundaries at 1440px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "releases-overview.spec.ts",
+      "title": "release lists preserve filters and focus while exposing exact review boundaries at 390px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "session-catalog-ux.spec.ts",
+      "title": "session history stays independent of setup and agent options recover without losing private work at 1440px",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "file": "session-catalog-ux.spec.ts",
+      "title": "session history stays independent of setup and agent options recover without losing private work at 390px",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "file": "session-navigation.spec.ts",
+      "title": "My work landing and sidebar sessions retain context and show agent attention at 1440px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "session-navigation.spec.ts",
+      "title": "My work landing and sidebar sessions retain context and show agent attention at 390px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "session-reading-continuity.spec.ts",
+      "title": "private session discovery, reading position, and stale attention recover at 1440px",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-final.json"
+    },
+    {
+      "file": "session-reading-continuity.spec.ts",
+      "title": "private session discovery, reading position, and stale attention recover at 390px",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-final.json"
+    },
+    {
+      "file": "sidebar-collections.spec.ts",
+      "title": "separate bounded sidebar collections keep older sessions and channels reachable at 1024px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "sidebar-collections.spec.ts",
+      "title": "separate bounded sidebar collections keep older sessions and channels reachable at 1440px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "sidebar-collections.spec.ts",
+      "title": "separate bounded sidebar collections keep older sessions and channels reachable at 390px",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "a confirmed evidence save retries only its failed workspace refresh",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "blocked deliverable explains decision eligibility and links to context and status",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "evidence lost-response recovery keeps notes across close and replays one exact command; decisions require fresh confirmation",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "task guidance opens the eligible condition, evidence and decision forms directly",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace-session-ux.spec.ts",
+      "title": "a late private401 from the previous session preserves the newly authenticated draft",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace-session-ux.spec.ts",
+      "title": "a transient refresh preserves the authorized library but a forbidden refresh hides cached content",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace-session-ux.spec.ts",
+      "title": "reauthentication after an invalidated session starts another actor with an empty private cache",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "a committed message with a lost response retries the same command exactly once after navigation",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "cancelling document link navigation preserves the draft and restores its matching URL",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-final.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "conversation drafts survive tabs and channels, send once, and clear on sign-out",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "conversation resizing preserves latest-message following and an intentional reading position",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "keyboard search opens authorized documents and work, and document filters recover from no results",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "mobile mention menu fits a touch viewport and supports keyboard selection without sending",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "mobile navigation keeps keyboard focus inside, restores it, and the library fits the viewport",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "mobile work and people panels contain focus and restore their trigger on close",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser-correction.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "overview review count opens the complete queue and keeps its filter through reload and work selection",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "task naming stays consistent and My work retains links that open another tab",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-final.json"
+    },
+    {
+      "file": "workspace-ux.spec.ts",
+      "title": "work and thread links survive reload and browser history stays aligned with document selection",
+      "status": "passed",
+      "report": "artifacts/ux-final-polish-browser-final.json"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "a separate client cannot retrieve or mutate the other engagement",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "collaborative edits and deletions get durable receipts and immutable accepted versions",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "installed workspace applies an attributed suggestion to both editors and retains the accepted source version",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "manual drafts survive keyboard sidebar navigation and the workspace works on mobile",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    },
+    {
+      "file": "workspace.spec.ts",
+      "title": "two people share durable conversation and create revision-bound work from it",
+      "status": "passed",
+      "report": "artifacts/ux-journey-polish-browser.json"
+    }
+  ],
+  "limits": [
+    "These are successive bounded runs, not one clean full suite on final source.",
+    "Earlier broad results remain tied to their recorded source; current changed areas have targeted final checks and source/image traceability.",
+    "Two configured engineering/delivery execution profiles remain skipped; current frontend checks use isolated deterministic providers and GET-only projections.",
+    "Initial title failures were an actual null-to-editor snapshot initialization bug; initial session failures came from fixtures with too few rows to expose the compact navigation history link. No product guard or timeout was relaxed."
+  ]
+}

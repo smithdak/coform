@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-09-11T17:05:59.959833+00:00",
+  "isolatedFixturePorts": [
+    {
+      "port": 3281,
+      "connectionRefused": true
+    },
+    {
+      "port": 3282,
+      "connectionRefused": true
+    }
+  ],
+  "fixtureAccessFileRemoved": true,
+  "continuityCookieFileRemoved": true,
+  "installedBrowserCleanup": {
+    "temporarySessionRevoked": true,
+    "browserClosed": true
+  }
+}

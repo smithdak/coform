@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import type { BudgetProjection, HarnessSessionDetail } from '../packages/contracts/src/index.js';
-import { openWorkspaceNavigation, openWorkspaceSession, openWorkspaceView } from './workspace-navigation';
+import { expandMyWorkSessions, openWorkspaceNavigation, openWorkspaceSession, openWorkspaceView } from './workspace-navigation';
 import { prepareSessionCapture } from './session-capture';
 
 const enabled = process.env['COFORM_TEST_CLIENT_WORK'] === '1';
@@ -181,10 +181,20 @@ test('mobile session creation returns focus to its retained request and retries 
   await page.setViewportSize({ width: 390, height: 844 }); const errors = await signIn(page); const before = await budget(page);
   const title = `Retained setup ${randomUUID().slice(0, 8)}`;
   const sent: Array<{ key: string | undefined; body: string | null; id: string }> = [];
+  let createdSession: HarnessSessionDetail['session'] | undefined;
   await page.route(url => url.pathname === `${apiRoot}/sessions`, async route => {
-    if (route.request().method() !== 'POST') { await route.continue(); return; }
+    if (route.request().method() !== 'POST') {
+      if (route.request().method() !== 'GET' || !createdSession) { await route.continue(); return; }
+      const response = await route.fetch(); expect(response.status()).toBe(200);
+      const result = await response.json() as { sessions: HarnessSessionDetail['session'][] };
+      // Complete history is offered after the three-row sidebar preview fills.
+      // These extra rows are read-only projection fixtures, never native sessions.
+      const history = Array.from({ length: 3 }, (_, index) => ({ ...createdSession!, id: `recovery-history-${index}`, title: `Earlier recovery fixture ${index + 1}`, lastSequence: 0 }));
+      await route.fulfill({ response, json: { ...result, sessions: [...result.sessions, ...history] } }); return;
+    }
     const response = await route.fetch(); expect(response.status()).toBe(201);
     const result = await response.json();
+    createdSession = result.session;
     sent.push({ key: route.request().headers()['idempotency-key'], body: route.request().postData(), id: result.session.id });
     if (sent.length === 1) await route.abort('failed'); else await route.fulfill({ response });
   });
@@ -203,6 +213,10 @@ test('mobile session creation returns focus to its retained request and retries 
     await expect(titleField).toBeDisabled();
     await openWorkspaceView(page, 'Overview');
     await openWorkspaceView(page, 'Work');
+    await openWorkspaceNavigation(page); await expandMyWorkSessions(page);
+    await page.getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: /^All sessions/ }).click();
+    await expect(page.getByRole('searchbox', { name: 'Search sessions', exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Opening prompt', exact: true })).toHaveCount(0);
     await newSession.click();
     await expect(page.getByRole('heading', { name: 'What do you want to work on?', exact: true })).toBeFocused();
     await page.locator('.session-new-options > summary').click();
@@ -391,7 +405,7 @@ test('an open sharing draft requires review after another client changes or unli
 test('sessions stay private to their owner and Settings reports the injected sign-in state without starting execution', async ({ page, browser, baseURL }) => {
   await page.setViewportSize({ width: 1440, height: 1000 }); const errors = await signIn(page); const before = await budget(page);
   const title = `Private session ${randomUUID().slice(0, 8)}`; const id = await create(page, 'codex', title);
-  const other = await browser.newContext({ baseURL }); const jordan = await other.newPage();
+  const other = await browser.newContext(baseURL ? { baseURL } : {}); const jordan = await other.newPage();
   try {
     const jordanErrors = await signIn(jordan, 'jordan');
     const response = await jordan.request.get(`${apiRoot}/sessions/${id}`); expect([403, 404]).toContain(response.status());

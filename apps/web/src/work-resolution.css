@@ -1,0 +1,15 @@
+.resolution-guide .resolution-question { margin: 18px 0 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.resolution-guide .resolution-ready-note { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--guide-text); font-size: 13px; line-height: 1.5; }
+.resolution-paths { display: grid; margin: 0; }
+.resolution-paths > button { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 64px; padding: 12px 0; border: 0; border-top: 1px solid #d8e1d6; border-radius: 0; color: var(--ink); background: transparent; text-align: left; }
+.resolution-paths > button:hover { background: #e7ede2; }
+.resolution-paths > button > span { display: grid; gap: 3px; min-width: 0; }
+.resolution-paths strong { font-size: 14px; line-height: 1.45; font-weight: 600; overflow-wrap: anywhere; }
+.resolution-paths span > span { font-size: 13px; line-height: 1.5; color: var(--guide-text); }
+.resolution-paths svg { color: var(--green); flex-shrink: 0; }
+.resolution-reviewer { margin-top: 14px; color: var(--guide-text); font-size: 13px; line-height: 1.55; }
+.resolution-reviewer p { margin: 0; color: inherit; font: inherit; }
+.resolution-reviewer > span { display: block; }
+.resolution-reviewer label { display: grid; gap: 6px; }
+.resolution-guide .prerequisite-list { margin-bottom: 14px; }
+.resolution-guide .prerequisite-row { padding: 12px 0; border: 0; border-top: 1px solid #d8e1d6; background: transparent; border-radius: 0; }

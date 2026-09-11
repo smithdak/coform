@@ -30,6 +30,7 @@ test('the real account projection appears read-only in Overview and work details
     await page.getByLabel('Workspace access token').fill(token);
     await page.getByRole('button', { name: 'Enter workspace' }).click();
     await openWorkspaceView(page, 'Overview');
+    await page.locator('.overview-operations > summary').click();
     const allowance = page.getByRole('region', { name: 'Execution allowance', exact: true });
     await expect(allowance.getByText('10m', { exact: true })).toBeVisible();
     await expect(allowance).toContainText('Charged runtime allowance');
@@ -52,8 +53,10 @@ test('the real account projection appears read-only in Overview and work details
     await allowance.evaluate((element) => element.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: 'artifacts/screenshots/execution-allowance.png', fullPage: true });
 
-    await page.locator('.work-table-row').first().click();
-    await page.getByRole('complementary', { name: 'Work details', exact: true }).getByText('Execution allowance', { exact: true }).click();
+    await page.locator('.overview-task').first().click();
+    const workDetails = page.getByRole('complementary', { name: 'Work details', exact: true });
+    await workDetails.getByText('Context & activity', { exact: true }).click();
+    await workDetails.getByText('Execution allowance', { exact: true }).click();
     const shared = page.getByRole('region', { name: 'Shared engagement allowance', exact: true });
     await expect(shared).toContainText('20m runtime allowance remaining');
     await expect(shared).toContainText('6 execution attempts remaining');

@@ -1,0 +1,214 @@
+{
+  "taskId": "5a48190b-364e-4034-94ac-097535470d4c",
+  "before": [
+    {
+      "tag": "BUTTON",
+      "label": "Close work details",
+      "insideClosedDetails": false,
+      "visibility": "visible",
+      "contentVisibility": "visible",
+      "rect": {
+        "x": 338,
+        "y": 11.5,
+        "width": 32,
+        "height": 32,
+        "top": 11.5,
+        "right": 370,
+        "bottom": 43.5,
+        "left": 338
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Select conditions",
+      "insideClosedDetails": false,
+      "visibility": "visible",
+      "contentVisibility": "visible",
+      "rect": {
+        "x": 21,
+        "y": 274.25,
+        "width": 169.671875,
+        "height": 44,
+        "top": 274.25,
+        "right": 190.671875,
+        "bottom": 318.25,
+        "left": 21
+      }
+    },
+    {
+      "tag": "SUMMARY",
+      "label": "Objective",
+      "insideClosedDetails": false,
+      "visibility": "visible",
+      "contentVisibility": "visible",
+      "rect": {
+        "x": 21,
+        "y": 357.25,
+        "width": 89.46875,
+        "height": 44,
+        "top": 357.25,
+        "right": 110.46875,
+        "bottom": 401.25,
+        "left": 21
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Add",
+      "insideClosedDetails": false,
+      "visibility": "visible",
+      "contentVisibility": "visible",
+      "rect": {
+        "x": 325.890625,
+        "y": 680.53125,
+        "width": 44.109375,
+        "height": 32,
+        "top": 680.53125,
+        "right": 370,
+        "bottom": 712.53125,
+        "left": 325.890625
+      }
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Select",
+      "insideClosedDetails": false,
+      "visibility": "visible",
+      "contentVisibility": "visible",
+      "rect": {
+        "x": 309.796875,
+        "y": 823.90625,
+        "width": 60.203125,
+        "height": 32,
+        "top": 823.90625,
+        "right": 370,
+        "bottom": 855.90625,
+        "left": 309.796875
+      }
+    },
+    {
+      "tag": "A",
+      "label": "Open source documents",
+      "insideClosedDetails": false,
+      "visibility": "visible",
+      "contentVisibility": "visible",
+      "rect": {
+        "x": 21,
+        "y": 967.28125,
+        "width": 158.53125,
+        "height": 19.5,
+        "top": 967.28125,
+        "right": 179.53125,
+        "bottom": 986.78125,
+        "left": 21
+      }
+    },
+    {
+      "tag": "SUMMARY",
+      "label": "Context & activity",
+      "insideClosedDetails": true,
+      "visibility": "visible",
+      "contentVisibility": "visible",
+      "rect": {
+        "x": 21,
+        "y": 1237.75,
+        "width": 349,
+        "height": 44,
+        "top": 1237.75,
+        "right": 370,
+        "bottom": 1281.75,
+        "left": 21
+      }
+    },
+    {
+      "tag": "SUMMARY",
+      "label": "Accepted inputs 0",
+      "insideClosedDetails": true,
+      "visibility": "visible",
+      "contentVisibility": "visible",
+      "rect": {
+        "x": 21,
+        "y": 1632.5,
+        "width": 349,
+        "height": 44,
+        "top": 1632.5,
+        "right": 370,
+        "bottom": 1676.5,
+        "left": 21
+      }
+    },
+    {
+      "tag": "SUMMARY",
+      "label": "Execution allowance",
+      "insideClosedDetails": true,
+      "visibility": "visible",
+      "contentVisibility": "visible",
+      "rect": {
+        "x": 21,
+        "y": 1693.5,
+        "width": 349,
+        "height": 44,
+        "top": 1693.5,
+        "right": 370,
+        "bottom": 1737.5,
+        "left": 21
+      }
+    },
+    {
+      "tag": "SUMMARY",
+      "label": "Task settings",
+      "insideClosedDetails": true,
+      "visibility": "visible",
+      "contentVisibility": "visible",
+      "rect": {
+        "x": 21,
+        "y": 1318.75,
+        "width": 349,
+        "height": 44,
+        "top": 1318.75,
+        "right": 370,
+        "bottom": 1362.75,
+        "left": 21
+      }
+    },
+    {
+      "tag": "SELECT",
+      "label": "ProposedReady · select conditions firstBlockedCancelled",
+      "insideClosedDetails": true,
+      "visibility": "visible",
+      "contentVisibility": "visible",
+      "rect": {
+        "x": 125,
+        "y": 1378.75,
+        "width": 245,
+        "height": 36,
+        "top": 1378.75,
+        "right": 370,
+        "bottom": 1414.75,
+        "left": 125
+      }
+    },
+    {
+      "tag": "SELECT",
+      "label": "Atlas · AgentAlex MorganJordan Lee",
+      "insideClosedDetails": true,
+      "visibility": "visible",
+      "contentVisibility": "visible",
+      "rect": {
+        "x": 125,
+        "y": 1426.75,
+        "width": 245,
+        "height": 36,
+        "top": 1426.75,
+        "right": 370,
+        "bottom": 1462.75,
+        "left": 125
+      }
+    }
+  ],
+  "after": {
+    "tag": "BUTTON",
+    "label": "Close work details"
+  },
+  "writes": []
+}

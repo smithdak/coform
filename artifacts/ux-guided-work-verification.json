@@ -1,0 +1,72 @@
+{
+  "recordedAt": "2026-09-11T18:28:19.872015+00:00",
+  "task": "Guided resolution of user blockers",
+  "status": "complete",
+  "installedImage": "sha256:e416eebe0dbcba50521cd983633dbbbd193b58b4ad4482f5bc8e47f55ced81a1",
+  "sourceFingerprint": "0c12001cc9e07c4fdf0a9f7d0e4316ea7f19bd9280d35cbc0b720f1d91801f44",
+  "sourceManifest": "artifacts/ux-guided-work-source-manifest.json",
+  "sourceChecks": "artifacts/ux-guided-work-source-checks.json",
+  "webTestsPassed": 171,
+  "browser": {
+    "reconciliation": "artifacts/ux-guided-work-browser-reconciliation.json",
+    "uniqueLatestPasses": 22,
+    "skips": 0,
+    "method": "Successive bounded runs, including explicit corrections; not one full suite run on final source.",
+    "runs": [
+      {
+        "report": "artifacts/ux-guided-work-browser-first.json",
+        "passed": 4,
+        "failed": 2,
+        "cause": "Prerequisite fixture served stale dist; corrected its configured preview path."
+      },
+      {
+        "report": "artifacts/ux-guided-work-browser-confirmation.json",
+        "passed": 20,
+        "failed": 2,
+        "cause": "Evidence save disabled its focused submit control; corrected focus ownership through disabled form state."
+      },
+      {
+        "report": "artifacts/ux-guided-work-browser-correction.json",
+        "passed": 8,
+        "failed": 0
+      },
+      {
+        "report": "artifacts/ux-guided-work-browser-personal-final.json",
+        "passed": 2,
+        "failed": 0
+      }
+    ]
+  },
+  "manualReviews": [
+    "artifacts/ux-guided-work-task-review.json",
+    "artifacts/ux-guided-work-delivery-review.json",
+    "artifacts/ux-guided-work-personal-review.json",
+    "artifacts/ux-guided-work-installed-review.json"
+  ],
+  "installedVerification": {
+    "distinctFlowsPassed": 4,
+    "taskReport": "artifacts/ux-guided-work-installed.json",
+    "releaseConfirmation": "artifacts/ux-guided-work-installed-confirmation.json",
+    "initialReportQualification": "Only the two task steps count from the initial installed report. Initial release captures preceded loading; corrected read-only confirmation establishes the two release steps.",
+    "records": "artifacts/ux-guided-work-installation-verification.json",
+    "nativeSessions": "artifacts/ux-guided-work-native-after.json",
+    "host": "artifacts/ux-guided-work-host-continuity.json",
+    "signIn": "artifacts/ux-guided-work-session-continuity.json",
+    "assets": "artifacts/ux-guided-work-served-assets.json",
+    "imageSource": "artifacts/ux-guided-work-image-source.json",
+    "apiOnlyReplaced": true,
+    "preservedNativeSessions": 4,
+    "unchangedOtherServices": 5,
+    "providerInvocations": 0,
+    "domainCommands": 0
+  },
+  "cleanup": "artifacts/ux-guided-work-cleanup.json",
+  "limitations": [
+    "Known record requirements receive exact actions; unstructured blocked causes offer navigation choices rather than an invented diagnosis.",
+    "Existing decisions remain explicit; no autonomous approval or execution is introduced.",
+    "These frontend fixture and read-only installed checks do not certify live-provider conformance, the full architecture gates, or universal accessibility.",
+    "Existing Vite chunks exceed 500 kB."
+  ],
+  "previousCompletedCheckpoint": "artifacts/ux-final-polish-verification.json",
+  "repositoryDisposition": "Uncommitted; no commit or push performed for this task."
+}

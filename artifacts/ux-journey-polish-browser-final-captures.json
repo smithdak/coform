@@ -1,0 +1,36 @@
+{
+  "priorCapturesPreserved": 621,
+  "newCaptures": [
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-final-ux-journey-polish-personal-reading-restored-1440.png",
+      "sha256": "557fb04fdd9db51708f71da7be0a9df52929d971e5bdf2441b908a9c5fc7d274",
+      "testCaptureName": "ux-journey-polish-personal-reading-restored-1440.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-final-ux-journey-polish-personal-history-restored-390.png",
+      "sha256": "df132a56886a761a24b943cdf27434916e8746dcddcc21278b3db109fffb734f",
+      "testCaptureName": "ux-journey-polish-personal-history-restored-390.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-final-ux-journey-polish-personal-history-restored-1440.png",
+      "sha256": "2348bf4c7fe88561598b968dbd2f94f227899b54d1e47bd9c6fbfad41f02f015",
+      "testCaptureName": "ux-journey-polish-personal-history-restored-1440.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-final-ux-journey-polish-collaboration-versions-verified-mobile.png",
+      "sha256": "dc1380890cd8154651fe0e39a67dfa21f87c6b6a52518e4e8e249502d9ef3e4a",
+      "testCaptureName": "ux-journey-polish-collaboration-versions-verified-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-final-ux-journey-polish-personal-reading-restored-390.png",
+      "sha256": "53d8dbc1727a756959adcbd37aab80ef339cb1eec3d4db009e45dfc0f945d68c",
+      "testCaptureName": "ux-journey-polish-personal-reading-restored-390.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-final-ux-journey-polish-collaboration-versions-verified-desktop.png",
+      "sha256": "7c5630318dd5b47fdad08d7df5e3303892dc1c6b9e2d4f0811e8f457fdc32611",
+      "testCaptureName": "ux-journey-polish-collaboration-versions-verified-desktop.png"
+    }
+  ],
+  "exitCode": 1
+}

@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-09-11T18:24:39.233444+00:00",
+  "result": "passed",
+  "before": "artifacts/ux-guided-work-installation-before.json",
+  "after": "artifacts/ux-guided-work-installation-after.json",
+  "installedImage": "sha256:e416eebe0dbcba50521cd983633dbbbd193b58b4ad4482f5bc8e47f55ced81a1",
+  "retainedRecords": {
+    "budget": true,
+    "canonical": true,
+    "acceptedArtifact": true,
+    "historicalCanonicalRecord": true,
+    "retainedConfiguration": true,
+    "engineeringJobs": true,
+    "deliveryJobs": true,
+    "activeReleases": true,
+    "readiness": true
+  },
+  "unchangedServices": {
+    "postgres": true,
+    "realtime": true,
+    "runner": true,
+    "temporal": true,
+    "workflow-worker": true
+  },
+  "apiVolumeMountsPreserved": true,
+  "operations": "Only the API/frontend service was replaced; no domain or provider command was performed."
+}

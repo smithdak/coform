@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DeliveryJobSchema, EnvironmentRegistrationSchema, type DeliveryJob } from '@coform/delivery';
 import { EngineeringJobSchema, WorkItemSchema } from '@coform/contracts';
-import { buildNextStep, deliveryStatus, engineeringBuildCandidateIsCurrent, hasIntegrationReceipt, IntegrationReceipt, isIntegrationOperation, releaseCandidateState, releaseOperationState, requiredDeliveryWorkRevision, type DeliverySnapshot } from './Delivery';
+import { buildNextStep, deliveryStatus, engineeringBuildCandidateIsCurrent, hasIntegrationReceipt, IntegrationReceipt, isIntegrationOperation, releaseCandidateState, releaseOperationState, releaseReconciliationState, requiredDeliveryWorkRevision, type DeliverySnapshot } from './Delivery';
 import type { EngagementData } from './api';
 
 const scope = { organizationId: 'org-fixture', workspaceId: 'workspace-fixture', clientId: 'client-fixture', clientSpaceId: 'space-fixture', engagementId: 'eng-fixture' };
@@ -38,6 +38,24 @@ function fixture(): DeliveryJob {
 
 // These records test UI claims only; real Git/Docker effects are verified separately.
 describe('separate development integration display', () => {
+  it('offers reconciliation only for an original uncertain release without an active reconciliation', () => {
+    const release = { ...fixture(), kind: 'release' as const, status: 'uncertain' as const, id: 'original-release' };
+    const delivery = { jobs: [release], activeReleases: [] } as unknown as DeliverySnapshot;
+    expect(releaseReconciliationState(release, delivery)).toEqual({ allowed: true, existing: undefined });
+    for (const status of ['queued', 'running', 'dispatched', 'uncertain'] as const) {
+      const reconciliation = { ...release, kind: 'reconcile' as const, id: 'original-inspection', sourceReleaseJobId: release.id, status };
+      expect(releaseReconciliationState(release, { ...delivery, jobs: [release, reconciliation] })).toEqual({ allowed: false, existing: reconciliation });
+      expect(releaseReconciliationState(reconciliation, delivery).allowed).toBe(false);
+    }
+    const unresolved = { ...release, kind: 'reconcile' as const, sourceReleaseJobId: release.id };
+    expect(releaseOperationState(unresolved, delivery)).toMatchObject({ action: 'wait', title: 'Reconciliation needs an operator' });
+    for (const status of ['succeeded', 'cancelled', 'blocked'] as const) {
+      expect(releaseReconciliationState({ ...release, status }, delivery).allowed).toBe(false);
+      const resolved = { ...release, kind: 'reconcile' as const, id: 'old-inspection', sourceReleaseJobId: release.id, status };
+      expect(releaseReconciliationState(release, { ...delivery, jobs: [release, resolved] }).allowed).toBe(true);
+    }
+  });
+
   it('keeps candidate readiness bound to current work, accepted conditions, target, exact evidence and prior release', () => {
     const build = { ...fixture(), id: 'build-job', kind: 'build' as const, resultWorkRevision: 3 };
     const ref = businessBinding.requirements[0]!;

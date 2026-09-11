@@ -1,0 +1,782 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "--output=/tmp/coform-final-ux-browser-final",
+      "--reporter=list,json",
+      "e2e/document-navigation-focus.spec.ts",
+      "e2e/session-catalog-ux.spec.ts",
+      "e2e/session-reading-continuity.spec.ts",
+      "e2e/harness-work.spec.ts",
+      "e2e/workspace-ux.spec.ts",
+      "--grep",
+      "document versions|document title follows|session history stays|private session discovery|session setup returns|mobile session creation|task naming stays|work and thread links|cancelling document link"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/coform-final-ux-browser-final",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "document-navigation-focus.spec.ts",
+      "file": "document-navigation-focus.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "document versions are visible at their trigger and keyboard navigation returns to the library on desktop",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2025,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:22:12.576Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c30ffe8fca92b76d9bdd-4b9a7b4a396c7dc64be0",
+          "file": "document-navigation-focus.spec.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "document versions are visible at their trigger and keyboard navigation returns to the library on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1896,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:22:14.806Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c30ffe8fca92b76d9bdd-b4b52a6e3e8e46c4c146",
+          "file": "document-navigation-focus.spec.ts",
+          "line": 9,
+          "column": 3
+        },
+        {
+          "title": "document title follows the authored heading without changing content or taking focus on desktop",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 17215,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('region', { name: 'Document: Campaign publishing brief 96ee0a50', exact: true }).locator('h1')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('region', { name: 'Document: Campaign publishing brief 96ee0a50', exact: true }).locator('h1') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Document: Campaign publishing brief 96ee0a50', exact: true }).locator('h1')\u001b[22m\n\u001b[2m    34 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('region', { name: 'Document: Campaign publishing brief 96ee0a50', exact: true }).locator('h1')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('region', { name: 'Document: Campaign publishing brief 96ee0a50', exact: true }).locator('h1') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Document: Campaign publishing brief 96ee0a50', exact: true }).locator('h1')\u001b[22m\n\u001b[2m    34 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/document-navigation-focus.spec.ts:110:40",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/document-navigation-focus.spec.ts",
+                      "column": 40,
+                      "line": 110
+                    },
+                    "snippet": "  108 |     const draft = page.getByRole('textbox', { name: 'Document content', exact: true });\n  109 |     await expect(draft.locator('h1')).toHaveText(title);\n> 110 |     await expect(header.locator('h1')).toHaveCount(0);\n      |                                        ^\n  111 |     await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(1);\n  112 |     expect(await draft.innerHTML()).toBe(content);\n  113 |     expect(await currentDocument(page, source.id)).toEqual(before);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/document-navigation-focus.spec.ts",
+                        "column": 40,
+                        "line": 110
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('region', { name: 'Document: Campaign publishing brief 96ee0a50', exact: true }).locator('h1')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('region', { name: 'Document: Campaign publishing brief 96ee0a50', exact: true }).locator('h1') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Document: Campaign publishing brief 96ee0a50', exact: true }).locator('h1')\u001b[22m\n\u001b[2m    34 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n\n  108 |     const draft = page.getByRole('textbox', { name: 'Document content', exact: true });\n  109 |     await expect(draft.locator('h1')).toHaveText(title);\n> 110 |     await expect(header.locator('h1')).toHaveCount(0);\n      |                                        ^\n  111 |     await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(1);\n  112 |     expect(await draft.innerHTML()).toBe(content);\n  113 |     expect(await currentDocument(page, source.id)).toEqual(before);\n    at /home/dakota/projects/coform/e2e/document-navigation-focus.spec.ts:110:40"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:22:16.710Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-final-ux-browser-final/document-navigation-focus--c3e4e--or-taking-focus-on-desktop/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-final-ux-browser-final/document-navigation-focus--c3e4e--or-taking-focus-on-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-final-ux-browser-final/document-navigation-focus--c3e4e--or-taking-focus-on-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/document-navigation-focus.spec.ts",
+                    "column": 40,
+                    "line": 110
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "c30ffe8fca92b76d9bdd-61c4aa226114ab3b8ba3",
+          "file": "document-navigation-focus.spec.ts",
+          "line": 82,
+          "column": 3
+        },
+        {
+          "title": "document title follows the authored heading without changing content or taking focus on mobile",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 17245,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('region', { name: 'Document: Campaign publishing brief 25f12c4b', exact: true }).locator('h1')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('region', { name: 'Document: Campaign publishing brief 25f12c4b', exact: true }).locator('h1') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Document: Campaign publishing brief 25f12c4b', exact: true }).locator('h1')\u001b[22m\n\u001b[2m    34 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('region', { name: 'Document: Campaign publishing brief 25f12c4b', exact: true }).locator('h1')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('region', { name: 'Document: Campaign publishing brief 25f12c4b', exact: true }).locator('h1') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Document: Campaign publishing brief 25f12c4b', exact: true }).locator('h1')\u001b[22m\n\u001b[2m    34 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/document-navigation-focus.spec.ts:110:40",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/document-navigation-focus.spec.ts",
+                      "column": 40,
+                      "line": 110
+                    },
+                    "snippet": "  108 |     const draft = page.getByRole('textbox', { name: 'Document content', exact: true });\n  109 |     await expect(draft.locator('h1')).toHaveText(title);\n> 110 |     await expect(header.locator('h1')).toHaveCount(0);\n      |                                        ^\n  111 |     await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(1);\n  112 |     expect(await draft.innerHTML()).toBe(content);\n  113 |     expect(await currentDocument(page, source.id)).toEqual(before);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/document-navigation-focus.spec.ts",
+                        "column": 40,
+                        "line": 110
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('region', { name: 'Document: Campaign publishing brief 25f12c4b', exact: true }).locator('h1')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('region', { name: 'Document: Campaign publishing brief 25f12c4b', exact: true }).locator('h1') with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Document: Campaign publishing brief 25f12c4b', exact: true }).locator('h1')\u001b[22m\n\u001b[2m    34 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n\n  108 |     const draft = page.getByRole('textbox', { name: 'Document content', exact: true });\n  109 |     await expect(draft.locator('h1')).toHaveText(title);\n> 110 |     await expect(header.locator('h1')).toHaveCount(0);\n      |                                        ^\n  111 |     await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(1);\n  112 |     expect(await draft.innerHTML()).toBe(content);\n  113 |     expect(await currentDocument(page, source.id)).toEqual(before);\n    at /home/dakota/projects/coform/e2e/document-navigation-focus.spec.ts:110:40"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:22:36.285Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-final-ux-browser-final/document-navigation-focus--b12d7-t-or-taking-focus-on-mobile/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-final-ux-browser-final/document-navigation-focus--b12d7-t-or-taking-focus-on-mobile/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-final-ux-browser-final/document-navigation-focus--b12d7-t-or-taking-focus-on-mobile/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/document-navigation-focus.spec.ts",
+                    "column": 40,
+                    "line": 110
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "c30ffe8fca92b76d9bdd-c9848691a1f17a0f4a7a",
+          "file": "document-navigation-focus.spec.ts",
+          "line": 82,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "harness-work.spec.ts",
+      "file": "harness-work.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "session setup returns from connections with its draft and keyboard focus at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1916,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:22:54.223Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-4dd0488b698a56fa3925",
+          "file": "harness-work.spec.ts",
+          "line": 149,
+          "column": 3
+        },
+        {
+          "title": "session setup returns from connections with its draft and keyboard focus at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2335,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:22:56.347Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-50f7f7ad40dd3d399891",
+          "file": "harness-work.spec.ts",
+          "line": 149,
+          "column": 3
+        },
+        {
+          "title": "mobile session creation returns focus to its retained request and retries the same command",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 18032,
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: /^All sessions/ })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: /^All sessions/ })\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/harness-work.spec.ts:207:119",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/harness-work.spec.ts",
+                      "column": 119,
+                      "line": 207
+                    },
+                    "snippet": "  205 |     await openWorkspaceView(page, 'Work');\n  206 |     await openWorkspaceNavigation(page); await expandMyWorkSessions(page);\n> 207 |     await page.getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: /^All sessions/ }).click();\n      |                                                                                                                       ^\n  208 |     await expect(page.getByRole('searchbox', { name: 'Search sessions', exact: true })).toBeVisible();\n  209 |     await expect(page.getByRole('textbox', { name: 'Opening prompt', exact: true })).toHaveCount(0);\n  210 |     await newSession.click();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/harness-work.spec.ts",
+                        "column": 119,
+                        "line": 207
+                      },
+                      "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: /^All sessions/ })\u001b[22m\n\n\n  205 |     await openWorkspaceView(page, 'Work');\n  206 |     await openWorkspaceNavigation(page); await expandMyWorkSessions(page);\n> 207 |     await page.getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: /^All sessions/ }).click();\n      |                                                                                                                       ^\n  208 |     await expect(page.getByRole('searchbox', { name: 'Search sessions', exact: true })).toBeVisible();\n  209 |     await expect(page.getByRole('textbox', { name: 'Opening prompt', exact: true })).toHaveCount(0);\n  210 |     await newSession.click();\n    at /home/dakota/projects/coform/e2e/harness-work.spec.ts:207:119"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:22:58.690Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-final-ux-browser-final/harness-work-mobile-sessio-32167-nd-retries-the-same-command/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-final-ux-browser-final/harness-work-mobile-sessio-32167-nd-retries-the-same-command/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-final-ux-browser-final/harness-work-mobile-sessio-32167-nd-retries-the-same-command/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/harness-work.spec.ts",
+                    "column": 119,
+                    "line": 207
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-e8460a7c15adfb520323",
+          "file": "harness-work.spec.ts",
+          "line": 180,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "session-catalog-ux.spec.ts",
+      "file": "session-catalog-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "session history stays independent of setup and agent options recover without losing private work at 1440px",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 45241,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/session-catalog-ux.spec.ts",
+                        "column": 63,
+                        "line": 120
+                      },
+                      "message": "Error: page.unrouteAll: Target page, context or browser has been closed\n\n  118 |     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);\n  119 |     await page.request.delete('/api/auth/session', { headers: { Origin: access!.url } });\n> 120 |   } finally { for (const current of gates) current.release(); await page.unrouteAll({ behavior: 'wait' }); }\n      |                                                               ^\n  121 | });\n  122 |\n    at /home/dakota/projects/coform/e2e/session-catalog-ux.spec.ts:120:63"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:23:19.062Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-final-ux-browser-final/session-catalog-ux-session-37ccb-sing-private-work-at-1440px/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-final-ux-browser-final/session-catalog-ux-session-37ccb-sing-private-work-at-1440px/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-final-ux-browser-final/session-catalog-ux-session-37ccb-sing-private-work-at-1440px/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "d678d00758b4446e5ef2-ce67320190b748d61079",
+          "file": "session-catalog-ux.spec.ts",
+          "line": 18,
+          "column": 34
+        },
+        {
+          "title": "session history stays independent of setup and agent options recover without losing private work at 390px",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 45120,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/session-catalog-ux.spec.ts",
+                        "column": 63,
+                        "line": 120
+                      },
+                      "message": "Error: page.unrouteAll: Target page, context or browser has been closed\n\n  118 |     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);\n  119 |     await page.request.delete('/api/auth/session', { headers: { Origin: access!.url } });\n> 120 |   } finally { for (const current of gates) current.release(); await page.unrouteAll({ behavior: 'wait' }); }\n      |                                                               ^\n  121 | });\n  122 |\n    at /home/dakota/projects/coform/e2e/session-catalog-ux.spec.ts:120:63"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:24:06.917Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-final-ux-browser-final/session-catalog-ux-session-87fb4-osing-private-work-at-390px/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-final-ux-browser-final/session-catalog-ux-session-87fb4-osing-private-work-at-390px/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-final-ux-browser-final/session-catalog-ux-session-87fb4-osing-private-work-at-390px/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "d678d00758b4446e5ef2-cc327f046af611218977",
+          "file": "session-catalog-ux.spec.ts",
+          "line": 18,
+          "column": 34
+        }
+      ]
+    },
+    {
+      "title": "session-reading-continuity.spec.ts",
+      "file": "session-reading-continuity.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "private session discovery, reading position, and stale attention recover at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7754,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:24:56.341Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9c731f9432a377907157-1c4e2114620fb82f231b",
+          "file": "session-reading-continuity.spec.ts",
+          "line": 12,
+          "column": 34
+        },
+        {
+          "title": "private session discovery, reading position, and stale attention recover at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7714,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:25:04.281Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9c731f9432a377907157-dc63184c6f84b928c45e",
+          "file": "session-reading-continuity.spec.ts",
+          "line": 12,
+          "column": 34
+        }
+      ]
+    },
+    {
+      "title": "workspace-ux.spec.ts",
+      "file": "workspace-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "task naming stays consistent and My work retains links that open another tab",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2465,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:25:12.015Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-b4140d9dcbbd1c12e250",
+          "file": "workspace-ux.spec.ts",
+          "line": 56,
+          "column": 1
+        },
+        {
+          "title": "work and thread links survive reload and browser history stays aligned with document selection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2240,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:25:14.488Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-f77db4b8c1db351c0fee",
+          "file": "workspace-ux.spec.ts",
+          "line": 237,
+          "column": 1
+        },
+        {
+          "title": "cancelling document link navigation preserves the draft and restores its matching URL",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2308,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T17:25:16.735Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-5d08deabc4bd66128944",
+          "file": "workspace-ux.spec.ts",
+          "line": 274,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-11T17:22:12.033Z",
+    "duration": 177969.96800000002,
+    "expected": 9,
+    "skipped": 0,
+    "unexpected": 5,
+    "flaky": 0
+  }
+}

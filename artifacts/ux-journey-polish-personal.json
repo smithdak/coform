@@ -1,0 +1,64 @@
+{
+  "status": "complete",
+  "projection": "GET-only synthetic private-session list and transcript; no provider turns",
+  "flows": [
+    {
+      "width": 1440,
+      "check": "history-return",
+      "expectedSearch": "Older research",
+      "actualSearch": "",
+      "historyRows": 8
+    },
+    {
+      "width": 1440,
+      "check": "earlier-events",
+      "before": {
+        "top": 0,
+        "height": 3561,
+        "first": 392.0625,
+        "client": 315
+      },
+      "after": {
+        "top": 0,
+        "height": 5036,
+        "client": 315,
+        "visible": [
+          "Message 1: Review the cur",
+          "Message 2: Review the cur"
+        ]
+      }
+    },
+    {
+      "width": 1440,
+      "check": "stale-attention",
+      "visibleNavigation": "My work\n12\nSession status could not refresh.\nRetry\nOlder research target\nResearch session 11\nResearch session 3\nNeeds you\nAll sessions\n12"
+    },
+    {
+      "width": 390,
+      "check": "history-return",
+      "expectedSearch": "Older research",
+      "actualSearch": "",
+      "historyRows": 8
+    },
+    {
+      "width": 390,
+      "check": "earlier-events",
+      "before": {
+        "top": 0,
+        "height": 4867,
+        "first": 355.6875,
+        "client": 239
+      },
+      "after": {
+        "top": 0,
+        "height": 6928,
+        "client": 239,
+        "visible": [
+          "Message 1: Review the cur"
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "blockedWrites": []
+}

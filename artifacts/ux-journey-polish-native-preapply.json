@@ -1,0 +1,21 @@
+{
+  "kind": "read-only-native-session-continuity",
+  "startedAt": "2026-09-11T16:58:55.424989+00:00",
+  "scope": "Authorized Alex / Northstar sessions",
+  "normalizedFields": [
+    "session.pendingApprovalCount",
+    "session.pendingApprovalId"
+  ],
+  "privateContentSaved": false,
+  "providerRequests": 0,
+  "domainWriteRequests": 0,
+  "temporaryAuthenticationRevoked": true,
+  "sessionCount": 4,
+  "activeSessionCount": 0,
+  "error": {
+    "stage": "authorized session and allowance reads",
+    "type": "AssertionError"
+  },
+  "finishedAt": "2026-09-11T16:58:55.447925+00:00",
+  "status": "failed"
+}

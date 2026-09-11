@@ -1,0 +1,115 @@
+{
+  "errors": [],
+  "captures": [
+    "/home/dakota/projects/coform/artifacts/screenshots/ux-journey-polish-collaboration-document-desktop.png",
+    "/home/dakota/projects/coform/artifacts/screenshots/ux-journey-polish-collaboration-versions-click-desktop.png",
+    "/home/dakota/projects/coform/artifacts/screenshots/ux-journey-polish-collaboration-versions-found-desktop.png",
+    "/home/dakota/projects/coform/artifacts/screenshots/ux-journey-polish-collaboration-document-mobile.png",
+    "/home/dakota/projects/coform/artifacts/screenshots/ux-journey-polish-collaboration-versions-click-mobile.png",
+    "/home/dakota/projects/coform/artifacts/screenshots/ux-journey-polish-collaboration-versions-found-mobile.png",
+    "/home/dakota/projects/coform/artifacts/screenshots/ux-journey-polish-collaboration-message-edit-open-desktop.png",
+    "/home/dakota/projects/coform/artifacts/screenshots/ux-journey-polish-collaboration-message-edit-cancel-desktop.png"
+  ],
+  "versions": [
+    {
+      "viewport": "desktop",
+      "control": {
+        "top": 116,
+        "bottom": 148.1875,
+        "height": 32.1875,
+        "viewport": 1000,
+        "inViewport": true
+      },
+      "history": {
+        "top": 1733.3125,
+        "bottom": 1891.8125,
+        "height": 158.5,
+        "viewport": 1000,
+        "inViewport": false
+      },
+      "expanded": null,
+      "active": {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Versions1"
+      }
+    },
+    {
+      "viewport": "mobile",
+      "control": {
+        "top": 118.40625,
+        "bottom": 150.59375,
+        "height": 32.1875,
+        "viewport": 844,
+        "inViewport": true
+      },
+      "history": {
+        "top": 2384.421875,
+        "bottom": 2542.921875,
+        "height": 158.5,
+        "viewport": 844,
+        "inViewport": false
+      },
+      "expanded": null,
+      "active": {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Versions1"
+      }
+    }
+  ],
+  "focus": [
+    {
+      "viewport": "desktop",
+      "step": "open document",
+      "active": {
+        "tag": "BODY",
+        "label": null,
+        "text": "\n    Skip to workspaceCCedarNNorthstarClientsNorthstarCoform StudioSearch this clientCtrl KOverviewI"
+      }
+    },
+    {
+      "viewport": "desktop",
+      "step": "back to documents",
+      "active": {
+        "tag": "BODY",
+        "label": null,
+        "text": "\n    Skip to workspaceCCedarNNorthstarClientsNorthstarCoform StudioSearch this clientCtrl KOverviewI"
+      }
+    },
+    {
+      "viewport": "mobile",
+      "step": "open document",
+      "active": {
+        "tag": "BODY",
+        "label": null,
+        "text": "\n    Skip to workspaceCCedarNNorthstarClientsNorthstarCoform StudioSearch this clientCtrl KOverviewI"
+      }
+    },
+    {
+      "viewport": "mobile",
+      "step": "back to documents",
+      "active": {
+        "tag": "BODY",
+        "label": null,
+        "text": "\n    Skip to workspaceCCedarNNorthstarClientsNorthstarCoform StudioSearch this clientCtrl KOverviewI"
+      }
+    },
+    {
+      "step": "open message edit",
+      "active": {
+        "tag": "BODY",
+        "label": null,
+        "text": "\n    Skip to workspaceCCedarNNorthstarClientsNorthstarCoform StudioSearch this clientCtrl KOverviewI"
+      }
+    },
+    {
+      "step": "cancel message edit",
+      "active": {
+        "tag": "BODY",
+        "label": null,
+        "text": "\n    Skip to workspaceCCedarNNorthstarClientsNorthstarCoform StudioSearch this clientCtrl KOverviewI"
+      }
+    }
+  ]
+}

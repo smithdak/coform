@@ -54,8 +54,10 @@ describe('exact prerequisite review', () => {
     const { data } = fixture();
     const incomplete = renderToStaticMarkup(<PrerequisiteObservations observations={[{ workItemId: 'predecessor', status: 'incomplete' }]} data={data} />);
     expect(incomplete).toContain('Research findings'); expect(incomplete).toContain('Awaiting customer acceptance'); expect(incomplete).not.toContain('Acceptance verified');
-    const missing = renderToStaticMarkup(<PrerequisiteObservations observations={[{ workItemId: 'private-identity', status: 'acceptance-unavailable' }]} data={data} />);
+    let hiddenActionRendered = false;
+    const missing = renderToStaticMarkup(<PrerequisiteObservations observations={[{ workItemId: 'private-identity', status: 'acceptance-unavailable' }]} data={data} renderWorkAction={work => { hiddenActionRendered = true; return <a href={`#work=${work.id}`}>Open prerequisite task</a>; }} />);
     expect(missing).toContain('unavailable'); expect(missing).not.toContain('private-identity');
+    expect(hiddenActionRendered).toBe(false); expect(missing).not.toContain('Open prerequisite task');
     const unavailable = renderToStaticMarkup(<PrerequisiteObservations observations={[{ workItemId: 'predecessor', status: 'acceptance-unavailable' }]} data={data} />);
     expect(unavailable).toContain('Acceptance receipt unavailable'); expect(unavailable).toContain('completed status alone is insufficient');
   });

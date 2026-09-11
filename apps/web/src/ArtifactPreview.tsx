@@ -13,17 +13,28 @@ const markdownPlugins = [remarkGfm];
 const safeTags = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'blockquote', 'ul', 'ol', 'li', 'pre', 'code', 'br', 'hr', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'a']);
 const omittedTags = new Set(['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'template', 'noscript']);
 
+function matchesReaderTitle(text: string, title: string | undefined) {
+  if (!title?.trim()) return false;
+  const normalize = (value: string) => value.trim().replace(/\s+/gu, ' ');
+  return normalize(text) === normalize(title);
+}
+
 function safeHref(value: string | null): string | undefined {
   if (!value) return undefined;
   try { const url = new URL(value); return ['https:', 'http:', 'mailto:'].includes(url.protocol) ? value : undefined; } catch { return undefined; }
 }
 
 /** Copy a small rich-text allowlist into React, never mounting supplied HTML or assets. */
-export function ArtifactHtml({ text }: { text: string }) {
+export function ArtifactHtml({ text, title }: { text: string; title?: string | undefined }) {
   const nodes = useMemo(() => {
     const template = document.createElement('template');
     template.innerHTML = text;
+    const first = Array.from(template.content.childNodes).find(node => node.nodeType !== 3 || node.textContent?.trim());
+    // The reader already supplies the title. Keep headings with a source link
+    // or image reference, and leave the immutable original untouched.
+    const duplicate = first instanceof Element && first.tagName === 'H1' && !first.querySelector('a, img') && matchesReaderTitle(first.textContent ?? '', title) ? first : null;
     function read(node: Node, key: string): ReactNode {
+      if (node === duplicate) return null;
       if (node.nodeType === 3) return node.textContent;
       if (node.nodeType !== 1) return null;
       const element = node as Element, tag = element.tagName.toLowerCase();
@@ -37,12 +48,26 @@ export function ArtifactHtml({ text }: { text: string }) {
       return createElement(tag, { key, ...(start === undefined ? {} : { start }) }, children);
     }
     return Array.from(template.content.childNodes).map((node, index) => read(node, String(index)));
-  }, [text]);
+  }, [text, title]);
   return <div className="deliverable-prose">{nodes}</div>;
 }
 
-function MarkdownContent({ text }: { text: string }) {
+interface TextTree { value?: string; tagName?: string; children?: TextTree[] }
+function markdownNodeText(node: TextTree): string {
+  if (typeof node.value === 'string') return node.value;
+  return (node.children ?? []).map(markdownNodeText).join('');
+}
+function hasHeadingReference(node: TextTree): boolean {
+  return node.tagName === 'a' || node.tagName === 'img' || Boolean(node.children?.some(hasHeadingReference));
+}
+
+function MarkdownContent({ text, title }: { text: string; title?: string | undefined }) {
   return <div className="deliverable-prose"><Markdown remarkPlugins={markdownPlugins} skipHtml components={{
+    h1: ({ node, children }) => {
+      const offset = node?.position?.start.offset;
+      const leading = offset !== undefined && !text.slice(0, offset).trim();
+      return leading && node && !hasHeadingReference(node) && matchesReaderTitle(markdownNodeText(node), title) ? null : <h1>{children}</h1>;
+    },
     a: ({ children, href }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
     img: ({ alt }) => <span>{alt ? `Image: ${alt}` : 'Image reference'}</span>,
   }}>{text}</Markdown></div>;
@@ -51,8 +76,8 @@ function MarkdownContent({ text }: { text: string }) {
 export function ArtifactContent({ artifact, title }: { artifact: Pick<ArtifactVersion, 'body' | 'mediaType'>; title?: string }) {
   const content = useMemo(() => artifactContent(artifact), [artifact.body, artifact.mediaType]);
   switch (content.kind) {
-    case 'markdown': return <MarkdownContent text={content.text} />;
-    case 'html': return <ArtifactHtml text={content.text} />;
+    case 'markdown': return <MarkdownContent text={content.text} title={title} />;
+    case 'html': return <ArtifactHtml text={content.text} title={title} />;
     case 'text': return <div className="deliverable-prose deliverable-plain">{content.text || 'This version has no text content.'}</div>;
     case 'build-manifest': return <section className="deliverable-files" aria-label="Built files">
       <h3>Built files</h3><p className="deliverable-introduction">{content.files.length} {content.files.length === 1 ? 'file' : 'files'} · {content.files.reduce((total, file) => total + file.byteLength, 0).toLocaleString()} bytes</p>

@@ -1,0 +1,137 @@
+{
+  "recordedAt": "2026-09-11T17:33:57.388553+00:00",
+  "scope": "Independent final manual review of document title, Versions navigation and HTML/Markdown deliverable modal captures on desktop/mobile. No additional cosmetic cycle or app edits.",
+  "result": "passed-no-material-findings",
+  "sourceManifest": "artifacts/ux-final-polish-source-manifest.json",
+  "sourceFingerprint": "7652d500292e2182490248b4c0af623988ea8594b84abb2ab1bc7dfb0d39c3b5",
+  "sourceFiles": [
+    {
+      "path": "apps/web/src/Documents.tsx",
+      "sha256": "8b6b1d5ec01760d0bb30666d239e8abd4b6b6772e77e3151719892086092b0ec",
+      "matchesManifest": true
+    },
+    {
+      "path": "apps/web/src/document-navigation.css",
+      "sha256": "a42e044d1fe99e523e38226f75979c081e7cab9e92abc4a2241419369d5bb816",
+      "matchesManifest": true
+    },
+    {
+      "path": "apps/web/src/ArtifactPreview.tsx",
+      "sha256": "df5bfe439be721ae34920dd3e25e52f10b321b108527eec8f90b1c5717d5aa82",
+      "matchesManifest": true
+    },
+    {
+      "path": "apps/web/src/artifact-preview.css",
+      "sha256": "aef31d7c19efa28abb8dced4434699a86f59beac005def88263cd14abc9ac411",
+      "matchesManifest": true
+    },
+    {
+      "path": "apps/web/src/components.tsx",
+      "sha256": "94db8d161110ac5d2544c0b1aa7578b62a77a3f059d7193822354c938f075fc9",
+      "matchesManifest": true
+    }
+  ],
+  "captureIndex": "artifacts/ux-final-polish-browser-correction-captures.json",
+  "viewedCaptures": [
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-document-title-single-desktop.png",
+      "sha256": "f8fdf8739d21a9843b6512454b8f1bf0cdb16581cf7139112f6540e4179ecab1",
+      "testCaptureName": "ux-document-title-single-desktop.png",
+      "viewedWith": "view_image",
+      "hashVerified": true,
+      "assessment": "No material defect: one matching foreground title, readable hierarchy and no visible horizontal clipping."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-document-title-single-mobile.png",
+      "sha256": "dc85fe236b4fa971bfc5d0b0cafd868a643e2f5043a41002211d6fc6c172e88d",
+      "testCaptureName": "ux-document-title-single-mobile.png",
+      "viewedWith": "view_image",
+      "hashVerified": true,
+      "assessment": "No material defect: one matching foreground title, readable hierarchy and no visible horizontal clipping."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-journey-polish-collaboration-versions-verified-desktop.png",
+      "sha256": "c9cb5389ccbe5f954e247cb6142e890d0ab8e67fefb9efbbd7be05c81eb6b97b",
+      "testCaptureName": "ux-journey-polish-collaboration-versions-verified-desktop.png",
+      "viewedWith": "view_image",
+      "hashVerified": true,
+      "assessment": "No material defect: one matching foreground title, readable hierarchy and no visible horizontal clipping."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-journey-polish-collaboration-versions-verified-mobile.png",
+      "sha256": "01fc908db027e71779ec1ad1969e877ce8a1aa0dc9dc693ddbd20eefd16226d9",
+      "testCaptureName": "ux-journey-polish-collaboration-versions-verified-mobile.png",
+      "viewedWith": "view_image",
+      "hashVerified": true,
+      "assessment": "No material defect: one matching foreground title, readable hierarchy and no visible horizontal clipping."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-final-artifact-titles-html-1440.png",
+      "sha256": "0710801b3e01c33d250c74e2ef50e104166d6ba3d535141dcc4bca673b412d5d",
+      "testCaptureName": "ux-final-artifact-titles-html-1440.png",
+      "viewedWith": "view_image",
+      "hashVerified": true,
+      "assessment": "No material defect: one matching foreground title, readable hierarchy and no visible horizontal clipping."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-final-artifact-titles-html-390.png",
+      "sha256": "7c55f3cbe93310fe00401b661b99103971acf87ce1491e2f316284f94153bdf2",
+      "testCaptureName": "ux-final-artifact-titles-html-390.png",
+      "viewedWith": "view_image",
+      "hashVerified": true,
+      "assessment": "No material defect: one matching foreground title, readable hierarchy and no visible horizontal clipping."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-final-artifact-titles-markdown-1440.png",
+      "sha256": "b72ede574179da28f42e341ea6004cbab9a837fb81a9aa2f6cbe73affb4015ff",
+      "testCaptureName": "ux-final-artifact-titles-markdown-1440.png",
+      "viewedWith": "view_image",
+      "hashVerified": true,
+      "assessment": "No material defect: one matching foreground title, readable hierarchy and no visible horizontal clipping."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-final-artifact-titles-markdown-390.png",
+      "sha256": "dfe9ec4da8e12d4e75ad7f8c13dfdf8dc79a233c7cf98e5074d893872550e157",
+      "testCaptureName": "ux-final-artifact-titles-markdown-390.png",
+      "viewedWith": "view_image",
+      "hashVerified": true,
+      "assessment": "No material defect: one matching foreground title, readable hierarchy and no visible horizontal clipping."
+    }
+  ],
+  "observations": [
+    {
+      "surface": "Document title desktop/mobile",
+      "result": "Only the authored leading H1 remains visible when matching the canonical title. Author/time stay compact above the editor. The stable document region has a clear green keyboard outline; title wrapping on mobile remains readable and contained."
+    },
+    {
+      "surface": "Versions desktop/mobile",
+      "result": "Accepted versions appears directly below its trigger with visible heading focus. Close versions and download remain visible; revision, attribution and fingerprint are readable. The live document below has one matching title and contained prose."
+    },
+    {
+      "surface": "HTML modal desktop/mobile",
+      "result": "The modal has one canonical title, followed by accepted-version metadata and readable authored sections. Original-source disclosure and Close/Download original controls are clearly separated and fit the viewport."
+    },
+    {
+      "surface": "Markdown modal desktop/mobile",
+      "result": "The reading view has one canonical title, followed by clearly labeled synthetic content, section heading and list. Mobile wrapping is readable and no horizontal clipping is visible. Exact original-source controls remain present."
+    }
+  ],
+  "findings": [],
+  "behavioralEvidence": {
+    "report": "artifacts/ux-final-polish-browser-correction.json",
+    "stats": {
+      "startTime": "2026-09-11T17:31:54.117Z",
+      "duration": 43045.593,
+      "expected": 11,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "scope": "11/11 passing bounded confirmation cases; document lifecycle assertions cover matching/nonmatching H1, matching H2 and no heading, local edits, remote sync while snapshots are delayed, stable focus, accepted artifact preservation and no navigation-only document mutation."
+  },
+  "limits": [
+    "Manual screenshot review does not itself prove all keyboard states or source integrity; those claims rely on the cited focused browser assertions.",
+    "HTML modal uses an existing accepted source through read-only fixture projection; Markdown is explicitly synthetic browser content.",
+    "No installed mutation, provider invocation, new browser run or application edit was performed by this review."
+  ]
+}

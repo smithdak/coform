@@ -1,0 +1,328 @@
+{
+  "recordedAt": "2026-09-11T17:36:54.743Z",
+  "origin": "http://127.0.0.1:3001",
+  "scope": "Installed My work history/session return and Documents title/version discovery at desktop/mobile. Existing authorized records only; no domain writes, provider turns, sign-in changes, downloads, or document edits.",
+  "result": "passed",
+  "steps": [
+    {
+      "name": "Sidebar collections desktop",
+      "existingPrivateSessionInspected": true
+    },
+    {
+      "name": "Document version navigation desktop",
+      "documentId": "document-brief",
+      "acceptedArtifactId": "ae449cbe-102e-4b80-ae5e-6769e8e583d3",
+      "documentEdited": false,
+      "downloads": 0
+    },
+    {
+      "name": "Sidebar collections mobile",
+      "existingPrivateSessionInspected": true
+    },
+    {
+      "name": "Document version navigation mobile",
+      "documentId": "document-brief",
+      "acceptedArtifactId": "ae449cbe-102e-4b80-ae5e-6769e8e583d3",
+      "documentEdited": false,
+      "downloads": 0
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-sidebar-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-session-history-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-existing-private-session-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-session-history-return-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-document-versions-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-document-library-return-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-sidebar-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-session-history-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-existing-private-session-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-session-history-return-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-document-versions-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-document-library-return-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    }
+  ],
+  "limitations": [
+    "Before/after authorized GETs are separate responses, not an atomic database snapshot.",
+    "Private native transcript, session title, and identifying details are masked in captures; no prompt or provider action is performed."
+  ],
+  "network": {
+    "authentication": [
+      {
+        "method": "POST",
+        "path": "/api/auth/session"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/auth/session"
+      }
+    ],
+    "blocked": [],
+    "errors": [],
+    "expectedAnonymousChecks": [
+      {
+        "method": "GET",
+        "path": "/api/session",
+        "status": 401
+      }
+    ],
+    "documentRealtime": [
+      {
+        "origin": "ws://127.0.0.1:3002",
+        "path": "/collaboration"
+      },
+      {
+        "origin": "ws://127.0.0.1:3002",
+        "path": "/collaboration"
+      }
+    ]
+  },
+  "unexpectedDownloads": 0,
+  "pageErrors": [],
+  "cleanup": {
+    "temporarySessionRevoked": true,
+    "browserClosed": true
+  },
+  "before": {
+    "hashes": {
+      "engagement": "4e3fa12e8ab21a76928545207481cb245c9248eddc6fc41eeeb1466025bbb154",
+      "inbox": "bee47b76c76644bc28994e3b016542524b90f1e3f2d7b21196cfffce8e5415e7",
+      "budget": "639d688cbc620eaa909a845d2e7a979b8cb105ce6f8afa3d736d48622756e9d7",
+      "channels": "a7b7f53dc1ff10f21ab5aa7c604b89e3091fc184cf6e22516255d83e1ee7b674",
+      "sessions": "3a976cf74c49e71e544711c62d0410ef05995977af5a2f005ddcd5177cb82aeb",
+      "delivery": "232ae74e2dcbbc14bd043a1e49a3dabf994897894b685a892f5c15327b83c8fb",
+      "engineering": "e23e0e15ae852a05daadd143dd8fc666a77f90f21e8227df0a10d80918833820",
+      "sessionDetails": "91080e6929d71163f6316fbdad7d17b41588a8a5dac3b8cdc27c1cf7d141a9ec"
+    },
+    "budget": {
+      "budget": {
+        "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+        "scope": {
+          "organizationId": "org-coform",
+          "workspaceId": "workspace-studio",
+          "clientId": "client-northstar",
+          "clientSpaceId": "space-northstar",
+          "engagementId": "eng-northstar"
+        },
+        "revision": 169,
+        "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+        "historicalUsage": "unmetered",
+        "currency": "USD",
+        "limitMinor": 0,
+        "reservedMinor": 0,
+        "observedMinor": 0,
+        "unknownUsage": false,
+        "runtimeLimitSeconds": 4500,
+        "reservedRuntimeSeconds": 0,
+        "consumedRuntimeSeconds": 4320,
+        "generationLimit": 30,
+        "reservedGenerations": 0,
+        "consumedGenerations": 30,
+        "concurrencyLimit": 2,
+        "activeReservations": 0
+      },
+      "availableRuntimeSeconds": 180,
+      "availableGenerations": 0,
+      "availableConcurrency": 2,
+      "unknownMoneyReservations": 0,
+      "activeLegacyHolds": 0
+    },
+    "taskCount": 56,
+    "artifactCount": 93,
+    "channelCount": 5,
+    "sessionCount": 4
+  },
+  "after": {
+    "hashes": {
+      "engagement": "4e3fa12e8ab21a76928545207481cb245c9248eddc6fc41eeeb1466025bbb154",
+      "inbox": "bee47b76c76644bc28994e3b016542524b90f1e3f2d7b21196cfffce8e5415e7",
+      "budget": "639d688cbc620eaa909a845d2e7a979b8cb105ce6f8afa3d736d48622756e9d7",
+      "channels": "a7b7f53dc1ff10f21ab5aa7c604b89e3091fc184cf6e22516255d83e1ee7b674",
+      "sessions": "3a976cf74c49e71e544711c62d0410ef05995977af5a2f005ddcd5177cb82aeb",
+      "delivery": "232ae74e2dcbbc14bd043a1e49a3dabf994897894b685a892f5c15327b83c8fb",
+      "engineering": "e23e0e15ae852a05daadd143dd8fc666a77f90f21e8227df0a10d80918833820",
+      "sessionDetails": "91080e6929d71163f6316fbdad7d17b41588a8a5dac3b8cdc27c1cf7d141a9ec"
+    },
+    "budget": {
+      "budget": {
+        "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+        "scope": {
+          "organizationId": "org-coform",
+          "workspaceId": "workspace-studio",
+          "clientId": "client-northstar",
+          "clientSpaceId": "space-northstar",
+          "engagementId": "eng-northstar"
+        },
+        "revision": 169,
+        "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+        "historicalUsage": "unmetered",
+        "currency": "USD",
+        "limitMinor": 0,
+        "reservedMinor": 0,
+        "observedMinor": 0,
+        "unknownUsage": false,
+        "runtimeLimitSeconds": 4500,
+        "reservedRuntimeSeconds": 0,
+        "consumedRuntimeSeconds": 4320,
+        "generationLimit": 30,
+        "reservedGenerations": 0,
+        "consumedGenerations": 30,
+        "concurrencyLimit": 2,
+        "activeReservations": 0
+      },
+      "availableRuntimeSeconds": 180,
+      "availableGenerations": 0,
+      "availableConcurrency": 2,
+      "unknownMoneyReservations": 0,
+      "activeLegacyHolds": 0
+    },
+    "taskCount": 56,
+    "artifactCount": 93,
+    "channelCount": 5,
+    "sessionCount": 4
+  },
+  "recordsUnchanged": true
+}

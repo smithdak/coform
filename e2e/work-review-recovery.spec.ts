@@ -134,7 +134,7 @@ test('blocked deliverable explains decision eligibility and links to context and
     const jordan = await login(await browser.newContext({ viewport }), tokens.jordan, errors);
     await openWork(jordan, workItem);
     const panel = jordan.locator('.work-detail');
-    await panel.getByRole('button', { name: 'View blockers', exact: true }).click();
+    await panel.getByRole('button', { name: 'Review what stopped', exact: false }).click();
     await expect(panel.getByRole('region', { name: 'Work context and activity', exact: true })).toBeFocused();
     const decision = panel.getByRole('button', { name: 'Review & decide', exact: true });
     await expect(decision).toBeDisabled();
@@ -174,8 +174,9 @@ test('task guidance opens the eligible condition, evidence and decision forms di
   const next = panel.getByRole('region', { name: 'Next step', exact: true });
   await expect(next).toContainText('1 condition needs your review');
   await jordan.screenshot({ path: 'artifacts/screenshots/ux-unified-task-attention-mobile.png' });
-  await next.getByRole('button', { name: 'Record review evidence', exact: true }).click();
+  await next.getByRole('button', { name: new RegExp(version.title) }).click();
   await expect(panel.getByRole('combobox', { name: 'Business condition to review', exact: true })).toBeFocused();
+  await expect(panel.getByRole('combobox', { name: 'Business condition to review', exact: true })).toHaveValue(version.id);
   await expect(panel.getByRole('button', { name: 'Record evidence', exact: true })).toBeDisabled();
 
   await command(jordan, `/api/work-items/${workItem.id}/evidence`, 'POST', {

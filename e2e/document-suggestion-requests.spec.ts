@@ -139,11 +139,11 @@ test('saved selection runs an explicitly synthetic fenced suggestion and a human
   await expect(dialog).toContainText('making the adjective more specific');
   const instruction = 'Explicit synthetic test: suggest a more precise adjective.';
   await dialog.getByRole('textbox', { name: 'Instruction', exact: true }).fill(instruction);
-  await alex.screenshot({ path: 'artifacts/screenshots/document-agent-request-desktop.png', fullPage: true });
+  await alex.screenshot({ path: 'artifacts/screenshots/ux-journey-polish-document-agent-request-desktop.png', fullPage: true });
   await alex.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => alex.evaluate(() => window.document.documentElement.scrollWidth)).toBe(390);
   const start = dialog.getByRole('button', { name: 'Start suggestion request', exact: true }); await start.scrollIntoViewIfNeeded(); await expect(start).toBeInViewport(); await expect(start).toBeEnabled();
-  await alex.screenshot({ path: 'artifacts/screenshots/document-agent-request-mobile.png', fullPage: true });
+  await alex.screenshot({ path: 'artifacts/screenshots/ux-journey-polish-document-agent-request-mobile.png', fullPage: true });
   await alex.setViewportSize({ width: 1440, height: 1000 });
   const receipt = await record(alex, document.id, instruction);
   await alex.reload(); await expect(alex.getByTestId(`suggestion-request-${receipt.target.id}`)).toContainText('Awaiting admission');
@@ -168,7 +168,9 @@ test('saved selection runs an explicitly synthetic fenced suggestion and a human
   const card = alex.getByTestId(`suggestion-request-${receipt.target.id}`); await expect(card).toContainText('Proposal recorded');
   await expect(left).toHaveText('Outside note. Choose clear words.');
   await card.getByRole('button', { name: work.title, exact: true }).click();
-  await alex.getByRole('button', { name: 'Open recorded proposal', exact: false }).click();
+  const workDetails = alex.getByRole('complementary', { name: 'Work details', exact: true });
+  await workDetails.getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'View recorded proposal', exact: true }).click();
+  await workDetails.getByRole('button', { name: 'Open recorded proposal', exact: false }).click();
   await expect(alex).toHaveURL(new RegExp(`proposal=${detail.run!.outputProposalId}`));
   const proposal = jordan.getByTestId(`proposal-${detail.run!.outputProposalId}`);
   await expect(proposal).toContainText('Suggested by Atlas · Agent'); await expect(proposal).toContainText('precise');
@@ -183,7 +185,7 @@ test('saved selection runs an explicitly synthetic fenced suggestion and a human
   const budget = await read<BudgetProjection>(alex, '/api/engagements/eng-northstar/budget'); expect(budget.budget.consumedRuntimeSeconds).toBe(120); expect(budget.budget.consumedGenerations).toBe(1); expect(budget.budget.activeReservations).toBe(0); expect(budget.unknownMoneyReservations).toBe(1);
   await jordan.getByRole('link', { name: 'Review recorded proposal', exact: true }).click();
   await expect(proposal).toBeVisible(); await proposal.scrollIntoViewIfNeeded();
-  await jordan.screenshot({ path: 'artifacts/screenshots/document-agent-proposal-applied.png', fullPage: true });
+  await jordan.screenshot({ path: 'artifacts/screenshots/ux-journey-polish-document-agent-proposal-applied.png', fullPage: true });
   expect(errors).toEqual([]);
 });
 
@@ -211,9 +213,9 @@ test('missing conditions and changed work prevent submission, while an unconfigu
   await card.getByRole('button', { name: work.title, exact: true }).click();
   await expect(alex.getByRole('option', { name: /Ready · request a fresh selection/ })).toHaveJSProperty('disabled', true);
   await alex.getByRole('button', { name: 'Close work details', exact: true }).click();
-  await card.scrollIntoViewIfNeeded(); await alex.screenshot({ path: 'artifacts/screenshots/document-agent-blocked-desktop.png', fullPage: true });
+  await card.scrollIntoViewIfNeeded(); await alex.screenshot({ path: 'artifacts/screenshots/ux-journey-polish-document-agent-blocked-desktop.png', fullPage: true });
   await alex.setViewportSize({ width: 390, height: 844 }); await expect.poll(() => alex.evaluate(() => window.document.documentElement.scrollWidth)).toBe(390);
-  await card.scrollIntoViewIfNeeded(); await alex.screenshot({ path: 'artifacts/screenshots/document-agent-blocked-mobile.png', fullPage: true });
+  await card.scrollIntoViewIfNeeded(); await alex.screenshot({ path: 'artifacts/screenshots/ux-journey-polish-document-agent-blocked-mobile.png', fullPage: true });
   expect(errors).toEqual([]);
 });
 
@@ -235,7 +237,7 @@ test('a condition sourced from the target draft is rejected before a request or 
   await expect(dialog).toContainText(body.error.message);
   await expect(dialog).toContainText('independent source document');
   await expect(dialog.getByRole('button', { name: 'Start suggestion request', exact: true })).toBeDisabled();
-  await alex.screenshot({ path: 'artifacts/screenshots/document-agent-source-rejected.png', fullPage: true });
+  await alex.screenshot({ path: 'artifacts/screenshots/ux-journey-polish-document-agent-source-rejected.png', fullPage: true });
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   const editor = alex.getByRole('textbox', { name: 'Live document content' });
   await expect(editor).toHaveAttribute('aria-readonly', 'false'); await expect(editor).toHaveText('Choose clear words.'); await expect(alex.getByText(/Durably saved · v\d+/)).toBeVisible();

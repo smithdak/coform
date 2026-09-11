@@ -1,0 +1,2123 @@
+{
+  "recordedAtUtc": "2026-09-11T17:16:17.983726+00:00",
+  "reviewer": "/root/next_work_gap",
+  "scope": "Completion audit of the entire requested frontend cohesion goal and supported core journeys, with targeted read-only fixture modal probes and a dedicated regression spec. No application/doc edits, installed domain commands, or provider execution were performed by this reviewer. Root owns integrated tests, image application, and installed proof.",
+  "statusDefinitions": {
+    "complete": "The requested supported frontend behavior is implemented and has current bounded source/behavior evidence. This is not universal accessibility or subjective usability certification.",
+    "incomplete": "A concrete current frontend defect or missing requested behavior remains.",
+    "weak": "Evidence or user-validation remains limited; this label alone does not prove a product defect."
+  },
+  "conclusion": "The requested frontend cohesion pass is complete on the verified installed image. All 17 explicit frontend criteria and the documented core journeys have implementation and evidence support; the four concrete findings are resolved. Current proof includes 164 web tests, 11 focused browser confirmations, 16 final manually reviewed fixture images, 416 source hashes, 415 packaged files, 30 served files and four installed desktop/mobile flows, with four installed captures manually reviewed. Successive browser evidence now reconciles 138 latest passes and two configured skips; the prior 132-pass broad checkpoint and initial final-run failures remain distinct. No missing frontend requirement is identified. Selective accessibility, synthetic rare-state/provider evidence and comparative-usability limits remain explicit without adding unrelated architecture gates.",
+  "authoritativeCheckpoint": {
+    "sourceManifest": "artifacts/ux-final-polish-source-manifest.json",
+    "sourceFingerprint": "7652d500292e2182490248b4c0af623988ea8594b84abb2ab1bc7dfb0d39c3b5",
+    "manifestFiles": 416,
+    "currentSourceHashCheck": {
+      "method": "Independently read/hash all manifest files during this update.",
+      "mismatches": []
+    },
+    "sourceChecks": {
+      "path": "artifacts/ux-final-polish-source-checks.json",
+      "evidenceType": "Observed command results in this goal turn; raw browser reports and image proof are linked separately.",
+      "webTests": {
+        "command": "rtk proxy pnpm --filter @coform/web test",
+        "exitCode": 0,
+        "filesPassed": 27,
+        "testsPassed": 164,
+        "durationSeconds": 1.83,
+        "terminalHandle": 88015
+      },
+      "browserTypes": {
+        "command": "rtk proxy pnpm exec tsc --project /tmp/coform-final-ux-e2e-tsconfig.json",
+        "exitCode": 0,
+        "files": [
+          "e2e/document-navigation-focus.spec.ts",
+          "e2e/session-catalog-ux.spec.ts",
+          "e2e/session-reading-continuity.spec.ts",
+          "e2e/harness-work.spec.ts",
+          "e2e/workspace-ux.spec.ts",
+          "e2e/artifact-titles.spec.ts"
+        ]
+      },
+      "productionBuild": {
+        "command": "rtk proxy docker build --network none --pull=false -f /tmp/coform-final-ux.Dockerfile -t coform:frontend-polish-20260911 .",
+        "exitCode": 0,
+        "terminalHandle": 94055,
+        "baseImage": "sha256:10dbd610c31d8a2c0ed30604e6d8f64c1e1e21c3d081624968ade0d22585ed08",
+        "image": "sha256:4f1ce66242f122fa8c4bd6b6023de5ed404d66fc727d2b21349448b2f35120e3",
+        "buildSteps": [
+          "Copy apps/web and e2e source into verified previous image",
+          "pnpm --filter @coform/web build: tsc --noEmit && vite build"
+        ],
+        "warning": "Existing Vite chunks exceed 500 kB."
+      }
+    },
+    "candidateImage": "sha256:4f1ce66242f122fa8c4bd6b6023de5ed404d66fc727d2b21349448b2f35120e3",
+    "imageSourceProof": "artifacts/ux-final-polish-image-source.json",
+    "packagedFilesCompared": 415,
+    "imageSourceMismatches": [],
+    "browserConfirmation": {
+      "report": "artifacts/ux-final-polish-browser-correction.json",
+      "stats": {
+        "startTime": "2026-09-11T17:31:54.117Z",
+        "duration": 43045.593,
+        "expected": 11,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "scenarios": [
+        {
+          "file": "e2e/artifact-titles.spec.ts",
+          "title": "rich-text artifact modals keep one matching title and exact source at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/artifact-titles.spec.ts",
+          "title": "rich-text artifact modals keep one matching title and exact source at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/document-navigation-focus.spec.ts",
+          "title": "document versions are visible at their trigger and keyboard navigation returns to the library on desktop",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/document-navigation-focus.spec.ts",
+          "title": "document versions are visible at their trigger and keyboard navigation returns to the library on mobile",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/document-navigation-focus.spec.ts",
+          "title": "document title follows the authored heading without changing content or taking focus on desktop",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/document-navigation-focus.spec.ts",
+          "title": "document title follows the authored heading without changing content or taking focus on mobile",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/focus-traps.spec.ts",
+          "title": "common modal keyboard wrapping follows disclosure visibility at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/focus-traps.spec.ts",
+          "title": "common modal keyboard wrapping follows disclosure visibility at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "mobile session creation returns focus to its retained request and retries the same command",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/session-catalog-ux.spec.ts",
+          "title": "session history stays independent of setup and agent options recover without losing private work at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/session-catalog-ux.spec.ts",
+          "title": "session history stays independent of setup and agent options recover without losing private work at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        }
+      ]
+    },
+    "initialAffectedRun": {
+      "report": "artifacts/ux-final-polish-browser-final.json",
+      "stats": {
+        "startTime": "2026-09-11T17:22:12.033Z",
+        "duration": 177969.96800000002,
+        "expected": 9,
+        "skipped": 0,
+        "unexpected": 5,
+        "flaky": 0
+      },
+      "interpretation": "Initial nine passes and five failures are preserved; the corrected 11/11 confirmation is a separate run, not a rewritten initial result."
+    },
+    "priorBroadOutcomes": {
+      "report": "artifacts/ux-journey-polish-browser-reconciliation.json",
+      "passed": 132,
+      "skipped": 2,
+      "interpretation": "Retained earlier broad outcomes with explicit source traceability; do not sum with final checks or describe as one full clean final-source suite."
+    },
+    "manualConfirmations": [
+      "artifacts/ux-final-polish-collaboration-confirmation.json",
+      "artifacts/ux-final-polish-personal-confirmation.json"
+    ],
+    "manualCaptureCount": 16,
+    "installedVerification": {
+      "status": "complete",
+      "readOnlyJourneys": "artifacts/ux-final-polish-installed.json",
+      "flows": 4,
+      "captures": 12,
+      "pageErrors": 0,
+      "unexpectedWrites": 0,
+      "recordsUnchanged": true,
+      "preservation": "artifacts/ux-final-polish-installation-verification.json",
+      "retainedRecords": {
+        "budget": true,
+        "canonical": true,
+        "acceptedArtifact": true,
+        "historicalCanonicalRecord": true,
+        "retainedConfiguration": true,
+        "engineeringJobs": true,
+        "deliveryJobs": true,
+        "activeReleases": true,
+        "readiness": true
+      },
+      "unchangedServices": {
+        "postgres": true,
+        "realtime": true,
+        "runner": true,
+        "temporal": true,
+        "workflow-worker": true
+      },
+      "apiVolumeMountsPreserved": true,
+      "servedAssets": "artifacts/ux-final-polish-served-assets.json",
+      "servedFilesMatched": 30,
+      "nativeBefore": "artifacts/ux-final-polish-native-before.json",
+      "nativeAfter": "artifacts/ux-final-polish-native-after.json",
+      "nativeSessions": 4,
+      "activeNativeSessions": 0,
+      "nativeNormalizedSessionsAndBudgetUnchanged": true,
+      "hostContinuity": "artifacts/ux-final-polish-host-continuity.json",
+      "hostUnchanged": true,
+      "authenticationContinuity": "artifacts/ux-final-polish-session-continuity.json",
+      "authenticationSurvived": true,
+      "verificationSessionRevoked": true,
+      "verificationBrowserClosed": true,
+      "limits": [
+        "Before/after authorized GETs are separate responses, not an atomic database snapshot.",
+        "Private native transcript, session title, and identifying details are masked in captures; no prompt or provider action is performed.",
+        "The final installed check exercises the changed document and session journeys. Unchanged Overview/Releases/Inbox and other supported paths retain prior installed/broad evidence through the recorded source comparison. HTML/Markdown reader and catalog failure scenarios use the current isolated fixture; no installed domain mutation was manufactured to expose these states."
+      ],
+      "manualConfirmation": "artifacts/ux-final-polish-installed-confirmation.json",
+      "manualCaptureCount": 4,
+      "manualFindings": []
+    },
+    "interpretation": "Current source/build/focused browser/manual proof and verified installed image, with prior broad and installed evidence explicitly retained for unchanged supported journeys.",
+    "installedImage": "sha256:4f1ce66242f122fa8c4bd6b6023de5ed404d66fc727d2b21349448b2f35120e3",
+    "verificationIndex": "artifacts/ux-final-polish-verification.json",
+    "latestBrowserReconciliation": {
+      "report": "artifacts/ux-final-polish-browser-reconciliation.json",
+      "latestRecordedOutcomes": {
+        "passed": 138,
+        "skipped": 2
+      },
+      "currentPassUniqueScenarios": 18,
+      "independentRecount": true,
+      "interpretation": "Successive bounded runs, not one clean final-source full-suite execution. Historical initial failures and the earlier 132-pass checkpoint remain preserved."
+    },
+    "cleanup": {
+      "report": "artifacts/ux-final-polish-cleanup.json",
+      "result": "passed",
+      "fixtureStopped": true,
+      "accessFileRemoved": true,
+      "installedAuthRevoked": true,
+      "installedBrowserClosed": true
+    }
+  },
+  "requirements": [
+    {
+      "id": "F01",
+      "explicitRequest": "Remove duplicate page titles throughout the workspace.",
+      "status": "complete",
+      "sourceEvidence": [
+        {
+          "path": "apps/web/src/App.tsx",
+          "line": 299
+        },
+        "DESIGN.md",
+        "apps/web/src/Documents.tsx",
+        "artifacts/ux-journey-polish-title-audit.json"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "implemented workspace views fit the desktop viewport and keep their primary controls reachable",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "implemented workspace views fit the mobile viewport and keep their primary controls reachable",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "implemented workspace views fit the zoom-reflow viewport and keep their primary controls reachable",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "mobile client navigation and Inbox actions are reachable touch targets",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "Work session discovery and creation fit 390px with readable inputs",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "Work session discovery and creation fit 720px with readable inputs",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "rendered common text, placeholder, avatar, and primary-action colors meet text contrast",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/client-work-navigation.spec.ts",
+          "title": "one persistent sidebar keeps My work, shared pages, channels, and the selected client clear",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        }
+      ],
+      "remaining": {
+        "kind": "none",
+        "detail": "The concrete frontend finding is resolved with current source, focused browser and desktop/mobile manual evidence; the current image is installed and its changed document/session paths and served assets are verified."
+      },
+      "reviewNote": "Document duplication is confirmed by artifacts/ux-journey-polish-title-audit.json. The additional rich-text modal case has now been independently reproduced and is recorded under F05 and modalTitleProbe; it is no longer merely a source inference.",
+      "captureEvidence": [
+        "artifacts/screenshots/ux-journey-polish-installed-document-versions-desktop.png",
+        "artifacts/screenshots/ux-journey-polish-installed-document-versions-mobile.png"
+      ],
+      "verifiedBaselineBehavior": "The shared page heading rule is implemented, but Documents still repeats the canonical document name as an app-generated H1 immediately above the identical authored leading H1.",
+      "currentBehavior": "The live/manual document view uses the matching authored leading H1 as its sole visible title; missing, different, or non-H1 content retains the canonical app title. A stable named document region preserves visible route/Versions/Back focus without rewriting content.",
+      "correctionStatus": "verified-in-current-source-focused-browser-and-manual-captures",
+      "finalBrowserEvidence": [
+        {
+          "file": "e2e/document-navigation-focus.spec.ts",
+          "title": "document versions are visible at their trigger and keyboard navigation returns to the library on desktop",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/document-navigation-focus.spec.ts",
+          "title": "document versions are visible at their trigger and keyboard navigation returns to the library on mobile",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/document-navigation-focus.spec.ts",
+          "title": "document title follows the authored heading without changing content or taking focus on desktop",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/document-navigation-focus.spec.ts",
+          "title": "document title follows the authored heading without changing content or taking focus on mobile",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        }
+      ],
+      "finalCaptureEvidence": [
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-journey-polish-collaboration-versions-verified-mobile.png",
+          "sha256": "01fc908db027e71779ec1ad1969e877ce8a1aa0dc9dc693ddbd20eefd16226d9",
+          "testCaptureName": "ux-journey-polish-collaboration-versions-verified-mobile.png"
+        },
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-document-title-single-mobile.png",
+          "sha256": "dc85fe236b4fa971bfc5d0b0cafd868a643e2f5043a41002211d6fc6c172e88d",
+          "testCaptureName": "ux-document-title-single-mobile.png"
+        },
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-journey-polish-collaboration-versions-verified-desktop.png",
+          "sha256": "c9cb5389ccbe5f954e247cb6142e890d0ab8e67fefb9efbbd7be05c81eb6b97b",
+          "testCaptureName": "ux-journey-polish-collaboration-versions-verified-desktop.png"
+        },
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-document-title-single-desktop.png",
+          "sha256": "f8fdf8739d21a9843b6512454b8f1bf0cdb16581cf7139112f6540e4179ecab1",
+          "testCaptureName": "ux-document-title-single-desktop.png"
+        }
+      ],
+      "finalManualConfirmation": "artifacts/ux-final-polish-collaboration-confirmation.json",
+      "currentInstalledEvidence": "artifacts/ux-final-polish-installed.json"
+    },
+    {
+      "id": "F02",
+      "explicitRequest": "Open task from Inbox must keep Inbox visible and show task text in the right panel.",
+      "status": "complete",
+      "currentBehavior": "Opening a task retains view=inbox, writes its work identity into the hash, preserves the list, and opens Work details with the objective expanded. Closing returns focus to the opener.",
+      "sourceEvidence": [
+        {
+          "path": "apps/web/src/App.tsx",
+          "line": 236
+        },
+        {
+          "path": "apps/web/src/App.tsx",
+          "line": 322
+        },
+        {
+          "path": "apps/web/src/Inbox.tsx",
+          "line": 100
+        },
+        {
+          "path": "apps/web/src/Work.tsx",
+          "line": 311
+        }
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/inbox-task-panel.spec.ts",
+          "title": "Inbox task panel preserves the list, history and exact return control on desktop",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/inbox-task-panel.spec.ts",
+          "title": "Inbox task panel preserves the list, history and exact return control on mobile keyboard",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        }
+      ],
+      "remaining": {
+        "kind": "none",
+        "detail": "No material frontend gap identified in this bounded assessment."
+      },
+      "captureEvidence": [
+        "artifacts/screenshots/ux-journey-polish-regression-inbox-task-panel-desktop.png",
+        "artifacts/screenshots/ux-journey-polish-inbox-task-panel-mobile.png"
+      ]
+    },
+    {
+      "id": "F03",
+      "explicitRequest": "Make the right panel visually distinguishable from the page.",
+      "status": "complete",
+      "currentBehavior": "The shared panel uses a white reading surface, warmer header, visible boundary and resize grip; narrow screens use a full-width contextual dialog.",
+      "sourceEvidence": [
+        {
+          "path": "apps/web/src/resizable-panel.css",
+          "line": 1
+        },
+        "apps/web/src/ResizablePanel.tsx"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/inbox-task-panel.spec.ts",
+          "title": "Inbox task panel preserves the list, history and exact return control on desktop",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/inbox-task-panel.spec.ts",
+          "title": "Inbox task panel preserves the list, history and exact return control on mobile keyboard",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/panel-layout-settings.spec.ts",
+          "title": "desktop panel dragging, keyboard resizing, and reset preserve a numeric preference through reload and navigation",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/panel-layout-settings.spec.ts",
+          "title": "Settings presets update an open panel and preserve the chosen width through navigation collapse and viewport clamps",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/panel-layout-settings.spec.ts",
+          "title": "a closed panel reads another tab\u2019s saved width when it reopens without reloading",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/panel-layout-settings.spec.ts",
+          "title": "a narrow desktop stacks readable surfaces and mobile Settings opens a full-width People dialog with contained focus",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        }
+      ],
+      "remaining": {
+        "kind": "none",
+        "detail": "No material frontend gap identified in this bounded assessment."
+      },
+      "captureEvidence": [
+        "artifacts/ux-journey-polish-manual-confirmation.json"
+      ]
+    },
+    {
+      "id": "F04",
+      "explicitRequest": "Clarify what needs attention and what the person should do in task details.",
+      "status": "complete",
+      "currentBehavior": "Work details leads with a state-specific Next step, then objective and observed progress. The primary action opens the relevant form; Context & activity and Task settings are secondary disclosures. Unresolved commands retain their exact recovery.",
+      "sourceEvidence": [
+        {
+          "path": "apps/web/src/Work.tsx",
+          "line": 244
+        },
+        {
+          "path": "apps/web/src/Work.tsx",
+          "line": 310
+        },
+        "apps/web/src/work-next-step.ts",
+        "apps/web/src/work-next-step.test.ts"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/inbox-task-panel.spec.ts",
+          "title": "Inbox task panel preserves the list, history and exact return control on desktop",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/inbox-task-panel.spec.ts",
+          "title": "Inbox task panel preserves the list, history and exact return control on mobile keyboard",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/work-review-recovery.spec.ts",
+          "title": "blocked deliverable explains decision eligibility and links to context and status",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/work-review-recovery.spec.ts",
+          "title": "task guidance opens the eligible condition, evidence and decision forms directly",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/work-review-recovery.spec.ts",
+          "title": "evidence lost-response recovery keeps notes across close and replays one exact command; decisions require fresh confirmation",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/work-review-recovery.spec.ts",
+          "title": "a confirmed evidence save retries only its failed workspace refresh",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        }
+      ],
+      "remaining": {
+        "kind": "subjective-usability-feedback",
+        "detail": "The requested guidance exists and its direct forms are exercised. Whether its language is sufficiently intuitive for the user remains suitable for focused usability feedback, not an identified implementation defect."
+      },
+      "captureEvidence": [
+        "artifacts/ux-journey-polish-manual-confirmation.json"
+      ]
+    },
+    {
+      "id": "F05",
+      "explicitRequest": "Polish modals, especially the deliverable reader currently showing JSON.",
+      "status": "complete",
+      "currentBehavior": "Known artifact formats are readable instead of default JSON. A matching leading HTML/Markdown H1 is omitted only from the reading projection, retaining the canonical modal title and exact original source/download. Different/later headings and headings containing links or image references are retained. Desktop/mobile Close/Escape focus and immutable identity pass.",
+      "sourceEvidence": [
+        {
+          "path": "apps/web/src/ArtifactPreview.tsx",
+          "line": 56
+        },
+        {
+          "path": "apps/web/src/ArtifactPreview.tsx",
+          "line": 91
+        },
+        "apps/web/src/ArtifactPreview.test.tsx",
+        "apps/web/src/components.tsx",
+        "apps/web/src/focusable.ts",
+        "e2e/artifact-titles.spec.ts"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/client-work-navigation.spec.ts",
+          "title": "a deliverable opens as readable files and returns focus after close on desktop and mobile",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/focus-traps.spec.ts",
+          "title": "common modal keyboard wrapping follows disclosure visibility at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/focus-traps.spec.ts",
+          "title": "common modal keyboard wrapping follows disclosure visibility at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        }
+      ],
+      "remaining": {
+        "kind": "none",
+        "detail": "The concrete frontend finding is resolved with current source, focused browser and desktop/mobile manual evidence; the current image is installed and its changed document/session paths and served assets are verified."
+      },
+      "captureEvidence": [
+        "artifacts/screenshots/ux-journey-polish-collaboration-deliverable-desktop.png",
+        "artifacts/screenshots/ux-journey-polish-collaboration-deliverable-mobile.png",
+        "artifacts/screenshots/ux-journey-polish-regression-unified-deliverable-desktop.png",
+        "artifacts/screenshots/ux-journey-polish-regression-unified-deliverable-mobile.png",
+        "artifacts/screenshots/ux-final-modal-html-confirmed-desktop.png",
+        "artifacts/screenshots/ux-final-modal-html-confirmed-mobile.png",
+        "artifacts/screenshots/ux-final-modal-markdown-confirmed-desktop.png",
+        "artifacts/screenshots/ux-final-modal-markdown-confirmed-mobile.png"
+      ],
+      "reviewNote": "No longer code-inferred: this reviewer opened and viewed four real reader modal captures through authorized GET-only projections. HTML body is the real accepted fixture artifact; Markdown body is labeled synthetic. No persisted task links, provider action or artifact mutation occurred.",
+      "verifiedBaselineBehavior": "Known deliverables render readable content instead of default raw JSON. However, the actual HTML and Markdown reader modal repeats a matching canonical title and authored leading H1; desktop/mobile GET-only projection captures now confirm this remaining duplication.",
+      "correctionStatus": "verified-in-current-source-focused-browser-and-manual-captures",
+      "finalBrowserEvidence": [
+        {
+          "file": "e2e/artifact-titles.spec.ts",
+          "title": "rich-text artifact modals keep one matching title and exact source at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/artifact-titles.spec.ts",
+          "title": "rich-text artifact modals keep one matching title and exact source at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/focus-traps.spec.ts",
+          "title": "common modal keyboard wrapping follows disclosure visibility at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/focus-traps.spec.ts",
+          "title": "common modal keyboard wrapping follows disclosure visibility at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        }
+      ],
+      "finalCaptureEvidence": [
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-final-artifact-titles-markdown-390.png",
+          "sha256": "dfe9ec4da8e12d4e75ad7f8c13dfdf8dc79a233c7cf98e5074d893872550e157",
+          "testCaptureName": "ux-final-artifact-titles-markdown-390.png"
+        },
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-final-artifact-titles-html-1440.png",
+          "sha256": "0710801b3e01c33d250c74e2ef50e104166d6ba3d535141dcc4bca673b412d5d",
+          "testCaptureName": "ux-final-artifact-titles-html-1440.png"
+        },
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-final-artifact-titles-markdown-1440.png",
+          "sha256": "b72ede574179da28f42e341ea6004cbab9a837fb81a9aa2f6cbe73affb4015ff",
+          "testCaptureName": "ux-final-artifact-titles-markdown-1440.png"
+        },
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-final-artifact-titles-html-390.png",
+          "sha256": "7c55f3cbe93310fe00401b661b99103971acf87ce1491e2f316284f94153bdf2",
+          "testCaptureName": "ux-final-artifact-titles-html-390.png"
+        }
+      ],
+      "finalManualConfirmation": "artifacts/ux-final-polish-collaboration-confirmation.json",
+      "currentInstalledEvidence": "artifacts/ux-final-polish-installed.json"
+    },
+    {
+      "id": "F06",
+      "explicitRequest": "Remove Team/Work surface toggle and the second left work panel; use one workspace.",
+      "status": "complete",
+      "currentBehavior": "One client workspace sidebar contains shared destinations, peer My work and Channels sections, and administration. The narrow client rail switches clients and is not a second session-work sidebar.",
+      "sourceEvidence": [
+        {
+          "path": "apps/web/src/WorkspaceNavigation.tsx",
+          "line": 29
+        },
+        "apps/web/src/App.tsx"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/client-work-navigation.spec.ts",
+          "title": "one persistent sidebar keeps My work, shared pages, channels, and the selected client clear",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/sidebar-collections.spec.ts",
+          "title": "separate bounded sidebar collections keep older sessions and channels reachable at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/sidebar-collections.spec.ts",
+          "title": "separate bounded sidebar collections keep older sessions and channels reachable at 1024px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/sidebar-collections.spec.ts",
+          "title": "separate bounded sidebar collections keep older sessions and channels reachable at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        }
+      ],
+      "remaining": {
+        "kind": "none",
+        "detail": "No material frontend gap identified in this bounded assessment."
+      },
+      "captureEvidence": [
+        "artifacts/screenshots/ux-journey-polish-installed-sidebar-desktop.png",
+        "artifacts/screenshots/ux-journey-polish-installed-sidebar-mobile.png"
+      ]
+    },
+    {
+      "id": "F07",
+      "explicitRequest": "Provide a special individual-work destination; later request makes My work its own section, separate from Channels.",
+      "status": "complete",
+      "currentBehavior": "The later explicit peer-section request supersedes the earlier special-channel arrangement. My work has a landing destination and private session children separate from shared channels.",
+      "sourceEvidence": [
+        {
+          "path": "apps/web/src/WorkspaceNavigation.tsx",
+          "line": 40
+        },
+        "apps/web/src/MyWorkNavigation.tsx",
+        "apps/web/src/SessionLanding.tsx"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/session-navigation.spec.ts",
+          "title": "My work landing and sidebar sessions retain context and show agent attention at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/session-navigation.spec.ts",
+          "title": "My work landing and sidebar sessions retain context and show agent attention at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/sidebar-collections.spec.ts",
+          "title": "separate bounded sidebar collections keep older sessions and channels reachable at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/sidebar-collections.spec.ts",
+          "title": "separate bounded sidebar collections keep older sessions and channels reachable at 1024px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/sidebar-collections.spec.ts",
+          "title": "separate bounded sidebar collections keep older sessions and channels reachable at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        }
+      ],
+      "remaining": {
+        "kind": "none",
+        "detail": "Detailed individual-work review: artifacts/ux-goal-individual-work-audit.json. The current history/setup and catalog-state gaps are separately recorded as F11 and F12."
+      }
+    },
+    {
+      "id": "F08",
+      "explicitRequest": "Automatically expose individual work progress/results to authorized teammates in channels or work items.",
+      "status": "complete",
+      "currentBehavior": "A deliberate link to an authorized task shares turn phases automatically. An explicit option shares final responses in a readable modal; task readership and captured source permissions control access. This uses the work-item alternative in the request.",
+      "sourceEvidence": [
+        "apps/web/src/WorkSessions.tsx",
+        "apps/web/src/NativeWorkUpdates.tsx",
+        "e2e/harness-sharing.spec.ts",
+        "docs/ux-unified-workspace.md"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/harness-sharing.spec.ts",
+          "title": "an explicitly linked session shares automatic progress and its opted-in response after its owner leaves",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        }
+      ],
+      "remaining": {
+        "kind": "none",
+        "detail": "The supported task-update journey is implemented and passed using injected providers. Automatic channel broadcasting, turning a final response into an accepted deliverable, and live-provider conformance are separate capabilities; the wording channels or work items does not require all three."
+      },
+      "reviewNote": "Detailed consent/privacy review: artifacts/ux-goal-individual-work-audit.json. Task progress and opted-in response sharing are implemented with current passing injected-provider evidence; no live provider invocation occurred for this audit."
+    },
+    {
+      "id": "F09",
+      "explicitRequest": "Move People & agents down beside Settings.",
+      "status": "complete",
+      "currentBehavior": "Both controls are siblings in Workspace administration at the sidebar bottom, below scrollable collections.",
+      "sourceEvidence": [
+        {
+          "path": "apps/web/src/WorkspaceNavigation.tsx",
+          "line": 44
+        },
+        "apps/web/src/workspace-navigation.css"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/client-work-navigation.spec.ts",
+          "title": "one persistent sidebar keeps My work, shared pages, channels, and the selected client clear",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/panel-layout-settings.spec.ts",
+          "title": "a narrow desktop stacks readable surfaces and mobile Settings opens a full-width People dialog with contained focus",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        }
+      ],
+      "remaining": {
+        "kind": "none",
+        "detail": "No material frontend gap identified in this bounded assessment."
+      },
+      "captureEvidence": [
+        "artifacts/screenshots/ux-journey-polish-installed-sidebar-desktop.png",
+        "artifacts/screenshots/ux-journey-polish-installed-sidebar-mobile.png"
+      ]
+    },
+    {
+      "id": "F10",
+      "explicitRequest": "Make Engineering & builds shorter, understandable, and easier to use.",
+      "status": "complete",
+      "currentBehavior": "The surface opens searchable bounded histories. A request or selected result opens deliberately, retains draft/history context, leads with the next decision, and discloses exact technical records. Build/release links retain record identity through reload and browser history.",
+      "sourceEvidence": [
+        {
+          "path": "apps/web/src/Delivery.tsx",
+          "line": 106
+        },
+        "apps/web/src/Engineering.tsx",
+        "apps/web/src/engineering-workspace.css"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/delivery-handoffs.spec.ts",
+          "title": "delivery handoffs retain the exact record and task through refresh at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/delivery-handoffs.spec.ts",
+          "title": "delivery handoffs retain the exact record and task through refresh at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/engineering-overview.spec.ts",
+          "title": "engineering overview opens only the requested form or result and retains review context at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/engineering-overview.spec.ts",
+          "title": "engineering overview opens only the requested form or result and retains review context at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        }
+      ],
+      "remaining": {
+        "kind": "missing-current-verification",
+        "detail": "Exact candidate/setup states have current GET-only synthetic browser coverage; the installed dataset does not expose that state. This is an installed-state verification limit, not proof of a missing frontend handoff or a reason to execute a production build."
+      },
+      "captureEvidence": [
+        "artifacts/screenshots/ux-journey-polish-delivery-candidate-1440.png",
+        "artifacts/screenshots/ux-journey-polish-delivery-setup-390.png"
+      ]
+    },
+    {
+      "id": "F11",
+      "explicitRequest": "My work needs a landing page, discoverable child sessions, and clear agent attention.",
+      "status": "complete",
+      "sourceEvidence": [
+        {
+          "path": "apps/web/src/SessionLanding.tsx",
+          "line": 68
+        },
+        {
+          "path": "apps/web/src/WorkSessions.tsx",
+          "line": 70
+        },
+        "apps/web/src/MyWorkNavigation.tsx",
+        "artifacts/ux-goal-individual-work-audit.json"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/session-navigation.spec.ts",
+          "title": "My work landing and sidebar sessions retain context and show agent attention at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/session-navigation.spec.ts",
+          "title": "My work landing and sidebar sessions retain context and show agent attention at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/session-reading-continuity.spec.ts",
+          "title": "private session discovery, reading position, and stale attention recover at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-final.json"
+        },
+        {
+          "file": "e2e/session-reading-continuity.spec.ts",
+          "title": "private session discovery, reading position, and stale attention recover at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-final.json"
+        }
+      ],
+      "remaining": {
+        "kind": "none",
+        "detail": "The concrete frontend finding is resolved with current source, focused browser and desktop/mobile manual evidence; the current image is installed and its changed document/session paths and served assets are verified."
+      },
+      "reviewNote": "Confirmed by /root/ux_personal_review in artifacts/ux-goal-individual-work-audit.json. This reviewer checked unconditional setup-child rendering in source but did not duplicate the screenshot review.",
+      "verifiedBaselineBehavior": "Landing, child links, attention counts, exact approval links, and stale Last known recovery exist and have passing browser coverage. However, All sessions still renders its creation/setup children above the searchable history.",
+      "currentBehavior": "My work has its landing and child-session attention navigation. All sessions now renders history/search without creation or catalog regions above it, preserves search position while catalog settles, and retains the scoped setup draft through New session and exact-create recovery.",
+      "correctionStatus": "verified-in-current-source-focused-browser-and-manual-captures",
+      "finalBrowserEvidence": [
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "mobile session creation returns focus to its retained request and retries the same command",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/session-catalog-ux.spec.ts",
+          "title": "session history stays independent of setup and agent options recover without losing private work at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/session-catalog-ux.spec.ts",
+          "title": "session history stays independent of setup and agent options recover without losing private work at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        }
+      ],
+      "finalCaptureEvidence": [
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-history-390.png",
+          "sha256": "e65251f00b248b384847cc6d8a57204746ffa1f0c4f01ff9069f304bbb161c18",
+          "testCaptureName": "ux-goal-session-history-390.png"
+        },
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-history-1440.png",
+          "sha256": "3ad0755b7663852357ecc142f1aa7760707cb3a99404f211d1ea506ccc4a494d",
+          "testCaptureName": "ux-goal-session-history-1440.png"
+        }
+      ],
+      "finalManualConfirmation": "artifacts/ux-final-polish-personal-confirmation.json",
+      "currentInstalledEvidence": "artifacts/ux-final-polish-installed.json"
+    },
+    {
+      "id": "F12",
+      "explicitRequest": "Bring My work closer to the supplied T3 chat reference with provider, model, reasoning, approval and branch controls.",
+      "status": "complete",
+      "sourceEvidence": [
+        "apps/web/src/WorkSessions.tsx",
+        "docs/ux-session-workspace.md",
+        "Screenshot 2026-09-11 080618.png",
+        "apps/web/src/SessionRunControls.tsx",
+        "artifacts/ux-goal-individual-work-audit.json"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "a session streams into one persistent answer with complete child trace and an Inbox-linked exact approval",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "denial records no file effect, and interrupt stops a later turn while preserving its trace on mobile",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "session setup returns from connections with its draft and keyboard focus at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-final.json"
+        },
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "session setup returns from connections with its draft and keyboard focus at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-final.json"
+        },
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "mobile session creation returns focus to its retained request and retries the same command",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-recovery.json"
+        },
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "an unfinished approval answer survives switching away without sending a decision",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "My work switches private sessions in one channel and retains unsent prompts at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "My work switches private sessions in one channel and retains unsent prompts at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "task sharing starts with progress only and retains an exact change before unlinking future turns",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "an open sharing draft requires review after another client changes or unlinks its task",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "sessions stay private to their owner and Settings reports the injected sign-in state without starting execution",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/session-navigation.spec.ts",
+          "title": "My work landing and sidebar sessions retain context and show agent attention at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/session-navigation.spec.ts",
+          "title": "My work landing and sidebar sessions retain context and show agent attention at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        }
+      ],
+      "remaining": {
+        "kind": "none",
+        "detail": "The concrete frontend finding is resolved with current source, focused browser and desktop/mobile manual evidence; the current image is installed and its changed document/session paths and served assets are verified."
+      },
+      "reviewNote": "Confirmed by /root/ux_personal_review with matching source and current installed session captures. This is a frontend state/error-recovery gap. Actual controls otherwise exist; live provider conformance and benchmark resemblance remain separate limits.",
+      "captureEvidence": [
+        "artifacts/screenshots/ux-journey-polish-installed-existing-private-session-desktop.png",
+        "artifacts/screenshots/ux-journey-polish-installed-existing-private-session-mobile.png"
+      ],
+      "verifiedBaselineBehavior": "Provider-supported session controls and reviewed branch selection are implemented. Existing-session catalog loading/failure is nevertheless conflated with removed capabilities or a missing connection.",
+      "currentBehavior": "Supported provider/model/reasoning/permissions/branch controls remain. An open session now distinguishes pending options, a recoverable catalog read error, supported recovered choices, and actual removed capability; transcript/draft persist and Send stays disabled until valid.",
+      "correctionStatus": "verified-in-current-source-focused-browser-and-manual-captures",
+      "finalBrowserEvidence": [
+        {
+          "file": "e2e/harness-work.spec.ts",
+          "title": "mobile session creation returns focus to its retained request and retries the same command",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/session-catalog-ux.spec.ts",
+          "title": "session history stays independent of setup and agent options recover without losing private work at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/session-catalog-ux.spec.ts",
+          "title": "session history stays independent of setup and agent options recover without losing private work at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-final-polish-browser-correction.json"
+        }
+      ],
+      "finalCaptureEvidence": [
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-options-recovered-390.png",
+          "sha256": "f805359d3c26dcaccf56e6d1e0f9ba846da92cb66ea854805c6a1d15d30b4408",
+          "testCaptureName": "ux-goal-session-options-recovered-390.png"
+        },
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-options-error-390.png",
+          "sha256": "17a4ca8f398b59edb36964d6fee11aef2b1df54fdf7b53438939018a4f0272a4",
+          "testCaptureName": "ux-goal-session-options-error-390.png"
+        },
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-options-recovered-1440.png",
+          "sha256": "22d4a9289220c4d3699fb543bf4e426df10e9e3acd464164dd7f6270165c234c",
+          "testCaptureName": "ux-goal-session-options-recovered-1440.png"
+        },
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-options-error-1440.png",
+          "sha256": "25b8a6c9134a32c8f9a3e0af75ffebcf6ece53549f4de4fe76358163a8d9d97d",
+          "testCaptureName": "ux-goal-session-options-error-1440.png"
+        },
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-options-loading-1440.png",
+          "sha256": "4aab583ac136ddea6e1d5fbd056e4b197878c92e1236c35b5291d5f320f5339d",
+          "testCaptureName": "ux-goal-session-options-loading-1440.png"
+        },
+        {
+          "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-options-loading-390.png",
+          "sha256": "2611f78dadedf2c0e1495b3070155e28120411063369598ab4fe9806189377a2",
+          "testCaptureName": "ux-goal-session-options-loading-390.png"
+        }
+      ],
+      "finalManualConfirmation": "artifacts/ux-final-polish-personal-confirmation.json",
+      "currentInstalledEvidence": "artifacts/ux-final-polish-installed.json"
+    },
+    {
+      "id": "F13",
+      "explicitRequest": "Rework and polish Releases.",
+      "status": "complete",
+      "currentBehavior": "Current staging, Candidates and History have counts, search and progressive lists. Focused records explain their next action. List return, exact record URL, browser history, source disclosures and explicit confirmation are preserved.",
+      "sourceEvidence": [
+        "apps/web/src/Delivery.tsx",
+        "apps/web/src/releases.css"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/delivery-handoffs.spec.ts",
+          "title": "delivery handoffs retain the exact record and task through refresh at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/delivery-handoffs.spec.ts",
+          "title": "delivery handoffs retain the exact record and task through refresh at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/releases-overview.spec.ts",
+          "title": "release lists preserve filters and focus while exposing exact review boundaries at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/releases-overview.spec.ts",
+          "title": "release lists preserve filters and focus while exposing exact review boundaries at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        }
+      ],
+      "remaining": {
+        "kind": "none",
+        "detail": "The configured execution profile was skipped and is not a fresh release-execution proof. Navigation and review presentation have current isolated coverage plus installed existing-record reads."
+      },
+      "captureEvidence": [
+        "artifacts/screenshots/ux-journey-polish-installed-releases-desktop.png",
+        "artifacts/screenshots/ux-journey-polish-installed-releases-mobile.png",
+        "artifacts/screenshots/ux-journey-polish-delivery-candidate-1440.png",
+        "artifacts/screenshots/ux-journey-polish-delivery-candidate-390.png"
+      ]
+    },
+    {
+      "id": "F14",
+      "explicitRequest": "Rework and polish Overview.",
+      "status": "complete",
+      "currentBehavior": "Task queues lead to complete filtered Tasks views; six prioritized open tasks show owner/status and open their context. Recent activity remains visible, while execution and installation details are disclosed on demand.",
+      "sourceEvidence": [
+        {
+          "path": "apps/web/src/Overview.tsx",
+          "line": 20
+        },
+        {
+          "path": "apps/web/src/Overview.tsx",
+          "line": 54
+        },
+        "apps/web/src/overview.css",
+        "apps/web/src/Overview.test.tsx"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/budget-display.spec.ts",
+          "title": "the real account projection appears read-only in Overview and work details and refreshes after a policy event",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/workspace-ux.spec.ts",
+          "title": "overview review count opens the complete queue and keeps its filter through reload and work selection",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        }
+      ],
+      "remaining": {
+        "kind": "subjective-usability-feedback",
+        "detail": "Recent activity currently uses event labels and timestamps. Richer actor/object activity could be a useful future enhancement, but no reproduction establishes it as a blocker for this requested polish."
+      },
+      "captureEvidence": [
+        "artifacts/screenshots/ux-journey-polish-installed-overview-desktop.png",
+        "artifacts/screenshots/ux-journey-polish-installed-overview-mobile.png"
+      ]
+    },
+    {
+      "id": "F15",
+      "explicitRequest": "Reduce the crowded, long left navigation without losing destinations.",
+      "status": "complete",
+      "currentBehavior": "My work and Channels use bounded previews, preserve the current destination, retain complete history/discovery, and collapse deliberately on mobile. Navigation scrolls above administration instead of shrinking controls.",
+      "sourceEvidence": [
+        "apps/web/src/WorkspaceNavigation.tsx",
+        "apps/web/src/MyWorkNavigation.tsx",
+        "apps/web/src/ChannelNavigation.tsx",
+        "apps/web/src/workspace-navigation.css"
+      ],
+      "browserEvidence": [
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "implemented workspace views fit the desktop viewport and keep their primary controls reachable",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "implemented workspace views fit the mobile viewport and keep their primary controls reachable",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "implemented workspace views fit the zoom-reflow viewport and keep their primary controls reachable",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "mobile client navigation and Inbox actions are reachable touch targets",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "Work session discovery and creation fit 390px with readable inputs",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "Work session discovery and creation fit 720px with readable inputs",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser-correction.json"
+        },
+        {
+          "file": "e2e/accessibility-ux.spec.ts",
+          "title": "rendered common text, placeholder, avatar, and primary-action colors meet text contrast",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/sidebar-collections.spec.ts",
+          "title": "separate bounded sidebar collections keep older sessions and channels reachable at 1440px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/sidebar-collections.spec.ts",
+          "title": "separate bounded sidebar collections keep older sessions and channels reachable at 1024px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        },
+        {
+          "file": "e2e/sidebar-collections.spec.ts",
+          "title": "separate bounded sidebar collections keep older sessions and channels reachable at 390px",
+          "latestStatus": "passed",
+          "report": "artifacts/ux-journey-polish-browser.json"
+        }
+      ],
+      "remaining": {
+        "kind": "none",
+        "detail": "No material frontend gap identified in this bounded assessment."
+      },
+      "captureEvidence": [
+        "artifacts/screenshots/ux-journey-polish-installed-sidebar-desktop.png",
+        "artifacts/screenshots/ux-journey-polish-installed-sidebar-mobile.png"
+      ]
+    },
+    {
+      "id": "F16",
+      "explicitRequest": "Use Impeccable to think through the UX.",
+      "status": "complete",
+      "currentBehavior": "The current pass records direct use of its Operate, critique, audit, craft-floor and polish guidance while retaining the existing product identity. Captures were manually inspected.",
+      "sourceEvidence": [
+        "docs/ux-journey-polish.md",
+        "docs/ux-overview-releases.md",
+        "artifacts/ux-journey-polish-manual-confirmation.json"
+      ],
+      "browserEvidence": [],
+      "remaining": {
+        "kind": "none",
+        "detail": "The launcher and detector were unavailable. Direct guidance/manual inspection satisfies use of the design method; no automated score or detector clearance is claimed."
+      }
+    },
+    {
+      "id": "F17",
+      "explicitRequest": "The overall styles and flow should feel cohesive and understandable.",
+      "status": "complete",
+      "currentBehavior": "The full supported frontend journeys meet the concrete professional craft criteria reviewed here: clear orientation, useful next actions, consistent controls/disclosures, readable density, keyboard/mobile continuity, and truthful recovery. Targeted final source, interaction and sixteen final images close the four material exceptions identified by the audit.",
+      "sourceEvidence": [
+        "PRODUCT.md",
+        "DESIGN.md",
+        "docs/ux-journey-polish.md",
+        "artifacts/ux-journey-polish-manual-confirmation.json"
+      ],
+      "browserEvidence": [],
+      "remaining": {
+        "kind": "subjective-usability-feedback",
+        "detail": "No remaining material frontend issue is identified by this bounded professional review. Future user feedback can guide another iteration. This is not a claim of objectively certified market leadership, exhaustive accessibility, or benchmark parity, and those are not completion gates."
+      },
+      "finalManualConfirmation": [
+        "artifacts/ux-final-polish-collaboration-confirmation.json",
+        "artifacts/ux-final-polish-personal-confirmation.json"
+      ]
+    }
+  ],
+  "crossCuttingEvidenceLimits": [
+    {
+      "kind": "missing-current-verification",
+      "detail": "132 latest passing scenarios reconcile successive bounded runs; this is not one clean full run on final source. The initial plan POST timeout remains unexplained and is retained beside a passing instrumented confirmation. No new app regression is inferred from that fact alone."
+    },
+    {
+      "kind": "missing-current-verification",
+      "detail": "Installed read-only journeys lack a candidate in the integration/setup handoff state; current exact-link browser tests use authorized synthetic GET projections. Do not manufacture installed writes merely to obtain that state."
+    },
+    {
+      "kind": "subjective-usability-feedback",
+      "detail": "Static images, sampled contrast, keyboard scenarios, and source assertions do not prove complete accessibility or parity with T3 Code, Claude, or ChatGPT."
+    },
+    {
+      "kind": "historical-evidence",
+      "detail": "Earlier docs and captures apply to their own checkpoints. The 16-image manual confirmation contains initial and correction captures and explicitly describes that provenance."
+    }
+  ],
+  "notFrontendCompletionPrerequisites": [
+    "Live Codex/Claude subscription conformance, authentication operations, provider effects, or new installed turns.",
+    "Configured engineering/build/integration/promotion execution profiles or architecture released-engagement/commercial readiness gates.",
+    "Changing exhausted allowance, project/runner registration, or operator-managed configuration.",
+    "New connectors, onboarding, invitations, billing, or administration features not requested in this frontend pass.",
+    "Automatic channel broadcasting when the requested authorized work-item update alternative is already supported.",
+    "Promoting a session response to an immutable deliverable, protected candidate, or customer acceptance without a separately requested product workflow."
+  ],
+  "historicalCommitRequest": {
+    "request": "this is looking good. commit and push to main",
+    "classification": "preceding accepted milestone; not proof that the current new correction is committed",
+    "localEvidence": "git log shows 4ce5df5 (Unify workspace navigation and polish personal work and delivery flows) followed by documentation commits; HEAD main and cached origin/main both point to 4700fb525b817e208ee4846a23a623341c9e88a5.",
+    "limit": "No remote query was performed. Current journey-polish app changes are uncommitted at audit time; root owns any authorized final commit/push and must report it accurately."
+  },
+  "recommendedNextAction": [
+    {
+      "priority": 1,
+      "kind": "finish-and-report",
+      "action": "Report the verified installed frontend polish pass complete. Current documentation and temporary-fixture cleanup are recorded in the final verification index. No additional frontend implementation or broad backend test rerun is indicated by the evidence."
+    },
+    {
+      "priority": 2,
+      "kind": "optional-next-product-work",
+      "action": "Use the next user priority to select a separate product iteration. Live provider conformance, connectors, operator configuration and architecture delivery gates should remain named future work rather than reopening this completed frontend request."
+    }
+  ],
+  "delegation": {
+    "individualWork": {
+      "reviewer": "/root/ux_personal_review",
+      "report": "artifacts/ux-goal-individual-work-audit.json",
+      "confirmedFindings": [
+        "individual-work-history-setup",
+        "individual-work-catalog-loading"
+      ],
+      "finalConfirmation": "artifacts/ux-final-polish-personal-confirmation.json"
+    },
+    "duplicatesAndCollaboration": {
+      "reviewer": "/root/ux_collaboration_review",
+      "report": "artifacts/ux-journey-polish-title-audit.json",
+      "confirmedFindings": [
+        "C3"
+      ],
+      "finalConfirmation": "artifacts/ux-final-polish-collaboration-confirmation.json"
+    }
+  },
+  "missingEvidencePathsToResolve": [],
+  "applicationFilesChanged": [],
+  "testsRepeated": false,
+  "requirementsByStatus": {
+    "complete": 17
+  },
+  "updatedAtUtc": "2026-09-11T17:43:11.424900+00:00",
+  "documentedCoreJourneys": [
+    {
+      "id": "J01",
+      "journey": "Authorized channel discussion \u2192 attributed message/document \u2192 durable shared editing and task creation.",
+      "status": "complete",
+      "evidence": [
+        "apps/web/src/Conversation.tsx",
+        "apps/web/src/conversation-components.tsx",
+        "apps/web/src/Documents.tsx",
+        "docs/ux-journey-polish.md"
+      ],
+      "browserEvidence": [
+        {
+          "spec": "e2e/workspace.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 5
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/document-discussion.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 6
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-correction.json",
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/document-save-ux.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 2
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/document-proposal-sync.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 3
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/message-edit-ux.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 4
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-correction.json",
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        }
+      ],
+      "limit": "Durable collaboration retains its broad earlier fixture evidence; current document navigation/title regressions and live/manual edit scenarios pass after the display correction. No architecture feature is inferred from these supported journeys."
+    },
+    {
+      "id": "J02",
+      "journey": "Task \u2192 exact requirements/deliverable \u2192 independent evidence \u2192 explicit human decision, with pending/stale/recovery states.",
+      "status": "complete",
+      "evidence": [
+        "apps/web/src/Work.tsx",
+        "apps/web/src/DependencyPlans.tsx",
+        "apps/web/src/ArtifactPreview.tsx"
+      ],
+      "browserEvidence": [
+        {
+          "spec": "e2e/work-review-recovery.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 4
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/dependency-plans.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 7
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-correction.json",
+            "artifacts/ux-journey-polish-browser.json",
+            "artifacts/ux-journey-polish-plan-confirmation.json"
+          ]
+        },
+        {
+          "spec": "e2e/document-suggestion-requests.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 3
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-correction.json",
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/execution-context.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 1
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-correction.json"
+          ]
+        }
+      ],
+      "limit": "Frontend review and exact consent have current recorded outcomes. A single initial background-plan POST timeout remains unexplained beside the later bounded success. Neither a live customer outcome nor successful installed build/release execution is inferred."
+    },
+    {
+      "id": "J03",
+      "journey": "Private session \u2192 exact owner approval \u2192 authorized team task update/readable final response \u2192 return to private work.",
+      "status": "complete",
+      "evidence": [
+        "artifacts/ux-goal-individual-work-audit.json",
+        "apps/web/src/WorkSessions.tsx",
+        "apps/web/src/NativeWorkUpdates.tsx",
+        "apps/web/src/App.tsx"
+      ],
+      "browserEvidence": [
+        {
+          "spec": "e2e/harness-work.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 11
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-final.json",
+            "artifacts/ux-journey-polish-browser-recovery.json",
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/harness-sharing.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 1
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/session-navigation.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 2
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/session-reading-continuity.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 2
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-final.json"
+          ]
+        },
+        {
+          "spec": "e2e/inbox-task-panel.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 2
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-correction.json",
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        }
+      ],
+      "limit": "Core controls/approval/sharing use retained passing real-API/injected-provider evidence. Current history/catalog/exact-create regressions and final images close F11/F12. Source and adjacent context/draft tests support direct linked-task return; this audit did not repeat every previous native story."
+    },
+    {
+      "id": "J04",
+      "journey": "Keyboard, mobile, reflow, long/accumulated collections and legible modal/panel reading across supported views.",
+      "status": "complete",
+      "evidence": [
+        "e2e/accessibility-ux.spec.ts",
+        "e2e/focus-traps.spec.ts",
+        "e2e/panel-layout-settings.spec.ts",
+        "apps/web/src/focusable.ts",
+        "artifacts/ux-journey-polish-manual-confirmation.json"
+      ],
+      "browserEvidence": [
+        {
+          "spec": "e2e/accessibility-ux.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 7
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-correction.json",
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/focus-traps.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 2
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-correction.json"
+          ]
+        },
+        {
+          "spec": "e2e/panel-layout-settings.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 4
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/sidebar-collections.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 3
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/document-navigation-focus.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 2
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-final.json"
+          ]
+        }
+      ],
+      "limit": "Selected touch/input sizes,eight-view reflow,focus wrapping and collection behavior retain prior evidence; current title/history/mobile and common-modal checks pass. This is meaningful selected accessibility evidence, not exhaustive certification."
+    },
+    {
+      "id": "J05",
+      "journey": "Empty/search recovery, asynchronous refresh, interrupted work, lost responses and access revocation preserve truthful state.",
+      "status": "complete",
+      "evidence": [
+        "docs/ux-journey-polish.md",
+        "apps/web/src/WorkSessions.tsx",
+        "apps/web/src/MyWorkNavigation.tsx",
+        "apps/web/src/conversation-components.tsx",
+        "apps/web/src/DependencyPlans.tsx"
+      ],
+      "browserEvidence": [
+        {
+          "spec": "e2e/creation-recovery.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 4
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/workspace-session-ux.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 3
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/realtime-access.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 14
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/document-save-ux.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 2
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/message-edit-ux.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 4
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-correction.json",
+            "artifacts/ux-journey-polish-browser.json"
+          ]
+        },
+        {
+          "spec": "e2e/session-reading-continuity.spec.ts",
+          "latestOutcomeCounts": {
+            "passed": 2
+          },
+          "reports": [
+            "artifacts/ux-journey-polish-browser-final.json"
+          ]
+        }
+      ],
+      "limit": "Retained recovery/access stories plus current held/failed/retried catalog and exact-create recovery establish the requested frontend behavior. No fresh installed/provider execution is inferred."
+    }
+  ],
+  "qualitativeCraftCriterion": {
+    "interpretation": "A world-class/cohesive request means professional craft across the complete supported user journeys: clear hierarchy, truthful states, continuity, accessible interaction and useful recovery. It is not reduced to a single screenshot and does not require unavailable competitor certification.",
+    "currentEvidence": "The full core-journey and explicit-requirement map, current focused checks, unchanged-source traceability, sixteen final manually reviewed captures and verified installed image support a professional completion judgment. All four concrete shortcomings discovered by the audit are resolved; comparative market leadership is neither claimed nor a completion gate."
+  },
+  "finalProofRemaining": [
+    {
+      "id": "P01",
+      "required": true,
+      "criterion": "Duplicate-title correction is demonstrated in the current document view.",
+      "proof": "Desktop/mobile: matching leading authored H1 appears once; missing/different authored heading retains canonical identity; editor title changes update the app-generated title without focus theft; route arrival, Versions and Back have a named visible focus target. Read-only navigation leaves document HTML/durable revision and accepted artifact bytes/digest unchanged.",
+      "owner": "collaboration implementation + root integrated verification",
+      "status": "complete",
+      "evidence": [
+        "artifacts/ux-final-polish-browser-correction.json",
+        "artifacts/ux-final-polish-collaboration-confirmation.json"
+      ]
+    },
+    {
+      "id": "P02",
+      "required": true,
+      "criterion": "All sessions is unaffected by asynchronous setup/catalog content.",
+      "proof": "Desktop/mobile: hold and settle catalog while search/history is visible; history position and focus remain stable; search, expanded results, archive state and opening row survive session return; New session restores the existing scoped opening draft.",
+      "owner": "personal-work implementation + root integrated verification",
+      "status": "complete",
+      "evidence": [
+        "artifacts/ux-final-polish-browser-correction.json",
+        "artifacts/ux-final-polish-personal-confirmation.json"
+      ]
+    },
+    {
+      "id": "P03",
+      "required": true,
+      "criterion": "Existing-session catalog pending/error/unsupported states are truthful and recoverable.",
+      "proof": "Desktop/mobile: pending status is distinct from unavailable capability; failed catalog read shows its actual recoverable error/Retry; successful current catalog read restores supported choices or accurately explains an unsupported choice. Transcript/draft persist; Send stays disabled until valid; no turn/approval executes during reads.",
+      "owner": "personal-work implementation + root integrated verification",
+      "status": "complete",
+      "evidence": [
+        "artifacts/ux-final-polish-browser-correction.json",
+        "artifacts/ux-final-polish-personal-confirmation.json"
+      ]
+    },
+    {
+      "id": "P04",
+      "required": true,
+      "criterion": "Verify the now-confirmed HTML/Markdown modal duplicate correction.",
+      "proof": "The gap has been reproduced in four actual modal captures. A bounded regression should show one visible matching title in HTML and Markdown, preserve mismatched/missing canonical titles and authored body/original bytes, and retain the modal accessible name, initial focus, visible focus and opener return at desktop/mobile.",
+      "owner": "root renderer implementation/integrated verification; this reviewer owns e2e/artifact-titles.spec.ts",
+      "preparedRegression": "e2e/artifact-titles.spec.ts",
+      "status": "complete",
+      "evidence": [
+        "artifacts/ux-final-polish-browser-correction.json",
+        "artifacts/ux-final-polish-collaboration-confirmation.json"
+      ]
+    },
+    {
+      "id": "P05",
+      "required": true,
+      "criterion": "Final changes have coherent current source and installed proof.",
+      "proof": "Run appropriate affected source/browser checks after the four scoped edits, inspect the actual corrected desktop/mobile captures, and bind final source/image/served-asset identity. Preserve durable content, installed state and existing limits. Keep initial failures and successive-run reconciliation honest; a historical source checkpoint cannot certify new edits.",
+      "owner": "root integrated checks/install/docs",
+      "status": "complete",
+      "evidence": [
+        "artifacts/ux-final-polish-source-checks.json",
+        "artifacts/ux-final-polish-image-source.json",
+        "artifacts/ux-final-polish-source-manifest.json",
+        "artifacts/ux-final-polish-installed.json",
+        "artifacts/ux-final-polish-installation-verification.json",
+        "artifacts/ux-final-polish-served-assets.json",
+        "artifacts/ux-final-polish-native-after.json",
+        "artifacts/ux-final-polish-host-continuity.json"
+      ]
+    },
+    {
+      "id": "P06",
+      "required": true,
+      "criterion": "Completion statement covers the full frontend goal without importing unrelated product gates.",
+      "proof": "Resolve confirmed frontend findings or explicitly report a remaining one. Map the final UI to Inbox, titles, panel/modals, one navigation, personal work and authorized sharing, Engineering/Releases/Overview, and keyboard/mobile/recovery journeys. Retain limits about synthetic providers and selective accessibility as limits, not unrelated unfinished frontend implementation.",
+      "owner": "root final synthesis",
+      "status": "complete",
+      "evidence": [
+        "artifacts/ux-goal-requirements-audit.json",
+        "artifacts/ux-final-polish-source-manifest.json",
+        "artifacts/ux-final-polish-installed.json",
+        "artifacts/ux-final-polish-verification.json"
+      ]
+    },
+    {
+      "id": "P07",
+      "required": false,
+      "criterion": "Targeted user usability feedback after professional review.",
+      "proof": "Invite feedback on the final task/session/review flow and visual clarity. Comparative studies or a formal T3/Claude/ChatGPT parity score are not prerequisites to finish the requested bounded polish.",
+      "owner": "root/user follow-up",
+      "status": "optional-follow-up-not-a-completion-gate"
+    }
+  ],
+  "modalTitleProbe": {
+    "status": "historical-baseline-duplicate-confirmed; corrected-by-current-passing-proof",
+    "scope": "GET-only browser projections link the real accepted HTML artifact and a labeled synthetic Markdown artifact to an existing fixture task; no persisted links or content changes. Only fixture authentication writes allowed.",
+    "fixture": "http://127.0.0.1:3281",
+    "runtimeBoundary": "Fixture initially served the verified e070 build; other agents updated unrelated Documents/session source during review. ArtifactPreview rendering was unchanged for these captures. This is isolated frontend evidence, not installed acceptance or native execution proof.",
+    "originalAvailabilityLimit": "Before projection, the fixture contained real accepted HTML but no task exposed it as an Accepted input, and no Markdown artifact existed. Documents Versions exposes download only; no original readable modal link was fabricated in persisted data.",
+    "reproduction": [
+      "Read the real accepted document artifact without altering its body or digest.",
+      "In browser GET responses only, add its id and a labeled valid synthetic Markdown artifact to an existing task inputArtifactIds; return the synthetic Markdown artifact with its matching digest.",
+      "Open Tasks \u2192 selected task \u2192 Context & activity \u2192 Accepted inputs \u2192 Campaign publishing brief.",
+      "Inspect the actual reader modal at 1440\u00d71000 and 390\u00d7844; each format shows canonical modal H2 and matching authored H1."
+    ],
+    "artifactIdentity": {
+      "id": "508182d3-0e7f-48a9-b89e-3a02a71e6b64",
+      "mediaType": "text/html",
+      "digest": "526aa3b3841427bcca9b4db1f7088f6cfb875ba85511c0ab170d5e2c8ebfe8c1",
+      "responseHash": "c94a5cf2fedb11dc8b9fc28f6ecb334aca2a105a5da5340c9669a4a528dd1f2e"
+    },
+    "projection": {
+      "taskId": "work-design",
+      "acceptedInputArtifactIds": [
+        "508182d3-0e7f-48a9-b89e-3a02a71e6b64",
+        "ux-read-only-markdown-modal-artifact"
+      ],
+      "htmlBodyChanged": false,
+      "markdownSynthetic": true,
+      "markdownDigest": "127f5a26775c487218caf37721e197d3927c0f44ebd621e49c2377efbc5a6eb9"
+    },
+    "captures": [
+      {
+        "path": "artifacts/screenshots/ux-final-modal-html-confirmed-desktop.png",
+        "sha256": "08d1b282fb7b233a36fb1a03662072065e89f7825d2aa1589b95769e9cbbeffe",
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "name": "desktop"
+        },
+        "format": "html",
+        "bodySynthetic": false,
+        "visibleHeadings": [
+          {
+            "tag": "H2",
+            "text": "Campaign publishing brief"
+          },
+          {
+            "tag": "H1",
+            "text": "Campaign publishing brief"
+          },
+          {
+            "tag": "H2",
+            "text": "Objective"
+          },
+          {
+            "tag": "H2",
+            "text": "Questions to resolve"
+          }
+        ],
+        "matchingTitleCount": 2,
+        "openerFocused": true
+      },
+      {
+        "path": "artifacts/screenshots/ux-final-modal-html-confirmed-mobile.png",
+        "sha256": "50e6a1580ecb6881f2e1d2fc422ab959cb862f1ccbbabf1dc8e61a5f2afa5d3d",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "name": "mobile"
+        },
+        "format": "html",
+        "bodySynthetic": false,
+        "visibleHeadings": [
+          {
+            "tag": "H2",
+            "text": "Campaign publishing brief"
+          },
+          {
+            "tag": "H1",
+            "text": "Campaign publishing brief"
+          },
+          {
+            "tag": "H2",
+            "text": "Objective"
+          },
+          {
+            "tag": "H2",
+            "text": "Questions to resolve"
+          }
+        ],
+        "matchingTitleCount": 2,
+        "openerFocused": true
+      },
+      {
+        "path": "artifacts/screenshots/ux-final-modal-markdown-confirmed-desktop.png",
+        "sha256": "1aab0aced0d2560b2705264c058bc45b92778d216e4a507e6f9161adb993edf3",
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "name": "desktop"
+        },
+        "format": "markdown",
+        "bodySynthetic": true,
+        "visibleHeadings": [
+          {
+            "tag": "H2",
+            "text": "Campaign publishing brief"
+          },
+          {
+            "tag": "H1",
+            "text": "Campaign publishing brief"
+          },
+          {
+            "tag": "H2",
+            "text": "Review notes"
+          }
+        ],
+        "matchingTitleCount": 2,
+        "openerFocused": true
+      },
+      {
+        "path": "artifacts/screenshots/ux-final-modal-markdown-confirmed-mobile.png",
+        "sha256": "7604384fa8efc566748c2a0083bce1980f231884923db4c274fe6a6527b93d73",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "name": "mobile"
+        },
+        "format": "markdown",
+        "bodySynthetic": true,
+        "visibleHeadings": [
+          {
+            "tag": "H2",
+            "text": "Campaign publishing brief"
+          },
+          {
+            "tag": "H1",
+            "text": "Campaign publishing brief"
+          },
+          {
+            "tag": "H2",
+            "text": "Review notes"
+          }
+        ],
+        "matchingTitleCount": 2,
+        "openerFocused": true
+      }
+    ],
+    "manualImagesViewed": true,
+    "artifactUnchanged": true,
+    "persistedLinksUnchanged": true,
+    "domainWrites": [],
+    "pageErrors": [],
+    "downloads": 0,
+    "cleanup": {
+      "logoutStatus": 200,
+      "sessionAfterLogout": 401,
+      "authenticationRevoked": true,
+      "browserClosed": true,
+      "earlierProbeLimit": "Three earlier isolated probe contexts closed their browsers but their logout requests omitted Origin and returned 403; the first two helpers incorrectly labeled cleanup successful. Root was informed. The verified final fixture teardown discarded these temporary authentication records. No installed authentication was touched.",
+      "finalResolution": "artifacts/ux-final-polish-cleanup.json"
+    },
+    "initialProbeFailure": {
+      "kind": "probe-selector-state",
+      "detail": "The first projected desktop capture succeeded, then mobile probe blindly toggled an already-open Context & activity disclosure closed and timed out on hidden Accepted inputs. The corrected probe checks native disclosure open state before clicking. Initial capture is retained.",
+      "capture": "artifacts/screenshots/ux-final-modal-html-projected-desktop.png"
+    },
+    "supersededBy": {
+      "sourceFingerprint": "7652d500292e2182490248b4c0af623988ea8594b84abb2ab1bc7dfb0d39c3b5",
+      "browserReport": "artifacts/ux-final-polish-browser-correction.json",
+      "manualReport": "artifacts/ux-final-polish-collaboration-confirmation.json"
+    }
+  },
+  "qualitativeCraftAssessment": {
+    "judgment": "Professional craft is coherent across the supported full journeys. Final source/interaction evidence and sixteen independently viewed final images resolve the four hierarchy/state findings; no remaining material frontend change is recommended. The conclusion is a bounded design judgment, not market-leadership certification.",
+    "criteria": [
+      {
+        "criterion": "Orientation and continuity",
+        "evidence": [
+          "apps/web/src/App.tsx",
+          "apps/web/src/Delivery.tsx",
+          "artifacts/ux-journey-polish-browser-reconciliation.json"
+        ],
+        "finalAssessment": "Pass: task/session/delivery identity and return context are retained; current document title and history corrections remove the demonstrated competing titles and layout displacement.",
+        "priorAssessment": "One workspace, selected task/session context, and exact delivery URL identity preserve place. Session history displacement and duplicate object headings are the specific remaining corrections."
+      },
+      {
+        "criterion": "Task and decision clarity",
+        "evidence": [
+          "apps/web/src/work-next-step.ts",
+          "e2e/work-review-recovery.spec.ts",
+          "e2e/releases-overview.spec.ts"
+        ],
+        "finalAssessment": "Pass: state-specific next steps and exact review consequences remain intact; the read/execution/approval distinctions are maintained.",
+        "priorAssessment": "State-specific next steps and review consequences are explicit; reading, provider approvals, evidence and human decisions remain distinct."
+      },
+      {
+        "criterion": "Consistent controls and progressive detail",
+        "evidence": [
+          "apps/web/src/components.tsx",
+          "apps/web/src/Work.tsx",
+          "apps/web/src/ArtifactPreview.tsx",
+          "apps/web/src/Delivery.tsx"
+        ],
+        "finalAssessment": "Pass: shared panels/modals and deliberate disclosures remain consistent, with one matching foreground title in current HTML/Markdown readers.",
+        "priorAssessment": "Shared panels/modals, consistent actions, and secondary technical disclosures support repeated use. Rich-text title duplication is a concrete exception awaiting correction."
+      },
+      {
+        "criterion": "Density and readability",
+        "evidence": [
+          "artifacts/ux-journey-polish-manual-confirmation.json",
+          "artifacts/ux-goal-individual-work-audit.json",
+          "artifacts/ux-journey-polish-title-audit.json"
+        ],
+        "finalAssessment": "Pass: bounded navigation and history, focused reading surfaces, single document/modal titles and a history-only All sessions view avoid the observed excess density.",
+        "priorAssessment": "Compact sidebar/history previews and readable contextual prose reduce competing surfaces. Document/modal repeated titles and setup above All sessions consume unnecessary reading space."
+      },
+      {
+        "criterion": "Keyboard, mobile and long-content behavior",
+        "evidence": [
+          "e2e/accessibility-ux.spec.ts",
+          "e2e/focus-traps.spec.ts",
+          "e2e/panel-layout-settings.spec.ts",
+          "e2e/sidebar-collections.spec.ts"
+        ],
+        "finalAssessment": "Pass within tested scope: current title/history/modal/recovery checks retain visible focus and viewport containment, supplemented by prior eight-view/mobile/reflow and accumulated-data evidence.",
+        "priorAssessment": "Retained tests establish selected touch/input sizes, eight-view reflow, focus wrapping and accessible collection controls. Final title/history fixes must retain meaningful visible focus and mobile geometry."
+      },
+      {
+        "criterion": "Truthful asynchronous state and recovery",
+        "evidence": [
+          "e2e/creation-recovery.spec.ts",
+          "e2e/workspace-session-ux.spec.ts",
+          "e2e/message-edit-ux.spec.ts",
+          "e2e/session-reading-continuity.spec.ts"
+        ],
+        "finalAssessment": "Pass: current loading, read failure, retry and actual unsupported-capability states preserve drafts/transcript and block invalid sends; uncertain creation retains one original command.",
+        "priorAssessment": "Scoped drafts, exact retry commands, stale-state labels and access failure handling have broad recorded coverage. Existing-session catalog false-unavailability is the identified remaining clarity defect."
+      }
+    ],
+    "limits": "This is professional design judgment against the actual product criteria and observed supported journeys. It does not claim objective market leadership, exhaustive accessibility, or a comparative usability study."
+  },
+  "independentSessionDeltaReview": {
+    "files": [
+      "apps/web/src/WorkSessions.tsx",
+      "apps/web/src/SessionLanding.tsx"
+    ],
+    "result": "No material recovery or authority regression identified in the two new source deltas.",
+    "detail": "browseAll only suppresses setup children; scoped draft storage and New session remain. A catalog error passes no data so existing canSend/controls checks block dispatch, and Retry only refetches. Transcript, prompt payload, consent and exact-command callbacks remain unchanged. Root integrated checks own runtime proof."
+  },
+  "confirmedFrontendFindings": [
+    {
+      "id": "document-generated-title",
+      "requirement": "F01",
+      "status": "resolved",
+      "confirmationSourceFingerprint": "7652d500292e2182490248b4c0af623988ea8594b84abb2ab1bc7dfb0d39c3b5",
+      "confirmationReport": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "id": "rich-text-modal-generated-title",
+      "requirement": "F05",
+      "status": "resolved",
+      "confirmationSourceFingerprint": "7652d500292e2182490248b4c0af623988ea8594b84abb2ab1bc7dfb0d39c3b5",
+      "confirmationReport": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "id": "history-setup-interference",
+      "requirement": "F11",
+      "status": "resolved",
+      "confirmationSourceFingerprint": "7652d500292e2182490248b4c0af623988ea8594b84abb2ab1bc7dfb0d39c3b5",
+      "confirmationReport": "artifacts/ux-final-polish-browser-correction.json"
+    },
+    {
+      "id": "catalog-loading-error-clarity",
+      "requirement": "F12",
+      "status": "resolved",
+      "confirmationSourceFingerprint": "7652d500292e2182490248b4c0af623988ea8594b84abb2ab1bc7dfb0d39c3b5",
+      "confirmationReport": "artifacts/ux-final-polish-browser-correction.json"
+    }
+  ],
+  "newRegression": {
+    "path": "e2e/artifact-titles.spec.ts",
+    "cases": 2,
+    "formatsPerCase": [
+      "real immutable fixture HTML",
+      "formatted synthetic Markdown"
+    ],
+    "executionStatus": "passed-both-viewport-cases-in-artifacts/ux-final-polish-browser-correction.json",
+    "networkBoundary": "Only browser GET projections after fixture sign-in; source/digest checks use real API reads. No persisted links, artifacts, approvals, provider runs or downloads. Fixture sign-out uses verified Origin and checks anonymous 401."
+  },
+  "reviewerFilesChanged": [
+    "artifacts/ux-goal-requirements-audit.json",
+    "e2e/artifact-titles.spec.ts"
+  ],
+  "previousVerifiedCheckpoint": {
+    "product": "PRODUCT.md",
+    "design": "DESIGN.md",
+    "record": "docs/ux-journey-polish.md",
+    "verification": "artifacts/ux-journey-polish-verification.json",
+    "sourceManifest": "artifacts/ux-journey-polish-source-manifest.json",
+    "sourceFingerprint": "e070d8867efe12319693edaba047b37e5e905b47dd86df3d691a9ea4356c4128",
+    "manifestFiles": 414,
+    "currentSourceHashCheck": {
+      "mismatches": [],
+      "method": "Read and hash each of the 414 source-manifest files; all matched during this audit."
+    },
+    "installedImage": "sha256:10dbd610c31d8a2c0ed30604e6d8f64c1e1e21c3d081624968ade0d22585ed08",
+    "imageSourceProof": "artifacts/ux-journey-polish-image-source.json",
+    "servedAssetsProof": "artifacts/ux-journey-polish-served-assets.json",
+    "sourceChecks": {
+      "webTests": 156,
+      "webFiles": 27,
+      "webTestsLog": "artifacts/ux-journey-polish-web-tests-final.log",
+      "strictProductionBuild": "artifacts/ux-journey-polish-web-build-recovery.log",
+      "strictAffectedBrowserSpecs": "artifacts/ux-journey-polish-e2e-types-final.log",
+      "containerBuild": "artifacts/ux-journey-polish-image-build-final.log",
+      "finalOfflineFrontendLayer": "artifacts/ux-journey-polish-image-build-recovery.log",
+      "imageSourceProof": "artifacts/ux-journey-polish-image-source.json",
+      "servedAssets": "artifacts/ux-journey-polish-served-assets.json"
+    },
+    "browserLatestOutcomes": {
+      "skipped": 2,
+      "passed": 132
+    },
+    "browserReconciliation": "artifacts/ux-journey-polish-browser-reconciliation.json",
+    "singleCleanFinalSuite": false,
+    "installedReadJourneys": "artifacts/ux-journey-polish-installed.json",
+    "manualImageReview": "artifacts/ux-journey-polish-manual-confirmation.json",
+    "interpretation": "Historical e070 checkpoint: broad132 latest passing outcomes across successive runs, prior installed image/read-only journeys, and baseline captures. Retained as evidence for unchanged source, not a claim that new corrections were installed then."
+  },
+  "sourceTraceability": {
+    "fromManifest": "artifacts/ux-journey-polish-source-manifest.json",
+    "toManifest": "artifacts/ux-final-polish-source-manifest.json",
+    "unchangedFiles": 405,
+    "changedFiles": [
+      "apps/web/src/ArtifactPreview.test.tsx",
+      "apps/web/src/ArtifactPreview.tsx",
+      "apps/web/src/Documents.tsx",
+      "apps/web/src/SessionLanding.test.tsx",
+      "apps/web/src/SessionLanding.tsx",
+      "apps/web/src/WorkSessions.tsx",
+      "apps/web/src/document-navigation.css",
+      "e2e/document-navigation-focus.spec.ts",
+      "e2e/harness-work.spec.ts"
+    ],
+    "addedFiles": [
+      "e2e/artifact-titles.spec.ts",
+      "e2e/session-catalog-ux.spec.ts"
+    ],
+    "removedFiles": [],
+    "interpretation": "Only five frontend runtime/style files changed since the broad verified checkpoint, plus tests. Current focused checks and manual confirmation cover those deltas; 405 unchanged files retain their earlier evidence. No backend/native/runtime implementation changed in this final correction, so unrelated conformance reruns are not required."
+  },
+  "frontendCompletionJudgment": {
+    "implementation": "complete",
+    "focusedBehaviorVerification": "complete",
+    "professionalCraftReview": "complete-with-explicit-scope",
+    "knownMaterialFrontendGaps": [],
+    "installationVerification": "complete",
+    "wholeFinalSourceFullSuiteClaimed": false,
+    "benchmarkCertificationClaimed": false,
+    "finalVerdict": "Requested frontend polish pass complete within the documented supported journeys; no known material frontend requirement remains unmet."
+  },
+  "testsRepeatedMeaning": "This reviewer did not rerun the broad or focused test suites. The root-authorized manual GET-only modal probe had a preserved selector correction; root executed the prepared durable regression in its integrated confirmation.",
+  "remainingRequiredFrontendProof": []
+}

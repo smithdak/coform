@@ -33,16 +33,13 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
         await expect(page.getByRole('button', { name: /^All\s*\d+$/ })).toBeVisible();
       }
       if (view === 'Work') {
-        const picker = page.getByRole('button', { name: 'Choose session', exact: true });
-        await expect(picker).toBeVisible();
-        await picker.click();
-        await expect(page.getByRole('searchbox', { name: 'Search sessions', exact: true })).toBeVisible();
-        await page.keyboard.press('Escape');
-        await expect(picker).toBeFocused();
-        await expect(page.getByRole('button', { name: 'New session', exact: true }).first()).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'What do you want to work on?', exact: true })).toBeVisible();
+        await expect(page.getByRole('textbox', { name: 'Opening prompt', exact: true })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'New session', exact: true })).toBeVisible();
       }
-      await page.screenshot({ path: `artifacts/screenshots/ux-unified-full-${view.toLowerCase()}-${viewport.label}.png` });
+      await page.screenshot({ path: `artifacts/screenshots/ux-journey-polish-full-${view.toLowerCase()}-${viewport.label}.png` });
     }
+    await openWorkspaceView(page, 'Tasks');
     await page.getByRole('button', { name: 'New task', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
@@ -89,37 +86,46 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 720, height: 500 }
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await signIn(page);
     await openWorkspaceView(page, 'Work');
-    const picker = page.getByRole('button', { name: 'Choose session', exact: true });
-    await picker.click();
-    const sessions = page.getByRole('dialog', { name: 'Your sessions', exact: true });
+    // Complete history is addressable even before the sidebar overflows its preview.
+    await page.goto('/?engagement=eng-northstar&view=work&channel=#sessions=all');
+    const heading = page.getByRole('heading', { name: 'All sessions', exact: true });
+    await expect(heading).toBeFocused();
     const search = page.getByRole('searchbox', { name: 'Search sessions', exact: true });
-    await expect(search).toBeFocused();
+    await search.focus();
     await expect(search).toBeInViewport();
     expect(await search.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);
     await search.fill('No matching session for this reflow check');
-    await expect(page.locator('.session-list')).toContainText('No sessions match this search.');
-    await page.getByRole('button', { name: 'Clear search', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Session history', exact: true })).toContainText('No sessions match this search.');
+    await page.keyboard.press('Tab');
+    const clear = page.getByRole('button', { name: 'Clear search', exact: true });
+    await expect(clear).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(search).toHaveValue('');
-    const create = sessions.getByRole('button', { name: 'New session', exact: true });
+    await expect(search).toBeFocused();
+    const create = page.getByRole('button', { name: 'New session', exact: true });
+    await create.scrollIntoViewIfNeeded();
     const bounds = await create.boundingBox();
     expect(bounds?.width).toBeGreaterThanOrEqual(44);
     expect(bounds?.height).toBeGreaterThanOrEqual(44);
-    await create.click();
+    await create.focus(); await page.keyboard.press('Enter');
+    const prompt = page.getByRole('textbox', { name: 'Opening prompt', exact: true });
+    await expect(prompt).toBeFocused();
+    await expect(heading).toHaveCount(0);
+    const options = page.locator('.session-new-options > summary');
+    await options.focus(); await page.keyboard.press('Enter');
     const title = page.getByRole('textbox', { name: 'Session title', exact: true });
-    await expect(title).toBeFocused();
-    for (const field of [title, page.getByRole('combobox', { name: 'Project', exact: true }), page.getByRole('combobox', { name: 'Coding agent', exact: true })]) {
+    await expect(title).toBeVisible();
+    for (const field of [prompt, title, page.getByRole('combobox', { name: 'Project', exact: true }), page.getByRole('combobox', { name: 'Coding agent', exact: true }), page.getByRole('combobox', { name: 'Branch', exact: true })]) {
       await field.scrollIntoViewIfNeeded();
       await expect(field).toBeInViewport();
       expect(await field.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await page.locator('.session-main').evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
-    await page.getByRole('button', { name: 'Back to sessions', exact: true }).click();
-    await expect(page.getByRole('textbox', { name: 'Session title', exact: true })).toHaveCount(0);
-    await picker.click();
-    await expect(search).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(picker).toBeFocused();
+    await page.screenshot({ path: `artifacts/screenshots/ux-journey-polish-session-inputs-${viewport.width}.png` });
+    await openWorkspaceView(page, 'Work');
+    await expect(page.getByRole('heading', { name: 'What do you want to work on?', exact: true })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 }
 
@@ -159,6 +165,6 @@ test('rendered common text, placeholder, avatar, and primary-action colors meet 
       return { name: sample.name, foreground: style.color, background: back, ratio: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
     });
   });
-  await writeFile('artifacts/ux-unified-rendered-contrast.json', JSON.stringify({ scope: 'Eight rendered samples at 1440x1000; not a whole-product accessibility audit.', samples }, null, 2));
+  await writeFile('artifacts/ux-journey-polish-rendered-contrast.json', JSON.stringify({ scope: 'Eight rendered samples at 1440x1000; not a whole-product accessibility audit.', samples }, null, 2));
   for (const sample of samples) expect(sample.ratio, sample.name).toBeGreaterThanOrEqual(4.5);
 });

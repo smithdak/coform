@@ -93,6 +93,8 @@ Read the refinement sequence from newest to oldest. Each report keeps its origin
 
 | Record | Focus |
 | :--- | :--- |
+| [Guided resolution](ux-guided-resolution.md) | Direct paths through task blockers, agent questions, and build/release recovery |
+| [Journey continuity polish](ux-journey-polish.md) | Session reading and return context, document versions, keyboard continuity, and exact build/release handoffs |
 | [Overview, Releases, and sidebar](ux-overview-releases.md) | Team attention, focused release collections, and My work beside Channels |
 | [Session workspace](ux-session-workspace.md) | Session setup and provider controls, sidebar attention, and compact engineering flows |
 | [Unified workspace](ux-unified-workspace.md) | One shared navigation, direct task actions, readable deliverables, and optional session sharing |

@@ -1,0 +1,228 @@
+{
+  "reviewedAtUtc": "2026-09-11T16:54:55.228177+00:00",
+  "reviewer": "/root/next_work_gap",
+  "scope": "Bounded manual review of saved journey-correction screenshots; no application changes or new runtime tests.",
+  "result": "No material visual regression identified in the 16 viewed captures.",
+  "method": "Each listed image was opened with tools.view_image and visually inspected. File hashes were checked against the existing capture indices after inspection.",
+  "criteria": [
+    "Preserve the current Operate product identity.",
+    "Check readable task/session identity, action hierarchy, modal/panel boundaries, and desktop/mobile containment.",
+    "Report material regressions; do not introduce cosmetic redesign."
+  ],
+  "guidancePreviouslyRead": [
+    "PRODUCT.md",
+    "DESIGN.md",
+    "/tmp/coform-impeccable/SKILL.md",
+    "/tmp/coform-impeccable/reference/operate.md",
+    "/tmp/coform-impeccable/reference/craft-floor.md"
+  ],
+  "independence": "This is a separate manual image review from the root reviewer. The reviewer previously implemented the delivery handoff and shared focus-trap corrections, so this is not independent authorship review for those changes.",
+  "viewedCaptures": [
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-personal-reading-restored-1440.png",
+      "sha256": "b212c5def51940480c3c4cfac4d0b8155d78d2437a34e86edca6e21105533cc5",
+      "width": 1440,
+      "height": 1000,
+      "captureIndex": "artifacts/ux-journey-polish-browser-correction-captures.json",
+      "reviewGroup": "session-reading",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-personal-reading-restored-390.png",
+      "sha256": "7ab50068a1e4c80a3ac2afc4a6c185718a889ef61245e8578f3470ed332ad9b0",
+      "width": 390,
+      "height": 844,
+      "captureIndex": "artifacts/ux-journey-polish-browser-correction-captures.json",
+      "reviewGroup": "session-reading",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-ux-journey-polish-personal-history-restored-1440.png",
+      "sha256": "4c59774cc58d4e5e83de0f35c09c8eafdd27a3da4a8722ba77b00e76d424574c",
+      "width": 1440,
+      "height": 1000,
+      "captureIndex": "artifacts/ux-journey-polish-browser-correction-captures.json",
+      "reviewGroup": "session-history",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-ux-journey-polish-personal-history-restored-390.png",
+      "sha256": "8ad086422d43aed25332bd899b630f81fa182aac2b6049bb9c24defc8e28be43",
+      "width": 390,
+      "height": 844,
+      "captureIndex": "artifacts/ux-journey-polish-browser-correction-captures.json",
+      "reviewGroup": "session-history",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-personal-stale-status-1440.png",
+      "sha256": "ac97c5bf941eefddef916baf8e143d735035703c4dd3aa32e14c978e4d8ce04a",
+      "width": 1440,
+      "height": 1000,
+      "captureIndex": "artifacts/ux-journey-polish-browser-correction-captures.json",
+      "reviewGroup": "session-stale-status",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-personal-stale-status-390.png",
+      "sha256": "a2f097754e2314984c881166a4c1d2c832079ad7702bc0042f3cfeaeb578e465",
+      "width": 390,
+      "height": 844,
+      "captureIndex": "artifacts/ux-journey-polish-browser-correction-captures.json",
+      "reviewGroup": "session-stale-status",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-regression-inbox-task-panel-desktop.png",
+      "sha256": "537adc199240fbc7fd3539384e1a37ecc3f000a9b3b46d29df4ddd7c47b30341",
+      "width": 1440,
+      "height": 1000,
+      "captureIndex": "artifacts/ux-journey-polish-browser-captures.json",
+      "reviewGroup": "inbox-task-panel",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-inbox-task-panel-mobile.png",
+      "sha256": "33a36edaded7872e80559903aae40f6c4ec9f764ac0e8e7b6f0f19715f5b0c4f",
+      "width": 390,
+      "height": 844,
+      "captureIndex": "artifacts/ux-journey-polish-browser-correction-captures.json",
+      "reviewGroup": "inbox-task-panel",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-collaboration-deliverable-desktop.png",
+      "sha256": "f8682b3a30a02ab5ac4c62a131c8c8ee88b2413dda3f12840af46804b65c6d85",
+      "width": 1440,
+      "height": 1000,
+      "captureIndex": "artifacts/ux-journey-polish-browser-captures.json",
+      "reviewGroup": "deliverable-text",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-collaboration-deliverable-mobile.png",
+      "sha256": "a1e818184d4aac19e27e77c27a431906b65f9fadb8fae955240b20a7de1e077e",
+      "width": 390,
+      "height": 844,
+      "captureIndex": "artifacts/ux-journey-polish-browser-captures.json",
+      "reviewGroup": "deliverable-text",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-regression-unified-deliverable-desktop.png",
+      "sha256": "800fb6b20bb5c5ffb80a1b80b224bf0cdf6faecd3698c22079a1ca1e1b149a00",
+      "width": 1440,
+      "height": 1000,
+      "captureIndex": "artifacts/ux-journey-polish-browser-captures.json",
+      "reviewGroup": "deliverable-file-inventory",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-regression-unified-deliverable-mobile.png",
+      "sha256": "4917e7b295894f372d2230b0df41cd56d48322f19d53abd48e678aba332ee0b4",
+      "width": 390,
+      "height": 844,
+      "captureIndex": "artifacts/ux-journey-polish-browser-captures.json",
+      "reviewGroup": "deliverable-file-inventory",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-delivery-candidate-1440.png",
+      "sha256": "3557bdb4c6a7325e3bfb4df4636cd18a0a2b8408c9d1ebaca4d310be98c2f916",
+      "width": 1440,
+      "height": 1000,
+      "captureIndex": "artifacts/ux-journey-polish-browser-captures.json",
+      "reviewGroup": "release-candidate",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-delivery-candidate-390.png",
+      "sha256": "82c4e6c9f322c048ea3300cea356a6702737468b2fa21d3d7312b199d079afbd",
+      "width": 390,
+      "height": 844,
+      "captureIndex": "artifacts/ux-journey-polish-browser-captures.json",
+      "reviewGroup": "release-candidate",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-delivery-setup-1440.png",
+      "sha256": "f0c9fcee6b66d65e76d1d7dd3c6899906ca79c1aecfa814ed187bb9c94b7dfed",
+      "width": 1440,
+      "height": 1000,
+      "captureIndex": "artifacts/ux-journey-polish-browser-captures.json",
+      "reviewGroup": "release-build-setup",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-delivery-setup-390.png",
+      "sha256": "9b38394e1b3ff59362564eeac456a957701b46360c183a0d548b8e490235d612",
+      "width": 390,
+      "height": 844,
+      "captureIndex": "artifacts/ux-journey-polish-browser-captures.json",
+      "reviewGroup": "release-build-setup",
+      "viewedWith": "tools.view_image",
+      "materialVisualFinding": null
+    }
+  ],
+  "observations": [
+    {
+      "group": "session-reading",
+      "observation": "Older research target remains identified above the restored transcript. Reading text and the prompt composer are distinguishable at both widths."
+    },
+    {
+      "group": "session-history",
+      "observation": "The restored history shows readable session titles and statuses, including the highlighted Older research target row. These captures intentionally show a scrolled list."
+    },
+    {
+      "group": "session-stale-status",
+      "observation": "The navigation states that refresh failed, offers Retry, and labels retained session statuses Last known. Mobile preserves the distinction between the navigation drawer and its background."
+    },
+    {
+      "group": "inbox-task-panel",
+      "observation": "Desktop keeps the selected Inbox row alongside a bounded Work details panel with the task identity and next action. The scrolled mobile panel keeps its close control and readable lower sections, including the closed Context & activity and Task settings disclosures."
+    },
+    {
+      "group": "deliverable-text",
+      "observation": "The modal presents prose with version and author context. Its background is dimmed, details are collapsed, and the close/download actions remain visible at both widths."
+    },
+    {
+      "group": "deliverable-file-inventory",
+      "observation": "The file-inventory modal presents file names and sizes as readable rows and explains that file contents are absent. It does not expose raw JSON in the default reading view."
+    },
+    {
+      "group": "release-candidate",
+      "observation": "The focused candidate has one primary record title, a named staging target, clear review status, an explicit review action, and supporting disclosures. The selected collection and return link remain visible."
+    },
+    {
+      "group": "release-build-setup",
+      "observation": "Build setup visibly retains the selected delivery work and registered repository/staging selections. Desktop uses two columns; mobile uses readable full-width fields. Accepted requirements remain unselected in the captured fixture."
+    }
+  ],
+  "materialFindings": [],
+  "limitations": [
+    "Static screenshots establish only the visible captured state. They do not independently establish keyboard behavior, focus restoration, navigation persistence, access control, consent handling, or network side effects.",
+    "The review does not claim full accessibility conformance, benchmark parity, or real provider/native execution.",
+    "The fixture contains synthetic sessions and read-only projected delivery records. No production or installed-domain actions were performed for this review.",
+    "Session and mobile Inbox captures use the correction index. Desktop Inbox, deliverable, and delivery captures use the retained initial-run index; they were not freshly recaptured by this reviewer after later behavioral corrections.",
+    "The mobile Inbox capture is scrolled to lower panel sections; its upper task heading and next-step section are not visible in that image. The mobile candidate and history captures also represent intentional scrolled states.",
+    "Captures show only their current scroll position; offscreen form fields, longer content, and every responsive breakpoint were not inspected.",
+    "The correction capture index records exitCode 1. This manual confirmation is not a claim that the full correction run passed; test-gate disposition belongs to the root report."
+  ],
+  "applicationFilesChanged": [],
+  "newRuntimeTestsExecuted": false
+}

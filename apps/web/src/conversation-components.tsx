@@ -31,6 +31,12 @@ function messageEditRecovery(message: MessageRevision) {
 export function MessageBody({ message, author, actor, refresh, onNotice, showKind = false, readOnly = false }: { message: MessageRevision; author: Actor; actor: Actor; refresh: () => Promise<void>; onNotice: (message: string) => void; showKind?: boolean; readOnly?: boolean }) {
   const inputId = useId();
   const mounted = useRef(false);
+  const editInput = useRef<HTMLTextAreaElement>(null);
+  const editButton = useRef<HTMLButtonElement>(null);
+  const editRegion = useRef<HTMLDivElement>(null);
+  const focusInput = useRef(false);
+  const restoreTrigger = useRef(false);
+  const saveOwnsFocus = useRef(false);
   const recoveryKey = { actorId: actor.id, engagementId: message.scope.engagementId, form: `message-edit:${message.channelId}:${message.threadId}:${message.id}` };
   const [recovery] = useState(() => creationRecovery(recoveryKey, () => messageEditRecovery(message)));
   const edit = useSyncExternalStore(recovery.subscribe, recovery.read, recovery.read);
@@ -38,9 +44,24 @@ export function MessageBody({ message, author, actor, refresh, onNotice, showKin
   const saved = intent?.saved?.message;
   const locked = pending || Boolean(intent?.uncertain || saved);
   const mayEdit = !readOnly && message.author.id === actor.id && message.author.kind === actor.kind;
+  useLayoutEffect(() => {
+    if (editing && focusInput.current) { focusInput.current = false; editInput.current?.focus(); }
+    if (!editing && restoreTrigger.current) { restoreTrigger.current = false; editButton.current?.focus({ preventScroll: true }); }
+  }, [editing]);
+  useLayoutEffect(() => {
+    if (!pending) return;
+    // Disabling Save can move focus to BODY. Remember explicit focus moves so
+    // an async completion cannot reclaim it after the person leaves the editor.
+    const trackFocus = (event: FocusEvent) => {
+      if (event.target instanceof Node && event.target !== document.body && !editRegion.current?.contains(event.target)) saveOwnsFocus.current = false;
+    };
+    document.addEventListener('focusin', trackFocus);
+    return () => document.removeEventListener('focusin', trackFocus);
+  }, [pending]);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   function openEditor() {
     if (!mayEdit) return;
+    focusInput.current = true;
     // A completed/cancelled editor can reuse its local store, but an old async
     // settlement never registers itself again after logout clears the registry.
     creationRecovery(recoveryKey, () => recovery);
@@ -48,6 +69,7 @@ export function MessageBody({ message, author, actor, refresh, onNotice, showKin
   }
   function closeEditor() {
     if (recovery.read().pending) return;
+    restoreTrigger.current = Boolean(editRegion.current?.contains(document.activeElement));
     recovery.update({ editing: false });
     if (!recovery.read().intent?.uncertain && !recovery.read().intent?.saved) releaseCreationRecovery(recoveryKey, recovery);
   }
@@ -55,6 +77,7 @@ export function MessageBody({ message, author, actor, refresh, onNotice, showKin
     const current = recovery.read();
     if (!mayEdit || current.pending || (!current.intent && (!current.body.trim() || current.body.trim().length > MESSAGE_COMMAND_LIMIT || current.body.trim() === current.source.body))) return;
     const command = current.intent ?? new CreationIntent<{ message: MessageRevision }>(`/api/messages/${current.source.id}`, { expectedRevision: current.source.revision, body: current.body.trim() });
+    saveOwnsFocus.current = Boolean(editRegion.current?.contains(document.activeElement));
     recovery.update({ intent: command, pending: true, error: '' });
     try {
       await command.execute(async <T,>(path: string, options: { method: string; body: unknown; idempotencyKey: string }): Promise<T> => {
@@ -67,6 +90,7 @@ export function MessageBody({ message, author, actor, refresh, onNotice, showKin
       if (!mounted.current) return;
       await refresh();
       if (!mounted.current) return;
+      restoreTrigger.current = Boolean(editRegion.current?.contains(document.activeElement)) || (saveOwnsFocus.current && document.activeElement === document.body);
       recovery.update({ editing: false, intent: null, error: '' });
       releaseCreationRecovery(recoveryKey, recovery);
       onNotice('Message revision saved. Existing work keeps its original requirements.');
@@ -75,8 +99,8 @@ export function MessageBody({ message, author, actor, refresh, onNotice, showKin
     } finally { recovery.update({ pending: false }); }
   }
   return <>
-    <div className="message-meta"><strong>{author.name}</strong>{author.kind === 'agent' ? <span className="agent-label">Agent</span> : showKind ? <span className="identity-kind">{author.kind === 'human' ? 'Human' : 'Service'}</span> : null}<time dateTime={message.createdAt} title={new Date(message.createdAt).toLocaleString()}>{clockTime(message.createdAt)}</time>{message.revision > 1 ? <span className="edited-label">edited · v{message.revision}</span> : null}{mayEdit && !editing ? <button className="icon-button edit-message-button" aria-label={`Edit message by ${author.name}`} onClick={openEditor}><Pencil size={12} /></button> : null}</div>
-    {editing && mayEdit ? <div className="message-edit"><label className="sr-only" htmlFor={inputId}>Message text</label><textarea id={inputId} value={body} onChange={(event) => { if (!locked) recovery.update({ body: event.target.value }); }} rows={3} maxLength={MESSAGE_COMMAND_LIMIT} readOnly={locked} disabled={pending} />{saved ? <p className="field-help" role="status">Revision {saved.revision} is saved. Refreshing will not save another revision.</p> : intent?.uncertain ? <p className="field-help" role="status">This edit is not confirmed. Retry save checks the same submitted text and original revision.</p> : message.revision !== edit.source.revision ? <p className="field-help">A newer message revision is available. This draft still uses v{edit.source.revision}; cancel and reopen to review the current text.</p> : null}<div className="form-actions"><button className="button secondary small" disabled={pending} onClick={closeEditor}>{intent?.uncertain || saved ? 'Close editor' : 'Cancel'}</button><button className="button primary small" disabled={pending || !mayEdit || (!intent && (!body.trim() || body.trim().length > MESSAGE_COMMAND_LIMIT || body.trim() === edit.source.body))} onClick={() => { void save(); }}>{pending ? saved ? 'Refreshing…' : 'Saving…' : saved ? 'Retry refresh' : intent?.uncertain ? 'Retry save' : 'Save revision'}</button></div>{error ? <ErrorNotice message={error} /> : null}</div> : <><p className="message-text">{message.body}</p>{!readOnly && (intent?.uncertain || saved) ? <p className="field-help">{saved ? 'A revision is saved. Reopen the editor to refresh this view.' : 'An edit is awaiting confirmation. Reopen the editor to retry the same save.'}</p> : null}</>}
+    <div className="message-meta"><strong>{author.name}</strong>{author.kind === 'agent' ? <span className="agent-label">Agent</span> : showKind ? <span className="identity-kind">{author.kind === 'human' ? 'Human' : 'Service'}</span> : null}<time dateTime={message.createdAt} title={new Date(message.createdAt).toLocaleString()}>{clockTime(message.createdAt)}</time>{message.revision > 1 ? <span className="edited-label">edited · v{message.revision}</span> : null}{mayEdit && !editing ? <button ref={editButton} className="icon-button edit-message-button" aria-label={`Edit message by ${author.name}`} onClick={openEditor}><Pencil size={12} /></button> : null}</div>
+    {editing && mayEdit ? <div ref={editRegion} className="message-edit"><label className="sr-only" htmlFor={inputId}>Message text</label><textarea ref={editInput} id={inputId} value={body} onChange={(event) => { if (!locked) recovery.update({ body: event.target.value }); }} rows={3} maxLength={MESSAGE_COMMAND_LIMIT} readOnly={locked} disabled={pending} />{saved ? <p className="field-help" role="status">Revision {saved.revision} is saved. Refreshing will not save another revision.</p> : intent?.uncertain ? <p className="field-help" role="status">This edit is not confirmed. Retry save checks the same submitted text and original revision.</p> : message.revision !== edit.source.revision ? <p className="field-help">A newer message revision is available. This draft still uses v{edit.source.revision}; cancel and reopen to review the current text.</p> : null}<div className="form-actions"><button className="button secondary small" disabled={pending} onClick={closeEditor}>{intent?.uncertain || saved ? 'Close editor' : 'Cancel'}</button><button className="button primary small" disabled={pending || !mayEdit || (!intent && (!body.trim() || body.trim().length > MESSAGE_COMMAND_LIMIT || body.trim() === edit.source.body))} onClick={() => { void save(); }}>{pending ? saved ? 'Refreshing…' : 'Saving…' : saved ? 'Retry refresh' : intent?.uncertain ? 'Retry save' : 'Save revision'}</button></div>{error ? <ErrorNotice message={error} /> : null}</div> : <><p className="message-text">{message.body}</p>{!readOnly && (intent?.uncertain || saved) ? <p className="field-help">{saved ? 'A revision is saved. Reopen the editor to refresh this view.' : 'An edit is awaiting confirmation. Reopen the editor to retry the same save.'}</p> : null}</>}
   </>;
 }
 

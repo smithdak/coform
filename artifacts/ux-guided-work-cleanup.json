@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-09-11T18:27:40.002126+00:00",
+  "result": "passed",
+  "isolatedFixture": {
+    "handle": 98252,
+    "exitCode": 130,
+    "loopbackConnectionResults": {
+      "3281": 111,
+      "3282": 111
+    },
+    "accessFileRemoved": true
+  },
+  "previewBrowserClosed": true,
+  "temporaryInstallationAuthRemoved": true,
+  "installedBrowser": {
+    "temporarySessionRevoked": true,
+    "browserClosed": true
+  },
+  "installedConfirmationBrowser": {
+    "temporarySessionRevoked": true,
+    "browserClosed": true
+  },
+  "note": "Fixture shutdown discards all synthetic records and temporary authentication, including the early prerequisite probe whose initial logout used the wrong endpoint."
+}

@@ -1,0 +1,877 @@
+{
+  "kind": "isolated-fixture-request-diagnostics",
+  "testStatus": "passed",
+  "recordsContain": "method, URL path, start/settle timestamp, response status only; no headers, credentials, or bodies",
+  "beforeCleanup": [
+    {
+      "method": "GET",
+      "path": "/",
+      "startedAt": "2026-09-11T16:52:35.873Z",
+      "settledAt": "2026-09-11T16:52:35.876Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/index-BKAbmEtP.js",
+      "startedAt": "2026-09-11T16:52:35.886Z",
+      "settledAt": "2026-09-11T16:52:35.887Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/index-Fg9WW_ap.css",
+      "startedAt": "2026-09-11T16:52:35.887Z",
+      "settledAt": "2026-09-11T16:52:35.887Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/components-Dymeeunr.js",
+      "startedAt": "2026-09-11T16:52:35.888Z",
+      "settledAt": "2026-09-11T16:52:35.888Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/plus-DS78OIlE.js",
+      "startedAt": "2026-09-11T16:52:35.888Z",
+      "settledAt": "2026-09-11T16:52:35.888Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/shield-check-DWIsRzTk.js",
+      "startedAt": "2026-09-11T16:52:35.888Z",
+      "settledAt": "2026-09-11T16:52:35.888Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/WorkPrerequisites-Cx-tsGUE.js",
+      "startedAt": "2026-09-11T16:52:35.890Z",
+      "settledAt": "2026-09-11T16:52:35.890Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "startedAt": "2026-09-11T16:52:36.005Z",
+      "settledAt": "2026-09-11T16:52:36.005Z",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.svg",
+      "startedAt": "2026-09-11T16:52:36.006Z",
+      "settledAt": "2026-09-11T16:52:36.006Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.svg",
+      "startedAt": "2026-09-11T16:52:36.010Z",
+      "settledAt": "2026-09-11T16:52:36.011Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/session",
+      "startedAt": "2026-09-11T16:52:36.091Z",
+      "settledAt": "2026-09-11T16:52:36.093Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "startedAt": "2026-09-11T16:52:36.103Z",
+      "settledAt": "2026-09-11T16:52:36.105Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/harness/sessions",
+      "startedAt": "2026-09-11T16:52:36.116Z",
+      "settledAt": "2026-09-11T16:52:36.120Z",
+      "status": 503
+    },
+    {
+      "method": "GET",
+      "path": "/api/client-spaces/space-northstar/inbox",
+      "startedAt": "2026-09-11T16:52:36.120Z",
+      "settledAt": "2026-09-11T16:52:36.125Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:36.125Z",
+      "settledAt": "2026-09-11T16:52:36.138Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/events",
+      "startedAt": "2026-09-11T16:52:36.142Z",
+      "settledAt": "2026-09-11T16:52:36.146Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/Budget-Du5eMDxR.js",
+      "startedAt": "2026-09-11T16:52:36.157Z",
+      "settledAt": "2026-09-11T16:52:36.157Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/refresh-cw-DIgEq0zl.js",
+      "startedAt": "2026-09-11T16:52:36.157Z",
+      "settledAt": "2026-09-11T16:52:36.158Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/readiness",
+      "startedAt": "2026-09-11T16:52:36.160Z",
+      "settledAt": "2026-09-11T16:52:36.161Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/budget",
+      "startedAt": "2026-09-11T16:52:36.179Z",
+      "settledAt": "2026-09-11T16:52:36.184Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/work-items",
+      "startedAt": "2026-09-11T16:52:36.208Z",
+      "settledAt": "2026-09-11T16:52:36.218Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/documents",
+      "startedAt": "2026-09-11T16:52:36.223Z",
+      "settledAt": "2026-09-11T16:52:36.231Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/documents/e298cfb1-f8b3-4312-b20b-8e9f25f2e325/accept",
+      "startedAt": "2026-09-11T16:52:36.236Z",
+      "settledAt": "2026-09-11T16:52:36.245Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/requirements",
+      "startedAt": "2026-09-11T16:52:36.248Z",
+      "settledAt": "2026-09-11T16:52:36.261Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/requirements/319f0c03-515b-4ace-a548-e9b07403fa03/decisions",
+      "startedAt": "2026-09-11T16:52:36.264Z",
+      "settledAt": "2026-09-11T16:52:36.284Z",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:36.282Z",
+      "settledAt": "2026-09-11T16:52:36.323Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/client-spaces/space-northstar/inbox",
+      "startedAt": "2026-09-11T16:52:36.282Z",
+      "settledAt": "2026-09-11T16:52:36.327Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/work-items/467545ec-d82b-449c-a56c-4d1aa7b770e4/requirements",
+      "startedAt": "2026-09-11T16:52:36.331Z",
+      "settledAt": "2026-09-11T16:52:36.373Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/work-items",
+      "startedAt": "2026-09-11T16:52:36.377Z",
+      "settledAt": "2026-09-11T16:52:36.386Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/documents",
+      "startedAt": "2026-09-11T16:52:36.389Z",
+      "settledAt": "2026-09-11T16:52:36.396Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/documents/3d54dae9-8bca-406f-b1c0-ab25cff2998e/accept",
+      "startedAt": "2026-09-11T16:52:36.400Z",
+      "settledAt": "2026-09-11T16:52:36.409Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/requirements",
+      "startedAt": "2026-09-11T16:52:36.413Z",
+      "settledAt": "2026-09-11T16:52:36.425Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/requirements/d3332a7c-1e56-4138-b2bc-6295d2661a2d/decisions",
+      "startedAt": "2026-09-11T16:52:36.429Z",
+      "settledAt": "2026-09-11T16:52:36.447Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/work-items/99f32a5f-d04b-4319-9056-0c722ee10b5b/requirements",
+      "startedAt": "2026-09-11T16:52:36.450Z",
+      "settledAt": "2026-09-11T16:52:36.489Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.svg",
+      "startedAt": "2026-09-11T16:52:36.550Z",
+      "settledAt": "2026-09-11T16:52:36.550Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:37.032Z",
+      "settledAt": "2026-09-11T16:52:37.116Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/client-spaces/space-northstar/inbox",
+      "startedAt": "2026-09-11T16:52:37.054Z",
+      "settledAt": "2026-09-11T16:52:37.119Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.svg",
+      "startedAt": "2026-09-11T16:52:37.388Z",
+      "settledAt": "2026-09-11T16:52:37.388Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.svg",
+      "startedAt": "2026-09-11T16:52:37.567Z",
+      "settledAt": "2026-09-11T16:52:37.568Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/DependencyPlans-D-DDgS23.js",
+      "startedAt": "2026-09-11T16:52:37.606Z",
+      "settledAt": "2026-09-11T16:52:37.606Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/arrow-left-BQ-lGzWY.js",
+      "startedAt": "2026-09-11T16:52:37.606Z",
+      "settledAt": "2026-09-11T16:52:37.607Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/dependency-plans",
+      "startedAt": "2026-09-11T16:52:37.911Z",
+      "settledAt": "2026-09-11T16:52:37.914Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/dependency-plans",
+      "startedAt": "2026-09-11T16:52:38.656Z",
+      "settledAt": "2026-09-11T16:52:38.763Z",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/dependency-plans/620cb643-9ccc-455a-bd62-a318dba8d500",
+      "startedAt": "2026-09-11T16:52:38.768Z",
+      "settledAt": "2026-09-11T16:52:38.787Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/dependency-plans",
+      "startedAt": "2026-09-11T16:52:38.789Z",
+      "settledAt": "2026-09-11T16:52:38.809Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/client-spaces/space-northstar/inbox",
+      "startedAt": "2026-09-11T16:52:38.890Z",
+      "settledAt": "2026-09-11T16:52:38.894Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/dependency-plans",
+      "startedAt": "2026-09-11T16:52:38.894Z",
+      "settledAt": "2026-09-11T16:52:39.036Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:38.912Z",
+      "settledAt": "2026-09-11T16:52:39.035Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/dependency-plans/620cb643-9ccc-455a-bd62-a318dba8d500",
+      "startedAt": "2026-09-11T16:52:39.043Z",
+      "settledAt": "2026-09-11T16:52:39.063Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/channels/channel-general/messages",
+      "startedAt": "2026-09-11T16:52:39.128Z",
+      "settledAt": "2026-09-11T16:52:39.137Z",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:39.373Z",
+      "settledAt": "2026-09-11T16:52:39.497Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/client-spaces/space-northstar/inbox",
+      "startedAt": "2026-09-11T16:52:39.397Z",
+      "settledAt": "2026-09-11T16:52:39.505Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/dependency-plans",
+      "startedAt": "2026-09-11T16:52:39.397Z",
+      "settledAt": "2026-09-11T16:52:39.544Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/dependency-plans/620cb643-9ccc-455a-bd62-a318dba8d500",
+      "startedAt": "2026-09-11T16:52:39.422Z",
+      "settledAt": "2026-09-11T16:52:39.543Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:40.085Z",
+      "settledAt": "2026-09-11T16:52:40.206Z",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/work-items/99f32a5f-d04b-4319-9056-0c722ee10b5b",
+      "startedAt": "2026-09-11T16:52:40.212Z",
+      "settledAt": "2026-09-11T16:52:40.249Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:40.890Z",
+      "settledAt": "2026-09-11T16:52:41.015Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/client-spaces/space-northstar/inbox",
+      "startedAt": "2026-09-11T16:52:40.913Z",
+      "settledAt": "2026-09-11T16:52:41.019Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/dependency-plans",
+      "startedAt": "2026-09-11T16:52:40.913Z",
+      "settledAt": "2026-09-11T16:52:41.038Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/dependency-plans/620cb643-9ccc-455a-bd62-a318dba8d500",
+      "startedAt": "2026-09-11T16:52:41.117Z",
+      "settledAt": "2026-09-11T16:52:41.139Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/harness/sessions",
+      "startedAt": "2026-09-11T16:52:41.134Z",
+      "settledAt": "2026-09-11T16:52:41.137Z",
+      "status": 503
+    },
+    {
+      "method": "GET",
+      "path": "/api/dependency-plans/620cb643-9ccc-455a-bd62-a318dba8d500",
+      "startedAt": "2026-09-11T16:52:41.145Z",
+      "settledAt": "2026-09-11T16:52:41.162Z",
+      "status": 200
+    }
+  ],
+  "afterCleanup": [
+    {
+      "method": "GET",
+      "path": "/",
+      "startedAt": "2026-09-11T16:52:35.873Z",
+      "settledAt": "2026-09-11T16:52:35.876Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/index-BKAbmEtP.js",
+      "startedAt": "2026-09-11T16:52:35.886Z",
+      "settledAt": "2026-09-11T16:52:35.887Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/index-Fg9WW_ap.css",
+      "startedAt": "2026-09-11T16:52:35.887Z",
+      "settledAt": "2026-09-11T16:52:35.887Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/components-Dymeeunr.js",
+      "startedAt": "2026-09-11T16:52:35.888Z",
+      "settledAt": "2026-09-11T16:52:35.888Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/plus-DS78OIlE.js",
+      "startedAt": "2026-09-11T16:52:35.888Z",
+      "settledAt": "2026-09-11T16:52:35.888Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/shield-check-DWIsRzTk.js",
+      "startedAt": "2026-09-11T16:52:35.888Z",
+      "settledAt": "2026-09-11T16:52:35.888Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/WorkPrerequisites-Cx-tsGUE.js",
+      "startedAt": "2026-09-11T16:52:35.890Z",
+      "settledAt": "2026-09-11T16:52:35.890Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "startedAt": "2026-09-11T16:52:36.005Z",
+      "settledAt": "2026-09-11T16:52:36.005Z",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.svg",
+      "startedAt": "2026-09-11T16:52:36.006Z",
+      "settledAt": "2026-09-11T16:52:36.006Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.svg",
+      "startedAt": "2026-09-11T16:52:36.010Z",
+      "settledAt": "2026-09-11T16:52:36.011Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/session",
+      "startedAt": "2026-09-11T16:52:36.091Z",
+      "settledAt": "2026-09-11T16:52:36.093Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "startedAt": "2026-09-11T16:52:36.103Z",
+      "settledAt": "2026-09-11T16:52:36.105Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/harness/sessions",
+      "startedAt": "2026-09-11T16:52:36.116Z",
+      "settledAt": "2026-09-11T16:52:36.120Z",
+      "status": 503
+    },
+    {
+      "method": "GET",
+      "path": "/api/client-spaces/space-northstar/inbox",
+      "startedAt": "2026-09-11T16:52:36.120Z",
+      "settledAt": "2026-09-11T16:52:36.125Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:36.125Z",
+      "settledAt": "2026-09-11T16:52:36.138Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/events",
+      "startedAt": "2026-09-11T16:52:36.142Z",
+      "settledAt": "2026-09-11T16:52:36.146Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/Budget-Du5eMDxR.js",
+      "startedAt": "2026-09-11T16:52:36.157Z",
+      "settledAt": "2026-09-11T16:52:36.157Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/refresh-cw-DIgEq0zl.js",
+      "startedAt": "2026-09-11T16:52:36.157Z",
+      "settledAt": "2026-09-11T16:52:36.158Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/readiness",
+      "startedAt": "2026-09-11T16:52:36.160Z",
+      "settledAt": "2026-09-11T16:52:36.161Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/budget",
+      "startedAt": "2026-09-11T16:52:36.179Z",
+      "settledAt": "2026-09-11T16:52:36.184Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/work-items",
+      "startedAt": "2026-09-11T16:52:36.208Z",
+      "settledAt": "2026-09-11T16:52:36.218Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/documents",
+      "startedAt": "2026-09-11T16:52:36.223Z",
+      "settledAt": "2026-09-11T16:52:36.231Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/documents/e298cfb1-f8b3-4312-b20b-8e9f25f2e325/accept",
+      "startedAt": "2026-09-11T16:52:36.236Z",
+      "settledAt": "2026-09-11T16:52:36.245Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/requirements",
+      "startedAt": "2026-09-11T16:52:36.248Z",
+      "settledAt": "2026-09-11T16:52:36.261Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/requirements/319f0c03-515b-4ace-a548-e9b07403fa03/decisions",
+      "startedAt": "2026-09-11T16:52:36.264Z",
+      "settledAt": "2026-09-11T16:52:36.284Z",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:36.282Z",
+      "settledAt": "2026-09-11T16:52:36.323Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/client-spaces/space-northstar/inbox",
+      "startedAt": "2026-09-11T16:52:36.282Z",
+      "settledAt": "2026-09-11T16:52:36.327Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/work-items/467545ec-d82b-449c-a56c-4d1aa7b770e4/requirements",
+      "startedAt": "2026-09-11T16:52:36.331Z",
+      "settledAt": "2026-09-11T16:52:36.373Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/work-items",
+      "startedAt": "2026-09-11T16:52:36.377Z",
+      "settledAt": "2026-09-11T16:52:36.386Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/documents",
+      "startedAt": "2026-09-11T16:52:36.389Z",
+      "settledAt": "2026-09-11T16:52:36.396Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/documents/3d54dae9-8bca-406f-b1c0-ab25cff2998e/accept",
+      "startedAt": "2026-09-11T16:52:36.400Z",
+      "settledAt": "2026-09-11T16:52:36.409Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/requirements",
+      "startedAt": "2026-09-11T16:52:36.413Z",
+      "settledAt": "2026-09-11T16:52:36.425Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/requirements/d3332a7c-1e56-4138-b2bc-6295d2661a2d/decisions",
+      "startedAt": "2026-09-11T16:52:36.429Z",
+      "settledAt": "2026-09-11T16:52:36.447Z",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/work-items/99f32a5f-d04b-4319-9056-0c722ee10b5b/requirements",
+      "startedAt": "2026-09-11T16:52:36.450Z",
+      "settledAt": "2026-09-11T16:52:36.489Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.svg",
+      "startedAt": "2026-09-11T16:52:36.550Z",
+      "settledAt": "2026-09-11T16:52:36.550Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:37.032Z",
+      "settledAt": "2026-09-11T16:52:37.116Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/client-spaces/space-northstar/inbox",
+      "startedAt": "2026-09-11T16:52:37.054Z",
+      "settledAt": "2026-09-11T16:52:37.119Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.svg",
+      "startedAt": "2026-09-11T16:52:37.388Z",
+      "settledAt": "2026-09-11T16:52:37.388Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.svg",
+      "startedAt": "2026-09-11T16:52:37.567Z",
+      "settledAt": "2026-09-11T16:52:37.568Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/DependencyPlans-D-DDgS23.js",
+      "startedAt": "2026-09-11T16:52:37.606Z",
+      "settledAt": "2026-09-11T16:52:37.606Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/arrow-left-BQ-lGzWY.js",
+      "startedAt": "2026-09-11T16:52:37.606Z",
+      "settledAt": "2026-09-11T16:52:37.607Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/dependency-plans",
+      "startedAt": "2026-09-11T16:52:37.911Z",
+      "settledAt": "2026-09-11T16:52:37.914Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/engagements/eng-northstar/dependency-plans",
+      "startedAt": "2026-09-11T16:52:38.656Z",
+      "settledAt": "2026-09-11T16:52:38.763Z",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/dependency-plans/620cb643-9ccc-455a-bd62-a318dba8d500",
+      "startedAt": "2026-09-11T16:52:38.768Z",
+      "settledAt": "2026-09-11T16:52:38.787Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/dependency-plans",
+      "startedAt": "2026-09-11T16:52:38.789Z",
+      "settledAt": "2026-09-11T16:52:38.809Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/client-spaces/space-northstar/inbox",
+      "startedAt": "2026-09-11T16:52:38.890Z",
+      "settledAt": "2026-09-11T16:52:38.894Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/dependency-plans",
+      "startedAt": "2026-09-11T16:52:38.894Z",
+      "settledAt": "2026-09-11T16:52:39.036Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:38.912Z",
+      "settledAt": "2026-09-11T16:52:39.035Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/dependency-plans/620cb643-9ccc-455a-bd62-a318dba8d500",
+      "startedAt": "2026-09-11T16:52:39.043Z",
+      "settledAt": "2026-09-11T16:52:39.063Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/channels/channel-general/messages",
+      "startedAt": "2026-09-11T16:52:39.128Z",
+      "settledAt": "2026-09-11T16:52:39.137Z",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:39.373Z",
+      "settledAt": "2026-09-11T16:52:39.497Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/client-spaces/space-northstar/inbox",
+      "startedAt": "2026-09-11T16:52:39.397Z",
+      "settledAt": "2026-09-11T16:52:39.505Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/dependency-plans",
+      "startedAt": "2026-09-11T16:52:39.397Z",
+      "settledAt": "2026-09-11T16:52:39.544Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/dependency-plans/620cb643-9ccc-455a-bd62-a318dba8d500",
+      "startedAt": "2026-09-11T16:52:39.422Z",
+      "settledAt": "2026-09-11T16:52:39.543Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:40.085Z",
+      "settledAt": "2026-09-11T16:52:40.206Z",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/work-items/99f32a5f-d04b-4319-9056-0c722ee10b5b",
+      "startedAt": "2026-09-11T16:52:40.212Z",
+      "settledAt": "2026-09-11T16:52:40.249Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar",
+      "startedAt": "2026-09-11T16:52:40.890Z",
+      "settledAt": "2026-09-11T16:52:41.015Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/client-spaces/space-northstar/inbox",
+      "startedAt": "2026-09-11T16:52:40.913Z",
+      "settledAt": "2026-09-11T16:52:41.019Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/dependency-plans",
+      "startedAt": "2026-09-11T16:52:40.913Z",
+      "settledAt": "2026-09-11T16:52:41.038Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/dependency-plans/620cb643-9ccc-455a-bd62-a318dba8d500",
+      "startedAt": "2026-09-11T16:52:41.117Z",
+      "settledAt": "2026-09-11T16:52:41.139Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/engagements/eng-northstar/harness/sessions",
+      "startedAt": "2026-09-11T16:52:41.134Z",
+      "settledAt": "2026-09-11T16:52:41.137Z",
+      "status": 503
+    },
+    {
+      "method": "GET",
+      "path": "/api/dependency-plans/620cb643-9ccc-455a-bd62-a318dba8d500",
+      "startedAt": "2026-09-11T16:52:41.145Z",
+      "settledAt": "2026-09-11T16:52:41.162Z",
+      "status": 200
+    }
+  ]
+}

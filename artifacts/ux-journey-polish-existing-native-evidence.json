@@ -1,0 +1,106 @@
+{
+  "kind": "existing-native-terminal-evidence",
+  "startedAt": "2026-09-11T16:28:56.002716+00:00",
+  "privateContentSaved": false,
+  "providerRequests": 0,
+  "domainWriteRequests": 0,
+  "temporaryAuthenticationRevoked": true,
+  "sessions": [
+    {
+      "identitySha256": "b888f6a992b1e78ee6507ad0ba770afe3f4e0afe8f8065072801e9edf7a1ae9f",
+      "provider": "codex",
+      "selectedModel": "default",
+      "selectedReasoning": "default",
+      "selectedApprovalPolicy": "default",
+      "status": "idle",
+      "revision": 1,
+      "errorPresent": false,
+      "providerSessionIdentityRecorded": false,
+      "eventCount": 0,
+      "eventHistorySha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "approvalCount": 0,
+      "pendingApprovalCount": 0,
+      "linkedTask": false,
+      "sharesFinalResponses": false,
+      "receipts": []
+    },
+    {
+      "identitySha256": "48b0ed11e0b86c41a57662e21686aa5506ebf63dea6803247dc27db41e4dd6e1",
+      "provider": "codex",
+      "selectedModel": "gpt-6-astra",
+      "selectedReasoning": "low",
+      "selectedApprovalPolicy": "default",
+      "status": "idle",
+      "revision": 3,
+      "errorPresent": false,
+      "providerSessionIdentityRecorded": true,
+      "eventCount": 29,
+      "eventHistorySha256": "16aa174244fcca115d42e883b9b5e66e1e073c2f49b33502609f9b928458b427",
+      "approvalCount": 0,
+      "pendingApprovalCount": 0,
+      "linkedTask": false,
+      "sharesFinalResponses": false,
+      "receipts": [
+        {
+          "turnIdentitySha256": "0bdaba808bb60ee9951bf7169daeea2abbd582f8e9dc82f1197d4efcb2a4e324",
+          "attemptIdentitySha256": "531b127ea2213c1a2512c8f1da984b868afa8e39c3ac47902e577f39f1f1c337",
+          "status": "stopped",
+          "validStoppedReceipt": true,
+          "stoppedBeforeDeadline": true,
+          "providerTurnCompleted": true,
+          "providerCompletionEventCount": 1,
+          "finalResponse": {
+            "bodySha256": "c66f75a01b42847dc32f08de3735a8c43acf28e330a0aff58a3bd982bee2808c",
+            "nonempty": true,
+            "characters": 47,
+            "sourceEventsSha256": "07ac4f6c2d1c32f0c29f9e1a5ae67b3f685f808f72634fa66b8b6a6cd17eb862",
+            "explicitFinalAnswerPhase": true
+          },
+          "normalizedEventCount": 29,
+          "receiptSha256": "12fcdd6b106017a2f35b66d93c11da7db63d90148ff3acb0357725433a7db4e6"
+        }
+      ]
+    },
+    {
+      "identitySha256": "83fcbbcb0be00d1ddf05d2484bd1870c2b26c87d16c35408eb844fe758ee2b26",
+      "provider": "codex",
+      "selectedModel": "default",
+      "selectedReasoning": "default",
+      "selectedApprovalPolicy": "default",
+      "status": "failed",
+      "revision": 3,
+      "errorPresent": true,
+      "providerSessionIdentityRecorded": false,
+      "eventCount": 3,
+      "eventHistorySha256": "c3618a315ccd2b7d95eb0e30efcd834522c01476a615d5aaf15fcd487e7c703c",
+      "approvalCount": 0,
+      "pendingApprovalCount": 0,
+      "linkedTask": false,
+      "sharesFinalResponses": false,
+      "receipts": [
+        {
+          "turnIdentitySha256": "b54349bfa865031006f819af7272446f7487f590710906b990ffde296b7d6b80",
+          "attemptIdentitySha256": "d9bfc992dc765f26de85119901f1d3c7c3901a640c1c0afbb01c067ea3039af1",
+          "status": "stopped",
+          "validStoppedReceipt": true,
+          "stoppedBeforeDeadline": true,
+          "providerTurnCompleted": false,
+          "providerCompletionEventCount": 0,
+          "finalResponse": null,
+          "normalizedEventCount": 3,
+          "receiptSha256": "02267866dc0cb31d36586491e31cb721eaa38f2a225a998d2b372759a5beb797"
+        }
+      ]
+    }
+  ],
+  "budget": {
+    "revision": 169,
+    "availableRuntimeSeconds": 180,
+    "availableGenerations": 0,
+    "activeReservations": 0,
+    "sha256": "e9574b3840033cf572d38956c7d2276bf6277a962b01bd45ca4b72b213696cb9"
+  },
+  "stableDuringRead": true,
+  "finishedAt": "2026-09-11T16:28:56.117693+00:00",
+  "status": "passed"
+}

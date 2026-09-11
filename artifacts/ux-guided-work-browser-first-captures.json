@@ -1,0 +1,36 @@
+{
+  "priorCapturesPreserved": 699,
+  "newCaptures": [
+    {
+      "path": "artifacts/screenshots/ux-guided-work-paths-desktop.png",
+      "sha256": "b5d1c4fb06c328ecd284af2c315d7a55984da74bb2c9fc0e2781d8c4ffa4b860",
+      "testCaptureName": "ux-guided-work-paths-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-conditions-mobile.png",
+      "sha256": "d96cd927532884909666fe4dc3099d7f3eca3a7a8d7d86e366b61138764ffd75",
+      "testCaptureName": "ux-guided-work-conditions-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-evidence-desktop.png",
+      "sha256": "5046eb6ba1667eb13c9852a966fb16b7fb788c8e1c775bb4994934088663e582",
+      "testCaptureName": "ux-guided-work-evidence-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-conditions-desktop.png",
+      "sha256": "e7a6aa9a94ce422522a8092999b16bccda44335be26fd41d7e8a09a3050cc59b",
+      "testCaptureName": "ux-guided-work-conditions-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-paths-mobile.png",
+      "sha256": "1c159d0d0e67768685d3dc29682554af57d73fcd06d18fd4661d2518f0db6d56",
+      "testCaptureName": "ux-guided-work-paths-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-evidence-mobile.png",
+      "sha256": "85c55e35834e75ea2393877cce0f7cd77c7d4a28cefbda6d69d58697bfc08a69",
+      "testCaptureName": "ux-guided-work-evidence-mobile.png"
+    }
+  ],
+  "exitCode": 1
+}

@@ -1,0 +1,36 @@
+{
+  "priorCapturesPreserved": 785,
+  "newCaptures": [
+    {
+      "path": "artifacts/screenshots/ux-guided-work-confirmation-command-1440.png",
+      "sha256": "b6eaa09bf95cbf5da9204284b721c05ac1414a166707cb9f3225fc3da11aa701",
+      "testCaptureName": "ux-guided-work-confirmation-command-1440.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-confirmation-input-390.png",
+      "sha256": "ae441f8d6ab2756f292d6ee5c591624f3398cea281c60ea88c2250f9d570fa14",
+      "testCaptureName": "ux-guided-work-confirmation-input-390.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-confirmation-command-390.png",
+      "sha256": "ae247a1fb2217bc8b19f3996c107c8fdd7d64fdf0ae5a684ae285f4ca5f8e6f5",
+      "testCaptureName": "ux-guided-work-confirmation-command-390.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-confirmation-request-recovery-390.png",
+      "sha256": "75f7f9566c9fa94d4fb00d9b453004252129d5ee1b0cbc1cda6600ef33623dd3",
+      "testCaptureName": "ux-guided-work-confirmation-request-recovery-390.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-confirmation-request-recovery-1440.png",
+      "sha256": "548f24ebd6833731893eea43c749c55ba46aee5d3f972ddc98cc8ae7582e0ef3",
+      "testCaptureName": "ux-guided-work-confirmation-request-recovery-1440.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-confirmation-input-1440.png",
+      "sha256": "8ac9fc6a941ad7b1b14f9fe5b3a6aba4e794e00b9af866a4ef5b10e2993a0eb8",
+      "testCaptureName": "ux-guided-work-confirmation-input-1440.png"
+    }
+  ],
+  "exitCode": 0
+}

@@ -1,10 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useLocation, useSearch } from '@tanstack/react-router';
+import { ArrowRight, CheckCircle2, Clock3, ShieldAlert } from 'lucide-react';
+import { allowedTransitions } from '@coform/domain';
 import { ArtifactVersionSchema, PrerequisiteAcceptanceBindingSchema, WorkReadinessSchema, planningDigest, prerequisiteDecisionPayload, type Decision, type PrerequisiteAcceptanceBindingRef, type PrerequisiteAcceptanceRef, type PrerequisiteObservation, type WorkItem, type WorkReadiness } from '@coform/contracts';
 import { api, errorMessage, type EngagementData } from './api';
-import { BusinessConditions } from './Conditions';
+import { BusinessConditions, currentConditions, passingBusinessEvidence } from './Conditions';
 import { dateTime, ErrorNotice, Loading, Modal } from './components';
 import { mayProposeDependencies } from './dependency-plans';
+import './prerequisite-actions.css';
 
 export const requiresPrerequisiteReview = (work: WorkItem | undefined) => Boolean(work && (work.dependencyIds.length > 0 || work.dependencyPlanBinding));
 
@@ -57,13 +61,13 @@ export function prerequisiteCommand(review: Pick<PrerequisiteReviewState, 'requi
   return { expectedPrerequisiteBindingDigest: review.digest };
 }
 
-export function PrerequisiteReview({ review, work, data, disabled = false }: { review: PrerequisiteReviewState; work: WorkItem | undefined; data: EngagementData; disabled?: boolean }) {
+export function PrerequisiteReview({ review, work, data, disabled = false, onNavigateWork }: { review: PrerequisiteReviewState; work: WorkItem | undefined; data: EngagementData; disabled?: boolean; onNavigateWork?: () => void }) {
   if (!review.required || !work) return null;
   const { query } = review;
   return <section className="prerequisite-review" data-testid="prerequisite-review"><h3>Review prerequisite acceptances</h3>
     {query.error ? <ErrorNotice message={errorMessage(query.error)} retry={() => { void query.refetch(); }} /> : !query.authorityReady || !query.isFetchedAfterMount || query.isPending ? <Loading text="Checking prerequisite acceptance…" /> : query.data ? <>
       <p className="field-help">Work v{work.revision} · business plan v{work.planRevision}. This review concerns exact customer-accepted outcomes, not provider readiness or execution allowance.</p>
-      <PrerequisiteObservations observations={query.data.prerequisites} data={data} />
+      <PrerequisiteObservations observations={query.data.prerequisites} data={data} {...(onNavigateWork ? { renderWorkAction: (work: WorkItem) => <PrerequisiteTaskLink work={work} onNavigate={onNavigateWork} /> } : {})} />
       {query.data.status === 'invalid-plan' ? <p className="info-notice">These prerequisites need an accepted dependency plan before a new start or candidate submission.</p> : query.data.status === 'waiting' ? <p className="info-notice">Prerequisites are waiting for verified customer acceptance. No start is authorized by this view.</p> : query.data.status === 'ready' ? <><p className="field-help">{query.data.prerequisites.length ? 'The server verified these exact acceptance records.' : 'This accepted plan has no remaining prerequisites. Its exact empty selection still needs review.'}</p><details><summary>Exact prerequisite selection</summary><code>{query.data.selectionDigest}</code><p className="field-help">Accepted dependency plan <code>{query.data.dependencyPlanBinding?.revisionId}</code></p></details><label className="release-confirmation"><input type="checkbox" checked={review.confirmed} disabled={disabled || !review.ready} onChange={(event) => review.confirm(event.target.checked)} /><span>I reviewed this exact prerequisite acceptance selection.</span></label></> : null}
       {review.staleReview ? <p className="info-notice">The work or prerequisite selection changed since your review. Review the current exact outcomes again.</p> : null}
       {query.isFetching ? <p className="field-help" role="status">Refreshing current prerequisite authority…</p> : null}
@@ -71,14 +75,44 @@ export function PrerequisiteReview({ review, work, data, disabled = false }: { r
   </section>;
 }
 
-export function PrerequisiteObservations({ observations, data }: { observations: readonly PrerequisiteObservation[]; data: EngagementData }) {
+/** Navigation only: reading another task never authorizes a start or decision. */
+export function PrerequisiteTaskLink({ work, onNavigate, children }: { work: WorkItem; onNavigate?: () => void; children?: ReactNode }) {
+  const location = useLocation();
+  const search = useSearch({ from: '/' });
+  const hash = new URLSearchParams(location.hash);
+  hash.set('work', work.id);
+  return <Link className="text-button prerequisite-task-link" to="/" search={search} hash={hash.toString()} resetScroll={false} aria-label={`Open prerequisite task: ${work.title}`} onClick={event => {
+    if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate?.();
+  }}>{children ?? 'Open prerequisite task'}<ArrowRight size={14} aria-hidden="true" /></Link>;
+}
+
+export function prerequisiteNextAction(work: WorkItem, data: EngagementData): string {
+  if (['completed', 'cancelled'].includes(work.status)) return 'Review its recorded evidence and customer decision. A closed task alone does not establish accepted prerequisites.';
+  const conditions = currentConditions(work, data);
+  if (!conditions.length) return work.businessBinding ? 'Review the exact selected conditions and their source access on this task.' : 'Select accepted business conditions on this task before preparing its deliverable.';
+  if (work.status === 'rework') return 'Review the requested changes and prepare a revised deliverable for independent review.';
+  const artifact = data.artifacts.find(item => item.id === work.artifactVersionId);
+  if (work.artifactVersionId && !artifact) return 'Restore authorized access to its exact deliverable before reviewing it.';
+  if (!artifact) return 'Its assignee needs to prepare a deliverable before an independent human can review it.';
+  if (!artifact.attributionComplete) return 'Prepare a fully attributed deliverable before independent review.';
+  if (!['verifying', 'waiting-for-decision'].includes(work.status)) return 'Review this task’s status and recorded blockers before moving its deliverable into review.';
+  const passing = passingBusinessEvidence(work, artifact, data);
+  const remaining = conditions.filter(({ version }) => !passing.some(item => item.requirementVersion === version.id)).length;
+  return remaining ? `An independent human still needs to verify ${remaining === 1 ? 'one selected condition' : `${remaining} selected conditions`} for this deliverable.` : 'The selected conditions have passing evidence. A human still needs to review and record the customer decision.';
+}
+
+export function PrerequisiteObservations({ observations, data, renderWorkAction }: { observations: readonly PrerequisiteObservation[]; data: EngagementData; renderWorkAction?: (work: WorkItem) => ReactNode }) {
   if (observations.some((item) => !data.workItems.some((work) => work.id === item.workItemId))) return <p className="info-notice">Prerequisite work is unavailable in the current authorized view. Refresh before proceeding.</p>;
   if (!observations.length) return <p className="field-help">No prerequisite edges in this selection.</p>;
   return <div className="prerequisite-list">{observations.map((item) => {
     const work = data.workItems.find((work) => work.id === item.workItemId)!;
     const acceptance = item.acceptance;
-    return <article className="prerequisite-row" key={item.workItemId}><strong>{work.title}</strong><p>{item.status === 'accepted' ? 'Acceptance verified' : item.status === 'incomplete' ? 'Awaiting customer acceptance' : 'Acceptance receipt unavailable'}</p>
-      {acceptance ? <details><summary>Review exact accepted outcome</summary><AcceptedOutcomeDetails key={`${acceptance.decisionId}:${acceptance.decisionDigest}`} acceptance={acceptance} data={data} /></details> : <p className="field-help">{item.status === 'incomplete' ? 'Complete independent business-condition evidence and a human customer decision on this predecessor.' : 'The server could not establish the exact accepted outcome. A completed status alone is insufficient.'}</p>}
+    const owner = data.members.find(member => member.id === work.accountableOwner.id);
+    const assignee = data.members.find(member => member.id === work.assignee.id);
+    const Icon = item.status === 'accepted' ? CheckCircle2 : item.status === 'incomplete' ? Clock3 : ShieldAlert;
+    return <article className="prerequisite-row" key={item.workItemId}><strong>{work.title}</strong><p className={`prerequisite-observation prerequisite-observation-${item.status}`}><Icon size={14} aria-hidden="true" />{item.status === 'accepted' ? 'Acceptance verified' : item.status === 'incomplete' ? 'Awaiting customer acceptance' : 'Acceptance receipt unavailable'}</p>
+      {acceptance ? <details><summary>Review exact accepted outcome</summary><AcceptedOutcomeDetails key={`${acceptance.decisionId}:${acceptance.decisionDigest}`} acceptance={acceptance} data={data} /></details> : <><p className="field-help">{item.status === 'incomplete' ? prerequisiteNextAction(work, data) : 'The server could not establish the exact accepted outcome. A completed status alone is insufficient.'}</p><p className="prerequisite-owner">Accountable: {owner?.name ?? 'Authorized task owner'}{assignee && assignee.id !== owner?.id ? <span>Assigned to {assignee.name}{assignee.kind === 'agent' ? ' · Agent' : ''}</span> : null}</p></>}
+      {renderWorkAction ? <div className="prerequisite-row-action">{renderWorkAction(work)}</div> : null}
     </article>;
   })}</div>;
 }
@@ -148,7 +182,7 @@ export function WorkPrerequisites({ work, data, onPropose }: { work: WorkItem; d
   const query = useWorkReadiness(work);
   const required = requiresPrerequisiteReview(work);
   return <section className="detail-section"><div className="detail-section-heading"><h3>Prerequisites</h3><button className="text-button" disabled={!mayProposeDependencies(work, data)} onClick={onPropose}>Propose dependency change</button></div>
-    {!required ? <p className="section-empty">No prerequisites selected.</p> : query.error ? <ErrorNotice message={errorMessage(query.error)} retry={() => { void query.refetch(); }} /> : !query.authorityReady || !query.isFetchedAfterMount || !query.data ? <Loading text="Checking prerequisites…" /> : <><p className="field-help">{query.data.status === 'ready' ? 'Prerequisite acceptances verified. Starting remains explicit.' : query.data.status === 'invalid-plan' ? 'These prerequisites need an accepted dependency plan before fresh execution.' : 'Waiting for verified customer acceptance of prerequisite work.'}</p><PrerequisiteObservations observations={query.data.prerequisites} data={data} />{work.dependencyPlanBinding ? <p className="field-help">Reviewed dependency plan <code>{work.dependencyPlanBinding.revisionId}</code> · business plan v{work.planRevision}</p> : null}</>}
+    {!required ? <p className="section-empty">No prerequisites selected.</p> : query.error ? <ErrorNotice message={errorMessage(query.error)} retry={() => { void query.refetch(); }} /> : !query.authorityReady || !query.isFetchedAfterMount || !query.data ? <Loading text="Checking prerequisites…" /> : <><p className="field-help">{query.data.status === 'ready' ? 'Prerequisite acceptances verified. Starting remains explicit.' : query.data.status === 'invalid-plan' ? 'These prerequisites need an accepted dependency plan before fresh execution.' : 'Waiting for verified customer acceptance of prerequisite work.'}</p><PrerequisiteObservations observations={query.data.prerequisites} data={data} renderWorkAction={work => <PrerequisiteTaskLink work={work} />} />{work.dependencyPlanBinding ? <p className="field-help">Reviewed dependency plan <code>{work.dependencyPlanBinding.revisionId}</code> · business plan v{work.planRevision}</p> : null}</>}
     {!mayProposeDependencies(work, data) ? <p className="field-help">Ordering changes require proposed, blocked, or rework status and selected accepted business conditions. Ready work first needs an explicit move to Blocked.</p> : null}
     <RetainedPrerequisite binding={work.prerequisiteBinding} data={data} />
   </section>;
@@ -163,12 +197,15 @@ export function WorkStartReview({ work, data, status, onClose, onRecorded, refre
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const review = usePrerequisiteReview(work, data);
   const stale = work.revision !== viewedRevision;
+  const conditions = currentConditions(work, data);
+  const assignee = data.members.find(member => member.id === work.assignee.id);
+  const statusAllowed = allowedTransitions(work.status).includes(status) && conditions.length > 0 && !(status === 'ready' && work.documentTask?.kind === 'suggest-document');
   async function submit(event: React.FormEvent) {
-    event.preventDefault(); if (pending || attempted || stale || !review.allowed) return;
+    event.preventDefault(); if (pending || attempted || stale || !statusAllowed || !review.allowed) return;
     setPending(true); setAttempted(true); setError('');
     try { await api(`/api/work-items/${work.id}`, { method: 'PATCH', body: { expectedRevision: viewedRevision, status, ...prerequisiteCommand(review) } }); await refresh(); if (mounted.current) onRecorded(); }
     catch (cause) { if (mounted.current) setError(`${errorMessage(cause)} Close and refresh work before reviewing another start.`); }
     finally { if (mounted.current) setPending(false); }
   }
-  return <Modal title="Review prerequisites before starting" description={status === 'ready' ? 'Make this exact work revision Ready after reviewing its accepted prerequisites. Execution still requires current authority, capacity and runtime configuration.' : 'Move this work to In progress after reviewing its prerequisites. This status action does not invoke an agent provider.'} onClose={onClose}><form className="stack-form" onSubmit={(event) => { void submit(event); }}><h3>{work.title}</h3><PrerequisiteReview review={review} work={work} data={data} disabled={pending || attempted || stale} />{stale ? <ErrorNotice message="The work changed during this review. Close and inspect its current revision." /> : null}{error ? <ErrorNotice message={error} /> : null}<div className="form-actions"><button type="button" className="button secondary" onClick={onClose}>Cancel</button><button className="button primary" disabled={pending || attempted || stale || !review.allowed}>{pending ? 'Recording…' : status === 'ready' ? 'Make Ready' : 'Mark In progress'}</button></div></form></Modal>;
+  return <Modal title={review.required ? 'Review prerequisites before starting' : 'Review task start'} description={status === 'ready' ? 'Ready means this task can be picked up for execution under its existing permissions and limits.' : 'In progress records that work has started. This status change does not invoke an agent provider.'} onClose={onClose}><form className="stack-form" onSubmit={(event) => { void submit(event); }}><div className="prerequisite-start-summary"><h3>{work.title}</h3><p>Assigned to {assignee?.name ?? 'the current assignee'}{work.assignee.kind === 'agent' ? ' · Agent' : ''} · {conditions.length} {conditions.length === 1 ? 'accepted condition' : 'accepted conditions'}</p><p>{status === 'ready' && work.executionKind === 'engineering' ? 'Request candidate preparation explicitly from Engineering & builds after this task is ready. Making it Ready does not start a build.' : status === 'ready' && work.assignee.kind === 'agent' ? 'The agent may be dispatched when its runtime, execution permission and capacity are available. You will see recorded progress on this task.' : status === 'ready' ? 'The assignee can prepare a deliverable. An independent human reviews it before the customer decision.' : 'Publish the actual deliverable when it is ready for independent review.'}</p><details><summary>Exact task version</summary><p>Work revision {viewedRevision} · business plan v{work.planRevision}</p></details></div><PrerequisiteReview review={review} work={work} data={data} disabled={pending || attempted || stale} onNavigateWork={onClose} />{stale ? <ErrorNotice message="The work changed during this review. Close and inspect its current revision." /> : !statusAllowed ? <ErrorNotice message="This task cannot enter the selected status. Close and review its current status and accepted conditions." /> : null}{error ? <ErrorNotice message={error} /> : null}<div className="form-actions"><button type="button" className="button secondary" onClick={onClose}>Cancel</button><button className="button primary" disabled={pending || attempted || stale || !statusAllowed || !review.allowed}>{pending ? 'Recording…' : status === 'ready' ? 'Make Ready' : 'Mark In progress'}</button></div></form></Modal>;
 }

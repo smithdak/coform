@@ -102,7 +102,7 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 1000 }, { name: 
       await expect(fixture.surface).toHaveAttribute('inert', '');
       // Backwards and forwards Tab stay inside the modal, then Escape closes it.
       await page.keyboard.press('Shift+Tab');
-      await expect(close).not.toBeFocused();
+      await expect(panel.locator('.work-secondary-section > summary').filter({ hasText: 'Task settings' })).toBeFocused();
       expect(await panel.evaluate(element => element.contains(document.activeElement))).toBe(true);
       await page.keyboard.press('Tab');
       await expect(close).toBeFocused();
@@ -111,7 +111,7 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 1000 }, { name: 
       await expect(page.getByRole('heading', { name: 'Inbox', exact: true })).toHaveCount(1);
       await expect(fixture.surface).not.toHaveAttribute('inert', '');
     }
-    await page.screenshot({ path: `artifacts/screenshots/inbox-task-panel-${mobile ? 'mobile' : 'desktop'}.png`, fullPage: true });
+    await page.screenshot({ path: `artifacts/screenshots/ux-journey-polish-inbox-task-panel-${mobile ? 'mobile' : 'desktop'}.png`, fullPage: true });
     const deepLink = page.url();
     if (mobile) await page.keyboard.press('Escape'); else await close.click();
     await expect(panel).toHaveCount(0);

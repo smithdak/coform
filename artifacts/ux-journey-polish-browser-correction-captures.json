@@ -1,0 +1,276 @@
+{
+  "priorCapturesPreserved": 565,
+  "newCaptures": [
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-personal-reading-restored-1440.png",
+      "sha256": "b212c5def51940480c3c4cfac4d0b8155d78d2437a34e86edca6e21105533cc5",
+      "testCaptureName": "ux-journey-polish-personal-reading-restored-1440.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-execution-context.png",
+      "sha256": "55ea3034f6682d932d4f546310b5b5e0c6de00e8db5ab39de1fce4464370fc59",
+      "testCaptureName": "execution-context.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-conversation-desktop.png",
+      "sha256": "39005dd00635054c5b6dabe9ec6f50a71989e6468cfd419ab2e55edbda190f46",
+      "testCaptureName": "ux-journey-polish-full-conversation-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-board-zoom-reflow.png",
+      "sha256": "0e8db4a93e9ffef1bfd14a393802d668a0d22466a4987ba64542bdaa32cf33b3",
+      "testCaptureName": "ux-journey-polish-full-board-zoom-reflow.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-documents-zoom-reflow.png",
+      "sha256": "c54d6e50dd5e475cdbe33654e2b414c3c699aad14094978f47b89db077c66774",
+      "testCaptureName": "ux-journey-polish-full-documents-zoom-reflow.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-code-zoom-reflow.png",
+      "sha256": "f20d7b5a3de7140b40a3be2c765980e2ed426ffd418d6d8e84a86bea42eb057a",
+      "testCaptureName": "ux-journey-polish-full-code-zoom-reflow.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-condition-definition-desktop.png",
+      "sha256": "386896def13eb7126f6a5186c2600c88227c69d0a813895dbc6d52f107a94fb5",
+      "testCaptureName": "condition-definition-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-releases-mobile.png",
+      "sha256": "04e9818813c668d09c91084ad9030a8ee38b2696d7308787a006ef976c783c86",
+      "testCaptureName": "ux-journey-polish-full-releases-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-condition-customer-decision-mobile.png",
+      "sha256": "06a61bfbf054117e6a077dad08646b13db886a1646c3a39d81f0b5f11b017e52",
+      "testCaptureName": "condition-customer-decision-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-document-agent-proposal-applied.png",
+      "sha256": "200f08c2bda6d873ba86d6e21afac252281f8cb9d804249076c38a8e8d378568",
+      "testCaptureName": "ux-journey-polish-document-agent-proposal-applied.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-inbox-desktop.png",
+      "sha256": "9079ec220a3459e30f7953735016c6c7b626e37c0413151917ca3d05f97ca2fd",
+      "testCaptureName": "ux-journey-polish-full-inbox-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-session-inputs-720.png",
+      "sha256": "e0c40c3ee7554eb9321776e98dc45f3a64053dab67072a660611561159c2a062",
+      "testCaptureName": "ux-journey-polish-session-inputs-720.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-document-agent-request-mobile.png",
+      "sha256": "f54c18e0c62ec10bba8a3d2c9c870053967f5922f2ca6d4d3c8f22b259321fe2",
+      "testCaptureName": "ux-journey-polish-document-agent-request-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-inbox-mobile.png",
+      "sha256": "8764a2371de38a95bd43c1a4b323db8b944ea71e322bd27c94e7f76d08a1f247",
+      "testCaptureName": "ux-journey-polish-full-inbox-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-inbox-task-panel-mobile.png",
+      "sha256": "33a36edaded7872e80559903aae40f6c4ec9f764ac0e8e7b6f0f19715f5b0c4f",
+      "testCaptureName": "ux-journey-polish-inbox-task-panel-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-execution-allowance-mobile.png",
+      "sha256": "3703b18f1aaf11ea1d24cb25cb2a13ab2b25214a46fd745a0420da1ca78b9f3f",
+      "testCaptureName": "execution-allowance-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-releases-zoom-reflow.png",
+      "sha256": "e2e96fe1dbe87daf10e2f6172d70927a83c8272716f13c764fbf4a60e9bec365",
+      "testCaptureName": "ux-journey-polish-full-releases-zoom-reflow.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-overview-zoom-reflow.png",
+      "sha256": "65264c4d3898585e0844d06399af2d7fdba5ef3c24c979e63c82d13e396e7b75",
+      "testCaptureName": "ux-journey-polish-full-overview-zoom-reflow.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-overview-mobile.png",
+      "sha256": "9f56403562ca8621168c35d1ad9cc0860a12c37f6925312f50def253fcbeb0d4",
+      "testCaptureName": "ux-journey-polish-full-overview-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-documents-mobile.png",
+      "sha256": "d4245c37ea3f66662e76243b74edab6eb84ef3e1ad49137acfc4f39b060db45a",
+      "testCaptureName": "ux-journey-polish-full-documents-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-conversation-zoom-reflow.png",
+      "sha256": "3bfb4f26a088feea7a5a701bd99013f8c2f390d99361f5228bfb216b27d952cd",
+      "testCaptureName": "ux-journey-polish-full-conversation-zoom-reflow.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-ux-journey-polish-personal-history-restored-390.png",
+      "sha256": "8ad086422d43aed25332bd899b630f81fa182aac2b6049bb9c24defc8e28be43",
+      "testCaptureName": "ux-journey-polish-personal-history-restored-390.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-releases-desktop.png",
+      "sha256": "4ce8b943f293803809979b924cbe61ec17d41daf177bb9e586624280f7670893",
+      "testCaptureName": "ux-journey-polish-full-releases-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-ux-document-work-link-mobile.png",
+      "sha256": "0dfbb8d1705edb8473fe27d89a5d0a2d91ed6ba426e3c2baac248097f24fa877",
+      "testCaptureName": "ux-document-work-link-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-code-desktop.png",
+      "sha256": "47924852f9e9cc673c624ba9b1e26edf1348c436a5d00c24ac6b2da18ddfa844",
+      "testCaptureName": "ux-journey-polish-full-code-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-work-mobile.png",
+      "sha256": "9a431c489f60470fe72ff707359d05f59a281a39f6525331ccc5e3f9ff2df7ad",
+      "testCaptureName": "ux-journey-polish-full-work-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-execution-allowance.png",
+      "sha256": "8cb53eb77a952dab02ed38c7efec105803bda559cb249e90b8097412686be548",
+      "testCaptureName": "execution-allowance.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-collaboration-message-focus-verified.png",
+      "sha256": "2209fd5ea8a394582daa029022ee625e1b2d3c33cfd4d69977bbad11eff2c483",
+      "testCaptureName": "ux-journey-polish-collaboration-message-focus-verified.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-personal-stale-status-390.png",
+      "sha256": "a2f097754e2314984c881166a4c1d2c832079ad7702bc0042f3cfeaeb578e465",
+      "testCaptureName": "ux-journey-polish-personal-stale-status-390.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-ux-journey-polish-personal-history-restored-1440.png",
+      "sha256": "4c59774cc58d4e5e83de0f35c09c8eafdd27a3da4a8722ba77b00e76d424574c",
+      "testCaptureName": "ux-journey-polish-personal-history-restored-1440.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-ux-journey-polish-collaboration-versions-verified-mobile.png",
+      "sha256": "9c68e8e050f502c1165b6bbcd4bbcce92f0572c297e803af092646197c91382f",
+      "testCaptureName": "ux-journey-polish-collaboration-versions-verified-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-personal-stale-status-1440.png",
+      "sha256": "ac97c5bf941eefddef916baf8e143d735035703c4dd3aa32e14c978e4d8ce04a",
+      "testCaptureName": "ux-journey-polish-personal-stale-status-1440.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-dependency-mobile.png",
+      "sha256": "92d259f4823995d01b86c53092eab6f973f99f82bc3aec64ddf85b5832a41835",
+      "testCaptureName": "dependency-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-board-desktop.png",
+      "sha256": "28e7d78edc198720b71f87b094e8b1fa2d93e6a722dcf38770fcf11f261d79fc",
+      "testCaptureName": "ux-journey-polish-full-board-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-inbox-zoom-reflow.png",
+      "sha256": "c735f7a9facb5d6dff620d436515b238698c709490eb52c0c741a5ba7714cdfc",
+      "testCaptureName": "ux-journey-polish-full-inbox-zoom-reflow.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-document-discussion-mobile.png",
+      "sha256": "5876fa301e39c5ae2b42b0753f2bff3c871c59a1f8df383f4acd711f887081af",
+      "testCaptureName": "ux-journey-polish-document-discussion-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-dependency-checking-closed.png",
+      "sha256": "d7c2eac3971b0384d4513f24932e153c874e30a357fe5a2678e81a5fe7e043e8",
+      "testCaptureName": "ux-journey-polish-dependency-checking-closed.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-ux-document-work-link-desktop.png",
+      "sha256": "4898a61b5ab9d9b28a79f089519eae7f6efe023b1ac9c6ab30713386fe2ccd1f",
+      "testCaptureName": "ux-document-work-link-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-board-mobile.png",
+      "sha256": "258d4b299697e7900e88627a87756dc5a5075dd6dee24838e28851d91234b44b",
+      "testCaptureName": "ux-journey-polish-full-board-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-personal-reading-restored-390.png",
+      "sha256": "7ab50068a1e4c80a3ac2afc4a6c185718a889ef61245e8578f3470ed332ad9b0",
+      "testCaptureName": "ux-journey-polish-personal-reading-restored-390.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-conversation-mobile.png",
+      "sha256": "6dd3c9ccf9a0ec9e05eb7f323b8db25962f01d99422e7b32176b990ab2e01336",
+      "testCaptureName": "ux-journey-polish-full-conversation-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-overview-desktop.png",
+      "sha256": "722e3bee00fd0914beaad922b93321e0df3e668039796ceb266db5ff08926149",
+      "testCaptureName": "ux-journey-polish-full-overview-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-work-zoom-reflow.png",
+      "sha256": "8bed50b9a36623559f1397f2d45395ccde47155723d638057458af5a75762655",
+      "testCaptureName": "ux-journey-polish-full-work-zoom-reflow.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-dependency-accepted-outcome.png",
+      "sha256": "e65c8d1322379a5f84cb5883d174c0ad004ecbdeee118cf9394629b48b4f472d",
+      "testCaptureName": "dependency-accepted-outcome.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-dependency-desktop.png",
+      "sha256": "b516589fc5fe0a943d26b8149ccfa95a28db0c287a45586d941667d580f78cce",
+      "testCaptureName": "dependency-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-dependency-checking-unchanged.png",
+      "sha256": "e861f080f3293324fbff4602eda9422bf6a7994687ebe608045bab03b94600b2",
+      "testCaptureName": "ux-journey-polish-dependency-checking-unchanged.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-condition-customer-decision-desktop.png",
+      "sha256": "7b910e3736509a5c022a6bb12361f126519f727db38fba479e7121603bf18b7e",
+      "testCaptureName": "condition-customer-decision-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-correction-condition-definition-mobile.png",
+      "sha256": "929045866a5afca17e04a7a0b2a8dbfaa7ccf1cabc865ef28dc648a6f21a3058",
+      "testCaptureName": "condition-definition-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-documents-desktop.png",
+      "sha256": "ff84f7a986efb9d7560cf1e1bfe106d9f0f4b0ad1652dd61c1f5851945f4fd8e",
+      "testCaptureName": "ux-journey-polish-full-documents-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-document-agent-request-desktop.png",
+      "sha256": "9c1d8382096ca6c66a58d60444753cdfc70be728d9629381337cbec7dfa51967",
+      "testCaptureName": "ux-journey-polish-document-agent-request-desktop.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-code-mobile.png",
+      "sha256": "f4b57e31fb53c8ef752a8f27325fb6d3bccf20a41d3c6b4986d532517447eade",
+      "testCaptureName": "ux-journey-polish-full-code-mobile.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-dependency-checking-unavailable.png",
+      "sha256": "566f190a5e74bae11a640a5d8665f5b8b040cf216f5c41f12db915c2fcbd991c",
+      "testCaptureName": "ux-journey-polish-dependency-checking-unavailable.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-session-inputs-390.png",
+      "sha256": "2b1212c9e7a5bb07593acf4f93ccd4ea1fb61d572183283455791a9731b7f6e8",
+      "testCaptureName": "ux-journey-polish-session-inputs-390.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-work-desktop.png",
+      "sha256": "c5c0b16cbe35bb3656b48b833788c1187570d19ece8e8a87c1212cc9e657ce49",
+      "testCaptureName": "ux-journey-polish-full-work-desktop.png"
+    }
+  ],
+  "exitCode": 1
+}

@@ -2,6 +2,7 @@ import { openWorkspaceView } from './workspace-navigation';
 import { test, expect, type BrowserContext, type Page, type Request as BrowserRequest } from '@playwright/test';
 import { serve, type ServerType } from '@hono/node-server';
 import { randomUUID } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../apps/api/src/app.js';
@@ -19,14 +20,16 @@ const tokens = { alex: 'dependency-alex-token-123456', jordan: 'dependency-jorda
 let database: Database; let server: ServerType; let apiUrl: string; let serviceToken: string;
 const contexts: BrowserContext[] = []; const releases: (() => void)[] = [];
 const activeRequests = new Set<Promise<Response>>();
+let requestDiagnostics: Array<{ method: string; path: string; startedAt: string; settledAt?: string; status?: number; failed?: boolean }> = [];
 test.beforeEach(async () => {
-  test.setTimeout(90_000); database = await createDatabase(); serviceToken = randomUUID();
+  test.setTimeout(90_000); requestDiagnostics = []; database = await createDatabase(); serviceToken = randomUUID();
   let app: Awaited<ReturnType<typeof createApp>> | undefined;
   server = await new Promise<ServerType>(done => {
     const running = serve({ hostname: '127.0.0.1', port: 0, fetch: request => {
       if (!app) return new Response('Starting', { status: 503 });
+      const diagnostic = { method: request.method, path: new URL(request.url).pathname, startedAt: new Date().toISOString() } as (typeof requestDiagnostics)[number]; requestDiagnostics.push(diagnostic);
       const response = Promise.resolve(app.fetch(request)); activeRequests.add(response);
-      void response.then(() => activeRequests.delete(response), () => activeRequests.delete(response)); return response;
+      void response.then(result => { diagnostic.settledAt = new Date().toISOString(); diagnostic.status = result.status; activeRequests.delete(response); }, () => { diagnostic.settledAt = new Date().toISOString(); diagnostic.failed = true; activeRequests.delete(response); }); return response;
     } }, () => done(running));
   });
   const address = server.address(); if (!address || typeof address === 'string') throw new Error('The isolated API did not listen');
@@ -36,12 +39,15 @@ test.beforeEach(async () => {
     webDistDir: resolve(dirname(fileURLToPath(import.meta.url)), '../apps/web/dist'),
   });
 });
-test.afterEach(async () => {
+test.afterEach(async ({}, testInfo) => {
+  const diagnosticCase = /background plan refresh handles (unchanged|changed|closed|unavailable) review/.exec(testInfo.title)?.[1];
+  const beforeCleanup = structuredClone(requestDiagnostics);
   for (const release of releases.splice(0)) release();
   for (const context of contexts.splice(0)) await context.close();
   if (server) await new Promise<void>((done, reject) => { server.close(error => error ? reject(error) : done()); if ('closeAllConnections' in server) server.closeAllConnections(); });
   await Promise.allSettled([...activeRequests]);
   await database?.close();
+  if (diagnosticCase) await writeFile(`artifacts/ux-journey-polish-dependency-${diagnosticCase}-requests.json`, JSON.stringify({ kind: 'isolated-fixture-request-diagnostics', testStatus: testInfo.status, recordsContain: 'method, URL path, start/settle timestamp, response status only; no headers, credentials, or bodies', beforeCleanup, afterCleanup: requestDiagnostics }, null, 2) + '\n');
 });
 async function login(context: BrowserContext, token: string, errors: string[]) {
   contexts.push(context); const page = await context.newPage(); page.setDefaultTimeout(15_000); page.setDefaultNavigationTimeout(15_000);
@@ -73,11 +79,16 @@ async function openWork(page: Page, work: Pick<WorkItem, 'title'>) {
   await page.locator('.work-card').filter({ has: page.getByRole('heading', { name: work.title, exact: true }) }).click();
   await expect(page.locator('.work-detail').getByRole('heading', { name: work.title, exact: true })).toBeVisible();
 }
+async function openTaskSection(page: Page, title: 'Task settings' | 'Context & activity') {
+  const summary = page.locator('.work-detail summary').filter({ hasText: new RegExp(`^${title}$`) });
+  if (!await summary.evaluate(element => (element.parentElement as HTMLDetailsElement).open)) await summary.click();
+}
 async function propose(page: Page, changes: { work: WorkItem; dependencies: WorkItem[] }[], reason: string) {
   // Fixture setup uses real public commands; wait until the human's rendered
   // snapshot has their exact resulting revisions before capturing a plan draft.
   for (const { work } of changes) {
     await openWork(page, work);
+    await openTaskSection(page, 'Task settings');
     await expect(page.locator('.detail-properties > div').filter({ has: page.getByText('Revision', { exact: true }) }).locator('strong')).toHaveText(new RegExp(`^${work.revision}\\s+·`));
   }
   await openWorkspaceView(page, 'Board');
@@ -164,7 +175,8 @@ test('two humans review A→B→C, accepted evidence unlocks only B, and an unco
   await jordan.getByRole('dialog').getByRole('button', { name: 'Close dialog' }).click();
   const plannedB = await currentWork(alex, b.workItem.id); expect(plannedB.status).toBe('proposed'); expect(plannedB.businessBinding?.requirements).toEqual(b.workItem.businessBinding?.requirements);
   expect(plannedB.planRevision).toBe(b.workItem.planRevision + 1);
-  await openWork(jordan, plannedB); await expect(jordan.locator('.work-detail')).toContainText('Awaiting customer acceptance');
+  await openWork(jordan, plannedB); await openTaskSection(jordan, 'Context & activity'); await expect(jordan.locator('.work-detail')).toContainText('Awaiting customer acceptance');
+  await openTaskSection(jordan, 'Task settings');
   await jordan.locator('.work-detail').getByRole('combobox', { name: 'Status', exact: true }).selectOption('ready');
   await expect(modal(jordan, 'Review prerequisites before starting').getByRole('button', { name: 'Make Ready', exact: true })).toBeDisabled();
   await jordan.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click();
@@ -174,7 +186,7 @@ test('two humans review A→B→C, accepted evidence unlocks only B, and an unco
   const ready = await read<WorkReadiness>(alex, `/api/work-items/${b.workItem.id}/readiness`);
   expect(ready.status).toBe('ready'); expect(ready.prerequisites[0]?.acceptance).toMatchObject({ artifactVersionId: candidateA.artifact.id, artifactDigest: candidateA.artifact.digest, work: { completedWorkRevision: completedA.revision, decisionWorkRevision: completedA.revision - 1 } });
   expect((await read<WorkReadiness>(alex, `/api/work-items/${c.workItem.id}/readiness`)).status).toBe('waiting');
-  await openWork(jordan, plannedB); await jordan.locator('.work-detail').getByRole('combobox', { name: 'Status', exact: true }).selectOption('ready');
+  await openWork(jordan, plannedB); await openTaskSection(jordan, 'Task settings'); await jordan.locator('.work-detail').getByRole('combobox', { name: 'Status', exact: true }).selectOption('ready');
   const start = modal(jordan, 'Review prerequisites before starting');
   await start.getByText('Review exact accepted outcome', { exact: true }).click();
   await expect(start).toContainText(candidateA.artifact.id); await start.getByRole('button', { name: 'Read accepted deliverable', exact: true }).click();
@@ -188,6 +200,7 @@ test('two humans review A→B→C, accepted evidence unlocks only B, and an unco
   const { binding } = await read<{ binding: PrerequisiteAcceptanceBinding }>(alex, `/api/prerequisite-bindings/${readyB.prerequisiteBinding!.id}`);
   expect(binding.selectionDigest).toBe(ready.selectionDigest); expect(binding.selection.prerequisites[0]?.artifactVersionId).toBe(candidateA.artifact.id);
   expect((await read<BudgetProjection>(alex, '/api/engagements/eng-northstar/budget')).budget).toEqual(budgetBefore);
+  await openTaskSection(jordan, 'Context & activity');
   await jordan.getByRole('button', { name: 'Read retained prerequisites', exact: true }).click();
   const retained = jordan.locator('.retained-prerequisite');
   await expect(retained).toContainText(binding.id); await expect(retained).toContainText('Acceptance verified');
@@ -222,7 +235,7 @@ test('removing the last edge still requires an empty-selection review and cannot
   await expect(alex.getByTestId('dependency-plan-diff')).toContainText('Removed prerequisites'); await acceptPlan(alex, removal);
   await alex.getByRole('dialog').getByRole('button', { name: 'Close dialog' }).click();
   const removed = await currentWork(alex, b.workItem.id); expect(removed.dependencyIds).toEqual([]); expect(removed.prerequisiteBinding).toBeUndefined(); expect(removed.status).toBe('rework'); expect(removed.dependencyPlanBinding?.revisionId).toBe(removal.revision.id);
-  await openWork(alex, removed); await alex.locator('.work-detail').getByRole('combobox', { name: 'Status', exact: true }).selectOption('running');
+  await openWork(alex, removed); await openTaskSection(alex, 'Task settings'); await alex.locator('.work-detail').getByRole('combobox', { name: 'Status', exact: true }).selectOption('running');
   const start = modal(alex, 'Review prerequisites before starting');
   await expect(start).toContainText('Its exact empty selection still needs review.'); await expect(start.getByRole('button', { name: 'Mark In progress', exact: true })).toBeDisabled();
   await start.getByRole('checkbox', { name: 'I reviewed this exact prerequisite acceptance selection.', exact: true }).check();
@@ -292,5 +305,60 @@ test('revocation during an authorized plan read cannot restore private dependenc
   await expect(jordan.getByRole('heading', { name: a.workItem.title, exact: true })).toHaveCount(0);
   expect((await jordan.request.get(apiUrl + path)).status()).toBe(403);
   const still = await read<DependencyPlanDetail>(alex, path); expect(still.revision).toEqual(proposed.revision); expect(still.decision).toBeUndefined();
+  expect(errors).toEqual([]);
+});
+
+
+for (const scenario of ['unchanged', 'changed', 'closed', 'unavailable'] as const) test(`a decision made during background plan refresh handles ${scenario} review`, async ({ browser }) => {
+  const changeWork = scenario === 'changed';
+  const errors: string[] = [];
+  const page = await login(await browser.newContext({ viewport: { width: 1440, height: 1000 } }), tokens.alex, errors);
+  const a = await createWork(page, 'Refresh source'); const b = await createWork(page, 'Refresh dependent');
+  const proposed = await propose(page, [{ work: b.workItem, dependencies: [a.workItem] }], 'Only this exact ordering is proposed for the background-refresh regression.');
+  const dialog = modal(page, 'Review plan revision');
+  const reason = 'I explicitly reviewed this exact ordering before its unchanged background refresh.';
+  await dialog.getByRole('textbox', { name: 'Plan decision reason', exact: true }).fill(reason);
+  await dialog.getByRole('checkbox', { name: 'I approve this exact ordering change for all listed work.', exact: true }).check();
+  const path = `/api/dependency-plans/${proposed.revision.id}`;
+  let release!: () => void; const hold = new Promise<void>(done => { release = done; }); releases.push(release);
+  let entered = false; let handled!: () => void; const finished = new Promise<void>(done => { handled = done; });
+  await page.route('**' + path, async route => {
+    try {
+      const response = await route.fetch(); expect(response.status()).toBe(200); entered = true; await hold;
+      if (scenario === 'unavailable') await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'The current authorized plan read is unavailable.' }) });
+      else await route.fulfill({ response });
+    } finally { handled(); }
+  }, { times: 1 });
+  const posts: unknown[] = [];
+  page.on('request', request => { if (request.method() === 'POST' && request.url().endsWith(path + '/decisions')) posts.push(request.postDataJSON()); });
+  // A real teammate event invalidates the plan query while leaving its reviewed
+  // ordering unchanged. The current request is held after its authorized read.
+  await command(page, '/api/channels/channel-general/messages', 'POST', { body: 'Synthetic background update for the exact plan-refresh regression.' });
+  await expect.poll(() => entered).toBe(true);
+  await dialog.getByRole('button', { name: 'Record plan decision', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Checking revision…', exact: true })).toBeDisabled();
+  expect(posts).toHaveLength(0);
+  if (changeWork) {
+    const current = await currentWork(page, b.workItem.id);
+    await command(page, `/api/work-items/${current.id}`, 'PATCH', { expectedRevision: current.revision, assigneeId: 'human-jordan' });
+    await expect(dialog).toContainText('Work or the accepted plan changed since this proposal.');
+  }
+  await page.screenshot({ path: `artifacts/screenshots/ux-journey-polish-dependency-checking-${scenario}.png`, fullPage: true });
+  if (scenario === 'closed') { await dialog.getByRole('button', { name: 'Close dialog', exact: true }).click(); await expect(dialog).toHaveCount(0); }
+  release(); await finished;
+  if (scenario === 'closed' || scenario === 'unavailable') {
+    if (scenario === 'unavailable') await expect(dialog.getByRole('alert')).toContainText('Request failed (503)');
+    await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+    expect(posts).toHaveLength(0); expect((await read<DependencyPlanDetail>(page, path)).decision).toBeUndefined();
+  } else if (changeWork) {
+    await expect(dialog).toContainText('The reviewed plan or its current sources changed. No decision was sent.');
+    expect(posts).toHaveLength(0);
+    expect((await read<DependencyPlanDetail>(page, path)).decision).toBeUndefined();
+    await expect(dialog.getByRole('textbox', { name: 'Plan decision reason', exact: true })).toHaveValue(reason);
+  } else {
+    await expect(dialog.getByTestId('dependency-plan-decision')).toContainText('Plan accepted');
+    expect(posts).toEqual([{ expectedRevisionDigest: proposed.revision.digest, outcome: 'accepted', reason }]);
+    expect((await read<DependencyPlanDetail>(page, path)).decision?.outcome).toBe('accepted');
+  }
   expect(errors).toEqual([]);
 });

@@ -1,0 +1,51 @@
+{
+  "method": "Independent manual Impeccable Operate review, source/test inspection and isolated agent-browser/Playwright desktop/mobile evidence.",
+  "targets": [
+    "apps/web/src/Documents.tsx",
+    "apps/web/src/conversation-components.tsx",
+    "apps/web/src/Conversation.tsx",
+    "apps/web/src/Work.tsx",
+    "apps/web/src/ArtifactPreview.tsx"
+  ],
+  "scope": "Existing collaboration navigation, message editing, accepted-version discovery, task review and readable modals. No new delivery features or installed mutations.",
+  "detector": {
+    "status": "unavailable",
+    "reason": "/tmp/coform-impeccable/scripts is absent. Context loading was already attempted in the parent session; not rerun."
+  },
+  "baseline": "artifacts/ux-journey-polish-collaboration-baseline.json",
+  "findings": [
+    {
+      "id": "C1",
+      "priority": "P1",
+      "problem": "Versions opens its history outside the visible document viewport without a visible transition or accessible expanded state.",
+      "evidence": {
+        "desktopHistoryTop": 1733.3125,
+        "desktopViewportHeight": 1000,
+        "mobileHistoryTop": 2384.421875,
+        "mobileViewportHeight": 844,
+        "ariaExpanded": null
+      },
+      "resolution": "Existing history moves directly below the toolbar. Expanded state identifies the region, its heading receives focus, and Close versions returns to its opener. Downloads and revision records are unchanged.",
+      "state": "implemented-awaiting-built-verification"
+    },
+    {
+      "id": "C2",
+      "priority": "P1",
+      "problem": "Opening/backing out of a document and opening/cancelling message editing drop keyboard focus onto BODY.",
+      "evidence": "All six measured transitions left document.activeElement at BODY in the baseline.",
+      "resolution": "Document entry focuses its heading once, return restores the library row or search fallback, and explicit message editing focuses its input and restores its trigger when the interaction finishes in that editor.",
+      "state": "implemented-awaiting-built-verification"
+    }
+  ],
+  "preservedStrengths": [
+    "Current desktop/mobile screenshots confirm task next-step actions explain independent review eligibility and retain explicit review controls.",
+    "Current desktop/mobile artifact modals present readable prose, keep original source collapsed, and fit the viewport.",
+    "Existing durable-message and document-suggestion tests exercise uncertainty, conflicts and authorization."
+  ],
+  "limits": [
+    "Manual review is bounded to the named collaboration flows; it is not whole-product accessibility certification.",
+    "The fixture uses synthetic sample records and no connected provider.",
+    "Two baseline helper selector mistakes were corrected before the completed capture pass; no application source was changed to satisfy those selectors."
+  ],
+  "reviewSurfaceEvidence": "artifacts/ux-journey-polish-collaboration-review-surfaces.json"
+}

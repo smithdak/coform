@@ -1,0 +1,33 @@
+.session-approval { padding: 0; border: 0; border-radius: 12px; background: transparent; scroll-margin-block: 16px; }
+.session-approval > .resolution-guide { margin: 0; }
+.session-approval .resolution-heading h3 { overflow-wrap: anywhere; text-wrap: pretty; }
+.session-approval .session-approval-instruction { margin: 0 0 16px; font-weight: 550; }
+.session-approval-context { display: grid; gap: 12px; margin: 16px 0; }
+.session-approval-context dt { margin-bottom: 4px; color: var(--guide-text); font-size: 13px; line-height: 1.5; }
+.session-approval-context dd { margin: 0; min-width: 0; }
+.session-approval-context code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.6 ui-monospace, monospace; }
+.session-approval .session-approval-question { min-width: 0; margin: 20px 0 0; padding: 0; border: 0; }
+.session-approval-question legend { width: 100%; margin-bottom: 10px; padding: 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.session-approval-choices { display: grid; gap: 0; }
+.session-approval-choices label { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; margin: 0; padding: 10px 8px; border-radius: 6px; cursor: pointer; }
+.session-approval-choices label:hover, .session-approval-choices label:has(:checked) { background: var(--surface); }
+.session-approval-choices input[type="radio"] { flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: var(--green); }
+.session-approval-choices label:has(:disabled) { cursor: default; }
+.session-approval-choices span { min-width: 0; overflow-wrap: anywhere; }
+.session-approval-question textarea { width: 100%; min-height: 84px; max-height: 240px; resize: vertical; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; line-height: 1.6; }
+.session-approval-question select { min-height: 44px; }
+.session-approval .session-approval-progress { margin: 16px 0 12px; color: var(--guide-text); }
+.session-approval .session-approval-record { margin-top: 14px; }
+.session-approval-record > summary { min-height: 44px; padding: 11px 0; }
+.session-approval .session-approval-actions { margin-top: 16px; }
+.session-draft-disclosure { flex-shrink: 0; min-width: 0; width: 100%; }
+.session-draft-disclosure > summary { max-width: 848px; min-height: 48px; margin: 0 auto; padding: 14px 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.5; cursor: pointer; }
+.session-draft-disclosure .session-composer { margin: 0 auto; }
+.session-draft-disclosure:not([data-waiting="true"]) > summary { display: none; }
+.session-attention .button { min-height: 44px; }
+@media (max-width: 760px) {
+  .session-approval .resolution-guide { padding: 16px 14px; }
+  .session-approval-question :is(textarea, select) { font-size: 16px; }
+  .session-approval .session-approval-actions > .button { flex: 1 1 auto; justify-content: center; }
+  .session-draft-disclosure > summary { padding-inline: 16px; }
+}

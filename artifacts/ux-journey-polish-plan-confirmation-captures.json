@@ -1,0 +1,16 @@
+{
+  "priorCapturesPreserved": 619,
+  "newCaptures": [
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-dependency-checking-changed.png",
+      "sha256": "7310c44d47e68708190c41068cfcbafc6426c328566ee17102d4b91e0a70792f",
+      "testCaptureName": "ux-journey-polish-dependency-checking-changed.png"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-plan-confirmation-ux-journey-polish-dependency-checking-unchanged.png",
+      "sha256": "19554ad2ee33a2e6eefd5c538c5ad47527d5a3c8b0eefd9001e3d399872cd419",
+      "testCaptureName": "ux-journey-polish-dependency-checking-unchanged.png"
+    }
+  ],
+  "exitCode": 0
+}

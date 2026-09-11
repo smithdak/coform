@@ -24,25 +24,30 @@ Current capabilities, operating limits, and the evidence behind each checkpoint.
 
 ## Current checkpoint
 
-**11 September 2026 · Overview, Releases, and sidebar**
+**11 September 2026 · Guided resolution**
 
-Overview leads with open team tasks and recent activity. Releases separates Current staging, Candidates, and History. My work sits beside Channels, with bounded previews, attention counts, searchable session history, and collapsed inactive mobile sections.
+Task details, session requests, Engineering, and Releases now put known requirements beside the action that addresses them. Task guides open exact prerequisite work without leaving Inbox, preselect review conditions, and update after a saved decision. When a blocked record has no structured cause, the guide offers clear inspection and adjustment paths.
+
+Agent requests present supplied options and readable operation details. Retained answers survive uncertain responses, with the exact retry or refresh action first. Existing permission, review, and execution decisions remain explicit.
 
 | Validation | Recorded result |
 | :--- | :--- |
-| Affected web tests | 154 pass |
+| Web tests | 171 pass |
 | Strict checks and builds | Pass |
-| Browser stories | 10 pass |
-| Installed desktop/mobile flows | 6 pass |
-| Independent manual review | No material issue |
+| Selected browser journeys across successive runs | 22 unique latest passes; no skips |
+| Final affected browser confirmations | Eight task/delivery/recovery cases, then two session recovery cases pass |
+| Installed desktop/mobile flows | Four distinct flows pass, including corrected release capture timing |
+| Manual visual review | Task, delivery, and session captures reviewed at both widths; focused corrections confirmed |
 
-Existing content, both native sessions, sign-in, configuration, jobs/releases, and the exact allowance are preserved; the native bridge did not restart. No installed execution was performed. The [Overview/Releases/sidebar record](ux-overview-releases.md) owns the evidence and limits.
+Existing content, four native sessions, sign-in, configuration, jobs/releases, and the exact allowance are preserved; the native bridge did not restart. Only the API/frontend service changed. The [guided resolution record](ux-guided-resolution.md) and [verification index](../artifacts/ux-guided-work-verification.json) retain current evidence. The browser total reconciles bounded runs; it is not one clean full run on final source. No installed execution was performed. Live-provider conformance and architecture gates remain separate work.
+
+The preceding [journey polish](ux-journey-polish.md), [verification index](../artifacts/ux-final-polish-verification.json), and [requirement audit](../artifacts/ux-goal-requirements-audit.json) retain their original broader scope and counts.
 
 <details>
 <summary><strong>Exact installed image and source</strong></summary>
 
-- Image: `sha256:04f1146bcfd9a388855c4d4b78210425dac7837128462b303b09c1d0d517ba9f`
-- Source fingerprint: `6aa3eb1887e651b1aebe94835b205e44fd48d3f4621782aa5f9f7feb3d13eab9`
+- Image: `sha256:e416eebe0dbcba50521cd983633dbbbd193b58b4ad4482f5bc8e47f55ced81a1`
+- Source fingerprint: `0c12001cc9e07c4fdf0a9f7d0e4316ea7f19bd9280d35cbc0b720f1d91801f44`
 
 </details>
 
@@ -96,7 +101,7 @@ The [implementation plan](implementation-plan.md), [context/delivery decision](a
 | Shared execution accounting | Document, engineering, build, integration, release, and observation stages reserve under one persisted engagement lock. First dispatch charges full runtime allowance and applicable attempt units once. Settlement releases capacity without refunding consumed allowance. Unknown provider cost retains its money hold; uncertain cleanup retains execution capacity until the fixed deadline. |
 | Policy and admission resumption | Authorized members see aggregate allowance projections without restricted execution IDs. Human administrators make revision-bound policy changes or allocate provider receipts without resetting counters. Legacy execution receives explicit quarantine; missing metered history fails closed. Temporal ready-work admission can resume after policy/capacity changes without another ready event or duplicated logical run. |
 
-The seeded identities, client spaces, briefs, and repository content are synthetic installation fixtures. Native account execution, paid model evaluation, and publication to an external client environment have not occurred.
+The seeded identities, client spaces, briefs, and repository content are synthetic installation fixtures. An existing completed live Codex turn with a final response and stopped receipt has [separate read-only evidence](../artifacts/ux-journey-polish-existing-native-evidence.json). This UX pass performed no native invocation, paid model evaluation, or publication to an external client environment; live Claude and complete provider journeys remain unverified.
 
 ## Review corrections retained in the implementation
 
@@ -112,6 +117,8 @@ These records describe their own images and fixtures. Their results are not a co
 
 | Checkpoint | Recorded scope | Details |
 | :--- | :--- | :--- |
+| Journey continuity · 11 September | Session reading, document focus, exact build/release history, and dependency refresh decisions | [Journey report](ux-journey-polish.md) |
+| Overview, Releases, and sidebar · 11 September | Team attention, focused release collections, and My work beside Channels | [Overview/Releases report](ux-overview-releases.md) |
 | Session workspace · 11 September | Provider controls, branch selection, private sidebar sessions, and compact engineering views | [Session report](ux-session-workspace.md) |
 | Unified workspace · 10 September | Shared navigation, direct task actions, readable deliverables, and optional session sharing | [Workspace report](ux-unified-workspace.md) |
 | Inbox and panel refinement | Task context beside Inbox, page titles, focus restoration, and panel separation | [Refinement record](ux-cohesion-refinement.md) · [Completion audit](ux-cohesion-completion-audit.md) |

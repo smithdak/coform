@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-09-11T17:38:34.957129+00:00",
+  "result": "passed",
+  "isolatedFixture": {
+    "handle": 33864,
+    "exitCode": 130,
+    "loopbackConnectionResults": {
+      "3281": 111,
+      "3282": 111
+    },
+    "accessFileRemoved": true
+  },
+  "temporaryInstallationAuthRemoved": true,
+  "installedBrowser": {
+    "temporarySessionRevoked": true,
+    "browserClosed": true
+  },
+  "note": "Isolated fixture shutdown discards all synthetic records and temporary authentication, including early modal-probe sessions whose initial logout lacked Origin."
+}

@@ -39,6 +39,17 @@ test('condition selection opens directly only when the actor may choose conditio
   expect(nextWorkStep({ ...review, conditionCount: 0, canChooseConditions: false }).form).toBeUndefined();
 });
 
+test('a known condition gap takes priority over the generic blocked status', () => {
+  const blocked = { ...review, work: { ...work, status: 'blocked' as const }, conditionCount: 0 };
+  expect(nextWorkStep({ ...blocked, availableConditionCount: 2 })).toMatchObject({ target: 'conditions', form: 'conditions' });
+  expect(nextWorkStep({ ...blocked, availableConditionCount: 0 })).toMatchObject({ target: 'documents' });
+  expect(nextWorkStep({ ...blocked, work: { ...blocked.work, status: 'failed' } })).toMatchObject({ target: 'context' });
+});
+
+test('a proposed human task with selected conditions goes directly to a start review', () => {
+  expect(nextWorkStep({ ...review, work: { ...work, status: 'proposed' }, artifact: undefined })).toMatchObject({ target: 'start', label: 'Review start' });
+});
+
 test('unavailable exact output never offers publishing as recovery and engineering retains its own workflow', () => {
   expect(nextWorkStep({ ...review, artifact: undefined, work: { ...work, artifactVersionId: 'hidden-output' } })).toMatchObject({ title: 'The current deliverable is unavailable', target: 'context' });
   expect(nextWorkStep({ ...review, artifact: undefined, work: { ...work, executionKind: 'engineering' } })).toMatchObject({ target: 'code' });

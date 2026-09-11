@@ -8,7 +8,7 @@ import { DocumentProposalDetailSchema } from '@coform/contracts';
 import { api, errorMessage, type EngagementData, type ExecutionRun } from './api';
 import { Avatar, dateTime, EmptyState, ErrorNotice, Modal, StatusBadge, statusLabels } from './components';
 import { configuredFixture, useEngineering } from './engineering-api';
-import { ConditionSelector, ConditionText, currentConditions, passingBusinessEvidence, WorkConditions, type WorkConditionsHandle } from './Conditions';
+import { acceptedConditions, ConditionSelector, ConditionText, currentConditions, passingBusinessEvidence, WorkConditions, type WorkConditionsHandle } from './Conditions';
 import { PrerequisiteReview, prerequisiteCommand, requiresPrerequisiteReview, RetainedPrerequisite, usePrerequisiteReview, WorkPrerequisites, WorkStartReview } from './WorkPrerequisites';
 import { focusProposalCard } from './proposal-navigation';
 import { CreationIntent } from './creation-intent';
@@ -17,6 +17,7 @@ import { filterBoardWork, workBoardGroups, type BoardStatusFilter } from './work
 import { nextWorkStep, type WorkNextStep } from './work-next-step';
 import { ArtifactPreview } from './ArtifactPreview';
 import { NativeWorkUpdates } from './NativeWorkUpdates';
+import { WorkResolutionGuide } from './WorkResolutionGuide';
 import './work-detail.css';
 const ExecutionAllowance = lazy(() => import('./Budget').then((module) => ({ default: module.ExecutionAllowance })));
 
@@ -173,6 +174,8 @@ export function WorkDetail({ work, data, actor, onClose, refresh, onNotice, onOp
   const decisionSection = useRef<HTMLElement>(null);
   const contextSection = useRef<HTMLDivElement>(null);
   const settingsSection = useRef<HTMLDivElement>(null);
+  const guideSection = useRef<HTMLDivElement>(null);
+  const focusGuideAfterSave = useRef(false);
   const sectionId = useId();
   const conditionsControl = useRef<WorkConditionsHandle>(null);
   const requestedFocus = useRef<HTMLElement | null>(null);
@@ -241,12 +244,13 @@ export function WorkDetail({ work, data, actor, onClose, refresh, onNotice, onOp
     : null;
   const hasSuggestionOutput = (data.runs ?? []).some((run) => run.workItemId === work.id && run.outputProposalId && run.documentTask?.kind === 'suggest-document' && work.documentTask?.kind === 'suggest-document' && run.documentTask.targetId === work.documentTask.targetId && run.documentTask.targetDigest === work.documentTask.targetDigest);
   const latestExecution = (data.runs ?? []).filter(run => run.workItemId === work.id).sort((left, right) => right.createdAt.localeCompare(left.createdAt))[0];
-  const nextStep = nextWorkStep({ work, artifact, conditionCount: conditions.length, passingCount: passingConditionCount, canReview: Boolean(canReview), canChooseConditions: actor.kind === 'human' && !isClosed && work.status !== 'failed', canDecide: actor.kind === 'human' && decisionStatusAllowed, hasSuggestionOutput, reviewRestriction: evidenceUnavailableReason, ...(latestExecution ? { latestExecutionSummary: latestExecution.summary } : {}) });
+  const nextStep = nextWorkStep({ work, artifact, conditionCount: conditions.length, availableConditionCount: acceptedConditions(data).length, passingCount: passingConditionCount, canReview: Boolean(canReview), canChooseConditions: actor.kind === 'human' && !isClosed && work.status !== 'failed', canDecide: actor.kind === 'human' && decisionStatusAllowed, hasSuggestionOutput, reviewRestriction: evidenceUnavailableReason, ...(latestExecution ? { latestExecutionSummary: latestExecution.summary } : {}) });
   function openNextSection(step: WorkNextStep) {
     if (commandLocked) return;
     if (step.form === 'conditions') { conditionsControl.current?.openSelection(); return; }
     const sections = { review: reviewSection, conditions: conditionsSection, evidence: evidenceSection, decision: decisionSection, context: contextSection, settings: settingsSection };
-    if (step.target === 'code') return;
+    if (step.target === 'code' || step.target === 'documents') return;
+    if (step.target === 'start') { setStartStatus('ready'); return; }
     const section = sections[step.target].current;
     if (step.form && (step.form !== 'evidence' || canReview) && (step.form !== 'decision' || (actor.kind === 'human' && decisionStatusAllowed && conditions.length))) {
       setAction(step.form); setReviewedRevision(work.revision); setError('');
@@ -257,6 +261,12 @@ export function WorkDetail({ work, data, actor, onClose, refresh, onNotice, onOp
     showSection(section);
   }
   useEffect(() => {
+    if (focusGuideAfterSave.current && !commandLocked) {
+      focusGuideAfterSave.current = false;
+      const nextAction = guideSection.current?.querySelector<HTMLElement>('button:not(:disabled), a[href]') ?? guideSection.current;
+      nextAction?.focus({ preventScroll: true });
+      nextAction?.scrollIntoView({ block: 'nearest' });
+    }
     const section = requestedFocus.current;
     if (!section) return;
     requestedFocus.current = null;
@@ -268,6 +278,15 @@ export function WorkDetail({ work, data, actor, onClose, refresh, onNotice, onOp
 
   async function resolveCommand(command: WorkReviewCommand) {
     if (pending) return;
+    const focusOwner = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    let ownsFocus = Boolean(focusOwner?.closest('.work-review-sequence form, .work-command-recovery'));
+    // Disabling the submitted fieldset may blur its button to body. Retain that
+    // handoff only until the person focuses or clicks somewhere else.
+    const relinquishFocus = (event: Event) => {
+      if (event.target instanceof HTMLElement && event.target !== document.body && event.target !== focusOwner && !focusOwner?.contains(event.target)) ownsFocus = false;
+    };
+    document.addEventListener('focusin', relinquishFocus);
+    document.addEventListener('pointerdown', relinquishFocus);
     setPending(true); setError(''); delete command.error;
     try {
       if (command.intent.saved === undefined) {
@@ -278,6 +297,7 @@ export function WorkDetail({ work, data, actor, onClose, refresh, onNotice, onOp
       try {
         await refresh();
         if (!mounted.current) return;
+        focusGuideAfterSave.current = ownsFocus && (document.activeElement === focusOwner || document.activeElement === document.body);
         recovery.command = null; recovery.draft = emptyWorkReviewDraft();
         releaseCreationRecovery(recoveryKey, recovery);
         if (mounted.current) { setDraft(recovery.draft); setDecisionConfirmed(false); onNotice(command.notice); }
@@ -291,7 +311,11 @@ export function WorkDetail({ work, data, actor, onClose, refresh, onNotice, onOp
         ? `The result is unconfirmed. Retry the same request to resolve it. ${errorMessage(cause)}`
         : errorMessage(cause);
       if (mounted.current) setError(command.error);
-    } finally { if (mounted.current) setPending(false); }
+    } finally {
+      document.removeEventListener('focusin', relinquishFocus);
+      document.removeEventListener('pointerdown', relinquishFocus);
+      if (mounted.current) setPending(false);
+    }
   }
 
   async function mutate(path: string, method: string, requestBody: unknown, notice: string) {
@@ -307,7 +331,7 @@ export function WorkDetail({ work, data, actor, onClose, refresh, onNotice, onOp
   }
 
   return <div className="work-detail"><div className="panel-header"><span className="panel-title">Work details</span><button type="button" className="icon-button" aria-label="Close work details" onClick={onClose}><X size={17} /></button></div>{recovery.command ? <div className="work-command-recovery" id={`${sectionId}-command`} role="status"><strong>{recovery.command.intent.saved !== undefined ? 'Change saved' : pending ? 'Saving change…' : 'Result unconfirmed'}</strong><p>{recovery.command.description} · work revision {recovery.command.workRevision}. {recovery.command.intent.saved !== undefined ? 'Refresh the workspace to see the saved result.' : 'The original request is retained. Resolve it before starting another change.'}</p>{error || recovery.command.error ? <p className="work-command-error">{error || recovery.command.error}</p> : null}<button type="button" className="button secondary small" disabled={pending} onClick={() => { if (recovery.command) void resolveCommand(recovery.command); }}>{pending ? 'Checking…' : recovery.command.intent.saved !== undefined ? 'Refresh saved result' : 'Retry request'}</button></div> : error ? <ErrorNotice message={error} /> : null}<div className="detail-scroll"><div className="work-detail-title"><h2>{work.title}</h2><div className="work-detail-status"><StatusBadge status={work.status} /><span className="work-detail-assignee">{work.assignee.id === actor.id ? <>Assigned to <strong>you</strong></> : <>Assigned to <strong>{assignee?.name ?? 'an authorized member'}</strong></>}{work.assignee.kind === 'agent' ? ' · Agent' : null}</span></div></div>
-      {!recovery.command ? <section className={`work-next-step${nextStep.attention ? ' work-next-step-attention' : ''}`} aria-label="Next step"><h3>{nextStep.title}</h3><p>{nextStep.detail}</p>{nextStep.target === 'code' ? <Link className="button secondary" to="/" search={{ engagement: data.engagement.id, channel: '', view: 'code' }} hash={`engineering=${encodeURIComponent(work.id)}`}>{nextStep.label}<ArrowRight size={14} /></Link> : <button type="button" className={`button ${nextStep.attention ? 'primary' : 'secondary'}`} onClick={() => openNextSection(nextStep)}>{nextStep.label}<ArrowRight size={14} /></button>}</section> : null}
+      <div ref={guideSection} tabIndex={-1}>{!recovery.command ? <WorkResolutionGuide key={work.id} work={work} data={data} actor={actor} artifact={artifact} step={nextStep} onOpen={openNextSection} onStart={() => setStartStatus('ready')} onDependencies={onOpenDependencyPlans} onRead={() => { if (artifact) setPreviewArtifactId(artifact.id); }} onReviewCondition={id => { openNextSection({ title: '', detail: '', label: '', target: 'evidence', form: 'evidence' }); if (canReview) setConditionVersion(id); }} /> : null}</div>
       <details className="work-objective" open={showObjective}><summary>Objective</summary><p className="detail-objective">{work.objective}</p></details>
       <section className="work-progress" aria-label="Recorded task progress"><h3>Progress</h3><dl><div><dt>Conditions</dt><dd>{conditions.length ? `${conditions.length} selected` : work.businessBinding ? 'Selection needs review' : 'Not selected'}</dd></div><div><dt>Deliverable</dt><dd>{artifact ? `Version ${artifact.revision}` : work.artifactVersionId ? 'Unavailable in this view' : 'Not submitted'}</dd></div><div><dt>Independent review</dt><dd>{conditions.length ? `${passingConditionCount} of ${conditions.length} verified` : 'Needs selected conditions'}</dd></div><div><dt>Customer decision</dt><dd>{work.customerAcceptance === 'accepted' ? 'Accepted' : work.customerAcceptance === 'rejected' ? 'Changes requested' : 'Pending'}</dd></div></dl></section>
       <NativeWorkUpdates updates={(data.harnessWorkUpdates ?? []).filter(update => update.workItemId === work.id)} members={data.members} />
@@ -322,7 +346,7 @@ export function WorkDetail({ work, data, actor, onClose, refresh, onNotice, onOp
       <WorkPrerequisites work={work} data={data} onPropose={onOpenDependencyPlans} />
       <details className="work-detail-disclosure"><summary>Accepted inputs <span>{work.inputArtifactIds?.length ?? 0}</span></summary><SelectedSources work={work} data={data} onPreview={setPreviewArtifactId} /></details>
       <details className="work-detail-disclosure"><summary>Execution allowance</summary><Suspense fallback={<p className="budget-loading" role="status">Loading execution allowance…</p>}><ExecutionAllowance engagementId={data.engagement.id} compact /></Suspense></details></div></details><details className="work-detail-disclosure work-secondary-section"><summary>Task settings</summary><div className="work-detail-settings" id={`${sectionId}-settings`} ref={settingsSection} tabIndex={-1} role="region" aria-label="Work settings"><div className="detail-properties"><label><span>Status</span><select disabled={commandLocked || transitions.length === 0} value={work.status} onChange={(event) => { const status = event.target.value; if ((status === 'ready' || status === 'running') && requiresPrerequisiteReview(work)) setStartStatus(status); else void mutate(`/api/work-items/${work.id}`, 'PATCH', { expectedRevision: work.revision, status }, 'Work status updated.'); }}><option value={work.status}>{statusLabels[work.status]}</option>{transitions.map((status) => <option key={status} value={status} disabled={status === 'ready' && (!conditions.length || work.documentTask?.kind === 'suggest-document')}>{statusLabels[status]}{status === 'ready' && work.documentTask?.kind === 'suggest-document' ? ' · request a fresh selection' : status === 'ready' && !conditions.length ? ' · select conditions first' : ''}</option>)}</select></label><label><span>Assignee</span><select value={work.assignee.id} disabled={commandLocked || isClosed} onChange={(event) => { void mutate(`/api/work-items/${work.id}`, 'PATCH', { expectedRevision: work.revision, assigneeId: event.target.value }, 'Work handed off. Previous execution authority is fenced.'); }}>{data.members.map((member) => <option key={member.id} value={member.id}>{member.name}{member.kind === 'agent' ? ' · Agent' : ''}</option>)}</select></label><div><span>Accountable</span><strong>{owner?.name ?? work.accountableOwner.id}</strong></div><div><span>Revision</span><strong>{work.revision} <span className="muted">· {work.policyVersion}</span></strong></div><div><span>Execution type</span><strong>{work.executionKind === 'engineering' ? 'Engineering' : work.documentTask?.kind === 'suggest-document' ? 'Document suggestion' : 'Document preparation'}</strong></div><div><span>Acceptance</span><strong className={work.customerAcceptance === 'accepted' ? 'text-green' : ''}>{work.customerAcceptance}</strong></div></div>{assignee?.kind === 'agent' ? <div className="info-notice"><ShieldCheck size={16} /><span>Assigned to {assignee.name}. Agent execution requires a configured runtime and an execution grant.</span></div> : null}<p className="detail-timestamp">Updated {dateTime(work.updatedAt)}</p></div></details>
-    </div>{startStatus ? <WorkStartReview key={`${work.id}:${startStatus}`} work={work} data={data} status={startStatus} onClose={() => setStartStatus(null)} refresh={refresh} onRecorded={() => { setStartStatus(null); onNotice('Work status updated with its exact prerequisite receipt.'); }} /> : null}{previewArtifactId ? <ArtifactPreview artifactId={previewArtifactId} data={data} onClose={() => setPreviewArtifactId(null)} onDownload={downloadArtifact} /> : null}</div>;
+    </div>{startStatus ? <WorkStartReview key={`${work.id}:${startStatus}`} work={work} data={data} status={startStatus} onClose={() => setStartStatus(null)} refresh={refresh} onRecorded={() => { setStartStatus(null); onNotice('Work status updated. The next step reflects its current state.'); }} /> : null}{previewArtifactId ? <ArtifactPreview artifactId={previewArtifactId} data={data} onClose={() => setPreviewArtifactId(null)} onDownload={downloadArtifact} /> : null}</div>;
 }
 
 function WorkEvidenceRecord({ item, data }: { item: EngagementData['evidence'][number]; data: EngagementData }) {

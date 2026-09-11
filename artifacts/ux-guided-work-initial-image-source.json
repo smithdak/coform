@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-09-11T18:12:49.787Z",
+  "image": "coform:guided-work-20260911",
+  "manifest": "artifacts/ux-guided-work-initial-source-manifest.json",
+  "sourceFingerprint": "15ac3eddd5af76316a3e1c8bda39086bf2cfe9a2cb4d2e9ea2da4c9b89df4568",
+  "filesCompared": 427,
+  "mismatches": [],
+  "excludedFromImage": [
+    {
+      "path": ".env.example",
+      "reason": "Existing Docker ignore rule excludes environment files and templates."
+    }
+  ],
+  "operation": "Temporary networkless read-only container; no mounted data or running service changes."
+}

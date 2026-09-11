@@ -29,12 +29,12 @@ export function MyWorkNavigation({ engagementId, actorId, selectedSessionId, act
     </div>
     <div id="my-work-session-links" className="session-nav-children" hidden={!expanded}>
       {query.isPending ? <p className="session-nav-message" role="status">Loading sessions…</p> : null}
-      {query.error ? <div className="session-nav-message"><span>{denied ? 'Sessions unavailable.' : 'Session status could not refresh.'}</span><button type="button" className="text-button" onClick={() => { void query.refetch(); }}>Retry</button></div> : null}
+      {query.error ? <div className="session-nav-message"><span>{denied ? 'Sessions unavailable.' : 'Session status could not refresh. These are the last known sessions.'}</span><button type="button" className="text-button" onClick={() => { void query.refetch(); }}>Retry</button></div> : null}
       {preview.map(session => {
         const selected = active && session.id === selectedSessionId;
         const waiting = needsAttention(session);
-        const status = waiting ? 'Needs you' : session.status === 'running' ? 'Working' : session.status === 'failed' ? 'Failed' : session.status === 'interrupted' ? 'Stopped' : session.status === 'archived' ? 'Archived' : '';
-        return <a key={session.id} className={`session-nav-item ${selected ? 'is-current' : ''} ${waiting && !query.error ? 'needs-attention' : ''}`} href={href(session.id, waiting ? session.pendingApprovalId : undefined)} aria-current={selected ? 'page' : undefined} title={`${session.title}${status ? ` · ${status}` : ''}${query.error ? ' · Last known status' : ''}`} onClick={event => {
+        const status = query.error ? 'Last known' : waiting ? 'Needs you' : session.status === 'running' ? 'Working' : session.status === 'failed' ? 'Failed' : session.status === 'interrupted' ? 'Stopped' : session.status === 'archived' ? 'Archived' : '';
+        return <a key={session.id} className={`session-nav-item ${selected ? 'is-current' : ''} ${waiting && !query.error ? 'needs-attention' : ''}`} href={href(session.id, waiting ? session.pendingApprovalId : undefined)} aria-current={selected ? 'page' : undefined} title={`${session.title}${status ? ` · ${status}` : ''}`} onClick={event => {
           if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault(); onOpen(session.id, waiting ? session.pendingApprovalId : undefined);
         }}>

@@ -14,6 +14,10 @@ People work in scoped client spaces and channels. Agent identities are explicit;
 
 Each client has one workspace and sidebar. **My work** holds private coding sessions beside shared **Channels**. Both use bounded previews that retain the selected destination; sessions prioritize pending responses. Complete session history remains searchable, archives stay reachable, and channels can expand to their full list. Mobile disclosure respects the person’s choices. The client rail switches spaces; **People & agents** sits beside **Settings**.
 
+Returning from a session preserves its discovery context and reading older messages preserves the person’s position. A failed status refresh identifies cached session states as last known. Build and release handoffs retain the exact selected record through reload and browser history.
+
+**All sessions** focuses on search and history; **New session** returns to the retained setup draft. Loading or failed agent-option reads preserve the conversation and prompt and provide clear recovery before sending becomes available.
+
 ### Inbox and conversations
 
 **Inbox** brings together authorized mentions, replies, assigned tasks, and pending session approvals. Reading an item does not resolve work or approve an agent action. Administrators can create, rename, describe, archive, and restore channels while keeping archived history readable.
@@ -25,6 +29,8 @@ Conversations are shared team discussions. Mentioning an agent does not promise 
 Documents support durable collaboration, immutable accepted versions, and attributed suggestions. Accepting a document, a condition definition, and a business outcome are separate decisions.
 
 Tasks retain versioned sources, requirements, ownership, execution status, and review evidence. Blocked, failed, cancelled, and completed remain distinct states.
+
+User blockers lead with guided resolution: the known missing input, the person or decision needed, and a direct action. Choosing a review condition opens its exact form; prerequisite links retain Inbox context. When the cause is not recorded, the interface offers clear investigation and restart paths. Session questions use the provider's supplied choices and retain answers until an explicit response. See [guided resolution](docs/ux-guided-resolution.md).
 
 ### Engineering, Overview, and Releases
 

@@ -5,6 +5,7 @@ import { ArrowRight, CircleHelp, Inbox as InboxIcon, LockKeyhole, Menu, PanelLef
 import { AttentionInboxSchema, type AttentionItem, type WorkItem } from '@coform/contracts';
 import { api, ApiError, errorMessage, type EngagementData, type Session } from './api';
 import { Avatar, ErrorNotice, Loading, Logo, statusLabels } from './components';
+import { tabbableElements } from './focusable';
 import type { BoardStatusFilter } from './work-board';
 import { Conversation } from './Conversation';
 import { DocumentDiscussion } from './DocumentDiscussion';
@@ -304,7 +305,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
             {search.view === 'documents' || documentEngagement === engagementId ? <div key={engagementId} className="document-tab" hidden={search.view !== 'documents'}><Suspense fallback={<Loading text="Opening the document editor…" />}><Documents data={data} actor={session.actor} refresh={refresh} onNotice={setNotification} onSelectWork={selectWork} discussionDocumentId={activeDiscussion?.document.id ?? null} onOpenDiscussion={openDiscussion} onBeforeDocumentChange={closeDiscussion} onDocumentSelectionChange={onDocumentSelectionChange} /></Suspense></div> : null}
             {search.view === 'overview' ? <Overview data={data} onSelectWork={selectWork} onCreateWork={createWork} onViewWork={(status = 'all') => { void navigate({ to: '/', search: { engagement: engagementId, channel: channel?.id ?? '', view: 'board' }, hash: status === 'all' ? '' : `status=${status}` }); }} /> : null}
             {search.view === 'inbox' ? <Suspense fallback={<Loading text="Opening your inbox…" />}><Inbox key={selectedSpace.id} clientSpaceId={selectedSpace.id} actorId={session.actor.id} selectedWorkId={selectedWorkId} onOpen={openInboxItem} /></Suspense> : null}
-            {search.view === 'work' ? <Suspense fallback={<Loading text="Opening My work…" />}><WorkSessions key={engagementId} data={data} actor={session.actor} onNotice={setNotification} onSelectWork={selectWork} selectedSessionId={selectedSessionId} selectedApprovalId={new URLSearchParams(location.hash).get('approval')} onSelectSession={changeSession} browseAll={new URLSearchParams(location.hash).get('sessions') === 'all'} onOpenSettings={() => setShowSettings(true)} /></Suspense> : null}
+            {search.view === 'work' ? <Suspense fallback={<Loading text="Opening My work…" />}><WorkSessions key={engagementId} data={data} actor={session.actor} onNotice={setNotification} onSelectWork={selectWork} selectedSessionId={selectedSessionId} selectedApprovalId={new URLSearchParams(location.hash).get('approval')} onSelectSession={changeSession} browseAll={new URLSearchParams(location.hash).get('sessions') === 'all'} onBrowseSessions={() => changeSession(null, undefined, true)} onOpenSettings={() => setShowSettings(true)} /></Suspense> : null}
             {search.view === 'code' ? <Suspense fallback={<Loading text="Opening repository delivery…" />}><CodeView data={data} actor={session.actor} onNotice={setNotification} onSelectWork={selectWork} /></Suspense> : null}
             {search.view === 'releases' ? <Suspense fallback={<Loading text="Opening release history…" />}><ReleasesView data={data} actor={session.actor} onNotice={setNotification} /></Suspense> : null}
           </main>
@@ -313,7 +314,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
               event.preventDefault(); contextPanel.current?.querySelector<HTMLButtonElement>('button[aria-label^="Close"]')?.click();
             }
             if (event.key === 'Tab' && mobileContext && !document.querySelector('dialog[open]')) {
-              const items = Array.from(contextPanel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), summary, [tabindex]') ?? []).filter((element) => element.tabIndex >= 0 && element.getClientRects().length && !element.closest('[inert]'));
+              const items = tabbableElements(contextPanel.current);
               const first = items[0]; const last = items.at(-1);
               if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
               else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }

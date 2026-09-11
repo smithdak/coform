@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "originalSessionsUnchanged": true,
+  "additionalSessions": [
+    {
+      "status": "idle",
+      "revision": 1,
+      "eventCount": 0,
+      "approvalCount": 0,
+      "executionReceiptCount": 0
+    }
+  ],
+  "budgetUnchanged": true,
+  "operations": "Read only; added session was observed before installation and was not created by this UX pass."
+}

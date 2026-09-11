@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowLeft, ArrowUp, Bot, ChevronRight, Code2, FileCode2, GitBranch, Folder, ListTree, MessageSquare, Plus, ShieldCheck, Square, Terminal, X } from 'lucide-react';
 import { HarnessBranchesSchema, HarnessCreateSessionSchema, HarnessSessionSchema, HarnessWorkLinkUpdateSchema, type Actor, type HarnessApproval, type HarnessCatalog, type HarnessEvent, type HarnessSession, type HarnessSessionDetail, type WorkItem } from '@coform/contracts';
@@ -12,49 +12,69 @@ import { ExecutionAllowance } from './Budget';
 import { ResizablePanel } from './ResizablePanel';
 import { AgentMessage } from './AgentMessage';
 import { SessionRunControls, sessionControlsAvailable } from './SessionRunControls';
-import { SessionLanding } from './SessionLanding';
+import { newSessionHistory, SessionLanding } from './SessionLanding';
+import { ResolutionGuide } from './ResolutionGuide';
+import { approvalInstruction, SessionApprovalFields } from './SessionApprovalFields';
 import './work-sessions.css';
+import './session-approval.css';
 
 const statusName: Record<HarnessSession['status'], string> = { idle: 'Ready', running: 'Working', 'waiting-approval': 'Needs your response', interrupted: 'Interrupted', failed: 'Failed', archived: 'Archived' };
 interface WorkSessionsProps {
   data: EngagementData; actor: Actor; onNotice: (message: string) => void; onSelectWork: (work: WorkItem) => void;
-  browseAll?: boolean; selectedSessionId?: string | null; selectedApprovalId?: string | null; onSelectSession: (id: string | null) => void; onOpenSettings?: () => void;
+  browseAll?: boolean; onBrowseSessions?: () => void; selectedSessionId?: string | null; selectedApprovalId?: string | null; onSelectSession: (id: string | null) => void; onOpenSettings?: () => void;
 }
 
 export function WorkSessions(props: WorkSessionsProps) {
   return <ScopedWorkSessions key={`${props.actor.id}:${props.data.engagement.id}`} {...props} />;
 }
-function ScopedWorkSessions({ data, actor, onSelectWork, selectedSessionId, selectedApprovalId, onSelectSession, browseAll }: WorkSessionsProps) {
+function ScopedWorkSessions({ data, actor, onSelectWork, selectedSessionId, selectedApprovalId, onSelectSession, browseAll, onBrowseSessions }: WorkSessionsProps) {
   const list = useHarnessSessions(data.engagement.id, actor.id);
   const catalog = useHarnessCatalog(data.engagement.id, actor.id);
+  const [history] = useState(() => creationRecovery({ actorId: actor.id, engagementId: data.engagement.id, form: 'harness:session-history' }, newSessionHistory));
   const [mode, setMode] = useState<'session' | 'connections'>('session');
   const main = useRef<HTMLDivElement>(null);
-  const focusView = useRef(false);
+  const focusView = useRef<'view' | 'new-session' | null>(null);
   const [focusRequest, refocus] = useState(0);
-  function requestFocus() { focusView.current = true; refocus(value => value + 1); }
+  function requestFocus(target: 'view' | 'new-session' = 'view') { focusView.current = target; refocus(value => value + 1); }
   const sessions = list.error ? [] : [...(list.data ?? [])].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const selected = selectedSessionId ? sessions.find(session => session.id === selectedSessionId) : undefined;
   useEffect(() => { setMode('session'); }, [selectedSessionId, browseAll]);
   useEffect(() => {
+    const cancelDeferredCreateFocus = () => { if (focusView.current === 'new-session') focusView.current = null; };
+    document.addEventListener('pointerdown', cancelDeferredCreateFocus);
+    document.addEventListener('keydown', cancelDeferredCreateFocus);
+    return () => { document.removeEventListener('pointerdown', cancelDeferredCreateFocus); document.removeEventListener('keydown', cancelDeferredCreateFocus); };
+  }, []);
+  useEffect(() => {
     if (!focusView.current) return;
-    const target = main.current?.querySelector<HTMLElement>('textarea[name="opening-prompt"]:not(:disabled)') ?? main.current?.querySelector<HTMLElement>('h2[tabindex], h3[tabindex]') ?? main.current;
-    if (target) { focusView.current = false; target.focus({ preventScroll: true }); }
-  }, [mode, selected?.id, catalog.isPending, list.isPending, focusRequest]);
+    const creating = focusView.current === 'new-session';
+    if (creating && (mode !== 'session' || selectedSessionId || browseAll || catalog.isPending || list.isPending)) return;
+    const openingPrompt = main.current?.querySelector<HTMLElement>('textarea[name="opening-prompt"]:not(:disabled)');
+    const target = creating ? openingPrompt ?? main.current?.querySelector<HTMLElement>('.session-new h2[tabindex]') : openingPrompt ?? main.current?.querySelector<HTMLElement>('h2[tabindex], h3[tabindex]') ?? main.current;
+    focusView.current = null;
+    if (target) target.focus({ preventScroll: !creating });
+  }, [mode, selectedSessionId, selected?.id, browseAll, catalog.isPending, list.isPending, focusRequest]);
   function select(id: string) { requestFocus(); onSelectSession(id); setMode('session'); }
-  function create() { requestFocus(); onSelectSession(null); setMode('session'); }
+  function create() { history.returnToHistory = false; history.selectedId = null; requestFocus('new-session'); onSelectSession(null); setMode('session'); }
+  function back() {
+    history.selectedId ??= selectedSessionId ?? null;
+    if (history.returnToHistory && onBrowseSessions) onBrowseSessions();
+    else onSelectSession(null);
+    setMode('session');
+  }
   function connections() { requestFocus(); setMode('connections'); }
   return <div className="work-sessions" data-session-view={Boolean(selectedSessionId) && mode === 'session'}>
     <div className="session-channel-toolbar" aria-label="Session controls">
-      <div className="session-channel-actions">{selectedSessionId ? <button type="button" className="text-button session-compact-action" aria-label="My work" title="My work" onClick={create}><ArrowLeft size={16} /><span className="session-action-label">My work</span></button> : null}<button type="button" className="button secondary small" onClick={create}><Plus size={16} />New session</button></div>
+      <div className="session-channel-actions">{selectedSessionId ? <button type="button" className="text-button session-compact-action" aria-label={history.returnToHistory ? 'All sessions' : 'My work'} title={history.returnToHistory ? 'All sessions' : 'My work'} onClick={back}><ArrowLeft size={16} /><span className="session-action-label">{history.returnToHistory ? 'All sessions' : 'My work'}</span></button> : null}<button type="button" className="button secondary small" onClick={create}><Plus size={16} />New session</button></div>
       <button type="button" className="text-button session-connections-button session-compact-action" aria-label="Agent connections" title="Agent connections" onClick={connections} disabled={mode === 'connections'}><Bot size={16} /><span className="session-action-label">Agent connections</span></button>
     </div>
     <div ref={main} className="session-main" tabIndex={-1}>
       {mode === 'connections' ? <><header className="session-header"><button type="button" className="text-button" onClick={() => { requestFocus(); setMode('session'); }}><ArrowLeft size={16} />{selectedSessionId ? 'Back to session' : 'Back to My work'}</button></header><div className="session-secondary session-connections-view"><HarnessConnections engagementId={data.engagement.id} actorId={actor.id} /></div></>
-        : !selectedSessionId ? <SessionLanding browseAll={browseAll} sessions={sessions} loading={list.isPending} error={list.error ? errorMessage(list.error) : undefined} onRetry={() => { void list.refetch(); }} onSelect={select}>
+        : !selectedSessionId ? <SessionLanding historyState={history} browseAll={browseAll} sessions={sessions} loading={list.isPending} error={list.error ? errorMessage(list.error) : undefined} onRetry={() => { void list.refetch(); }} onSelect={select}>
           {catalog.isPending ? <Loading text="Loading session options…" /> : catalog.error ? <ErrorNotice message={errorMessage(catalog.error)} retry={() => { void catalog.refetch(); }} /> : <NewSession key={`${data.engagement.id}:${actor.id}`} catalog={catalog.data} workItems={data.workItems} engagementId={data.engagement.id} actorId={actor.id} onConnected={connections} onCreated={select} />}
         </SessionLanding>
         : list.isPending ? <Loading text="Loading sessions…" /> : list.error ? <div className="session-empty"><ErrorNotice message={errorMessage(list.error)} retry={() => { void list.refetch(); }} /></div>
-        : selected ? <SessionWorkspace key={`${actor.id}:${selected.id}`} sessionId={selected.id} selectedApprovalId={selectedApprovalId} engagementId={data.engagement.id} actor={actor} catalog={catalog.error ? undefined : catalog.data} workItems={data.workItems} onSelectWork={onSelectWork} onBack={create} onConnections={connections} />
+        : selected ? <SessionWorkspace key={`${actor.id}:${selected.id}`} sessionId={selected.id} selectedApprovalId={selectedApprovalId} engagementId={data.engagement.id} actor={actor} catalog={catalog.error ? undefined : catalog.data} catalogLoading={catalog.isPending} catalogError={catalog.error ? errorMessage(catalog.error) : undefined} onRetryCatalog={() => { void catalog.refetch(); }} workItems={data.workItems} onSelectWork={onSelectWork} onBack={back} onNewSession={create} onConnections={connections} />
         : <div className="session-empty"><h2 tabIndex={-1}>Session unavailable</h2><p>This session is not in your current authorized session list. Return to My work to choose another session.</p><button type="button" className="button secondary" onClick={create}>Back to My work</button></div>}
     </div>
   </div>;
@@ -124,7 +144,7 @@ function NewSession({ catalog, workItems, engagementId, actorId, onConnected, on
   </div>;
 }
 
-function SessionWorkspace({ sessionId, selectedApprovalId, engagementId, actor, catalog, workItems, onSelectWork, onBack, onConnections }: { sessionId: string; selectedApprovalId?: string | null | undefined; engagementId: string; actor: Actor; catalog?: HarnessCatalog | undefined; workItems: WorkItem[]; onSelectWork: (work: WorkItem) => void; onBack: () => void; onConnections: () => void }) {
+function SessionWorkspace({ sessionId, selectedApprovalId, engagementId, actor, catalog, catalogLoading, catalogError, onRetryCatalog, workItems, onSelectWork, onBack, onNewSession, onConnections }: { sessionId: string; selectedApprovalId?: string | null | undefined; engagementId: string; actor: Actor; catalog?: HarnessCatalog | undefined; catalogLoading: boolean; catalogError?: string | undefined; onRetryCatalog: () => void; workItems: WorkItem[]; onSelectWork: (work: WorkItem) => void; onBack: () => void; onNewSession: () => void; onConnections: () => void }) {
   const client = useQueryClient();
   const query = useHarnessSession(engagementId, actor.id, sessionId);
   const [traceOpen, setTraceOpen] = useState(false);
@@ -134,20 +154,20 @@ function SessionWorkspace({ sessionId, selectedApprovalId, engagementId, actor, 
   const [earlierError, setEarlierError] = useState('');
   const scroll = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
+  const earlierAnchor = useRef<{ id: string; offset: number; restoreFocus: boolean; firstSequence: number } | null>(null);
   const focusedApproval = useRef<string | null>(null);
   const [showLatest, setShowLatest] = useState(false);
+  const [draftNextOpen, setDraftNextOpen] = useState(false);
+  const [composerFocused, setComposerFocused] = useState(false);
   const detail = query.error ? undefined : query.data;
   const session = detail?.session;
+  const awaitingApproval = detail?.approvals.some(approval => approval.status === 'pending') ?? false;
+  useEffect(() => { if (awaitingApproval && composerFocused) setDraftNextOpen(true); }, [awaitingApproval, composerFocused]);
   useEffect(() => {
     if (!session || session.ownerId !== actor.id) return;
     client.setQueryData<HarnessSession[]>(['harness-sessions', engagementId, actor.id], current => current?.map(item =>
       item.id === session.id && item.revision <= session.revision ? session : item));
   }, [client, engagementId, actor.id, session]);
-  useEffect(() => {
-    if (!selectedApprovalId || focusedApproval.current === selectedApprovalId) return;
-    const request = scroll.current?.querySelector<HTMLElement>(`[data-approval-id="${CSS.escape(selectedApprovalId)}"]`);
-    if (request) { focusedApproval.current = selectedApprovalId; request.scrollIntoView({ block: 'nearest' }); request.focus(); }
-  }, [selectedApprovalId, detail?.approvals]);
   const owner = session?.ownerId === actor.id && actor.kind === 'human';
   const [draft] = useState(() => creationRecovery({ actorId: actor.id, engagementId, form: `harness:prompt:${sessionId}` }, () => ({ text: '', runtimeSeconds: 300, model: undefined as string | undefined, reasoningEffort: undefined as string | undefined, approvalPolicy: undefined as string | undefined })));
   const [, redraw] = useState(0);
@@ -172,15 +192,46 @@ function SessionWorkspace({ sessionId, selectedApprovalId, engagementId, actor, 
     if (pinned.current) { element.scrollTop = element.scrollHeight; setShowLatest(false); }
     else setShowLatest(true);
   }, [detail?.lastSequence]);
+  function reviewRequest(request: HTMLElement) {
+    const element = scroll.current;
+    if (!element) return;
+    pinned.current = false;
+    element.scrollTop += request.getBoundingClientRect().top - element.getBoundingClientRect().top - 16;
+    request.focus({ preventScroll: true });
+  }
+  useEffect(() => {
+    if (!selectedApprovalId || focusedApproval.current === selectedApprovalId) return;
+    const request = scroll.current?.querySelector<HTMLElement>(`[data-approval-id="${CSS.escape(selectedApprovalId)}"]`);
+    if (request) { focusedApproval.current = selectedApprovalId; reviewRequest(request); }
+  }, [selectedApprovalId, detail?.approvals]);
+  useLayoutEffect(() => {
+    const anchor = earlierAnchor.current;
+    const element = scroll.current;
+    if (!anchor || !element || !detail || detail.firstSequence > anchor.firstSequence) return;
+    const message = element.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(anchor.id)}"]`);
+    if (!message) { earlierAnchor.current = null; return; }
+    element.scrollTop += message.getBoundingClientRect().top - element.getBoundingClientRect().top - anchor.offset;
+    if (anchor.restoreFocus) message.focus({ preventScroll: true });
+    if (earlierError) setEarlierError('');
+    else earlierAnchor.current = null;
+  }, [detail?.events, earlierError]);
   async function loadEarlier() {
     if (!detail || earlierPending) return;
-    setEarlierPending(true); setEarlierError('');
+    const opener = document.activeElement;
+    setEarlierPending(true);
     try {
       const page = readHarnessDetail(await api<unknown>(`${sessionPath(engagementId, sessionId)}?before=${detail.firstSequence}`), engagementId, sessionId);
       // A denied current read must not be replaced by a delayed historical page.
       const key = ['harness-session', engagementId, actor.id, sessionId];
-      if (client.getQueryState(key)?.status !== 'error') client.setQueryData<HarnessSessionDetail>(key, current => mergeHarnessDetails(current, page, 'before'));
-    } catch (cause) { setEarlierError(errorMessage(cause)); }
+      if (client.getQueryState(key)?.status !== 'error') {
+        const element = scroll.current;
+        const top = element?.getBoundingClientRect().top;
+        const anchor = element && top !== undefined ? [...element.querySelectorAll<HTMLElement>('[data-message-id]')].find(message => message.getBoundingClientRect().bottom > top) : undefined;
+        if (anchor && top !== undefined) { earlierAnchor.current = { id: anchor.dataset['messageId']!, offset: anchor.getBoundingClientRect().top - top, restoreFocus: document.activeElement === opener || document.activeElement === document.body, firstSequence: page.firstSequence }; pinned.current = false; }
+        client.setQueryData<HarnessSessionDetail>(key, current => mergeHarnessDetails(current, page, 'before'));
+        if (!anchor) setEarlierError('');
+      }
+    } catch (cause) { earlierAnchor.current = null; setEarlierError(errorMessage(cause)); }
     finally { setEarlierPending(false); }
   }
   if (query.isPending) return <Loading text="Loading this session’s trajectory…" />;
@@ -193,32 +244,36 @@ function SessionWorkspace({ sessionId, selectedApprovalId, engagementId, actor, 
   const linkedWork = workItems.find(work => work.id === session.workLink?.workItemId);
   const selectedEvent = detail.events.find(event => event.id === selectedEventId);
   const interruptionRecorded = session.status === 'interrupted' && messages.some(message => message.text.trim() === session.error?.trim());
+  const pendingApprovals = detail.approvals.filter(approval => approval.status === 'pending');
   return <><header className="session-header session-chat-header"><div className="session-header-copy"><h2 tabIndex={-1} title={session.title}>{session.title}</h2><div className="session-header-meta"><strong role="status">{statusName[session.status]}</strong></div></div><div className="session-header-actions"><button type="button" ref={traceToggle} className="button secondary small session-compact-action" aria-label={`Trajectory ${detail.events.length}`} title="Trajectory" aria-pressed={traceOpen} onClick={() => setTraceOpen(!traceOpen)}><ListTree size={15} /><span className="session-action-label">Trajectory</span><span className="session-action-count">{detail.events.length}</span></button>{owner && ['running', 'waiting-approval'].includes(session.status) ? <button type="button" className="button secondary small session-compact-action" aria-label="Interrupt" title="Interrupt" disabled={interrupt.locked} onClick={() => { void interrupt.perform(`${sessionPath(engagementId, sessionId)}/interrupt`, { expectedRevision: session.revision }); }}><Square size={13} /><span className="session-action-label">Interrupt</span></button> : null}</div></header>
     <div className="session-sharing-status">{session.workLink?.workItemId ? <><span>{linkedWork ? <>{session.workLink.shareResults ? 'Progress and final responses shared with' : 'Progress shared with'} <button type="button" className="text-button" onClick={() => onSelectWork(linkedWork)}>{linkedWork.title}</button>.</> : 'Task sharing is unavailable. Choose another task or unlink this session in Session details.'}</span><span>Prompts, tools, and approvals stay private.</span></> : <span>Private session · no task updates shared.</span>}</div>
-    {detail.approvals.some(approval => approval.status === 'pending') ? <div className="session-attention" role="status"><ShieldCheck size={17} /><span>Your response is needed to continue.</span><button type="button" className="button secondary small" onClick={() => { const request = scroll.current?.querySelector<HTMLElement>('.session-approval'); request?.scrollIntoView({ block: 'nearest' }); request?.focus(); }}>Review request</button></div> : null}
+    {pendingApprovals.length ? <div className="session-attention" role="status"><ShieldCheck size={17} /><span>{pendingApprovals.length > 1 ? `${pendingApprovals.length} requests need your response.` : pendingApprovals[0]?.kind === 'input' ? 'The agent needs your answer to continue.' : 'The agent is waiting for your decision.'}</span><button type="button" className="button secondary small" onClick={() => { const request = scroll.current?.querySelector<HTMLElement>('.session-approval'); if (request) reviewRequest(request); }}>Review request</button></div> : null}
     <SessionDetails session={session} engagementId={engagementId} actor={actor} workItems={workItems} executionPending={detail.executionReceipts?.some(receipt => receipt.status === 'running' || receipt.status === 'uncertain') ?? false} refresh={refresh} />
     <div className="session-body"><div className="session-conversation"><div ref={scroll} className="session-transcript" aria-label="Session conversation" onScroll={event => { const element = event.currentTarget; pinned.current = element.scrollHeight - element.scrollTop - element.clientHeight < 64; if (pinned.current) setShowLatest(false); }}>
       {detail.hasEarlier ? <button type="button" className="text-button session-earlier" disabled={earlierPending} onClick={() => { void loadEarlier(); }}>{earlierPending ? 'Loading earlier events…' : 'Load earlier events'}</button> : null}{earlierError ? <ErrorNotice message={earlierError} retry={() => { void loadEarlier(); }} /> : null}
       {detail.lastSequence < session.lastSequence ? <p className="field-help" role="status">Loading the remaining trajectory… Showing through event {detail.lastSequence} of {session.lastSequence}.</p> : null}
-      {!messages.length ? <div className="session-status-note"><MessageSquare size={20} /><span>No prompts or agent messages have been recorded in this session.</span></div> : messages.map(message => message.kind === 'reasoning' ? <details className="session-message" key={message.id}><summary>{message.title || 'Recorded reasoning'}</summary><div className="session-message-content">{['assistant', 'reasoning'].includes(message.kind) ? <AgentMessage text={message.text} /> : message.text}</div></details> : <article key={message.id} className={`session-message session-message-${message.kind}`}><div className="session-message-heading"><strong>{message.kind === 'user' ? owner ? 'You' : 'Session owner' : message.kind === 'assistant' ? providerName(session.provider) : message.title}</strong><time dateTime={message.createdAt}>{dateTime(message.createdAt)}</time><button type="button" className="text-button" aria-label={`Inspect ${message.kind} event`} onClick={() => { setSelectedEventId(message.eventIds.at(-1)); setTraceOpen(true); }}>Trace</button></div><div className="session-message-content">{['assistant', 'reasoning'].includes(message.kind) ? <AgentMessage text={message.text} /> : message.text}</div></article>)}
+      {!messages.length ? <div className="session-status-note"><MessageSquare size={20} /><span>No prompts or agent messages have been recorded in this session.</span></div> : messages.map(message => message.kind === 'reasoning' ? <details className="session-message" key={message.id} data-message-id={message.id} tabIndex={-1}><summary>{message.title || 'Recorded reasoning'}</summary><div className="session-message-content">{['assistant', 'reasoning'].includes(message.kind) ? <AgentMessage text={message.text} /> : message.text}</div></details> : <article key={message.id} data-message-id={message.id} tabIndex={-1} className={`session-message session-message-${message.kind}`}><div className="session-message-heading"><strong>{message.kind === 'user' ? owner ? 'You' : 'Session owner' : message.kind === 'assistant' ? providerName(session.provider) : message.title}</strong><time dateTime={message.createdAt}>{dateTime(message.createdAt)}</time><button type="button" className="text-button" aria-label={`Inspect ${message.kind} event`} onClick={() => { setSelectedEventId(message.eventIds.at(-1)); setTraceOpen(true); }}>Trace</button></div><div className="session-message-content">{['assistant', 'reasoning'].includes(message.kind) ? <AgentMessage text={message.text} /> : message.text}</div></article>)}
       {session.error && !interruptionRecorded ? session.status === 'interrupted' ? <p className="session-status-note" role="status">{session.error}</p> : <ErrorNotice message={session.error} /> : null}<CommandFeedback command={interrupt} />
-      {detail.approvals.filter(approval => approval.status === 'pending').map(approval => <SessionApproval key={approval.id} approval={approval} session={session} engagementId={engagementId} actor={actor} refresh={refresh} />)}
+      {pendingApprovals.map(approval => <SessionApproval key={approval.id} approval={approval} session={session} engagementId={engagementId} actor={actor} refresh={refresh} />)}
       {session.status === 'running' ? <p className="session-status-note" role="status"><Bot size={17} />The agent is working. Open Trajectory to inspect recorded tools and provider events.</p> : null}
     </div>
     {showLatest ? <button type="button" className="text-button session-jump" onClick={() => { pinned.current = true; if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight; setShowLatest(false); }}>Jump to latest<ArrowDown size={14} /></button> : null}
-    <form className="session-composer" onSubmit={event => { event.preventDefault(); if (!canSend || prompt.locked || !draft.text.trim()) return; pinned.current = true; void prompt.perform(`${sessionPath(engagementId, sessionId)}/turns`, { expectedRevision: session.revision, text: draft.text.trim(), runtimeSeconds: draft.runtimeSeconds, ...controls }); }}>
-      <div className="session-composer-box"><textarea aria-label="Prompt the coding agent" placeholder="Describe the next task…" rows={3} maxLength={100_000} value={draft.text} readOnly={prompt.locked} disabled={!owner || session.status === 'archived'} onChange={event => { draft.text = event.target.value; redraw(n => n + 1); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} /><SessionRunControls connection={connection} value={controls} disabled={prompt.locked || !owner || ['running', 'waiting-approval', 'archived'].includes(session.status)} onChange={value => { Object.assign(draft, value); redraw(n => n + 1); }} /><div className="session-composer-actions"><label className="session-runtime"><span className="session-runtime-label">Maximum run time</span><select aria-label="Maximum run time" value={draft.runtimeSeconds} disabled={prompt.locked || !owner} onChange={event => { draft.runtimeSeconds = Number(event.target.value); redraw(n => n + 1); }}>{[{ seconds: 30, label: '30 seconds' }, { seconds: 120, label: '2 minutes' }, { seconds: 300, label: '5 minutes' }, { seconds: 600, label: '10 minutes' }, { seconds: 1800, label: '30 minutes' }, { seconds: 3600, label: '60 minutes' }].map(option => <option key={option.seconds} value={option.seconds}>{option.label}</option>)}</select></label><button type="submit" className="button primary" disabled={!canSend || prompt.locked || !draft.text.trim()}><ArrowUp size={16} />{prompt.pending ? 'Sending…' : 'Send prompt'}</button></div></div>
-      <details className="session-workspace-context"><summary><span><Bot size={14} />{providerName(session.provider)}</span><span><GitBranch size={14} />{session.branch ?? 'Branch not recorded'}</span><ChevronRight className="session-context-chevron" size={14} /></summary><div><span><Folder size={14} />{project?.name ?? session.projectId}</span><span>Isolated workspace</span><button type="button" className="text-button" onClick={onBack}>Change agent or branch in a new session</button></div></details>
-      {!controlsAvailable ? <p className="field-help" role="status">A selected model or permission is no longer available. Review the controls before sending.</p> : null}
+    <details className="session-draft-disclosure" data-waiting={Boolean(pendingApprovals.length)} open={!pendingApprovals.length || draftNextOpen || prompt.locked || composerFocused} onToggle={event => { if (pendingApprovals.length) setDraftNextOpen(event.currentTarget.open); }}><summary>Draft next prompt{draft.text.trim() ? ' · Draft saved' : ''}</summary>
+    <form className="session-composer" onFocusCapture={() => setComposerFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setComposerFocused(false); }} onSubmit={event => { event.preventDefault(); if (!canSend || prompt.locked || !draft.text.trim()) return; pinned.current = true; void prompt.perform(`${sessionPath(engagementId, sessionId)}/turns`, { expectedRevision: session.revision, text: draft.text.trim(), runtimeSeconds: draft.runtimeSeconds, ...controls }); }}>
+      <div className="session-composer-box"><textarea aria-label="Prompt the coding agent" placeholder="Describe the next task…" rows={3} maxLength={100_000} value={draft.text} readOnly={prompt.locked} disabled={!owner || session.status === 'archived'} onChange={event => { draft.text = event.target.value; redraw(n => n + 1); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} /><div className="session-agent-options">{catalogLoading ? <p className="field-help" role="status">Loading agent options…</p> : catalogError ? <ErrorNotice message={`Agent options could not be loaded. ${catalogError}`} retry={onRetryCatalog} /> : <SessionRunControls connection={connection} value={controls} disabled={prompt.locked || !owner || ['running', 'waiting-approval', 'archived'].includes(session.status)} onChange={value => { Object.assign(draft, value); redraw(n => n + 1); }} />}</div><div className="session-composer-actions"><label className="session-runtime"><span className="session-runtime-label">Maximum run time</span><select aria-label="Maximum run time" value={draft.runtimeSeconds} disabled={prompt.locked || !owner} onChange={event => { draft.runtimeSeconds = Number(event.target.value); redraw(n => n + 1); }}>{[{ seconds: 30, label: '30 seconds' }, { seconds: 120, label: '2 minutes' }, { seconds: 300, label: '5 minutes' }, { seconds: 600, label: '10 minutes' }, { seconds: 1800, label: '30 minutes' }, { seconds: 3600, label: '60 minutes' }].map(option => <option key={option.seconds} value={option.seconds}>{option.label}</option>)}</select></label><button type="submit" className="button primary" disabled={!canSend || prompt.locked || !draft.text.trim()}><ArrowUp size={16} />{prompt.pending ? 'Sending…' : 'Send prompt'}</button></div></div>
+      <details className="session-workspace-context"><summary><span><Bot size={14} />{providerName(session.provider)}</span><span><GitBranch size={14} />{session.branch ?? 'Branch not recorded'}</span><ChevronRight className="session-context-chevron" size={14} /></summary><div><span><Folder size={14} />{project?.name ?? session.projectId}</span><span>Isolated workspace</span><button type="button" className="text-button" onClick={onNewSession}>Change agent or branch in a new session</button></div></details>
+      {catalog && connection && !controlsAvailable ? <p className="field-help" role="status">A selected model or permission is no longer available. Review the controls before sending.</p> : null}
       <CommandFeedback command={prompt} />
-      <p className="session-composer-help">{!owner ? 'Only this session’s owner can send prompts or respond to approvals.' : session.status === 'archived' ? 'This session is archived.' : session.status === 'waiting-approval' ? 'Respond to the pending request above before sending another prompt.' : session.status === 'running' ? 'Wait for this turn to finish, or interrupt it before sending another prompt.' : connection?.status !== 'ready' || !catalog?.available ? <>A ready agent connection is required. <button type="button" className="text-button" onClick={onConnections}>Check connections</button></> : session.status === 'interrupted' ? 'This turn was interrupted. Review its output, then send a new prompt to continue within the selected run time.' : session.status === 'failed' ? 'Review the error above, then send a new prompt when you’re ready to try again.' : 'Ctrl/⌘ + Enter to send within the selected run time.'}</p>
-    </form></div>
+      <p className="session-composer-help">{!owner ? 'Only this session’s owner can send prompts or respond to approvals.' : session.status === 'archived' ? 'This session is archived.' : session.status === 'waiting-approval' ? 'Respond to the pending request above before sending another prompt.' : session.status === 'running' ? 'Wait for this turn to finish, or interrupt it before sending another prompt.' : !catalog ? 'You can keep drafting while agent options are checked.' : connection?.status !== 'ready' || !catalog.available ? <>A ready agent connection is required. <button type="button" className="text-button" onClick={onConnections}>Check connections</button></> : session.status === 'interrupted' ? 'This turn was interrupted. Review its output, then send a new prompt to continue within the selected run time.' : session.status === 'failed' ? 'Review the error above, then send a new prompt when you’re ready to try again.' : 'Ctrl/⌘ + Enter to send within the selected run time.'}</p>
+    </form></details></div>
     {traceOpen ? <Trajectory events={detail.events} selected={selectedEvent} onSelect={setSelectedEventId} onClose={() => { setTraceOpen(false); traceToggle.current?.focus(); }} /> : null}</div>
   </>;
 }
 
-function CommandFeedback({ command }: { command: { error: string; pending: boolean; uncertain: boolean; saved: unknown; retry: () => Promise<void> } }) {
-  return <>{command.error ? <ErrorNotice message={command.error} /> : null}{command.uncertain || command.saved ? <div className="session-command-recovery" role="status"><p>{command.saved ? 'The request is recorded. Refresh its result to continue.' : 'The result is not confirmed. Retry the exact request to check its outcome.'}</p><button type="button" className="button secondary" disabled={command.pending} onClick={() => { void command.retry(); }}>{command.saved ? 'Refresh saved result' : 'Retry exact request'}</button></div> : null}</>;
+function CommandFeedback({ command, recoveryFirst = false }: { command: { error: string; pending: boolean; uncertain: boolean; saved: unknown; retry: () => Promise<void> }; recoveryFirst?: boolean }) {
+  const error = command.error ? <ErrorNotice message={command.error} /> : null;
+  const recovery = command.uncertain || command.saved ? <div className="session-command-recovery" role="status"><p>{command.saved ? 'The request is recorded. Refresh its result to continue.' : 'The result is not confirmed. Retry the exact request to check its outcome.'}</p><button type="button" className="button secondary" disabled={command.pending} onClick={() => { void command.retry(); }}>{command.saved ? 'Refresh saved result' : 'Retry exact request'}</button></div> : null;
+  return recoveryFirst ? <>{recovery}{error}</> : <>{error}{recovery}</>;
 }
 
 function SessionDetails({ session, engagementId, actor, workItems, executionPending, refresh }: { session: HarnessSession; engagementId: string; actor: Actor; workItems: WorkItem[]; executionPending: boolean; refresh: () => Promise<void> }) {
@@ -270,6 +325,8 @@ function SessionApproval({ approval, session, engagementId, actor, refresh }: { 
   const [draft] = useState(() => creationRecovery(recoveryKey, () => ({ answers: {} as Record<string, string[]> })));
   const [, redraw] = useState(0);
   const answers = draft.answers;
+  const recoveryRegion = useRef<HTMLDivElement>(null);
+  const decisionControl = useRef<HTMLButtonElement | null>(null);
   function answer(questionId: string, value: string) { draft.answers = { ...draft.answers, [questionId]: [value] }; redraw(n => n + 1); }
   const command = useHarnessCommand<{ approval: HarnessApproval; session: HarnessSession }>(actor.id, engagementId, `approval:${session.id}:${approval.id}`, async result => {
     if (result.approval.id !== approval.id || result.session.id !== session.id) throw new Error('The response does not match this approval.');
@@ -278,10 +335,31 @@ function SessionApproval({ approval, session, engagementId, actor, refresh }: { 
     await refresh();
   });
   const canDecide = actor.kind === 'human' && session.ownerId === actor.id && approval.status === 'pending' && !command.locked;
-  function respond(decision: 'approve' | 'deny') { if (canDecide) void command.perform(`${sessionPath(engagementId, session.id)}/approvals/${encodeURIComponent(approval.id)}`, { expectedRevision: approval.revision, decision, ...(approval.questions?.length ? { answers } : {}) }); }
-  return <section className="session-approval" data-approval-id={approval.id} aria-label="Agent approval request" tabIndex={-1}><h4><ShieldCheck size={15} /> {approval.title}</h4><p>{approval.description}</p>{approval.data !== undefined ? <details><summary>Exact requested operation</summary><pre>{JSON.stringify(approval.data, null, 2)}</pre></details> : null}
-    {approval.questions?.map(question => <label key={question.id}>{question.question}{question.options?.length ? <select value={answers[question.id]?.[0] ?? ''} disabled={!canDecide} onChange={event => answer(question.id, event.target.value)}><option value="">Choose a response</option>{question.options.map(option => <option value={option} key={option}>{option}</option>)}</select> : <input value={answers[question.id]?.[0] ?? ''} disabled={!canDecide} onChange={event => answer(question.id, event.target.value)} />}</label>)}
-    <div className="session-approval-actions"><button type="button" className="button secondary" disabled={!canDecide} onClick={() => respond('deny')}>Deny request</button><button type="button" className="button primary" disabled={!canDecide || Boolean(approval.questions?.some(question => !answers[question.id]?.[0]?.trim()))} onClick={() => respond('approve')}>{approval.kind === 'input' ? 'Send response' : 'Approve request'}</button></div><CommandFeedback command={command} />
+  const unanswered = approval.questions?.filter(question => !answers[question.id]?.[0]?.trim()).length ?? 0;
+  const recovering = Boolean(command.uncertain || command.saved);
+  useEffect(() => {
+    if (!recovering || command.pending || !decisionControl.current) return;
+    const active = document.activeElement;
+    if (active === decisionControl.current || active === document.body) {
+      const retry = recoveryRegion.current?.querySelector<HTMLButtonElement>('button');
+      recoveryRegion.current?.scrollIntoView({ block: 'nearest' });
+      retry?.focus({ preventScroll: true });
+    }
+    decisionControl.current = null;
+  }, [recovering, command.pending]);
+  function respond(decision: 'approve' | 'deny', control: HTMLButtonElement) {
+    if (!canDecide) return;
+    decisionControl.current = control;
+    void command.perform(`${sessionPath(engagementId, session.id)}/approvals/${encodeURIComponent(approval.id)}`, { expectedRevision: approval.revision, decision, ...(approval.questions?.length ? { answers } : {}) });
+  }
+  return <section className="session-approval" data-approval-id={approval.id} aria-label="Agent approval request" tabIndex={-1}>
+    <ResolutionGuide title={approval.title} description={approval.description} label="Agent request guidance">
+      {recovering ? <div ref={recoveryRegion} className="session-approval-recovery"><CommandFeedback command={command} recoveryFirst /></div> : <p className="session-approval-instruction">{approvalInstruction(approval)}</p>}
+      <SessionApprovalFields approval={approval} answers={answers} disabled={!canDecide} onAnswer={answer} />
+      {approval.data !== undefined ? <details className="session-approval-record"><summary>Exact requested operation</summary><pre>{JSON.stringify(approval.data, null, 2)}</pre></details> : null}
+      {!recovering ? <><p className="session-approval-progress" role="status">{!canDecide && !command.locked ? 'Only this session’s owner can respond to this request.' : command.pending ? 'Sending your decision…' : unanswered ? `${unanswered === 1 ? '1 question needs an answer' : `${unanswered} questions need answers`} before you can ${approval.kind === 'input' ? 'send your response' : 'approve this request'}. You can still deny the request.` : approval.questions?.length ? 'Your answers are ready. Send them when you’re ready to continue.' : 'Your decision applies to this request.'}</p>
+        <div className="resolution-actions session-approval-actions"><button type="button" className="button primary" disabled={!canDecide || unanswered > 0} onClick={event => respond('approve', event.currentTarget)}>{approval.kind === 'input' ? 'Send response' : 'Approve request'}</button><button type="button" className="button secondary" disabled={!canDecide} onClick={event => respond('deny', event.currentTarget)}>Deny request</button></div><CommandFeedback command={command} /></> : null}
+    </ResolutionGuide>
   </section>;
 }
 

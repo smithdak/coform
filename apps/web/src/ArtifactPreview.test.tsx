@@ -107,6 +107,49 @@ describe('deliverable reading formats', () => {
     expect(html).not.toContain('remote.invalid');
   });
 
+  it.each([
+    ['text/html', '\n<h1>Campaign <strong>publishing</strong> brief</h1><p>Review the publishing workflow.</p><h2>Next steps</h2>'],
+    ['text/markdown', '\n# Campaign **publishing** brief\n\nReview the publishing workflow.\n\n## Next steps'],
+  ])('shows one reader title for %s while retaining the exact immutable original', (mediaType, body) => {
+    const source = artifact(body, mediaType);
+    const data = { scope, artifacts: [source], members: [], workItems: [{ id: source.workItemId, title: 'Campaign publishing brief' }] } as unknown as EngagementData;
+    const client = new QueryClient(); client.setQueryData(['artifact-preview', scope, source.id], source);
+    const html = renderToStaticMarkup(<QueryClientProvider client={client}><ArtifactPreview artifactId={source.id} data={data} onClose={() => {}} onDownload={async () => {}} /></QueryClientProvider>);
+    const document = new DOMParser().parseFromString(html, 'text/html');
+    expect(document.querySelector('.modal-header h2')?.textContent).toBe('Campaign publishing brief');
+    expect(document.querySelector('.artifact-reader-content h1')).toBeNull();
+    expect(document.querySelector('.artifact-reader-content p')?.textContent).toBe('Review the publishing workflow.');
+    expect(document.querySelector('.artifact-reader-content h2')?.textContent).toBe('Next steps');
+    expect(document.querySelector('.artifact-reader-source code')?.textContent).toBe(body);
+    expect(source.body).toBe(body);
+    expect(source.digest).toBe(createHash('sha256').update(body).digest('hex'));
+    client.clear();
+  });
+
+  it.each([
+    ['text/html', '<p>Introduction</p><h1>Campaign</h1>'],
+    ['text/html', '<h1>Another heading</h1><h2>Campaign</h2>'],
+    ['text/markdown', 'Introduction\n\n# Campaign'],
+    ['text/markdown', '# Another heading\n\n## Campaign'],
+  ])('keeps distinct or later authored headings in %s', (mediaType, body) => {
+    const html = renderToStaticMarkup(<ArtifactContent artifact={{ body, mediaType }} title="Campaign" />);
+    const document = new DOMParser().parseFromString(html, 'text/html');
+    expect(document.querySelector('h1')?.textContent).toBe(body.includes('Another') ? 'Another heading' : 'Campaign');
+    expect(document.body.textContent).toContain('Campaign');
+  });
+
+  it.each([
+    ['text/html', '<h1><a href="https://example.com/source">Campaign</a><img src="https://remote.invalid/image" alt="Evidence"></h1>'],
+    ['text/markdown', '# [Campaign](https://example.com/source) ![Evidence](https://remote.invalid/image)'],
+  ])('retains useful references in a matching %s heading without loading external assets', (mediaType, body) => {
+    const html = renderToStaticMarkup(<ArtifactContent artifact={{ body, mediaType }} title="Campaign" />);
+    const document = new DOMParser().parseFromString(html, 'text/html');
+    expect(document.querySelector('h1 a')?.getAttribute('href')).toBe('https://example.com/source');
+    expect(document.querySelector('h1')?.textContent).toContain('Image: Evidence');
+    expect(document.querySelector('img')).toBeNull();
+    expect(html).not.toContain('remote.invalid');
+  });
+
   it('keeps exact original JSON and immutable identity in a closed secondary disclosure', () => {
     const source = artifact();
     const data = { scope, engagement: { id: scope.engagementId }, artifacts: [source], members: [{ ...actor, name: 'Alex' }], workItems: [{ id: 'work-fixture', title: 'Campaign deliverable' }] } as EngagementData;

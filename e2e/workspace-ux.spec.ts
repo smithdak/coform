@@ -69,11 +69,28 @@ test('task naming stays consistent and My work retains links that open another t
   await expect(page.getByRole('combobox', { name: 'Search tasks, documents, and channels', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await openWorkspaceView(page, 'Work');
-  await page.getByRole('button', { name: 'Choose session', exact: true }).click();
-  const sessions = page.getByRole('dialog', { name: 'Your sessions', exact: true });
-  await expect(sessions).toContainText('Only you can open these sessions.');
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Choose session', exact: true })).toBeFocused();
+  let releaseCatalog!: () => void;
+  const catalogHeld = new Promise<void>(resolve => { releaseCatalog = resolve; });
+  let catalogRead = false;
+  const catalogPath = '**/api/engagements/eng-northstar/harness/catalog';
+  await page.route(catalogPath, async route => {
+    const response = await route.fetch();
+    catalogRead = true;
+    await catalogHeld;
+    await route.fulfill({ response });
+  });
+  try {
+    await page.goto('/?engagement=eng-northstar&view=work#sessions=all');
+    await expect(page.getByRole('heading', { name: 'All sessions', exact: true })).toBeFocused();
+    await expect(page.getByRole('searchbox', { name: 'Search sessions', exact: true })).toBeVisible();
+    await expect.poll(() => catalogRead).toBe(true);
+    await page.getByRole('button', { name: 'New session', exact: true }).click();
+    await expect(page.getByText('Loading session options…', { exact: true })).toBeVisible();
+    releaseCatalog();
+    await expect(page.getByRole('textbox', { name: 'Opening prompt', exact: true })).toBeFocused();
+    await expect(page.getByRole('textbox', { name: 'Opening prompt', exact: true })).toBeInViewport();
+  } finally { releaseCatalog(); await page.unroute(catalogPath); }
+  await expect(page.getByText('Prepare a private session, then review and send your opening prompt.', { exact: true })).toBeVisible();
   const anotherTab = context.waitForEvent('page');
   await page.getByRole('navigation', { name: 'Workspace pages', exact: true }).getByRole('link', { name: 'Engineering & builds', exact: true }).click({ modifiers: ['Control'] });
   const builds = await anotherTab;

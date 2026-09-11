@@ -134,7 +134,9 @@ test('an explicitly selected accepted version becomes visible execution context 
   expect(work.businessBinding?.requirements).toEqual([definitionRef]);
   expect(work.acceptanceRequirementVersions).toEqual([definition.id]);
   expect(work.inputArtifactIds).not.toContain(second.artifact.id);
-  await page.getByRole('complementary', { name: 'Work details', exact: true }).locator('summary').filter({ hasText: /^Accepted inputs/ }).click();
+  const workDetails = page.getByRole('complementary', { name: 'Work details', exact: true });
+  await workDetails.getByText('Context & activity', { exact: true }).click();
+  await workDetails.locator('summary').filter({ hasText: /^Accepted inputs/ }).click();
   await page.getByRole('button', { name: new RegExp(`${sourceTitle} Document revision 1`) }).click();
   await expect(page.locator('.artifact-reader-content')).toContainText('Historical accepted source');
   await expect(page.locator('.artifact-reader-content')).not.toContainText('Newer accepted source');
@@ -229,7 +231,7 @@ test('an explicitly selected accepted version becomes visible execution context 
   expect(original.artifact.body).toBe(rawOutput);
   await expect(page.getByRole('button', { name: 'Submitted for review', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: /^Versions/ }).click();
-  await expect(page.locator('.version-history > div')).toHaveCount(1);
+  await expect(page.getByRole('region', { name: 'Accepted versions', exact: true }).getByRole('button', { name: /^Download accepted revision/ })).toHaveCount(1);
   // Alex accepted the condition but also coauthored the implementation. Only
   // independent Jordan may record qualifying business review evidence here.
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();

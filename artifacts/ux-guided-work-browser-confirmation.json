@@ -1,0 +1,995 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "--output=/tmp/coform-guided-work-browser-confirmation",
+      "--reporter=list,json",
+      "e2e/guided-work.spec.ts",
+      "e2e/guided-prerequisites.spec.ts",
+      "e2e/guided-delivery.spec.ts",
+      "e2e/session-approval-guidance.spec.ts",
+      "e2e/work-review-recovery.spec.ts",
+      "e2e/inbox-task-panel.spec.ts",
+      "e2e/delivery-handoffs.spec.ts",
+      "e2e/engineering-overview.spec.ts",
+      "e2e/harness-work.spec.ts:64",
+      "e2e/harness-work.spec.ts:117"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/coform-guided-work-browser-confirmation",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "delivery-handoffs.spec.ts",
+      "file": "delivery-handoffs.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "delivery handoffs retain the exact record and task through refresh at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10307,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:11:53.823Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45bbb4cf42e4d13e02fb-73f3cd34081e5d2a36ae",
+          "file": "delivery-handoffs.spec.ts",
+          "line": 14,
+          "column": 3
+        },
+        {
+          "title": "delivery handoffs retain the exact record and task through refresh at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10927,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:12:06.216Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "45bbb4cf42e4d13e02fb-46a6ca5928a8dff10aef",
+          "file": "delivery-handoffs.spec.ts",
+          "line": 14,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "engineering-overview.spec.ts",
+      "file": "engineering-overview.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "engineering overview opens only the requested form or result and retains review context at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4419,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:12:17.161Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c3af31cef01ab1e4eea8-a8d34ddf0cf11cbe9cc1",
+          "file": "engineering-overview.spec.ts",
+          "line": 17,
+          "column": 3
+        },
+        {
+          "title": "engineering overview opens only the requested form or result and retains review context at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4857,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:12:21.588Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c3af31cef01ab1e4eea8-e7a33a523fc9754bd180",
+          "file": "engineering-overview.spec.ts",
+          "line": 17,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "guided-delivery.spec.ts",
+      "file": "guided-delivery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "guided delivery resolves prerequisites and follows the existing operation without new authority at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8799,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:12:26.462Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79a8e84f2a04526f006d-5c9c8f1a20ba435eee66",
+          "file": "guided-delivery.spec.ts",
+          "line": 14,
+          "column": 3
+        },
+        {
+          "title": "guided delivery resolves prerequisites and follows the existing operation without new authority at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8961,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:12:37.151Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "79a8e84f2a04526f006d-99211008eda2bb857528",
+          "file": "guided-delivery.spec.ts",
+          "line": 14,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "guided-prerequisites.spec.ts",
+      "file": "guided-prerequisites.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "prerequisite guidance opens the exact task in Inbox and leaves start review without authorizing it at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7179,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:12:46.445Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "53f9b35fb0cd160e6213-4e7ff764b4455d772b4b",
+          "file": "guided-prerequisites.spec.ts",
+          "line": 71,
+          "column": 34
+        },
+        {
+          "title": "prerequisite guidance opens the exact task in Inbox and leaves start review without authorizing it at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5871,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:12:53.633Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "53f9b35fb0cd160e6213-0a5f2f28e43f29b2db4a",
+          "file": "guided-prerequisites.spec.ts",
+          "line": 71,
+          "column": 34
+        }
+      ]
+    },
+    {
+      "title": "guided-work.spec.ts",
+      "file": "guided-work.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "blocked task guides condition selection and an explicit restart on desktop",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6631,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:12:59.521Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e858c8a3cb8207dd8879-8c43b90e0183230eb63e",
+          "file": "guided-work.spec.ts",
+          "line": 47,
+          "column": 3
+        },
+        {
+          "title": "independent review offers a specific condition and advances to a decision on desktop",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 23181,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true })\u001b[22m\n\u001b[2m    34 × locator resolved to <button type=\"button\" class=\"button primary\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true })\u001b[22m\n\u001b[2m    34 × locator resolved to <button type=\"button\" class=\"button primary\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/guided-work.spec.ts:120:98",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/guided-work.spec.ts",
+                      "column": 98,
+                      "line": 120
+                    },
+                    "snippet": "  118 |       await reviewer.getByRole('button', { name: 'Record evidence', exact: true }).click();\n  119 |       await expect(guide).toContainText('A customer decision is needed');\n> 120 |       await expect(guide.getByRole('button', { name: 'Review customer decision', exact: true })).toBeFocused();\n      |                                                                                                  ^\n  121 |       await guide.getByRole('button', { name: 'Review customer decision', exact: true }).click();\n  122 |       await expect(reviewer.getByRole('button', { name: 'Record decision', exact: true })).toBeDisabled();\n  123 |       const current = await snapshot(reviewer);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/guided-work.spec.ts",
+                        "column": 98,
+                        "line": 120
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true })\u001b[22m\n\u001b[2m    34 × locator resolved to <button type=\"button\" class=\"button primary\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n\n\n  118 |       await reviewer.getByRole('button', { name: 'Record evidence', exact: true }).click();\n  119 |       await expect(guide).toContainText('A customer decision is needed');\n> 120 |       await expect(guide.getByRole('button', { name: 'Review customer decision', exact: true })).toBeFocused();\n      |                                                                                                  ^\n  121 |       await guide.getByRole('button', { name: 'Review customer decision', exact: true }).click();\n  122 |       await expect(reviewer.getByRole('button', { name: 'Record decision', exact: true })).toBeDisabled();\n  123 |       const current = await snapshot(reviewer);\n    at /home/dakota/projects/coform/e2e/guided-work.spec.ts:120:98"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:13:08.045Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-guided-work-browser-confirmation/guided-work-independent-re-a33b8-es-to-a-decision-on-desktop/test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-guided-work-browser-confirmation/guided-work-independent-re-a33b8-es-to-a-decision-on-desktop/test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-guided-work-browser-confirmation/guided-work-independent-re-a33b8-es-to-a-decision-on-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-guided-work-browser-confirmation/guided-work-independent-re-a33b8-es-to-a-decision-on-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/guided-work.spec.ts",
+                    "column": 98,
+                    "line": 120
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "e858c8a3cb8207dd8879-0719e1a2631c444266ed",
+          "file": "guided-work.spec.ts",
+          "line": 87,
+          "column": 3
+        },
+        {
+          "title": "blocked task guides condition selection and an explicit restart on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7803,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:13:32.011Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e858c8a3cb8207dd8879-9d2f7b7b25ab0694201b",
+          "file": "guided-work.spec.ts",
+          "line": 47,
+          "column": 3
+        },
+        {
+          "title": "independent review offers a specific condition and advances to a decision on mobile",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 23100,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true })\u001b[22m\n\u001b[2m    34 × locator resolved to <button type=\"button\" class=\"button primary\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true })\u001b[22m\n\u001b[2m    34 × locator resolved to <button type=\"button\" class=\"button primary\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/guided-work.spec.ts:120:98",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/guided-work.spec.ts",
+                      "column": 98,
+                      "line": 120
+                    },
+                    "snippet": "  118 |       await reviewer.getByRole('button', { name: 'Record evidence', exact: true }).click();\n  119 |       await expect(guide).toContainText('A customer decision is needed');\n> 120 |       await expect(guide.getByRole('button', { name: 'Review customer decision', exact: true })).toBeFocused();\n      |                                                                                                  ^\n  121 |       await guide.getByRole('button', { name: 'Review customer decision', exact: true }).click();\n  122 |       await expect(reviewer.getByRole('button', { name: 'Record decision', exact: true })).toBeDisabled();\n  123 |       const current = await snapshot(reviewer);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/guided-work.spec.ts",
+                        "column": 98,
+                        "line": 120
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('.work-detail').getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Review customer decision', exact: true })\u001b[22m\n\u001b[2m    34 × locator resolved to <button type=\"button\" class=\"button primary\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n\n\n  118 |       await reviewer.getByRole('button', { name: 'Record evidence', exact: true }).click();\n  119 |       await expect(guide).toContainText('A customer decision is needed');\n> 120 |       await expect(guide.getByRole('button', { name: 'Review customer decision', exact: true })).toBeFocused();\n      |                                                                                                  ^\n  121 |       await guide.getByRole('button', { name: 'Review customer decision', exact: true }).click();\n  122 |       await expect(reviewer.getByRole('button', { name: 'Record decision', exact: true })).toBeDisabled();\n  123 |       const current = await snapshot(reviewer);\n    at /home/dakota/projects/coform/e2e/guided-work.spec.ts:120:98"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:13:41.930Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-guided-work-browser-confirmation/guided-work-independent-re-8780b-ces-to-a-decision-on-mobile/test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-guided-work-browser-confirmation/guided-work-independent-re-8780b-ces-to-a-decision-on-mobile/test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-guided-work-browser-confirmation/guided-work-independent-re-8780b-ces-to-a-decision-on-mobile/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-guided-work-browser-confirmation/guided-work-independent-re-8780b-ces-to-a-decision-on-mobile/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/guided-work.spec.ts",
+                    "column": 98,
+                    "line": 120
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "e858c8a3cb8207dd8879-5b25bde253a38a784210",
+          "file": "guided-work.spec.ts",
+          "line": 87,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "harness-work.spec.ts",
+      "file": "harness-work.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "a session streams into one persistent answer with complete child trace and an Inbox-linked exact approval",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11034,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:14:05.745Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-3173ce69c1e11e91a0cb",
+          "file": "harness-work.spec.ts",
+          "line": 64,
+          "column": 1
+        },
+        {
+          "title": "denial records no file effect, and interrupt stops a later turn while preserving its trace on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9757,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:14:18.890Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-dd06f5149e72d7f7d3c3",
+          "file": "harness-work.spec.ts",
+          "line": 117,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "inbox-task-panel.spec.ts",
+      "file": "inbox-task-panel.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Inbox task panel preserves the list, history and exact return control on desktop",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3579,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:14:28.661Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d0c29b54f9f8646c2ed7-b9e2bb65c4e7393646da",
+          "file": "inbox-task-panel.spec.ts",
+          "line": 81,
+          "column": 3
+        },
+        {
+          "title": "Inbox task panel preserves the list, history and exact return control on mobile keyboard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3585,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:14:32.247Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d0c29b54f9f8646c2ed7-ecb545faeeb0ffadfadf",
+          "file": "inbox-task-panel.spec.ts",
+          "line": 81,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "session-approval-guidance.spec.ts",
+      "file": "session-approval-guidance.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "agent requests guide an exact decision and retain answers through recovery at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8463,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:14:35.846Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "02a4f6faacc576824f0d-038aac87bb188125f50f",
+          "file": "session-approval-guidance.spec.ts",
+          "line": 12,
+          "column": 34
+        },
+        {
+          "title": "agent requests guide an exact decision and retain answers through recovery at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8916,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:14:44.317Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "02a4f6faacc576824f0d-102c718f95b514e16a8e",
+          "file": "session-approval-guidance.spec.ts",
+          "line": 12,
+          "column": 34
+        }
+      ]
+    },
+    {
+      "title": "work-review-recovery.spec.ts",
+      "file": "work-review-recovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "blocked deliverable explains decision eligibility and links to context and status",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4731,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:14:55.646Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a180874336612956e52-e9f211905100e08989d1",
+          "file": "work-review-recovery.spec.ts",
+          "line": 128,
+          "column": 1
+        },
+        {
+          "title": "task guidance opens the eligible condition, evidence and decision forms directly",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4500,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:15:00.389Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a180874336612956e52-8af2be3cebfb2e547b43",
+          "file": "work-review-recovery.spec.ts",
+          "line": 153,
+          "column": 1
+        },
+        {
+          "title": "evidence lost-response recovery keeps notes across close and replays one exact command; decisions require fresh confirmation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5407,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:15:04.900Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a180874336612956e52-01b073c6c65dbcf59e67",
+          "file": "work-review-recovery.spec.ts",
+          "line": 193,
+          "column": 1
+        },
+        {
+          "title": "a confirmed evidence save retries only its failed workspace refresh",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4491,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:15:10.318Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a180874336612956e52-16f852e8eb16d7ed47ec",
+          "file": "work-review-recovery.spec.ts",
+          "line": 256,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-11T18:11:52.722Z",
+    "duration": 190912.849,
+    "expected": 20,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

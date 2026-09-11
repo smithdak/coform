@@ -1,0 +1,30 @@
+{
+  "recordedAt": "2026-09-11T17:38:34.957247+00:00",
+  "reviewer": "/root",
+  "image": "sha256:4f1ce66242f122fa8c4bd6b6023de5ed404d66fc727d2b21349448b2f35120e3",
+  "method": "Each image viewed with view_image after the installed read-only verification.",
+  "viewed": [
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-document-versions-desktop.png",
+      "sha256": "81a68036537cd2630b68a2e2c799db91c4e1a23fba57780e9159db8f89d3c3b0"
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-document-versions-mobile.png",
+      "sha256": "ab04d1d5416e16d5370acb5f57345da0e45a96d06a02ce222347a21183496d77"
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-session-history-desktop.png",
+      "sha256": "955a4d462ae2f4c46330b2384cf091d406dfee921b972b75d686f5fdcc573f4d"
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-installed-session-history-mobile.png",
+      "sha256": "2a31ad3724fd21b6dbafecdcd7ca0d47c8e7741491f27c3c0180898f04979d8b"
+    }
+  ],
+  "findings": [],
+  "notes": [
+    "Matching document title appears once; metadata, editor and versions remain readable.",
+    "Session history begins with focused heading and search; setup is absent.",
+    "Private session titles and search contents are intentionally hidden only in installed screenshots; the unmasked isolated captures are separately reviewed."
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "recordedAt": "2026-09-11T18:28:19.872015+00:00",
+  "reviewer": "/root",
+  "image": "sha256:e416eebe0dbcba50521cd983633dbbbd193b58b4ad4482f5bc8e47f55ced81a1",
+  "sourceFingerprint": "0c12001cc9e07c4fdf0a9f7d0e4316ea7f19bd9280d35cbc0b720f1d91801f44",
+  "result": "passed",
+  "viewed": [
+    {
+      "path": "artifacts/screenshots/ux-guided-work-installed-task-guide-desktop.png",
+      "sha256": "6d68034dbdd8f422b1ba83896bf2d259eaa896cf4007c06aab9ea18279caac57",
+      "viewedWith": "view_image"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-installed-task-guide-mobile.png",
+      "sha256": "9a87f86b80c6c24b0bff7ed1de04244c5899d089c54585b302cf259f6471d09e",
+      "viewedWith": "view_image"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-installed-confirmation-release-guide-desktop.png",
+      "sha256": "ad9ccc1c037bff5670a7ac08d19ec83d8d980b7f009b655cdfa3306ab1883c22",
+      "viewedWith": "view_image"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-installed-confirmation-release-guide-mobile.png",
+      "sha256": "e2dbdcf8e6b9612b81f71f419cdc476f550d5f979b04ee63bf442105e141fb60",
+      "viewedWith": "view_image"
+    }
+  ],
+  "findings": [],
+  "observations": [
+    "Known missing conditions appear at the top of the task panel with a clear Select conditions action; text and controls fit desktop and mobile.",
+    "Active staging has a prominent Inspect the staged result guide, readable explanation, and a visible Create staging access link control. This control was inspected without invoking it."
+  ],
+  "initialCaptureCorrection": {
+    "report": "artifacts/ux-guided-work-installed.json",
+    "issue": "Release captures were taken before workspace and records loaded. Its two release steps are insufficient verification despite the helper reporting passed. The first report remains unchanged.",
+    "replacement": "artifacts/ux-guided-work-installed-confirmation.json",
+    "replacementResult": "Two release flows pass after waiting for the collection to render.",
+    "supersededCaptures": [
+      "artifacts/screenshots/ux-guided-work-installed-release-overview-desktop.png",
+      "artifacts/screenshots/ux-guided-work-installed-release-overview-mobile.png"
+    ],
+    "supersededCapturesViewed": true
+  },
+  "limits": [
+    "Initial desktop task capture has a loading Inbox background; the foreground task and guide are fully rendered.",
+    "Private session labels are hidden only for screenshots.",
+    "No installed task, session, release, permission, or provider command was performed."
+  ]
+}

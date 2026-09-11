@@ -1,0 +1,168 @@
+{
+  "reviewedAt": "2026-09-11T18:13:58.233079+00:00",
+  "reviewer": "ux_collaboration_review",
+  "sourceFingerprint": "15ac3eddd5af76316a3e1c8bda39086bf2cfe9a2cb4d2e9ea2da4c9b89df4568",
+  "imageIdentityReportedByRoot": "51e4\u2026",
+  "evidenceKind": "Isolated synthetic GET-only browser projection; no live provider or delivery execution certification.",
+  "browserResultsReportedByRoot": "Both new guided delivery cases and four existing delivery/engineering desktop/mobile regressions passed.",
+  "scope": [
+    "Guided setup missing and ready states",
+    "Exact uncertain release/reconciliation handoff",
+    "Exact integration handoff",
+    "Engineering requirements and unresolved publication"
+  ],
+  "viewed": [
+    {
+      "path": "artifacts/screenshots/ux-guided-work-build-requirements-1440.png",
+      "sha256": "e3f96b88ad0ccea8af8554ae430ac3936e38a506e0e20188ed4421300d2cdbc4",
+      "width": 1440,
+      "viewedWith": "view_image",
+      "verdict": "pass"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-build-requirements-390.png",
+      "sha256": "98c95b88a4ac5b734d8123be96e19a4ab4906bab55199b6e083e9baec8b553b9",
+      "width": 390,
+      "viewedWith": "view_image",
+      "verdict": "pass"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-build-ready-1440.png",
+      "sha256": "d58c088dbc9e59742ed17226d30f3311515e63c52c25bc81318576fc31f8f902",
+      "width": 1440,
+      "viewedWith": "view_image",
+      "verdict": "pass"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-build-ready-390.png",
+      "sha256": "b01cf25edc50c63faec28ee4b5c34f8adc07a64eeaf7a207b8c2bcb56a3e7d69",
+      "width": 390,
+      "viewedWith": "view_image",
+      "verdict": "pass"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-release-uncertain-1440.png",
+      "sha256": "8290349d77446180af742425a611328501c1a8471bce88e9e952086022c810b8",
+      "width": 1440,
+      "viewedWith": "view_image",
+      "verdict": "pass"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-release-uncertain-390.png",
+      "sha256": "2e6fc24c6dffd55d77f83a83062cd53711e3b97cfdcdb4a9f8fca13c3c8eda79",
+      "width": 390,
+      "viewedWith": "view_image",
+      "verdict": "pass"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-release-reconciliation-1440.png",
+      "sha256": "ff4d0db6703dd7447328a5a9d0a6c212a9594912d9e18d1d346017178a2409e0",
+      "width": 1440,
+      "viewedWith": "view_image",
+      "verdict": "pass"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-release-reconciliation-390.png",
+      "sha256": "fe17e476c9606139460818b2b76926e06de971608d8ec5a5422d84484ac5f82d",
+      "width": 390,
+      "viewedWith": "view_image",
+      "verdict": "pass"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-integration-uncertain-1440.png",
+      "sha256": "8ff3edabbd103a23cc8e2bf084128a2e7a972dbd801aeb929bc39b5d63ea547c",
+      "width": 1440,
+      "viewedWith": "view_image",
+      "verdict": "existing duplicate task identity and status"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-integration-uncertain-390.png",
+      "sha256": "0f6aba9c8108c4d29985e987fd3e95036181c031477b5a297b144637a6f0b1d6",
+      "width": 390,
+      "viewedWith": "view_image",
+      "verdict": "existing duplicate task identity and status"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-engineering-requirements-1440.png",
+      "sha256": "a6aa95a426d323c4f0211267ebe1ff8891d4301bd71e330be74b68c88327db6c",
+      "width": 1440,
+      "viewedWith": "view_image",
+      "verdict": "pass"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-engineering-requirements-390.png",
+      "sha256": "7343eb26761d60f9561f5d5efd184ac63048e6e0422990e92bc8f78247679396",
+      "width": 390,
+      "viewedWith": "view_image",
+      "verdict": "pass"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-engineering-publication-1440.png",
+      "sha256": "f25f88d3ac260204a30503903dd86cf5aa7ad91f5dc9720ccdd89fe14a489102",
+      "width": 1440,
+      "viewedWith": "view_image",
+      "verdict": "pass"
+    },
+    {
+      "path": "artifacts/screenshots/ux-guided-work-engineering-publication-390.png",
+      "sha256": "08d85c8e7bc1d774b1c64bd16c7db71accb9843e0d0badd091ce2b018e28818c",
+      "width": 390,
+      "viewedWith": "view_image",
+      "verdict": "pass"
+    }
+  ],
+  "checks": {
+    "responsiveReadability": "pass at 1440\u00d71000 and 390\u00d7844",
+    "guideDistinction": "pass",
+    "specificNextActionOrOperatorRecovery": "pass",
+    "explicitExecutionAndAuthoritySeparation": "pass",
+    "noVisibleHorizontalOverflow": "pass",
+    "fieldFocusVisibility": "pass in captured focused states",
+    "titles": "pass after bounded integration disclosure correction"
+  },
+  "findings": [
+    {
+      "id": "integration-expanded-identity-duplicate",
+      "severity": "medium",
+      "newGuideRegression": false,
+      "files": [
+        "apps/web/src/Delivery.tsx"
+      ],
+      "paths": [
+        "artifacts/screenshots/ux-guided-work-integration-uncertain-1440.png",
+        "artifacts/screenshots/ux-guided-work-integration-uncertain-390.png"
+      ],
+      "finding": "The expanded integration disclosure summary shows the task title and Needs reconciliation badge; its immediate inner operation header repeats both. The DEVELOPMENT INTEGRATION eyebrow also repeats the page context. This conflicts with the explicit request to remove duplicate titles and adds scanning noise above the new resolution guide.",
+      "boundedCorrection": "Keep the task identity and status in the disclosure summary; let the inner content show the repository once, followed by the guide. Preserve the summary as the existing navigation and keyboard focus target.",
+      "actionTaken": "Reported to root; no edits or additional browser run.",
+      "status": "resolved after corrected desktop/mobile browser evidence"
+    }
+  ],
+  "otherMaterialIssues": [],
+  "correction": {
+    "reviewedAt": "2026-09-11T18:18:01.327461+00:00",
+    "sourceFingerprint": "f5033cd98427c791d946575025637ab9e720ac2dc7df4e28fae3770b62cc9e46",
+    "captureIndex": "artifacts/ux-guided-work-browser-correction-captures.json",
+    "viewed": [
+      {
+        "path": "artifacts/screenshots/ux-guided-work-correction-ux-guided-work-integration-uncertain-390.png",
+        "sha256": "2364391abfc0a7b22b0f4a21238977697389d8d76892a61d0d19bca333d49a3f",
+        "testCaptureName": "ux-guided-work-integration-uncertain-390.png",
+        "viewedWith": "view_image",
+        "verdict": "pass"
+      },
+      {
+        "path": "artifacts/screenshots/ux-guided-work-correction-ux-guided-work-integration-uncertain-1440.png",
+        "sha256": "d744d6e38f0ee0a2d8cd2bdf92d2cfafbb227b3f612a045a24c0f3d7a45d0e47",
+        "testCaptureName": "ux-guided-work-integration-uncertain-1440.png",
+        "viewedWith": "view_image",
+        "verdict": "pass"
+      }
+    ],
+    "findingResolved": "integration-expanded-identity-duplicate",
+    "assessment": "Both widths show one task title and one status badge in the existing accessible disclosure summary. The repository heading remains unique; the resolution guide is readable, distinct, and fully reachable without horizontal overflow. No other material issue found.",
+    "browserChecks": "Both corrected gated GET-only guided-delivery cases passed, including exact single task title/status count and focused summary assertions.",
+    "priorEvidencePreserved": true
+  },
+  "remainingMaterialIssues": []
+}

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { ArrowUpRight, Bot, Check, Circle, FileText, LoaderCircle, X } from 'lucide-react';
 import type { Actor, WorkItem } from '@coform/contracts';
+import { tabbableElements } from './focusable';
 
 export function Logo({ small = false }: { small?: boolean }) {
   return <span className={`brand ${small ? 'brand-small' : ''}`}><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>coform<span className="brand-period">.</span></span></span>;
@@ -58,7 +59,7 @@ export function Modal({ title, description, children, onClose, className = '' }:
   }, []);
   return <dialog ref={ref} className={`modal ${className}`} onCancel={event => { event.preventDefault(); onClose(); }} onKeyDown={(event) => {
     if (event.key !== 'Tab' || (event.target as Element).closest('dialog') !== event.currentTarget) return;
-    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), summary, [contenteditable="true"], [tabindex]')).filter((element) => element.tabIndex >= 0 && element.getClientRects().length && !element.closest('[inert]'));
+    const items = tabbableElements(event.currentTarget);
     const first = items[0]; const last = items.at(-1);
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }

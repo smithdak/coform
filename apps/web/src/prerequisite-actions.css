@@ -1,0 +1,65 @@
+.prerequisite-observation {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.prerequisite-observation svg {
+  flex-shrink: 0;
+}
+
+.prerequisite-row > .prerequisite-owner {
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.prerequisite-owner span {
+  display: block;
+}
+
+.prerequisite-row-action {
+  margin-top: 8px;
+}
+
+.prerequisite-task-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.prerequisite-task-link svg {
+  flex-shrink: 0;
+}
+
+.prerequisite-start-summary {
+  min-width: 0;
+}
+
+.prerequisite-start-summary h3 {
+  margin: 0 0 8px;
+  font-size: var(--text-reading);
+  overflow-wrap: anywhere;
+}
+
+.prerequisite-start-summary p,
+.prerequisite-start-summary summary {
+  font-size: var(--text-ui);
+  line-height: 1.7;
+}
+
+.prerequisite-start-summary p {
+  margin: 8px 0;
+}
+
+.prerequisite-start-summary details {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.prerequisite-start-summary summary {
+  cursor: pointer;
+}

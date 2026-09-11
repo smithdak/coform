@@ -163,3 +163,42 @@ test('an open edit keeps its original base when another revision arrives and can
     expect(errors).toEqual([]);
   } finally { await page.unrouteAll({ behavior: 'wait' }); }
 });
+
+
+test('message editing keeps keyboard focus through cancel and save without stealing it after a detour', async ({ page }) => {
+  const { message, article, baseline, path } = await fixture(page);
+  const trigger = article.getByRole('button', { name: 'Edit message by Alex Morgan', exact: true });
+  const editor = article.getByRole('textbox', { name: 'Message text', exact: true });
+  await trigger.focus(); await page.keyboard.press('Enter');
+  await expect(editor).toBeFocused();
+  await article.getByRole('button', { name: 'Cancel', exact: true }).focus(); await page.keyboard.press('Enter');
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Enter'); await expect(editor).toBeFocused();
+  const replacement = `${message.body} A keyboard-reviewed revision.`;
+  await editor.fill(replacement);
+  await article.getByRole('button', { name: 'Save revision', exact: true }).focus(); await page.keyboard.press('Enter');
+  await expect(article.locator('.message-text')).toHaveText(replacement);
+  await expect(trigger).toBeFocused();
+  await page.screenshot({ path: 'artifacts/screenshots/ux-journey-polish-collaboration-message-focus-verified.png' });
+  for (const blurDetour of [false, true]) {
+    await trigger.focus(); await page.keyboard.press('Enter'); await expect(editor).toBeFocused();
+    await editor.fill(`${replacement} The composer stays available while this save finishes. ${blurDetour ? 'Blurred' : 'Focused'} detour.`);
+    let held = false; let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route((url) => url.pathname === path, async route => {
+      if (route.request().method() !== 'PUT') { await route.continue(); return; }
+      const response = await route.fetch(); held = true; await gate; await route.fulfill({ response });
+    });
+    try {
+      await article.getByRole('button', { name: 'Save revision', exact: true }).click();
+      await expect.poll(() => held).toBe(true);
+      const composer = page.getByRole('textbox', { name: 'Message general', exact: true });
+      await composer.focus();
+      if (blurDetour) await composer.evaluate(element => element.blur());
+      release(); await expect(editor).toHaveCount(0);
+      if (blurDetour) await expect(trigger).not.toBeFocused();
+      else await expect(composer).toBeFocused();
+      expect(await executionState(page)).toEqual(baseline);
+    } finally { release(); await page.unrouteAll({ behavior: 'wait' }); }
+  }
+});

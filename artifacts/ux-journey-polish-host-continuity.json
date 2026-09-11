@@ -1,0 +1,13 @@
+{
+  "result": "passed",
+  "checks": {
+    "MainPID": true,
+    "ActiveState": true,
+    "SubState": true,
+    "ExecMainStartTimestampMonotonic": true,
+    "configurationHashes": true,
+    "unitConfigurationSha256": true
+  },
+  "before": "artifacts/ux-journey-polish-host-before.json",
+  "after": "artifacts/ux-journey-polish-host-after.json"
+}

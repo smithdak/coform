@@ -1,0 +1,377 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "--output=/tmp/coform-guided-work-browser-first",
+      "--reporter=list,json",
+      "e2e/guided-work.spec.ts",
+      "e2e/guided-prerequisites.spec.ts"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/coform-guided-work-browser-first",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "guided-prerequisites.spec.ts",
+      "file": "guided-prerequisites.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "prerequisite guidance opens the exact task in Inbox and leaves start review without authorizing it at 1440px",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 20766,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' })\nExpected substring: \u001b[32m\"Its assignee needs to prepare a deliverable\"\u001b[39m\nReceived string:    \u001b[31m\"Synthetic research findingsAwaiting customer acceptanceComplete independent business-condition evidence and a human customer decision on this predecessor.\"\u001b[39m\nTimeout: 15000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' })\u001b[22m\n\u001b[2m    34 × locator resolved to <article class=\"prerequisite-row\">…</article>\u001b[22m\n\u001b[2m       - unexpected value \"Synthetic research findingsAwaiting customer acceptanceComplete independent business-condition evidence and a human customer decision on this predecessor.\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' })\nExpected substring: \u001b[32m\"Its assignee needs to prepare a deliverable\"\u001b[39m\nReceived string:    \u001b[31m\"Synthetic research findingsAwaiting customer acceptanceComplete independent business-condition evidence and a human customer decision on this predecessor.\"\u001b[39m\nTimeout: 15000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' })\u001b[22m\n\u001b[2m    34 × locator resolved to <article class=\"prerequisite-row\">…</article>\u001b[22m\n\u001b[2m       - unexpected value \"Synthetic research findingsAwaiting customer acceptanceComplete independent business-condition evidence and a human customer decision on this predecessor.\"\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/guided-prerequisites.spec.ts:108:21",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/guided-prerequisites.spec.ts",
+                      "column": 21,
+                      "line": 108
+                    },
+                    "snippet": "  106 |   await openSection(page, 'Context & activity');\n  107 |   const row = page.getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: predecessor.title });\n> 108 |   await expect(row).toContainText('Its assignee needs to prepare a deliverable');\n      |                     ^\n  109 |   await expect(row).toContainText('Accountable: Alex Morgan');\n  110 |   await expect(row).toContainText('Assigned to Atlas');\n  111 |   const link = row.getByRole('link', { name: `Open prerequisite task: ${predecessor.title}`, exact: true });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/guided-prerequisites.spec.ts",
+                        "column": 21,
+                        "line": 108
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' })\nExpected substring: \u001b[32m\"Its assignee needs to prepare a deliverable\"\u001b[39m\nReceived string:    \u001b[31m\"Synthetic research findingsAwaiting customer acceptanceComplete independent business-condition evidence and a human customer decision on this predecessor.\"\u001b[39m\nTimeout: 15000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' })\u001b[22m\n\u001b[2m    34 × locator resolved to <article class=\"prerequisite-row\">…</article>\u001b[22m\n\u001b[2m       - unexpected value \"Synthetic research findingsAwaiting customer acceptanceComplete independent business-condition evidence and a human customer decision on this predecessor.\"\u001b[22m\n\n\n  106 |   await openSection(page, 'Context & activity');\n  107 |   const row = page.getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: predecessor.title });\n> 108 |   await expect(row).toContainText('Its assignee needs to prepare a deliverable');\n      |                     ^\n  109 |   await expect(row).toContainText('Accountable: Alex Morgan');\n  110 |   await expect(row).toContainText('Assigned to Atlas');\n  111 |   const link = row.getByRole('link', { name: `Open prerequisite task: ${predecessor.title}`, exact: true });\n    at /home/dakota/projects/coform/e2e/guided-prerequisites.spec.ts:108:21"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:02:45.303Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-guided-work-browser-first/guided-prerequisites-prere-e4e34-ut-authorizing-it-at-1440px/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-guided-work-browser-first/guided-prerequisites-prere-e4e34-ut-authorizing-it-at-1440px/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-guided-work-browser-first/guided-prerequisites-prere-e4e34-ut-authorizing-it-at-1440px/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/guided-prerequisites.spec.ts",
+                    "column": 21,
+                    "line": 108
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "53f9b35fb0cd160e6213-4e7ff764b4455d772b4b",
+          "file": "guided-prerequisites.spec.ts",
+          "line": 71,
+          "column": 34
+        },
+        {
+          "title": "prerequisite guidance opens the exact task in Inbox and leaves start review without authorizing it at 390px",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 19711,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' })\nExpected substring: \u001b[32m\"Its assignee needs to prepare a deliverable\"\u001b[39m\nReceived string:    \u001b[31m\"Synthetic research findingsAwaiting customer acceptanceComplete independent business-condition evidence and a human customer decision on this predecessor.\"\u001b[39m\nTimeout: 15000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' })\u001b[22m\n\u001b[2m    34 × locator resolved to <article class=\"prerequisite-row\">…</article>\u001b[22m\n\u001b[2m       - unexpected value \"Synthetic research findingsAwaiting customer acceptanceComplete independent business-condition evidence and a human customer decision on this predecessor.\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' })\nExpected substring: \u001b[32m\"Its assignee needs to prepare a deliverable\"\u001b[39m\nReceived string:    \u001b[31m\"Synthetic research findingsAwaiting customer acceptanceComplete independent business-condition evidence and a human customer decision on this predecessor.\"\u001b[39m\nTimeout: 15000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' })\u001b[22m\n\u001b[2m    34 × locator resolved to <article class=\"prerequisite-row\">…</article>\u001b[22m\n\u001b[2m       - unexpected value \"Synthetic research findingsAwaiting customer acceptanceComplete independent business-condition evidence and a human customer decision on this predecessor.\"\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/guided-prerequisites.spec.ts:108:21",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/guided-prerequisites.spec.ts",
+                      "column": 21,
+                      "line": 108
+                    },
+                    "snippet": "  106 |   await openSection(page, 'Context & activity');\n  107 |   const row = page.getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: predecessor.title });\n> 108 |   await expect(row).toContainText('Its assignee needs to prepare a deliverable');\n      |                     ^\n  109 |   await expect(row).toContainText('Accountable: Alex Morgan');\n  110 |   await expect(row).toContainText('Assigned to Atlas');\n  111 |   const link = row.getByRole('link', { name: `Open prerequisite task: ${predecessor.title}`, exact: true });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/guided-prerequisites.spec.ts",
+                        "column": 21,
+                        "line": 108
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' })\nExpected substring: \u001b[32m\"Its assignee needs to prepare a deliverable\"\u001b[39m\nReceived string:    \u001b[31m\"Synthetic research findingsAwaiting customer acceptanceComplete independent business-condition evidence and a human customer decision on this predecessor.\"\u001b[39m\nTimeout: 15000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: 'Synthetic research findings' })\u001b[22m\n\u001b[2m    34 × locator resolved to <article class=\"prerequisite-row\">…</article>\u001b[22m\n\u001b[2m       - unexpected value \"Synthetic research findingsAwaiting customer acceptanceComplete independent business-condition evidence and a human customer decision on this predecessor.\"\u001b[22m\n\n\n  106 |   await openSection(page, 'Context & activity');\n  107 |   const row = page.getByRole('region', { name: 'Work context and activity', exact: true }).locator('.prerequisite-row').filter({ hasText: predecessor.title });\n> 108 |   await expect(row).toContainText('Its assignee needs to prepare a deliverable');\n      |                     ^\n  109 |   await expect(row).toContainText('Accountable: Alex Morgan');\n  110 |   await expect(row).toContainText('Assigned to Atlas');\n  111 |   const link = row.getByRole('link', { name: `Open prerequisite task: ${predecessor.title}`, exact: true });\n    at /home/dakota/projects/coform/e2e/guided-prerequisites.spec.ts:108:21"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:03:09.094Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-guided-work-browser-first/guided-prerequisites-prere-07fde-out-authorizing-it-at-390px/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-guided-work-browser-first/guided-prerequisites-prere-07fde-out-authorizing-it-at-390px/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-guided-work-browser-first/guided-prerequisites-prere-07fde-out-authorizing-it-at-390px/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/guided-prerequisites.spec.ts",
+                    "column": 21,
+                    "line": 108
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "53f9b35fb0cd160e6213-0a5f2f28e43f29b2db4a",
+          "file": "guided-prerequisites.spec.ts",
+          "line": 71,
+          "column": 34
+        }
+      ]
+    },
+    {
+      "title": "guided-work.spec.ts",
+      "file": "guided-work.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "blocked task guides condition selection and an explicit restart on desktop",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4784,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:03:31.403Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e858c8a3cb8207dd8879-8c43b90e0183230eb63e",
+          "file": "guided-work.spec.ts",
+          "line": 47,
+          "column": 3
+        },
+        {
+          "title": "independent review offers a specific condition and advances to a decision on desktop",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6358,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:03:36.378Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e858c8a3cb8207dd8879-0719e1a2631c444266ed",
+          "file": "guided-work.spec.ts",
+          "line": 87,
+          "column": 3
+        },
+        {
+          "title": "blocked task guides condition selection and an explicit restart on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5517,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:03:42.746Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e858c8a3cb8207dd8879-9d2f7b7b25ab0694201b",
+          "file": "guided-work.spec.ts",
+          "line": 47,
+          "column": 3
+        },
+        {
+          "title": "independent review offers a specific condition and advances to a decision on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5995,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-11T18:03:48.270Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e858c8a3cb8207dd8879-5b25bde253a38a784210",
+          "file": "guided-work.spec.ts",
+          "line": 87,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-11T18:02:44.071Z",
+    "duration": 66628.66399999999,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

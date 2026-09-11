@@ -1,0 +1,23 @@
+{
+  "errors": [],
+  "captures": [
+    "/home/dakota/projects/coform/artifacts/screenshots/ux-journey-polish-collaboration-task-review-desktop.png",
+    "/home/dakota/projects/coform/artifacts/screenshots/ux-journey-polish-collaboration-deliverable-desktop.png",
+    "/home/dakota/projects/coform/artifacts/screenshots/ux-journey-polish-collaboration-task-review-mobile.png",
+    "/home/dakota/projects/coform/artifacts/screenshots/ux-journey-polish-collaboration-deliverable-mobile.png"
+  ],
+  "checks": [
+    {
+      "viewport": "desktop",
+      "prose": "Objective: prepare the campaign for review. Owner: the campaign delivery lead. Approval step: an independent reviewer records condition evidence before the customer decision.",
+      "rawSourceOpen": null,
+      "overflow": false
+    },
+    {
+      "viewport": "mobile",
+      "prose": "Objective: prepare the campaign for review. Owner: the campaign delivery lead. Approval step: an independent reviewer records condition evidence before the customer decision.",
+      "rawSourceOpen": null,
+      "overflow": false
+    }
+  ]
+}

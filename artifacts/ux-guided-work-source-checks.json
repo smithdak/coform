@@ -1,0 +1,41 @@
+{
+  "recordedAt": "2026-09-11T18:27:02.719961+00:00",
+  "sourceManifest": "artifacts/ux-guided-work-source-manifest.json",
+  "sourceFingerprint": "0c12001cc9e07c4fdf0a9f7d0e4316ea7f19bd9280d35cbc0b720f1d91801f44",
+  "evidenceType": "Observed command results in this task; raw browser reports and image proof linked separately.",
+  "webTests": {
+    "command": "rtk proxy pnpm --filter @coform/web test",
+    "exitCode": 0,
+    "filesPassed": 28,
+    "testsPassed": 171,
+    "durationSeconds": 2.35,
+    "terminalHandle": 47441
+  },
+  "browserTypes": {
+    "command": "rtk proxy pnpm exec tsc --noEmit --project /tmp/coform-guided-work-e2e-tsconfig.json",
+    "exitCode": 0,
+    "terminalHandle": 66968,
+    "files": [
+      "e2e/guided-work.spec.ts",
+      "e2e/guided-prerequisites.spec.ts",
+      "e2e/guided-delivery.spec.ts",
+      "e2e/session-approval-guidance.spec.ts",
+      "e2e/work-review-recovery.spec.ts",
+      "e2e/inbox-task-panel.spec.ts"
+    ]
+  },
+  "productionBuild": {
+    "command": "rtk proxy docker build --network none --pull=false -f /tmp/coform-guided-work.Dockerfile -t coform:guided-work-20260911 .",
+    "exitCode": 0,
+    "terminalHandle": 60451,
+    "baseImage": "sha256:4f1ce66242f122fa8c4bd6b6023de5ed404d66fc727d2b21349448b2f35120e3",
+    "image": "sha256:e416eebe0dbcba50521cd983633dbbbd193b58b4ad4482f5bc8e47f55ced81a1",
+    "buildSteps": [
+      "Copy apps/web and e2e into verified previous image",
+      "pnpm --filter @coform/web build: tsc --noEmit && vite build"
+    ],
+    "warning": "Existing Vite chunks exceed 500 kB."
+  },
+  "imageSourceProof": "artifacts/ux-guided-work-image-source.json",
+  "browserReconciliation": "artifacts/ux-guided-work-browser-reconciliation.json"
+}

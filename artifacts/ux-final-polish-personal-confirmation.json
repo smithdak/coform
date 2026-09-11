@@ -1,0 +1,147 @@
+{
+  "recordedAt": "2026-09-11T17:33:53.682152+00:00",
+  "scope": "One manual confirmation batch of the eight final isolated desktop/mobile history and agent-option captures. No app edits, installed reads/writes, provider commands or cosmetic follow-up loop.",
+  "sourceManifest": "artifacts/ux-final-polish-source-manifest.json",
+  "sourceFingerprint": "7652d500292e2182490248b4c0af623988ea8594b84abb2ab1bc7dfb0d39c3b5",
+  "browserReport": "artifacts/ux-final-polish-browser-correction.json",
+  "captureManifest": "artifacts/ux-final-polish-browser-correction-captures.json",
+  "browserResult": "Integrated confirmation11/11 passed, including both new GET-only session/catalog cases and mobile creation exact-request recovery.",
+  "result": "passed",
+  "imagesViewed": 8,
+  "materialFindings": [],
+  "checks": [
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-options-recovered-390.png",
+      "sha256": "f805359d3c26dcaccf56e6d1e0f9ba846da92cb66ea854805c6a1d15d30b4408",
+      "testCaptureName": "ux-goal-session-options-recovered-390.png",
+      "hashVerified": true,
+      "viewed": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "recovered",
+      "observation": "The retained response and exact draft remain visible. Supported model, reasoning and permission choices and their explanation reappear. Send prompt is available again; the loading/error notice is gone.",
+      "materialFindings": [],
+      "visibleOverflow": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-history-390.png",
+      "sha256": "e65251f00b248b384847cc6d8a57204746ffa1f0c4f01ff9069f304bbb161c18",
+      "testCaptureName": "ux-goal-session-history-390.png",
+      "hashVerified": true,
+      "viewed": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "history",
+      "observation": "All sessions leads with its heading, focused search, count and four readable rows. The persistent New session action is visible. No creation form or catalog loading region precedes the collection.",
+      "materialFindings": [],
+      "visibleOverflow": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-options-error-390.png",
+      "sha256": "17a4ca8f398b59edb36964d6fee11aef2b1df54fdf7b53438939018a4f0272a4",
+      "testCaptureName": "ux-goal-session-options-error-390.png",
+      "hashVerified": true,
+      "viewed": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "error",
+      "observation": "The same response and draft remain visible. A readable error identifies the agent-options read failure and offers Try again beside it. Send remains disabled. No unsupported-capability claim replaces the actual failure.",
+      "materialFindings": [],
+      "visibleOverflow": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-options-recovered-1440.png",
+      "sha256": "22d4a9289220c4d3699fb543bf4e426df10e9e3acd464164dd7f6270165c234c",
+      "testCaptureName": "ux-goal-session-options-recovered-1440.png",
+      "hashVerified": true,
+      "viewed": true,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "state": "recovered",
+      "observation": "The retained response and exact draft remain visible. Supported model, reasoning and permission choices and their explanation reappear. Send prompt is available again; the loading/error notice is gone.",
+      "materialFindings": [],
+      "visibleOverflow": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-history-1440.png",
+      "sha256": "3ad0755b7663852357ecc142f1aa7760707cb3a99404f211d1ea506ccc4a494d",
+      "testCaptureName": "ux-goal-session-history-1440.png",
+      "hashVerified": true,
+      "viewed": true,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "state": "history",
+      "observation": "All sessions leads with its heading, focused search, count and four readable rows. The persistent New session action is visible. No creation form or catalog loading region precedes the collection.",
+      "materialFindings": [],
+      "visibleOverflow": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-options-error-1440.png",
+      "sha256": "25b8a6c9134a32c8f9a3e0af75ffebcf6ece53549f4de4fe76358163a8d9d97d",
+      "testCaptureName": "ux-goal-session-options-error-1440.png",
+      "hashVerified": true,
+      "viewed": true,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "state": "error",
+      "observation": "The same response and draft remain visible. A readable error identifies the agent-options read failure and offers Try again beside it. Send remains disabled. No unsupported-capability claim replaces the actual failure.",
+      "materialFindings": [],
+      "visibleOverflow": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-options-loading-1440.png",
+      "sha256": "4aab583ac136ddea6e1d5fbd056e4b197878c92e1236c35b5291d5f320f5339d",
+      "testCaptureName": "ux-goal-session-options-loading-1440.png",
+      "hashVerified": true,
+      "viewed": true,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "state": "loading",
+      "observation": "The retained response and typed next prompt remain visible. Loading agent options is presented as a neutral status, and Send prompt is visibly disabled. No removed-model or missing-connection warning is shown.",
+      "materialFindings": [],
+      "visibleOverflow": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-final-polish-correction-ux-goal-session-options-loading-390.png",
+      "sha256": "2611f78dadedf2c0e1495b3070155e28120411063369598ab4fe9806189377a2",
+      "testCaptureName": "ux-goal-session-options-loading-390.png",
+      "hashVerified": true,
+      "viewed": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "loading",
+      "observation": "The retained response and typed next prompt remain visible. Loading agent options is presented as a neutral status, and Send prompt is visibly disabled. No removed-model or missing-connection warning is shown.",
+      "materialFindings": [],
+      "visibleOverflow": false
+    }
+  ],
+  "behaviorEvidence": [
+    "Session history remains visible and focused while a held catalog response settles; search position changes less than2px.",
+    "The persistent New session toolbar returns to the home composer and retains the opening prompt and selected reasoning after its form unmounts in All sessions.",
+    "A delayed catalog read,503 failure and explicit retry preserve conversation content and the exact typed next prompt; sends stay disabled until supported capability data is available.",
+    "A successfully read catalog that no longer includes the chosen model still shows the unavailable-choice notice and blocks send.",
+    "The new desktop/mobile projection cases assert zero non-authentication mutations and zero page errors.",
+    "The mobile exact-create recovery story preserves its one original command and idempotency identity across All sessions, then restores the opening draft without sending a turn."
+  ],
+  "limitations": [
+    "Static captures complement the passing interaction assertions; they do not establish a fresh live-provider execution, architecture acceptance, or comparative product parity.",
+    "The recovery test creates an isolated synthetic session and retries that same request; no installed/native provider turn was invoked.",
+    "Initial navigation-fixture failures remain in artifacts/ux-final-polish-browser-final.json; the correction uses enough read-only history rows for the compact sidebar to offer All sessions, without increasing timeouts or weakening product guards."
+  ]
+}

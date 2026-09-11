@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-09-11T17:37:23.851144+00:00",
+  "result": "passed",
+  "before": "artifacts/ux-final-polish-host-before.json",
+  "after": "artifacts/ux-final-polish-host-after.json",
+  "unchanged": {
+    "unit": true,
+    "MainPID": true,
+    "ActiveState": true,
+    "SubState": true,
+    "ExecMainStartTimestampMonotonic": true,
+    "configurationHashes": true,
+    "unitConfigurationSha256": true
+  }
+}

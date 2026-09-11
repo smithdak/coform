@@ -1,0 +1,28 @@
+{
+  "fixture": true,
+  "readOnly": true,
+  "captures": [
+    {
+      "width": 1440,
+      "image": "artifacts/screenshots/ux-guided-work-approval-baseline-1440.png",
+      "writes": [],
+      "errors": [],
+      "overflow": false,
+      "sha256": "dbba00d8c2acbbe042250207ec6074639f776570e63aa47441d603ee6af6bcd7"
+    },
+    {
+      "width": 390,
+      "image": "artifacts/screenshots/ux-guided-work-approval-baseline-390.png",
+      "writes": [],
+      "errors": [],
+      "overflow": false,
+      "sha256": "d99ac95487505c69484ff26989f11542d07687eaf08f989d679232efcf6683a6"
+    }
+  ],
+  "sourceFingerprint": "7652d500292e2182490248b4c0af623988ea8594b84abb2ab1bc7dfb0d39c3b5",
+  "findings": [
+    "Exact-request deep links initially showed the lower form while clipping its title and reason above the transcript viewport.",
+    "The unsendable prompt composer consumed most mobile space while an approval needed attention.",
+    "Supplied options were hidden inside a select, and incomplete responses had no visible explanation beside the disabled action."
+  ]
+}

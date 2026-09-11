@@ -1,0 +1,658 @@
+{
+  "recordedAt": "2026-09-11T18:25:46.438044+00:00",
+  "reviewer": "/root/next_work_gap",
+  "result": "passed",
+  "scope": "Four bounded browser runs for guided task, prerequisite, session and delivery UX plus selected continuity regressions.",
+  "identityKey": [
+    "file",
+    "title"
+  ],
+  "identityNote": "Line numbers are deliberately excluded because source edits moved tests. Each input run has a unique file/title key and only the default project. Runs are ordered by actual report start time.",
+  "runs": [
+    {
+      "name": "first",
+      "report": "artifacts/ux-guided-work-browser-first.json",
+      "sha256": "e4193a40b07fe4408de0985f301dcdc3935f5bf6fccc502e426d11191f2a7c3a",
+      "startTime": "2026-09-11T18:02:44.071Z",
+      "stats": {
+        "startTime": "2026-09-11T18:02:44.071Z",
+        "duration": 66628.66399999999,
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "observedOutcomes": {
+        "failed": 2,
+        "passed": 4
+      },
+      "scenarios": 6,
+      "errors": []
+    },
+    {
+      "name": "confirmation",
+      "report": "artifacts/ux-guided-work-browser-confirmation.json",
+      "sha256": "c25a7eb754685d74af8946e986d249c4c0aa2605a2fd2d641bfc08496124d421",
+      "startTime": "2026-09-11T18:11:52.722Z",
+      "stats": {
+        "startTime": "2026-09-11T18:11:52.722Z",
+        "duration": 190912.849,
+        "expected": 20,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "observedOutcomes": {
+        "passed": 20,
+        "failed": 2
+      },
+      "scenarios": 22,
+      "errors": []
+    },
+    {
+      "name": "correction",
+      "report": "artifacts/ux-guided-work-browser-correction.json",
+      "sha256": "7c6c17c4efdc194ad12e36fed7c33154370e6da997c12ff26a10edbd213882d6",
+      "startTime": "2026-09-11T18:16:26.735Z",
+      "stats": {
+        "startTime": "2026-09-11T18:16:26.735Z",
+        "duration": 64216.778,
+        "expected": 8,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "observedOutcomes": {
+        "passed": 8
+      },
+      "scenarios": 8,
+      "errors": []
+    },
+    {
+      "name": "personal-final",
+      "report": "artifacts/ux-guided-work-browser-personal-final.json",
+      "sha256": "0393643666c5f3001dd26cf26a605767948374efaa8c5e629e0bc53b971d9317",
+      "startTime": "2026-09-11T18:22:36.341Z",
+      "stats": {
+        "startTime": "2026-09-11T18:22:36.341Z",
+        "duration": 19974.681,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "observedOutcomes": {
+        "passed": 2
+      },
+      "scenarios": 2,
+      "errors": []
+    }
+  ],
+  "latestRecordedOutcomes": {
+    "passed": 22
+  },
+  "uniqueScenarios": 22,
+  "skippedScenarios": 0,
+  "unresolvedFailures": [],
+  "totalScenarioExecutionsAcrossRuns": 38,
+  "scenarios": [
+    {
+      "file": "delivery-handoffs.spec.ts",
+      "title": "delivery handoffs retain the exact record and task through refresh at 1440px",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-confirmation.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "delivery-handoffs.spec.ts",
+      "title": "delivery handoffs retain the exact record and task through refresh at 390px",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-confirmation.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "engineering-overview.spec.ts",
+      "title": "engineering overview opens only the requested form or result and retains review context at 1440px",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-confirmation.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "engineering-overview.spec.ts",
+      "title": "engineering overview opens only the requested form or result and retains review context at 390px",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-confirmation.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "guided-delivery.spec.ts",
+      "title": "guided delivery resolves prerequisites and follows the existing operation without new authority at 1440px",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-correction.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-correction.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "guided-delivery.spec.ts",
+      "title": "guided delivery resolves prerequisites and follows the existing operation without new authority at 390px",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-correction.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-correction.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "guided-prerequisites.spec.ts",
+      "title": "prerequisite guidance opens the exact task in Inbox and leaves start review without authorizing it at 1440px",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-confirmation.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-first.json",
+          "status": "failed",
+          "reportedOutcome": "unexpected",
+          "attemptStatuses": [
+            "failed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "guided-prerequisites.spec.ts",
+      "title": "prerequisite guidance opens the exact task in Inbox and leaves start review without authorizing it at 390px",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-confirmation.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-first.json",
+          "status": "failed",
+          "reportedOutcome": "unexpected",
+          "attemptStatuses": [
+            "failed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "guided-work.spec.ts",
+      "title": "blocked task guides condition selection and an explicit restart on desktop",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-confirmation.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-first.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "guided-work.spec.ts",
+      "title": "blocked task guides condition selection and an explicit restart on mobile",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-confirmation.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-first.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "guided-work.spec.ts",
+      "title": "independent review offers a specific condition and advances to a decision on desktop",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-correction.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-first.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "failed",
+          "reportedOutcome": "unexpected",
+          "attemptStatuses": [
+            "failed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-correction.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "guided-work.spec.ts",
+      "title": "independent review offers a specific condition and advances to a decision on mobile",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-correction.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-first.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "failed",
+          "reportedOutcome": "unexpected",
+          "attemptStatuses": [
+            "failed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-correction.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "a session streams into one persistent answer with complete child trace and an Inbox-linked exact approval",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-confirmation.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "harness-work.spec.ts",
+      "title": "denial records no file effect, and interrupt stops a later turn while preserving its trace on mobile",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-confirmation.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "inbox-task-panel.spec.ts",
+      "title": "Inbox task panel preserves the list, history and exact return control on desktop",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-confirmation.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "inbox-task-panel.spec.ts",
+      "title": "Inbox task panel preserves the list, history and exact return control on mobile keyboard",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-confirmation.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "session-approval-guidance.spec.ts",
+      "title": "agent requests guide an exact decision and retain answers through recovery at 1440px",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-personal-final.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-personal-final.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "session-approval-guidance.spec.ts",
+      "title": "agent requests guide an exact decision and retain answers through recovery at 390px",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-personal-final.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-personal-final.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "a confirmed evidence save retries only its failed workspace refresh",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-correction.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-correction.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "blocked deliverable explains decision eligibility and links to context and status",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-correction.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-correction.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "evidence lost-response recovery keeps notes across close and replays one exact command; decisions require fresh confirmation",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-correction.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-correction.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "work-review-recovery.spec.ts",
+      "title": "task guidance opens the eligible condition, evidence and decision forms directly",
+      "latestStatus": "passed",
+      "latestReport": "artifacts/ux-guided-work-browser-correction.json",
+      "history": [
+        {
+          "report": "artifacts/ux-guided-work-browser-confirmation.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        },
+        {
+          "report": "artifacts/ux-guided-work-browser-correction.json",
+          "status": "passed",
+          "reportedOutcome": "expected",
+          "attemptStatuses": [
+            "passed"
+          ]
+        }
+      ]
+    }
+  ],
+  "failureHistory": [
+    {
+      "run": "first",
+      "observed": {
+        "passed": 4,
+        "failed": 2
+      },
+      "diagnosis": "Both prerequisite cases rendered the old prerequisite prose because the new isolated test served apps/web/dist instead of the explicitly supplied preview. The test was corrected to honor COFORM_TEST_WEB_DIST; assertions were retained.",
+      "evidence": "Raw first-report errors contain the previous generic acceptance text in place of the new missing-deliverable guidance."
+    },
+    {
+      "run": "confirmation",
+      "observed": {
+        "passed": 20,
+        "failed": 2
+      },
+      "diagnosis": "Both independent-review cases reached the customer-decision step but the newly asserted next-decision control was not focused. Work.tsx was corrected to preserve focus ownership while its submitted fieldset is disabled, then move focus after confirmed evidence save.",
+      "evidence": "Raw confirmation errors are toBeFocused failures on Review customer decision."
+    },
+    {
+      "run": "correction",
+      "observed": {
+        "passed": 8
+      },
+      "diagnosis": "Affected evidence focus/recovery and nested delivery cases passed in the separate correction run."
+    },
+    {
+      "run": "personal-final",
+      "observed": {
+        "passed": 2
+      },
+      "diagnosis": "Final desktop/mobile approval cases passed after the recovery controls were moved before retained disabled answers and focus ownership was preserved."
+    }
+  ],
+  "sourceTraceability": {
+    "manifests": {
+      "initial": {
+        "path": "artifacts/ux-guided-work-initial-source-manifest.json",
+        "fingerprint": "15ac3eddd5af76316a3e1c8bda39086bf2cfe9a2cb4d2e9ea2da4c9b89df4568",
+        "files": 428
+      },
+      "focusCorrection": {
+        "path": "artifacts/ux-guided-work-focus-source-manifest.json",
+        "fingerprint": "f5033cd98427c791d946575025637ab9e720ac2dc7df4e28fae3770b62cc9e46",
+        "files": 428
+      },
+      "final": {
+        "path": "artifacts/ux-guided-work-source-manifest.json",
+        "fingerprint": "0c12001cc9e07c4fdf0a9f7d0e4316ea7f19bd9280d35cbc0b720f1d91801f44",
+        "files": 428
+      }
+    },
+    "initialToFocusChangedFiles": [
+      "apps/web/src/Delivery.tsx",
+      "apps/web/src/Work.tsx",
+      "e2e/guided-delivery.spec.ts"
+    ],
+    "focusToFinalChangedFiles": [
+      "apps/web/src/WorkSessions.tsx",
+      "e2e/session-approval-guidance.spec.ts"
+    ],
+    "finalSourceIndependentlyHashed": true,
+    "finalSourceMismatches": [],
+    "interpretation": "Confirmation covers the initial guided checkpoint; the eight-case correction covers the Work/Delivery deltas. Only WorkSessions.tsx and its approval browser spec differ from the focus checkpoint to final, and the final two approval cases exercise that recovery presentation. Earlier successful scenarios remain earlier-source evidence with unchanged-source traceability, not newly executed final-source tests."
+  },
+  "visualReports": [
+    "artifacts/ux-guided-work-task-review.json",
+    "artifacts/ux-guided-work-delivery-review.json",
+    "artifacts/ux-guided-work-personal-review.json"
+  ],
+  "limits": [
+    "These are successive bounded runs, not one clean full-suite execution on final source.",
+    "Latest outcomes replace earlier outcomes by file and title; failures remain visible in the input reports and each scenario history. Counts are computed from actual terminal test results, not copied from an expected total.",
+    "Fixtures, synthetic native providers and explicitly projected GET states verify frontend behavior; this reconciliation does not certify installed provider execution or backend architecture release gates.",
+    "Installed read-only verification and visual judgments remain separate evidence."
+  ],
+  "applicationFilesChanged": false,
+  "testsRepeated": false
+}

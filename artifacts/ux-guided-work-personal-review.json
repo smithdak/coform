@@ -1,0 +1,157 @@
+{
+  "scope": "Personal session approval guidance",
+  "status": "complete; final desktop/mobile recovery confirmed",
+  "baseline": "artifacts/ux-guided-work-personal-baseline.json",
+  "changes": [
+    "Original request title and reason paired with a kind-specific next action.",
+    "Known native command and path fields readable before opening exact raw request.",
+    "Exact supplied choices visible without defaults; unanswered count explains disabled submission; denial remains possible with empty answers.",
+    "Request focus starts at title and reason; next-prompt composer folds while a decision is pending, with private draft and command recovery retained.",
+    "A pending request arriving during active drafting keeps the composer open and retains input focus until the owner explicitly reviews it.",
+    "Uncertain or saved decisions put the existing retry/refresh action before retained read-only answers; unavailable Send/Deny actions disappear. Focus follows the submitted decision into recovery only when the owner has not moved focus elsewhere."
+  ],
+  "preserved": [
+    "Human owner and pending request checks",
+    "Approval revision and exact decision/answers payload",
+    "Actor/engagement scoped draft retention",
+    "Exact idempotency key/body during uncertain retry",
+    "No automatic decisions or provider operations"
+  ],
+  "files": [
+    {
+      "path": "apps/web/src/WorkSessions.tsx",
+      "sha256": "2085c639d09f06953a4d5876c263594f030920a49cbe1e6074b80ad7a822e7db"
+    },
+    {
+      "path": "apps/web/src/SessionApprovalFields.tsx",
+      "sha256": "1f95901fe3eb60df12ec0a98da52957c2432d74ea130e738fec46b35df012bf8"
+    },
+    {
+      "path": "apps/web/src/session-approval.css",
+      "sha256": "117c83cd0eb2440f564ea3a981261902d4d5383ff2a72ed108a5a00f70bc035f"
+    },
+    {
+      "path": "apps/web/src/SessionApprovalFields.test.tsx",
+      "sha256": "1a6b2339985e3e2e01854f5dc106c1f811c628964033adbe291830ca6649f931"
+    },
+    {
+      "path": "e2e/session-approval-guidance.spec.ts",
+      "sha256": "b789d06f7ae3b698f7f71b3113808b0bd3bb86abac8ba11a993d43b61b0a3baf"
+    }
+  ],
+  "checks": {
+    "webTypecheck": "passed",
+    "focusedUnitTests": {
+      "passed": 15,
+      "files": [
+        "SessionApprovalFields.test.tsx",
+        "harness-command.test.ts",
+        "SessionLanding.test.tsx"
+      ]
+    },
+    "e2eStrictTypecheck": "passed including retry focus/viewport and arriving-request typing",
+    "scopedDiffCheck": "passed",
+    "browser": {
+      "newGuidanceCases": 2,
+      "result": "passed; including arriving-request focus and exact retry",
+      "actualBridgeCases": 2,
+      "actualBridgeResult": "approval/denial/interruption passed (parent reported)",
+      "finalPersonalConfirmation": "2/2 passed, zero flaky/skipped; exact retry focus and viewport, answer retention, explicit decline, and incoming-request typing assertions passed."
+    },
+    "latestSharedTypecheck": "passed after recovery presentation correction",
+    "recoveryFocusedUnitTests": {
+      "passed": 9,
+      "files": [
+        "harness-command.test.ts",
+        "SessionApprovalFields.test.tsx"
+      ]
+    }
+  },
+  "installedMutations": false,
+  "committed": false,
+  "manualReview": {
+    "reviewed": 6,
+    "captures": [
+      {
+        "state": "command",
+        "width": 1440,
+        "path": "artifacts/screenshots/ux-guided-work-command-1440.png",
+        "sha256": "4f089bedba6cfff8f8900ef96ddfedd9dc8bb7273bf8922841a5ce19294da3a0"
+      },
+      {
+        "state": "command",
+        "width": 390,
+        "path": "artifacts/screenshots/ux-guided-work-command-390.png",
+        "sha256": "4e6ece3e16c49fb74ebd3abaa2b1418944b0f540dc718767c461154aa641b6b5"
+      },
+      {
+        "state": "input",
+        "width": 1440,
+        "path": "artifacts/screenshots/ux-guided-work-input-1440.png",
+        "sha256": "b4af9b28292e36fb23919ec1066327afd5ec1104dd6dfda884a71f67b1d69608"
+      },
+      {
+        "state": "input",
+        "width": 390,
+        "path": "artifacts/screenshots/ux-guided-work-input-390.png",
+        "sha256": "29d1bf19a87c3f706a91fe06c9051f5db303389c8c7170806338281b4e77e063"
+      },
+      {
+        "state": "request-recovery",
+        "width": 1440,
+        "path": "artifacts/screenshots/ux-guided-work-request-recovery-1440.png",
+        "sha256": "00870871c757b94ffdb8b093c50c7b50f15214337c3c84952ae57768d49acdbf"
+      },
+      {
+        "state": "request-recovery",
+        "width": 390,
+        "path": "artifacts/screenshots/ux-guided-work-request-recovery-390.png",
+        "sha256": "dfe537490c26129ee62fe3fbc074f973f0084636012783b208714e0d1f03c8d0"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "medium",
+        "state": "request-recovery",
+        "description": "Retained answers are visible, but Retry exact request is below the captured viewport after a failed decision. The nearby message implies an ongoing check although explicit recovery is needed.",
+        "proposed": "Replace locked normal decision actions with existing exact-command recovery immediately after retained answers; make the status explicitly actionable.",
+        "resolution": "Resolved and manually confirmed at 1440px and 390px in finalConfirmation; initial screenshots retained."
+      }
+    ],
+    "passed": [
+      "Command reason and exact operation context readable at desktop/mobile.",
+      "Input reason, exact question choices and unanswered state are clear.",
+      "No horizontal overflow in the six captures.",
+      "Next prompt draft remains collapsed and visibly retained during recovery."
+    ]
+  },
+  "finalConfirmation": {
+    "sourceFingerprint": "0c12001cc9e07c4fdf0a9f7d0e4316ea7f19bd9280d35cbc0b720f1d91801f44",
+    "sourceManifest": "artifacts/ux-guided-work-source-manifest.json",
+    "browserReport": "artifacts/ux-guided-work-browser-personal-final.json",
+    "captureIndex": "artifacts/ux-guided-work-browser-personal-final-captures.json",
+    "passed": 2,
+    "failed": 0,
+    "captures": [
+      {
+        "path": "artifacts/screenshots/ux-guided-work-confirmation-request-recovery-390.png",
+        "sha256": "75f7f9566c9fa94d4fb00d9b453004252129d5ee1b0cbc1cda6600ef33623dd3",
+        "testCaptureName": "ux-guided-work-confirmation-request-recovery-390.png"
+      },
+      {
+        "path": "artifacts/screenshots/ux-guided-work-confirmation-request-recovery-1440.png",
+        "sha256": "548f24ebd6833731893eea43c749c55ba46aee5d3f972ddc98cc8ae7582e0ef3",
+        "testCaptureName": "ux-guided-work-confirmation-request-recovery-1440.png"
+      }
+    ],
+    "findings": [],
+    "observations": [
+      "The unconfirmed-result explanation and Retry exact request action are immediately visible on desktop and mobile.",
+      "Normal Send/Deny actions are absent during exact recovery; retained answers remain readable and disabled.",
+      "The saved next prompt remains indicated in the collapsed disclosure.",
+      "No clipped text, horizontal overflow, or competing active decision was visible in either corrected capture."
+    ],
+    "initialSixCapturesPreserved": true,
+    "ownedSourceHashesMatch": true
+  }
+}

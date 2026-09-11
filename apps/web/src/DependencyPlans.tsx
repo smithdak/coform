@@ -12,6 +12,12 @@ export function planIsReadable(detail: DependencyPlanDetail, data: EngagementDat
   if (Object.entries(data.scope).some(([key, value]) => detail.revision.scope[key as keyof typeof data.scope] !== value)) return false;
   return detail.revision.nodes.every((node) => [node.workItemId, ...node.previousDependencyIds, ...node.dependencyIds].every((id) => data.workItems.some((work) => work.id === id)) && node.businessBinding.requirements.every((ref) => data.requirementVersions?.some((version) => version.id === ref.versionId && version.requirementId === ref.requirementId && version.artifactVersionId === ref.artifactVersionId && version.digest === ref.digest) && data.requirementAcceptances?.some((decision) => decision.id === ref.acceptanceId && decision.requirementVersionId === ref.versionId && decision.requirementDigest === ref.digest && decision.actor.kind === 'human' && decision.outcome === 'accepted')));
 }
+function planChanged(detail: DependencyPlanDetail, data: EngagementData, acceptedRevisionId: string | null) {
+  return detail.revision.baseAcceptedRevisionId !== acceptedRevisionId || detail.revision.nodes.some(node => {
+    const work = data.workItems.find(item => item.id === node.workItemId);
+    return !work || work.revision !== node.expectedWorkRevision || work.planRevision !== node.expectedPlanRevision || !work.businessBinding || businessBindingPayload(work.businessBinding) !== businessBindingPayload(node.businessBinding);
+  });
+}
 function readPlan(value: unknown, engagementId: string) {
   const detail = DependencyPlanDetailSchema.parse(value);
   const expected = new Set(detail.revision.nodes.flatMap((node) => node.dependencyIds));
@@ -52,6 +58,9 @@ function PlanReview({ revisionId, acceptedRevisionId, data, actor, onBack, onDec
   const [reason, setReason] = useState('');
   const [confirmedDigest, setConfirmedDigest] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const latestReview = useRef({ data, actor, acceptedRevisionId });
+  latestReview.current = { data, actor, acceptedRevisionId };
   const [attempted, setAttempted] = useState(false);
   const [error, setError] = useState('');
   const mounted = useRef(false);
@@ -62,10 +71,7 @@ function PlanReview({ revisionId, acceptedRevisionId, data, actor, onBack, onDec
     return detail;
   } });
   const detail = query.data;
-  const stale = Boolean(detail && (detail.revision.baseAcceptedRevisionId !== acceptedRevisionId || detail.revision.nodes.some((node) => {
-    const work = data.workItems.find((item) => item.id === node.workItemId);
-    return !work || work.revision !== node.expectedWorkRevision || work.planRevision !== node.expectedPlanRevision || !work.businessBinding || businessBindingPayload(work.businessBinding) !== businessBindingPayload(node.businessBinding);
-  })));
+  const stale = Boolean(detail && planChanged(detail, data, acceptedRevisionId));
   const unavailable = detail && !planIsReadable(detail, data);
   async function refreshRecordedRevision() {
     if (pending || query.isFetching || !detail) return;
@@ -80,22 +86,31 @@ function PlanReview({ revisionId, acceptedRevisionId, data, actor, onBack, onDec
   }
   async function decide(event: React.FormEvent) {
     event.preventDefault();
-    if (!detail || detail.decision || unavailable || pending || attempted || query.isFetching || actor.kind !== 'human' || confirmedDigest !== detail.revision.digest || !reason.trim() || (outcome === 'accepted' && stale)) return;
-    setPending(true); setAttempted(true); setError('');
+    if (!detail || detail.decision || unavailable || pending || attempted || actor.kind !== 'human' || confirmedDigest !== detail.revision.digest || !reason.trim() || (outcome === 'accepted' && stale)) return;
+    const input = DecideDependencyPlanSchema.parse({ expectedRevisionDigest: confirmedDigest, outcome, reason });
+    setPending(true); setChecking(true); setAttempted(true); setError('');
     try {
-      const receipt = readPlan(await api<unknown>(`/api/dependency-plans/${revisionId}/decisions`, { method: 'POST', body: DecideDependencyPlanSchema.parse({ expectedRevisionDigest: confirmedDigest, outcome, reason }) }), data.engagement.id);
+      // Background refresh must not cancel a click. Keep its exact consent while
+      // waiting for the current authorized immutable revision before dispatch.
+      const checked = await query.refetch({ cancelRefetch: false });
+      if (!mounted.current) return;
+      const latest = latestReview.current;
+      if (checked.error || !checked.data) throw new Error('The exact plan revision could not be checked. No decision was sent.');
+      if (checked.data.revision.id !== revisionId || checked.data.revision.digest !== input.expectedRevisionDigest || checked.data.decision || !planIsReadable(checked.data, latest.data) || latest.actor.kind !== 'human' || latest.actor.id !== actor.id || (input.outcome === 'accepted' && planChanged(checked.data, latest.data, latest.acceptedRevisionId))) throw new Error('The reviewed plan or its current sources changed. No decision was sent.');
+      setChecking(false);
+      const receipt = readPlan(await api<unknown>(`/api/dependency-plans/${revisionId}/decisions`, { method: 'POST', body: input }), data.engagement.id);
       if (receipt.revision.id !== revisionId || receipt.revision.digest !== confirmedDigest || receipt.decision?.outcome !== outcome) throw new Error('The recorded decision did not match this exact plan review.');
       const fresh = readPlan(await api<unknown>(`/api/dependency-plans/${revisionId}`), data.engagement.id);
       if (fresh.decision?.id !== receipt.decision.id) throw new Error('The decision could not be confirmed by an authorized read.');
       if (mounted.current) await onDecided();
     } catch (cause) { if (mounted.current) setError(`${errorMessage(cause)} Refresh the recorded revision before making another decision.`); }
-    finally { if (mounted.current) setPending(false); }
+    finally { if (mounted.current) { setPending(false); setChecking(false); } }
   }
   if (query.error || unavailable) return <ErrorNotice message={unavailable ? 'This complete plan is unavailable under current source access.' : errorMessage(query.error)} retry={() => { void query.refetch(); }} />;
   if (!query.isFetchedAfterMount || !detail) return <Loading text="Loading the exact plan revision…" />;
   const nodes = detail.revision.nodes.map((node) => dependencyPlanReviewNode(data.workItems.find((work) => work.id === node.workItemId)!, node));
   return <div className="dependency-plan-review"><button className="text-button" onClick={onBack}><ArrowLeft size={14} />Back to dependency plans</button><h3>Dependency plan revision {detail.revision.revision}</h3><p>{detail.revision.reason}</p><p className="field-help">Proposed by {data.members.find((member) => member.id === detail.revision.createdBy.id)?.name ?? 'Authorized human'} · Human · {dateTime(detail.revision.createdAt)}</p><details><summary>Immutable plan identity</summary><code>{detail.revision.id}</code><code>{detail.revision.digest}</code></details>
     <DependencyDraftDiff nodes={nodes} data={data} /><section className="dependency-plan-observations"><h3>Current prerequisite acceptance observations</h3><p className="field-help">These observations may change while this immutable proposal stays fixed. An unfinished predecessor does not prevent approval of its ordering edge; it prevents starting dependent work.</p><PrerequisiteObservations observations={detail.observations} data={data} /></section>
-    {detail.decision ? <div className="info-notice" data-testid="dependency-plan-decision"><div><strong>Plan {detail.decision.outcome}</strong><p>{data.members.find((member) => member.id === detail.decision?.actor.id)?.name ?? 'Authorized human'} · Human · {detail.decision.reason}</p>{detail.decision.outcome === 'accepted' ? <><p>Work has not been made Ready by this decision.</p><ul>{detail.decision.applied.map((item) => <li key={item.workItemId}>{data.workItems.find((work) => work.id === item.workItemId)?.title ?? 'Work'} · work v{item.workRevision}, business plan v{item.planRevision}</li>)}</ul></> : null}</div></div> : <form className="stack-form" onSubmit={(event) => { void decide(event); }}><label>Plan decision<select value={outcome} disabled={pending || attempted} onChange={(event) => { setOutcome(event.target.value as typeof outcome); setConfirmedDigest(null); }}><option value="accepted">Accept this plan revision</option><option value="rejected">Reject this plan revision</option></select></label><label>Plan decision reason<textarea required rows={3} maxLength={8000} value={reason} disabled={pending || attempted} onChange={(event) => setReason(event.target.value)} /></label><label className="release-confirmation"><input type="checkbox" checked={confirmedDigest === detail.revision.digest} disabled={pending || attempted || actor.kind !== 'human' || (outcome === 'accepted' && stale)} onChange={(event) => setConfirmedDigest(event.target.checked ? detail.revision.digest : null)} /><span>I {outcome === 'accepted' ? 'approve' : 'reject'} this exact ordering change for all listed work.</span></label>{stale ? <ErrorNotice message="Work or the accepted plan changed since this proposal. Acceptance requires a new proposal; this immutable revision may still be rejected." /> : null}{error ? <ErrorNotice message={error} /> : null}<div className="form-actions"><button type="button" className="button secondary" disabled={pending || query.isFetching} onClick={() => { void refreshRecordedRevision(); }}>Refresh recorded revision</button><button className="button primary" disabled={pending || attempted || query.isFetching || actor.kind !== 'human' || !reason.trim() || confirmedDigest !== detail.revision.digest || (outcome === 'accepted' && stale)}><Check size={14} />{pending ? 'Recording decision…' : 'Record plan decision'}</button></div></form>}
+    {detail.decision ? <div className="info-notice" data-testid="dependency-plan-decision"><div><strong>Plan {detail.decision.outcome}</strong><p>{data.members.find((member) => member.id === detail.decision?.actor.id)?.name ?? 'Authorized human'} · Human · {detail.decision.reason}</p>{detail.decision.outcome === 'accepted' ? <><p>Work has not been made Ready by this decision.</p><ul>{detail.decision.applied.map((item) => <li key={item.workItemId}>{data.workItems.find((work) => work.id === item.workItemId)?.title ?? 'Work'} · work v{item.workRevision}, business plan v{item.planRevision}</li>)}</ul></> : null}</div></div> : <form className="stack-form" onSubmit={(event) => { void decide(event); }}><label>Plan decision<select value={outcome} disabled={pending || attempted} onChange={(event) => { setOutcome(event.target.value as typeof outcome); setConfirmedDigest(null); }}><option value="accepted">Accept this plan revision</option><option value="rejected">Reject this plan revision</option></select></label><label>Plan decision reason<textarea required rows={3} maxLength={8000} value={reason} disabled={pending || attempted} onChange={(event) => setReason(event.target.value)} /></label><label className="release-confirmation"><input type="checkbox" checked={confirmedDigest === detail.revision.digest} disabled={pending || attempted || actor.kind !== 'human' || (outcome === 'accepted' && stale)} onChange={(event) => setConfirmedDigest(event.target.checked ? detail.revision.digest : null)} /><span>I {outcome === 'accepted' ? 'approve' : 'reject'} this exact ordering change for all listed work.</span></label>{stale ? <ErrorNotice message="Work or the accepted plan changed since this proposal. Acceptance requires a new proposal; this immutable revision may still be rejected." /> : null}{error ? <ErrorNotice message={error} /> : null}<div className="form-actions"><button type="button" className="button secondary" disabled={pending || query.isFetching} onClick={() => { void refreshRecordedRevision(); }}>Refresh recorded revision</button><button className="button primary" disabled={pending || attempted || actor.kind !== 'human' || !reason.trim() || confirmedDigest !== detail.revision.digest || (outcome === 'accepted' && stale)}><Check size={14} />{checking ? 'Checking revision…' : pending ? 'Recording decision…' : 'Record plan decision'}</button></div></form>}
   </div>;
 }

@@ -1,0 +1,30 @@
+.resolution-guide {
+  --guide-text: #46564b;
+  margin: 18px 0;
+  padding: 18px;
+  min-width: 0;
+  border: 1px solid #d8e1d6;
+  border-radius: 12px;
+  background: #f2f5ef;
+  color: var(--ink);
+}
+.resolution-guide-neutral { --guide-text: #5d605b; background: var(--surface-subtle); border-color: var(--line); }
+.resolution-guide-success { background: var(--green-light); }
+.resolution-guide .resolution-heading { display: flex; align-items: flex-start; gap: 10px; }
+.resolution-heading > svg { color: var(--green); flex-shrink: 0; margin-top: 2px; }
+.resolution-guide .resolution-heading h3 { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.4; font-weight: 650; text-wrap: balance; }
+.resolution-guide .resolution-description { margin: 8px 0 14px; color: var(--guide-text); font-size: 14px; line-height: 1.6; max-width: 72ch; overflow-wrap: anywhere; }
+.resolution-description > p { margin: 0 0 8px; color: inherit; font: inherit; }
+.resolution-description > p:last-child { margin-bottom: 0; }
+.resolution-guide .resolution-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.resolution-guide .button, .resolution-guide .text-button { min-height: 44px; max-width: 100%; font-size: 14px; white-space: normal; text-align: left; }
+.resolution-guide .resolution-footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid #d8e1d6; color: var(--guide-text); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.resolution-footer > p { margin: 0; color: inherit; font: inherit; }
+.resolution-guide .resolution-checklist { padding: 0; margin: 12px 0; list-style: none; }
+.resolution-checklist > li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid #d8e1d6; font-size: 14px; line-height: 1.5; }
+.resolution-checklist > li > svg { margin-top: 3px; flex-shrink: 0; color: var(--green); }
+.resolution-guide :is(button, a, summary, input, select, textarea):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .resolution-guide { padding: 16px; }
+  .resolution-guide :is(input, select, textarea) { font-size: 16px; }
+}

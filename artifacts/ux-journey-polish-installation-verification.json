@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-09-11T17:03:56.310257+00:00",
+  "result": "passed",
+  "before": "artifacts/ux-journey-polish-installation-preapply.json",
+  "after": "artifacts/ux-journey-polish-installation-after.json",
+  "installedImage": "sha256:10dbd610c31d8a2c0ed30604e6d8f64c1e1e21c3d081624968ade0d22585ed08",
+  "retainedRecords": {
+    "budget": true,
+    "canonical": true,
+    "acceptedArtifact": true,
+    "historicalCanonicalRecord": true,
+    "retainedConfiguration": true,
+    "engineeringJobs": true,
+    "deliveryJobs": true,
+    "activeReleases": true,
+    "readiness": true
+  },
+  "unchangedServices": {
+    "postgres": true,
+    "realtime": true,
+    "runner": true,
+    "temporal": true,
+    "workflow-worker": true
+  },
+  "apiVolumeMountsPreserved": true,
+  "operations": "Only the API/frontend service was replaced; no domain or provider command was performed."
+}

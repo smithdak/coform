@@ -1,0 +1,113 @@
+{
+  "recordedAt": "2026-09-11T17:13:56.351096+00:00",
+  "scope": "Bounded read-only duplicate-title audit of Documents and collaboration reading surfaces; no application edits, provider turns, document edits, domain writes, or tests run.",
+  "method": "Manual Impeccable Operate/Read review of existing desktop/mobile captures, current source and source hashes from installed container. No automated accessibility certification.",
+  "identity": {
+    "sourceManifest": "artifacts/ux-journey-polish-source-manifest.json",
+    "sourceFingerprint": "e070d8867efe12319693edaba047b37e5e905b47dd86df3d691a9ea4356c4128",
+    "installedContainer": "coform-api-1",
+    "installedImage": "sha256:10dbd610c31d8a2c0ed30604e6d8f64c1e1e21c3d081624968ade0d22585ed08",
+    "installedSourceMatchesCurrentFiles": [
+      {
+        "path": "apps/web/src/Documents.tsx",
+        "sha256": "e6ec7c67c8f86753c59db4131847b8a2aa5bce4e7e211097ff8576d85ec0ac3e"
+      },
+      {
+        "path": "apps/web/src/ArtifactPreview.tsx",
+        "sha256": "db4d4b73921901cbdc51b6668957f430d63b82626a685014cffce2a66073afda"
+      },
+      {
+        "path": "apps/web/src/artifact-preview.css",
+        "sha256": "aef31d7c19efa28abb8dced4434699a86f59beac005def88263cd14abc9ac411"
+      },
+      {
+        "path": "apps/web/src/Conversation.tsx",
+        "sha256": "47927b25632fadbd146331f007009d95b6300e46a43ec697d4d348f779178d9c"
+      },
+      {
+        "path": "apps/web/src/components.tsx",
+        "sha256": "94db8d161110ac5d2544c0b1aa7578b62a77a3f059d7193822354c938f075fc9"
+      }
+    ],
+    "staleEvidenceExcluded": "artifacts/ux-journey-polish-image-source-manifest.json records the earlier 18dd source; not used to identify the current image."
+  },
+  "captures": [
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-installed-document-versions-desktop.png",
+      "sha256": "36605ada5019405604988fa77d010b067b1c1ee910d117a5e7af3898091da3c0",
+      "origin": "installed"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-installed-document-versions-mobile.png",
+      "sha256": "473f1f9b5dfa8ddfe0ca1283cc9ced1108ed04b48a494e0570675f11ad9446dd",
+      "origin": "installed"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-regression-unified-deliverable-desktop.png",
+      "sha256": "800fb6b20bb5c5ffb80a1b80b224bf0cdf6faecd3698c22079a1ca1e1b149a00",
+      "origin": "isolated fixture; relevant rendering source unchanged"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-regression-unified-deliverable-mobile.png",
+      "sha256": "4917e7b295894f372d2230b0df41cd56d48322f19d53abd48e678aba332ee0b4",
+      "origin": "isolated fixture; relevant rendering source unchanged"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-collaboration-deliverable-desktop.png",
+      "sha256": "f8682b3a30a02ab5ac4c62a131c8c8ee88b2413dda3f12840af46804b65c6d85",
+      "origin": "isolated fixture; relevant rendering source unchanged"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-collaboration-deliverable-mobile.png",
+      "sha256": "a1e818184d4aac19e27e77c27a431906b65f9fadb8fae955240b20a7de1e077e",
+      "origin": "isolated fixture; relevant rendering source unchanged"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-full-conversation-mobile.png",
+      "sha256": "6dd3c9ccf9a0ec9e05eb7f323b8db25962f01d99422e7b32176b990ab2e01336",
+      "origin": "isolated fixture; relevant rendering source unchanged"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C3",
+      "severity": "P2",
+      "status": "confirmed-awaiting-display-decision",
+      "title": "The document name appears as two competing headings when its authored first H1 matches the record title.",
+      "reproduction": "Documents > Campaign publishing brief (document-brief); also visible with Versions expanded. Reproduces in current installed desktop 1440x1000 and mobile 390x844 captures.",
+      "evidence": "Campaign publishing brief appears in the app document-heading H1 and again as the first authored H1 in the editable document. The editor H1 wraps to two lines on mobile; both title blocks are visible together.",
+      "impact": "Repeated titles add avoidable height and make the actual reading/editing start less clear. This directly conflicts with the user request to remove duplicate titles.",
+      "cause": "DocumentView always renders document.title as an H1 independently of the actual editor content.",
+      "files": [
+        "apps/web/src/Documents.tsx:188",
+        "apps/web/src/Documents.tsx:249",
+        "apps/web/src/Documents.tsx:284",
+        "apps/web/src/Documents.tsx:409",
+        "apps/web/src/document-navigation.css"
+      ],
+      "recommendedDisplay": "Use the authored leading H1 as the sole visible document title when its normalized text exactly matches the canonical document title. Omit only the app-generated duplicate H1. Keep the app title when the leading authored node is absent, not H1, or differently named. Determine the match from the current editor document and notify the parent only when match status changes; do not infer it solely from a potentially stale snapshot.",
+      "focusAndIdentity": "Retain a stable named document header/region with tabindex=-1 and a visible focus treatment for route arrival when the duplicate app heading is omitted; do not focus an invisible heading or move focus after shared sync/save. The canonical title remains its accessible name; authored heading semantics remain intact. Existing Versions close and library return focus remain independent.",
+      "dataBoundary": "Do not hide, remove, remap, or rewrite the authored H1; do not change Tiptap/Yjs content, accepted artifacts, source digests, editing selection, save acknowledgements, or original downloads.",
+      "boundedValidation": "Desktop/mobile: one visible matching title, differing/no authored title still shows canonical identity, current-editor title edits update the display without focus loss, route/Versions/Back focus works, and before/after HTML+durable revision+artifact body/digest remain unchanged when only navigating. Reuse existing document navigation regression; test real editing only in isolated fixture."
+    }
+  ],
+  "otherSurfaces": [
+    {
+      "surface": "Readable deliverable modals",
+      "result": "No demonstrated duplicate foreground title in inspected current-compatible manifest and plain-text captures. Structured build files are readable and exact source remains collapsed. Condition preview already suppresses its generated repeated title when it equals the modal name."
+    },
+    {
+      "surface": "HTML/Markdown deliverables",
+      "result": "Code-inferred duplicate possibility: ArtifactPreview always supplies the canonical modal title while ArtifactContent renders all authored headings. No current captured modal demonstrates this exact case, so no extra UI edit proposed without reproduction. Preserve authored content and generic Modal focus contract."
+    },
+    {
+      "surface": "Conversation and document discussion",
+      "result": "Channel page has one workspace heading and description/visibility below. Discussion uses one panel heading and contextual task link. Task titles repeated behind a foreground modal or as actionable cross-references are distinct context, not a second foreground heading; no blanket removal proposed."
+    }
+  ],
+  "notRun": [
+    "fresh browser capture",
+    "broad tests",
+    "installed domain or provider mutation"
+  ]
+}

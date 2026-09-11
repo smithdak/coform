@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-09-11T18:25:17.393353+00:00",
+  "result": "passed",
+  "before": "artifacts/ux-guided-work-host-before.json",
+  "after": "artifacts/ux-guided-work-host-after.json",
+  "equal": {
+    "unit": true,
+    "MainPID": true,
+    "ExecMainStartTimestampMonotonic": true,
+    "ActiveState": true,
+    "SubState": true,
+    "configurationHashes": true,
+    "unitConfigurationSha256": true
+  },
+  "bridgeRestarted": false
+}

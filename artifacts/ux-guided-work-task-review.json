@@ -1,0 +1,133 @@
+{
+  "recordedAt": "2026-09-11T18:17:21.413246+00:00",
+  "reviewer": "/root/next_work_gap",
+  "scope": "Bounded visual review of eight task/prerequisite guidance images on desktop and mobile.",
+  "sourceManifest": "artifacts/ux-guided-work-source-manifest.json",
+  "reviewCheckpointFingerprint": "15ac3eddd5af76316a3e1c8bda39086bf2cfe9a2cb4d2e9ea2da4c9b89df4568",
+  "sourceChecks": [
+    {
+      "path": "apps/web/src/Work.tsx",
+      "expectedSha256": "1ccfaecf8f633fc76c678502d4074c33ce1e12f94a4e691dfbe76c7f50b8df0f",
+      "currentSha256": "1ccfaecf8f633fc76c678502d4074c33ce1e12f94a4e691dfbe76c7f50b8df0f",
+      "matchesManifest": true
+    },
+    {
+      "path": "apps/web/src/WorkResolutionGuide.tsx",
+      "expectedSha256": "a1cdc829a44cbc8644c9085b139a22acb839d8cf9a7d83642d426dad8a208e38",
+      "currentSha256": "a1cdc829a44cbc8644c9085b139a22acb839d8cf9a7d83642d426dad8a208e38",
+      "matchesManifest": true
+    },
+    {
+      "path": "apps/web/src/ResolutionGuide.tsx",
+      "expectedSha256": "8b13655900832078f2d92212686d347e1821906c48fa3aab52fd882e6c44170d",
+      "currentSha256": "8b13655900832078f2d92212686d347e1821906c48fa3aab52fd882e6c44170d",
+      "matchesManifest": true
+    },
+    {
+      "path": "apps/web/src/WorkPrerequisites.tsx",
+      "expectedSha256": "b2a29034b4d27a15bf26c3d24e37df17b11b52442ec748e3131bd44936fc9925",
+      "currentSha256": "b2a29034b4d27a15bf26c3d24e37df17b11b52442ec748e3131bd44936fc9925",
+      "matchesManifest": true
+    },
+    {
+      "path": "apps/web/src/prerequisite-actions.css",
+      "expectedSha256": "ec03c7a4ac18264eb733d737ba3d8c2393fcf30bbefeb7ee68f5ae1ac09ee128",
+      "currentSha256": "ec03c7a4ac18264eb733d737ba3d8c2393fcf30bbefeb7ee68f5ae1ac09ee128",
+      "matchesManifest": true
+    },
+    {
+      "path": "apps/web/src/work-resolution.css",
+      "expectedSha256": "4af0b81cc12889d35694635aa5d910ec4244116987515d0e0df7ebcaadc3155d",
+      "currentSha256": "4af0b81cc12889d35694635aa5d910ec4244116987515d0e0df7ebcaadc3155d",
+      "matchesManifest": true
+    },
+    {
+      "path": "apps/web/src/resolution-guide.css",
+      "expectedSha256": "a315b4eec2a577d492edb38f9133ae965beab527e84989b51f83c25aad285993",
+      "currentSha256": "a315b4eec2a577d492edb38f9133ae965beab527e84989b51f83c25aad285993",
+      "matchesManifest": true
+    },
+    {
+      "path": "e2e/guided-work.spec.ts",
+      "expectedSha256": "946325e9d9fd1c3f3ac1a6e792c015bc908119113aac817dd95235846d7297e6",
+      "currentSha256": "946325e9d9fd1c3f3ac1a6e792c015bc908119113aac817dd95235846d7297e6",
+      "matchesManifest": true
+    },
+    {
+      "path": "e2e/guided-prerequisites.spec.ts",
+      "expectedSha256": "cb861414618c07ff996d0b36da6f9ebb4d4563e673c19fe73bfd61cab7b7bd47",
+      "currentSha256": "cb861414618c07ff996d0b36da6f9ebb4d4563e673c19fe73bfd61cab7b7bd47",
+      "matchesManifest": true
+    }
+  ],
+  "sourceCheckTiming": "All nine listed files matched 15ac3edd at the start. Work.tsx then changed during review; root identified its evidence-success focus correction and confirmed no task-guide visual changes. At recording, the refreshed manifest is the sourceChecksFingerprint below and all nine listed files match it. Final integrated source/build verification remains root-owned.",
+  "method": "Original requested PNGs were viewed; because active test reconciliation restored some paths, exact copies were frozen under the task-review prefix and all eight copies were then opened with view_image. Final hashes were checked against those frozen bytes.",
+  "viewed": [
+    {
+      "sourcePath": "artifacts/screenshots/ux-guided-work-prerequisite-actions-1440.png",
+      "path": "artifacts/screenshots/ux-guided-work-task-review-prerequisite-actions-1440.png",
+      "sha256": "7cd4dca595aef13e01e355161aae7dd723a6a2e4a0cbb0f4a940a9501e26e7e8",
+      "viewedWith": "view_image"
+    },
+    {
+      "sourcePath": "artifacts/screenshots/ux-guided-work-prerequisite-actions-390.png",
+      "path": "artifacts/screenshots/ux-guided-work-task-review-prerequisite-actions-390.png",
+      "sha256": "af2dd88a601030fcf705803c2c2b15e198a259d605f75f8e328b46684deeb03d",
+      "viewedWith": "view_image"
+    },
+    {
+      "sourcePath": "artifacts/screenshots/ux-guided-work-conditions-desktop.png",
+      "path": "artifacts/screenshots/ux-guided-work-task-review-conditions-desktop.png",
+      "sha256": "e7a6aa9a94ce422522a8092999b16bccda44335be26fd41d7e8a09a3050cc59b",
+      "viewedWith": "view_image"
+    },
+    {
+      "sourcePath": "artifacts/screenshots/ux-guided-work-conditions-mobile.png",
+      "path": "artifacts/screenshots/ux-guided-work-task-review-conditions-mobile.png",
+      "sha256": "d96cd927532884909666fe4dc3099d7f3eca3a7a8d7d86e366b61138764ffd75",
+      "viewedWith": "view_image"
+    },
+    {
+      "sourcePath": "artifacts/screenshots/ux-guided-work-paths-desktop.png",
+      "path": "artifacts/screenshots/ux-guided-work-task-review-paths-desktop.png",
+      "sha256": "b5d1c4fb06c328ecd284af2c315d7a55984da74bb2c9fc0e2781d8c4ffa4b860",
+      "viewedWith": "view_image"
+    },
+    {
+      "sourcePath": "artifacts/screenshots/ux-guided-work-paths-mobile.png",
+      "path": "artifacts/screenshots/ux-guided-work-task-review-paths-mobile.png",
+      "sha256": "1c159d0d0e67768685d3dc29682554af57d73fcd06d18fd4661d2518f0db6d56",
+      "viewedWith": "view_image"
+    },
+    {
+      "sourcePath": "artifacts/screenshots/ux-guided-work-evidence-desktop.png",
+      "path": "artifacts/screenshots/ux-guided-work-task-review-evidence-desktop.png",
+      "sha256": "5046eb6ba1667eb13c9852a966fb16b7fb788c8e1c775bb4994934088663e582",
+      "viewedWith": "view_image"
+    },
+    {
+      "sourcePath": "artifacts/screenshots/ux-guided-work-evidence-mobile.png",
+      "path": "artifacts/screenshots/ux-guided-work-task-review-evidence-mobile.png",
+      "sha256": "85c55e35834e75ea2393877cce0f7cd77c7d4a28cefbda6d69d58697bfc08a69",
+      "viewedWith": "view_image"
+    }
+  ],
+  "findings": [],
+  "observations": [
+    "Prerequisite rows identify the blocking task, accountable person and assignee, explain the missing deliverable, and provide a distinct Open prerequisite task link. Text fits at both widths; desktop retains visible Inbox context.",
+    "Condition guidance has one clear foreground title, explains the missing selection and provides Select conditions before objective/progress.",
+    "Blocked-task guidance offers distinct inspection, reviewed-restart and adjustment paths with readable consequences. Mobile rows fit without clipping or overlap; the transient saved-condition notice does not cover the guide controls.",
+    "Independent-review guidance provides Read before reviewing and a specific condition choice. Recorded progress and the deliverable remain visible below."
+  ],
+  "judgment": "No material visual or readability regression was found in these captured states. The guided controls fit the existing Inbox/right-panel surface.",
+  "limits": [
+    "These are isolated synthetic-fixture screenshots, not installed verification, live provider execution or full accessibility certification.",
+    "Some root condition/evidence desktop images show the background Inbox loading while the target task panel is fully rendered. The prerequisite fixture lacks native catalog configuration and shows its existing recoverable session-list notice.",
+    "Root condition/path/evidence images are retained from the first passing task run; parent reports subsequent changes concern focus. Exact hashes preserve which images were reviewed rather than attributing them to an invented new run.",
+    "Prerequisite images show scrolled Context & activity rows. They do not visually show the top guide or prove asynchronous Check again focus; root owns the focused browser results.",
+    "The browser batch was still being reconciled during this visual review. No full batch pass or final installed outcome is claimed."
+  ],
+  "applicationChanges": false,
+  "testsRepeated": false,
+  "sourceChecksFingerprint": "f5033cd98427c791d946575025637ab9e720ac2dc7df4e28fae3770b62cc9e46"
+}

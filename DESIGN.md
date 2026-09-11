@@ -210,6 +210,8 @@ Review surfaces keep business condition definitions, evidence, and the resulting
 
 Work details lead with the title, actual status, assignee, and one state-specific action. The action opens the relevant conditions, deliverable, evidence, or decision form directly. Exact eligibility, source identity, and fresh human confirmation still apply. An unresolved command takes priority and retains its exact recovery. Objective and observed progress follow; Inbox expands the objective immediately. Review content stays together, while Context & activity and Task settings use collapsed disclosures. Session progress is shown separately from review evidence and business acceptance.
 
+Known blockers use the shared `ResolutionGuide`: a pale green surface, a short reason, and concrete actions or supplied choices. Show the next missing requirement before a long form. Preserve focus during prerequisite refresh; after a completed review, move to the next action only while the submitting control still owns focus. Distinguish current user action, another person's review, and operator recovery. Do not infer precise causes or permission from a generic blocked status.
+
 ### The Readable Modal Rule
 
 Common dialogs use a white surface, a clear sticky header, readable spacing, and a consistent action footer. Opening focuses the first form field or reading title; closing restores the opener without stealing focus from a newly opened dialog. Deliverable previews verify the exact artifact identity and display prose, known condition definitions, recorded file changes, or build file inventories. A manifest states that file contents are not included. Unknown structured formats explain their limits, with exact original source available by disclosure and download. JSON is not the default reading experience.
@@ -288,11 +290,21 @@ Results lead with the actual task, recorded status, and next useful decision. A 
 
 ## Journey continuity refinement
 
+All sessions presents search and history without setup content. New session returns to the retained prompt and choices. Existing-session option reads show loading and retry states while preserving the conversation; unsupported-selection guidance requires a successful capability read.
+
+A matching leading authored H1 supplies the document title; a stable named document region retains entry focus as content synchronizes. Rich-text reading modals omit a matching leading text-only heading from the reading projection while retaining the original source. Distinct headings and headings containing links or image references remain intact.
+
 Shared work discovery and creation use **Tasks**, **New task**, **Create task**, and **Search tasks**. My work's landing page and sidebar children provide private session navigation. Search uses **Search this client**, and archived channel results identify their state. References to candidate preparation point to **Engineering & builds**, matching the actual navigation.
 
 Channel management uses a 720px maximum desktop width and a searchable active/archived list. Returning from edit or archive/restore restores the relevant channel control; editing an archived channel keeps the Archived view. Membership selection shows its actual 200-member limit and adds search for longer lists. Mobile navigation, channel actions, Inbox refresh and key session controls use 44px targets; mobile session inputs use 16px text.
 
 Inbox read changes announce the confirmed result and keep keyboard triage on the next relevant control. Announcements resolve their title from the current authorized Inbox projection. Connection detours return to the retained New session draft. Approval answers remain in actor/session-scoped memory until confirmed, and deliberate interruptions use a neutral recorded state with a clear continuation action.
+
+All sessions retains its search, expanded results, archive disclosure, and originating row through session navigation. Loading earlier messages preserves the visible message and its position, including after a failed read. When session status cannot refresh, rows identify their state as **Last known** and offer Retry. Stale attention counts do not appear current.
+
+Document versions open directly beneath their trigger, focus the disclosure heading, and return focus when closed. Explicit message editing focuses the text; completing an edit restores its trigger only while that interaction still owns focus. Panel and modal keyboard loops include controls in visible disclosures and exclude hidden, inert, and disabled descendants. A plan decision clicked during a background read shows **Checking revision…**, retains the exact confirmation, and stops if its current sources changed.
+
+Build, candidate, and release links retain the exact selected record in the URL. Reload and browser history preserve that identity and the selected release collection. Missing records show an unavailable state with a route back to the collection. The [journey polish record](docs/ux-journey-polish.md) owns this pass’s evidence and limits.
 
 The [earlier refinement record](docs/ux-cohesion-refinement.md) preserves that pass’s source, browser and screenshot evidence. Those checks remain historical; they do not certify later refinements or live-provider behavior.
 

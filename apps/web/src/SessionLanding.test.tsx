@@ -4,7 +4,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { act } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { HarnessSession } from '@coform/contracts';
-import { SessionLanding } from './SessionLanding';
+import { newSessionHistory, SessionLanding } from './SessionLanding';
+import { clearCreationRecoveries, creationRecovery } from './creation-recovery';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const mounted: Array<{ root: Root; node: HTMLDivElement }> = [];
@@ -66,7 +67,7 @@ test('complete history exposes older sessions through progressive disclosure and
   await act(async () => history().querySelector<HTMLButtonElement>('.text-button')!.click());
   expect(history().querySelectorAll('.session-recent-row')).toHaveLength(8);
   expect(document.activeElement).toBe(f.node.querySelector('input[type="search"]'));
-  expect(f.node.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('Retained opening text');
+  expect(f.node.querySelector('textarea')).toBeNull();
 });
 
 test('pending approval counts filter history without duplicating session rows, and archives stay reachable', async () => {
@@ -97,4 +98,37 @@ test('All sessions focuses once after loading and does not steal focus on filter
   expect(document.activeElement).toBe(input); expect(input.value).toBe('claude'); expect(f.scroll).toHaveBeenCalledOnce();
   await f.render(false, false); await f.render(true, false);
   expect(document.activeElement).toBe(f.node.querySelector('#session-history-heading')); expect(f.scroll).toHaveBeenCalledTimes(2);
+});
+
+
+test('history returns to its filtered older result with expanded rows and focus, without stealing focus on refresh', async () => {
+  const history = newSessionHistory();
+  const node = document.createElement('div'); document.body.append(node); const root = createRoot(node); mounted.push({ root, node });
+  const sessions = sampleSessions();
+  vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {});
+  const render = () => act(async () => root.render(<SessionLanding historyState={history} sessions={sessions} browseAll loading={false} onRetry={() => {}} onSelect={() => {}}><span /></SessionLanding>));
+  await render();
+  await search(node, 'session');
+  await act(async () => node.querySelector<HTMLButtonElement>('.session-history-more')!.click());
+  await act(async () => node.querySelector<HTMLButtonElement>('[data-session-id="session-11"]')!.click());
+  await act(async () => root.render(null));
+  await render();
+  expect(node.querySelector<HTMLInputElement>('input[type="search"]')!.value).toBe('session');
+  expect(node.querySelectorAll('.session-history-results .session-recent-row')).toHaveLength(12);
+  expect(document.activeElement?.getAttribute('data-session-id')).toBe('session-11');
+  expect(history.returnToHistory).toBe(true);
+  const input = node.querySelector<HTMLInputElement>('input[type="search"]')!; input.focus();
+  await render(); expect(document.activeElement).toBe(input);
+});
+
+test('private history state is scoped to the actor and engagement and discarded with the workspace session', () => {
+  clearCreationRecoveries();
+  const key = { actorId: 'alex', engagementId: 'northstar', form: 'harness:session-history' };
+  const history = creationRecovery(key, newSessionHistory);
+  history.search = 'Private research'; history.limit = 16;
+  expect(creationRecovery(key, newSessionHistory)).toBe(history);
+  expect(creationRecovery({ ...key, actorId: 'morgan' }, newSessionHistory).search).toBe('');
+  expect(creationRecovery({ ...key, engagementId: 'cedar' }, newSessionHistory).search).toBe('');
+  clearCreationRecoveries();
+  expect(creationRecovery(key, newSessionHistory).search).toBe('');
 });

@@ -1,6 +1,6 @@
 import type { ArtifactVersion, WorkItem } from '@coform/contracts';
 
-export type WorkNextTarget = 'review' | 'conditions' | 'evidence' | 'decision' | 'context' | 'settings' | 'code';
+export type WorkNextTarget = 'review' | 'conditions' | 'evidence' | 'decision' | 'context' | 'settings' | 'code' | 'documents' | 'start';
 export interface WorkNextStep {
   title: string;
   detail: string;
@@ -10,10 +10,11 @@ export interface WorkNextStep {
   attention?: boolean;
 }
 
-export function nextWorkStep({ work, artifact, conditionCount, passingCount, canReview, canChooseConditions, canDecide, hasSuggestionOutput, reviewRestriction, latestExecutionSummary }: {
+export function nextWorkStep({ work, artifact, conditionCount, availableConditionCount, passingCount, canReview, canChooseConditions, canDecide, hasSuggestionOutput, reviewRestriction, latestExecutionSummary }: {
   work: WorkItem;
   artifact: Pick<ArtifactVersion, 'revision' | 'attributionComplete'> | undefined;
   conditionCount: number;
+  availableConditionCount?: number;
   passingCount: number;
   canReview: boolean;
   canChooseConditions: boolean;
@@ -25,14 +26,15 @@ export function nextWorkStep({ work, artifact, conditionCount, passingCount, can
   const recorded = latestExecutionSummary ? ` Latest recorded execution: ${latestExecutionSummary}` : '';
   if (work.status === 'completed') return { title: work.customerAcceptance === 'accepted' ? 'Customer acceptance is recorded' : 'This task is complete', detail: 'The deliverable and its recorded evidence remain available for reference.', label: 'View outcome', target: 'review' };
   if (work.status === 'cancelled') return { title: 'This task was cancelled', detail: 'Its history remains available. Cancellation does not record customer acceptance.', label: 'View task history', target: 'context' };
-  if (work.status === 'blocked') return { title: 'This task is blocked', detail: `Review its prerequisites and recorded blocker before changing the status.${recorded}`, label: 'View blockers', target: 'context', attention: true };
   if (work.status === 'failed') return { title: 'This task failed', detail: `Inspect the execution record before choosing a recovery.${recorded}`, label: 'View blockers', target: 'context', attention: true };
+  if (!conditionCount && availableConditionCount === 0 && !work.businessBinding) return { title: 'Define what a successful result looks like', detail: 'This workspace has no accepted business conditions to select yet. Open a source document, write an observable condition, and review its definition. Then select it for this task.', label: 'Open source documents', target: 'documents', attention: true };
   if (!conditionCount) return {
     title: work.businessBinding ? 'The selected conditions need review' : 'Choose what must be verified',
     detail: work.businessBinding ? 'The exact accepted conditions are unavailable or no longer match this task. Review the set and source access.' : 'No accepted business conditions are selected. Choose them before starting work or reviewing a deliverable.',
     label: canChooseConditions ? 'Select conditions' : 'View conditions', target: 'conditions',
     ...(canChooseConditions ? { form: 'conditions' as const } : {}), attention: true,
   };
+  if (work.status === 'blocked') return { title: 'Let’s get this task moving', detail: `This task is marked blocked. Review the recorded activity to understand what stopped it.${recorded}`, label: 'View blockers', target: 'context', attention: true };
   if (work.documentTask?.kind === 'suggest-document' && work.status === 'rework') return { title: 'Select fresh text for another suggestion', detail: 'Open the source document, select its current saved text, and choose Ask agent. A new request records a fresh target.', label: 'View suggestion activity', target: 'context' };
   if (work.documentTask?.kind === 'suggest-document') return hasSuggestionOutput
     ? { title: 'A text suggestion is available', detail: 'Read the recorded proposal and its human decision. Applying it is separate from accepting a deliverable.', label: 'View recorded proposal', target: 'context' }
@@ -41,7 +43,7 @@ export function nextWorkStep({ work, artifact, conditionCount, passingCount, can
   if (!artifact && work.artifactVersionId) return { title: 'The current deliverable is unavailable', detail: 'Restore authorized access to this exact version before reviewing it.', label: 'Inspect task context', target: 'context', attention: true };
   if (!artifact) {
     if (work.executionKind === 'engineering') return { title: 'An engineering candidate is needed', detail: 'Read candidate preparation and verification in Engineering & builds. No deliverable is attached yet.', label: 'Open engineering activity', target: 'code' };
-    if (work.status === 'proposed') return { title: 'Review readiness before starting', detail: 'The conditions are selected. Starting remains an explicit action with its own prerequisite review.', label: 'Review task settings', target: 'settings', attention: true };
+    if (work.status === 'proposed') return { title: 'Review readiness before starting', detail: 'The conditions are selected. Review the prerequisites and what happens when this task becomes Ready.', label: 'Review start', target: 'start', attention: true };
     if (work.assignee.kind === 'agent') return { title: work.status === 'running' ? 'This task is marked in progress' : 'The agent has not submitted a deliverable', detail: `Execution history records actual progress and blockers. Assignment alone does not start an execution.${recorded}`, label: 'View execution activity', target: 'context' };
     return { title: 'The deliverable is ready to be prepared', detail: 'Publish the actual result so an independent person can review the selected conditions.', label: 'Add deliverable', target: 'review', form: 'artifact', attention: true };
   }

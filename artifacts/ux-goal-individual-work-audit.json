@@ -1,0 +1,195 @@
+{
+  "recordedAt": "2026-09-11T17:14:22.463307+00:00",
+  "scope": "Bounded frontend revalidation of private individual work: setup, attention, task sharing, reading shared responses, returning to private work. Source and retained screenshots only; no installed requests, provider invocation, or application edits.",
+  "method": "Independent source/capture review using existing PRODUCT.md and DESIGN.md plus Impeccable Operate guidance. No new detector or benchmark comparison.",
+  "sourceFingerprint": "e070d8867efe12319693edaba047b37e5e905b47dd86df3d691a9ea4356c4128",
+  "source": [
+    {
+      "path": "apps/web/src/WorkSessions.tsx",
+      "sha256": "a1f192a76171794c0cac66ff956abe5ceab1295e85d4236ce07f2b648abe8219",
+      "matchesVerifiedSource": true
+    },
+    {
+      "path": "apps/web/src/SessionLanding.tsx",
+      "sha256": "cee20e158598a726714446e3137e37388eb651af4e50500fc0af5072e797ba44",
+      "matchesVerifiedSource": true
+    },
+    {
+      "path": "apps/web/src/SessionRunControls.tsx",
+      "sha256": "e97e5bfc53c04c341d03968de75d273bb2ada5bba302a6a23a9951a7af3858aa",
+      "matchesVerifiedSource": true
+    },
+    {
+      "path": "apps/web/src/NativeWorkUpdates.tsx",
+      "sha256": "af8ab492835a4e2854db56c10ba877d5a3a6334578fac45bc82a577c0e591771",
+      "matchesVerifiedSource": true
+    },
+    {
+      "path": "apps/web/src/Inbox.tsx",
+      "sha256": "5f922ba20d9d80d92e17198f793833eaac8aefaa0701f0ad50daac18fb18d342",
+      "matchesVerifiedSource": true
+    },
+    {
+      "path": "apps/web/src/App.tsx",
+      "sha256": "de07091fe9a793e3291c28f88ce1c6d7a28d05aabbc33b59662daf4091afc25d",
+      "matchesVerifiedSource": true
+    }
+  ],
+  "screenshotsViewed": [
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-session-inputs-390.png",
+      "sha256": "2b1212c9e7a5bb07593acf4f93ccd4ea1fb61d572183283455791a9731b7f6e8"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-shared-progress-mobile.png",
+      "sha256": "25c169994856af99baf180ff781384ff8f9cbd84bdb766e45b38058162e10ca1"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-shared-response-desktop.png",
+      "sha256": "fb8d82727b99115387405e97489495b41ab42412d9e0907e7d02dcb04ec437c2"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-shared-response-mobile.png",
+      "sha256": "989327c08ce3486b66f71d924f0fc2e77967b7912f530580d94cca0e4f422ac5"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-installed-existing-private-session-desktop.png",
+      "sha256": "592369906387e62c1b0e3eb1ce8c3b97f333776c27058bc65aa838b23e6d8278"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-installed-existing-private-session-mobile.png",
+      "sha256": "b866bb78bdb8ba502430488dad24a98cd67e537a5a83c067497c280b0ceb7c59"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-installed-session-history-desktop.png",
+      "sha256": "44e3cb285bfb9d9e14329b5fb7d4169e3b030117e9148c2577399800021a3b5e"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-installed-session-history-mobile.png",
+      "sha256": "c0b7e0927a22589733c888a71a23697226ddb146f2964bf807c8d50f429979d2"
+    },
+    {
+      "path": "artifacts/screenshots/ux-journey-polish-regression-ux-overview-releases-trajectory-desktop.png",
+      "sha256": "b797f44aed499796b841e28b4c23a44884605e908b0ba8dc2b1a771b26c8084b"
+    }
+  ],
+  "requirements": [
+    {
+      "intent": "Private My work landing and session navigation separate from Channels",
+      "status": "implemented with one remaining collection focus defect",
+      "evidence": [
+        "apps/web/src/SessionLanding.tsx",
+        "apps/web/src/MyWorkNavigation.tsx",
+        "e2e/session-navigation.spec.ts",
+        "e2e/session-reading-continuity.spec.ts"
+      ],
+      "observed": "One workspace/sidebar, bounded session children with owner attention, full history and archive discovery, retained search/selection, reading anchor and private draft reset. All sessions still renders the creation form above history."
+    },
+    {
+      "intent": "Provider/model/reasoning/permissions/branch beside work setup",
+      "status": "implemented with one remaining loading-state clarity defect",
+      "evidence": [
+        "apps/web/src/WorkSessions.tsx",
+        "apps/web/src/SessionRunControls.tsx",
+        "apps/web/src/SessionRunControls.test.tsx",
+        "e2e/harness-work.spec.ts"
+      ],
+      "observed": "Supported choices originate in the provider catalog; project/agent/branch prepare a session, model/reasoning/permissions reach the explicit turn payload. Create session retains the opening prompt for a separate Send prompt. Open-session loading currently uses unavailable-capability copy."
+    },
+    {
+      "intent": "Know exactly what the agent needs",
+      "status": "implemented and covered in synthetic browser evidence",
+      "evidence": [
+        "apps/web/src/MyWorkNavigation.tsx",
+        "apps/web/src/Inbox.tsx",
+        "apps/web/src/WorkSessions.tsx",
+        "e2e/harness-work.spec.ts",
+        "e2e/session-navigation.spec.ts"
+      ],
+      "observed": "Needs you sidebar state, session banner and Review request focus, exact Inbox approval destination, owner-only response controls and retained answers. Read status does not approve or complete work."
+    },
+    {
+      "intent": "Share individual work progress and chosen final responses with authorized team members",
+      "status": "implemented and covered in synthetic browser evidence",
+      "evidence": [
+        "apps/web/src/WorkSessions.tsx",
+        "apps/web/src/NativeWorkUpdates.tsx",
+        "e2e/harness-sharing.spec.ts",
+        "e2e/harness-work.spec.ts"
+      ],
+      "observed": "Linking shares turn progress; final responses default off and need separate consent. Waiting/finished/stopped states identify the owner/provider. Opted-in responses render readable Markdown in a modal. Teammate updates continue after owner closes the browser. Task status, deliverables, evidence and acceptance remain separate; no private session title, tools, reasoning or approvals are exposed as task-update fields."
+    },
+    {
+      "intent": "Return from a linked task to private work",
+      "status": "implemented in source; adjacent panel and session recovery have browser coverage",
+      "evidence": [
+        "apps/web/src/WorkSessions.tsx:226",
+        "apps/web/src/App.tsx:144",
+        "apps/web/src/App.tsx:256",
+        "e2e/workspace-ux.spec.ts",
+        "e2e/harness-work.spec.ts",
+        "e2e/session-reading-continuity.spec.ts"
+      ],
+      "observed": "The session sharing-status task button opens the existing right context panel and preserves the session hash; closing the panel removes only the work hash. Unsent drafts survive navigation. No separate direct linked-task click roundtrip was performed in this audit."
+    }
+  ],
+  "findings": [
+    {
+      "id": "individual-work-history-setup",
+      "severity": "medium",
+      "status": "confirmed, proposed for coordinated fix",
+      "source": [
+        "apps/web/src/WorkSessions.tsx:70",
+        "apps/web/src/SessionLanding.tsx:66"
+      ],
+      "evidence": [
+        "artifacts/screenshots/ux-journey-polish-installed-session-history-desktop.png",
+        "artifacts/screenshots/ux-journey-polish-installed-session-history-mobile.png"
+      ],
+      "trigger": "Open All sessions while provider catalog is loading, then let catalog settle.",
+      "impact": "An unrelated setup-loading region occupies roughly 200px above search; replacing it with the creation form can displace the already-focused session collection.",
+      "recommendation": "Render the setup form/loading/error only on the My work landing, preserving All sessions as search/history plus the existing New session toolbar. Existing actor/engagement-scoped creationRecovery retains unmounted setup drafts.",
+      "verificationProposal": "A GET-only isolated desktop/mobile probe can hold and release catalog, confirm stable visible search/history, and verify New session restores the retained opening draft. No provider action or installed domain write is needed."
+    },
+    {
+      "id": "individual-work-catalog-loading",
+      "severity": "medium",
+      "status": "confirmed, proposed for coordinated fix",
+      "source": [
+        "apps/web/src/WorkSessions.tsx:73",
+        "apps/web/src/WorkSessions.tsx:219",
+        "apps/web/src/WorkSessions.tsx:250"
+      ],
+      "evidence": [
+        "artifacts/screenshots/ux-journey-polish-installed-existing-private-session-desktop.png",
+        "artifacts/screenshots/ux-journey-polish-installed-existing-private-session-mobile.png"
+      ],
+      "trigger": "Open an existing session before its catalog is ready, or when the catalog request fails.",
+      "impact": "Undefined catalog is presented as removed model/permission plus missing agent connection, even though normal loading later resolves supported controls. The existing-session view also lacks the actual catalog error and direct Retry.",
+      "recommendation": "Distinguish catalog pending, read failure, and successfully read unsupported choices. Keep transcript readable and Send disabled; provide loading status or error with Retry. Only show the removed-capability warning after a successful current catalog read.",
+      "verificationProposal": "A GET-only isolated desktop/mobile probe can delay/503/retry catalog and assert truthful notices with zero turn/approval requests."
+    }
+  ],
+  "completionBoundary": {
+    "frontend": "The core individual-work feature request is implemented. Two concrete remaining state/collection clarity fixes are identified above. No additional feature or broad redesign is required by this evidence.",
+    "notFrontendCompletionGates": [
+      "Live Codex/Claude subscription certification across every approval/file-effect/sharing path",
+      "Installed allowance/operator configuration changes",
+      "Protected engineering/integration/release/accepted-engagement architecture gates",
+      "Formal T3 Code/Claude/ChatGPT usability or feature-parity certification"
+    ],
+    "existingLiveEvidence": "A prior read-only artifact records an existing successful Codex final response and stopped receipt; this is separate from synthetic frontend flow coverage.",
+    "recordedInstalledBoundary": "Parent reported allowance revision169,180 runtime seconds,0 attempts and four idle sessions. This audit did not re-read or change installed state."
+  },
+  "evidenceLimits": [
+    "Browser results reconcile successive retained runs; this is not a fresh full-suite execution on every line of final source.",
+    "Current audited source files match the verified source manifest. Installed screenshots are privacy masked; blank private text in those images is intentional.",
+    "No installed provider catalog, login, turn, approval, task mutation or allowance change was invoked by this audit.",
+    "No application code was changed during diagnosis."
+  ],
+  "relatedEvidence": [
+    "artifacts/ux-journey-polish-verification.json",
+    "artifacts/ux-journey-polish-browser-reconciliation.json",
+    "artifacts/ux-journey-polish-existing-native-evidence.json"
+  ]
+}

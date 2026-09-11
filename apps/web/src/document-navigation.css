@@ -1,0 +1,32 @@
+.document-heading[tabindex]:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.version-history.document-version-history {
+  margin: 0 0 24px;
+  padding: 0 0 20px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+.document-version-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.document-version-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-ui);
+  font-weight: 600;
+}
+.document-version-heading .text-button { flex-shrink: 0; }
+.document-version-history > div > div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .document-header-tools .button,
+  .document-version-history .icon-button,
+  .document-version-heading .text-button { min-height: 44px; }
+  .document-version-history .icon-button { min-width: 44px; }
+}

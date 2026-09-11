@@ -1,0 +1,39 @@
+{
+  "status": "reproduced",
+  "findings": [
+    {
+      "viewport": 1440,
+      "direction": "build-to-release",
+      "url": "http://127.0.0.1:3281/?engagement=eng-northstar&channel=&view=releases",
+      "selectedCandidateCount": 0,
+      "expectedBuild": "read-only-build-0"
+    },
+    {
+      "viewport": 1440,
+      "direction": "release-to-build-setup",
+      "url": "http://127.0.0.1:3281/?engagement=eng-northstar&channel=&view=code",
+      "selectedBuildCount": 0,
+      "setupVisible": false,
+      "expectedTask": "read-only-release-work-1",
+      "writes": [],
+      "errors": []
+    },
+    {
+      "viewport": 390,
+      "direction": "build-to-release",
+      "url": "http://127.0.0.1:3281/?engagement=eng-northstar&channel=&view=releases",
+      "selectedCandidateCount": 0,
+      "expectedBuild": "read-only-build-0"
+    },
+    {
+      "viewport": 390,
+      "direction": "release-to-build-setup",
+      "url": "http://127.0.0.1:3281/?engagement=eng-northstar&channel=&view=code",
+      "selectedBuildCount": 0,
+      "setupVisible": false,
+      "expectedTask": "read-only-release-work-1",
+      "writes": [],
+      "errors": []
+    }
+  ]
+}

@@ -138,7 +138,7 @@ test('two people keep one attributed thread beside a shared live draft without c
   expect((await read<{ artifact: ArtifactVersion }>(alex, '/api/artifacts/' + fixture.accepted.id)).artifact).toEqual(fixture.accepted);
   expect((await read<{ document: SharedDocument }>(alex, '/api/documents/' + fixture.document.id)).document.acceptedArtifactId).toBe(fixture.accepted.id);
   expect((await read<BudgetProjection>(alex, '/api/engagements/eng-northstar/budget')).budget).toEqual(budget.budget);
-  await alex.screenshot({ path: 'artifacts/screenshots/document-discussion-desktop.png', fullPage: true });
+  await alex.screenshot({ path: 'artifacts/screenshots/ux-journey-polish-document-discussion-desktop.png', fullPage: true });
   await openWorkspaceView(alex, 'Conversation'); await expect(pane(alex)).toHaveCount(0);
   await openWorkspaceChannel(alex, 'discovery');
   const message = alex.locator('.message').filter({ hasText: fixture.root.body }); await message.getByRole('button', { name: /1 reply/ }).click();
@@ -158,7 +158,7 @@ test('a reply-origin document shows the current discussion and exact pinned hist
   await expect(alex.getByTestId('discussion-source-revision')).not.toContainText(currentBody);
   expect((await workRecord(alex, fixture.work.id)).origin).toEqual(fixture.work.origin);
   expect((await read<{ artifact: ArtifactVersion }>(alex, '/api/artifacts/' + fixture.accepted.id)).artifact).toEqual(fixture.accepted);
-  await alex.screenshot({ path: 'artifacts/screenshots/document-discussion-source-history.png', fullPage: true }); expect(errors).toEqual([]);
+  await alex.screenshot({ path: 'artifacts/screenshots/ux-journey-polish-document-discussion-source-history.png', fullPage: true }); expect(errors).toEqual([]);
 });
 
 for (const phase of ['before authorization', 'after commit'] as const) test(`revocation hides discussion and delayed responses ${phase} cannot restore it`, async ({ browser }) => {
@@ -232,7 +232,7 @@ test('pane changes preserve a pending live edit, and mobile replies retain draft
   await expect(pane(alex)).toContainText('Keyboard reply from the mobile discussion.'); await expect(reply).toHaveValue('');
   expect(posts).toBe(1); alex.off('request', countPosts);
   await pane(alex).getByRole('button', { name: 'Close discussion' }).scrollIntoViewIfNeeded();
-  await alex.screenshot({ path: 'artifacts/screenshots/document-discussion-mobile.png', fullPage: true });
+  await alex.screenshot({ path: 'artifacts/screenshots/ux-journey-polish-document-discussion-mobile.png', fullPage: true });
   const retainedDraft = 'Unsent reply stays bound to this originating thread.';
   await reply.fill(retainedDraft);
   await pane(alex).getByRole('button', { name: 'Close discussion' }).click(); await expect(pane(alex)).toHaveCount(0);
@@ -240,7 +240,7 @@ test('pane changes preserve a pending live edit, and mobile replies retain draft
   await openWorkspaceView(alex, 'Conversation'); await expect(pane(alex)).toHaveCount(0);
   await alex.getByRole('button', { name: 'Open navigation', exact: true }).click();
   await openWorkspaceChannel(alex, 'discovery');
-  await expect(alex.getByRole('heading', { name: 'discovery', exact: true })).toBeVisible();
+  await expect(alex.getByRole('heading', { name: '# discovery', exact: true })).toBeVisible();
   const originatingMessage = alex.locator('.message').filter({ hasText: fixture.root.body });
   await originatingMessage.getByRole('button', { name: /1 reply/ }).click();
   await expect(originatingMessage.getByRole('textbox', { name: 'Write a reply' })).toHaveValue(retainedDraft);

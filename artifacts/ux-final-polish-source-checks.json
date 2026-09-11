@@ -1,0 +1,41 @@
+{
+  "recordedAt": "2026-09-11T17:35:16.816014+00:00",
+  "sourceManifest": "artifacts/ux-final-polish-source-manifest.json",
+  "sourceFingerprint": "7652d500292e2182490248b4c0af623988ea8594b84abb2ab1bc7dfb0d39c3b5",
+  "evidenceType": "Observed command results in this goal turn; raw browser reports and image proof are linked separately.",
+  "webTests": {
+    "command": "rtk proxy pnpm --filter @coform/web test",
+    "exitCode": 0,
+    "filesPassed": 27,
+    "testsPassed": 164,
+    "durationSeconds": 1.83,
+    "terminalHandle": 88015
+  },
+  "browserTypes": {
+    "command": "rtk proxy pnpm exec tsc --project /tmp/coform-final-ux-e2e-tsconfig.json",
+    "exitCode": 0,
+    "files": [
+      "e2e/document-navigation-focus.spec.ts",
+      "e2e/session-catalog-ux.spec.ts",
+      "e2e/session-reading-continuity.spec.ts",
+      "e2e/harness-work.spec.ts",
+      "e2e/workspace-ux.spec.ts",
+      "e2e/artifact-titles.spec.ts"
+    ]
+  },
+  "productionBuild": {
+    "command": "rtk proxy docker build --network none --pull=false -f /tmp/coform-final-ux.Dockerfile -t coform:frontend-polish-20260911 .",
+    "exitCode": 0,
+    "terminalHandle": 94055,
+    "baseImage": "sha256:10dbd610c31d8a2c0ed30604e6d8f64c1e1e21c3d081624968ade0d22585ed08",
+    "image": "sha256:4f1ce66242f122fa8c4bd6b6023de5ed404d66fc727d2b21349448b2f35120e3",
+    "buildSteps": [
+      "Copy apps/web and e2e source into verified previous image",
+      "pnpm --filter @coform/web build: tsc --noEmit && vite build"
+    ],
+    "warning": "Existing Vite chunks exceed 500 kB."
+  },
+  "imageSourceProof": "artifacts/ux-final-polish-image-source.json",
+  "initialBrowserReport": "artifacts/ux-final-polish-browser-final.json",
+  "confirmationBrowserReport": "artifacts/ux-final-polish-browser-correction.json"
+}
