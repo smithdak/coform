@@ -1,0 +1,27 @@
+.native-work-updates { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.native-work-updates > h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 15px; color: var(--ink); }
+.native-work-update { padding: 14px 0; }
+.native-work-update + .native-work-update { border-top: 1px solid var(--line); }
+.native-update-status { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 14px; color: var(--ink); }
+.native-update-status time { margin-left: auto; font-size: 12px; color: var(--muted); }
+.native-update-running > svg, .native-update-completed > svg { color: var(--green); }
+.native-update-failed > svg, .native-update-unconfirmed > svg { color: #916021; }
+.native-work-update > p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.native-work-update > .native-update-description { color: var(--ink); font-size: 14px; }
+.native-update-read { margin-top: 10px; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; }
+.native-result-modal { max-width: 760px; }
+.native-result-context { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0 0 24px; }
+.native-result-prose { color: var(--ink); font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; max-width: 75ch; }
+.native-result-prose > :first-child { margin-top: 0; }
+.native-result-prose h1, .native-result-prose h2, .native-result-prose h3 { font-size: 20px; line-height: 1.4; margin: 28px 0 12px; }
+.native-result-prose p, .native-result-prose ul, .native-result-prose ol { margin: 12px 0; }
+.native-result-prose pre { overflow-x: auto; padding: 16px; background: var(--surface-subtle); border-radius: 8px; font-size: 13px; line-height: 1.6; }
+.native-result-prose table { display: block; overflow-x: auto; border-collapse: collapse; max-width: 100%; }
+.native-result-prose th, .native-result-prose td { padding: 8px 12px; border: 1px solid var(--line); text-align: left; }
+.native-result-source { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 16px; font-size: 13px; color: var(--muted); }
+.native-result-source summary { cursor: pointer; }
+.native-result-source code { display: block; overflow-wrap: anywhere; margin-top: 10px; }
+@media (max-width: 760px) {
+  .native-update-read { min-height: 44px; }
+  .native-update-status time { flex-basis: 100%; margin-left: 23px; }
+}

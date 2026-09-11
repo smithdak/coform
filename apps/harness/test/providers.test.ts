@@ -1,4 +1,4 @@
-import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -106,7 +106,11 @@ createInterface({input:process.stdin}).on('line', line=>{
  const value=JSON.parse(line);
  if(value.method==='initialize') send({id:value.id,result:{}});
  else if(value.method==='account/read') send({id:value.id,result:{account:{type:'chatgpt'}}});
- else if(value.method==='thread/start') send({id:value.id,result:{thread:{id:'root-thread'}}});
+ else if(value.method==='thread/start' || value.method==='thread/resume') {
+   if(!['read-only','workspace-write','danger-full-access'].includes(value.params.sandbox)) return send({id:value.id,error:{code:-32600,message:'Invalid sandbox mode: '+value.params.sandbox}});
+   if(value.params.sandbox!=='workspace-write' || value.params.approvalPolicy!=='untrusted') return send({id:value.id,error:{code:-32600,message:'The fixture requires workspace-write with untrusted approval.'}});
+   send({id:value.id,result:{thread:{id:'root-thread'}}});
+ }
  else if(value.method==='turn/start') {
    send({id:value.id,result:{turn:{id:'native-turn'}}});
    note('turn/started',{threadId:'root-thread',turn:{id:'native-turn'}});
@@ -119,18 +123,21 @@ createInterface({input:process.stdin}).on('line', line=>{
 });
 `;
 
-test('a real isolated JSON-RPC process preserves child mapping and exact native approval denial without any provider executable', async () => {
+test.each(['start', 'resume'] as const)('an isolated JSON-RPC process validates thread/%s sandbox and preserves native traces and approval denial', async command => {
   const root = await mkdtemp(join(tmpdir(), 'coform-provider-protocol-'));
   try {
     const binary = join(root, 'fake-codex.mjs'); const profilePath = join(root, 'profile'); await mkdir(profilePath, { mode: 0o700 });
     await writeFile(binary, fakeCodex, { mode: 0o700 }); await chmod(binary, 0o700);
     const emitted: NativeEvent[] = []; const approvals: NativeApproval[] = [];
-    await codexProvider.run(turn({ binary, profilePath, cwd: root, emit: async event => { emitted.push(event); },
+    const input = turn({ binary, profilePath, cwd: root, emit: async event => { emitted.push(event); },
       approve: async request => { approvals.push(request); return { decision: 'deny', answers: { q: ['Must not send a declined answer'] } }; },
-    }));
+    });
+    if (command === 'resume') input.session.providerSessionId = 'root-thread';
+    await codexProvider.run(input);
     const partial = emitted.find(event => event.text === 'Partial child '); expect(partial).toMatchObject({ itemId: 'known-child/child-text', parentId: 'root-thread/spawn', operation: 'append' });
     expect(emitted.find(event => event.text === 'Complete child')).toMatchObject({ itemId: partial!.itemId, parentId: 'root-thread/spawn', operation: 'replace' });
     expect(emitted.find(event => event.text === 'Unmapped child')?.parentId).toBeUndefined();
+    expect(emitted.find(event => event.text === 'Unmapped child')?.responseScope).toBe('subagent');
     expect(approvals).toHaveLength(5); expect(approvals[0]?.data).toMatchObject({ method: 'item/commandExecution/requestApproval', params: { command: 'fixture-command', additional: 'retain me' } });
     const responses = emitted.filter(event => event.title === 'fixture/approval-reply').map(event => (event.data as { params: { reply: { result?: unknown; error?: unknown } } }).params.reply);
     expect(responses[0]?.result).toEqual({ decision: 'decline' }); expect(responses[1]?.result).toEqual({ decision: 'decline' });
@@ -138,6 +145,66 @@ test('a real isolated JSON-RPC process preserves child mapping and exact native 
     expect(responses[3]?.result).toEqual({ answers: {} });
     expect(responses[4]?.result).toEqual({ action: 'decline', content: null });
     expect(responses[5]?.error).toMatchObject({ code: -32603 });
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test.each(['start', 'resume'] as const)('Codex thread/%s and turn/start receive the reviewed model, reasoning and sandbox approval controls', async command => {
+  const root = await mkdtemp(join(tmpdir(), 'coform-provider-controls-'));
+  try {
+    const binary = join(root, 'fake-codex.mjs'), profilePath = join(root, 'profile'); await mkdir(profilePath);
+    const code = fakeCodex.replace("value.params.approvalPolicy!=='untrusted'", "value.params.approvalPolicy!=='on-request' || value.params.model!=='fixture-wire-model' || value.params.config?.model_reasoning_effort!=='high'")
+      .replace("   send({id:value.id,result:{turn:{id:'native-turn'}}});", "   if(value.params.model!=='fixture-wire-model' || value.params.effort!=='high' || value.params.approvalPolicy!=='on-request') return send({id:value.id,error:{code:-32600,message:'Turn controls were not propagated'}}); send({id:value.id,result:{turn:{id:'native-turn'}}});");
+    await writeFile(binary, code, { mode: 0o700 });
+    const input = turn({ binary, profilePath, cwd: root });
+    Object.assign(input.session, { provider: 'codex', model: 'fixture-wire-model', reasoningEffort: 'high', approvalPolicy: 'on-request', ...(command === 'resume' ? { providerSessionId: 'root-thread' } : {}) });
+    await codexProvider.run(input);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('Claude receives selected model, effort and permissions, and resets resumed defaults before yielding the prompt', async () => {
+  vi.spyOn(claudeProvider, 'status').mockResolvedValue({ id: 'claude', name: 'Fixture', provider: 'claude', status: 'ready', models: [] });
+  const observed: Array<Parameters<typeof query>[0]> = [], order: string[] = [];
+  vi.mocked(query).mockImplementation(input => {
+    observed.push(input);
+    const values = (async function* () {
+      if (typeof input.prompt !== 'string') for await (const message of input.prompt) { order.push('prompt'); expect(message.message.content).toBe('Synthetic protocol input'); }
+      yield { type: 'result', is_error: false, session_id: 'existing-session' };
+    })();
+    return Object.assign(values, { close: vi.fn(), setModel: vi.fn(async model => { expect(model).toBeUndefined(); order.push('reset'); }) }) as unknown as ReturnType<typeof query>;
+  });
+  const input = turn(); Object.assign(input.session, { providerSessionId: 'existing-session', model: 'fixture-claude-alias', reasoningEffort: 'high', approvalPolicy: 'acceptEdits' });
+  await claudeProvider.run(input);
+  expect(observed[0]?.options).toMatchObject({ resume: 'existing-session', model: 'fixture-claude-alias', effort: 'high', permissionMode: 'acceptEdits' });
+  Object.assign(input.session, { model: 'default', reasoningEffort: 'default', approvalPolicy: 'default' });
+  await claudeProvider.run(input);
+  expect(observed[1]?.options).toMatchObject({ resume: 'existing-session', permissionMode: 'default', env: { CLAUDE_CODE_EFFORT_LEVEL: 'unset' } });
+  expect(observed[1]?.options).not.toHaveProperty('model'); expect(observed[1]?.options).not.toHaveProperty('effort'); expect(order).toEqual(['reset', 'prompt']);
+});
+
+test('Codex model discovery starts only metadata requests and caches them independently of status reads', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'coform-provider-catalog-'));
+  try {
+    const binary = join(root, 'fake-codex.mjs'), profilePath = join(root, 'profile'), log = join(root, 'methods.jsonl'); await mkdir(profilePath);
+    await writeFile(binary, `#!${process.execPath}\nimport{appendFileSync}from'node:fs';import{createInterface}from'node:readline';
+if(process.argv.includes('login')){process.stdout.write('Logged in using ChatGPT');process.exit(0);}
+createInterface({input:process.stdin}).on('line',line=>{const v=JSON.parse(line);appendFileSync(${JSON.stringify(log)},v.method+'\\n');if(v.method==='initialized')return;const result=v.method==='initialize'?{}:v.method==='model/list'?{data:[{model:'fixture-native-model',displayName:'Native fixture',isDefault:true,defaultReasoningEffort:'low',supportedReasoningEfforts:[{reasoningEffort:'low'}]}],nextCursor:null}:null;process.stdout.write(JSON.stringify(result?{id:v.id,result}:{id:v.id,error:{code:-1,message:'Forbidden non-metadata request'}})+'\\n');});`, { mode: 0o700 });
+    const first = await codexProvider.status({ binary, profilePath }), second = await codexProvider.status({ binary, profilePath });
+    expect(first).toMatchObject({ status: 'ready', modelCatalogStatus: 'available', models: [{ id: 'fixture-native-model', reasoningEfforts: [{ id: 'low' }] }] }); expect(second).toEqual(first);
+    expect((await readFile(log, 'utf8')).trim().split('\n')).toEqual(['initialize', 'initialized', 'model/list']);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('Claude model discovery never yields a user prompt, disables transcript persistence and closes its metadata transport', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'coform-claude-catalog-'));
+  try {
+    const binary = join(root, 'fake-claude.mjs'), profilePath = join(root, 'profile'); await mkdir(profilePath);
+    await writeFile(binary, `#!${process.execPath}\nprocess.stdout.write(JSON.stringify({loggedIn:true,authMethod:'claude.ai',apiProvider:'firstParty'}));`, { mode: 0o700 });
+    let input: Parameters<typeof query>[0] | undefined; const close = vi.fn();
+    vi.mocked(query).mockImplementation(value => { input = value; return { supportedModels: async () => [{ value: 'sdk-fixture-model', displayName: 'SDK fixture', description: 'Actual fixture metadata', supportsEffort: true, supportedEffortLevels: ['medium'] }], close } as unknown as ReturnType<typeof query>; });
+    expect(await claudeProvider.status({ binary, profilePath })).toMatchObject({ status: 'ready', modelCatalogStatus: 'available', models: [{ id: 'sdk-fixture-model', reasoningEfforts: [{ id: 'medium' }] }] });
+    await claudeProvider.status({ binary, profilePath }); expect(query).toHaveBeenCalledOnce(); expect(close).toHaveBeenCalledOnce();
+    expect(input?.options).toMatchObject({ persistSession: false, tools: [], permissionMode: 'plan', settingSources: [], settings: { disableAllHooks: true }, mcpServers: {}, strictMcpConfig: true });
+    expect(typeof input?.prompt).not.toBe('string'); const messages: unknown[] = []; for await (const message of input!.prompt as AsyncIterable<unknown>) messages.push(message); expect(messages).toEqual([]);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 

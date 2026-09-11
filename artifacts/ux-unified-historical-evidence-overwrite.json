@@ -1,0 +1,275 @@
+{
+  "recordedAt": "2026-09-10T21:23:00.018391+00:00",
+  "status": "historical aliases overwritten by current unified-workspace browser captures; current bytes preserved separately",
+  "cause": "Updated E2E navigation/accessibility checks initially retained historical screenshot and contrast output names. The output names were corrected after the run.",
+  "historicalRecovery": "No original-byte recovery is claimed. Screenshot aliases were not tracked in Git and no saved initial copies were found in the checked temporary paths. Aliases remain explicit superseded current copies.",
+  "futureOutput": "e2e/client-work-navigation.spec.ts and e2e/accessibility-ux.spec.ts now use distinct ux-unified-* outputs.",
+  "mappingCount": 28,
+  "knownHistoricalHashMismatches": 2,
+  "entries": [
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-conversation-desktop.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-conversation-desktop.png",
+      "currentSha256": "d1c9829da7315d8aa3cf1d3218afab8dd812650c99d2e85f6cceba74708ba628",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-conversation-mobile.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-conversation-mobile.png",
+      "currentSha256": "f522c01fae3d386bee31ef7a0e9f03adc4644ddbe74927e178f2d32596ec067d",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-conversation-zoom-reflow.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-conversation-zoom-reflow.png",
+      "currentSha256": "7174dda14a281f14f14c3c7297194519495543266f38d79855495a073934ba6f",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-board-desktop.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-board-desktop.png",
+      "currentSha256": "ba73e10d610937be1cb1a66aaa24121ec5cd22575fbbe7814334cb244d662284",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": {
+        "sha256": "e1f990ff70a90a3a6f6b2dae658080e110ca3a4c0b753053420e32d73ce8d2f3",
+        "source": "artifacts/ux-cohesion-verification.json",
+        "pointer": "/selectedInspectedScreenshots/2"
+      },
+      "knownHistoricalHashMismatch": true,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-board-mobile.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-board-mobile.png",
+      "currentSha256": "c48c40c40afa77da72e6eec3cb575c6756789bd13dc40e9415621e6d8f529bf8",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-board-zoom-reflow.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-board-zoom-reflow.png",
+      "currentSha256": "5075b13c68e2a64a74192b05018df16f9e13824385d2602e47464ec9332eb833",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-documents-desktop.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-documents-desktop.png",
+      "currentSha256": "2011959edd19cb84546657e6c7ee1e05b1d2fb4722d823aa6b0fd852a4504c9d",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-documents-mobile.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-documents-mobile.png",
+      "currentSha256": "f9fe029199cf00a5aaa6a9f8e9c738f7aed48d569770a6710d484a30fef144af",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-documents-zoom-reflow.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-documents-zoom-reflow.png",
+      "currentSha256": "4ed09d1cc6f4e6b860c0ffd4d441099455d3ed64bbb8c6bdf53cf6b231c96611",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-overview-desktop.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-overview-desktop.png",
+      "currentSha256": "d7d4790f06bd029efa1d5a20bb63bceb04e60be6b8a00db9e937c3c26a3c8394",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-overview-mobile.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-overview-mobile.png",
+      "currentSha256": "bde419d7a560e1db94dccc1b1c341a25169b0dfe8669d7233985bc5ca137d104",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-overview-zoom-reflow.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-overview-zoom-reflow.png",
+      "currentSha256": "622ede63bd71df185f213fdd5fe612fea154416e51587474ff03ab267b4c617b",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-inbox-desktop.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-inbox-desktop.png",
+      "currentSha256": "b596bbbbdb28d7886899fb0532105308017e69f083609320bb805f56981ceea8",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-inbox-mobile.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-inbox-mobile.png",
+      "currentSha256": "71c94fd5d83f3c6dfe3d804dea68f4b3b2c7cceed345fd2038f3c92441cb8337",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": {
+        "sha256": "1ebdb84b5240e0dae0f67a81a88ae03aa8526380c7a4c514ffe2e705c29f060b",
+        "source": "artifacts/ux-cohesion-verification.json",
+        "pointer": "/selectedInspectedScreenshots/3"
+      },
+      "knownHistoricalHashMismatch": true,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-inbox-zoom-reflow.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-inbox-zoom-reflow.png",
+      "currentSha256": "028b0b656aec6ebf12bf0f2eed778ebf167f96679f972fb2583aa1fa35b8f4df",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-work-desktop.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-work-desktop.png",
+      "currentSha256": "c828e71e4ff380d181f82b5003f2cb806d55a856db8fd41561f4b5b0c15387aa",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-work-mobile.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-work-mobile.png",
+      "currentSha256": "994868ffa4ff595ce32da58dd3debd3570e83c0dcd65e3d92906d531ccbf34dc",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-work-zoom-reflow.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-work-zoom-reflow.png",
+      "currentSha256": "95e0c093b4ee7853280687656ababcf2d1c579732daa3d38a469c7fb0cbc9f66",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-code-desktop.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-code-desktop.png",
+      "currentSha256": "e80faeaa6801fb0ae745f87c9751d3b0f009ff513115babd9b8b7fb0a823f5ac",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-code-mobile.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-code-mobile.png",
+      "currentSha256": "96500a363bbf180ed797ec0d8a67afe62e6fee9f76879dfa07c9a9fb145288f3",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-code-zoom-reflow.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-code-zoom-reflow.png",
+      "currentSha256": "7fdf208fea9e1ac78dd00b48ef513f5198fe2487bf60a44e8f573f4d0df4539b",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-releases-desktop.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-releases-desktop.png",
+      "currentSha256": "549c36d001f2628c026b02f9f5abc77219395822640ade6c6b27d97e0fa6675b",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-releases-mobile.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-releases-mobile.png",
+      "currentSha256": "9d36ec5f5c8425a19f5ff7e81ad1e7dc979b29842b60923cd54910ef844ea605",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/ux-full-releases-zoom-reflow.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-full-releases-zoom-reflow.png",
+      "currentSha256": "9cab5768a4a963b25211eaaefc7a32e87b80e1b515efff61dbf0e344997c3e18",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/client-team-desktop.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-navigation-desktop.png",
+      "currentSha256": "5511da7faf42e2b0eee80ba625e459efac0cb4ffb0c784061022308cb60c4893",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/client-team-mobile.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-navigation-mobile.png",
+      "currentSha256": "ce5af75524df2069de4829a935999b6dacb39f3ec12f2878a98f43e9a886613d",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/screenshots/client-inbox-mobile.png",
+      "currentEvidencePath": "artifacts/screenshots/ux-unified-inbox-mobile.png",
+      "currentSha256": "aedd833b1f602bbfbe05a28c373455eb175229692636c984cf17e4fd6ef014d2",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": null,
+      "knownHistoricalHashMismatch": null,
+      "historicalBytesRecovered": false
+    },
+    {
+      "supersededHistoricalAlias": "artifacts/ux-cohesion-rendered-contrast.json",
+      "currentEvidencePath": "artifacts/ux-unified-rendered-contrast.json",
+      "currentSha256": "5d3ba724458faa0466a1fbbc81645d3d04042f48d9c118d33814efd59da58703",
+      "aliasMatchesCurrentCopy": true,
+      "historicalHash": {
+        "sha256": "5d3ba724458faa0466a1fbbc81645d3d04042f48d9c118d33814efd59da58703",
+        "source": "artifacts/ux-cohesion-verification.json",
+        "pointer": "/renderedContrast"
+      },
+      "knownHistoricalHashMismatch": false,
+      "historicalBytesRecovered": false
+    }
+  ]
+}

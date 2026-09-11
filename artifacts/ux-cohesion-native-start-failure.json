@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-09-10T19:43:47.583Z",
+  "sessionCount": 1,
+  "failed": [
+    {
+      "provider": "codex",
+      "status": "failed",
+      "error": "Invalid request: unknown variant `workspaceWrite`, expected one of `read-only`, `workspace-write`, `danger-full-access`",
+      "eventCount": 3,
+      "protocolMethods": [
+        "remoteControl/status/changed"
+      ],
+      "terminal": [
+        {
+          "kind": "error",
+          "title": "Turn failed",
+          "status": "failed",
+          "text": "Invalid request: unknown variant `workspaceWrite`, expected one of `read-only`, `workspace-write`, `danger-full-access`",
+          "nativeProcessStarted": true,
+          "stopConfirmed": true
+        }
+      ],
+      "hasProviderSessionId": false,
+      "approvalCount": 0
+    }
+  ],
+  "providerInvocations": 0,
+  "domainWrites": 0,
+  "temporaryWorkspaceLoginClosed": true
+}

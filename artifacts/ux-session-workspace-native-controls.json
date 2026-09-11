@@ -1,0 +1,38 @@
+{
+  "kind": "source-and-isolated-regression-verification",
+  "date": "2026-09-11",
+  "scope": "Private native session model, reasoning, approval policy, branch selection, and sidebar approval attention",
+  "installedExecution": false,
+  "installedProviderSignIn": false,
+  "installedAllowanceMutation": false,
+  "protocolAuthorities": [
+    { "provider": "codex", "installedVersion": "0.154.0", "inspection": "Offline app-server JSON Schema generation only", "schemaDirectory": "/tmp/coform-session-workspace-codex-schema", "fields": ["model/list model and supportedReasoningEfforts", "thread/start and thread/resume model, approvalPolicy, config.model_reasoning_effort", "turn/start model, effort, approvalPolicy"], "sandbox": "workspace-write", "documentation": "https://developers.openai.com/codex/app-server/" },
+    { "provider": "claude", "installedVersion": "2.1.268", "sdkVersion": "0.3.267", "inspection": "Installed SDK declarations and implementation; CLI version only", "fields": ["Query.supportedModels", "Options.model", "Options.effort", "Options.permissionMode", "streaming Query.setModel(undefined)"] }
+  ],
+  "discovery": {
+    "models": "Provider-advertised identities and reasoning capabilities only; 60-second account/profile cache with in-flight deduplication",
+    "claude": "Initialization with an input stream yielding zero user messages, no persisted transcript, no tools, no MCP servers, and disabled hooks",
+    "codex": "initialize and model/list only; no thread/start or turn/start",
+    "branches": "Local Git heads and exact commits from authorized configured project; 5-second read cache; fresh creation validation"
+  },
+  "behavior": {
+    "controls": "Model, reasoning effort and approval policy are saved with the session and exact turn intent, and persist into following turns",
+    "defaults": "Explicit default reset is supported; Codex cannot reset defaults when its catalog is unavailable",
+    "immutability": "Provider, project and reviewed branch commit remain fixed for an existing session",
+    "worktree": "Detached isolated checkout pins the reviewed commit; stale branch review is rejected, and retained creation intent survives subsequent branch movement",
+    "authority": "Unsupported selections reject before allowance admission; no unrestricted approval option is exposed",
+    "attention": "Private list projection adds pending approval count and first approval ID without tool payload or trajectory"
+  },
+  "verification": {
+    "harness": { "files": 8, "passed": 83, "failed": 0 },
+    "harnessApi": { "files": 1, "passed": 19, "failed": 0 },
+    "typechecks": { "harness": "passed", "api": "passed" },
+    "environment": "Fake provider processes, injected adapters, and temporary Git repository only. Process-group tests require escalation outside the restricted sandbox.",
+    "initialSandboxRun": { "passed": 74, "failed": 9, "subsequentUnchangedEscalatedRun": "83 passed; no product workaround" }
+  },
+  "limits": [
+    "No installed account model catalog was queried as part of these source tests",
+    "Real account execution and actual provider billing behavior remain outside this isolated verification",
+    "Browser and installation evidence is coordinated separately by the root agent"
+  ]
+}

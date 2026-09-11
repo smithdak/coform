@@ -1,10 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { Hono, Context } from 'hono';
 import { z } from 'zod';
-import { ActorSchema, HarnessApprovalResponseSchema, HarnessCatalogSchema, HarnessCreateSessionSchema, HarnessLoginSchema, HarnessPromptSchema, HarnessSessionDetailSchema, HarnessSessionSchema, HarnessSessionUpdateSchema, ScopeSchema, type Actor, type ActorRef, type AttentionItem, type HarnessSession, type HarnessSessionDetail, type Scope } from '@coform/contracts';
+import { ActorSchema, HarnessApprovalResponseSchema, HarnessBranchesSchema, HarnessCatalogSchema, HarnessCreateSessionSchema, HarnessLoginSchema, HarnessPromptSchema, HarnessSessionDetailSchema, HarnessSessionSchema, HarnessSessionUpdateSchema, HarnessWorkLinkUpdateSchema, HarnessWorkProgressSchema, HarnessProviderSchema, ScopeSchema, harnessControlError, type WorkItem, type Actor, type ActorRef, type AttentionItem, type HarnessSession, type HarnessSessionDetail, type Scope } from '@coform/contracts';
 import { assertScope } from '@coform/domain';
 import { getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 import type { ExecutionBudgets } from './budgets.js';
+import { createHarnessWork, HarnessApiError, StoredHarnessWorkLinkSchema } from './harness-work.js';
+export { HarnessApiError } from './harness-work.js';
 
 type ApiContext = Context<{ Variables: { actor: Actor } }>;
 export interface HarnessBridgeRequest { actorId: string; scope: Scope; method: string; path: string; body?: unknown; idempotencyKey?: string }
@@ -22,6 +24,7 @@ type Services = {
   entity: <T extends { scope: Scope }>(sql: SqlConnection, kind: string, id: string, actor: ActorRef, write?: boolean) => Promise<T>;
   membership: (sql: SqlConnection, actor: ActorRef, scope: Scope, write?: boolean) => Promise<unknown>;
   assertSession: (context: ApiContext, sql: SqlConnection) => Promise<void>;
+  authorizeWorkSnapshot: (sql: SqlConnection, sourceWork: WorkItem, actor: ActorRef, write: boolean) => Promise<void>;
   command: <T>(context: ApiContext, scope: Scope, payload: unknown, action: (sql: SqlConnection, actor: Actor) => Promise<T>, precondition?: (sql: SqlConnection) => Promise<void>) => Promise<T>;
 };
 const id = z.string().min(1).max(128);
@@ -33,17 +36,16 @@ const TurnSchema = z.object({
   fencingGeneration: z.literal(1), workerId: z.literal('harness-bridge'), bridgeBinding: z.string(),
   deadlineAt: z.iso.datetime(), idempotencyKey: key, input: HarnessPromptSchema,
   status: z.enum(['dispatched', 'uncertain', 'stopped']), createdAt: z.iso.datetime(),
+  provider: HarnessProviderSchema.optional(), workLink: StoredHarnessWorkLinkSchema.optional(),
   turnId: id.optional(), response: z.object({ status: z.number().int(), body: z.unknown() }).optional(), stoppedReceipt: StoppedReceiptSchema.optional(),
 });
 type Turn = z.infer<typeof TurnSchema>;
-export class HarnessApiError extends Error {
-  constructor(readonly status: 403 | 404 | 409 | 413 | 503, readonly code: string, message: string) { super(message); }
-}
 const denied = () => new HarnessApiError(403, 'HARNESS_ACCESS_DENIED', 'This agent workspace is outside your current human membership or private session ownership.');
 const execution = (turn: Turn) => ({ id: turn.executionId, scope: turn.scope, budgetReservationId: turn.budgetReservationId, attemptId: turn.attemptId, fencingGeneration: turn.fencingGeneration });
 
 export function registerHarnessApi(app: Hono<{ Variables: { actor: Actor } }>, services: Services, options?: HarnessApiOptions) {
   const { database, budgets, parse, entity, membership, assertSession, command } = services;
+  const workSharing = createHarnessWork(services);
   const bridgeBinding = options ? createHash('sha256').update(options.url).digest('hex') : '';
   const send = options?.request ?? (async (input: HarnessBridgeRequest): Promise<HarnessBridgeResponse> => {
     if (!options) throw new HarnessApiError(503, 'HARNESS_UNAVAILABLE', 'A native agent bridge has not been configured for this installation.');
@@ -131,14 +133,38 @@ export function registerHarnessApi(app: Hono<{ Variables: { actor: Actor } }>, s
     if (response.status >= 200 && response.status < 300) {
       const result = z.object({ sessions: z.array(HarnessSessionSchema) }).parse(response.body);
       for (const session of result.sessions) owned(session, scope, context.get('actor'));
-      return context.json(result);
+      return context.json({ sessions: await Promise.all(result.sessions.map(session => workSharing.enrich(database, session))) });
     }
     return context.json(response.body, response.status as 200);
   });
+  app.get(`${root}/projects/:pid/branches`, async (context) => {
+    const scope = await actorScope(context), projectId = id.parse(context.req.param('pid'));
+    const response = await bridge(context, scope, 'GET', `/projects/${encodeURIComponent(projectId)}/branches`); await authorize(context, scope);
+    if (response.status < 200 || response.status >= 300) return context.json(response.body, response.status as 200);
+    const result = HarnessBranchesSchema.parse(response.body);
+    if (result.projectId !== projectId) throw denied();
+    return context.json(result);
+  });
   app.post(`${root}/sessions`, async (context) => {
     const scope = await actorScope(context); const input = await parse(context, HarnessCreateSessionSchema);
-    const response = await bridge(context, scope, 'POST', '/sessions', input); await authorize(context, scope);
-    if (response.status >= 200 && response.status < 300) owned(z.object({ session: HarnessSessionSchema }).parse(response.body).session, scope, context.get('actor'));
+    const { workItemId, expectedWorkRevision, shareResults = false, ...nativeInput } = input;
+    if ((workItemId === undefined) !== (expectedWorkRevision === undefined) || (shareResults && workItemId === undefined)) throw new HarnessApiError(409, 'HARNESS_WORK_CONFLICT', 'Link an exact reviewed task before choosing to share its results.');
+    const response = await command(context, scope, input, async (sql, actor) => {
+      if (workItemId) await workSharing.source(sql, scope, actor.id, workItemId, expectedWorkRevision);
+      const result = await bridge(context, scope, 'POST', '/sessions', nativeInput);
+      if (result.status >= 500) throw new HarnessApiError(503, 'HARNESS_RESPONSE_UNCONFIRMED', 'Session creation could not be confirmed. Retry the original request when the bridge is available.');
+      if (result.status >= 200 && result.status < 300) {
+        const session = owned(z.object({ session: HarnessSessionSchema }).parse(result.body).session, scope, actor);
+        if (workItemId) await workSharing.save(sql, session, { workItemId, expectedWorkRevision, shareResults, expectedLinkRevision: 0 });
+      }
+      return result;
+    });
+    await authorize(context, scope);
+    if (response.status >= 200 && response.status < 300) {
+      const session = owned(z.object({ session: HarnessSessionSchema }).parse(response.body).session, scope, context.get('actor'));
+      const current = await inspect(context, scope, session.id);
+      return context.json({ session: await workSharing.enrich(database, current.session) }, response.status as 200);
+    }
     return context.json(response.body, response.status as 200);
   });
   app.get(`${root}/sessions/:sid`, async (context) => {
@@ -146,15 +172,40 @@ export function registerHarnessApi(app: Hono<{ Variables: { actor: Actor } }>, s
     const query = new URLSearchParams();
     for (const field of ['before', 'after']) { const value = context.req.query(field); if (value !== undefined) query.set(field, z.string().regex(/^\d+$/).max(16).parse(value)); }
     const response = await bridge(context, scope, 'GET', `${pathFor(sessionId)}${query.size ? `?${query}` : ''}`); await authorize(context, scope);
-    if (response.status >= 200 && response.status < 300) { const result = detail(response.body, scope, context.get('actor'), sessionId); await observe(context, scope, result); return context.json(result); }
+    if (response.status >= 200 && response.status < 300) { const result = detail(response.body, scope, context.get('actor'), sessionId); await observe(context, scope, result); return context.json({ ...result, session: await workSharing.enrich(database, result.session) }); }
     return context.json(response.body, response.status as 200);
   });
   app.patch(`${root}/sessions/:sid`, async (context) => {
     const scope = await actorScope(context); const sessionId = id.parse(context.req.param('sid')); const input = await parse(context, HarnessSessionUpdateSchema);
     await inspect(context, scope, sessionId); await authorize(context, scope);
     const response = await bridge(context, scope, 'PATCH', pathFor(sessionId), input); await authorize(context, scope);
-    if (response.status >= 200 && response.status < 300) owned(z.object({ session: HarnessSessionSchema }).parse(response.body).session, scope, context.get('actor'), sessionId);
+    if (response.status >= 200 && response.status < 300) {
+      const session = owned(z.object({ session: HarnessSessionSchema }).parse(response.body).session, scope, context.get('actor'), sessionId);
+      return context.json({ session: await workSharing.enrich(database, session) }, response.status as 200);
+    }
     return context.json(response.body, response.status as 200);
+  });
+  app.patch(`${root}/sessions/:sid/work-link`, async (context) => {
+    const scope = await actorScope(context); const sessionId = id.parse(context.req.param('sid'));
+    const input = await parse(context, HarnessWorkLinkUpdateSchema);
+    if ((input.workItemId === null) !== (input.expectedWorkRevision === undefined) || (input.workItemId === null && input.shareResults)) throw new HarnessApiError(409, 'HARNESS_WORK_CONFLICT', 'A linked task requires its exact reviewed revision; an unlinked session cannot share results.');
+    await command(context, scope, input, async (sql) => {
+      const current = await inspect(context, scope, sessionId);
+      if (current.session.revision !== input.expectedSessionRevision) throw new HarnessApiError(409, 'REVISION_CONFLICT', 'The session changed. Review its current revision before changing task sharing.');
+      if (!['idle', 'interrupted', 'failed', 'archived'].includes(current.session.status)) throw new HarnessApiError(409, 'HARNESS_SESSION_BUSY', 'Finish or interrupt the current turn before changing its task link.');
+      for (const raw of await listEntities<Turn>(sql, 'harness-turn', scope.engagementId)) if (raw.sessionId === sessionId) {
+        const turn = await loadTurn(sql, raw.attemptId);
+        if (turn.ownerId !== current.session.ownerId) throw denied();
+        const receipt = current.executionReceipts?.find(receipt => receipt.attemptId === turn.attemptId && receipt.status === 'stopped');
+        if (receipt) await settle(sql, turn, StoppedReceiptSchema.parse(receipt));
+        const held = await budgets.get(sql, execution(turn));
+        if (['reserved', 'dispatched', 'uncertain'].includes(held.status)) throw new HarnessApiError(409, 'HARNESS_START_UNCONFIRMED', 'Resolve the original native attempt before changing what its results may share.');
+      }
+      const link = await workSharing.save(sql, current.session, input);
+      return { sessionId, linkRevision: link.revision };
+    }, async () => { await inspect(context, scope, sessionId); });
+    const current = await inspect(context, scope, sessionId); await authorize(context, scope);
+    return context.json({ session: await workSharing.enrich(database, current.session) });
   });
   app.post(`${root}/sessions/:sid/turns`, async (context) => {
     const scope = await actorScope(context); const sessionId = id.parse(context.req.param('sid')); const input = await parse(context, HarnessPromptSchema);
@@ -165,25 +216,36 @@ export function registerHarnessApi(app: Hono<{ Variables: { actor: Actor } }>, s
       const readiness = await bridge(context, scope, 'GET', '/catalog');
       const catalog = readiness.status >= 200 && readiness.status < 300 ? HarnessCatalogSchema.parse(readiness.body) : undefined;
       if (!catalog?.available || !catalog.projects.some((project) => project.id === current.session.projectId) || !catalog.connections.some((connection) => connection.id === current.session.connectionId && connection.provider === current.session.provider && connection.status === 'ready')) throw new HarnessApiError(409, 'HARNESS_NOT_READY', 'This native subscription connection and project must be ready before an execution allowance is charged.');
+      const connection = catalog.connections.find(connection => connection.id === current.session.connectionId && connection.provider === current.session.provider)!;
+      const controlsError = harnessControlError(connection, { model: input.model ?? current.session.model, reasoningEffort: input.reasoningEffort ?? current.session.reasoningEffort, approvalPolicy: input.approvalPolicy ?? current.session.approvalPolicy });
+      if (controlsError) throw new HarnessApiError(409, 'HARNESS_CONTROL_UNAVAILABLE', controlsError);
       await budgets.reap(sql, scope);
       for (const raw of await listEntities<Turn>(sql, 'harness-turn', scope.engagementId)) if (raw.sessionId === sessionId) {
         const held = await budgets.get(sql, execution(TurnSchema.parse(raw)));
         if (['reserved', 'dispatched', 'uncertain'].includes(held.status)) throw new HarnessApiError(409, 'HARNESS_START_UNCONFIRMED', 'The previous native attempt still holds execution capacity. Inspect or interrupt it before starting another.');
       }
+      const linked = await workSharing.load(sql, current.session);
+      if (linked?.workItemId) await workSharing.authorize(sql, linked, actor);
       const executionId = randomUUID();
       const reservation = await budgets.admit(sql, { scope, workItemId: sessionId, executionId, executionKind: 'harness', fencingGeneration: 1, runtimeSeconds: input.runtimeSeconds ?? 300 });
       const reference = { id: executionId, scope, budgetReservationId: reservation.id, attemptId: reservation.attemptId, fencingGeneration: 1 };
       const dispatched = await budgets.dispatch(sql, reference, 'harness-bridge');
-      const turn = TurnSchema.parse({ id: reservation.attemptId, scope, ownerId: actor.id, sessionId, executionId, attemptId: reservation.attemptId, budgetReservationId: reservation.id, fencingGeneration: 1, workerId: 'harness-bridge', bridgeBinding, deadlineAt: dispatched.deadlineAt, idempotencyKey: key.parse(context.req.header('Idempotency-Key')), input, status: 'dispatched', createdAt: new Date().toISOString() });
+      const turn = TurnSchema.parse({ id: reservation.attemptId, scope, ownerId: actor.id, sessionId, executionId, attemptId: reservation.attemptId, budgetReservationId: reservation.id, fencingGeneration: 1, workerId: 'harness-bridge', bridgeBinding, deadlineAt: dispatched.deadlineAt, idempotencyKey: key.parse(context.req.header('Idempotency-Key')), input, status: 'dispatched', createdAt: new Date().toISOString(), provider: current.session.provider, ...(linked?.workItemId ? { workLink: linked } : {}) });
       await putEntity(sql, 'harness-turn', turn, true);
+      await workSharing.start(sql, turn);
       return { attemptId: turn.attemptId };
     }, async () => { await inspect(context, scope, sessionId); });
     let turn = await loadTurn(database, recorded.attemptId);
     if (turn.ownerId !== context.get('actor').id || turn.sessionId !== sessionId) throw denied(); assertScope(scope, turn.scope);
-    if (turn.response) { await authorize(context, scope); return context.json(turn.response.body, turn.response.status as 200); }
-    await database.transaction(async (sql) => { await authorize(context, scope, sql); await budgets.authorize(sql, execution(turn), 'harness-bridge'); });
+    if (turn.response) {
+      await authorize(context, scope);
+      if (turn.workLink) await workSharing.current(database, turn);
+      const result = z.object({ session: HarnessSessionSchema, turnId: id }).parse(turn.response.body);
+      return context.json({ ...result, session: await workSharing.enrich(database, owned(result.session, scope, context.get('actor'), sessionId)) }, turn.response.status as 200);
+    }
+    await database.transaction(async (sql) => { await authorize(context, scope, sql); if (turn.workLink) await workSharing.current(sql, turn); await budgets.authorize(sql, execution(turn), 'harness-bridge'); });
     let response: HarnessBridgeResponse;
-    try { response = await send({ actorId: turn.ownerId, scope, method: 'POST', path: `${pathFor(sessionId)}/turns`, idempotencyKey: turn.idempotencyKey, body: { ...turn.input, execution: { attemptId: turn.attemptId, deadlineAt: turn.deadlineAt } } }); }
+    try { response = await send({ actorId: turn.ownerId, scope, method: 'POST', path: `${pathFor(sessionId)}/turns`, idempotencyKey: turn.idempotencyKey, body: { ...turn.input, execution: { attemptId: turn.attemptId, deadlineAt: turn.deadlineAt, ...(turn.workLink ? { workSharing: { shareResults: turn.workLink.shareResults } } : {}) } } }); }
     catch (cause) {
       await database.transaction(async (sql) => { await sql.query('SELECT pg_advisory_xact_lock(hashtext($1))', [scope.engagementId]); const latest = await loadTurn(sql, turn.attemptId); if (!latest.response && latest.status !== 'stopped') await putEntity(sql, 'harness-turn', TurnSchema.parse({ ...latest, status: 'uncertain' })); });
       if (cause instanceof HarnessApiError) throw cause;
@@ -197,13 +259,21 @@ export function registerHarnessApi(app: Hono<{ Variables: { actor: Actor } }>, s
         await putEntity(sql, 'harness-turn', TurnSchema.parse({ ...turn, turnId: result.turnId, response }));
       });
     }
-    await authorize(context, scope); return context.json(response.body, response.status as 200);
+    await authorize(context, scope);
+    if (response.status >= 200 && response.status < 300) {
+      const result = z.object({ session: HarnessSessionSchema, turnId: id }).parse(response.body);
+      return context.json({ ...result, session: await workSharing.enrich(database, owned(result.session, scope, context.get('actor'), sessionId)) }, response.status as 200);
+    }
+    return context.json(response.body, response.status as 200);
   });
   app.post(`${root}/sessions/:sid/interrupt`, async (context) => {
     const scope = await actorScope(context); const sessionId = id.parse(context.req.param('sid')); const input = await parse(context, z.strictObject({ expectedRevision: z.number().int().positive() }));
     await inspect(context, scope, sessionId); await authorize(context, scope);
     const response = await bridge(context, scope, 'POST', `${pathFor(sessionId)}/interrupt`, input); await authorize(context, scope);
-    if (response.status >= 200 && response.status < 300) owned(z.object({ session: HarnessSessionSchema }).parse(response.body).session, scope, context.get('actor'), sessionId);
+    if (response.status >= 200 && response.status < 300) {
+      const session = owned(z.object({ session: HarnessSessionSchema }).parse(response.body).session, scope, context.get('actor'), sessionId);
+      return context.json({ session: await workSharing.enrich(database, session) }, response.status as 200);
+    }
     return context.json(response.body, response.status as 200);
   });
   app.post(`${root}/sessions/:sid/approvals/:aid`, async (context) => {
@@ -244,6 +314,36 @@ export function registerHarnessApi(app: Hono<{ Variables: { actor: Actor } }>, s
         return context.json({ authorized: true, attemptId: turn.attemptId, deadlineAt: turn.deadlineAt });
       });
     } catch { return context.json({ error: { code: 'HARNESS_AUTHORITY_DENIED', message: 'This original native attempt no longer has current execution authority.' } }, 403); }
+  });
+  app.post('/api/internal/harness/attempts/:attemptId/progress', async (context) => {
+    const input = await parse(context, HarnessWorkProgressSchema, 2_100_000);
+    const original = await loadTurn(database, id.parse(context.req.param('attemptId')));
+    async function authorizeReport(sql: SqlConnection) {
+      const turn = await loadTurn(sql, original.attemptId);
+      if (input.attemptId !== turn.attemptId || input.sessionId !== turn.sessionId || input.deadlineAt !== turn.deadlineAt || (turn.turnId && input.turnId !== turn.turnId)) throw new HarnessApiError(409, 'HARNESS_RECEIPT_MISMATCH', 'The progress report does not match this original native attempt and deadline.');
+      const owner = ActorSchema.parse(await getEntity(sql, 'actor', turn.ownerId));
+      if (owner.kind !== 'human') throw denied();
+      await membership(sql, owner, turn.scope, true);
+      await workSharing.current(sql, turn);
+      return turn;
+    }
+    return context.json(await command(context, original.scope, input, async (sql) => {
+      const turn = await authorizeReport(sql);
+      const held = await budgets.get(sql, execution(turn));
+      const terminal = ['completed', 'failed', 'interrupted'].includes(input.phase);
+      if (terminal) {
+        const receipt = turn.stoppedReceipt;
+        if (turn.status !== 'stopped' || held.status !== 'reconciled' || !receipt || receipt.turnId !== input.turnId || receipt.attemptId !== input.attemptId || receipt.deadlineAt !== input.deadlineAt) throw new HarnessApiError(409, 'HARNESS_RECEIPT_MISMATCH', 'A terminal shared outcome requires the exact confirmed stop receipt.');
+      } else if (input.phase === 'unconfirmed') {
+        if (turn.status === 'stopped' || !['dispatched', 'uncertain'].includes(held.status)) throw new HarnessApiError(409, 'HARNESS_RECEIPT_MISMATCH', 'Only an unresolved original attempt may report an unconfirmed outcome.');
+      } else {
+        if (turn.status === 'stopped') throw denied();
+        await budgets.authorize(sql, execution(turn), 'harness-bridge');
+      }
+      const result = await workSharing.progress(sql, turn, input, turn.stoppedReceipt?.stoppedAt);
+      if (!turn.turnId) await putEntity(sql, 'harness-turn', TurnSchema.parse({ ...turn, turnId: input.turnId }));
+      return result;
+    }, async (sql) => { await authorizeReport(sql); }));
   });
   app.post('/api/internal/harness/attempts/:attemptId/receipt', async (context) => {
     const input = await parse(context, StoppedReceiptSchema); const original = await loadTurn(database, id.parse(context.req.param('attemptId')));

@@ -1,0 +1,112 @@
+{
+  "verdict": {
+    "disposition": "fix",
+    "scope": "Bounded manual finish review of the session workspace refinement, using the supplied current desktop and mobile captures and current source.",
+    "summary": "The requested navigation and engineering structure are present and coherent. One focused correction batch is needed for the mobile conversation reading area and inconsistent setup control layout before shipping the UI refinement.",
+    "direction": "Preserve Coform's warm neutral Operate identity. Use the supplied T3 Code image as the structural reference for session and composer controls, without adopting its displayed model catalog.",
+    "contract": "The optional /tmp/coform-impeccable/reference/degraded/finish-reviewer.md does not exist. This report uses five explicit manual review sections; it is not an automated Impeccable result."
+  },
+  "evidence": {
+    "reference_image": "Screenshot 2026-09-11 080618.png",
+    "context_read": [
+      "/home/dakota/.codex/RTK.md",
+      "PRODUCT.md",
+      "DESIGN.md",
+      "docs/ux-session-workspace.md",
+      "/tmp/coform-impeccable/reference/craft-floor.md"
+    ],
+    "source_reviewed": [
+      "apps/web/src/App.tsx",
+      "apps/web/src/WorkspaceNavigation.tsx",
+      "apps/web/src/MyWorkNavigation.tsx",
+      "apps/web/src/WorkSessions.tsx",
+      "apps/web/src/SessionLanding.tsx",
+      "apps/web/src/SessionRunControls.tsx",
+      "apps/web/src/Delivery.tsx",
+      "apps/web/src/Engineering.tsx",
+      "apps/web/src/work-sessions.css",
+      "apps/web/src/engineering-workspace.css",
+      "apps/web/src/workspace-navigation.css"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "name": "Open My work and prepare a private session",
+        "health": "Clear purpose and findable provider/project/branch controls; setup run controls need layout correction.",
+        "captures": ["artifacts/screenshots/ux-session-workspace-landing-1440.png", "artifacts/screenshots/ux-session-workspace-landing-390.png"]
+      },
+      {
+        "step": 2,
+        "name": "Open a session and compose its next prompt",
+        "health": "Desktop is coherent; mobile leaves too little visible conversation space.",
+        "captures": ["artifacts/screenshots/ux-session-workspace-chat-1440.png", "artifacts/screenshots/ux-session-workspace-chat-390.png"]
+      },
+      {
+        "step": 3,
+        "name": "Notice an agent request while on another workspace page",
+        "health": "Healthy: My work has a parent count and a distinct Needs you child; People & agents sits above Settings at both sizes.",
+        "captures": ["artifacts/screenshots/ux-session-workspace-navigation-attention-1440.png", "artifacts/screenshots/ux-session-workspace-navigation-attention-390.png"]
+      },
+      {
+        "step": 4,
+        "name": "Find a build in history",
+        "health": "Healthy: task-first rows, visible state, search and request action provide a compact overview.",
+        "captures": ["artifacts/screenshots/ux-session-workspace-build-overview-1440.png", "artifacts/screenshots/ux-session-workspace-build-overview-390.png"]
+      },
+      {
+        "step": 5,
+        "name": "Read a blocked build result",
+        "health": "Healthy in the supplied states: blocker, recovery action and execution stages read in a sensible order; technical details use disclosure.",
+        "captures": ["artifacts/screenshots/ux-session-workspace-build-result-1440.png", "artifacts/screenshots/ux-session-workspace-build-result-390.png"]
+      },
+      {
+        "step": 6,
+        "name": "Read an engineering result awaiting confirmation",
+        "health": "Healthy: the next step and unresolved publication are explicit, with request receipts folded and no unsupported success claim.",
+        "captures": ["artifacts/screenshots/ux-session-workspace-engineering-result-1440.png", "artifacts/screenshots/ux-session-workspace-engineering-result-390.png"]
+      }
+    ],
+    "capture_inspection": "All twelve named captures and the user reference were opened with view_image. The superseded chat-initial captures were excluded. Some mobile engineering captures show an intentionally scrolled/disclosed state; no initial-scroll behavior defect is inferred from those crops."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "material",
+      "title": "Mobile session chrome and composer crowd out the conversation",
+      "evidence": ["artifacts/screenshots/ux-session-workspace-chat-390.png", "apps/web/src/WorkSessions.tsx:196", "apps/web/src/work-sessions.css:39", "apps/web/src/work-sessions.css:192"],
+      "observation": "In the 390px capture, app and session headers, the wrapped Agent connections toolbar, the full-width Trajectory row, privacy status and Session details occupy approximately the first 456px. The composer begins around 507px and fills almost all remaining visible height. The empty conversation message is clipped to a sliver immediately above it. These positions are visual estimates from the screenshot, not computed geometry measurements.",
+      "impact": "The main job of a coding session is to read the agent conversation and respond. The current mobile composition prioritizes setup and metadata so strongly that the reading area is barely visible, before the keyboard opens.",
+      "source_support": "The mobile stylesheet forces session-header-actions to full width, while session-transcript is flex:1 with min-height:0 and the composer is non-shrinking. This permits the transcript to collapse as the surrounding controls wrap.",
+      "smallest_fix": "Compact the mobile session toolbar/header and give the conversation a usable minimum reading area or a coherent vertical scroll arrangement. Keep prompt entry, run controls, status, privacy information and exact approval access available. Do not solve this by shrinking control text or touch targets.",
+      "acceptance": "At 390px with a realistic message and retained draft, several lines of conversation remain readable and reachable, the prompt and Send action are reachable, and the control area does not cover or collapse the transcript."
+    },
+    {
+      "id": "F2",
+      "severity": "moderate",
+      "title": "Landing run controls inherit general form styling",
+      "evidence": ["artifacts/screenshots/ux-session-workspace-landing-1440.png", "artifacts/screenshots/ux-session-workspace-landing-390.png", "apps/web/src/SessionRunControls.tsx:15", "apps/web/src/work-sessions.css:58", "apps/web/src/work-sessions.css:109"],
+      "observation": "The model, reasoning and permissions controls on the landing page render as icons on a separate line above nested bordered selects. The same controls in the chat composer render as compact inline icon/select groups. Mobile also cuts selected text to fragments such as Reasoning · pr and Choose an a.",
+      "impact": "The session setup reads as a larger and less consistent form than the intended composer-like control group. Truncated configuration labels make reviewing the selected setup harder.",
+      "source_support": "The later .session-new label and .session-new select rules override the shared run-control label display and select padding/border rules at equal specificity. The mobile flex basis permits two controls to share a row even when their selected labels do not fit.",
+      "smallest_fix": "Scope the general new-session form rules so SessionRunControls keeps its intended inline treatment, or add narrowly scoped setup-run-control overrides. Allow mobile control groups enough width to identify their selected values, including the provider choice, without hard-coding or inventing model labels.",
+      "acceptance": "Landing and composer run controls share the same visual grammar. Their important selected values are identifiable at 390px while native select behavior, 16px mobile input text and existing supported-capability data remain intact."
+    }
+  ],
+  "smallest_coherent_fix_batch": {
+    "action": "Correct the session layout only; retain the navigation and engineering structure.",
+    "changes": [
+      "Resolve F1 with compact mobile session chrome and a readable conversation area.",
+      "Resolve F2 by isolating run-control styling from general form rules and improving narrow-screen value readability."
+    ],
+    "confirmation": "One bounded confirmation of the affected landing/chat desktop and mobile states is sufficient. Include a mobile session with actual message content. Reuse existing functional evidence for unchanged workflows; rerun only checks materially affected by the correction.",
+    "not_required": "No broad redesign, new visual assets, renamed model catalog, engineering rebuild or additional aesthetic polish loop is indicated by this review."
+  },
+  "limits": {
+    "verification_owned_by_parent": "The parent reports 16 current passing functional journeys, persistence of model/effort/permissions in real injected API turns, and separate native protocol tests. This reviewer did not rerun those journeys or independently certify their full assertions.",
+    "engineering_truth": "Engineering and build screenshot data are explicitly synthetic GET-only browser projections. They do not establish actual configured execution, integration, staging or customer acceptance.",
+    "provider_truth": "No live provider turn was run or claimed. The root reference's displayed model names are not treated as available capabilities.",
+    "accessibility": "The screenshots show worded attention/status states and readable overall hierarchy; source exposes native controls and accessible labels. Screenshots alone do not establish contrast ratios, keyboard focus behavior, screen-reader announcements, mobile keyboard behavior or full accessibility compliance.",
+    "automation": "The automated Impeccable engine and detector are unavailable in this session. No detector count, automated craft score or detector clearance is claimed.",
+    "work_performed": "Read-only source and image review plus creation of this report. No application source was edited and no browsers or tests were started by this reviewer."
+  }
+}

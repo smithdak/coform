@@ -5,12 +5,12 @@ import { streamSSE } from 'hono/streaming';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { z } from 'zod';
 import {
-  ArtifactVersionSchema, ContextBundleSchema, DecisionSchema, EvidenceSchema, MessageRevisionSchema,
+  HarnessWorkUpdateSchema, ArtifactVersionSchema, ContextBundleSchema, DecisionSchema, EvidenceSchema, MessageRevisionSchema,
   SharedDocumentSchema, WorkItemSchema, WorkStatusSchema, RequirementVersionSchema, RequirementAcceptanceSchema, BusinessBindingSchema, ScopeSchema,
   DocumentSuggestionCheckpointSchema, DocumentSuggestionTargetSchema,
   PrerequisiteAcceptanceBindingRefSchema, DigestSchema,
   requirementMediaType, requirementPayload, businessBindingPayload,
-  type Actor, type ActorRef, type ArtifactVersion, type Channel, type Decision, type Evidence,
+  type HarnessWorkUpdate, type Actor, type ActorRef, type ArtifactVersion, type Channel, type Decision, type Evidence,
   type EngineeringConfiguration, type ContextBundle, type ContextSource, type Membership, type MessageRevision, type Scope, type SharedDocument, type WorkItem,
   type RequirementVersion, type RequirementAcceptance, type BusinessBinding,
   type LiveDocumentProposal, type DocumentRun, type DocumentSuggestionTarget,
@@ -145,6 +145,14 @@ export async function createApp(options: AppOptions) {
     if (work.origin) await channel(sql, work.origin.channelId, actor, write);
     return work;
   }
+  async function authorizeWorkSnapshot(sql: SqlConnection, sourceWork: WorkItem, actor: ActorRef, write = false): Promise<void> {
+    const current = await entity<WorkItem>(sql, 'work', sourceWork.id, actor, write);
+    assertScope(sourceWork.scope, current.scope);
+    if (sourceWork.origin) await channel(sql, sourceWork.origin.channelId, actor, write);
+    for (const artifactId of sourceWork.inputArtifactIds ?? []) await entity(sql, 'artifact', artifactId, actor);
+    await prerequisites.workSources(sql, sourceWork, actor, new Set(), new Set());
+    if (sourceWork.businessBinding) await requirements.assertBusinessBinding(sql, sourceWork.scope, sourceWork.businessBinding, actor);
+  }
   async function assertCapturedWork(sql: SqlConnection, work: WorkItem, actor: ActorRef): Promise<void> {
     if (!work.prerequisiteBinding) return;
     for (const participant of [...new Map([actor, work.accountableOwner, work.assignee].map((entry) => [`${entry.kind}:${entry.id}`, entry])).values()]) {
@@ -169,6 +177,13 @@ export async function createApp(options: AppOptions) {
       if (work.origin) await channel(sql, work.origin.channelId, actor, write);
       for (const inputId of work.inputArtifactIds ?? []) await entity(sql, 'artifact', inputId, actor, false, false, trail, verified);
       await prerequisites.workSources(sql, work, actor, trail, verified);
+    }
+    if (kind === 'harness-work-update') {
+      const update = result as unknown as HarnessWorkUpdate & { sourceWork: WorkItem };
+      const source = WorkItemSchema.parse(update.sourceWork);
+      assertScope(update.scope, source.scope);
+      if (source.id !== update.workItemId) throw new HttpError(403, 'ACCESS_DENIED', 'The shared update no longer matches its original task.');
+      await authorizeWorkSnapshot(sql, source, actor, write);
     }
     const retainedBinding = (result as unknown as { businessBinding?: BusinessBinding }).businessBinding;
     if (retainedBinding) for (const selected of BusinessBindingSchema.parse(retainedBinding).requirements) {
@@ -445,6 +460,7 @@ export async function createApp(options: AppOptions) {
   }
   async function eventVisible(sql: SqlConnection, actor: ActorRef, event: Record<string, unknown>): Promise<boolean> {
     const payload = event['payload'] as Record<string, unknown>;
+    if (event['type'] === 'work.native-progress') return typeof payload['updateId'] === 'string' && await visible(sql, actor, 'harness-work-update', payload['updateId']);
     if (event['type'] === 'attention.updated') return payload['recipientId'] === actor.id && ['message', 'work'].includes(String(payload['sourceKind'])) && typeof payload['sourceId'] === 'string' && await visible(sql, actor, String(payload['sourceKind']), payload['sourceId']);
     if (String(event['type']).startsWith('channel.') && typeof payload['channelId'] === 'string') return visible(sql, actor, 'channel', payload['channelId']);
     if (typeof payload['revisionId'] === 'string' && (String(event['type']).startsWith('dependency-plan.') || event['type'] === 'work.dependencies-reviewed') && !await visible(sql, actor, 'dependency-plan', payload['revisionId'])) return false;
@@ -619,7 +635,7 @@ export async function createApp(options: AppOptions) {
     const visibleEvents: Array<Record<string, unknown>> = [];
     for (const event of await recentEvents(sql, engagement.id)) if (await eventVisible(sql, actor, event)) visibleEvents.push(event);
     const watermark = (await sql.query<{ watermark: string }>('SELECT COALESCE(max(sequence),0)::text AS watermark FROM outbox WHERE engagement_id = $1', [engagement.id]))[0]!.watermark;
-    return context.json({ scope: engagement.scope, engagement, members, channels: channels.filter((room) => permittedMembership.role !== 'guest' || room.visibility === 'client'), workItems: await filterVisible(sql, actor, 'work', workItems), documents: await filterVisible(sql, actor, 'document', documents), artifacts: await filterVisible(sql, actor, 'artifact', artifacts), evidence: await filterVisible(sql, actor, 'evidence', evidence), runs: await filterVisible(sql, actor, 'run', runs), decisions: await filterVisible(sql, actor, 'decision', decisions), requirementVersions: await filterVisible(sql, actor, 'requirement-version', await listEntities<RequirementVersion>(sql, 'requirement-version', engagement.id)), requirementAcceptances: await filterVisible(sql, actor, 'requirement-acceptance', await listEntities<RequirementAcceptance>(sql, 'requirement-acceptance', engagement.id)), events: visibleEvents, watermark });
+    return context.json({ scope: engagement.scope, engagement, members, channels: channels.filter((room) => permittedMembership.role !== 'guest' || room.visibility === 'client'), workItems: await filterVisible(sql, actor, 'work', workItems), documents: await filterVisible(sql, actor, 'document', documents), artifacts: await filterVisible(sql, actor, 'artifact', artifacts), evidence: await filterVisible(sql, actor, 'evidence', evidence), runs: await filterVisible(sql, actor, 'run', runs), decisions: await filterVisible(sql, actor, 'decision', decisions), requirementVersions: await filterVisible(sql, actor, 'requirement-version', await listEntities<RequirementVersion>(sql, 'requirement-version', engagement.id)), requirementAcceptances: await filterVisible(sql, actor, 'requirement-acceptance', await listEntities<RequirementAcceptance>(sql, 'requirement-acceptance', engagement.id)), harnessWorkUpdates: (await filterVisible(sql, actor, 'harness-work-update', await listEntities<HarnessWorkUpdate>(sql, 'harness-work-update', engagement.id))).map(update => HarnessWorkUpdateSchema.parse(update)), events: visibleEvents, watermark });
     });
   });
 
@@ -1288,7 +1304,7 @@ export async function createApp(options: AppOptions) {
   const engineering = registerEngineeringRoutes(app, { database, entity, command, parse, authorizedInputs, artifactAudience, persistArtifact, budgets, prerequisites, contextForRun, acceptedRequirements: (sql, work) => requirements.currentRecords(sql, work), assertBusinessBinding: requirements.assertBusinessBinding }, options.engineering);
   const delivery = registerDeliveryRoutes(app, { database, entity, command, parse, authorizedInputs, artifactAudience, persistArtifact, budgets, prerequisites, currentBusinessBinding: requirements.currentBusinessBinding, assertBusinessBinding: requirements.assertBusinessBinding }, options.delivery, allowedOrigins);
   registerDispatcherRoutes(app, { store: dispatchers, parse });
-  const harnessApi = registerHarnessApi(app, { database, budgets, entity, membership, assertSession: assertPublicCommandSession, command, parse }, options.harness);
+  const harnessApi = registerHarnessApi(app, { database, budgets, entity, membership, authorizeWorkSnapshot, assertSession: assertPublicCommandSession, command, parse }, options.harness);
   registerWorkspaceManagementRoutes(app, { database, entity, channel, membership, visible, command, parse, nativeAttention: harnessApi.attention });
 
   if (options.webDistDir) {

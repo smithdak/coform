@@ -1,0 +1,244 @@
+{
+  "recordedAt": "2026-09-10T19:50:41.228Z",
+  "origin": "http://127.0.0.1:3001",
+  "scope": "Fresh installed Inbox and Work at actual Chromium 200% zoom; domain writes denied except temporary workspace authentication. No provider sign-in, session creation, prompt, approval or allowance mutation.",
+  "zoom": {
+    "before": {
+      "configuredViewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "devicePixelRatio": 1,
+      "visualViewportScale": 1,
+      "scrollWidth": 1440
+    },
+    "mechanism": "Chromium settingsPrivate.setDefaultZoom(2), not CSS zoom or viewport emulation",
+    "setting": 2
+  },
+  "checks": [
+    {
+      "name": "inbox",
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1,
+      "scrollWidth": 720,
+      "controls": [
+        {
+          "name": "Refresh Inbox",
+          "x": 650.5,
+          "y": 124,
+          "width": 44,
+          "height": 44,
+          "right": 694.5,
+          "bottom": 168,
+          "fontSize": "15px",
+          "contained": true
+        },
+        {
+          "name": "Inbox All filter",
+          "x": 18,
+          "y": 202.3984375,
+          "width": 65.140625,
+          "height": 44,
+          "right": 83.140625,
+          "bottom": 246.3984375,
+          "fontSize": "14px",
+          "contained": true
+        }
+      ],
+      "keyboardReadOnlyRefresh": true,
+      "screenshot": "artifacts/screenshots/ux-cohesion-installed-zoom200-inbox.png"
+    },
+    {
+      "name": "navigation",
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1,
+      "scrollWidth": 720,
+      "controls": [
+        {
+          "name": "Team",
+          "x": 74,
+          "y": 83.09375,
+          "width": 124.5,
+          "height": 44,
+          "right": 198.5,
+          "bottom": 127.09375,
+          "fontSize": "14px",
+          "contained": true
+        },
+        {
+          "name": "Work",
+          "x": 201.5,
+          "y": 83.09375,
+          "width": 124.5,
+          "height": 44,
+          "right": 326,
+          "bottom": 127.09375,
+          "fontSize": "14px",
+          "contained": true
+        }
+      ],
+      "screenshot": "artifacts/screenshots/ux-cohesion-installed-zoom200-navigation.png"
+    },
+    {
+      "name": "sessions",
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1,
+      "scrollWidth": 720,
+      "controls": [
+        {
+          "name": "Search sessions",
+          "x": 46,
+          "y": 205,
+          "width": 651,
+          "height": 24,
+          "right": 697,
+          "bottom": 229,
+          "fontSize": "16px",
+          "contained": true
+        },
+        {
+          "name": "New session",
+          "x": 631.640625,
+          "y": 128,
+          "width": 72.359375,
+          "height": 44,
+          "right": 704,
+          "bottom": 172,
+          "fontSize": "13px",
+          "contained": true
+        }
+      ],
+      "noResultsRecovered": true,
+      "privacyScope": "Sessions heading only",
+      "screenshot": "artifacts/screenshots/ux-cohesion-installed-zoom200-sessions.png"
+    },
+    {
+      "name": "new-session",
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1,
+      "scrollWidth": 720,
+      "controls": [
+        {
+          "name": "Session title",
+          "x": 28,
+          "y": 331.3984375,
+          "width": 656.5,
+          "height": 46,
+          "right": 684.5,
+          "bottom": 377.3984375,
+          "fontSize": "16px",
+          "contained": true
+        },
+        {
+          "name": "Project",
+          "x": 28,
+          "y": 406.8984375,
+          "width": 656.5,
+          "height": 43,
+          "right": 684.5,
+          "bottom": 449.8984375,
+          "fontSize": "16px",
+          "contained": true
+        },
+        {
+          "name": "Coding agent",
+          "x": 28,
+          "y": 282.3984375,
+          "width": 656.5,
+          "height": 43,
+          "right": 684.5,
+          "bottom": 325.3984375,
+          "fontSize": "16px",
+          "contained": true
+        }
+      ],
+      "titleFocusedOnEntry": true,
+      "submitted": false,
+      "screenshot": "artifacts/screenshots/ux-cohesion-installed-zoom200-new-session.png"
+    },
+    {
+      "name": "connections",
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1,
+      "scrollWidth": 720,
+      "controls": [
+        {
+          "name": "Account connection details 1",
+          "x": 18,
+          "y": 364.8984375,
+          "width": 135.734375,
+          "height": 37.59375,
+          "right": 153.734375,
+          "bottom": 402.4921875,
+          "fontSize": "14px",
+          "contained": true
+        },
+        {
+          "name": "Account connection details 2",
+          "x": 18,
+          "y": 303.1953125,
+          "width": 146.1171875,
+          "height": 37.59375,
+          "right": 164.1171875,
+          "bottom": 340.7890625,
+          "fontSize": "14px",
+          "contained": true
+        }
+      ],
+      "headingFocusedOnEntry": true,
+      "providerSignInStarted": false,
+      "screenshot": "artifacts/screenshots/ux-cohesion-installed-zoom200-connections.png"
+    },
+    {
+      "name": "returned-draft",
+      "innerWidth": 720,
+      "innerHeight": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1,
+      "scrollWidth": 720,
+      "titleRetained": true,
+      "titleFocused": true,
+      "submitted": false,
+      "screenshot": "artifacts/screenshots/ux-cohesion-installed-zoom200-returned-draft.png"
+    }
+  ],
+  "requests": {
+    "temporaryAuthentication": [
+      {
+        "method": "POST",
+        "path": "/api/auth/session"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/auth/session"
+      }
+    ],
+    "blocked": [],
+    "errors": [],
+    "expectedAnonymousChecks": [
+      {
+        "method": "GET",
+        "path": "/api/session",
+        "status": 401
+      }
+    ]
+  },
+  "pageErrors": [],
+  "cleanup": {
+    "temporarySessionRevoked": true,
+    "browserClosed": true
+  },
+  "result": "passed"
+}

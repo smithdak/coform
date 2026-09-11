@@ -1,0 +1,36 @@
+{
+  "proof": "installed",
+  "status": "passed",
+  "startedAt": "2026-09-10T20:44:42.589Z",
+  "panels": [
+    {
+      "viewport": "desktop",
+      "bodyFont": "12px / 22.8px ui-monospace, SFMono-Regular, Consolas, monospace",
+      "dialogWidth": 510
+    },
+    {
+      "viewport": "mobile",
+      "bodyFont": "14px / 26.6px ui-monospace, SFMono-Regular, Consolas, monospace",
+      "dialogWidth": 358
+    }
+  ],
+  "inbox": [],
+  "resize": {},
+  "errors": [],
+  "blockedWrites": [],
+  "temporaryLoginCreated": true,
+  "temporaryLoginClosed": true,
+  "domainWrites": 0,
+  "providerCommands": 0,
+  "beforeSha256": "a21af97510a7e3d2f091d17f28f2652ba2c525c4798b5a843471f96d86c46840",
+  "artifactFormats": {
+    "text/html": 51,
+    "application/vnd.coform.build-manifest+json": 16,
+    "application/vnd.coform.engineering-patch+json": 4,
+    "application/vnd.coform.requirement+json": 17,
+    "text/plain": 3
+  },
+  "closeFocusReturned": false,
+  "afterSha256": "a21af97510a7e3d2f091d17f28f2652ba2c525c4798b5a843471f96d86c46840",
+  "finishedAt": "2026-09-10T20:45:02.244Z"
+}

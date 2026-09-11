@@ -1,0 +1,165 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/document-proposals.spec.ts",
+      "--grep",
+      "two editors durably clear",
+      "--output=/tmp/coform-polish-proposal-reproduction",
+      "--reporter=list,json"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/coform-polish-proposal-reproduction",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "document-proposals.spec.ts",
+      "file": "document-proposals.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "two editors durably clear all text and immediately retype without changing an accepted version",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 17625,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('textbox', { name: 'Live document content' })\nExpected: \u001b[32m\"false\"\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" getByRole('textbox', { name: 'Live document content' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('textbox', { name: 'Live document content' })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('textbox', { name: 'Live document content' })\nExpected: \u001b[32m\"false\"\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" getByRole('textbox', { name: 'Live document content' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('textbox', { name: 'Live document content' })\u001b[22m\n\n    at openLive (/home/dakota/projects/coform/e2e/document-proposals.spec.ts:74:78)\n    at /home/dakota/projects/coform/e2e/document-proposals.spec.ts:149:3",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/document-proposals.spec.ts",
+                      "column": 78,
+                      "line": 74
+                    },
+                    "snippet": "  72 |   const toggle = page.getByRole('button', { name: 'Live editing', exact: true });\n  73 |   if (await toggle.isVisible()) await toggle.click();\n> 74 |   await expect(page.getByRole('textbox', { name: 'Live document content' })).toHaveAttribute('aria-readonly', 'false');\n     |                                                                              ^\n  75 |   await expect(page.getByText(/Durably saved · v\\d+/)).toBeVisible();\n  76 | }\n  77 | async function selectText(page: Page, value: string) {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/document-proposals.spec.ts",
+                        "column": 78,
+                        "line": 74
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('textbox', { name: 'Live document content' })\nExpected: \u001b[32m\"false\"\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" getByRole('textbox', { name: 'Live document content' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('textbox', { name: 'Live document content' })\u001b[22m\n\n\n  72 |   const toggle = page.getByRole('button', { name: 'Live editing', exact: true });\n  73 |   if (await toggle.isVisible()) await toggle.click();\n> 74 |   await expect(page.getByRole('textbox', { name: 'Live document content' })).toHaveAttribute('aria-readonly', 'false');\n     |                                                                              ^\n  75 |   await expect(page.getByText(/Durably saved · v\\d+/)).toBeVisible();\n  76 | }\n  77 | async function selectText(page: Page, value: string) {\n    at openLive (/home/dakota/projects/coform/e2e/document-proposals.spec.ts:74:78)\n    at /home/dakota/projects/coform/e2e/document-proposals.spec.ts:149:3"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:16:01.665Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-polish-proposal-reproduction/document-proposals-two-edi-e6155-hanging-an-accepted-version/test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-polish-proposal-reproduction/document-proposals-two-edi-e6155-hanging-an-accepted-version/test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-polish-proposal-reproduction/document-proposals-two-edi-e6155-hanging-an-accepted-version/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-polish-proposal-reproduction/document-proposals-two-edi-e6155-hanging-an-accepted-version/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/document-proposals.spec.ts",
+                    "column": 78,
+                    "line": 74
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "254d9fd3d6c534ad357f-6da66d899d73f65e584f",
+          "file": "document-proposals.spec.ts",
+          "line": 142,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-10T19:16:00.538Z",
+    "duration": 19212.869,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

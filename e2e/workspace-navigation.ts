@@ -16,29 +16,41 @@ export function workspaceLink(page: Page, view: WorkspaceDestination) {
     const channel = new URL(page.url()).searchParams.get('channel') || 'channel-general';
     return page.getByRole('navigation', { name: 'Channels', exact: true }).locator(`a[href*="channel=${encodeURIComponent(channel)}"]`);
   }
-  if (view === 'Work') return page.getByRole('navigation', { name: 'Client areas', exact: true }).getByRole('link', { name: 'Work', exact: true });
-  return page.getByRole('navigation', { name: view === 'Code' ? 'Work navigation' : 'Team navigation', exact: true }).getByRole('link', { name: new RegExp(`^${label(view)}(?:\\s|$)`) });
+  if (view === 'Work') return page.getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: 'My work home', exact: true });
+  return page.getByRole('navigation', { name: 'Workspace pages', exact: true }).getByRole('link', { name: new RegExp(`^${label(view)}(?:\\s|$)`) });
 }
 
 export async function openWorkspaceView(page: Page, view: WorkspaceDestination) {
   await expect(page.locator('#workspace-heading')).toBeVisible();
   await openWorkspaceNavigation(page);
-  const areas = page.getByRole('navigation', { name: 'Client areas', exact: true });
-  if (view === 'Code' || view === 'Work') {
-    if (await areas.getByRole('link', { name: 'Work', exact: true }).getAttribute('aria-current') !== 'page') {
-      await areas.getByRole('link', { name: 'Work', exact: true }).click();
-      if (view === 'Code') await openWorkspaceNavigation(page);
-    } else if (view === 'Work') await areas.getByRole('link', { name: 'Work', exact: true }).click();
-    if (view === 'Work') return;
-  } else if (await areas.getByRole('link', { name: 'Team', exact: true }).getAttribute('aria-current') !== 'page') {
-    await areas.getByRole('link', { name: 'Team', exact: true }).click(); await openWorkspaceNavigation(page);
-  }
+  if (view === 'Conversation') await expandChannels(page);
   await workspaceLink(page, view).click({ timeout: 15_000 });
 }
 
 export async function openWorkspaceChannel(page: Page, name: string) {
   await expect(page.locator('#workspace-heading')).toBeVisible(); await openWorkspaceNavigation(page);
-  const team = page.getByRole('navigation', { name: 'Client areas', exact: true }).getByRole('link', { name: 'Team', exact: true });
-  if (await team.getAttribute('aria-current') !== 'page') { await team.click(); await openWorkspaceNavigation(page); }
+  await expandChannels(page);
   await page.getByRole('navigation', { name: 'Channels', exact: true }).getByRole('link', { name, exact: true }).click();
+}
+
+async function expandChannels(page: Page) {
+  const expand = page.getByRole('button', { name: 'Expand channels', exact: true });
+  if (await expand.isVisible()) await expand.click();
+  const all = page.getByRole('button', { name: /^Show all \d+ channels$/ });
+  if (await all.isVisible()) await all.click();
+}
+
+export async function expandMyWorkSessions(page: Page) {
+  const expand = page.getByRole('button', { name: 'Expand My work sessions', exact: true });
+  if (await expand.isVisible()) await expand.click();
+}
+
+export async function openWorkspaceSession(page: Page, title: string) {
+  await openWorkspaceNavigation(page);
+  await expandMyWorkSessions(page);
+  const child = page.locator('.session-nav-item').filter({ hasText: title });
+  if (await child.count()) { await child.click(); return; }
+  await page.getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: /^All sessions/ }).click();
+  await page.getByRole('searchbox', { name: 'Search sessions', exact: true }).fill(title);
+  await page.getByRole('button', { name: `Open session ${title}`, exact: true }).click();
 }

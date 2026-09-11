@@ -1,4 +1,8 @@
 .resizable-panel-frame {
+  --panel-surface: #fff;
+  --panel-header-surface: #f2f1ed;
+  --panel-boundary: #b9beb6;
+  --panel-grip: #79867a;
   position: relative;
   flex: 0 0 var(--right-panel-width);
   width: var(--right-panel-width);
@@ -6,13 +10,26 @@
   min-height: 0;
 }
 .resizable-panel-frame > .resizable-panel.context-panel {
+  --muted: #59625a;
+  --subtle: #626a63;
+  --line: #e0e3dc;
   display: block;
   position: static;
   width: 100%;
   max-width: 100%;
   height: 100%;
   min-width: 0;
+  background: var(--panel-surface);
+  border-left: 1px solid var(--panel-boundary);
   box-shadow: none;
+}
+.resizable-panel.context-panel .panel-header,
+.resizable-panel.context-panel .discussion-heading {
+  background: var(--panel-header-surface);
+  border-bottom-color: var(--panel-boundary);
+}
+.resizable-panel.context-panel .work-detail-nav {
+  background: var(--panel-surface);
 }
 .panel-resize-handle {
   position: absolute;
@@ -31,7 +48,7 @@
   width: 4px;
   height: 40px;
   border-radius: 4px;
-  background: var(--line-strong);
+  background: var(--panel-grip);
 }
 .panel-resize-handle:hover > span,
 .panel-resize-handle:focus-visible > span,
@@ -78,7 +95,7 @@
 }
 .resizable-panel-frame[data-panel-layout="stacked"] > .resizable-panel {
   border-left: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--panel-boundary);
 }
 .resizable-panel-frame[data-panel-layout="stacked"] .document-discussion { height: 100%; }
 .resizable-panel-frame[data-panel-layout="stacked"] .discussion-scroll { min-height: 0; overflow: auto; }
@@ -96,14 +113,14 @@
     width: 100%;
     max-width: 100%;
     height: 100%;
-    background: var(--paper);
+    background: var(--panel-surface);
     box-shadow: var(--shadow-dialog);
   }
   .has-discussion > .resizable-panel-frame > .resizable-panel.discussion-panel {
     position: static;
     height: auto;
     border-left: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--panel-boundary);
     box-shadow: none;
     overflow: visible;
   }

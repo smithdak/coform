@@ -1,0 +1,82 @@
+{
+  "status": "passed",
+  "recordedAt": "2026-09-11T13:49:04.000Z",
+  "scope": "Final bounded F1/F2 correction batch for My work landing and mobile session conversation.",
+  "sourceFrozen": true,
+  "affectedFiles": [
+    "apps/web/src/WorkSessions.tsx",
+    "apps/web/src/work-sessions.css",
+    "e2e/harness-work.spec.ts",
+    "e2e/session-capture.ts"
+  ],
+  "corrections": [
+    {
+      "id": "F1",
+      "change": "Compressed mobile toolbar and session header into compact rows with 44px icon actions and preserved accessible names; shortened unlinked privacy copy; reduced the initial textarea height to 56px; kept the runtime selector and Send action on one row. Provider and branch remain visible in a 44px workspace disclosure, with project context and the new-session change action inside. The conversation has a 200px minimum and the session body can scroll when available height is insufficient.",
+      "preserved": "Prompt/approval authority, exact request retries, retained drafts, supported run controls, linked-task awareness and sharing consent are unchanged.",
+      "copyChange": "Unlinked status now reads: Private session · no task updates shared."
+    },
+    {
+      "id": "F2",
+      "change": "Raised the shared run-control label/select specificity above general new-session form rules so icons and native selects remain inline without nested borders. Landing selectors use the available mobile width to identify selected values, while retaining 16px input text and advertised provider capabilities."
+    }
+  ],
+  "checks": [
+    {
+      "command": "rtk proxy pnpm --filter @coform/web test",
+      "exitCode": 0,
+      "testFilesPassed": 25,
+      "testsPassed": 144,
+      "testsFailed": 0,
+      "durationSeconds": 1.7,
+      "terminalSession": 61438
+    },
+    {
+      "command": "rtk proxy pnpm exec tsc --noEmit --target ES2023 --module ESNext --moduleResolution bundler --strict --skipLibCheck --types node e2e/session-capture.ts e2e/harness-work.spec.ts",
+      "exitCode": 0,
+      "result": "Passed"
+    }
+  ],
+  "coordinatedConfirmation": {
+    "builds": [
+      {
+        "scope": "Final web strict production build",
+        "exitCode": 0,
+        "log": "artifacts/ux-session-workspace-web-build.log",
+        "verificationOwner": "root"
+      },
+      {
+        "scope": "Fixture production build with its realtime endpoint",
+        "exitCode": 0,
+        "log": "artifacts/ux-session-workspace-preview-build.log",
+        "verificationOwner": "root"
+      }
+    ],
+    "browser": [
+      {
+        "scope": "Corrected desktop/mobile session switch and chat captures",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "report": "artifacts/ux-session-workspace-review-confirmation.json"
+      },
+      {
+        "scope": "Landing and shared-sidebar navigation captures",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "report": "artifacts/ux-session-workspace-landing-review-confirmation.json"
+      }
+    ],
+    "mobileChatAcceptance": "The mobile case records one explicit injected-provider response, restores an unsent draft, waits for the drawer to close, resets capture scroll positions, asserts a transcript height of at least 200px and checks the entire Send action is in the viewport.",
+    "fixture": {
+      "httpPort": 3241,
+      "realtimePort": 3242
+    },
+    "executionBoundary": "The mobile chat confirmation uses one deterministic injected-provider turn budgeted at 30 seconds. No installed provider turn, provider sign-in or allowance-policy change is performed by this correction batch."
+  },
+  "limitations": [
+    "This record covers the final web correction batch and focused confirmation; it is not a new whole-repository source gate.",
+    "Injected-provider browser verification does not establish live subscription conformance."
+  ]
+}

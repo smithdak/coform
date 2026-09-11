@@ -35,23 +35,35 @@ export function ErrorNotice({ message, retry }: { message: string; retry?: () =>
 
 export function Modal({ title, description, children, onClose, className = '' }: { title: string; description?: string; children: ReactNode; onClose: () => void; className?: string }) {
   const titleId = useId();
+  const descriptionId = useId();
   const ref = useRef<HTMLDialogElement>(null);
+  // Capture before children with autoFocus mount and take focus from the opener.
+  const opener = useRef(typeof document !== 'undefined' && document.activeElement instanceof HTMLElement ? document.activeElement : null);
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     // React's autoFocus runs before showModal. Move focus after the dialog has
     // entered the top layer, so keyboard users can start with its primary field.
-    dialog?.querySelector<HTMLElement>('[data-autofocus], input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)')?.focus();
-    return () => dialog?.close();
+    (dialog?.querySelector<HTMLElement>('[data-autofocus], input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)') ?? dialog?.querySelector<HTMLElement>('.modal-header h2'))?.focus({ preventScroll: true });
+    return () => {
+      dialog?.close();
+      const target = opener.current;
+      queueMicrotask(() => {
+        const active = document.activeElement;
+        const anotherDialog = document.querySelector('dialog[open]');
+        const intentionalFocus = active instanceof HTMLElement && active !== document.body && active.isConnected && !dialog?.contains(active) && active !== target;
+        if ((!anotherDialog || target && anotherDialog.contains(target)) && !intentionalFocus && target?.isConnected && target.getClientRects().length && !target.closest('[inert]')) target.focus({ preventScroll: true });
+      });
+    };
   }, []);
-  return <dialog ref={ref} className={`modal ${className}`} onCancel={onClose} onKeyDown={(event) => {
+  return <dialog ref={ref} className={`modal ${className}`} onCancel={event => { event.preventDefault(); onClose(); }} onKeyDown={(event) => {
     if (event.key !== 'Tab' || (event.target as Element).closest('dialog') !== event.currentTarget) return;
     const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), summary, [contenteditable="true"], [tabindex]')).filter((element) => element.tabIndex >= 0 && element.getClientRects().length && !element.closest('[inert]'));
     const first = items[0]; const last = items.at(-1);
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-  }} onClick={(event) => { const bounds = event.currentTarget.getBoundingClientRect(); if (event.target === event.currentTarget && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) onClose(); }} aria-labelledby={titleId}>
-    <div className="modal-header"><div><h2 id={titleId}>{title}</h2>{description ? <p className="muted">{description}</p> : null}</div><button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}><X size={20} /></button></div>
+  }} onClick={(event) => { const bounds = event.currentTarget.getBoundingClientRect(); if (event.target === event.currentTarget && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) onClose(); }} aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined}>
+    <div className="modal-header"><div><h2 id={titleId} tabIndex={-1}>{title}</h2>{description ? <p id={descriptionId} className="muted">{description}</p> : null}</div><button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}><X size={20} /></button></div>
     {children}
   </dialog>;
 }

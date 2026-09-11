@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useImperativeHandle, useState, type Ref } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Check, ClipboardCheck, FileText, Plus, ShieldCheck } from 'lucide-react';
@@ -54,7 +54,9 @@ export function BusinessConditions({ binding, data, legacy = true }: { binding: 
   return <section className="business-conditions"><h4><ClipboardCheck size={14} />Business acceptance conditions</h4>{binding ? <><p className="field-help">Business plan v{binding.planRevision} · {binding.policyVersion}. Protected build checks do not establish these outcomes.</p>{binding.requirements.map((ref) => { const version = data.requirementVersions?.find((item) => item.id === ref.versionId && item.digest === ref.digest && item.artifactVersionId === ref.artifactVersionId); return version ? <ConditionText key={ref.versionId} version={version} data={data} /> : <p className="info-notice" key={ref.versionId}>The exact selected condition is unavailable. Refresh or restore authorized source access before proceeding.</p>; })}</> : legacy ? <p className="condition-legacy">No explicit accepted business conditions are recorded. This historical record remains readable. Select an accepted condition in Work details before requesting a new execution or delivery.</p> : null}</section>;
 }
 
-export function WorkConditions({ work, data, actor, refresh, onNotice }: { work: WorkItem; data: EngagementData; actor: Actor; refresh: () => Promise<void>; onNotice: (message: string) => void }) {
+export interface WorkConditionsHandle { openSelection: () => void }
+
+export function WorkConditions({ work, data, actor, refresh, onNotice, selectionRef }: { work: WorkItem; data: EngagementData; actor: Actor; refresh: () => Promise<void>; onNotice: (message: string) => void; selectionRef?: Ref<WorkConditionsHandle> }) {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<RequirementRef[]>([]);
   const [viewedRevision, setViewedRevision] = useState(work.revision);
@@ -62,6 +64,11 @@ export function WorkConditions({ work, data, actor, refresh, onNotice }: { work:
   const [error, setError] = useState('');
   const closed = ['completed', 'cancelled', 'failed'].includes(work.status) || actor.kind !== 'human';
   const changed = viewedRevision !== work.revision;
+  function openSelection() {
+    if (closed) return;
+    setViewedRevision(work.revision); setSelected(work.businessBinding?.requirements ?? []); setError(''); setSelecting(true);
+  }
+  useImperativeHandle(selectionRef, () => ({ openSelection }));
   async function select() {
     if (changed) return;
     setPending(true); setError('');
@@ -69,7 +76,7 @@ export function WorkConditions({ work, data, actor, refresh, onNotice }: { work:
     catch (cause) { setError(errorMessage(cause)); }
     finally { setPending(false); }
   }
-  return <section className="detail-section"><div className="detail-section-heading"><h3><ClipboardCheck size={14} />Business conditions</h3>{!closed ? <button className="text-button" onClick={() => { setViewedRevision(work.revision); setSelected(work.businessBinding?.requirements ?? []); setError(''); setSelecting(true); }}><Plus size={12} />{work.businessBinding ? 'Change set' : 'Select'}</button> : null}</div><BusinessConditions binding={work.businessBinding} data={data} />{!work.businessBinding ? <Link className="text-button" to="/" search={{ engagement: data.engagement.id, channel: '', view: 'documents' }}>Open source documents</Link> : null}{selecting ? <Modal title="Select conditions for this work" description={`This explicit selection applies to work revision ${viewedRevision}. It advances the revision and makes prior execution bindings stale.`} onClose={() => setSelecting(false)}><form className="stack-form" onSubmit={(event) => { event.preventDefault(); void select(); }}><ConditionSelector data={data} selected={selected} onChange={setSelected} disabled={pending || changed} /><p className="field-help">An active or unresolved effect must be stopped or reconciled before its requirements can change. Existing receipts and charged allowance are preserved.</p>{changed ? <ErrorNotice message="The work changed while you reviewed these conditions. Close and reopen selection to review its current revision." /> : null}{error ? <ErrorNotice message={error} /> : null}<div className="form-actions"><button type="button" className="button secondary" disabled={pending} onClick={() => setSelecting(false)}>Cancel</button><button className="button primary" disabled={pending || changed || !selected.length}>{pending ? 'Selecting…' : 'Select conditions for work'}</button></div></form></Modal> : null}</section>;
+  return <section className="detail-section"><div className="detail-section-heading"><h3><ClipboardCheck size={14} />Business conditions</h3>{!closed ? <button className="text-button" onClick={openSelection}><Plus size={12} />{work.businessBinding ? 'Change set' : 'Select'}</button> : null}</div><BusinessConditions binding={work.businessBinding} data={data} />{!work.businessBinding ? <Link className="text-button" to="/" search={{ engagement: data.engagement.id, channel: '', view: 'documents' }}>Open source documents</Link> : null}{selecting ? <Modal title="Select conditions for this work" description={`This explicit selection applies to work revision ${viewedRevision}. It advances the revision and makes prior execution bindings stale.`} onClose={() => setSelecting(false)}><form className="stack-form" onSubmit={(event) => { event.preventDefault(); void select(); }}><ConditionSelector data={data} selected={selected} onChange={setSelected} disabled={pending || changed} /><p className="field-help">An active or unresolved effect must be stopped or reconciled before its requirements can change. Existing receipts and charged allowance are preserved.</p>{changed ? <ErrorNotice message="The work changed while you reviewed these conditions. Close and reopen selection to review its current revision." /> : null}{error ? <ErrorNotice message={error} /> : null}<div className="form-actions"><button type="button" className="button secondary" disabled={pending} onClick={() => setSelecting(false)}>Cancel</button><button className="button primary" disabled={pending || changed || !selected.length}>{pending ? 'Selecting…' : 'Select conditions for work'}</button></div></form></Modal> : null}</section>;
 }
 
 export function DocumentConditions({ document, data, actor, refresh, onNotice }: { document: SharedDocument; data: EngagementData; actor: Actor; refresh: () => Promise<void>; onNotice: (message: string) => void }) {

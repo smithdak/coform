@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-09-11T14:42:39.684070+00:00",
+  "status": "passed",
+  "scope": "Affected frontend source and browser stories for Overview/Releases/sidebar refinement; unchanged backend/native suites retain prior evidence.",
+  "web": {
+    "command": "pnpm --filter @coform/web test",
+    "testFilesPassed": 27,
+    "testsPassed": 154,
+    "failed": 0,
+    "log": "artifacts/ux-overview-releases-web-tests.log"
+  },
+  "build": {
+    "command": "pnpm --filter @coform/web build",
+    "strictTypecheck": true,
+    "productionBuild": true,
+    "log": "artifacts/ux-overview-releases-web-build.log"
+  },
+  "e2eStrictTypecheck": {
+    "status": "passed",
+    "files": [
+      "sidebar-collections.spec.ts",
+      "session-navigation.spec.ts",
+      "workspace-navigation.ts",
+      "harness-work.spec.ts",
+      "client-work-navigation.spec.ts",
+      "releases-overview.spec.ts",
+      "overview-refinement.spec.ts",
+      "delivery.spec.ts",
+      "engineering.spec.ts"
+    ]
+  },
+  "browser": {
+    "integrated": {
+      "passed": 9,
+      "failed": 0,
+      "report": "artifacts/ux-overview-releases-browser-initial.json"
+    },
+    "clientNavigation": {
+      "passed": 1,
+      "failed": 0,
+      "report": "artifacts/ux-overview-releases-client-navigation.json"
+    },
+    "uniqueScenariosPassed": 10,
+    "viewports": [
+      1440,
+      1024,
+      390
+    ]
+  },
+  "limits": [
+    "Overview/release task or delivery projection data is explicitly synthetic GET-only browser evidence.",
+    "Session discovery and approvals use the real isolated API and deterministic injected providers.",
+    "No installed provider turn, release, preview-access link, integration or staging operation executed.",
+    "Existing Vite bundle-size warning remains.",
+    "No automatic Impeccable detector or complete accessibility certification claimed."
+  ]
+}

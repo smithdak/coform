@@ -1,0 +1,982 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/workspace-ux.spec.ts",
+      "e2e/creation-recovery.spec.ts",
+      "e2e/workspace-session-ux.spec.ts",
+      "e2e/work-review-recovery.spec.ts",
+      "--output=/tmp/coform-polish-regression-results",
+      "--reporter=json"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/coform-polish-regression-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "creation-recovery.spec.ts",
+      "file": "creation-recovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "document creation retries a committed but lost response with the same key and body",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1355,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:01:24.955Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "99db6feb87db0f2286d1-79ebe0317f23cc381c7e",
+          "file": "creation-recovery.spec.ts",
+          "line": 53,
+          "column": 3
+        },
+        {
+          "title": "document creation retains a successful save across failed refresh and opens without another POST",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1479,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:01:26.516Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "99db6feb87db0f2286d1-7401edb21980369ee87c",
+          "file": "creation-recovery.spec.ts",
+          "line": 93,
+          "column": 3
+        },
+        {
+          "title": "work creation retries a committed but lost response with the same key and body",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 927,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:01:28.004Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "99db6feb87db0f2286d1-96332bb604121fc86973",
+          "file": "creation-recovery.spec.ts",
+          "line": 53,
+          "column": 3
+        },
+        {
+          "title": "work creation retains a successful save across failed refresh and opens without another POST",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1090,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:01:28.939Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "99db6feb87db0f2286d1-d85857dcbac8a0179f1b",
+          "file": "creation-recovery.spec.ts",
+          "line": 93,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "work-review-recovery.spec.ts",
+      "file": "work-review-recovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "blocked deliverable explains decision eligibility and links to context and status",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5145,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:01:30.415Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a180874336612956e52-e9f211905100e08989d1",
+          "file": "work-review-recovery.spec.ts",
+          "line": 128,
+          "column": 1
+        },
+        {
+          "title": "evidence lost-response recovery keeps notes across close and replays one exact command; decisions require fresh confirmation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5642,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:01:35.570Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a180874336612956e52-01b073c6c65dbcf59e67",
+          "file": "work-review-recovery.spec.ts",
+          "line": 153,
+          "column": 1
+        },
+        {
+          "title": "a confirmed evidence save retries only its failed workspace refresh",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4691,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:01:41.223Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a180874336612956e52-16f852e8eb16d7ed47ec",
+          "file": "work-review-recovery.spec.ts",
+          "line": 216,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "workspace-session-ux.spec.ts",
+      "file": "workspace-session-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "reauthentication after an invalidated session starts another actor with an empty private cache",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1656,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:01:45.932Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "454d0724b4dfa4182df7-e2c3b7947e81653ba66f",
+          "file": "workspace-session-ux.spec.ts",
+          "line": 30,
+          "column": 1
+        },
+        {
+          "title": "a transient refresh preserves the authorized library but a forbidden refresh hides cached content",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1169,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:01:48.358Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "454d0724b4dfa4182df7-6ca398e6a23ba294fb22",
+          "file": "workspace-session-ux.spec.ts",
+          "line": 122,
+          "column": 1
+        },
+        {
+          "title": "a late private401 from the previous session preserves the newly authenticated draft",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 537,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeDefined\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mundefined\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeDefined\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mundefined\u001b[39m\n    at /home/dakota/projects/coform/e2e/workspace-session-ux.spec.ts:211:22",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/workspace-session-ux.spec.ts",
+                      "column": 22,
+                      "line": 211
+                    },
+                    "snippet": "  209 |     };\n  210 |     const document = snapshot.documents.find((item) => item.id === 'document-brief' && item.acceptedArtifactId && item.collaborationEnabled)!;\n> 211 |     expect(document).toBeDefined();\n      |                      ^\n  212 |     const accepted = snapshot.artifacts.find((item) => item.id === document.acceptedArtifactId && item.documentId === document.id && !item.workItemId)!;\n  213 |     expect(accepted).toBeDefined();\n  214 |     expect(accepted.sourceRevision).toBeGreaterThan(0);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/workspace-session-ux.spec.ts",
+                        "column": 22,
+                        "line": 211
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeDefined\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mundefined\u001b[39m\n\n  209 |     };\n  210 |     const document = snapshot.documents.find((item) => item.id === 'document-brief' && item.acceptedArtifactId && item.collaborationEnabled)!;\n> 211 |     expect(document).toBeDefined();\n      |                      ^\n  212 |     const accepted = snapshot.artifacts.find((item) => item.id === document.acceptedArtifactId && item.documentId === document.id && !item.workItemId)!;\n  213 |     expect(accepted).toBeDefined();\n  214 |     expect(accepted.sourceRevision).toBeGreaterThan(0);\n    at /home/dakota/projects/coform/e2e/workspace-session-ux.spec.ts:211:22"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:01:49.536Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-polish-regression-results/workspace-session-ux-a-lat-dd55e-e-newly-authenticated-draft/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-polish-regression-results/workspace-session-ux-a-lat-dd55e-e-newly-authenticated-draft/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-polish-regression-results/workspace-session-ux-a-lat-dd55e-e-newly-authenticated-draft/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/workspace-session-ux.spec.ts",
+                    "column": 22,
+                    "line": 211
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "454d0724b4dfa4182df7-d8dce945fc24c38601ec",
+          "file": "workspace-session-ux.spec.ts",
+          "line": 184,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "workspace-ux.spec.ts",
+      "file": "workspace-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "keyboard search opens authorized documents and work, and document filters recover from no results",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 16121,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Suggest edit', exact: true })\nExpected substring: \u001b[32m\"Suggest edit\"\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('button', { name: 'Suggest edit', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Suggest edit', exact: true })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Suggest edit', exact: true })\nExpected substring: \u001b[32m\"Suggest edit\"\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('button', { name: 'Suggest edit', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Suggest edit', exact: true })\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/workspace-ux.spec.ts:33:81",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/workspace-ux.spec.ts",
+                      "column": 81,
+                      "line": 33
+                    },
+                    "snippet": "  31 |   await expect(page.getByRole('dialog')).toHaveCount(0);\n  32 |   await expect(page.locator('.document-heading').getByRole('heading', { name: document.title, exact: true })).toBeVisible();\n> 33 |   await expect(page.getByRole('button', { name: 'Suggest edit', exact: true })).toContainText('Suggest edit');\n     |                                                                                 ^\n  34 |   await expect(page.getByRole('button', { name: 'Ask agent', exact: true })).toContainText('Ask agent');\n  35 |   await expect(page).toHaveURL(new RegExp(`#document=${document.id}$`));\n  36 |   await page.getByRole('button', { name: 'Back to documents' }).click();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/workspace-ux.spec.ts",
+                        "column": 81,
+                        "line": 33
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Suggest edit', exact: true })\nExpected substring: \u001b[32m\"Suggest edit\"\u001b[39m\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('button', { name: 'Suggest edit', exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Suggest edit', exact: true })\u001b[22m\n\n\n  31 |   await expect(page.getByRole('dialog')).toHaveCount(0);\n  32 |   await expect(page.locator('.document-heading').getByRole('heading', { name: document.title, exact: true })).toBeVisible();\n> 33 |   await expect(page.getByRole('button', { name: 'Suggest edit', exact: true })).toContainText('Suggest edit');\n     |                                                                                 ^\n  34 |   await expect(page.getByRole('button', { name: 'Ask agent', exact: true })).toContainText('Ask agent');\n  35 |   await expect(page).toHaveURL(new RegExp(`#document=${document.id}$`));\n  36 |   await page.getByRole('button', { name: 'Back to documents' }).click();\n    at /home/dakota/projects/coform/e2e/workspace-ux.spec.ts:33:81"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:01:50.636Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-polish-regression-results/workspace-ux-keyboard-sear-88219-ers-recover-from-no-results/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-polish-regression-results/workspace-ux-keyboard-sear-88219-ers-recover-from-no-results/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-polish-regression-results/workspace-ux-keyboard-sear-88219-ers-recover-from-no-results/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/workspace-ux.spec.ts",
+                    "column": 81,
+                    "line": 33
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-39a41f6db6ac95112438",
+          "file": "workspace-ux.spec.ts",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "title": "Team task naming stays consistent and Work links support opening another tab",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1077,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:02:07.438Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-0f63a2642542c648d4ef",
+          "file": "workspace-ux.spec.ts",
+          "line": 56,
+          "column": 1
+        },
+        {
+          "title": "conversation drafts survive tabs and channels, send once, and clear on sign-out",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1112,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:02:08.691Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-42572290ebe36d08e756",
+          "file": "workspace-ux.spec.ts",
+          "line": 82,
+          "column": 1
+        },
+        {
+          "title": "mobile navigation keeps keyboard focus inside, restores it, and the library fits the viewport",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1590,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:02:09.810Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-d5330117bc57737d1e58",
+          "file": "workspace-ux.spec.ts",
+          "line": 107,
+          "column": 1
+        },
+        {
+          "title": "a committed message with a lost response retries the same command exactly once after navigation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 878,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:02:11.408Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-5899d5320b4b07431c1c",
+          "file": "workspace-ux.spec.ts",
+          "line": 129,
+          "column": 1
+        },
+        {
+          "title": "conversation resizing preserves latest-message following and an intentional reading position",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 644,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at /home/dakota/projects/coform/e2e/workspace-ux.spec.ts:167:91",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/workspace-ux.spec.ts",
+                      "column": 91,
+                      "line": 167
+                    },
+                    "snippet": "  165 |   const distance = () => stream.evaluate((element) => element.scrollHeight - element.scrollTop - element.clientHeight);\n  166 |   await expect.poll(distance).toBeLessThanOrEqual(2);\n> 167 |   expect(await stream.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);\n      |                                                                                           ^\n  168 |   await page.setViewportSize({ width: 390, height: 844 });\n  169 |   await expect.poll(distance).toBeLessThanOrEqual(2);\n  170 |   await expect(page.getByRole('button', { name: /Jump to latest/ })).toHaveCount(0);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/workspace-ux.spec.ts",
+                        "column": 91,
+                        "line": 167
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  165 |   const distance = () => stream.evaluate((element) => element.scrollHeight - element.scrollTop - element.clientHeight);\n  166 |   await expect.poll(distance).toBeLessThanOrEqual(2);\n> 167 |   expect(await stream.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);\n      |                                                                                           ^\n  168 |   await page.setViewportSize({ width: 390, height: 844 });\n  169 |   await expect.poll(distance).toBeLessThanOrEqual(2);\n  170 |   await expect(page.getByRole('button', { name: /Jump to latest/ })).toHaveCount(0);\n    at /home/dakota/projects/coform/e2e/workspace-ux.spec.ts:167:91"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:02:12.293Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-polish-regression-results/workspace-ux-conversation--f6bdf-ntentional-reading-position/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-polish-regression-results/workspace-ux-conversation--f6bdf-ntentional-reading-position/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-polish-regression-results/workspace-ux-conversation--f6bdf-ntentional-reading-position/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/workspace-ux.spec.ts",
+                    "column": 91,
+                    "line": 167
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-bf786c1bbb19c88540e9",
+          "file": "workspace-ux.spec.ts",
+          "line": 160,
+          "column": 1
+        },
+        {
+          "title": "mobile mention menu fits a touch viewport and supports keyboard selection without sending",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1029,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:02:13.468Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-2981e068ac098ac1cca5",
+          "file": "workspace-ux.spec.ts",
+          "line": 182,
+          "column": 1
+        },
+        {
+          "title": "work and thread links survive reload and browser history stays aligned with document selection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1701,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:02:14.711Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-f77db4b8c1db351c0fee",
+          "file": "workspace-ux.spec.ts",
+          "line": 214,
+          "column": 1
+        },
+        {
+          "title": "cancelling document link navigation preserves the draft and restores its matching URL",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1494,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:02:16.421Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-5d08deabc4bd66128944",
+          "file": "workspace-ux.spec.ts",
+          "line": 251,
+          "column": 1
+        },
+        {
+          "title": "mobile work and people panels contain focus and restore their trigger on close",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1532,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:02:17.922Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-82181a007bb28f843f29",
+          "file": "workspace-ux.spec.ts",
+          "line": 277,
+          "column": 1
+        },
+        {
+          "title": "overview review count opens the complete queue and keeps its filter through reload and work selection",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 624,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n    at /home/dakota/projects/coform/e2e/workspace-ux.spec.ts:309:27",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/workspace-ux.spec.ts",
+                      "column": 27,
+                      "line": 309
+                    },
+                    "snippet": "  307 |   const snapshot = await (await page.request.get('/api/engagements/eng-northstar')).json() as { workItems: Array<{ id: string; status: string }> };\n  308 |   const expected = snapshot.workItems.filter((item) => ['verifying', 'waiting-for-decision'].includes(item.status));\n> 309 |   expect(expected.length).toBeGreaterThan(0);\n      |                           ^\n  310 |   await openWorkspaceView(page, 'Overview');\n  311 |   await page.getByRole('button', { name: /^In review / }).click();\n  312 |   await expect(page).toHaveURL(/#status=review$/);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/workspace-ux.spec.ts",
+                        "column": 27,
+                        "line": 309
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n\n  307 |   const snapshot = await (await page.request.get('/api/engagements/eng-northstar')).json() as { workItems: Array<{ id: string; status: string }> };\n  308 |   const expected = snapshot.workItems.filter((item) => ['verifying', 'waiting-for-decision'].includes(item.status));\n> 309 |   expect(expected.length).toBeGreaterThan(0);\n      |                           ^\n  310 |   await openWorkspaceView(page, 'Overview');\n  311 |   await page.getByRole('button', { name: /^In review / }).click();\n  312 |   await expect(page).toHaveURL(/#status=review$/);\n    at /home/dakota/projects/coform/e2e/workspace-ux.spec.ts:309:27"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:02:19.465Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-polish-regression-results/workspace-ux-overview-revi-3ede0-h-reload-and-work-selection/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-polish-regression-results/workspace-ux-overview-revi-3ede0-h-reload-and-work-selection/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-polish-regression-results/workspace-ux-overview-revi-3ede0-h-reload-and-work-selection/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/workspace-ux.spec.ts",
+                    "column": 27,
+                    "line": 309
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "cba2688e0b49775e49f8-1bef204bc100b8b7773f",
+          "file": "workspace-ux.spec.ts",
+          "line": 305,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-10T19:01:23.792Z",
+    "duration": 55798.628,
+    "expected": 17,
+    "skipped": 0,
+    "unexpected": 4,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-09-10T21:42:14.229Z",
+  "image": "sha256:ea69210a7dd47cb62d8971b196305a962e0ce97005dc76575f0f4304ce233c2c",
+  "manifest": "artifacts/ux-unified-workspace-source-manifest.json",
+  "sourceFingerprint": "e0f550bb6edf8084fd0e5a5b5a1abd131557daf61a4fa07b8026a25d2f8ce576",
+  "filesCompared": 385,
+  "mismatches": [],
+  "excludedFromImage": [
+    {
+      "path": ".env.example",
+      "reason": "Existing Docker ignore rule excludes environment files and templates."
+    }
+  ],
+  "operation": "Temporary networkless read-only container; no mounted data or running service changes."
+}

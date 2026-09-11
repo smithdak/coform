@@ -28,6 +28,25 @@ describe('harness authorized history', () => {
     const older = detail([event(1), event(2)], 1);
     expect(mergeHarnessDetails(current, older, 'before').approvals).toEqual(current.approvals);
   });
+  it('keeps a newer unlink when a delayed page carries the old sharing link at the same native revision', () => {
+    const current = detail([event(3)], 3);
+    current.session.workLink = { workItemId: null, shareResults: false, revision: 2 };
+    const earlier = detail([event(1), event(2)], 3);
+    earlier.session.workLink = { workItemId: 'old-task', shareResults: true, revision: 1 };
+    const result = mergeHarnessDetails(current, earlier, 'before');
+    expect(result.session.workLink).toEqual(current.session.workLink);
+    expect(result.events.map(item => item.sequence)).toEqual([1, 2, 3]);
+  });
+  it('advances sharing independently while retaining newer native status and approvals', () => {
+    const current = detail([event(3)], 4);
+    current.session.status = 'running';
+    current.session.workLink = { workItemId: 'task', shareResults: false, revision: 1 };
+    const delayed = detail([event(1), event(2)], 3);
+    delayed.session.workLink = { workItemId: 'task', shareResults: true, revision: 2 };
+    const result = mergeHarnessDetails(current, delayed, 'before');
+    expect(result.session).toMatchObject({ revision: 4, status: 'running', workLink: delayed.session.workLink });
+    expect(mergeHarnessDetails(result, detail([], 5), 'after').session.workLink).toEqual(delayed.session.workLink);
+  });
   it('refuses changed immutable records, conflicting sequences, and changed session ownership', () => {
     const initial = detail([event(1)]);
     expect(() => mergeHarnessDetails(initial, detail([event(1, { text: 'rewritten' })]), 'after')).toThrow('event changed');

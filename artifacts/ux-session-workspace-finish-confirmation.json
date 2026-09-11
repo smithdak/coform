@@ -1,0 +1,76 @@
+{
+  "verdict": {
+    "disposition": "ship",
+    "scope": "The one bounded confirmation of F1 and F2 from ux-session-workspace-finish-review.json.",
+    "summary": "Both findings are resolved in the current supplied captures and affected source. The mobile session now has a useful reading area with real fixture conversation content, and landing run controls use the intended inline treatment with legible mobile values.",
+    "previous_report": "artifacts/ux-session-workspace-finish-review.json",
+    "previous_report_preserved": true,
+    "additional_fix_batch_required": false,
+    "additional_recapture_required": false
+  },
+  "evidence": {
+    "captures_opened": [
+      "artifacts/screenshots/ux-session-workspace-landing-1440.png",
+      "artifacts/screenshots/ux-session-workspace-landing-390.png",
+      "artifacts/screenshots/ux-session-workspace-chat-1440.png",
+      "artifacts/screenshots/ux-session-workspace-chat-390.png"
+    ],
+    "source_read": [
+      "apps/web/src/work-sessions.css",
+      "apps/web/src/SessionRunControls.tsx",
+      "apps/web/src/WorkSessions.tsx"
+    ],
+    "capture_method": "The four final source captures supplied by the parent were opened with view_image. No browser was launched by this reviewer.",
+    "prior_capture_preservation": "The parent reports the previous four captures are preserved under ux-session-workspace-before-review-* names. This confirmation does not overwrite the original review or its findings."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "disposition": "resolved",
+      "title": "Mobile session chrome and composer crowd out the conversation",
+      "observed_result": "The 390px chat capture shows compact navigation actions, the session title and trajectory control sharing a row, one-line private-session status, and the details disclosure. A visible conversation area now contains the user's message, fixture review disclosure, agent attribution and response before the retained draft. The Send prompt button is fully visible.",
+      "source_support": "Mobile session-chat-header overrides remove the full-width action row. The transcript has min-height:200px, the body permits vertical overflow, and the composer uses reduced padding and a 56px initial text area. Project context remains available through a disclosure. Accessible names remain on compact icon actions.",
+      "evidence": [
+        "artifacts/screenshots/ux-session-workspace-chat-390.png",
+        "artifacts/screenshots/ux-session-workspace-chat-1440.png",
+        "apps/web/src/work-sessions.css",
+        "apps/web/src/WorkSessions.tsx"
+      ],
+      "acceptance": "The original collapsed conversation problem is no longer visible. The current mobile content and retained draft provide the relevant confirmation, and desktop retains a clear conversation/composer hierarchy."
+    },
+    {
+      "id": "F2",
+      "disposition": "resolved",
+      "title": "Landing run controls inherit general form styling",
+      "observed_result": "Desktop landing controls now place each icon and select on one line without a second nested input border. At 390px the project, agent, branch, model, reasoning and permission controls each occupy a full-width row; the displayed values and Choose an agent prompt are legible.",
+      "source_support": "The .work-sessions scope on shared run-control label/select rules gives them precedence over general .session-new form rules. Narrow-screen landing setup and run-control labels use full-width rows, while native selects retain 16px mobile text and 44px minimum height.",
+      "evidence": [
+        "artifacts/screenshots/ux-session-workspace-landing-1440.png",
+        "artifacts/screenshots/ux-session-workspace-landing-390.png",
+        "apps/web/src/work-sessions.css",
+        "apps/web/src/SessionRunControls.tsx"
+      ],
+      "acceptance": "The landing-specific styling collision and cramped setup values are corrected. The shared component still takes choices from the connection capability catalog."
+    }
+  ],
+  "completion": {
+    "required_actions": [],
+    "recommendation": "Ship the bounded UI refinement with the original navigation and engineering review findings retained. No additional visual polish round is justified by F1 or F2.",
+    "verification_reported_by_parent": [
+      "Final web tests: 144/144 passing.",
+      "Final web strict production build passing.",
+      "Current review-confirmation.json: 2/2 passing.",
+      "Current landing-review-confirmation.json: 2/2 passing.",
+      "Mobile geometry assertion: transcript at least 200px and Send prompt fully visible."
+    ]
+  },
+  "limits": {
+    "bounded_scope": "This confirmation inspected only the four affected landing/chat captures and current affected source. Navigation and engineering were not re-audited.",
+    "functional_evidence": "The parent supplied the functional/build results above; this reviewer did not rerun or independently inspect their full assertions.",
+    "provider_truth": "The mobile conversation is an actual deterministic fixture response in the injected-provider verification flow. It is not a live native subscription turn and does not establish live-provider conformance.",
+    "accessibility": "Source preserves native selects, accessible action names, 16px mobile input text and 44px targets. No claim of full accessibility compliance or mobile keyboard verification is made from screenshots.",
+    "label_scope": "Full-width landing values are confirmed. Long fixture model and reasoning names remain visually abbreviated within compact mobile chat selects; this confirmation does not claim all possible long catalog values fit without abbreviation.",
+    "automation": "No automated Impeccable engine, detector count or craft score is claimed.",
+    "work_performed": "Read-only source/image confirmation and creation of this new report. No application source edits, tests or browser sessions were performed by this reviewer."
+  }
+}

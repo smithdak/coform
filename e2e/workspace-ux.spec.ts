@@ -23,7 +23,7 @@ test('keyboard search opens authorized documents and work, and document filters 
   const dialogs: string[] = [];
   page.on('dialog', async (dialog) => { dialogs.push(dialog.message()); await dialog.dismiss(); });
   await page.keyboard.press('Control+k');
-  const search = page.getByRole('combobox', { name: 'Search work, documents, and channels' });
+  const search = page.getByRole('combobox', { name: 'Search tasks, documents, and channels' });
   await expect(search).toBeFocused();
   await search.fill(document.title);
   await expect(page.getByRole('option', { name: new RegExp(document.title) })).toHaveCount(1);
@@ -50,7 +50,38 @@ test('keyboard search opens authorized documents and work, and document filters 
   await page.getByRole('button', { name: 'Collapse navigation' }).click();
   await expect(page.getByRole('button', { name: 'Expand navigation' })).toBeVisible();
   await page.getByRole('button', { name: 'Expand navigation' }).click();
-  await expect(page.getByRole('button', { name: 'Search engagement' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Search this client' })).toBeVisible();
+});
+
+test('task naming stays consistent and My work retains links that open another tab', async ({ page, context }) => {
+  await signIn(page);
+  await openWorkspaceView(page, 'Board');
+  await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Team tasks', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('searchbox', { name: 'Search tasks', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'New task', exact: true }).click();
+  const create = page.getByRole('dialog', { name: 'New task', exact: true });
+  await expect(create.getByRole('textbox', { name: 'Task title', exact: true })).toBeFocused();
+  await expect(create.getByRole('button', { name: 'Create task', exact: true })).toBeDisabled();
+  await create.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('dialog', { name: 'Search this client', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Search tasks, documents, and channels', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await openWorkspaceView(page, 'Work');
+  await page.getByRole('button', { name: 'Choose session', exact: true }).click();
+  const sessions = page.getByRole('dialog', { name: 'Your sessions', exact: true });
+  await expect(sessions).toContainText('Only you can open these sessions.');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Choose session', exact: true })).toBeFocused();
+  const anotherTab = context.waitForEvent('page');
+  await page.getByRole('navigation', { name: 'Workspace pages', exact: true }).getByRole('link', { name: 'Engineering & builds', exact: true }).click({ modifiers: ['Control'] });
+  const builds = await anotherTab;
+  try {
+    await expect(builds.locator('#workspace-heading')).toHaveText('Engineering & builds');
+    await expect(page.locator('#workspace-heading')).toHaveText('My work');
+    await expect(builds.locator('.private-pill')).toHaveCount(0);
+  } finally { await builds.close(); }
 });
 
 test('conversation drafts survive tabs and channels, send once, and clear on sign-out', async ({ page }) => {
@@ -136,9 +167,10 @@ test('conversation resizing preserves latest-message following and an intentiona
   await signIn(page);
   await openWorkspaceChannel(page, 'general');
   const stream = page.locator('.conversation-scroll');
+  await expect(stream.locator('.message').last()).toBeVisible();
   const distance = () => stream.evaluate((element) => element.scrollHeight - element.scrollTop - element.clientHeight);
   await expect.poll(distance).toBeLessThanOrEqual(2);
-  expect(await stream.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  await expect.poll(() => stream.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(distance).toBeLessThanOrEqual(2);
   await expect(page.getByRole('button', { name: /Jump to latest/ })).toHaveCount(0);

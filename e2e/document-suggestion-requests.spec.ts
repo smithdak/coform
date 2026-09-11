@@ -85,7 +85,8 @@ async function login(context: BrowserContext, token: string, errors: string[]) {
 }
 async function openLive(page: Page, documentId: string) {
   await page.goto(`${apiUrl}/?engagement=eng-northstar&view=documents#document=${documentId}`);
-  await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
+  await expect(page.locator('.document-heading')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Live editing', exact: true }).or(page.getByText('Shared editing', { exact: true }))).toBeVisible();
   const toggle = page.getByRole('button', { name: 'Live editing', exact: true }); if (await toggle.isVisible()) await toggle.click();
   await expect(page.getByRole('textbox', { name: 'Live document content' })).toHaveAttribute('aria-readonly', 'false');
   await expect(page.getByText(/Durably saved · v\d+/)).toBeVisible();

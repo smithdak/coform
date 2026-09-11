@@ -76,7 +76,7 @@ function SignIn({ onSuccess }: { onSuccess: () => void }) {
 }
 
 type View = WorkspaceView;
-const viewLabels: Record<View, string> = { overview: 'Overview', inbox: 'Inbox', conversation: 'Conversation', board: 'Tasks', documents: 'Documents', releases: 'Releases', work: 'Work', code: 'Engineering & builds' };
+const viewLabels: Record<View, string> = { overview: 'Overview', inbox: 'Inbox', conversation: 'Conversation', board: 'Tasks', documents: 'Documents', releases: 'Releases', work: 'My work', code: 'Engineering & builds' };
 
 function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnded: () => Promise<void> }) {
   const search = useSearch({ from: '/' });
@@ -132,6 +132,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
   const [dependencyPlans, setDependencyPlans] = useState<{ engagementId: string; workId?: string } | null>(null);
   const [sourceMessage, setSourceMessage] = useState<{ id: string; revision: number; body: string } | undefined>();
   const selectedWorkId = new URLSearchParams(location.hash).get('work');
+  const selectedSessionId = new URLSearchParams(location.hash).get('session');
   const linkedStatus = new URLSearchParams(location.hash).get('status') ?? 'all';
   const boardStatus: BoardStatusFilter = linkedStatus === 'review' || Object.hasOwn(statusLabels, linkedStatus) ? linkedStatus as BoardStatusFilter : 'all';
   const changeBoardStatus = (status: BoardStatusFilter) => {
@@ -142,7 +143,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
   const setSelectedWorkId = (id: string | null) => {
     const hash = new URLSearchParams(location.hash);
     if (id) hash.set('work', id); else hash.delete('work');
-    void navigate({ to: '/', search, hash: hash.toString() });
+    void navigate({ to: '/', search, hash: hash.toString(), resetScroll: false });
   };
   const [showPeople, setShowPeople] = useState(false);
   const [discussion, setDiscussion] = useState<{ documentId: string; workItemId: string } | null>(null);
@@ -179,6 +180,9 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
     const frame = requestAnimationFrame(() => contextPanel.current?.querySelector<HTMLButtonElement>('button[aria-label^="Close"]')?.focus());
     return () => {
       cancelAnimationFrame(frame);
+      // Switching the task in an existing panel should keep the new opener's focus.
+      // Restore the prior control only when the panel actually closes.
+      if (contextPanel.current?.isConnected) return;
       if (previous?.isConnected && previous !== document.body && previous.getClientRects().length && !previous.closest('[inert]')) previous.focus();
       else if (smallScreen || collapsed) document.getElementById('workspace-heading')?.focus();
       else document.querySelector<HTMLElement>('.primary-nav [aria-current="page"], .channel-nav [aria-current="page"]')?.focus();
@@ -219,15 +223,29 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
     void navigate({ to: '/', search: { engagement: engagementId, channel: channelId, view } });
     setMobileNav(false); setShowPeople(false);
   };
+  const changeSession = (id: string | null, approvalId?: string, browseAll = false) => {
+    if (!closeDiscussion()) return;
+    const hash = new URLSearchParams();
+    if (id) hash.set('session', id);
+    if (id && approvalId) hash.set('approval', approvalId);
+    if (browseAll) hash.set('sessions', 'all');
+    void navigate({ to: '/', search: { engagement: engagementId, channel: '', view: 'work' }, hash: hash.toString() });
+    setMobileNav(false); setShowPeople(false);
+  };
   const openInboxItem = (item: AttentionItem) => {
     if (!closeDiscussion()) return;
     const destination = item.destination;
     setShowPeople(false);
+    if (destination.kind === 'work') {
+      const hash = new URLSearchParams(location.hash);
+      hash.set('work', destination.workItemId);
+      void navigate({ to: '/', search: { ...search, engagement: item.scope.engagementId, view: 'inbox' }, hash: hash.toString(), resetScroll: false });
+      return;
+    }
     const hash = new URLSearchParams();
-    if (destination.kind === 'work') hash.set('work', destination.workItemId);
-    else if (destination.kind === 'harness') { hash.set('session', destination.sessionId); hash.set('approval', destination.approvalId); }
+    if (destination.kind === 'harness') { hash.set('session', destination.sessionId); hash.set('approval', destination.approvalId); }
     else { hash.set('thread', destination.threadId); hash.set('message', destination.messageId); }
-    void navigate({ to: '/', search: { engagement: item.scope.engagementId, channel: destination.kind === 'conversation' ? destination.channelId : '', view: destination.kind === 'work' ? 'board' : destination.kind === 'harness' ? 'work' : 'conversation' }, hash: hash.toString() });
+    void navigate({ to: '/', search: { engagement: item.scope.engagementId, channel: destination.kind === 'conversation' ? destination.channelId : '', view: destination.kind === 'harness' ? 'work' : 'conversation' }, hash: hash.toString() });
   };
   const refresh = async () => {
     const current = updates.current;
@@ -268,16 +286,16 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
       }
     }}><WorkspaceNavigation spaceAttention={spaceAttention} session={session} spaces={spaces} selectedSpace={selectedSpace} {...(data ? { data } : {})} view={search.view} {...(channel ? { channelId: channel.id } : {})} {...(inbox.data && !inbox.error ? { unread: inbox.data.items.filter(item => item.readState === 'unread').length, attention: inbox.data.items.filter(item => item.actionState === 'needs-action').length } : {})} showPeople={showPeople}
       onSpace={id => { if (!closeDiscussion()) return; void navigate({ to: '/', search: { engagement: id, channel: '', view: 'overview' } }); setShowPeople(false); setMobileNav(false); }}
-      onView={changeView} onPeople={() => { if (!closeDiscussion()) return; setShowPeople(!showPeople); setSelectedWorkId(null); setMobileNav(false); }}
+      onView={changeView} selectedSessionId={search.view === 'work' ? selectedSessionId : null} onSession={changeSession} compact={smallScreen} onBrowseSessions={() => changeSession(null, undefined, true)} onPeople={() => { if (!closeDiscussion()) return; setShowPeople(!showPeople); setSelectedWorkId(null); setMobileNav(false); }}
       onSearch={() => { setMobileNav(false); setShowSearch(true); }} onSettings={() => { setMobileNav(false); setShowSettings(true); }}
       onChannels={() => { setMobileNav(false); setShowChannelManager(true); }} onCollapse={() => setCollapsed(true)} onCloseMobile={() => setMobileNav(false)} onSignOut={() => { void signOut(); }}
     /></div>
     <div className="workspace-main" inert={smallScreen && mobileNav}>
-      <header className="topbar" inert={mobileContext}><div className="breadcrumb"><button ref={mobileTrigger} className="icon-button mobile-only" aria-label="Open navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={20} /></button>{collapsed && !smallScreen ? <button className="icon-button" aria-label="Expand navigation" title="Expand navigation" onClick={() => setCollapsed(false)}><PanelLeftOpen size={19} /></button> : null}<span className="breadcrumb-client">{selectedSpace.name}</span><span className="breadcrumb-slash">/</span><span>{search.view === 'work' || search.view === 'code' ? 'Work' : 'Team'}</span><span className="private-pill"><LockKeyhole size={11} />Private</span></div><div className="topbar-right"><button type="button" className="icon-button settings-topbar" aria-label="Open settings" title="Settings" onClick={() => setShowSettings(true)}><SettingsIcon size={18} /></button><span className={`connection ${connection}`} role="status" aria-label={connection === 'live' ? 'Live updates' : connection === 'connecting' ? 'Connecting to workspace updates' : 'Reconnecting to workspace updates'} title="Connection to durable workspace updates"><span />{connection === 'live' ? 'Live updates' : connection === 'connecting' ? 'Connecting' : 'Reconnecting'}</span><Avatar actor={session.actor} small /></div></header>
+      <header className="topbar" inert={mobileContext}><div className="breadcrumb"><button ref={mobileTrigger} className="icon-button mobile-only" aria-label="Open navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={20} /></button>{collapsed && !smallScreen ? <button className="icon-button" aria-label="Expand navigation" title="Expand navigation" onClick={() => setCollapsed(false)}><PanelLeftOpen size={19} /></button> : null}<span className="breadcrumb-client">{selectedSpace.workspaceName}</span></div><div className="topbar-right"><button type="button" className="icon-button settings-topbar" aria-label="Open settings" title="Settings" onClick={() => setShowSettings(true)}><SettingsIcon size={18} /></button><span className={`connection ${connection}`} role="status" aria-label={connection === 'live' ? 'Live updates' : connection === 'connecting' ? 'Connecting to workspace updates' : 'Reconnecting to workspace updates'} title="Connection to durable workspace updates"><span />{connection === 'live' ? 'Live updates' : connection === 'connecting' ? 'Connecting' : 'Reconnecting'}</span><Avatar actor={session.actor} small /></div></header>
       {globalError ? <ErrorNotice message={globalError} /> : null}
       {engagement.isPending ? <Loading /> : !data && engagement.error ? <ErrorNotice message={errorMessage(engagement.error)} retry={() => { void engagement.refetch(); }} /> : data ? <>
         {engagement.error ? <div className="workspace-refresh-error"><ErrorNotice message="The workspace could not refresh. Showing the last loaded version." retry={() => { void engagement.refetch(); }} /></div> : null}
-        <div className="workspace-section-bar" inert={mobileContext}><h1 id="workspace-heading" tabIndex={-1}>{search.view === 'conversation' && channel ? `# ${channel.name.replace(/^#/, '')}` : viewLabels[search.view]}</h1><div className="engagement-header-actions">{search.view !== 'inbox' && inbox.data && !inbox.error && inbox.data.items.some(item => item.actionState === 'needs-action') ? <button className="client-attention-shortcut" onClick={() => changeView('inbox')}><InboxIcon size={16} /><span>Needs your attention</span><strong>{inbox.data.items.filter(item => item.actionState === 'needs-action').length}</strong></button> : null}{!['work', 'code', 'inbox'].includes(search.view) ? <button className="button primary" onClick={createWork}><Plus size={16} />New task</button> : null}</div></div>
+        <div className="workspace-section-bar" inert={mobileContext}><h1 id="workspace-heading" tabIndex={-1}>{search.view === 'conversation' && channel ? `# ${channel.name.replace(/^#/, '')}` : search.view === 'work' ? 'My work' : viewLabels[search.view]}</h1><div className="engagement-header-actions">{search.view !== 'inbox' && inbox.data && !inbox.error && inbox.data.items.some(item => item.actionState === 'needs-action') ? <button className="client-attention-shortcut" aria-label={`Needs your attention: ${inbox.data.items.filter(item => item.actionState === 'needs-action').length} items`} onClick={() => changeView('inbox')}><InboxIcon size={16} /><span>Needs your attention</span><strong>{inbox.data.items.filter(item => item.actionState === 'needs-action').length}</strong></button> : null}{!['work', 'code', 'inbox', 'releases'].includes(search.view) ? <button className="button primary" onClick={createWork}><Plus size={16} />New task</button> : null}</div></div>
         {selectedWorkId && !selectedWork ? <div className="workspace-refresh-notice" role="status"><span>This work is not available in this engagement.</span><button className="text-button" onClick={() => setSelectedWorkId(null)}>Dismiss</button></div> : null}
         <div className={`content-layout ${selectedWork || showPeople ? 'has-open-context' : ''} ${activeDiscussion ? 'has-discussion' : ''}`}>
           <main className="work-surface" inert={smallScreen && Boolean(selectedWork || showPeople)} id="workspace-view" tabIndex={-1} aria-label={viewLabels[search.view]}>
@@ -285,12 +303,12 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
             {search.view === 'board' ? <Board data={data} status={boardStatus} onStatusChange={changeBoardStatus} onSelectWork={selectWork} onCreate={createWork} onOpenDependencyPlans={() => openDependencyPlans()} /> : null}
             {search.view === 'documents' || documentEngagement === engagementId ? <div key={engagementId} className="document-tab" hidden={search.view !== 'documents'}><Suspense fallback={<Loading text="Opening the document editor…" />}><Documents data={data} actor={session.actor} refresh={refresh} onNotice={setNotification} onSelectWork={selectWork} discussionDocumentId={activeDiscussion?.document.id ?? null} onOpenDiscussion={openDiscussion} onBeforeDocumentChange={closeDiscussion} onDocumentSelectionChange={onDocumentSelectionChange} /></Suspense></div> : null}
             {search.view === 'overview' ? <Overview data={data} onSelectWork={selectWork} onCreateWork={createWork} onViewWork={(status = 'all') => { void navigate({ to: '/', search: { engagement: engagementId, channel: channel?.id ?? '', view: 'board' }, hash: status === 'all' ? '' : `status=${status}` }); }} /> : null}
-            {search.view === 'inbox' ? <Suspense fallback={<Loading text="Opening your inbox…" />}><Inbox key={selectedSpace.id} clientSpaceId={selectedSpace.id} actorId={session.actor.id} clientName={selectedSpace.name} onOpen={openInboxItem} /></Suspense> : null}
-            {search.view === 'work' ? <Suspense fallback={<Loading text="Opening Work sessions…" />}><WorkSessions key={engagementId} data={data} actor={session.actor} onNotice={setNotification} onSelectWork={selectWork} selectedSessionId={new URLSearchParams(location.hash).get('session')} selectedApprovalId={new URLSearchParams(location.hash).get('approval')} onSelectSession={id => { const hash = new URLSearchParams(); if (id) hash.set('session', id); void navigate({ to: '/', search: { engagement: engagementId, channel: '', view: 'work' }, hash: hash.toString() }); }} onOpenSettings={() => setShowSettings(true)} /></Suspense> : null}
+            {search.view === 'inbox' ? <Suspense fallback={<Loading text="Opening your inbox…" />}><Inbox key={selectedSpace.id} clientSpaceId={selectedSpace.id} actorId={session.actor.id} selectedWorkId={selectedWorkId} onOpen={openInboxItem} /></Suspense> : null}
+            {search.view === 'work' ? <Suspense fallback={<Loading text="Opening My work…" />}><WorkSessions key={engagementId} data={data} actor={session.actor} onNotice={setNotification} onSelectWork={selectWork} selectedSessionId={selectedSessionId} selectedApprovalId={new URLSearchParams(location.hash).get('approval')} onSelectSession={changeSession} browseAll={new URLSearchParams(location.hash).get('sessions') === 'all'} onOpenSettings={() => setShowSettings(true)} /></Suspense> : null}
             {search.view === 'code' ? <Suspense fallback={<Loading text="Opening repository delivery…" />}><CodeView data={data} actor={session.actor} onNotice={setNotification} onSelectWork={selectWork} /></Suspense> : null}
             {search.view === 'releases' ? <Suspense fallback={<Loading text="Opening release history…" />}><ReleasesView data={data} actor={session.actor} onNotice={setNotification} /></Suspense> : null}
           </main>
-          {activeDiscussion || selectedWork || showPeople ? <ResizablePanel ref={contextPanel} role={mobileContext ? 'dialog' : undefined} aria-modal={mobileContext || undefined} onKeyDown={(event) => {
+          {activeDiscussion || selectedWork || showPeople ? <ResizablePanel id="workspace-context-panel" ref={contextPanel} role={mobileContext ? 'dialog' : undefined} aria-modal={mobileContext || undefined} onKeyDown={(event) => {
             if (event.key === 'Escape' && !document.querySelector('dialog[open]') && !activeDiscussion) {
               event.preventDefault(); contextPanel.current?.querySelector<HTMLButtonElement>('button[aria-label^="Close"]')?.click();
             }
@@ -300,7 +318,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
               if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
               else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
             }
-          }} className={`context-panel ${activeDiscussion ? 'discussion-panel context-visible' : selectedWork || showPeople ? 'context-visible' : ''}`} aria-label={activeDiscussion ? 'Document discussion' : selectedWork ? 'Work details' : showPeople ? 'People and agents' : 'Engagement context'}>{activeDiscussion ? <DocumentDiscussion key={`${activeDiscussion.document.id}:${activeDiscussion.work.id}:${activeDiscussion.origin.channelId}:${activeDiscussion.origin.threadId}`} binding={activeDiscussion} data={data} actor={session.actor} onClose={() => { closeDiscussion(true); }} onSelectWork={selectWork} onNotice={setNotification} onDirtyChange={onDiscussionDirtyChange} /> : selectedWork ? <WorkDetail key={selectedWork.id} work={selectedWork} data={data} actor={session.actor} onClose={() => setSelectedWorkId(null)} refresh={refresh} onNotice={setNotification} onOpenDependencyPlans={() => openDependencyPlans(selectedWork.id)} /> : <ContextPanel data={data} peopleOnly={showPeople} onClose={() => setShowPeople(false)} onSelectWork={selectWork} />}</ResizablePanel> : null}
+          }} className={`context-panel ${activeDiscussion ? 'discussion-panel context-visible' : selectedWork || showPeople ? 'context-visible' : ''}`} aria-label={activeDiscussion ? 'Document discussion' : selectedWork ? 'Work details' : showPeople ? 'People and agents' : 'Engagement context'}>{activeDiscussion ? <DocumentDiscussion key={`${activeDiscussion.document.id}:${activeDiscussion.work.id}:${activeDiscussion.origin.channelId}:${activeDiscussion.origin.threadId}`} binding={activeDiscussion} data={data} actor={session.actor} onClose={() => { closeDiscussion(true); }} onSelectWork={selectWork} onNotice={setNotification} onDirtyChange={onDiscussionDirtyChange} /> : selectedWork ? <WorkDetail key={selectedWork.id} showObjective={search.view === 'inbox'} work={selectedWork} data={data} actor={session.actor} onClose={() => setSelectedWorkId(null)} refresh={refresh} onNotice={setNotification} onOpenDependencyPlans={() => openDependencyPlans(selectedWork.id)} /> : <ContextPanel data={data} peopleOnly={showPeople} onClose={() => setShowPeople(false)} onSelectWork={selectWork} />}</ResizablePanel> : null}
         </div>
         {showSearch ? <WorkspaceSearch data={data} onClose={() => setShowSearch(false)} onWork={(work) => { if (!closeDiscussion()) return; setShowPeople(false); void navigate({ to: '/', search: { engagement: engagementId, channel: channel?.id ?? '', view: 'board' }, hash: `work=${encodeURIComponent(work.id)}` }); }} onChannel={(item) => changeView('conversation', item.id)} onDocument={(document) => {
           if (!closeDiscussion()) return;

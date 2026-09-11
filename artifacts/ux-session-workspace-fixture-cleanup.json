@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-09-11T13:52:28.057870+00:00",
+  "scope": "Owned isolated session workspace fixture only",
+  "apiAndRealtimePortsClosed": {
+    "3241": true,
+    "3242": true
+  },
+  "privateAccessFileRemoved": true,
+  "exactFixtureHandlesStopped": [
+    86311,
+    9108
+  ],
+  "installedServicesStopped": false,
+  "status": "passed"
+}

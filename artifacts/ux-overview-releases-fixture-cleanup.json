@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-09-11T14:46:05.536906+00:00",
+  "status": "passed",
+  "exactFixtureHandleStopped": 79266,
+  "portsClosed": {
+    "3261": true,
+    "3262": true
+  },
+  "privateAccessFileRemoved": true,
+  "installedServicesStopped": false
+}

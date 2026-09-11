@@ -1,0 +1,54 @@
+{
+  "provider": "codex",
+  "installedVersion": "0.153.4",
+  "command": "codex app-server generate-json-schema --out /tmp/coform-codex-installed-schema",
+  "scope": "Offline schema generation only; no login, thread or provider turn started.",
+  "reference": "https://learn.chatgpt.com/docs/app-server",
+  "interpretation": "The installed version-specific thread/start and thread/resume schemas define sandbox as a kebab-case SandboxMode. The camelCase workspaceWrite value belongs to sandboxPolicy.type on turn/start.",
+  "schemas": [
+    {
+      "schema": "ThreadStartParams",
+      "sha256": "792e2f32e37cece971bd616664ea2053741acbed4e9c92e9d1766427718f2ecd",
+      "sandboxProperty": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/SandboxMode"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sandboxMode": {
+        "enum": [
+          "read-only",
+          "workspace-write",
+          "danger-full-access"
+        ],
+        "type": "string"
+      }
+    },
+    {
+      "schema": "ThreadResumeParams",
+      "sha256": "8ac68582a81d60940b10b330be8546123f56bfe246b56f8a4f121da00f347cf2",
+      "sandboxProperty": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/SandboxMode"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sandboxMode": {
+        "enum": [
+          "read-only",
+          "workspace-write",
+          "danger-full-access"
+        ],
+        "type": "string"
+      }
+    }
+  ]
+}

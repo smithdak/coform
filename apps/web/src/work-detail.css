@@ -10,9 +10,9 @@
 }
 
 .work-detail .work-detail-title h2 {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   color: var(--ink);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.35;
   letter-spacing: -.3px;
   overflow-wrap: anywhere;
@@ -33,7 +33,7 @@
 }
 
 .work-detail .work-detail-assignee {
-  margin: 10px 0 0;
+  margin: 0;
 }
 
 .work-detail .work-detail-assignee strong {
@@ -41,43 +41,53 @@
   font-weight: 600;
 }
 
-.work-detail .work-detail-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 20px;
-  margin: 18px 0;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+.work-detail .work-progress {
+  margin: 22px 0 26px;
 }
 
-.work-detail .work-detail-facts dt {
-  margin: 0 0 5px;
-  font-size: 12px;
-  line-height: 1.4;
+.work-detail .work-progress h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.work-detail .work-progress dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.work-detail .work-progress dl > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.work-detail .work-progress dt {
   color: var(--muted);
 }
 
-.work-detail .work-detail-facts dd {
+.work-detail .work-progress dd {
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.45;
+  font-weight: 500;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
 
 .work-detail .work-next-step {
-  margin: 0 0 18px;
-  padding: 15px 16px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--green);
-  border-radius: 8px;
-  background: var(--surface-subtle);
+  margin: 20px 0;
+  padding: 16px 0 18px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 
 .work-detail .work-next-step-attention {
-  border-left-color: #986828;
+  border-top-color: var(--line);
 }
 
 .work-detail .work-next-step h3 {
@@ -89,7 +99,7 @@
 }
 
 .work-detail .work-next-step p {
-  margin: 7px 0 12px;
+  margin: 6px 0 12px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.55;
@@ -97,7 +107,7 @@
 }
 
 .work-detail .work-next-step .button {
-  min-height: 40px;
+  min-height: 44px;
   max-width: 100%;
   font-size: 14px;
   white-space: normal;
@@ -133,7 +143,7 @@
 .work-detail .work-objective > summary,
 .work-detail .work-artifact-identity > summary,
 .work-detail .work-detail-disclosure > summary {
-  min-height: 36px;
+  min-height: 44px;
   padding: 8px 0;
   font-size: 14px;
   line-height: 1.45;
@@ -143,7 +153,16 @@
 }
 
 .work-detail .work-objective {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
+}
+
+.work-detail .work-objective > summary {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.work-detail .work-objective .detail-objective {
+  white-space: pre-wrap;
 }
 
 .work-detail .work-artifact-identity {
@@ -192,12 +211,41 @@
   border-top: 0;
 }
 
+.work-detail .work-secondary-section {
+  margin-top: 20px;
+}
+
+.work-detail .work-secondary-section > summary {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.work-detail .detail-section .business-conditions,
+.work-detail .artifact-summary {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.work-detail .condition-legacy {
+  padding: 0;
+  border: 0;
+}
+
+.work-detail .detail-section-heading > .text-button {
+  min-height: 44px;
+}
+
 @container (max-width: 360px) {
   .work-detail .work-detail-title h2 { font-size: 20px; }
-  .work-detail .work-detail-facts { gap: 12px; }
-  .work-detail .work-next-step { padding: 13px; }
+  .work-detail .work-progress dl > div { gap: 10px; }
 }
 
 @media (max-width: 760px) {
   .work-detail .detail-scroll { padding: 18px 20px 28px; }
+  .work-detail .inline-form input,
+  .work-detail .inline-form textarea,
+  .work-detail .inline-form select { font-size: 16px; }
 }

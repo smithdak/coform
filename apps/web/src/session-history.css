@@ -1,0 +1,19 @@
+.session-landing-history .session-history-heading { margin-bottom: 20px; scroll-margin-top: 20px; font-size: 18px; }
+.session-history-attention { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.session-landing-history .session-history-attention h2 { margin: 0; }
+.session-history-attention .text-button { min-height: 44px; }
+.session-history-attention + .session-history-results { margin-top: 20px; }
+.session-history-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.session-history-search { display: flex; flex: 1; align-items: center; gap: 8px; min-width: min(100%, 220px); min-height: 44px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface); color: var(--muted); }
+.session-history-search svg { flex-shrink: 0; }
+.session-history-search input { width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.session-history-search:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+.session-history-search input:focus { outline: none; }
+.session-history-search input::placeholder { color: var(--muted); }
+.session-history-count { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
+.session-history-more { margin-top: 16px; }
+.session-history-more span { font-weight: 400; }
+@media (max-width: 760px) {
+  .session-history-search input { font-size: 16px; }
+  .session-history-toolbar .text-button, .session-history-more { min-height: 44px; }
+}

@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-09-10T20:12:08.365Z",
+  "image": "sha256:0a2e13abc111af3340bf65aac7d6fd59408c1ec019e1699647c76078708bbeda",
+  "manifest": "artifacts/ux-cohesion-installation-source-manifest.json",
+  "sourceFingerprint": "60193201012dff0ef7809878057ac5b702be2ca10d8b9e121491276006d67cc6",
+  "filesCompared": 372,
+  "mismatches": [],
+  "excludedFromImage": [
+    {
+      "path": ".env.example",
+      "reason": "Existing Docker ignore rule excludes environment files and templates."
+    }
+  ],
+  "operation": "Temporary networkless read-only container; no mounted data or running service changes."
+}

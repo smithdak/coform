@@ -36,7 +36,7 @@ test.beforeEach(async () => {
   apiUrl = `http://127.0.0.1:${address.port}`;
   app = await createApp({ database, serviceToken: randomUUID(), webOrigin: apiUrl, providersConfigured: false,
     sessionTokens: { [tokens.alex]: 'human-alex', [tokens.jordan]: 'human-jordan' },
-    webDistDir: resolve(dirname(fileURLToPath(import.meta.url)), '../apps/web/dist'),
+    webDistDir: process.env['COFORM_TEST_WEB_DIST'] ?? resolve(dirname(fileURLToPath(import.meta.url)), '../apps/web/dist'),
   });
 });
 
@@ -104,7 +104,7 @@ async function fillEvidence(page: Page, work: WorkItem, conditionVersion: string
   await expect(preview).toContainText('Ready for independent review.');
   // A mobile Work details dialog can contain this native artifact dialog. The
   // outer panel must not steal its last-to-first keyboard focus transition.
-  await preview.getByRole('button', { name: 'Download', exact: true }).focus();
+  await preview.getByRole('button', { name: 'Download original', exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(preview.getByRole('button', { name: 'Close dialog', exact: true })).toBeFocused();
   await preview.getByRole('button', { name: 'Close dialog', exact: true }).click();
@@ -142,11 +142,50 @@ test('blocked deliverable explains decision eligibility and links to context and
     await guidance.scrollIntoViewIfNeeded();
     await expect(guidance).toBeVisible();
     await expect(panel.getByRole('textbox', { name: 'Reason', exact: true })).toHaveCount(0);
-    await jordan.screenshot({ path: `artifacts/screenshots/ux-work-decision-ineligible-${viewport.label}.png` });
+    await jordan.screenshot({ path: `artifacts/screenshots/ux-unified-work-decision-ineligible-${viewport.label}.png` });
     await panel.getByRole('button', { name: 'Review work status', exact: true }).click();
     await expect(panel.getByRole('region', { name: 'Work settings', exact: true })).toBeFocused();
     await expect(panel.getByRole('combobox', { name: 'Status', exact: true })).toHaveValue('blocked');
   }
+  expect(errors).toEqual([]);
+});
+
+test('task guidance opens the eligible condition, evidence and decision forms directly', async ({ browser }) => {
+  const errors: string[] = [];
+  const alex = await login(await browser.newContext({ viewport: { width: 1440, height: 1000 } }), tokens.alex, errors);
+  const jordan = await login(await browser.newContext({ viewport: { width: 390, height: 844 } }), tokens.jordan, errors);
+  const { workItem, artifact, version } = await seedReview(alex);
+  const { workItem: proposed } = await command<{ workItem: WorkItem }>(alex, `${engagementPath}/work-items`, 'POST', {
+    title: 'Synthetic task needing condition selection', objective: 'Choose the already accepted synthetic condition.', assigneeId: 'human-alex',
+  });
+  await openWork(alex, proposed);
+  await alex.screenshot({ path: 'artifacts/screenshots/ux-unified-task-attention-desktop.png' });
+  await alex.getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Select conditions', exact: true }).click();
+  const selection = alex.getByRole('dialog', { name: 'Select conditions for this work', exact: true });
+  await expect(selection).toBeVisible();
+  await expect(selection.getByRole('checkbox')).not.toHaveCount(0);
+  await selection.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+  await openWork(alex, workItem);
+  await expect(alex.getByRole('region', { name: 'Next step', exact: true })).toContainText('Waiting for an independent reviewer');
+  await expect(alex.getByRole('region', { name: 'Next step', exact: true }).getByRole('button', { name: 'Record review evidence', exact: true })).toHaveCount(0);
+  await openWork(jordan, workItem);
+  const panel = jordan.locator('.work-detail');
+  const next = panel.getByRole('region', { name: 'Next step', exact: true });
+  await expect(next).toContainText('1 condition needs your review');
+  await jordan.screenshot({ path: 'artifacts/screenshots/ux-unified-task-attention-mobile.png' });
+  await next.getByRole('button', { name: 'Record review evidence', exact: true }).click();
+  await expect(panel.getByRole('combobox', { name: 'Business condition to review', exact: true })).toBeFocused();
+  await expect(panel.getByRole('button', { name: 'Record evidence', exact: true })).toBeDisabled();
+
+  await command(jordan, `/api/work-items/${workItem.id}/evidence`, 'POST', {
+    artifactVersionId: artifact.id, requirementVersion: version.id, environment: 'Isolated exact text review', evaluatorVersion: 'human-review@1', result: 'passed', summary: observations,
+  });
+  await expect(next).toContainText('A customer decision is needed');
+  await next.getByRole('button', { name: 'Review customer decision', exact: true }).click();
+  await expect(panel.getByRole('combobox', { name: 'Decision', exact: true })).toBeFocused();
+  await expect(panel.getByRole('checkbox', { name: 'I accept this exact deliverable against all selected business conditions.', exact: true })).not.toBeChecked();
+  await expect(panel.getByRole('button', { name: 'Record decision', exact: true })).toBeDisabled();
   expect(errors).toEqual([]);
 });
 
@@ -188,7 +227,7 @@ test('evidence lost-response recovery keeps notes across close and replays one e
     await expect(panel.getByRole('textbox', { name: 'What did you verify?', exact: true })).toHaveValue(observations);
     await expect(panel.getByRole('button', { name: 'Retry request', exact: true })).toBeEnabled();
     expect(commands).toHaveLength(1);
-    await jordan.screenshot({ path: 'artifacts/screenshots/ux-work-evidence-recovery-mobile.png', fullPage: true });
+    await jordan.screenshot({ path: 'artifacts/screenshots/ux-unified-work-evidence-recovery-mobile.png', fullPage: true });
     await panel.getByRole('button', { name: 'Retry request', exact: true }).click();
     await expect(panel.locator('.work-command-recovery')).toHaveCount(0);
     expect(commands).toHaveLength(2);

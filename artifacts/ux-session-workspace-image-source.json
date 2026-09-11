@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-09-11T13:49:21.300Z",
+  "image": "sha256:c84f7099893b16c05491f34d4ae8c72fcf0be32134d18b719a431bbb0d3c7828",
+  "manifest": "artifacts/ux-session-workspace-source-manifest.json",
+  "sourceFingerprint": "dbc57b869a04974429317e685ec5a968c4f65ecc096e2278e733f4995d962ed3",
+  "filesCompared": 396,
+  "mismatches": [],
+  "excludedFromImage": [
+    {
+      "path": ".env.example",
+      "reason": "Existing Docker ignore rule excludes environment files and templates."
+    }
+  ],
+  "operation": "Temporary networkless read-only container; no mounted data or running service changes."
+}

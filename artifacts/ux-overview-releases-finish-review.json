@@ -1,0 +1,87 @@
+{
+  "verdict": {
+    "disposition": "ship",
+    "scope": "One bounded manual source and screenshot finish review of Overview, Releases, separate My work/Channels navigation, and complete session discovery.",
+    "summary": "The requested hierarchy is coherent at desktop and mobile sizes. Overview brings team tasks forward; Releases separates discovery from the exact next decision; bounded peer collections shorten navigation while retaining older destinations and pending responses. No material correction is indicated by the reviewed evidence.",
+    "direction": "Preserve Coform's warm-neutral Operate identity and established action, status, disclosure, and native-control vocabulary."
+  },
+  "evidence": {
+    "context_read": [
+      "/home/dakota/.codex/RTK.md",
+      "PRODUCT.md",
+      "DESIGN.md",
+      "docs/ux-overview-releases.md",
+      "/tmp/coform-impeccable/SKILL.md",
+      "/tmp/coform-impeccable/reference/craft-floor.md",
+      "/tmp/coform-impeccable/reference/operate.md",
+      "/tmp/pokefolio-impeccable/skill/reference/polish.md"
+    ],
+    "source_reviewed": [
+      "apps/web/src/Overview.tsx",
+      "apps/web/src/overview.css",
+      "apps/web/src/Delivery.tsx (release collection, candidate, and operation paths)",
+      "apps/web/src/releases.css",
+      "apps/web/src/WorkspaceNavigation.tsx",
+      "apps/web/src/MyWorkNavigation.tsx",
+      "apps/web/src/ChannelNavigation.tsx",
+      "apps/web/src/navigation-preview.ts",
+      "apps/web/src/workspace-navigation.css",
+      "apps/web/src/SessionLanding.tsx",
+      "apps/web/src/session-history.css"
+    ],
+    "reviewed_surfaces": [
+      {
+        "surface": "Overview",
+        "assessment": "Queues, six prioritized open tasks, readable ownership/status, actual activity and the secondary execution disclosure have clear order. Mobile wraps task titles and stacks activity while preserving usable controls. The mobile work-detail capture shows a readable next step and explicit close control.",
+        "captures": [
+          "artifacts/screenshots/ux-overview-releases-overview-desktop.png",
+          "artifacts/screenshots/ux-overview-releases-overview-mobile.png",
+          "artifacts/screenshots/ux-overview-releases-overview-activity-mobile.png",
+          "artifacts/screenshots/ux-overview-releases-overview-installation-mobile.png",
+          "artifacts/screenshots/ux-overview-releases-overview-task-mobile.png"
+        ]
+      },
+      {
+        "surface": "Releases",
+        "assessment": "Current staging, Candidates and History are distinct searchable collections. Lists scan cleanly at both sizes. A selected active result leads with inspection, while source distinguishes uncertain reconciliation, pending execution, historical results and missing candidate prerequisites. Exact receipts remain disclosed and authorization remains a separate human decision.",
+        "captures": [
+          "artifacts/screenshots/ux-overview-releases-current-1440.png",
+          "artifacts/screenshots/ux-overview-releases-current-390.png",
+          "artifacts/screenshots/ux-overview-releases-result-1440.png",
+          "artifacts/screenshots/ux-overview-releases-result-390.png",
+          "artifacts/screenshots/ux-overview-releases-candidates-1440.png",
+          "artifacts/screenshots/ux-overview-releases-candidates-390.png"
+        ]
+      },
+      {
+        "surface": "Sidebar and session history",
+        "assessment": "My work and Channels read as peer sections. Three-row previews, full-history access, explicit channel expansion and collapsed inactive mobile collections bound navigation growth. Attention uses words and a persistent section count. Full history exposes searchable long titles with progressive rows; administration remains separately reachable.",
+        "captures": [
+          "artifacts/screenshots/ux-overview-releases-sidebar-1440.png",
+          "artifacts/screenshots/ux-overview-releases-sidebar-1024.png",
+          "artifacts/screenshots/ux-overview-releases-sidebar-390.png",
+          "artifacts/screenshots/ux-overview-releases-navigation-attention-1440.png",
+          "artifacts/screenshots/ux-overview-releases-navigation-attention-390.png",
+          "artifacts/screenshots/ux-overview-releases-all-sessions-1440.png",
+          "artifacts/screenshots/ux-overview-releases-all-sessions-1024.png",
+          "artifacts/screenshots/ux-overview-releases-all-sessions-390.png"
+        ]
+      }
+    ],
+    "baseline_comparison": "The baseline Overview desktop, Releases desktop and navigation mobile images were opened only as before-change evidence. Their larger cards and nested my-work channel structure were not mistaken for current source.",
+    "functional_evidence_read": "The current overview-refinement, releases-overview and sidebar-collections test sources were read. artifacts/ux-overview-releases-browser-initial.json records all 9 integrated cases passing with zero unexpected, skipped or flaky results. Assertions include queue routes, focus restoration, explicit unsubmitted authorization, blocked release writes, progressive discovery, selected-item retention and unchanged allowance."
+  },
+  "findings": [],
+  "smallest_coherent_fix_batch": {
+    "action": "None required for the reviewed refinement.",
+    "changes": [],
+    "confirmation": "No visual correction round is needed. Continue the parent's remaining delivery checks without an additional aesthetic polish loop."
+  },
+  "limits": {
+    "release_truth": "Release presentation evidence is explicitly synthetic GET-only projection data. It establishes UI reading and review entry behavior, not installed promotion, source integration, preview access creation or customer acceptance.",
+    "session_truth": "Attention evidence comes from the separate injected native approval test. It does not establish a live installed provider turn or subscription conformance.",
+    "accessibility": "Source and captures support legible hierarchy, labeled states, native controls and mobile control sizing; the supplied browser assertions cover specific focus and overflow paths. This manual review does not establish full contrast, screen-reader, zoom, mobile-keyboard or whole-product accessibility compliance.",
+    "automation": "The Impeccable context runner and detector were already unavailable for this session and were not retried. No detector clearance or automated craft score is claimed.",
+    "work_performed": "Read-only source, test-report and image inspection plus this report. This reviewer did not edit application source, start a browser, rerun tests or perform domain actions."
+  }
+}

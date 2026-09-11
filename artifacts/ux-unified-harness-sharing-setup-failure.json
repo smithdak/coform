@@ -1,0 +1,152 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/harness-sharing.spec.ts",
+      "--reporter=json",
+      "--output=/tmp/coform-unified-harness-sharing-results"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/coform-unified-harness-sharing-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "harness-sharing.spec.ts",
+      "file": "harness-sharing.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "an explicitly linked session shares automatic progress and its opted-in response after its owner leaves",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 120158,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 120000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 120000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 120000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/harness-sharing.spec.ts",
+                        "column": 31,
+                        "line": 61
+                      },
+                      "message": "Error: page.waitForResponse: Test timeout of 120000ms exceeded.\n\n  59 |     await createTask.getByRole('textbox', { name: 'Task title', exact: true }).fill(taskTitle);\n  60 |     await createTask.getByRole('textbox', { name: 'Objective', exact: true }).fill('Read the explicitly shared fixture response. A session result does not accept or complete this task.');\n> 61 |     const createdTask = owner.waitForResponse(response => new URL(response.url()).pathname === `${scopePath}/work-items` && response.request().method() === 'POST');\n     |                               ^\n  62 |     await createTask.getByRole('button', { name: 'Create task', exact: true }).click();\n  63 |     const taskResponse = await createdTask; expect(taskResponse.status()).toBe(201);\n  64 |     const { workItem } = await taskResponse.json() as { workItem: WorkItem };\n    at /home/dakota/projects/coform/e2e/harness-sharing.spec.ts:61:31"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T21:11:52.925Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-unified-harness-sharing-results/harness-sharing-an-explici-a4a60-onse-after-its-owner-leaves/test-failed-2.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-unified-harness-sharing-results/harness-sharing-an-explici-a4a60-onse-after-its-owner-leaves/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-unified-harness-sharing-results/harness-sharing-an-explici-a4a60-onse-after-its-owner-leaves/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-unified-harness-sharing-results/harness-sharing-an-explici-a4a60-onse-after-its-owner-leaves/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "8765948d63523a71e513-66f59e4b6976d7872f9c",
+          "file": "harness-sharing.spec.ts",
+          "line": 35,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-10T21:11:52.473Z",
+    "duration": 121099.97399999999,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

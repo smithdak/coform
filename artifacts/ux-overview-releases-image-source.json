@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-09-11T14:43:32.443Z",
+  "image": "sha256:04f1146bcfd9a388855c4d4b78210425dac7837128462b303b09c1d0d517ba9f",
+  "manifest": "artifacts/ux-overview-releases-source-manifest.json",
+  "sourceFingerprint": "6aa3eb1887e651b1aebe94835b205e44fd48d3f4621782aa5f9f7feb3d13eab9",
+  "filesCompared": 407,
+  "mismatches": [],
+  "excludedFromImage": [
+    {
+      "path": ".env.example",
+      "reason": "Existing Docker ignore rule excludes environment files and templates."
+    }
+  ],
+  "operation": "Temporary networkless read-only container; no mounted data or running service changes."
+}

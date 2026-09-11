@@ -15,8 +15,8 @@ describe('dependency plan review helpers', () => {
     const html = renderToStaticMarkup(<><Modal title="Work review" onClose={() => undefined}><Modal title="Exact plan review" onClose={() => undefined}>Selected conditions</Modal></Modal></>);
     const ids = [...html.matchAll(/aria-labelledby="([^"]+)"/g)].map((match) => match[1]!);
     expect(ids).toHaveLength(2); expect(new Set(ids).size).toBe(2);
-    expect(html).toContain(`<h2 id="${ids[0]}">Work review</h2>`);
-    expect(html).toContain(`<h2 id="${ids[1]}">Exact plan review</h2>`);
+    const headings = [...html.matchAll(/<h2 id="([^"]+)"[^>]*>([^<]+)<\/h2>/g)].map(match => ({ id: match[1], title: match[2] }));
+    expect(headings).toEqual([{ id: ids[0], title: 'Work review' }, { id: ids[1], title: 'Exact plan review' }]);
   });
   it('compares exact edges without treating reorder or duplicates as newly added work', () => {
     expect(dependencyDiff(['a', 'b'], ['b', 'c', 'c'])).toEqual({ added: ['c'], removed: ['a'], unchanged: ['b'] });

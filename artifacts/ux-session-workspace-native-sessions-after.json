@@ -1,0 +1,74 @@
+{
+  "kind": "read-only-native-session-continuity",
+  "startedAt": "2026-09-11T13:50:45.462485+00:00",
+  "scope": "Authorized Alex / Northstar sessions",
+  "normalizedFields": [
+    "session.pendingApprovalCount",
+    "session.pendingApprovalId"
+  ],
+  "privateContentSaved": false,
+  "providerRequests": 0,
+  "domainWriteRequests": 0,
+  "temporaryAuthenticationRevoked": true,
+  "sessionCount": 2,
+  "activeSessionCount": 0,
+  "sessions": [
+    {
+      "identitySha256": "48b0ed11e0b86c41a57662e21686aa5506ebf63dea6803247dc27db41e4dd6e1",
+      "status": "idle",
+      "revision": 1,
+      "eventCount": 0,
+      "approvalCount": 0,
+      "executionReceiptCount": 0,
+      "completeEventHistoryRead": true,
+      "detailPagesSha256": "e4967da42d4bbc7b4d16cbb63ad891f68f14625250a708358fecbe3baa00c469",
+      "sessionSha256": "a20ba6b62b7950bb20aff23825e75a5593f6bfd5d8efd6ded38903f1d1197018",
+      "eventsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "approvalsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "executionReceiptsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "persistedRecordSha256": "3ebe699eb05eaea2f85de4e40ee08b989114ff25099d0b8c2023ec207bfee7f4",
+      "persistedRecordBytesSha256": "734762da6155a56fede48963c3784680f3469d1312aae07450eca68bbf221afa",
+      "persistedEventsFilePresent": false,
+      "persistedEventsBytesSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "identitySha256": "83fcbbcb0be00d1ddf05d2484bd1870c2b26c87d16c35408eb844fe758ee2b26",
+      "status": "failed",
+      "revision": 3,
+      "eventCount": 3,
+      "approvalCount": 0,
+      "executionReceiptCount": 1,
+      "completeEventHistoryRead": true,
+      "detailPagesSha256": "ed569f40a15bf2bf06c20bfadd4c35a365a81b5117ea668ab04b8721dcfef0f5",
+      "sessionSha256": "8e90c5ac9eac639252ebe7e77792caf7db08ca405c77d022117afa2a394b1db0",
+      "eventsSha256": "c3618a315ccd2b7d95eb0e30efcd834522c01476a615d5aaf15fcd487e7c703c",
+      "approvalsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "executionReceiptsSha256": "fcb34b935d75aac60963a6bbd3d7e928d43663893de2b4872fbaf10734e61ae1",
+      "persistedRecordSha256": "d7f85de2a6132f3a736fb603636e3f8e415fe1a94ec026e5dd6ed7c746b68191",
+      "persistedRecordBytesSha256": "fb013d8b4152269599440beaa83e7b9897b66fadb35c3660ab29d03f7d3d6d9a",
+      "persistedEventsFilePresent": true,
+      "persistedEventsBytesSha256": "bd8bf1a7fe3692ffa80ce743c96bec35cf8f0d197af1a1050b5bccdcc2c0d1ec"
+    }
+  ],
+  "normalizedListSha256": "172b66f263221aea2037b01ade73119b27ec92515eaae0a969d74d68a80b558a",
+  "budget": {
+    "revision": 166,
+    "availableRuntimeSeconds": 480,
+    "availableGenerations": 1,
+    "activeReservations": 0,
+    "sha256": "b7ea1ea202f67b8594b5a4828407c6ede734c80d70bc30c5c344ddbf5cd0da29"
+  },
+  "stableDuringRead": true,
+  "comparison": {
+    "before": "artifacts/ux-session-workspace-native-sessions-before.json",
+    "equal": {
+      "sessionCount": true,
+      "activeSessionCount": true,
+      "normalizedListSha256": true,
+      "sessions": true,
+      "budget": true
+    }
+  },
+  "finishedAt": "2026-09-11T13:50:45.566934+00:00",
+  "status": "passed"
+}

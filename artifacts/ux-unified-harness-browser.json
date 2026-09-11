@@ -1,0 +1,506 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/harness-work.spec.ts",
+      "--workers=1",
+      "--retries=0",
+      "--reporter=list,json",
+      "--output=/tmp/coform-unified-harness-results"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/coform-unified-harness-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "harness-work.spec.ts",
+      "file": "harness-work.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "a session streams into one persistent answer with complete child trace and an Inbox-linked exact approval",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8723,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T21:06:38.276Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-3173ce69c1e11e91a0cb",
+          "file": "harness-work.spec.ts",
+          "line": 58,
+          "column": 1
+        },
+        {
+          "title": "denial records no file effect, and interrupt stops a later turn while preserving its trace on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8322,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T21:06:47.204Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-dd06f5149e72d7f7d3c3",
+          "file": "harness-work.spec.ts",
+          "line": 106,
+          "column": 1
+        },
+        {
+          "title": "session setup returns from connections with its draft and keyboard focus at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1749,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T21:06:55.538Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-4dd0488b698a56fa3925",
+          "file": "harness-work.spec.ts",
+          "line": 138,
+          "column": 3
+        },
+        {
+          "title": "session setup returns from connections with its draft and keyboard focus at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2366,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T21:06:57.296Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-50f7f7ad40dd3d399891",
+          "file": "harness-work.spec.ts",
+          "line": 138,
+          "column": 3
+        },
+        {
+          "title": "mobile session creation returns focus to its retained request and retries the same command",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2558,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T21:06:59.670Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-e8460a7c15adfb520323",
+          "file": "harness-work.spec.ts",
+          "line": 168,
+          "column": 1
+        },
+        {
+          "title": "an unfinished approval answer survives switching away without sending a decision",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5006,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T21:07:02.237Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-2b59f5c74ed5cd1aadbe",
+          "file": "harness-work.spec.ts",
+          "line": 205,
+          "column": 1
+        },
+        {
+          "title": "My work switches private sessions in one channel and retains unsent prompts at 1440px",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 17317,
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Your sessions', exact: true }).locator('.session-list-item').filter({ has: getByRole('dialog', { name: 'Your sessions', exact: true }).getByText('First private draft 7f553b36', { exact: true }) })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Your sessions', exact: true }).locator('.session-list-item').filter({ has: getByRole('dialog', { name: 'Your sessions', exact: true }).getByText('First private draft 7f553b36', { exact: true }) })\u001b[22m\n\n    at select (/home/dakota/projects/coform/e2e/harness-work.spec.ts:242:108)\n    at /home/dakota/projects/coform/e2e/harness-work.spec.ts:248:5",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/harness-work.spec.ts",
+                      "column": 108,
+                      "line": 242
+                    },
+                    "snippet": "  240 |     const select = async (title: string) => {\n  241 |       await chooser.click(); await expect(search).toBeFocused(); await search.fill(title);\n> 242 |       await dialog.locator('.session-list-item').filter({ has: dialog.getByText(title, { exact: true }) }).click();\n      |                                                                                                            ^\n  243 |       await expect(dialog).toHaveCount(0); await expect(page.locator('.session-header-copy h2')).toHaveText(title);\n  244 |     };\n  245 |     await expect(page.locator('#workspace-heading')).toHaveText('# my-work');"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/harness-work.spec.ts",
+                        "column": 108,
+                        "line": 242
+                      },
+                      "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Your sessions', exact: true }).locator('.session-list-item').filter({ has: getByRole('dialog', { name: 'Your sessions', exact: true }).getByText('First private draft 7f553b36', { exact: true }) })\u001b[22m\n\n\n  240 |     const select = async (title: string) => {\n  241 |       await chooser.click(); await expect(search).toBeFocused(); await search.fill(title);\n> 242 |       await dialog.locator('.session-list-item').filter({ has: dialog.getByText(title, { exact: true }) }).click();\n      |                                                                                                            ^\n  243 |       await expect(dialog).toHaveCount(0); await expect(page.locator('.session-header-copy h2')).toHaveText(title);\n  244 |     };\n  245 |     await expect(page.locator('#workspace-heading')).toHaveText('# my-work');\n    at select (/home/dakota/projects/coform/e2e/harness-work.spec.ts:242:108)\n    at /home/dakota/projects/coform/e2e/harness-work.spec.ts:248:5"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T21:07:08.506Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-unified-harness-results/harness-work-My-work-switc-5cc84-ns-unsent-prompts-at-1440px/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-unified-harness-results/harness-work-My-work-switc-5cc84-ns-unsent-prompts-at-1440px/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-unified-harness-results/harness-work-My-work-switc-5cc84-ns-unsent-prompts-at-1440px/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/harness-work.spec.ts",
+                    "column": 108,
+                    "line": 242
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-5b21fd468fabc32f4b88",
+          "file": "harness-work.spec.ts",
+          "line": 231,
+          "column": 3
+        },
+        {
+          "title": "My work switches private sessions in one channel and retains unsent prompts at 390px",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 18266,
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Your sessions', exact: true }).locator('.session-list-item').filter({ has: getByRole('dialog', { name: 'Your sessions', exact: true }).getByText('First private draft b0b3e8ff', { exact: true }) })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Your sessions', exact: true }).locator('.session-list-item').filter({ has: getByRole('dialog', { name: 'Your sessions', exact: true }).getByText('First private draft b0b3e8ff', { exact: true }) })\u001b[22m\n\n    at select (/home/dakota/projects/coform/e2e/harness-work.spec.ts:242:108)\n    at /home/dakota/projects/coform/e2e/harness-work.spec.ts:248:5",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/harness-work.spec.ts",
+                      "column": 108,
+                      "line": 242
+                    },
+                    "snippet": "  240 |     const select = async (title: string) => {\n  241 |       await chooser.click(); await expect(search).toBeFocused(); await search.fill(title);\n> 242 |       await dialog.locator('.session-list-item').filter({ has: dialog.getByText(title, { exact: true }) }).click();\n      |                                                                                                            ^\n  243 |       await expect(dialog).toHaveCount(0); await expect(page.locator('.session-header-copy h2')).toHaveText(title);\n  244 |     };\n  245 |     await expect(page.locator('#workspace-heading')).toHaveText('# my-work');"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/harness-work.spec.ts",
+                        "column": 108,
+                        "line": 242
+                      },
+                      "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Your sessions', exact: true }).locator('.session-list-item').filter({ has: getByRole('dialog', { name: 'Your sessions', exact: true }).getByText('First private draft b0b3e8ff', { exact: true }) })\u001b[22m\n\n\n  240 |     const select = async (title: string) => {\n  241 |       await chooser.click(); await expect(search).toBeFocused(); await search.fill(title);\n> 242 |       await dialog.locator('.session-list-item').filter({ has: dialog.getByText(title, { exact: true }) }).click();\n      |                                                                                                            ^\n  243 |       await expect(dialog).toHaveCount(0); await expect(page.locator('.session-header-copy h2')).toHaveText(title);\n  244 |     };\n  245 |     await expect(page.locator('#workspace-heading')).toHaveText('# my-work');\n    at select (/home/dakota/projects/coform/e2e/harness-work.spec.ts:242:108)\n    at /home/dakota/projects/coform/e2e/harness-work.spec.ts:248:5"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T21:07:26.453Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-unified-harness-results/harness-work-My-work-switc-e1949-ins-unsent-prompts-at-390px/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-unified-harness-results/harness-work-My-work-switc-e1949-ins-unsent-prompts-at-390px/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-unified-harness-results/harness-work-My-work-switc-e1949-ins-unsent-prompts-at-390px/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/harness-work.spec.ts",
+                    "column": 108,
+                    "line": 242
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-2691bddf718dab919e4e",
+          "file": "harness-work.spec.ts",
+          "line": 231,
+          "column": 3
+        },
+        {
+          "title": "task sharing starts with progress only and retains an exact change before unlinking future turns",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3879,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T21:07:46.680Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-ad9e0926c268c30bc28f",
+          "file": "harness-work.spec.ts",
+          "line": 272,
+          "column": 1
+        },
+        {
+          "title": "sessions stay private to their owner and Settings reports the injected sign-in state without starting execution",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4982,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T21:07:50.732Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5319d2dee3186a23460-09fcd304096ab8a20956",
+          "file": "harness-work.spec.ts",
+          "line": 312,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-10T21:06:37.928Z",
+    "duration": 75445.088,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

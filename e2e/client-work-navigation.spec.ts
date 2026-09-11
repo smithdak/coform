@@ -1,12 +1,12 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import type { AttentionItem, Channel, MessageRevision, WorkItem } from '../packages/contracts/src/index.js';
+import type { ArtifactVersion, AttentionItem, Channel, MessageRevision, WorkItem } from '../packages/contracts/src/index.js';
 
 // These cases create human-only fixture records. Never silently target installed data.
 const enabled = process.env['COFORM_TEST_CLIENT_WORK'] === '1';
 const accessPath = process.env['COFORM_TEST_ACCESS_FILE'];
-test.skip(!enabled || !accessPath, 'Requires the isolated client/Team/Work fixture and its explicit access file.');
+test.skip(!enabled || !accessPath, 'Requires the isolated client workspace fixture and its explicit access file.');
 const access = enabled && accessPath ? JSON.parse(await readFile(accessPath, 'utf8')) as { fixture: boolean; url: string; tokens: { alex: string; jordan: string } } : undefined;
 const northstar = '/api/engagements/eng-northstar';
 const channels = (page: Page) => page.getByRole('dialog', { name: 'Channels', exact: true });
@@ -43,7 +43,7 @@ async function navigation(page: Page) {
   }
 }
 async function teamLink(page: Page, label: string) {
-  await navigation(page); await page.getByRole('navigation', { name: 'Team navigation', exact: true }).getByRole('link', { name: new RegExp(`^${label}(?:\\s|$)`) }).click();
+  await navigation(page); await page.getByRole('navigation', { name: 'Workspace pages', exact: true }).getByRole('link', { name: new RegExp(`^${label}(?:\\s|$)`) }).click();
 }
 async function manageChannels(page: Page) { await navigation(page); await page.getByRole('button', { name: 'Manage channels', exact: true }).click(); await expect(channels(page)).toBeVisible(); }
 async function command<T>(request: APIRequestContext, path: string, body: unknown, method = 'POST'): Promise<T> {
@@ -51,19 +51,27 @@ async function command<T>(request: APIRequestContext, path: string, body: unknow
   expect(response.ok(), `${method} ${path} returned ${response.status()}`).toBe(true); return response.json() as Promise<T>;
 }
 
-test('client rail and Team / Work keep the selected client clear on desktop and mobile', async ({ page }) => {
+test('one persistent sidebar keeps My work, shared pages, channels, and the selected client clear', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 }); const finish = await signIn(page);
   const rail = page.getByRole('navigation', { name: 'Client spaces', exact: true });
   const sidebar = page.getByRole('complementary', { name: 'Client navigation', exact: true });
   const railBounds = await rail.boundingBox(); const sidebarBounds = await sidebar.boundingBox();
   expect(railBounds!.x).toBe(0); expect(railBounds!.x + railBounds!.width).toBeLessThanOrEqual(sidebarBounds!.x + 1);
   await expect(rail.getByRole('link', { name: /Northstar.*client space/i })).toHaveAttribute('aria-current', 'page');
-  for (const label of ['Overview', 'Inbox', 'Tasks', 'Documents', 'Releases']) await expect(page.getByRole('navigation', { name: 'Team navigation' }).getByRole('link', { name: new RegExp(`^${label}(?:\\s|$)`) })).toBeVisible();
-  await page.screenshot({ path: 'artifacts/screenshots/client-team-desktop.png', fullPage: true });
-  await page.getByRole('navigation', { name: 'Client areas' }).getByRole('link', { name: 'Work', exact: true }).click();
-  await expect(page.getByRole('navigation', { name: 'Work navigation' }).getByRole('link', { name: 'Sessions', exact: true })).toBeVisible();
-  await expect(page.locator('#workspace-heading')).toHaveText('Work');
-  await page.getByRole('navigation', { name: 'Client areas' }).getByRole('link', { name: 'Team', exact: true }).click();
+  for (const label of ['Overview', 'Inbox', 'Tasks', 'Documents', 'Engineering & builds', 'Releases']) await expect(page.getByRole('navigation', { name: 'Workspace pages' }).getByRole('link', { name: new RegExp(`^${label}(?:\\s|$)`) })).toBeVisible();
+  await page.screenshot({ path: 'artifacts/screenshots/ux-overview-releases-workspace-navigation-desktop.png', fullPage: true });
+  await page.getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: 'My work home', exact: true }).click();
+  await expect(page.locator('#workspace-heading')).toHaveText('My work');
+  await expect(sidebar).toHaveCount(1);
+  await expect(page.getByRole('complementary', { name: 'Work sessions', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Client areas', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Workspace pages', exact: true }).getByRole('link', { name: 'Tasks', exact: true })).toBeVisible();
+  const allChannels = page.getByRole('button', { name: /^Show all \d+ channels$/ });
+  if (await allChannels.isVisible()) await allChannels.click();
+  await expect(page.getByRole('navigation', { name: 'Channels', exact: true }).getByRole('link', { name: 'general', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What do you want to work on?', exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Your sessions', exact: true })).toHaveCount(0);
+  await teamLink(page, 'Overview');
   await expect(page.locator('#workspace-heading')).toHaveText('Overview');
   await rail.getByRole('link', { name: /Cedar.*client space/i }).click();
   await expect(rail.getByRole('link', { name: /Cedar.*client space/i })).toHaveAttribute('aria-current', 'page');
@@ -73,15 +81,67 @@ test('client rail and Team / Work keep the selected client clear on desktop and 
   await page.setViewportSize({ width: 390, height: 844 }); await navigation(page);
   await expect(rail).toBeVisible(); await expect(sidebar).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: 'artifacts/screenshots/client-team-mobile.png', fullPage: true });
+  await page.screenshot({ path: 'artifacts/screenshots/ux-overview-releases-workspace-navigation-mobile.png', fullPage: true });
   await rail.getByRole('link', { name: /Northstar.*client space/i }).click();
   await expect(page.locator('#workspace-heading')).toHaveText('Overview');
   await expect(page.getByRole('button', { name: 'Open navigation', exact: true })).toHaveAttribute('aria-expanded', 'false');
-  await navigation(page); await page.getByRole('navigation', { name: 'Client areas' }).getByRole('link', { name: 'Work', exact: true }).click();
-  await expect(page.locator('#workspace-heading')).toHaveText('Work');
-  await navigation(page); await page.getByRole('navigation', { name: 'Client areas' }).getByRole('link', { name: 'Team', exact: true }).click();
+  await navigation(page); await page.getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: 'My work home', exact: true }).click();
+  await expect(page.locator('#workspace-heading')).toHaveText('My work');
+  await expect(page.getByRole('navigation', { name: 'Client areas', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'What do you want to work on?', exact: true })).toBeVisible();
+  await teamLink(page, 'Overview');
   await expect(page.locator('#workspace-heading')).toHaveText('Overview');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await finish();
+});
+
+test('a deliverable opens as readable files and returns focus after close on desktop and mobile', async ({ page }) => {
+  const finish = await signIn(page);
+  const title = `Fixture file inventory ${randomUUID().slice(0, 8)}`;
+  const { workItem } = await command<{ workItem: WorkItem }>(page.request, `${northstar}/work-items`, { title, objective: 'Inspect a synthetic file inventory without running a build or provider.', assigneeId: 'human-alex', inputArtifactIds: [] });
+  const files = [{ path: 'index.html', digest: 'a'.repeat(64), byteLength: 691 }, { path: 'site.css', digest: 'b'.repeat(64), byteLength: 537 }];
+  const body = JSON.stringify(files);
+  const { artifact } = await command<{ artifact: ArtifactVersion }>(page.request, `${northstar}/artifacts`, { workItemId: workItem.id, expectedRevision: workItem.revision, body, mediaType: 'application/vnd.coform.build-manifest+json' });
+  for (const viewport of [{ label: 'desktop', width: 1440, height: 1000 }, { label: 'mobile', width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto(`/?engagement=eng-northstar&view=board#work=${workItem.id}`);
+    const opener = page.getByRole('button', { name: 'Read deliverable', exact: true });
+    await opener.click();
+    const dialog = page.getByRole('dialog', { name: title, exact: true });
+    await expect(dialog.getByRole('heading', { name: title, exact: true })).toBeFocused();
+    await expect(dialog.getByRole('region', { name: 'Built files', exact: true })).toContainText('2 files');
+    await expect(dialog.locator('.deliverable-files li')).toHaveCount(2);
+    await expect(dialog.locator('.artifact-reader-content')).toContainText('File contents are not included in this record.');
+    await expect(dialog.locator('pre:visible')).toHaveCount(0);
+    expect(await dialog.locator('.artifact-reader-content').evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);
+    const contrast = await dialog.locator('.deliverable-explanation').evaluate(element => {
+      const channels = (value: string) => value.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+      const luminance = (rgb: number[]) => rgb.map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4).reduce((total, value, index) => total + value * [.2126, .7152, .0722][index]!, 0);
+      let background = element;
+      while (getComputedStyle(background).backgroundColor === 'rgba(0, 0, 0, 0)' && background.parentElement) background = background.parentElement;
+      const values = [luminance(channels(getComputedStyle(element).color)), luminance(channels(getComputedStyle(background).backgroundColor))].sort((a, b) => b - a);
+      return (values[0]! + .05) / (values[1]! + .05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+    if (viewport.label === 'mobile') for (const control of [dialog.getByRole('button', { name: 'Close dialog', exact: true }), dialog.getByRole('button', { name: 'Download original', exact: true }), dialog.locator('.artifact-reader-details > summary')]) expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    await page.screenshot({ path: `artifacts/screenshots/unified-deliverable-${viewport.label}.png`, fullPage: true });
+    await dialog.getByText('Version details & original source', { exact: true }).click();
+    await expect(dialog.locator('.artifact-reader-details')).toContainText(artifact.digest);
+    await dialog.getByText('Read original JSON', { exact: true }).click();
+    await expect(dialog.locator('.artifact-reader-source code')).toHaveText(body);
+    const downloadPromise = page.waitForEvent('download');
+    const downloadButton = dialog.getByRole('button', { name: 'Download original', exact: true });
+    await downloadButton.click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe(`${title}-v${artifact.revision}.json`);
+    expect(await readFile((await download.path())!, 'utf8')).toBe(body);
+    await downloadButton.focus(); await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name: 'Close dialog', exact: true })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0); await expect(opener).toBeFocused();
+    expect(new URL(page.url()).hash).toContain(workItem.id);
+  }
   await finish();
 });
 
@@ -109,6 +169,12 @@ test('a channel save recovers once and archive / restore preserves read-only his
     await channels(page).getByRole('button', { name: 'Retry same change', exact: true }).click();
     await expect(channels(page).getByText('Channel created.', { exact: true })).toBeVisible();
     expect(sent).toHaveLength(2); expect(sent[1]).toEqual(sent[0]); expect(ids[1]).toBe(ids[0]);
+    await channels(page).getByRole('searchbox', { name: 'Search channels', exact: true }).fill(`missing-${title}`);
+    await expect(channels(page).getByRole('heading', { name: 'No matching channels', exact: true })).toBeVisible();
+    await channels(page).getByRole('button', { name: 'Clear search', exact: true }).click();
+    await expect(channels(page).getByRole('searchbox', { name: 'Search channels', exact: true })).toBeFocused();
+    await channels(page).getByRole('searchbox', { name: 'Search channels', exact: true }).fill(title);
+    await expect(channels(page).locator('.channel-manager-row')).toHaveCount(1);
     const records = await page.request.get(`${northstar}/channels`); const current = (await records.json() as { channels: Channel[] }).channels.filter(channel => channel.name === title);
     expect(current).toHaveLength(1); expect(current[0]?.memberIds).toEqual(['human-alex']);
     const other = await browser.newContext({ baseURL }); const jordan = await other.newPage();
@@ -124,12 +190,22 @@ test('a channel save recovers once and archive / restore preserves read-only his
     await message.getByRole('button', { name: 'Send message', exact: true }).click();
     await expect(message.getByText('The retained thread reply.', { exact: true })).toBeVisible();
     await manageChannels(page); await createdRow.getByRole('button', { name: 'Edit channel', exact: true }).click();
+    await channels(page).getByRole('button', { name: 'All channels', exact: true }).click();
+    await expect(createdRow.getByRole('button', { name: 'Edit channel', exact: true })).toBeFocused();
+    await createdRow.getByRole('button', { name: 'Edit channel', exact: true }).click();
     await channels(page).getByRole('textbox', { name: 'Channel name', exact: true }).fill(renamed);
     await channels(page).getByRole('button', { name: 'Save channel', exact: true }).click();
     const renamedRow = channels(page).locator('.channel-manager-row').filter({ has: page.getByRole('heading', { name: renamed, exact: true }) });
+    await expect(renamedRow.getByRole('button', { name: 'Edit channel', exact: true })).toBeFocused();
     await renamedRow.getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(channels(page).getByText(/Channel history stays available/)).toBeVisible();
     await channels(page).getByRole('button', { name: 'Archive channel', exact: true }).click();
+    await expect(renamedRow.getByRole('button', { name: 'Read channel history', exact: true })).toBeFocused();
+    await renamedRow.getByRole('button', { name: 'Edit channel', exact: true }).click();
+    await channels(page).getByRole('textbox', { name: 'Description', exact: true }).fill('Archived history with an updated description.');
+    await channels(page).getByRole('button', { name: 'Save channel', exact: true }).click();
+    await expect(channels(page).getByRole('button', { name: /^Archived \(/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(renamedRow.getByRole('button', { name: 'Edit channel', exact: true })).toBeFocused();
     await renamedRow.getByRole('button', { name: 'Read channel history', exact: true }).click();
     await expect(page.getByText('History stays readable after archive.', { exact: true })).toBeVisible();
     await expect(page.getByRole('textbox', { name: /^Message |^Write a reply$/ })).toHaveCount(0);
@@ -143,6 +219,7 @@ test('a channel save recovers once and archive / restore preserves read-only his
     await channels(page).getByRole('button', { name: /^Archived \(/ }).click();
     await renamedRow.getByRole('button', { name: 'Restore', exact: true }).click();
     await channels(page).getByRole('button', { name: 'Restore channel', exact: true }).click();
+    await expect(renamedRow.getByRole('button', { name: 'Open channel', exact: true })).toBeFocused();
     await renamedRow.getByRole('button', { name: 'Open channel', exact: true }).click();
     await expect(page.getByRole('textbox', { name: `Message ${renamed}`, exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -165,13 +242,29 @@ test('Inbox read state is personal while action and exact client / thread / work
     await expect(row(page, workItem.title).getByRole('button', { name: 'Mark unread', exact: true })).toBeVisible();
     await expect(row(page, workItem.title)).toContainText('Action needed from you');
     await page.getByRole('button', { name: /^Needs action(?:\s|$)/ }).click(); await expect(row(page, workItem.title)).toBeVisible();
-    await row(page, workItem.title).getByRole('button', { name: 'Open work', exact: true }).click();
+    await row(page, workItem.title).getByRole('button', { name: 'Open task', exact: true }).click();
     await expect(page.getByRole('complementary', { name: 'Work details', exact: true }).getByRole('heading', { name: workItem.title, exact: true })).toBeVisible();
     expect(new URL(page.url()).hash).toContain(workItem.id);
     await teamLink(page, 'Inbox');
     await page.getByRole('button', { name: /^All(?:\s|$)/ }).click();
     const mention = row(page, `Mention in ${channel.name}`);
     await expect(mention).toContainText(message.body); await expect(mention).toContainText('For your awareness');
+    await page.getByRole('button', { name: /^Unread(?:\s|$)/ }).click();
+    await mention.getByRole('button', { name: 'Mark read', exact: true }).click();
+    await expect(mention).toHaveCount(0);
+    await expect(page.getByRole('status').filter({ hasText: `Mention in ${channel.name} marked read.` })).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => document.activeElement?.matches('.inbox-read-button, .inbox-filters button[aria-pressed="true"]'))).toBe(true);
+    await page.getByRole('button', { name: /^Read(?:\s|$)/ }).click();
+    const readOrder = await page.locator('.inbox-read-button').evaluateAll(buttons => buttons.map(button => button.getAttribute('data-item-id')));
+    const mentionId = await mention.locator('.inbox-read-button').getAttribute('data-item-id');
+    const mentionIndex = readOrder.indexOf(mentionId); expect(mentionIndex).toBeGreaterThanOrEqual(0);
+    // Continue to the next visible update, or the preceding update at the end of the queue.
+    // Existing read items from other journeys can follow this mention.
+    const nextReadId = readOrder[mentionIndex + 1] ?? readOrder[mentionIndex - 1]; expect(nextReadId).toBeTruthy();
+    await mention.getByRole('button', { name: 'Mark unread', exact: true }).click();
+    await expect(mention).toHaveCount(0);
+    await expect(page.locator('.inbox-read-button:focus')).toHaveAttribute('data-item-id', nextReadId!);
+    await page.getByRole('button', { name: /^All(?:\s|$)/ }).click();
     await mention.getByRole('button', { name: 'Open thread', exact: true }).click();
     expect(new URL(page.url()).searchParams.get('channel')).toBe(channel.id);
     await expect(page.locator(`#message-${message.id}`)).toBeVisible(); await expect(page.locator(`#message-${message.id} .thread`)).toBeVisible();
@@ -179,7 +272,7 @@ test('Inbox read state is personal while action and exact client / thread / work
     await page.setViewportSize({ width: 390, height: 844 }); await teamLink(page, 'Inbox');
     await expect(row(page, workItem.title).getByRole('button', { name: 'Mark unread', exact: true })).toBeVisible();
     await expect.poll(() => page.locator('.navigation-columns').evaluate(element => element.getBoundingClientRect().right)).toBeLessThanOrEqual(0);
-    await page.screenshot({ path: 'artifacts/screenshots/client-inbox-mobile.png', fullPage: true });
+    await page.screenshot({ path: 'artifacts/screenshots/ux-unified-inbox-mobile.png', fullPage: true });
     await navigation(page); await page.getByRole('navigation', { name: 'Client spaces' }).getByRole('link', { name: /Cedar.*client space/i }).click();
     await teamLink(page, 'Inbox'); await expect(row(page, workItem.title)).toHaveCount(0); await expect(page.getByText(message.body, { exact: true })).toHaveCount(0);
     await navigation(page); await page.getByRole('navigation', { name: 'Client spaces' }).getByRole('link', { name: /Northstar.*client space/i }).click();
@@ -192,4 +285,40 @@ test('Inbox read state is personal while action and exact client / thread / work
     expect(state.runs.filter(run => run.workItemId === workItem.id)).toEqual([]);
     await finish(); await finishJordan();
   } finally { await other.close(); }
+});
+
+test('channel member search stays usable with a large team and preserves selected members', async ({ page }) => {
+  const finish = await signIn(page);
+  await page.route(url => url.pathname === `${northstar}/channels`, async route => {
+    if (route.request().method() !== 'GET') { await route.continue(); return; }
+    const response = await route.fetch();
+    const data = await response.json();
+    // Display-only expansion: no synthetic member is submitted to the API.
+    const template = data.members.find((member: { id: string }) => member.id === 'human-alex');
+    expect(template).toBeTruthy();
+    const additional = Array.from({ length: 12 }, (_, index) => ({ ...template, id: `display-member-${index}`, name: `Fixture member ${index}` }));
+    await route.fulfill({ response, json: { ...data, members: [...data.members, ...additional] } });
+  });
+  try {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await manageChannels(page);
+    await channels(page).getByRole('button', { name: 'Create channel', exact: true }).click();
+    const search = channels(page).getByRole('searchbox', { name: 'Find a member', exact: true });
+    await expect(search).toBeVisible();
+    expect((await search.boundingBox())!.width).toBeGreaterThan(250);
+    expect((await search.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+    await search.fill('Fixture member 9');
+    await channels(page).getByRole('checkbox', { name: /Fixture member 9/ }).check();
+    await search.fill('no matching member');
+    await expect(channels(page).getByText('No members match this search. Try another name or role.', { exact: true })).toBeVisible();
+    await search.fill('Fixture member 9');
+    await expect(channels(page).getByRole('checkbox', { name: /Fixture member 9/ })).toBeChecked();
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect((await search.boundingBox())!.width).toBeGreaterThan(250);
+    expect((await search.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await channels(page).getByRole('button', { name: 'All channels', exact: true }).click();
+    await expect(channels(page).getByRole('button', { name: 'Create channel', exact: true })).toBeFocused();
+    await finish();
+  } finally { await page.unrouteAll({ behavior: 'wait' }); }
 });

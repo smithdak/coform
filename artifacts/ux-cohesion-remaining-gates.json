@@ -1,0 +1,149 @@
+{
+  "status": "pending-account-holder-and-execution-authorization",
+  "observedAt": "2026-09-10T20:19:56.331Z",
+  "currentAllowance": {
+    "revision": 166,
+    "runtimeSeconds": 480,
+    "attempts": 1,
+    "generationLimit": 30,
+    "consumedGenerations": 29
+  },
+  "accountHolderAction": "Connect Claude through Settings > Agents & execution. Codex is already ready; do not import credentials or initiate another sign-in for it.",
+  "preparedLiveChecks": [
+    {
+      "provider": "codex",
+      "session": "Separate verification session in the registered project",
+      "runtimeSeconds": 30,
+      "prompt": "Do not read or change files or run tools. Reply only: COFORM CODEX CONNECTION VERIFIED.",
+      "expectedEvidence": [
+        "Actual provider response",
+        "Retained native session and trajectory identity",
+        "Confirmed stopped execution receipt",
+        "No approved tool or file operation"
+      ]
+    },
+    {
+      "provider": "claude",
+      "session": "Separate verification session in the registered project",
+      "runtimeSeconds": 30,
+      "prompt": "Do not read or change files or run tools. Reply only: COFORM CLAUDE CONNECTION VERIFIED.",
+      "expectedEvidence": [
+        "Actual provider response",
+        "Retained native session and trajectory identity",
+        "Confirmed stopped execution receipt",
+        "No approved tool or file operation"
+      ]
+    }
+  ],
+  "configuredStories": {
+    "files": [
+      "e2e/delivery.spec.ts",
+      "e2e/engineering.spec.ts"
+    ],
+    "engineeringFixturePath": "data/business-acceptance/fixture.json",
+    "boundary": "Use existing completed engineering stages where the exact stable binding permits. Do not reset Git or replay uncertain effects.",
+    "priorEstimatedRuntimeSeconds": 270,
+    "priorEstimatedAttempts": 2,
+    "currentOptInState": "Both unset. Navigation selectors updated; execution not run.",
+    "existingEngineeringStages": {
+      "record": "artifacts/ux-cohesion-engineering-existing-stages.json",
+      "stagesReused": 4,
+      "newAttempts": 0,
+      "newRuntimeSeconds": 0,
+      "stagingAccessTicketStillIssued": true,
+      "currentRecord": "artifacts/ux-cohesion-current-execution-readiness.json"
+    },
+    "deliveryRuntimeSeconds": 270,
+    "deliveryAttempts": 2
+  },
+  "reviewableAllowanceChange": {
+    "field": "generationLimit",
+    "before": 30,
+    "proposed": 33,
+    "newlyAddedAttempts": 3,
+    "totalAvailableAttemptsAfterChange": 4,
+    "runtimeLimitChange": false,
+    "moneyLimitChange": false,
+    "usageReset": false,
+    "reason": "At most two fresh native turns plus the earlier two-attempt configured-story estimate; current allowance has one attempt. Recheck exact current revision and already-completed stages before any save.",
+    "precondition": "Re-read current revision, usage, pending jobs and provider status immediately before any authorized save. Current snapshot has no ready task or active job that could automatically start against the added allowance."
+  },
+  "previousApprovalRejection": {
+    "record": "artifacts/ux-execution-gate-approval.json",
+    "reason": "Execution-enabled suite can consume remaining attempts and mutate shared persistent delivery records. No renewed authorization has been received."
+  },
+  "operationsExecuted": {
+    "providerTurns": 0,
+    "providerSignIns": 0,
+    "allowancePolicyChanges": 0,
+    "configuredExecutionStories": 0
+  },
+  "totalPlannedRuntimeSeconds": 330,
+  "totalPlannedAttempts": 4,
+  "nativeStartupFix": {
+    "originalFailure": "artifacts/ux-cohesion-native-start-failure.json",
+    "schemaEvidence": "artifacts/ux-cohesion-codex-protocol-schema.json",
+    "fixedValue": "workspace-write",
+    "liveRetest": "pending authorization"
+  },
+  "currentReadiness": {
+    "native": "artifacts/ux-cohesion-post-unified-native-readiness.json",
+    "execution": "artifacts/ux-cohesion-current-execution-readiness.json",
+    "providerStates": [
+      {
+        "provider": "codex",
+        "status": "ready"
+      },
+      {
+        "provider": "claude",
+        "status": "sign-in-required"
+      }
+    ],
+    "activeNativeSessions": 0,
+    "activeReservations": 0,
+    "readyTasks": 0,
+    "activeJobs": {
+      "activeDocumentRuns": 0,
+      "activeEngineeringJobs": 0,
+      "activeDeliveryJobs": 0
+    },
+    "nativeCheckedAt": "2026-09-10T21:49:49.127827+00:00",
+    "executionReadinessScope": "Existing configured execution snapshot is historical; re-read jobs and exact allowance immediately before any authorized execution."
+  },
+  "installedSource": {
+    "image": "sha256:ea69210a7dd47cb62d8971b196305a962e0ce97005dc76575f0f4304ce233c2c",
+    "sourceFingerprint": "e0f550bb6edf8084fd0e5a5b5a1abd131557daf61a4fa07b8026a25d2f8ce576",
+    "sourceFiles": 386,
+    "currentSourceMismatches": 0,
+    "checkpoint": "Unified workspace, private My work sessions, direct task attention, readable modals and linked progress are installed and verified.",
+    "verification": "artifacts/ux-unified-workspace-verification.json"
+  },
+  "executionBoundaries": {
+    "runtimeMeaning": "330 seconds is budgeted execution time, not total elapsed browser-check time.",
+    "nativePromptRuntimeSeconds": 30,
+    "nativeDefaultMustBeOverridden": 300,
+    "runConfiguredStoriesOnly": [
+      "e2e/delivery.spec.ts",
+      "e2e/engineering.spec.ts"
+    ],
+    "workers": 1,
+    "retries": 0,
+    "failureRecovery": "A browser timeout does not cancel durable delivery jobs. Inspect the original job and execution/stop receipts; never rerun the suite or reset Git to recover an uncertain operation.",
+    "deadlineEnforcement": "Native bridge plus independent process-group guardian; delivery worker deadline plus trusted container PID1 and host cleanup."
+  },
+  "priorInboxSource": {
+    "image": "sha256:0a2e13abc111af3340bf65aac7d6fd59408c1ec019e1699647c76078708bbeda",
+    "sourceFingerprint": "60193201012dff0ef7809878057ac5b702be2ca10d8b9e121491276006d67cc6",
+    "sourceFiles": 373,
+    "currentSourceMismatches": 0,
+    "checkpoint": "Verified Inbox checkpoint before the subsequent user-requested panel surface refinement."
+  },
+  "priorPanelSource": {
+    "image": "sha256:bd5361bd8799dcb83e950e95c82d30c610b259d746c8cba828361a86126e0d0b",
+    "sourceFingerprint": "97598dcbcd9a25c248bc8a94aa3fb1f416136614fdf603dbd14c292592100eb5",
+    "sourceFiles": 373,
+    "currentSourceMismatches": 0,
+    "checkpoint": "Verified installed right-panel distinction; retains the preceding Inbox/title changes.",
+    "verification": "artifacts/ux-panel-distinction-verification.json"
+  }
+}

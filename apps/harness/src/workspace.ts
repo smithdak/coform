@@ -1,6 +1,7 @@
 import { lstat, realpath } from 'node:fs/promises';
 import { captureNative } from './process.js';
 import { HarnessError } from './types.js';
+import { HarnessBranchesSchema, type HarnessBranches } from '@coform/contracts';
 
 export interface WorkspacePlan { rootPath: string; commonPath: string; baseCommit: string; path: string }
 type Capture = typeof captureNative;
@@ -11,9 +12,28 @@ async function identity(path: string, env: NodeJS.ProcessEnv, capture: Capture) 
   if (result.code !== 0 || !rootPath || !commonPath || !baseCommit || extra || !/^[a-f0-9]{40,64}$/.test(baseCommit)) throw unavailable();
   return { rootPath: await realpath(rootPath), commonPath: await realpath(commonPath), baseCommit };
 }
-export async function planWorkspace(rootPath: string, path: string, env: NodeJS.ProcessEnv, capture: Capture = captureNative): Promise<WorkspacePlan> {
+export async function workspaceBranches(rootPath: string, projectId: string, env: NodeJS.ProcessEnv, capture: Capture = captureNative): Promise<HarnessBranches> {
   const source = await identity(await realpath(rootPath), env, capture);
   if (source.rootPath !== await realpath(rootPath)) throw unavailable();
+  const result = await capture('git', ['-C', source.rootPath, 'for-each-ref', '--format=%(refname:strip=2)%00%(objectname)%00%(HEAD)', 'refs/heads/'], env);
+  if (result.code !== 0) throw unavailable();
+  const branches = result.stdout.split('\n').filter(Boolean).map(line => {
+    const [name, commit, head, extra] = line.split('\0');
+    if (!name || !commit || extra !== undefined) throw unavailable();
+    return { name, commit, current: head?.trim() === '*' };
+  });
+  const currentBranch = branches.find(branch => branch.current)?.name;
+  return HarnessBranchesSchema.parse({ projectId, branches, ...(currentBranch ? { currentBranch } : {}), headCommit: source.baseCommit });
+}
+export async function planWorkspace(rootPath: string, path: string, env: NodeJS.ProcessEnv, capture: Capture = captureNative, selection?: { branch: string; baseCommit: string }): Promise<WorkspacePlan> {
+  const source = await identity(await realpath(rootPath), env, capture);
+  if (source.rootPath !== await realpath(rootPath)) throw unavailable();
+  if (selection) {
+    const catalog = await workspaceBranches(rootPath, '', env, capture);
+    const branch = catalog.branches.find(branch => branch.name === selection.branch);
+    if (!branch || branch.commit !== selection.baseCommit) throw new HarnessError(409, 'BRANCH_CHANGED', 'The selected branch changed or is no longer available. Refresh the branches and review its current commit before creating a session.');
+    source.baseCommit = branch.commit;
+  }
   return { ...source, path };
 }
 export async function ensureWorkspace(plan: WorkspacePlan, env: NodeJS.ProcessEnv, capture: Capture = captureNative) {

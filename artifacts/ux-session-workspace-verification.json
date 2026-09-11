@@ -1,0 +1,387 @@
+{
+  "checkedAt": "2026-09-11T13:54:15.899871+00:00",
+  "status": "passed",
+  "scope": "September11 authorized navigation, My work session controls and compact engineering refinement; local installation complete.",
+  "image": "sha256:c84f7099893b16c05491f34d4ae8c72fcf0be32134d18b719a431bbb0d3c7828",
+  "sourceFingerprint": "dbc57b869a04974429317e685ec5a968c4f65ecc096e2278e733f4995d962ed3",
+  "sourceFiles": 397,
+  "checks": {
+    "fullSource": {
+      "packageTestsPassed": 849,
+      "setupChecksPassed": 3,
+      "skipped": 7,
+      "strictChecksAndBuildPackages": 16,
+      "phase": "Before bounded CSS/markup correction"
+    },
+    "finalWeb": {
+      "testsPassed": 144,
+      "strictBuild": "passed"
+    },
+    "isolatedBrowser": {
+      "uniquePassingScenarios": 16,
+      "initialPass": 14,
+      "correctedNavigationPass": 2,
+      "finalAffectedConfirmations": 4,
+      "confirmationOverlap": true
+    },
+    "installedBrowser": {
+      "flowsPassed": 4,
+      "screenshots": 14,
+      "recordsUnchanged": true,
+      "errors": 0,
+      "domainWrites": 0
+    },
+    "manualFinishReview": "F1 and F2 resolved; ship",
+    "imageSourceFilesCompared": 396,
+    "servedAssetsCompared": 28
+  },
+  "preserved": {
+    "nativeSessions": 2,
+    "nativeSessionDetailsEventsApprovalsReceiptsAndBytes": true,
+    "canonicalRevision": 4,
+    "acceptedArtifact": true,
+    "configurationHashes": 10,
+    "jobsAndReleases": true,
+    "unrelatedServices": 5,
+    "signInContinuity": true,
+    "allowance": {
+      "revision": 166,
+      "seconds": 480,
+      "attempts": 1,
+      "activeReservations": 0
+    },
+    "nativeBridge": {
+      "intendedIdleRestart": true,
+      "configurationAndProviderStateUnchanged": true
+    }
+  },
+  "cleanup": {
+    "fixtureStopped": true,
+    "fixturePortsClosed": [
+      3241,
+      3242
+    ],
+    "fixtureAccessFileRemoved": true,
+    "temporaryWorkspaceAuthenticationRevoked": true,
+    "verificationBrowsersClosed": true
+  },
+  "limits": [
+    "No live native provider turn or account sign-in performed. Codex catalog was read; Claude remains sign-in-required.",
+    "Native/Git protocol tests and injected-provider browser journeys are not live subscription conformance.",
+    "Engineering browser projections are synthetic GET-only rows; installed verification uses existing records and unsubmitted forms. No configured execution, integration or staging performed.",
+    "Seven environment-dependent source tests skipped; existing Vite large-chunk warning remains.",
+    "No automated Impeccable detector result or full accessibility certification claimed.",
+    "Initial browser HTTP-status test expectations and installed ambiguous-heading locator failures are preserved; fixes were in verification code. Initial transitional chat captures are diagnostic only.",
+    "Full source gate preceded the bounded CSS/markup correction; final web and affected-browser confirmations cover that batch."
+  ],
+  "reports": [
+    {
+      "path": "artifacts/ux-session-workspace-browser-initial.json",
+      "sha256": "fc385e77d3aca36fe417e12cfd21f64e3b511f79c6f60d48d3c90b3338443d1c"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-capture-confirmation.json",
+      "sha256": "c5347d0338dcae8049cfff4d97870731e21a6764bd353b252aad98067a51f9f2"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-finish-confirmation.json",
+      "sha256": "f4e3659d14ca7854a677107e798ca8bac5eb919f3eb390c812afdc0ba0b255d4"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-finish-review.json",
+      "sha256": "69716afa2bfbd086bf57733861201758568f47347d7003d19a5f027dbdff86a9"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-fixture-cleanup.json",
+      "sha256": "98d997d206c7a1d39323ef8d1578bf7e94347c1ad49a520630845db6bc17ccad"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-host-after.json",
+      "sha256": "71a103a28c8eaf6b54eec896a5a732f58d433a04d659137df54dea1baf154faa"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-host-before.json",
+      "sha256": "cea5b488a16319dfcc1d3eea5528654d311fdcf213d83a396c53871b208086b4"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-image-source.json",
+      "sha256": "7d8affad52d142cc0d0177fd26622e398325c46b2a454bd254e79a44025d38eb"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-installation-after.json",
+      "sha256": "51cb9b559616bed4aeb4f1549557b00a0f3a4751d52c722e8b23ff4c3fa31de4"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-installation-before.json",
+      "sha256": "1d249cd7f79a27fbcf1e5254a822e3207ffb3b74499deb10ecc071f7e08a33cf"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-installation-preapply.json",
+      "sha256": "620b4f861b850d023b5cae04251d0a0dd7cc109606010a809b2b789f7a4ad473"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-installation-verification.json",
+      "sha256": "c19de3495ae254e0fa306f30ed2166378ffb1c1789fc2c7e93993b355a9d37fb"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-installed-initial-locator.json",
+      "sha256": "c1e816b9fc6349fbb5429bbf0d359c0c8bc49757916b926a63a4c23e9899c97b"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-installed.json",
+      "sha256": "0a059e871f6bfc8383a681ea5a578668c762ffab982171db79003073a5f64285"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-landing-review-confirmation.json",
+      "sha256": "264b2e11064d2c1b572edf239524c1cd7f2e08f42b919f3c24f53752604fb1f5"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-native-after.json",
+      "sha256": "02925836c6dc2a0091823edba211715cd846c68aa917c2111dfdc35c31f425c4"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-native-before.json",
+      "sha256": "1470fd5a108fc1e0f7f01d1f74ba517938b9b37f9eeb54a4a02c23c9e86f735a"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-native-controls.json",
+      "sha256": "cf60804a71834c60064ce23be35f7b4cc40f742c52384909d8cf2b0ade2ff223"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-native-preapply.json",
+      "sha256": "a8b97e72b7d4bddd0974e451242ae0b1fdcacada5ab683d35cdee84387196117"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-native-sessions-after.json",
+      "sha256": "d2e3527f00baa32a458c7bcc75ec5f3fd80f6720547fc48a76e8a5667e96ce80"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-native-sessions-before.json",
+      "sha256": "efdbaaf349e29ae7eb4d11bf3a48816e1618ab95e748b05fd5c4a6dc9d38ad4a"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-navigation-confirmation.json",
+      "sha256": "9a8ce925336dbdce1f892e21a96ebfad333eb2fd26c4dd7931dcdec3766dd74e"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-review-confirmation.json",
+      "sha256": "c5932b333220253b7b85ec8d3c89cc3a2ade092bf113577ace387ca3f98e4a09"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-served-assets.json",
+      "sha256": "4f9206e06c84dcc5a5faa44bdc5223da1e133ec577984ae67191eb17d0c4bb7a"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-session-continuity.json",
+      "sha256": "b6dfc087f19160cd1219e8465f6efdf1e577466b494298683bc7855106c44913"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-source-check.json",
+      "sha256": "3160aecd5ae4902cee6a8ea8978c5c87cba04c54fa8198614ce0a0b4431ac108"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-source-manifest.json",
+      "sha256": "f3c4dd93516e788fbe6d07a659b735425433c3fd61fbc51150ca3f544f05ab07"
+    },
+    {
+      "path": "artifacts/ux-session-workspace-web-confirmation.json",
+      "sha256": "d14dad2254bde0fefb3c6be06d5ef98716d66e7f8b803c850951b31be9b12939"
+    }
+  ],
+  "captures": [
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-before-review-chat-1440.png",
+      "sha256": "bae3e11882307577761a62c39817893ad5e9794581a774f4b265532b3b87f519"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-before-review-chat-390.png",
+      "sha256": "03990122838ffccdd3d0bec1dd59d4d6ebc39ba8393ebf2dc41c998f94b17c1b"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-before-review-landing-1440.png",
+      "sha256": "78e55cdbae7b0ae429e1f7c0c52db9384fe826570792763fc2d3abefd47e0107"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-before-review-landing-390.png",
+      "sha256": "58e8e0a62c0693e1b2258b408e8aaa6a602feb5d1bf5786a2d1541e0f99d8d45"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-build-overview-1440.png",
+      "sha256": "43d079b5b8017287990ea16642f69cd7061e77671e68910c8ae88a2fb0053503"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-build-overview-390.png",
+      "sha256": "328b5a8abc5d26f706c3eaf71ac076791bcdcf92f83aeb9974173fc648c0e8c1"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-build-result-1440.png",
+      "sha256": "378019a40a0cde21842b6201663cd2cd199a32ae34e52b0d906d11902924aedf"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-build-result-390.png",
+      "sha256": "14122bfeba4fd115823e96ca1a0cc294f94cccf5b9bc6c259e5a83fed6b0f005"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-chat-1440.png",
+      "sha256": "97dd887e291b6d55aa67c345fb936e80081ffa0a6ef133c2919e2d6d620a1872"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-chat-390.png",
+      "sha256": "b9e6d5878418c8aa31a479805680f35f7efe46d7d7b580f4eeed8f6eea92469a"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-chat-initial-1440.png",
+      "sha256": "ba0d6661fde1f98f24b792bdb956e1d11bc9023c0b943a1c418862d7c719de01"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-chat-initial-390.png",
+      "sha256": "1e4c2d881eb91b6e8867512843195300316c7b43ff4d78756436eda9e8c8a20c"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-engineering-result-1440.png",
+      "sha256": "5d33b9f69381864f1337fd2c304b5cdfd24e311a42341c2b48473f71a6594af7"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-engineering-result-390.png",
+      "sha256": "5d7d7f15d5bb19586b03dbe4a177f83cd9b2afdc810ae18fe2954eeaee50b5ab"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-build-overview-desktop.png",
+      "sha256": "6f7a6b3250c76e1ffb8ca20a98f9f830bdd30911c6a67aa1cd98cb85fafb8e5e"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-build-overview-mobile.png",
+      "sha256": "c2db87191f646b5b651c668fdbeee82e9a154efaf92cc1d56fefcdefd268ea26"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-build-request-desktop.png",
+      "sha256": "4c4ad990f21ebb8a198e53805050e244cafd059a386296ead0293a8085337d56"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-build-request-mobile.png",
+      "sha256": "14d4d03dc4d5558cc9f03246b4f496681b8468188b3592d8cbc05e6b07581b00"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-build-result-desktop.png",
+      "sha256": "fd91606bd0e5ca816b8c6ee834ab0baab1014a98483eabba55496fd0ab768413"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-build-result-mobile.png",
+      "sha256": "af0df9e723f4894ea673a4a1e3556b7de5591d9cac45a8725d322c870ac67e73"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-chat-desktop.png",
+      "sha256": "c241eeacbd0163c7100ad7c3ecb56e41ec78ca7e7d05596cd6943dd7abb7bde6"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-chat-mobile.png",
+      "sha256": "56d368569d9a57626a3d6d8603d5998fa4e9932998eb9ce607741a51c94ce607"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-engineering-overview-desktop.png",
+      "sha256": "73304c71e4970fa4e33b28a58357d6c6f82d948af9545f87387856634573d928"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-engineering-overview-mobile.png",
+      "sha256": "9169f2900d193194f3ea9d198f070e7b5f49bb565e2eff24f2972bdc4948e096"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-initial-locator-build-overview-desktop.png",
+      "sha256": "6f7a6b3250c76e1ffb8ca20a98f9f830bdd30911c6a67aa1cd98cb85fafb8e5e"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-initial-locator-build-request-desktop.png",
+      "sha256": "4cdec9d1aff4685a7d6306dcf052a58e8b667498e8073e2085994fcb1beeb165"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-initial-locator-build-result-desktop.png",
+      "sha256": "17ee29a5dfe1107b4037e6026ad653d74f93cfa23836ed9e3b6ef0475c46a0f5"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-initial-locator-chat-desktop.png",
+      "sha256": "c241eeacbd0163c7100ad7c3ecb56e41ec78ca7e7d05596cd6943dd7abb7bde6"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-initial-locator-landing-desktop.png",
+      "sha256": "8e083afff8e2f14af1ebf85ef4ca479841919007e2889f61dbbc94b7a7e37f75"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-initial-locator-navigation-desktop.png",
+      "sha256": "0001e9c0fc563b4d8c01a766acda57837f325b94b8ecdc037884ff29a22835ae"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-landing-desktop.png",
+      "sha256": "8e083afff8e2f14af1ebf85ef4ca479841919007e2889f61dbbc94b7a7e37f75"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-landing-mobile.png",
+      "sha256": "bdd19e4251006fc2e66155f3d087c0d43b72779b55168b24eb0c0661ba54e6a6"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-navigation-desktop.png",
+      "sha256": "0001e9c0fc563b4d8c01a766acda57837f325b94b8ecdc037884ff29a22835ae"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-navigation-mobile.png",
+      "sha256": "bd48c11da82fbb7f7a586b9d7e4e2d89b9572e8cb246a50ad47b15f41e7fbb66"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-landing-1440.png",
+      "sha256": "0a86b09a37112575b4ad1b8ca90a6525c94526e882a4a9d478c541511e31b215"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-landing-390.png",
+      "sha256": "d0c08f5a520696629da5279a41c07b6353e911deb0b7a37bb3886aaf18e07d87"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-navigation-attention-1440.png",
+      "sha256": "f4cb4111187a7457a2c1e9a821deb9c45a96155ec05e7b19f9ce5a7323703a26"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-navigation-attention-390.png",
+      "sha256": "0d33aa00a0a8dbe8be4ebb95bac99da434885504f1a47e26837be56e127b7b0f"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-shared-progress-mobile.png",
+      "sha256": "1c558352a5dbfe3fb112ae3c3977fe7546b5658b70502145160b95b0061fb5bf"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-shared-response-desktop.png",
+      "sha256": "df9088210c976508632f5757648cf4e431d9ef4018610c6e9cf5288fb244284f"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-shared-response-mobile.png",
+      "sha256": "f46754bfc642ad06dab0bfdeccf9486e44f156449a88da2139ae72f0b4338608"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-trajectory-desktop.png",
+      "sha256": "a5cca256909f037441e917d5aaeff3117ca4cac4ff8bce5f6555a6ee1b3dfa29"
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-trajectory-mobile.png",
+      "sha256": "16c6d2958590d586664b892c039bf7c8cebb7d3800dc50812d8ef4922d4d7f9b"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ux-session-workspace.md",
+      "sha256": "172ca69b0ccc36fa3d83d38568d8539362584a892203a80fe3c919f55322386e"
+    },
+    {
+      "path": "PRODUCT.md",
+      "sha256": "d35bc6a63cdcf17ccf12eab98be47887963f63956da98edd26d9081cbdf5abe2"
+    },
+    {
+      "path": "DESIGN.md",
+      "sha256": "f7f2aaa334b9b167417e9a1b8b29d657a9955ccce11faa88937c237ffd2c8e3f"
+    },
+    {
+      "path": "README.md",
+      "sha256": "d9de20c1d9d5b1843c25f9dc37601aa09f123eba8541e3dffdd34807eacdfc8f"
+    },
+    {
+      "path": "docs/native-harness.md",
+      "sha256": "82eb8636e0c077c2622cd4f04e69c32b1df34cc23518b5f3148035a111f7dde4"
+    }
+  ]
+}

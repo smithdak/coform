@@ -1,0 +1,908 @@
+{
+  "recordedAt": "2026-09-10T19:29:18.319884+00:00",
+  "baseCommit": "3608602a7f75de79fc3c160ad33b69bbe316cb53",
+  "scope": "Uncommitted UX refinement source, isolated API/realtime/injected-provider fixture, complete standard browser run plus focused corrections. No live-provider or installed execution validation.",
+  "source": {
+    "sha256": "393c094560909239036c3bc9d4ac60400a628ab835e81dc4e3234882afbb7fbb",
+    "files": {
+      "apps/web/src/App.tsx": "bc9a1445f0e7bf12c2a472543f656774313d8d66b238c1e1558debec35958be6",
+      "apps/web/src/ChannelManager.tsx": "208dba56490d2ac008489f1cdc3b3f0b1ccfec6dd6ba39dba7981ebc755d9d44",
+      "apps/web/src/Conversation.tsx": "b151610336d357f6dcffaca24ef1b5663553590b7dc0c11c898153b98f582ae2",
+      "apps/web/src/Delivery.tsx": "0f6a56849496dac75cf3ce149f3f5441c6b2fc98f17b7c2698b163cc12430ab2",
+      "apps/web/src/Engineering.tsx": "eec80e0a1d79318a3b907447eef90ccc1369b382deb73a6396485d05dcb1adad",
+      "apps/web/src/HarnessConnections.tsx": "0e030636c859c3645fb596cc87c46600a0f71d1e52ab0de51ed9547423da8283",
+      "apps/web/src/Inbox.tsx": "c6b75e003a2a4c20d6f2625732de0c0848f04a4d3c2f27e9b5aa08a78ed75f77",
+      "apps/web/src/Overview.tsx": "2b11c76cf3447d845426bac8d0dcd2c6a264e07f0be1a4e0175507e4e9ee49f8",
+      "apps/web/src/Work.tsx": "c8bb71454f6941d1eb7b91ae7275c1d0eca8b4169dae8d119417dbd7acd1eb56",
+      "apps/web/src/WorkSessions.tsx": "656637f2a9e3034fda25d0c04c042b2ffca18cb4a95763d58d019feb3eb78247",
+      "apps/web/src/WorkspaceNavigation.tsx": "20c8f3ebaa9890d28493332681a66579d5846227517f67f0e63d23853f25c990",
+      "apps/web/src/WorkspaceSearch.tsx": "5da3c4cac7c4b25aeca188a646f9b925caf92aa6d52a2c46867fb0692152d727",
+      "apps/web/src/channel-manager.css": "7c5c66c746012b4cec8111d8dc02f4955714cf69f33a3215ff90be8674c8a850",
+      "apps/web/src/inbox.css": "755630464604909fef62f9fd0ed8352d4e8b2c8a0c1f7e7a7b4ef596421f3f07",
+      "apps/web/src/work-board.ts": "1cd1d5f74b39df097c6aaf5e75f93d7036ebab6473575e08dd146bb1713ee6b3",
+      "apps/web/src/work-sessions.css": "10db56400935028a73f1c0014e898f6f01ebc16f8ef95d14225bccd1eead13de",
+      "apps/web/src/workspace-navigation.css": "d3608c2b8d75a1f3c52ffe66ed83f56351ace16d12619cdecd5c73daaf4b0610",
+      "e2e/accessibility-ux.spec.ts": "d267714ea64ad0300c76accae708f67d53ae989e19a2670f4bd60e1f3dcdfed7",
+      "e2e/budget-display.spec.ts": "3ed1f209d26b2fb83ebdfb3cc5cb060138bd684b1c2e04137e47b19be800663f",
+      "e2e/client-work-navigation.spec.ts": "388e90d4bee0acdd9afbae803745c8812436a7ebff6d0b94ba2d667dcd0d3ace",
+      "e2e/creation-recovery.spec.ts": "290906891237c1a475b41c57209452a09a910168f48be93a2c8e65c98abb6213",
+      "e2e/delivery.spec.ts": "1cf7d712187b60891027e9f9de493b43549c6de8b3d6ac9f9f0ed0bac0509165",
+      "e2e/document-proposals.spec.ts": "21ca8c8df7c1bbba3b7dfd095db40a7c08f68480b760ca32c288364f568c0a70",
+      "e2e/document-suggestion-requests.spec.ts": "808ba8fa8842d5cc6d9e0bf322288058ac5eea67d988e6517c6b791cc3c0d687",
+      "e2e/engineering.spec.ts": "005274dc785aee2c24aded46cfc4624d7fde40d109f398d3c0fbf818352190cb",
+      "e2e/execution-context.spec.ts": "a728aa1b2cd4be3b20485d0d482cd44fec0fe41c37171b52489721123951323d",
+      "e2e/harness-work.spec.ts": "bc31a5036c9d24e31cf7a1b75f2c23e0a05d4629e0be1a2007c28c3a8e3d1733",
+      "e2e/inbox-authority-ux.spec.ts": "098ad5b1834aae8d9d4f4c462f370248fc9138c8a77c38c7104ded6f6b6753b1",
+      "e2e/workspace-ux.spec.ts": "670e436dd04a806d01ce742b633b7b29e9fb37823c2f425b2dc60ec502167211",
+      "e2e/workspace.spec.ts": "f00301920d7fb1d19dac61b04ed4017fcb131144357bc76b94062385e3695911",
+      "scripts/client-work-fixture.ts": "429c4bd2bd14756ecd5227f55fada242f87299d0571240dbb0cd9a4ba867ce39"
+    }
+  },
+  "applicationSource": {
+    "fileCount": 72,
+    "sha256": "e3fcc641071cb607d4d15ce1e239ba261efa1f350d5379e36c930f5fb416bbf5"
+  },
+  "builds": [
+    {
+      "path": "/home/dakota/projects/coform/apps/web/dist",
+      "fileCount": 27,
+      "sha256": "f62aa18b93b97df5f19efb7e6956b6374d773310faad6e29df81110f089561eb"
+    },
+    {
+      "path": "/tmp/coform-polish-web",
+      "fileCount": 65,
+      "sha256": "82d9cba36ee6e71632dc826e0a97f9d57a5db11fed597f60924e598aa9e6ddbe"
+    }
+  ],
+  "sourceGate": {
+    "command": "rtk proxy pnpm check",
+    "exitCode": 0,
+    "passed": 764,
+    "skipped": 7,
+    "packages": 16,
+    "webTests": 114,
+    "cache": "Unchanged packages reused content-addressed Turbo results. Changed web tests and build ran.",
+    "log": "artifacts/ux-cohesion-final-source-check.log",
+    "logSha256": "405d009347efe071b1fc84087fa63bd40b42477d8af4f93b744beac17925c5e0"
+  },
+  "browser": {
+    "method": "Latest result per (file, title, project), ordered by report start time. This combined result is not one clean final full-suite invocation.",
+    "totals": {
+      "passed": 99,
+      "skipped": 2
+    },
+    "reports": [
+      {
+        "path": "artifacts/ux-cohesion-full-browser.json",
+        "sha256": "cc00e91b236d123ff3d8cc060a67cccb3bda315f4bee6c9ffb8c210536f43e4c",
+        "stats": {
+          "startTime": "2026-09-10T19:10:29.676Z",
+          "duration": 516771.39900000003,
+          "expected": 88,
+          "skipped": 2,
+          "unexpected": 9,
+          "flaky": 0
+        }
+      },
+      {
+        "path": "artifacts/ux-cohesion-document-helper-final.json",
+        "sha256": "989dcc2cc96fad7f3285071cfdd6425a1113d0c7b7f97fec60b5dc7f0d6eed94",
+        "stats": {
+          "startTime": "2026-09-10T19:17:13.473Z",
+          "duration": 52996.263999999996,
+          "expected": 6,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      },
+      {
+        "path": "artifacts/ux-cohesion-disclosure-browser.json",
+        "sha256": "340d43e8ee30d5d9f0904f21dfac769bab201a0531b0bc38fb37d4c825cdd376",
+        "stats": {
+          "startTime": "2026-09-10T19:19:21.244Z",
+          "duration": 16476.961,
+          "expected": 2,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      },
+      {
+        "path": "artifacts/ux-cohesion-final-browser.json",
+        "sha256": "5f8e871f6fc95c54bc907d564c9797883241d81d2252da97005cb11f0280cd6e",
+        "stats": {
+          "startTime": "2026-09-10T19:20:39.488Z",
+          "duration": 135935.307,
+          "expected": 28,
+          "skipped": 0,
+          "unexpected": 2,
+          "flaky": 0
+        }
+      },
+      {
+        "path": "artifacts/ux-cohesion-signin-final.json",
+        "sha256": "373625206be690bbca9e6bb62bc98b19cb57290d92abed791ef1547e333955dc",
+        "stats": {
+          "startTime": "2026-09-10T19:25:51.083Z",
+          "duration": 5409.380999999999,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      },
+      {
+        "path": "artifacts/ux-cohesion-attention-final.json",
+        "sha256": "ce47ae50d3ab5860c9bc7705707662a0f1789a903c1afad0aacaa6f8a7563b4e",
+        "stats": {
+          "startTime": "2026-09-10T19:26:03.408Z",
+          "duration": 2709.08,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      },
+      {
+        "path": "artifacts/ux-cohesion-inbox-order-browser.json",
+        "sha256": "347bbc40382df305ad2c9b97c101d582cdcce3b42be46d92813dd68eca92f440",
+        "stats": {
+          "startTime": "2026-09-10T19:26:35.730Z",
+          "duration": 10196.679,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      }
+    ],
+    "latestTests": [
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "implemented workspace views fit the desktop viewport and keep their primary controls reachable",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "implemented workspace views fit the mobile viewport and keep their primary controls reachable",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "implemented workspace views fit the zoom-reflow viewport and keep their primary controls reachable",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "mobile client navigation and Inbox actions are reachable touch targets",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-attention-final.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "Work session discovery and creation fit 390px with readable inputs",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "Work session discovery and creation fit 720px with readable inputs",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "rendered common text, placeholder, avatar, and primary-action colors meet text contrast",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "budget-display.spec.ts",
+        "title": "the real account projection appears read-only in Overview and work details and refreshes after a policy event",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-disclosure-browser.json"
+      },
+      {
+        "file": "client-work-navigation.spec.ts",
+        "title": "client rail and Team / Work keep the selected client clear on desktop and mobile",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "client-work-navigation.spec.ts",
+        "title": "a channel save recovers once and archive / restore preserves read-only history and exact members",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "client-work-navigation.spec.ts",
+        "title": "Inbox read state is personal while action and exact client / thread / work destinations remain intact",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-inbox-order-browser.json"
+      },
+      {
+        "file": "client-work-navigation.spec.ts",
+        "title": "channel member search stays usable with a large team and preserves selected members",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "creation-recovery.spec.ts",
+        "title": "document creation retries a committed but lost response with the same key and body",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "creation-recovery.spec.ts",
+        "title": "document creation retains a successful save across failed refresh and opens without another POST",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "creation-recovery.spec.ts",
+        "title": "work creation retries a committed but lost response with the same key and body",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "creation-recovery.spec.ts",
+        "title": "work creation retains a successful save across failed refresh and opens without another POST",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "delivery.spec.ts",
+        "title": "exact committed source is built, verified, human-authorized and usable on the separate staging host",
+        "project": "",
+        "status": "skipped",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "dependency-plans.spec.ts",
+        "title": "two humans review A\u2192B\u2192C, accepted evidence unlocks only B, and an unconfigured provider cannot dispatch it",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "dependency-plans.spec.ts",
+        "title": "removing the last edge still requires an empty-selection review and cannot repurpose the previous candidate",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "dependency-plans.spec.ts",
+        "title": "revocation during an authorized plan read cannot restore private dependency details from its delayed response",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-discussion.spec.ts",
+        "title": "two people keep one attributed thread beside a shared live draft without changing its work or accepted version",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-discussion.spec.ts",
+        "title": "a reply-origin document shows the current discussion and exact pinned historical message separately",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-discussion.spec.ts",
+        "title": "revocation hides discussion and delayed responses before authorization cannot restore it",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-discussion.spec.ts",
+        "title": "revocation hides discussion and delayed responses after commit cannot restore it",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-discussion.spec.ts",
+        "title": "pane changes preserve a pending live edit, and mobile replies retain drafts across navigation",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-discussion.spec.ts",
+        "title": "a successful reply delayed across a document switch cannot clear a different thread draft",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-proposal-sync.spec.ts",
+        "title": "an attributed agent suggestion reaches both live editors only after human application while accepted artifacts stay immutable",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-proposal-sync.spec.ts",
+        "title": "identical text recreated inside the original span records one stale decision without changing the live draft",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-proposal-sync.spec.ts",
+        "title": "a pending stale-client update merges with a committed proposal after response loss and never duplicates its application",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-proposals.spec.ts",
+        "title": "two editors durably clear all text and immediately retype without changing an accepted version",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-document-helper-final.json"
+      },
+      {
+        "file": "document-proposals.spec.ts",
+        "title": "anchored human suggestions preserve peer edits, require explicit decisions, and keep accepted versions immutable",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-document-helper-final.json"
+      },
+      {
+        "file": "document-proposals.spec.ts",
+        "title": "agent proposals retain their content author and a late application response cannot reopen revoked document content",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-document-helper-final.json"
+      },
+      {
+        "file": "document-save-ux.spec.ts",
+        "title": "manual save preserves later typing and never replaces acknowledged content with an older snapshot",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-save-ux.spec.ts",
+        "title": "a live durable save remains confirmed when workspace refresh fails and retries only the read",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-suggestion-execution.spec.ts",
+        "title": "a committed suggestion survives response loss and restart without another invocation or proposal",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-suggestion-execution.spec.ts",
+        "title": "same-text recreation during invocation retains the captured proposal and records a stale human decision",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-suggestion-execution.spec.ts",
+        "title": "revoking an actual execution source during invocation prevents publication and repeat execution",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-suggestion-execution.spec.ts",
+        "title": "competing actual executor processes cannot dispatch the same suggestion twice",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-suggestion-execution.spec.ts",
+        "title": "a selection changed before dispatch records a blocker without invoking or charging",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-suggestion-execution.spec.ts",
+        "title": "unchanged provider text records no proposal and frees only the observed local execution slot",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-suggestion-execution.spec.ts",
+        "title": "a dispatched run with a missing journal cannot invoke again or release an unobserved execution slot",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "document-suggestion-requests.spec.ts",
+        "title": "saved selection runs an explicitly synthetic fenced suggestion and a human separately applies its attributed proposal",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-document-helper-final.json"
+      },
+      {
+        "file": "document-suggestion-requests.spec.ts",
+        "title": "missing conditions and changed work prevent submission, while an unconfigured executor records a durable undispatched blocker",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-document-helper-final.json"
+      },
+      {
+        "file": "document-suggestion-requests.spec.ts",
+        "title": "a condition sourced from the target draft is rejected before a request or execution can make the document inaccessible",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-document-helper-final.json"
+      },
+      {
+        "file": "engineering.spec.ts",
+        "title": "engineering fixture reaches a verified candidate, separate human integration and usable staged source",
+        "project": "",
+        "status": "skipped",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "execution-context.spec.ts",
+        "title": "an explicitly selected accepted version becomes visible execution context and a human-refined draft becomes a new review candidate",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-disclosure-browser.json"
+      },
+      {
+        "file": "execution-settings-ux.spec.ts",
+        "title": "browser-local allowance save retains one exact PUT after response loss, close/reopen and failed refresh",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "execution-settings-ux.spec.ts",
+        "title": "browser-local changed allowance requires explicit reload before saving a newly reviewed revision",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "execution-settings-ux.spec.ts",
+        "title": "current non-admin membership exposes allowance without editable policy controls",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "a session streams into one persistent answer with complete child trace and an Inbox-linked exact approval",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "denial records no file effect, and interrupt stops a later turn while preserving its trace on mobile",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "session setup returns from connections with its draft and keyboard focus at 1440px",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "session setup returns from connections with its draft and keyboard focus at 390px",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "an unfinished approval answer survives switching away without sending a decision",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "sessions stay private to their owner and Settings reports the injected sign-in state without starting execution",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-signin-final.json"
+      },
+      {
+        "file": "message-edit-ux.spec.ts",
+        "title": "a committed message edit survives navigation and retries its original revision and key after a lost response",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "message-edit-ux.spec.ts",
+        "title": "a saved message edit recovers a failed conversation refresh without another PUT",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "message-edit-ux.spec.ts",
+        "title": "an open edit keeps its original base when another revision arrives and cannot overwrite it silently",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "panel-layout-settings.spec.ts",
+        "title": "desktop panel dragging, keyboard resizing, and reset preserve a numeric preference through reload and navigation",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "panel-layout-settings.spec.ts",
+        "title": "Settings presets update an open panel and preserve the chosen width through navigation collapse and viewport clamps",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "panel-layout-settings.spec.ts",
+        "title": "a closed panel reads another tab\u2019s saved width when it reopens without reloading",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "panel-layout-settings.spec.ts",
+        "title": "a narrow desktop stacks readable surfaces and mobile Settings opens a full-width People dialog with contained focus",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "preview-boundary.spec.ts",
+        "title": "cross-site preview redemption carries its own HttpOnly cookie through redirect, scripts, and navigation",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "revocation closes a live document subscription and SSE, denies updates, and prevents later shared content from leaking",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "offline queued CRDT edits cannot reconnect or change persisted content after membership is revoked",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "a delayed database commit sends neither peer content nor a new durable receipt before commit",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "a rolled-back canonical transaction cannot reach peers or survive a room restart",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "a committed update whose response is lost replays after reconnect without a second durable revision",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "offline concurrent insertion and deletion converge with canonical content and deletion-aware durable receipts",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "revoking the author while a persistence request is queued denies it before any durable or peer effect",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "a reader revoked after commit but before its response receives neither the new content nor receipt",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "an authorized canonical refresh excludes a reader revoked while that refresh is queued",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "the last client disconnect cannot unload a pending canonical save or split the room queue on reconnect",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "an old lost response after the last client disconnect does not poison a replacement room",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "a periodic refresh retains the shared room queue when its last client disconnects",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "a lost periodic refresh response cannot poison a later room with the same name",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "realtime-access.spec.ts",
+        "title": "an offline editor reconnects with an API-valid complete update larger than one megabyte",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "work-review-recovery.spec.ts",
+        "title": "blocked deliverable explains decision eligibility and links to context and status",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "work-review-recovery.spec.ts",
+        "title": "evidence lost-response recovery keeps notes across close and replays one exact command; decisions require fresh confirmation",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "work-review-recovery.spec.ts",
+        "title": "a confirmed evidence save retries only its failed workspace refresh",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "workspace-session-ux.spec.ts",
+        "title": "reauthentication after an invalidated session starts another actor with an empty private cache",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "workspace-session-ux.spec.ts",
+        "title": "a transient refresh preserves the authorized library but a forbidden refresh hides cached content",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "workspace-session-ux.spec.ts",
+        "title": "a late private401 from the previous session preserves the newly authenticated draft",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "workspace-ux.spec.ts",
+        "title": "keyboard search opens authorized documents and work, and document filters recover from no results",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "workspace-ux.spec.ts",
+        "title": "Team task naming stays consistent and Work links support opening another tab",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "workspace-ux.spec.ts",
+        "title": "conversation drafts survive tabs and channels, send once, and clear on sign-out",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "workspace-ux.spec.ts",
+        "title": "mobile navigation keeps keyboard focus inside, restores it, and the library fits the viewport",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "workspace-ux.spec.ts",
+        "title": "a committed message with a lost response retries the same command exactly once after navigation",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "workspace-ux.spec.ts",
+        "title": "conversation resizing preserves latest-message following and an intentional reading position",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "workspace-ux.spec.ts",
+        "title": "mobile mention menu fits a touch viewport and supports keyboard selection without sending",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "workspace-ux.spec.ts",
+        "title": "work and thread links survive reload and browser history stays aligned with document selection",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "workspace-ux.spec.ts",
+        "title": "cancelling document link navigation preserves the draft and restores its matching URL",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "workspace-ux.spec.ts",
+        "title": "mobile work and people panels contain focus and restore their trigger on close",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "workspace-ux.spec.ts",
+        "title": "overview review count opens the complete queue and keeps its filter through reload and work selection",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "workspace.spec.ts",
+        "title": "two people share durable conversation and create revision-bound work from it",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "workspace.spec.ts",
+        "title": "collaborative edits and deletions get durable receipts and immutable accepted versions",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "workspace.spec.ts",
+        "title": "a separate client cannot retrieve or mutate the other engagement",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "workspace.spec.ts",
+        "title": "installed workspace applies an attributed suggestion to both editors and retains the accepted source version",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "workspace.spec.ts",
+        "title": "manual drafts survive keyboard sidebar navigation and the workspace works on mobile",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-full-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "mobile session creation returns focus to its retained request and retries the same command",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      },
+      {
+        "file": "inbox-authority-ux.spec.ts",
+        "title": "a successful reduced Inbox projection removes a prior read announcement as well as its row",
+        "project": "",
+        "status": "passed",
+        "report": "artifacts/ux-cohesion-final-browser.json"
+      }
+    ]
+  },
+  "renderedContrast": {
+    "path": "artifacts/ux-cohesion-rendered-contrast.json",
+    "sha256": "5d3ba724458faa0466a1fbbc81645d3d04042f48d9c118d33814efd59da58703",
+    "scope": "Eight computed text samples, all at least4.5:1; not whole-product WCAG certification."
+  },
+  "selectedInspectedScreenshots": [
+    {
+      "path": "artifacts/screenshots/ux-cohesion-sessions-final-mobile.png",
+      "sha256": "6747e4b7109f0252279a5aa1a7109feb18533a52d1ec7fb49f5a3e9334b70bf6"
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-delivery-final-mobile.png",
+      "sha256": "6de2d74645a284d1310b3ac8bce6809bedc2f3934b3b15ab184c4ecac871893e"
+    },
+    {
+      "path": "artifacts/screenshots/ux-full-board-desktop.png",
+      "sha256": "e1f990ff70a90a3a6f6b2dae658080e110ca3a4c0b753053420e32d73ce8d2f3"
+    },
+    {
+      "path": "artifacts/screenshots/ux-full-inbox-mobile.png",
+      "sha256": "1ebdb84b5240e0dae0f67a81a88ae03aa8526380c7a4c514ffe2e705c29f060b"
+    }
+  ],
+  "limits": [
+    "Impeccable markdown methods applied; engine and automated overlay unavailable locally.",
+    "Desktop1440x1000, mobile390x844, and720x500 reflow were covered; native browser zoom and formal accessibility certification were not.",
+    "No corrected-source installation or live Codex/Claude subscription sign-in/turn performed.",
+    "Installed engineering/delivery execution opt-ins remained unset; their earlier automatic approval rejection is documented separately."
+  ],
+  "cleanup": {
+    "status": "complete",
+    "fixtureProcess": "Exact session49791 received SIGINT and exited130 after cleanup.",
+    "3201": "closed",
+    "3203": "closed",
+    "3204": "closed",
+    "accessFileRemoved": true,
+    "browser": "coform-full confirmed closed; coform-polish/coform-team/coform-private/coform-audit closed earlier"
+  }
+}

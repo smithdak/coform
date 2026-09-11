@@ -1,0 +1,61 @@
+{
+  "checkedAt": "2026-09-10T21:52:41.626675+00:00",
+  "scope": "Authorized Alex / Northstar projection",
+  "providerLoginRequests": 0,
+  "promptRequests": 0,
+  "sessionCreationRequests": 0,
+  "temporaryWorkspaceLoginClosed": true,
+  "unit": {
+    "name": "coform-harness.service",
+    "activeState": "active",
+    "subState": "running",
+    "pid": 2896077,
+    "startedAt": "Thu 2026-09-10 16:32:37 CDT",
+    "startedAtMonotonic": "1011687291418",
+    "transient": true
+  },
+  "config": {
+    "sha256": "ff4876cb9334dc948edaceef10f07c99d036765c4974b49ed7718353baf4cce9",
+    "apiEnvSha256": "f4af875de6e0303b4ecb8769cb1d9cf77881641945961bc8d54ebd88677ba35d",
+    "host": "172.20.0.1",
+    "port": 3104,
+    "authorityUrl": "http://127.0.0.1:3001",
+    "projectsCount": 1
+  },
+  "providerState": [
+    {
+      "provider": "codex",
+      "status": "ready"
+    },
+    {
+      "provider": "claude",
+      "status": "sign-in-required"
+    }
+  ],
+  "sessions": {
+    "count": 1,
+    "statusCounts": {
+      "failed": 1
+    },
+    "activeCount": 0
+  },
+  "loginState": [
+    {
+      "provider": "codex",
+      "status": null
+    },
+    {
+      "provider": "claude",
+      "status": null
+    }
+  ],
+  "budget": {
+    "revision": 166,
+    "availableRuntimeSeconds": 480,
+    "availableGenerations": 1,
+    "activeReservations": 0
+  },
+  "restartPreconditionsMet": true,
+  "finishedAt": "2026-09-10T21:52:41.896188+00:00",
+  "status": "passed"
+}

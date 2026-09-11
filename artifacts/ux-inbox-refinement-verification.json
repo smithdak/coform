@@ -1,0 +1,205 @@
+{
+  "verifiedAt": "2026-09-10T20:16:10.612970+00:00",
+  "status": "installed-and-verified",
+  "request": "Remove redundant page titles and open task text details beside Inbox without leaving its list.",
+  "image": "sha256:0a2e13abc111af3340bf65aac7d6fd59408c1ec019e1699647c76078708bbeda",
+  "sourceFingerprint": "60193201012dff0ef7809878057ac5b702be2ca10d8b9e121491276006d67cc6",
+  "sourceFiles": 373,
+  "imageMatchedFiles": 372,
+  "servedAssetsMatched": 27,
+  "webTests": {
+    "passed": 117,
+    "failed": 0
+  },
+  "finalFocusedBrowser": {
+    "passed": 5,
+    "failed": 0,
+    "scope": [
+      "desktop and mobile Inbox task panel",
+      "untouched document search/navigation",
+      "manual save with later typing",
+      "real collaboration save/refresh recovery"
+    ]
+  },
+  "affectedRegression": {
+    "initialPassed": 22,
+    "initialFailed": 1,
+    "initialTotal": 23,
+    "failedCase": "Untouched shared document briefly warned of unsaved changes.",
+    "resolution": "Actual Tiptap/Yjs reproduction found automatic trailing paragraph; disable trailingNode, prove unchanged opening and real edit tracking, rerun affected case successfully in final focused suite.",
+    "singleCleanFullSuiteClaim": false
+  },
+  "installedOriginalSmoke": {
+    "passedChecks": 15,
+    "screenshots": 16
+  },
+  "installedHeadingAndInbox": {
+    "singlePrimaryHeadingChecks": 15,
+    "taskPanelJourneys": 3,
+    "screenshots": 18,
+    "nativeZoom": "Actual Chromium 200%, restored afterward"
+  },
+  "preserved": [
+    "recorded canonical brief and accepted artifact",
+    "ten configuration hashes",
+    "engineering and delivery jobs",
+    "active releases",
+    "allowance revision166,480seconds,1attempt",
+    "existing authenticated actor",
+    "five other containers",
+    "native bridge process during final Inbox installation"
+  ],
+  "cleanup": {
+    "fixturePorts3211And3212Closed": true,
+    "fixtureAccessRemoved": true,
+    "temporaryContinuitySessionRevoked": true,
+    "installedBrowserSessionsRevokedAndClosed": true
+  },
+  "evidence": [
+    {
+      "path": "artifacts/ux-cohesion-installation-source-manifest.json",
+      "sha256": "28ec484b0877cfd4e233c38285b72fc1c0632f5f16a63b985101924622d66e1c"
+    },
+    {
+      "path": "artifacts/ux-cohesion-image-source-verification.json",
+      "sha256": "ec92e6b70e02946d00afc9191d3d8abc10d48e3d0d988621e8e6f2580a9fde7c"
+    },
+    {
+      "path": "artifacts/ux-cohesion-served-assets.json",
+      "sha256": "87d347a62b09afff67c8d72bc9d9570653b12cbce1ea80fe7bf8e84774592c51"
+    },
+    {
+      "path": "artifacts/ux-inbox-refinement-installation-verification.json",
+      "sha256": "fd5b2e47ac6afb26c5fccfccc705505db249aa790d57f8e2ce38108129e0c23e"
+    },
+    {
+      "path": "artifacts/ux-cohesion-installation-verification.json",
+      "sha256": "98148d7c24d11bd95aaee33b8e0bcbdeddbe74799477e6e9737b7e25da4b95f9"
+    },
+    {
+      "path": "artifacts/ux-cohesion-installed-session-continuity.json",
+      "sha256": "39464ed4c9728fcb9dd52e8f89342b68666e0c116fb64d89506477ae2fac6c68"
+    },
+    {
+      "path": "artifacts/ux-cohesion-installed-browser.json",
+      "sha256": "700d57af2292fac2991f6180e57265768dfee1fe92a1fb23383e336e82db6539"
+    },
+    {
+      "path": "artifacts/ux-inbox-heading-installed-final.json",
+      "sha256": "0dedd5c9183f75183b036d54ffcdebc080242dfd1352b7d8547250e3956c2911"
+    },
+    {
+      "path": "artifacts/ux-inbox-refinement-final-browser.json",
+      "sha256": "d4906be233a8d1a70b0996107063f6fdf508da9b6effe7d08a6cae82b8d25468"
+    },
+    {
+      "path": "artifacts/ux-inbox-refinement-regression-browser.json",
+      "sha256": "96bb739b8f939622ab9cdbd166c5255fb0cbc046fab900412daac2988948a293"
+    },
+    {
+      "path": "artifacts/ux-inbox-document-hydration-before.json",
+      "sha256": "5c01689e495db77f0132e85857b7a4f520b0f68e3d6407d48425d778615d17b1"
+    },
+    {
+      "path": "artifacts/ux-inbox-document-hydration-after.json",
+      "sha256": "0d50cad108c41157e3b81c45a89165ade8aefa2500477b499e7f5995725d0167"
+    },
+    {
+      "path": "artifacts/ux-inbox-refinement-final-web-tests.log",
+      "sha256": "73debb0086f1538078d44fe04862b6d99668031bdbad6f775dc6ed8e36c205e9"
+    },
+    {
+      "path": "artifacts/ux-inbox-refinement-final-web-build.log",
+      "sha256": "4483ec6c852978b86dff2e5ec30a7e3185c19e913d1601a67dc3c3e5758beb75"
+    },
+    {
+      "path": "artifacts/ux-inbox-refinement-final-image-build.log",
+      "sha256": "aa7cc493e2ad69eeb986200661af5631f3766523edba7200a87e39b0a4588939"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-inbox-desktop.png",
+      "sha256": "4519b6229a8413cfc0988d1f97560009c7e84297d92df78a119ccf58c14f08e1"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-overview-desktop.png",
+      "sha256": "7fc8faa26af6e6aaff59afc583dd8dc105ca4f7058ee46c6835c1e2c11301b30"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-board-desktop.png",
+      "sha256": "ff3b24e38034ca99b6ed8d7ea7b2f9d94ef907f4578029fa4352dbd211f43ad6"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-documents-desktop.png",
+      "sha256": "f721fae96315ba60151c2c2aeab86568fb3d30b79ef3761a863a2163d160a409"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-conversation-desktop.png",
+      "sha256": "d6775a73a99d1cf2ff38e2263245881a3a06bba7622a6f94d65a520b15942aa6"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-releases-desktop.png",
+      "sha256": "6b8992ea937bf68f3280dc1759ed57564dca1196cd248a9c156ca1ef7697f27b"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-code-desktop.png",
+      "sha256": "7489864407c8791d2b87e3c5fb4848a7b0909a199df0acd972bb83b0aca06ba0"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-inbox-mobile.png",
+      "sha256": "dcff5616e561958a75225001dd80f76ceab4e0e55e04fbb4c3020663d8c48fc4"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-overview-mobile.png",
+      "sha256": "11dc7cee9a2d3a33d2cb4808dbd59f16bc425ceea1bbf4507479382abc528c1b"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-board-mobile.png",
+      "sha256": "b16642f1324901c2429da572edc29e54fc1455c5567cad0b39181116f4e721c5"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-documents-mobile.png",
+      "sha256": "3d7957e70793055dabf7056ab2cfdb61b0b2782d786a69b8c4f9a80e7bf87df1"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-conversation-mobile.png",
+      "sha256": "b96128ab0a112eef96f796f53da0161d2d655abe9640f4e41e56075c396af828"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-releases-mobile.png",
+      "sha256": "8164adb0d952c85343db1e5a6176313c50bbfa036a80503f7ad332870c50d469"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-code-mobile.png",
+      "sha256": "0a636746b6ecdbeccd3ed9ba8cdd1fa7ed114aa2288cf74418f8205bf0a970cb"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-inbox-zoom200.png",
+      "sha256": "e389e62f9eb58865dd79f77b51147b74897edfa73e4d394ba040012f0a9aa602"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-task-open-desktop.png",
+      "sha256": "e5c0e993a2e9dcc06232cdaa9009255252fc4b5f0522cb5bee4400475fe8b71f"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-task-open-mobile.png",
+      "sha256": "79b9d3036cca21ec29e76943554080f0da1270cb191a44889580daa00be83dbf"
+    },
+    {
+      "path": "artifacts/screenshots/ux-inbox-heading-final-task-open-zoom200.png",
+      "sha256": "088ea959d9c59c6a012ab44761f9571716c170defe5f40f795732d93b99e4aab"
+    }
+  ],
+  "widerGoalRemaining": "Real successful Codex/Claude turns, account-holder Claude connection, and previously gated installed engineering/delivery execution remain pending; see artifacts/ux-cohesion-remaining-gates.json.",
+  "limitations": [
+    "Passing isolated and read-only installed checks do not establish live provider success or formal accessibility compliance.",
+    "Earlier full regression records retain their original source scope; this report does not assert one clean complete final suite.",
+    "Recorded data comparisons are separate authorized observations, not one transactional snapshot."
+  ],
+  "visualReview": {
+    "capturesReviewed": 18,
+    "blockingFindings": 0,
+    "limitation": "Engineering desktop/mobile captures show loading-state content; they verify consolidated title/chrome, not fully loaded engineering results."
+  }
+}

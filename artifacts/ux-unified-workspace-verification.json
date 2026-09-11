@@ -1,0 +1,726 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-09-10T21:48:27.042Z",
+  "image": "sha256:ea69210a7dd47cb62d8971b196305a962e0ce97005dc76575f0f4304ce233c2c",
+  "scope": "Unified workspace, private My work channel, direct task attention, readable deliverables, and explicit linked session sharing.",
+  "sourceFingerprint": "e0f550bb6edf8084fd0e5a5b5a1abd131557daf61a4fa07b8026a25d2f8ce576",
+  "sourceFiles": 386,
+  "currentSourceMismatches": [],
+  "imageFilesCompared": 385,
+  "servedAssetsCompared": 27,
+  "sourceGate": {
+    "packageTestsPassed": 829,
+    "scriptChecksPassed": 3,
+    "skipped": 7,
+    "packages": [
+      {
+        "package": "@coform/persistence",
+        "passed": 7,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/contracts",
+        "passed": 34,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/workflows",
+        "passed": 11,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/harness",
+        "passed": 71,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/domain",
+        "passed": 180,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/delivery",
+        "passed": 38,
+        "skipped": 2
+      },
+      {
+        "package": "@coform/runtime-api",
+        "passed": 6,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/document-sync",
+        "passed": 36,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/workflow-worker",
+        "passed": 19,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/runner",
+        "passed": 38,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/realtime",
+        "passed": 1,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/delivery-worker",
+        "passed": 11,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/web",
+        "passed": 138,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/runtime-engineering",
+        "passed": 17,
+        "skipped": 0
+      },
+      {
+        "package": "@coform/api",
+        "passed": 205,
+        "skipped": 5
+      },
+      {
+        "package": "@coform/engineering-worker",
+        "passed": 17,
+        "skipped": 0
+      }
+    ],
+    "strictChecksAndBuilds": 16,
+    "subsequentWebCorrections": "Covered by separate final web tests/build and final fixture sharing/consent checks."
+  },
+  "browser": {
+    "uniqueLatestPassingScenarios": 29,
+    "scenarios": [
+      {
+        "file": "client-work-navigation.spec.ts",
+        "title": "one persistent sidebar keeps My work, shared pages, channels, and the selected client clear",
+        "result": "passed",
+        "report": "artifacts/ux-unified-navigation-browser.json"
+      },
+      {
+        "file": "client-work-navigation.spec.ts",
+        "title": "a deliverable opens as readable files and returns focus after close on desktop and mobile",
+        "result": "passed",
+        "report": "artifacts/ux-unified-reader-final-browser.json"
+      },
+      {
+        "file": "client-work-navigation.spec.ts",
+        "title": "a channel save recovers once and archive / restore preserves read-only history and exact members",
+        "result": "passed",
+        "report": "artifacts/ux-unified-navigation-browser.json"
+      },
+      {
+        "file": "client-work-navigation.spec.ts",
+        "title": "Inbox read state is personal while action and exact client / thread / work destinations remain intact",
+        "result": "passed",
+        "report": "artifacts/ux-unified-navigation-browser.json"
+      },
+      {
+        "file": "client-work-navigation.spec.ts",
+        "title": "channel member search stays usable with a large team and preserves selected members",
+        "result": "passed",
+        "report": "artifacts/ux-unified-navigation-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "a session streams into one persistent answer with complete child trace and an Inbox-linked exact approval",
+        "result": "passed",
+        "report": "artifacts/ux-unified-harness-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "denial records no file effect, and interrupt stops a later turn while preserving its trace on mobile",
+        "result": "passed",
+        "report": "artifacts/ux-unified-harness-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "session setup returns from connections with its draft and keyboard focus at 1440px",
+        "result": "passed",
+        "report": "artifacts/ux-unified-harness-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "session setup returns from connections with its draft and keyboard focus at 390px",
+        "result": "passed",
+        "report": "artifacts/ux-unified-harness-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "mobile session creation returns focus to its retained request and retries the same command",
+        "result": "passed",
+        "report": "artifacts/ux-unified-harness-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "an unfinished approval answer survives switching away without sending a decision",
+        "result": "passed",
+        "report": "artifacts/ux-unified-harness-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "My work switches private sessions in one channel and retains unsent prompts at 1440px",
+        "result": "passed",
+        "report": "artifacts/ux-unified-harness-chooser-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "My work switches private sessions in one channel and retains unsent prompts at 390px",
+        "result": "passed",
+        "report": "artifacts/ux-unified-harness-chooser-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "task sharing starts with progress only and retains an exact change before unlinking future turns",
+        "result": "passed",
+        "report": "artifacts/ux-unified-harness-consent-verified-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "sessions stay private to their owner and Settings reports the injected sign-in state without starting execution",
+        "result": "passed",
+        "report": "artifacts/ux-unified-harness-browser.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "implemented workspace views fit the desktop viewport and keep their primary controls reachable",
+        "result": "passed",
+        "report": "artifacts/ux-unified-accessibility-followup.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "implemented workspace views fit the mobile viewport and keep their primary controls reachable",
+        "result": "passed",
+        "report": "artifacts/ux-unified-accessibility-followup.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "implemented workspace views fit the zoom-reflow viewport and keep their primary controls reachable",
+        "result": "passed",
+        "report": "artifacts/ux-unified-accessibility-followup.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "mobile client navigation and Inbox actions are reachable touch targets",
+        "result": "passed",
+        "report": "artifacts/ux-unified-accessibility-browser.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "Work session discovery and creation fit 390px with readable inputs",
+        "result": "passed",
+        "report": "artifacts/ux-unified-accessibility-browser.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "Work session discovery and creation fit 720px with readable inputs",
+        "result": "passed",
+        "report": "artifacts/ux-unified-accessibility-browser.json"
+      },
+      {
+        "file": "accessibility-ux.spec.ts",
+        "title": "rendered common text, placeholder, avatar, and primary-action colors meet text contrast",
+        "result": "passed",
+        "report": "artifacts/ux-unified-accessibility-browser.json"
+      },
+      {
+        "file": "workspace-ux.spec.ts",
+        "title": "task naming stays consistent and My work retains links that open another tab",
+        "result": "passed",
+        "report": "artifacts/ux-unified-accessibility-browser.json"
+      },
+      {
+        "file": "work-review-recovery.spec.ts",
+        "title": "blocked deliverable explains decision eligibility and links to context and status",
+        "result": "passed",
+        "report": "artifacts/ux-unified-work-review-browser.json"
+      },
+      {
+        "file": "work-review-recovery.spec.ts",
+        "title": "task guidance opens the eligible condition, evidence and decision forms directly",
+        "result": "passed",
+        "report": "artifacts/ux-unified-work-review-browser.json"
+      },
+      {
+        "file": "work-review-recovery.spec.ts",
+        "title": "evidence lost-response recovery keeps notes across close and replays one exact command; decisions require fresh confirmation",
+        "result": "passed",
+        "report": "artifacts/ux-unified-work-review-browser.json"
+      },
+      {
+        "file": "work-review-recovery.spec.ts",
+        "title": "a confirmed evidence save retries only its failed workspace refresh",
+        "result": "passed",
+        "report": "artifacts/ux-unified-work-review-browser.json"
+      },
+      {
+        "file": "harness-sharing.spec.ts",
+        "title": "an explicitly linked session shares automatic progress and its opted-in response after its owner leaves",
+        "result": "passed",
+        "report": "artifacts/ux-unified-harness-sharing-final-browser.json"
+      },
+      {
+        "file": "harness-work.spec.ts",
+        "title": "an open sharing draft requires review after another client changes or unlinks its task",
+        "result": "passed",
+        "report": "artifacts/ux-unified-harness-consent-verified-browser.json"
+      }
+    ],
+    "reports": [
+      {
+        "path": "artifacts/ux-unified-navigation-browser.json",
+        "startTime": "2026-09-10T21:05:26.141Z",
+        "duration": 19528.192,
+        "expected": 5,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      {
+        "path": "artifacts/ux-unified-harness-browser.json",
+        "startTime": "2026-09-10T21:06:37.928Z",
+        "duration": 75445.088,
+        "expected": 8,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      {
+        "path": "artifacts/ux-unified-accessibility-browser.json",
+        "startTime": "2026-09-10T21:06:45.491Z",
+        "duration": 69106.56700000001,
+        "expected": 5,
+        "skipped": 0,
+        "unexpected": 3,
+        "flaky": 0
+      },
+      {
+        "path": "artifacts/ux-unified-work-review-browser.json",
+        "startTime": "2026-09-10T21:08:22.519Z",
+        "duration": 22612.166,
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      {
+        "path": "artifacts/ux-unified-accessibility-followup.json",
+        "startTime": "2026-09-10T21:08:41.748Z",
+        "duration": 17441.713,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      {
+        "path": "artifacts/ux-unified-harness-chooser-browser.json",
+        "startTime": "2026-09-10T21:08:45.347Z",
+        "duration": 7529.054,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      {
+        "path": "artifacts/ux-unified-harness-sharing-setup-failure.json",
+        "startTime": "2026-09-10T21:11:52.473Z",
+        "duration": 121099.97399999999,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      {
+        "path": "artifacts/ux-unified-harness-sharing-browser.json",
+        "startTime": "2026-09-10T21:14:31.986Z",
+        "duration": 9156.9,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      {
+        "path": "artifacts/ux-unified-reader-final-browser.json",
+        "startTime": "2026-09-10T21:15:37.235Z",
+        "duration": 3710.86,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      {
+        "path": "artifacts/ux-unified-harness-sharing-final-browser.json",
+        "startTime": "2026-09-10T21:29:56.330Z",
+        "duration": 9388.216,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      {
+        "path": "artifacts/ux-unified-harness-consent-final-browser.json",
+        "startTime": "2026-09-10T21:30:27.196Z",
+        "duration": 6717.316,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      {
+        "path": "artifacts/ux-unified-harness-consent-verified-browser.json",
+        "startTime": "2026-09-10T21:31:12.696Z",
+        "duration": 17038.364,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    ],
+    "interpretation": "Combined latest results across initial runs and corrections; not one full clean browser-suite invocation."
+  },
+  "installedBrowser": {
+    "flows": 6,
+    "screenshots": 18,
+    "pageErrors": [],
+    "domainMutationsBlocked": [],
+    "cleanup": {
+      "temporarySessionRevoked": true,
+      "browserClosed": true
+    }
+  },
+  "installation": {
+    "preserved": {
+      "budget": true,
+      "canonical": true,
+      "acceptedArtifact": true,
+      "historicalCanonicalRecord": true,
+      "retainedConfiguration": true,
+      "readiness": true,
+      "engineeringJobs": true,
+      "deliveryJobs": true,
+      "activeReleases": true
+    },
+    "unchangedServices": [
+      "postgres",
+      "realtime",
+      "runner",
+      "temporal",
+      "workflow-worker"
+    ],
+    "bridgeIntendedRestart": true,
+    "allowance": {
+      "revision": 166,
+      "remainingRuntimeSeconds": 480,
+      "remainingAttempts": 1,
+      "activeReservations": 0
+    }
+  },
+  "evidence": [
+    {
+      "path": "artifacts/ux-unified-accessibility-browser.json",
+      "sha256": "7faa9e34a9ab9edc7b7000d31a97f394500476cc257086e79b95ee7043f6e06d"
+    },
+    {
+      "path": "artifacts/ux-unified-accessibility-followup.json",
+      "sha256": "e1e3157f919463025530f9a4f35d9031d38c7f6f1280b8baaade9854c04c8d18"
+    },
+    {
+      "path": "artifacts/ux-unified-fixture-cleanup.json",
+      "sha256": "809ac5dbd0baa8576b411cd5f879027241b2fc6d34f5b96a12af4bab84a6bcc2"
+    },
+    {
+      "path": "artifacts/ux-unified-harness-browser.json",
+      "sha256": "16bdd509d378154fbdb6937a0ceaec3f9cbb0f9f310cf073c3bbfb07b50da354"
+    },
+    {
+      "path": "artifacts/ux-unified-harness-chooser-browser.json",
+      "sha256": "6bc10da76940f0c012bfab02d8622709608b30b2b5922d14c20b8393db66f629"
+    },
+    {
+      "path": "artifacts/ux-unified-harness-consent-final-browser.json",
+      "sha256": "0af649e815d9520a2c8dd2f4486efb6bfe6a962e1868fbf6d5758a10cd7d3882"
+    },
+    {
+      "path": "artifacts/ux-unified-harness-consent-verified-browser.json",
+      "sha256": "bf83e0b5e1823ef78a7c7886a1a9526c2f21a86adb77e5925fde507e2055cf5f"
+    },
+    {
+      "path": "artifacts/ux-unified-harness-sharing-browser.json",
+      "sha256": "93433ddf841ab6c047f922ee0373f6367d7209e9bcb27322758f44bd9aa3d588"
+    },
+    {
+      "path": "artifacts/ux-unified-harness-sharing-final-browser.json",
+      "sha256": "ab7abe15487154940dacba56d46a4a2b6b72a56b2c8a842dedcb2c82a0277639"
+    },
+    {
+      "path": "artifacts/ux-unified-harness-sharing-setup-failure.json",
+      "sha256": "bf354fa16dc79c5c5fb799b967aa856aa505fd55a438ab509ef820d733444b8a"
+    },
+    {
+      "path": "artifacts/ux-unified-historical-evidence-overwrite.json",
+      "sha256": "cb62084b9acd1631228394345b58d0a62afa642cee0c9cdacb9b84b77f9dd4c4"
+    },
+    {
+      "path": "artifacts/ux-unified-navigation-browser.json",
+      "sha256": "ad1b6ad3c3b88ded98f868e9584d2fa4bf119599e8ad68db94479883c28444de"
+    },
+    {
+      "path": "artifacts/ux-unified-navigation-import-failure.json",
+      "sha256": "d50c8b17fc25ae107525e4cf2e48feb94de7f24df9c4def484f44fc94ceed533"
+    },
+    {
+      "path": "artifacts/ux-unified-reader-final-browser.json",
+      "sha256": "c0233736b93d4edd59a4652b0898782617057604273c44bda8aa3bf5dd628bf7"
+    },
+    {
+      "path": "artifacts/ux-unified-rendered-contrast.json",
+      "sha256": "5d3ba724458faa0466a1fbbc81645d3d04042f48d9c118d33814efd59da58703"
+    },
+    {
+      "path": "artifacts/ux-unified-work-review-browser.json",
+      "sha256": "484775631f94b6dae22d99ffc7614608cdaa2a09c564ae99a41a438af39cbf5d"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-before-control-floor-image-source.json",
+      "sha256": "98ce197f42d6dcc352af594a4baf3cefcdb4be2c03d8e3ef11144d7f0f624bfa"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-before-control-floor-installation-after.json",
+      "sha256": "1b7985fc2af6d30435f88af54dd10c1025b6603f1f3d945892c485d6948ca974"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-before-control-floor-installation-verification.json",
+      "sha256": "27d5f734339f2c77382297b8eeacc0069a71261c45bd9591c116cd9a67d2e749"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-before-control-floor-served-assets.json",
+      "sha256": "f4d78f6a7e421ed902361ef78fceb847a498c3add06d9bdf30c3c9635bd9a74d"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-before-control-floor-source-manifest.json",
+      "sha256": "ac0812daccb76c4889d397623e7fe6b5ef463efbb445a51a18507b567900d520"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-first-candidate-image-source.json",
+      "sha256": "df8b03664c79799fb3792fbbc2f8b47e4e20a8a3eb908f75ca097b69d4bc2797"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-first-candidate-source-manifest.json",
+      "sha256": "aa6f6f5182f13b84d488332e6d2448a7143f485b6b00dc26b3875e514c5c15fc"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-host-after.json",
+      "sha256": "1b438eb2d7ac52a977ef1283c1f0ab2773cb3134d11b3fc739537d162e56b24f"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-host-before.json",
+      "sha256": "d14e7c41484c47cf218cc0b307ade272044f33a6824f4fec93e6b507e6fa850e"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-image-source.json",
+      "sha256": "7c1b3d8e6137014a6d6c38bcddc81e8265b83df38fc34e592a20840f5a90b132"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-installation-after.json",
+      "sha256": "31bec9dcc85f70c0c5bcaa76d897dd7f9b48e8f3cc30ab70eee9015eee98f1c6"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-installation-before.json",
+      "sha256": "0babdef1d3f4fb9bd7348152fd920af2da15812737caa4cbd9028e865bac6159"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-installation-preapply.json",
+      "sha256": "a46c141f5551ae5516ea34a86268a5b369f2c082b2a911caa066354e0cb06359"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-installation-verification.json",
+      "sha256": "5b1144bb116ff17fb07ee21a0687ba795235cc389ded3a9bb55eb504239b592b"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-installed-initial-control-locator.json",
+      "sha256": "55cb0e28865b3208be4ff58c2ec044ee896158274a42301c4a88d4ef91536de5"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-installed-initial-navigation-readiness.json",
+      "sha256": "a774e7a675b5c8bc2ab8e830239dbb475819d87981175f683c4cbf531f38f3f4"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-installed-initial-target-floor.json",
+      "sha256": "a9b36490b0fcdb302e137cde5a2f1ed4fc087e19acc08c839370d8df145c5354"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-installed-initial-viewport.json",
+      "sha256": "7648bb830ffa233cff6f0e0c979c8161398f37cbf48b1f392fd4bf603622aeb6"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-installed-pre-floor-fix.json",
+      "sha256": "eb11654fc2a86ca5eb3f6e1f0d413f3059b15e81c7ed0728f8a492cc8ca2a5df"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-installed.json",
+      "sha256": "95124ade92df7a2af58bb0ece3c0c9df7b594603a9a9453576d09801765657a8"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-native-after.json",
+      "sha256": "9fe9d6471111ab7a4dc01bbcdd5a7e1343700ffa6f0fac8341fa1555100d5adb"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-native-before.json",
+      "sha256": "de2de7ef5dfe7099e120a80ffc2d601c7b47b33a3546db11fc2df22fbdc7f399"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-served-assets.json",
+      "sha256": "d91569fb7910330fcd906ce640f45a500a6e00e07591526c9b426f2c9a68bf59"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-session-continuity.json",
+      "sha256": "db1a6d91948428c18d863d0b191efeee717ac96fe827277cf86f5c5361dfc9f4"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-source-initial-failure.json",
+      "sha256": "bab96c7813bd18cefd328ec5d6c12c8a3089dbecb9f19ef1a94762d6249e2b13"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-source-manifest.json",
+      "sha256": "330473a553225be1d8667fa1e6e0b76c522e0f81feee836c06d3e6d8ae51b515"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-source-final.log",
+      "sha256": "27471cd2f55979805d0402bd091c0c7be404405fb824ab922dbc760629744c29"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-source-durability-failure.log",
+      "sha256": "2debd12ead759594e324e00e09b7dc546501672dd72ec4e3c03b4aa30ff60ef5"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-web-final-tests.log",
+      "sha256": "6e74aaa4c9a3fba6b6bd93c3a3c03b56fec8ed127138a757f75a1b5597485aa0"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-web-final-build.log",
+      "sha256": "2509fa31b9c818d4fe221587b715664ff645c9f4cfab8f408ebb6943f6ea4566"
+    },
+    {
+      "path": "artifacts/ux-unified-workspace-image-build.log",
+      "sha256": "1f22a9f4f8f043895160d8267ac9d20454426a388371ff5d636dca06a80aa803"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "artifacts/screenshots/my-work-channel-1440.png",
+      "sha256": "322c98629667a080c81391faad310d13111cd1e3015102157b778b79e9abfe7d"
+    },
+    {
+      "path": "artifacts/screenshots/my-work-channel-390.png",
+      "sha256": "2bf977c4e028ee7cfe403a95cc5373bb6baec449c7788a15a580c811d52804c8"
+    },
+    {
+      "path": "artifacts/screenshots/unified-deliverable-desktop.png",
+      "sha256": "006417063cefd37d6a797df5255ced788df76dc1f42789d70e61893bb60a9d22"
+    },
+    {
+      "path": "artifacts/screenshots/unified-deliverable-mobile.png",
+      "sha256": "7c6f3bf617627b53463c67dc02f8e85d2f5e231a83ff86536c2a6db1d39a9d8e"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-final-shared-progress-mobile.png",
+      "sha256": "a80a03ae0102875cfdc49c6d315206eab5b4b6854ca984946d4728dda1d6ab47"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-final-shared-response-desktop.png",
+      "sha256": "29e82305896dadf0ae2f0c6f9cb3777e846a6c7a480eab441b13f26749c62285"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-final-shared-response-mobile.png",
+      "sha256": "af692445acc0d58f19f8734580b9741a9494fb9cf56714a8bd0c847763f730a4"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-conditions-modal-desktop.png",
+      "sha256": "52cb00a30a0df5dcea411cd03b5c8a4d93ed272e9a764889a5a46fdf77a2a840"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-conditions-modal-mobile.png",
+      "sha256": "852fff935173a2260386fafcf03295abb3d417a58288d11b127498c7091abe06"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-deliverable-desktop.png",
+      "sha256": "defdfa0411e8dfba2c41f58cd1ebe5619d6f9185d4b4e9861360665a4c835d1d"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-deliverable-mobile.png",
+      "sha256": "c0b17cd5aa0b41f7120867f949051c5a554be8c01d474d96d350f1705cce7b5c"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-inbox-task-desktop.png",
+      "sha256": "82adef5388f00f5ee61d5b5a83ed9f572c7b853f0e2e4053544d7245ddd4686f"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-inbox-task-mobile.png",
+      "sha256": "c696d029c0d2a6e802f3fe65c4e32c3ea56d1040ba72e47cf35b262be17f2dde"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-my-work-desktop.png",
+      "sha256": "9670515db4e551f9b48531ab1763b9e781ed73115af0684e63dc0943767d090a"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-my-work-mobile.png",
+      "sha256": "3b947abc65f905a02a473758d7b1d8536ef58e0beb864201025b83d4b07baf2e"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-navigation-desktop.png",
+      "sha256": "bcb42f23db861e6c15dd59a452ca07732cb63f5f3cc977bef2a664c08f85f12d"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-navigation-mobile.png",
+      "sha256": "ebdcf4b1a7ffcd7f475eabdd0dc072fa0e1f0c7c7e77a1eaf3d06ac5a7090cf0"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-new-session-desktop.png",
+      "sha256": "384f67a6d2f32970edde69bbaf7e18245330754cb2dfc11537831c2169e357c6"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-new-session-mobile.png",
+      "sha256": "ba323ad30ab6aeb4158a15a114aa9b6c8822d19a407dc81fdb0952b8b2ea001b"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-session-details-desktop.png",
+      "sha256": "0470e59e97a3ca16d26f92dad4fa9196002b939b09632e4a37d50840181d8ae4"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-session-details-mobile.png",
+      "sha256": "3e9d5bc0bea36cd38689839db59f6157d3a3b93467f47254b5dd2703feec6d4f"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-session-picker-desktop.png",
+      "sha256": "d6bf2e939d4ce284f444c75596a5420f223c8e1917bc459fc15a36d5b0712b30"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-session-picker-mobile.png",
+      "sha256": "f6d63fdc2d02458bee5109020b49be61209966ff766d01ec5dba7a4f4396e0a7"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-task-context-desktop.png",
+      "sha256": "49c220e3366fd5bd975c7e97b5462858450acdbd355243fa828b0486f34f84ed"
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-task-context-mobile.png",
+      "sha256": "3ebbd8f8b40a0fefba009c35c35f1c47eb8e944139a0bad312534edb41008595"
+    }
+  ],
+  "limitations": [
+    "Injected-provider tests do not establish live native subscription conformance.",
+    "No installed provider turn, allowance change, integration, staging, or business acceptance was performed.",
+    "Historical overwritten screenshot aliases are documented separately; no recovery of unavailable prior bytes is claimed.",
+    "Before/after installation reads cover the recorded objects and are separate observations, not one database snapshot.",
+    "Selected accessibility and visual checks do not establish formal compliance or product-benchmark parity."
+  ]
+}

@@ -2,6 +2,8 @@ import { test, expect, type Page, type Response } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { acceptedConditionFixture, selectFixtureCondition } from './helpers/conditions';
+import { openWorkspaceView } from './workspace-navigation';
+import { openReleaseCandidate, openReleaseResult } from './helpers/releases';
 import type { ArtifactVersion, ContextBundle, Decision, Evidence, EngineeringSpec, EngineeringJob, RepositoryCandidateReceipt, SharedDocument, WorkItem } from '../packages/contracts/src/index.js';
 import type { DeliveryJob } from '../packages/delivery/src/index.js';
 
@@ -34,7 +36,7 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   await page.goto('/');
   await page.getByLabel('Workspace access token').fill(access.tokens.alex);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await expect(page.getByRole('tab', { name: 'Conversation', exact: true })).toBeVisible();
+  await openWorkspaceView(page, 'Conversation');
   const appOrigin = new URL(page.url()).origin;
   const engagementPath = `/api/engagements/${fixture.scope.engagementId}`;
   const identity = `${fixture.repositoryId} ${fixture.baseCommit.slice(0, 12)}`;
@@ -53,16 +55,16 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   let work = matching[0];
   if (!work) {
     expect(businessMode, 'The original engineering fixture is historical. Set COFORM_ENGINEERING_FIXTURE_PATH to a fresh business-acceptance binding before new effects.').toBe(true);
-    await page.getByRole('button', { name: 'New work', exact: true }).click();
+    await page.getByRole('button', { name: 'New task', exact: true }).click();
     const dialog = page.getByRole('dialog');
-    await dialog.getByLabel('Work title').fill(title);
+    await dialog.getByLabel('Task title').fill(title);
     await dialog.getByLabel('Objective', { exact: true }).fill('Synthetic local engineering fixture: apply operator-prescribed source changes, preserve the protected build, inspect the immutable patch and real Git candidate, then separately authorize development integration and staging. Customer acceptance remains pending.');
     await expect(dialog.getByRole('combobox', { name: 'Execution type', exact: true }).locator('option[value="engineering"]')).toBeEnabled();
     await dialog.getByRole('combobox', { name: 'Execution type', exact: true }).selectOption('engineering');
     await dialog.getByLabel('Assign to').selectOption('agent-analyst');
     await dialog.getByRole('checkbox', { name: new RegExp(`${requirementsTitle}.*revision 1`) }).check();
     const created = page.waitForResponse((response) => response.url().endsWith(`${engagementPath}/work-items`) && response.request().method() === 'POST');
-    await dialog.getByRole('button', { name: 'Create work', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Create task', exact: true }).click();
     work = (await reply<{ workItem: WorkItem }>(await created)).workItem;
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   }
@@ -74,13 +76,14 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   expect(work.inputArtifactIds).toContain(requirements.id);
   await closeWorkDetails(page);
 
-  await page.getByRole('tab', { name: 'Code', exact: true }).click();
+  await openWorkspaceView(page, 'Code');
   await page.getByRole('button', { name: 'Engineering fixture', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'A bounded engineering fixture.', exact: true })).toBeVisible();
-  await expect(page.locator('.engineering-content')).toContainText('It does not call a model or interpret the requirements as an autonomous coding task.');
+  await expect(page.getByRole('heading', { name: 'Engineering history', exact: true })).toBeVisible();
+  await expect(page.locator('.engineering-content')).toContainText('Recorded source changes from the deterministic fixture. No model call.');
   let engineering = latest((await get<{ jobs: EngineeringJob[] }>(page, `${engagementPath}/engineering`)).jobs.filter((job) => job.workItemId === work.id));
   if (!engineering) {
     expect(businessMode, 'Historical mode cannot admit another engineering attempt.').toBe(true);
+    await page.getByRole('button', { name: 'Prepare a candidate', exact: true }).click();
     await page.getByRole('combobox', { name: 'Engineering work', exact: true }).selectOption(work.id);
     await page.getByRole('combobox', { name: 'Engineering repository', exact: true }).selectOption(`${fixture.repositoryId}:${fixture.repositoryRevision}:${fixture.baseCommit}:${fixture.pathPolicy.version}`);
     await page.getByRole('combobox', { name: 'Configured fixture runtime', exact: true }).selectOption(`${fixture.runtimeId}:${fixture.runtimeRevision}`);
@@ -115,7 +118,7 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   expect(engineering.candidateCommit).not.toBe(fixture.baseCommit);
   const candidate = (await get<{ candidate: { record: RepositoryCandidateReceipt } }>(page, `/api/engineering/candidates/${engineering.candidateReceiptId}`)).candidate.record;
   expect(candidate).toMatchObject({ mode: 'fixture', repositoryId: fixture.repositoryId, repositoryRevision: fixture.repositoryRevision, baseCommit: fixture.baseCommit, runId: engineering.id, checkpointDigest: engineering.checkpointDigest, candidateCommit: engineering.candidateCommit });
-  await page.locator('.build-history-item').filter({ hasText: title }).click();
+  await openEngineeringResult(page, title);
   await expect(page.locator('.engineering-job-detail')).toContainText('Durable checkpoint recorded');
   await expect(page.locator('.engineering-job-detail')).toContainText('Private Git candidate recorded');
   await expect(page.locator('.engineering-job-detail')).not.toContainText('Checks passed');
@@ -135,7 +138,7 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   await page.getByRole('button', { name: 'Inspect candidate receipt', exact: true }).click();
   await expect(page.locator('.engineering-candidate')).toContainText(candidate.sourceDigest);
   await closeWorkDetails(page);
-  await page.screenshot({ path: 'artifacts/screenshots/engineering-candidate.png', fullPage: true });
+  await page.screenshot({ path: 'artifacts/screenshots/ux-session-workspace-engineering-candidate.png', fullPage: true });
   await mobileScreenshot(page, 'engineering-candidate-mobile');
 
   await page.getByRole('button', { name: 'Build & verification', exact: true }).click();
@@ -143,9 +146,9 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   let build = latest(delivery.jobs.filter((job) => job.kind === 'build' && job.workItemId === work.id));
   if (!build) {
     expect(businessMode, 'Historical mode cannot admit another build.').toBe(true);
-    const buildRequest = page.locator('.delivery-request-disclosure');
+    await page.getByRole('button', { name: 'Request a build', exact: true }).click();
+    const buildRequest = page.locator('.build-request');
     await expect(buildRequest).toBeVisible();
-    if (await buildRequest.getAttribute('open') === null) await buildRequest.locator('summary').first().click();
     await page.getByRole('combobox', { name: 'Staging environment', exact: true }).selectOption(fixture.environmentId);
     await page.getByRole('combobox', { name: 'Delivery work', exact: true }).selectOption(work.id);
     await page.getByRole('combobox', { name: 'Confirmed engineering candidate', exact: true }).selectOption(engineering.id);
@@ -175,10 +178,10 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   expect(build.verification?.checks.every((check) => check.result === 'passed')).toBe(true);
   expect(build.verification?.verifier.kind).toBe('service');
   expect(build.verification?.verifier.id).not.toBe(candidate.createdBy.id);
-  await page.locator('.build-history-item').filter({ hasText: title }).click();
+  await openBuildResult(page, title);
   await expect(page.locator('.build-detail')).toContainText('Checks passed');
   await closeWorkDetails(page);
-  await page.screenshot({ path: 'artifacts/screenshots/engineering-build.png', fullPage: true });
+  await page.screenshot({ path: 'artifacts/screenshots/ux-session-workspace-engineering-build.png', fullPage: true });
   await assertPendingAcceptance(page, engagementPath, work.id, alreadyAccepted);
 
   delivery = await get<Delivery>(page, `${engagementPath}/delivery`);
@@ -186,12 +189,13 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   if (!integration) {
     expect(businessMode, 'Historical mode cannot authorize another integration.').toBe(true);
     // Protected checks alone never unlock staging for engineering source.
-    await page.getByRole('tab', { name: 'Releases', exact: true }).click();
+    await openWorkspaceView(page, 'Releases');
+    await openReleaseCandidate(page, build.id, title);
     const unintegrated = page.locator('.release-candidate').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
     await expect(unintegrated.getByRole('button', { name: 'Review & authorize' })).toBeDisabled();
     await expect(unintegrated).toContainText('needs confirmed development integration');
-    await page.getByRole('tab', { name: 'Code', exact: true }).click();
-    await page.locator('.build-history-item').filter({ hasText: title }).click();
+    await openWorkspaceView(page, 'Code');
+    await openBuildResult(page, title);
     await page.getByRole('button', { name: 'Integrate verified candidate', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Integrate this verified candidate' });
     await expect(dialog).toContainText(fixture.baseCommit);
@@ -206,7 +210,7 @@ test('engineering fixture reaches a verified candidate, separate human integrati
     await dialog.getByLabel('Reason for development integration').fill('Human review of this synthetic fixture: integrate the exact checkpoint and independently verified build into the registered development branch. Staging and customer acceptance remain separate.');
     await expect(authorize).toBeDisabled();
     await dialog.getByRole('checkbox', { name: /I authorize this exact base-to-candidate change/ }).check();
-    await page.screenshot({ path: 'artifacts/screenshots/engineering-integration-authorization.png', fullPage: true });
+    await page.screenshot({ path: 'artifacts/screenshots/ux-session-workspace-engineering-integration-authorization.png', fullPage: true });
     const requested = page.waitForResponse((response) => response.url().endsWith(`/api/delivery/jobs/${build.id}/authorize-integration`) && response.request().method() === 'POST');
     await authorize.click();
     const response = await requested;
@@ -220,14 +224,15 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   expect(integration.receipt).toBeUndefined();
   await expect(page.locator('.build-detail')).toContainText('Development integration confirmed');
   await assertPendingAcceptance(page, engagementPath, work.id, alreadyAccepted);
-  await page.screenshot({ path: 'artifacts/screenshots/engineering-integration.png', fullPage: true });
+  await page.screenshot({ path: 'artifacts/screenshots/ux-session-workspace-engineering-integration.png', fullPage: true });
   await mobileScreenshot(page, 'engineering-code-mobile');
 
-  await page.getByRole('tab', { name: 'Releases', exact: true }).click();
+  await openWorkspaceView(page, 'Releases');
   delivery = await get<Delivery>(page, `${engagementPath}/delivery`);
   let release = latest(delivery.jobs.filter((job) => job.kind === 'release' && job.sourceBuildJobId === build.id));
   if (!release) {
     expect(businessMode, 'Historical mode cannot authorize another staging release.').toBe(true);
+    await openReleaseCandidate(page, build.id, title);
     const releaseCandidate = page.locator('.release-candidate').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
     await expect(releaseCandidate).toContainText('Customer acceptance remains a separate decision.');
     await releaseCandidate.getByRole('button', { name: 'Review & authorize', exact: true }).click();
@@ -252,6 +257,7 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   await assertPendingAcceptance(page, engagementPath, work.id, alreadyAccepted);
   state = await get<Engagement>(page, engagementPath);
   expect(state.runs.filter((run) => run.workItemId === work.id)).toEqual([]);
+  await openReleaseResult(page, release.id, title);
   const operation = page.locator('.release-operation').filter({ hasText: title }).filter({ has: page.getByText('Promotion receipt confirmed', { exact: true }) });
   await expect(operation).toContainText('Promotion confirmed');
   await operation.getByRole('button', { name: 'Create staging access link', exact: true }).click();
@@ -260,7 +266,7 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   const previewURL = new URL((await link.getAttribute('href'))!);
   expect(previewURL.origin).not.toBe(appOrigin);
   expect(previewURL.hostname).not.toBe(new URL(appOrigin).hostname);
-  await page.screenshot({ path: 'artifacts/screenshots/engineering-release.png', fullPage: true });
+  await page.screenshot({ path: 'artifacts/screenshots/ux-overview-releases-engineering-release.png', fullPage: true });
   const opened = context.waitForEvent('page');
   await link.click();
   const staged = await opened;
@@ -269,7 +275,7 @@ test('engineering fixture reaches a verified candidate, separate human integrati
   expect((await context.cookies(staged.url())).some((cookie) => cookie.name === 'coform_session')).toBe(false);
   await staged.getByRole('button', { name: 'Check the preview', exact: true }).click();
   await expect(staged.getByRole('status')).toHaveText(fixture.expectedInteraction);
-  await staged.screenshot({ path: 'artifacts/screenshots/engineering-staged-result.png', fullPage: true });
+  await staged.screenshot({ path: 'artifacts/screenshots/ux-session-workspace-engineering-staged-result.png', fullPage: true });
   await mobileScreenshot(staged, 'engineering-staged-mobile');
   await staged.getByRole('link', { name: 'Read launch details', exact: true }).click();
   await expect(staged.getByRole('heading', { name: 'Launch details', exact: true })).toBeVisible();
@@ -283,7 +289,8 @@ test('engineering fixture reaches a verified candidate, separate human integrati
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await page.getByLabel('Workspace access token').fill(access.tokens.jordan);
     await page.getByRole('button', { name: 'Enter workspace' }).click();
-    await page.getByRole('tab', { name: 'Releases', exact: true }).click();
+    await openWorkspaceView(page, 'Releases');
+    await openReleaseResult(page, release.id, title);
     const reviewerOperation = page.locator('.release-operation').filter({ hasText: title }).filter({ has: page.getByText('Promotion receipt confirmed', { exact: true }) });
     await reviewerOperation.getByRole('button', { name: 'Create staging access link', exact: true }).click();
     const reviewerOpened = context.waitForEvent('page');
@@ -300,8 +307,8 @@ test('engineering fixture reaches a verified candidate, separate human integrati
     expect((await context.cookies(reviewedPreview.url())).some((cookie) => cookie.name === 'coform_session')).toBe(false);
     const reviewedOrigin = new URL(reviewedPreview.url()).origin;
     await reviewedPreview.close();
-    await page.getByRole('tab', { name: /^Board/ }).click();
-    await page.getByRole('textbox', { name: 'Search work items', exact: true }).fill(title);
+    await openWorkspaceView(page, 'Board');
+    await page.getByRole('textbox', { name: 'Search tasks', exact: true }).fill(title);
     await page.locator('.work-card').filter({ hasText: title }).click();
     const details = page.getByRole('complementary', { name: 'Work details', exact: true });
     await expect(details).toContainText(condition.version.condition);
@@ -322,7 +329,7 @@ test('engineering fixture reaches a verified candidate, separate human integrati
     await details.getByRole('button', { name: 'Review & decide', exact: true }).click();
     await details.getByLabel('Reason', { exact: true }).fill('Explicit customer decision after independent review of the current built deliverable against the accepted business condition. Integration and staging had left this outcome pending.');
     await details.getByRole('checkbox', { name: /I accept this exact deliverable against all selected business conditions/ }).check();
-    await page.screenshot({ path: 'artifacts/screenshots/engineering-business-decision.png', fullPage: true });
+    await page.screenshot({ path: 'artifacts/screenshots/ux-session-workspace-engineering-business-decision.png', fullPage: true });
     await details.getByRole('button', { name: 'Record decision', exact: true }).click();
     await expect(details.locator('.status-badge').first()).toContainText('Completed');
   }
@@ -358,10 +365,24 @@ async function closeWorkDetails(page: Page) {
   const close = page.getByRole('button', { name: 'Close work details', exact: true });
   if (await close.isVisible()) await close.click();
 }
+async function openEngineeringResult(page: Page, title: string) {
+  const back = page.getByRole('button', { name: 'Back to engineering history', exact: true });
+  if (await back.isVisible()) await back.click();
+  await page.getByRole('searchbox', { name: 'Search engineering requests', exact: true }).fill(title);
+  await page.getByRole('group', { name: 'Engineering requests', exact: true }).getByRole('button').filter({ hasText: title }).first().click();
+  await expect(page.getByRole('region', { name: 'Selected engineering result', exact: true })).toBeFocused();
+}
+async function openBuildResult(page: Page, title: string) {
+  const back = page.getByRole('button', { name: 'Back to history', exact: true });
+  if (await back.isVisible()) await back.click();
+  await page.getByRole('searchbox', { name: 'Search builds', exact: true }).fill(title);
+  await page.getByRole('group', { name: 'Build requests', exact: true }).getByRole('button').filter({ hasText: title }).first().click();
+  await expect(page.getByRole('region', { name: 'Selected build result', exact: true })).toBeFocused();
+}
 async function mobileScreenshot(page: Page, name: string) {
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-  await page.screenshot({ path: `artifacts/screenshots/${name}.png`, fullPage: true });
+  await page.screenshot({ path: `artifacts/screenshots/ux-session-workspace-${name}.png`, fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1050 });
 }
 async function reply<T>(response: Response): Promise<T> {

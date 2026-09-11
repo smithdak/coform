@@ -1,0 +1,65 @@
+{
+  "checkedAt": "2026-09-10T20:30:47.425Z",
+  "before": "artifacts/ux-panel-distinction-installation-before.json",
+  "after": "artifacts/ux-panel-distinction-installation-after.json",
+  "hostBefore": "/tmp/coform-ux-native-bridge-after.json",
+  "image": "sha256:bd5361bd8799dcb83e950e95c82d30c610b259d746c8cba828361a86126e0d0b",
+  "status": "passed",
+  "equalBeforeAfter": {
+    "budget": true,
+    "canonical": true,
+    "acceptedArtifact": true,
+    "historicalCanonicalRecord": true,
+    "retainedConfiguration": true,
+    "readiness": true,
+    "engineeringJobs": true,
+    "deliveryJobs": true,
+    "activeReleases": true
+  },
+  "api": {
+    "previousId": "0ae498a5f2631eecc5323a35300eb7c0714b1b9379b0e7d64feb9340900b00c0",
+    "previousImage": "sha256:0a2e13abc111af3340bf65aac7d6fd59408c1ec019e1699647c76078708bbeda",
+    "service": "api",
+    "id": "dde8c6939232956d074f60d5cb0616a5d47978bafc74d93109547630644b2008",
+    "image": "sha256:bd5361bd8799dcb83e950e95c82d30c610b259d746c8cba828361a86126e0d0b",
+    "running": true,
+    "startedAt": "2026-09-10T20:28:37.031056473Z",
+    "mounts": [
+      {
+        "type": "volume",
+        "name": "coform_artifact-data",
+        "destination": "/app/data"
+      }
+    ]
+  },
+  "unchangedServices": [
+    "postgres",
+    "realtime",
+    "runner",
+    "temporal",
+    "workflow-worker"
+  ],
+  "nativeBridge": {
+    "unit": "coform-harness.service",
+    "MainPID": "2773700",
+    "ExecMainStartTimestampMonotonic": "1005733033432",
+    "ActiveState": "active",
+    "SubState": "running",
+    "previousPID": "2773700",
+    "currentPID": "2773700",
+    "sameProcess": true,
+    "intendedRestart": false
+  },
+  "allowance": {
+    "revision": 166,
+    "remainingRuntimeSeconds": 480,
+    "remainingAttempts": 1,
+    "activeReservations": 0
+  },
+  "limitations": [
+    "The compared API reads are separate observations, not one database snapshot.",
+    "Only recorded canonical state, artifacts, configuration hashes, jobs, releases, container identities and native bridge process identity are proven preserved.",
+    "Image/source and served asset matching, browser continuity, pre-existing authentication sessions, and additional credential/configuration hashes require separate verification.",
+    "Snapshot operation counts describe the capture operations; API startup can perform existing idempotent initialization."
+  ]
+}

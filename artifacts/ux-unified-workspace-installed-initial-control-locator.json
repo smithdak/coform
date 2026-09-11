@@ -1,0 +1,166 @@
+{
+  "recordedAt": "2026-09-10T21:34:59.677Z",
+  "origin": "http://127.0.0.1:3001",
+  "scope": "Installed unified navigation, My work chooser and unsubmitted form, Inbox task hierarchy and eligible local action modal, readable existing deliverable at desktop/mobile. No domain writes or provider commands.",
+  "result": "failed",
+  "steps": [],
+  "screenshots": [
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-navigation-desktop-initial-control-locator.png",
+      "privateSessionContentMasked": true
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-my-work-desktop-initial-control-locator.png",
+      "privateSessionContentMasked": true
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-session-details-desktop-initial-control-locator.png",
+      "privateSessionContentMasked": true
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-session-picker-desktop-initial-control-locator.png",
+      "privateSessionContentMasked": true
+    }
+  ],
+  "measurements": [
+    {
+      "viewport": "desktop",
+      "control": "Search sessions",
+      "fontSize": 14,
+      "height": 21,
+      "width": 542
+    },
+    {
+      "viewport": "desktop",
+      "control": "Session title",
+      "fontSize": 14,
+      "height": 43,
+      "width": 625
+    }
+  ],
+  "limitations": [
+    "Before/after authorized GETs are separate responses, not an atomic database snapshot.",
+    "Private native transcript, session title, and identifying details are masked in captures; no prompt or provider action is performed."
+  ],
+  "network": {
+    "authentication": [
+      {
+        "method": "POST",
+        "path": "/api/auth/session"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/auth/session"
+      }
+    ],
+    "blocked": [],
+    "errors": [],
+    "expectedAnonymousChecks": [
+      {
+        "method": "GET",
+        "path": "/api/session",
+        "status": 401
+      }
+    ]
+  },
+  "pageErrors": [],
+  "cleanup": {
+    "temporarySessionRevoked": true,
+    "browserClosed": true
+  },
+  "before": {
+    "hashes": {
+      "engagement": "e8c3ac7c783b84907089ffb0ddba305d1404dedba08056b073618d09b61bd044",
+      "inbox": "dd459cbb1254c83c98829e8f4f4b127804d18418cefce389b7ccc4783d7ce4ef",
+      "budget": "0c2082ad32e5893f790e007e7d51ab576932ad98a4b46ad79fa0f7551b39c28c",
+      "channels": "a7b7f53dc1ff10f21ab5aa7c604b89e3091fc184cf6e22516255d83e1ee7b674",
+      "sessions": "8c7410b6ad11fb23d8ea7959bb2ebc821683cea085eea69385cc541b952e7bf5"
+    },
+    "budget": {
+      "budget": {
+        "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+        "scope": {
+          "organizationId": "org-coform",
+          "workspaceId": "workspace-studio",
+          "clientId": "client-northstar",
+          "clientSpaceId": "space-northstar",
+          "engagementId": "eng-northstar"
+        },
+        "revision": 166,
+        "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+        "historicalUsage": "unmetered",
+        "currency": "USD",
+        "limitMinor": 0,
+        "reservedMinor": 0,
+        "observedMinor": 0,
+        "unknownUsage": false,
+        "runtimeLimitSeconds": 4500,
+        "reservedRuntimeSeconds": 0,
+        "consumedRuntimeSeconds": 4020,
+        "generationLimit": 30,
+        "reservedGenerations": 0,
+        "consumedGenerations": 29,
+        "concurrencyLimit": 2,
+        "activeReservations": 0
+      },
+      "availableRuntimeSeconds": 480,
+      "availableGenerations": 1,
+      "availableConcurrency": 2,
+      "unknownMoneyReservations": 0,
+      "activeLegacyHolds": 0
+    },
+    "taskCount": 56,
+    "artifactCount": 91,
+    "channelCount": 5,
+    "sessionCount": 1
+  },
+  "failedStep": "My work desktop",
+  "failure": "locator.scrollIntoViewIfNeeded: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.session-new').getByLabel('Project', { exact: true })\u001b[22m\n\n    at controlSize (/tmp/coform-unified-workspace-installed.cjs:67:17)\n    at myWork (/tmp/coform-unified-workspace-installed.cjs:112:90)\n    at async /tmp/coform-unified-workspace-installed.cjs:230:5",
+  "after": {
+    "hashes": {
+      "engagement": "e8c3ac7c783b84907089ffb0ddba305d1404dedba08056b073618d09b61bd044",
+      "inbox": "dd459cbb1254c83c98829e8f4f4b127804d18418cefce389b7ccc4783d7ce4ef",
+      "budget": "0c2082ad32e5893f790e007e7d51ab576932ad98a4b46ad79fa0f7551b39c28c",
+      "channels": "a7b7f53dc1ff10f21ab5aa7c604b89e3091fc184cf6e22516255d83e1ee7b674",
+      "sessions": "8c7410b6ad11fb23d8ea7959bb2ebc821683cea085eea69385cc541b952e7bf5"
+    },
+    "budget": {
+      "budget": {
+        "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+        "scope": {
+          "organizationId": "org-coform",
+          "workspaceId": "workspace-studio",
+          "clientId": "client-northstar",
+          "clientSpaceId": "space-northstar",
+          "engagementId": "eng-northstar"
+        },
+        "revision": 166,
+        "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+        "historicalUsage": "unmetered",
+        "currency": "USD",
+        "limitMinor": 0,
+        "reservedMinor": 0,
+        "observedMinor": 0,
+        "unknownUsage": false,
+        "runtimeLimitSeconds": 4500,
+        "reservedRuntimeSeconds": 0,
+        "consumedRuntimeSeconds": 4020,
+        "generationLimit": 30,
+        "reservedGenerations": 0,
+        "consumedGenerations": 29,
+        "concurrencyLimit": 2,
+        "activeReservations": 0
+      },
+      "availableRuntimeSeconds": 480,
+      "availableGenerations": 1,
+      "availableConcurrency": 2,
+      "unknownMoneyReservations": 0,
+      "activeLegacyHolds": 0
+    },
+    "taskCount": 56,
+    "artifactCount": 91,
+    "channelCount": 5,
+    "sessionCount": 1
+  },
+  "recordsUnchanged": true
+}

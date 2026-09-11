@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, RefreshCw, X } from 'lucide-react';
 import { HarnessLoginSchema, type HarnessConnection, type HarnessLogin } from '@coform/contracts';
@@ -15,7 +15,7 @@ export function HarnessConnections({ engagementId, actorId }: { engagementId: st
   const catalog = useHarnessCatalog(engagementId, actorId);
   if (catalog.isPending) return <Loading text="Loading agent connections…" />;
   if (catalog.error) return <ErrorNotice message={errorMessage(catalog.error)} retry={() => { void catalog.refetch(); }} />;
-  return <div className="harness-connections"><header><h3>Connected coding agents</h3><p>Use a registered Codex or Claude Code connection. Sign-in credentials stay with the native provider profile on the host.</p></header>
+  return <div className="harness-connections"><header><h3 tabIndex={-1}>Agent connections</h3><p>Connect your ChatGPT or Claude account to start private coding sessions. Sign-in credentials stay with the native provider profile on the host.</p></header>
     {catalog.data.message ? <p className="field-help">{catalog.data.message}</p> : null}
     {!catalog.data.connections.length ? <p className="info-notice">No coding agent connections are registered. An installation operator must add a connection before you can sign in.</p> : catalog.data.connections.map(connection => <Connection key={`${actorId}:${engagementId}:${connection.id}`} connection={connection} engagementId={engagementId} actorId={actorId} />)}
     <p className="field-help">Connecting an account does not send a prompt. Model availability and usage follow the connected provider.</p>
@@ -26,6 +26,7 @@ function Connection({ connection, engagementId, actorId }: { connection: Harness
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState('');
+  const refreshedLogin = useRef<string | undefined>(undefined);
   const path = `${harnessPath(engagementId)}/connections/${encodeURIComponent(connection.id)}/login`;
   const login = useQuery({ queryKey: ['harness-login', engagementId, actorId, connection.id], enabled: open,
     queryFn: async ({ signal }) => { const result = await api<unknown>(path, { signal }); return result === null ? null : HarnessLoginSchema.parse(result); },
@@ -33,9 +34,14 @@ function Connection({ connection, engagementId, actorId }: { connection: Harness
   });
   const command = useHarnessCommand<HarnessLogin>(actorId, engagementId, `connection:${connection.id}`, async result => {
     HarnessLoginSchema.parse(result); setCode('');
-    await Promise.all([client.invalidateQueries({ queryKey: ['harness-login', engagementId, actorId, connection.id] }, { cancelRefetch: false }), client.invalidateQueries({ queryKey: ['harness-catalog', engagementId, actorId] }, { cancelRefetch: false })]);
+    await Promise.all([client.invalidateQueries({ queryKey: ['harness-login', engagementId, actorId, connection.id] }, { cancelRefetch: false, throwOnError: true }), client.invalidateQueries({ queryKey: ['harness-catalog', engagementId, actorId] }, { cancelRefetch: false, throwOnError: true })]);
   });
   const current = login.error ? undefined : login.data;
+  useEffect(() => {
+    if (!current || current.status !== 'complete' || refreshedLogin.current === current.id) return;
+    refreshedLogin.current = current.id;
+    void client.invalidateQueries({ queryKey: ['harness-catalog', engagementId, actorId] }, { cancelRefetch: false });
+  }, [client, engagementId, actorId, current?.id, current?.status]);
   const safeUrl = current?.url && /^https?:\/\//i.test(current.url) ? current.url : undefined;
   return <section className="harness-connection"><div className="harness-connection-heading"><div><h4>{connection.name}</h4><p>{providerName(connection.provider)}{connection.accountName ? ` · ${connection.accountName}` : ''}</p></div><span>{connectionStatus[connection.status]}</span></div>
     {connection.message ? <p>{connection.message}</p> : null}

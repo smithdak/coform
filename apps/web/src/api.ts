@@ -1,6 +1,6 @@
 import type {
   Actor, ActorRef, ArtifactVersion, Channel, Decision, Evidence, MessageRevision, Scope,
-  SharedDocument, WorkItem, RequirementVersion, RequirementAcceptance, BusinessBinding,
+  HarnessWorkUpdate, SharedDocument, WorkItem, RequirementVersion, RequirementAcceptance, BusinessBinding,
 } from '@coform/contracts';
 
 export interface ClientSpace { id: string; name: string; engagementId: string }
@@ -19,6 +19,7 @@ export interface EngagementData {
   evidence: Evidence[];
   decisions?: Decision[];
   runs: ExecutionRun[];
+  harnessWorkUpdates?: HarnessWorkUpdate[];
   events: OutboxEvent[];
   requirementVersions?: RequirementVersion[];
   requirementAcceptances?: RequirementAcceptance[];

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-09-10T21:41:32.617696+00:00",
+  "evidenceKind": "reconstructed diagnostic metadata",
+  "status": "initial browser run aborted before a structured report was flushed",
+  "originalReportBytes": 0,
+  "rawReportRecovered": false,
+  "rawLogRecovered": false,
+  "testCounts": null,
+  "testCountClaim": "No completed test count or passing assertion is claimed from this aborted run.",
+  "basis": "Earlier agent investigation and source correction recorded in the task conversation; this file reconstructs that diagnostic description, not original runner output.",
+  "reportedFailure": {
+    "surface": "isolated unified-workspace preview startup",
+    "cause": "Artifact reader imported BuildRecordSchema from the @coform/delivery package barrel. That barrel eagerly included Node-only runtime modules in the browser graph, and the initial browser startup failed at a missing promisify function.",
+    "rawRuntimeMessagePreserved": false
+  },
+  "correction": {
+    "path": "apps/web/src/artifact-content.ts",
+    "change": "Import BuildRecordSchema directly from ../../../packages/delivery/src/contracts, the browser-safe contract module, instead of the delivery runtime barrel. No dependency or schema duplication was introduced."
+  },
+  "subsequentIndependentEvidence": [
+    {
+      "path": "artifacts/ux-unified-navigation-browser.json",
+      "description": "Separate completed navigation run after the import correction."
+    },
+    {
+      "path": "artifacts/ux-unified-reader-final-browser.json",
+      "description": "Separate completed reader confirmation after the import correction and spacing adjustment."
+    }
+  ],
+  "recoverySearch": "The empty artifact and current /tmp/coform-unified-navigation-results directory were inspected; that directory contains only .last-run.json. No original diagnostic log or screenshot was recovered."
+}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Archive, ArrowLeft, ArrowUpRight, Hash, Plus, RefreshCw, RotateCcw } from 'lucide-react';
+import { Archive, ArrowLeft, ArrowUpRight, Hash, Plus, RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { ChannelManagementSchema, ChannelReceiptSchema, CreateChannelSchema, UpdateChannelSchema, type Channel } from '@coform/contracts';
 import { api, errorMessage } from './api';
 import { ErrorNotice, Loading, Modal } from './components';
@@ -21,13 +21,18 @@ function ChannelManagerContent({ engagementId, actorId, onClose, onChanged, onOp
   const [checked, setChecked] = useState(false);
   const [archived, setArchived] = useState(false);
   const [notice, setNotice] = useState('');
+  const [search, setSearch] = useState('');
+  const [memberSearch, setMemberSearch] = useState('');
+  const [validation, setValidation] = useState('');
   const recoveryKey = { actorId, engagementId, form: 'channel-management' };
   const [command] = useState(() => creationRecovery(recoveryKey, () => workspaceCommand<Draft, { channel: Channel }>(null)));
   const state = useSyncExternalStore(command.subscribe, command.read, command.read);
   const mounted = useRef(true);
   const formRef = useRef<HTMLFormElement>(null);
   const newButton = useRef<HTMLButtonElement>(null);
-  const previousMode = useRef<string | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const previousDraft = useRef<Draft>(null);
   const refetch = query.refetch;
   useEffect(() => {
     let current = true; mounted.current = true;
@@ -39,18 +44,25 @@ function ChannelManagerContent({ engagementId, actorId, onClose, onChanged, onOp
   useEffect(() => {
     if (!data) return;
     if (draft && data.canManage) formRef.current?.querySelector<HTMLElement>('input:not(:disabled), h3[tabindex]')?.focus();
-    else if (previousMode.current) newButton.current?.focus();
-    previousMode.current = draft?.mode ?? null;
+    else if (previousDraft.current) {
+      const previous = previousDraft.current;
+      const row = Array.from(listRef.current?.querySelectorAll<HTMLElement>('[data-channel-id]') ?? []).find((element) => element.dataset.channelId === previous.channel?.id);
+      (row?.querySelector<HTMLButtonElement>(`[data-channel-action="${previous.mode}"]`) ?? row?.querySelector<HTMLButtonElement>('button') ?? newButton.current ?? searchRef.current)?.focus();
+    }
+    previousDraft.current = draft;
   }, [draft?.mode, draft?.channel?.id, data?.canManage, checked]);
-  const visible = data?.channels.filter((channel) => Boolean(channel.archivedAt) === archived) ?? [];
+  const matchingState = data?.channels.filter((channel) => Boolean(channel.archivedAt) === archived) ?? [];
+  const searchTerm = search.trim().toLocaleLowerCase();
+  const visible = matchingState.filter((channel) => !searchTerm || `${channel.name} ${channel.description}`.toLocaleLowerCase().includes(searchTerm));
   async function refresh() { await refetch({ cancelRefetch: false, throwOnError: true }); if (mounted.current) setChecked(true); }
-  function edit(value: Draft) { creationRecovery(recoveryKey, () => command); command.edit(value); setNotice(''); }
+  function edit(value: Draft) { creationRecovery(recoveryKey, () => command); command.edit(value); setNotice(''); setValidation(''); }
   function open(mode: NonNullable<Draft>['mode'], channel: Channel | null = null) {
+    setMemberSearch('');
     edit({ mode, channel, name: channel?.name ?? '', description: channel?.description ?? '', visibility: channel?.visibility ?? 'internal', memberIds: channel?.memberIds ?? [actorId] });
   }
   function back() {
     if (state.pending || state.intent) return;
-    command.clear(null); releaseCreationRecovery(recoveryKey, command); newButton.current?.focus();
+    command.clear(null); releaseCreationRecovery(recoveryKey, command); setValidation('');
   }
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -58,7 +70,10 @@ function ChannelManagerContent({ engagementId, actorId, onClose, onChanged, onOp
     const path = draft.mode === 'create' ? `/api/engagements/${engagementId}/channels` : `/api/channels/${draft.channel?.id}`;
     const parsed = draft.mode === 'create' ? CreateChannelSchema.safeParse({ name: draft.name, description: draft.description, visibility: draft.visibility, memberIds: draft.memberIds })
       : UpdateChannelSchema.safeParse({ expectedRevision: draft.channel?.revision, ...(draft.mode === 'edit' ? { name: draft.name, description: draft.description } : { archived: draft.mode === 'archive' }) });
-    if (!parsed.success) return;
+    if (!parsed.success) {
+      setValidation(draft.memberIds.length > 200 ? 'Choose up to 200 channel members. Remove a member and try again.' : 'Enter a channel name of 1–100 characters and a description of up to 2,000 characters.');
+      return;
+    }
     const completed = await command.run({ path, method: draft.mode === 'create' ? 'POST' : 'PATCH', body: parsed.data,
       parse: (value) => {
         const result = ChannelReceiptSchema.parse(value);
@@ -68,11 +83,14 @@ function ChannelManagerContent({ engagementId, actorId, onClose, onChanged, onOp
     });
     if (completed && mounted.current) {
       const message = draft.mode === 'create' ? 'Channel created.' : draft.mode === 'archive' ? 'Channel archived. Its history is still available.' : draft.mode === 'restore' ? 'Channel restored.' : 'Channel updated.';
-      command.clear(null); releaseCreationRecovery(recoveryKey, command); setNotice(message); setArchived(draft.mode === 'archive');
+      command.clear(null); releaseCreationRecovery(recoveryKey, command); setNotice(message);
+      if (draft.mode !== 'edit') { setArchived(draft.mode === 'archive'); setSearch(''); }
     }
   }
   const locked = state.pending || Boolean(state.intent);
   const options = draft?.visibility === 'client' ? data?.clientMembers : data?.members;
+  const memberSearchTerm = memberSearch.trim().toLocaleLowerCase();
+  const visibleMembers = options?.filter((member) => !memberSearchTerm || `${member.name} ${member.kind === 'agent' ? 'Agent' : member.role}`.toLocaleLowerCase().includes(memberSearchTerm));
   const label = draft?.mode === 'create' ? 'Create channel' : draft?.mode === 'edit' ? 'Save channel' : draft?.mode === 'archive' ? 'Archive channel' : 'Restore channel';
   return <Modal title="Channels" description="Conversations and the people who can take part." className="channel-manager" onClose={onClose}>
     {query.isError ? <ErrorNotice message={`Channels could not be checked. ${errorMessage(query.error)}`} retry={() => { void refresh().catch(() => {}); }} /> : !data ? <Loading text="Checking channel access…" /> : draft && data.canManage ? <form className="channel-manager-form" ref={formRef} onSubmit={(event) => { void save(event); }}>
@@ -85,20 +103,28 @@ function ChannelManagerContent({ engagementId, actorId, onClose, onChanged, onOp
           {draft.mode === 'create' ? <><label>Visibility<select value={draft.visibility} onChange={(event) => {
             const visibility = event.target.value as 'internal' | 'client';
             const eligible = new Set((visibility === 'client' ? data.clientMembers : data.members).map((member) => member.id));
-            edit({ ...draft, visibility, memberIds: [...new Set([actorId, ...draft.memberIds.filter((id) => eligible.has(id))])] });
+            setMemberSearch(''); edit({ ...draft, visibility, memberIds: [...new Set([actorId, ...draft.memberIds.filter((id) => eligible.has(id))])] });
           }}><option value="internal">Internal team</option><option value="client">Client-accessible</option></select></label>
           <p className="channel-management-help">Choose who can access the channel. You are included as its creator.{draft.visibility === 'client' ? ' Client access is limited to the people selected below.' : ' Client guests are excluded from internal channels.'}</p>
-          <fieldset className="channel-member-options"><legend>Channel members</legend>{options?.map((member) => <label key={member.id}><input type="checkbox" checked={member.id === actorId || draft.memberIds.includes(member.id)} disabled={member.id === actorId || locked} onChange={(event) => edit({ ...draft, memberIds: event.target.checked ? [...new Set([...draft.memberIds, member.id])] : draft.memberIds.filter((id) => id !== member.id) })} /><span><strong>{member.name}{member.id === actorId ? ' (you)' : ''}</strong><small>{member.kind === 'agent' ? 'Agent' : member.role}</small></span></label>)}</fieldset></> : <p className="channel-management-help">{draft.visibility === 'internal' ? 'Internal team' : 'Client-accessible'} · {draft.memberIds.length} channel members. This change updates the name and description.</p>}
+          <fieldset className="channel-member-options"><legend>Channel members <span>{draft.memberIds.length} selected</span></legend>
+            {(options?.length ?? 0) > 8 ? <label className="channel-member-search">Find a member<input type="search" value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder="Search by name or role" /></label> : null}
+            {draft.memberIds.length >= 200 ? <p className="channel-member-limit" role="status">200 members selected. Remove a member to choose another.</p> : null}
+            {visibleMembers?.map((member) => <label key={member.id}><input type="checkbox" checked={member.id === actorId || draft.memberIds.includes(member.id)} disabled={member.id === actorId || locked || (draft.memberIds.length >= 200 && !draft.memberIds.includes(member.id))} onChange={(event) => edit({ ...draft, memberIds: event.target.checked ? [...new Set([...draft.memberIds, member.id])] : draft.memberIds.filter((id) => id !== member.id) })} /><span><strong>{member.name}{member.id === actorId ? ' (you)' : ''}</strong><small>{member.kind === 'agent' ? 'Agent' : member.role}</small></span></label>)}
+            {!visibleMembers?.length && memberSearchTerm ? <p className="channel-member-limit" role="status">No members match this search. Try another name or role.</p> : null}
+          </fieldset></> : <p className="channel-management-help">{draft.visibility === 'internal' ? 'Internal team' : 'Client-accessible'} · {draft.memberIds.length} {draft.memberIds.length === 1 ? 'channel member' : 'channel members'}. This change updates the name and description.</p>}
         </fieldset>
       </>}
       {state.intent ? <div className="channel-manager-recovery" role="status"><strong>{state.pending ? 'Saving this exact change…' : state.intent.saved ? 'The channel change is saved.' : 'This change is not yet confirmed.'}</strong><p>{state.intent.saved ? 'Refresh the channel list to continue. The saved command will not be sent again.' : 'You can close this panel and return to the same request. Its details stay fixed while the result is being checked.'}</p></div> : null}
       {state.error ? <ErrorNotice message={state.error} /> : null}
+      {validation ? <ErrorNotice message={validation} /> : null}
       <div className="form-actions"><button type="button" className="button secondary" onClick={onClose}>Close</button><button type="submit" className="button primary" disabled={state.pending || (!state.intent && (draft.mode === 'create' || draft.mode === 'edit') && !draft.name.trim())}>{state.pending ? 'Saving…' : state.intent?.saved ? 'Refresh channels' : state.intent?.uncertain ? 'Retry same change' : label}</button></div>
     </form> : <>
-      <div className="channel-manager-toolbar"><p>{data.canManage ? 'Create a focused conversation, or manage existing channels.' : 'An engagement admin can create, rename, archive, or restore channels.'}</p>{data.canManage ? <button ref={newButton} type="button" className="button secondary small" onClick={() => open('create')}><Plus size={14} />Create channel</button> : null}</div>
+      {!data.canManage ? <p className="channel-management-help">An engagement admin can create, rename, archive, or restore channels.</p> : null}
+      <div className="channel-manager-toolbar"><label className="channel-manager-search"><Search size={16} aria-hidden="true" /><input ref={searchRef} type="search" aria-label="Search channels" placeholder="Search channels" value={search} onChange={(event) => setSearch(event.target.value)} /></label>{data.canManage ? <button ref={newButton} type="button" className="button secondary small" onClick={() => open('create')}><Plus size={14} />Create channel</button> : null}</div>
       {notice ? <p role="status" className="channel-management-help">{notice}</p> : null}
       <div className="channel-manager-toolbar"><div className="channel-manager-tabs" aria-label="Filter channels"><button type="button" aria-pressed={!archived} onClick={() => setArchived(false)}>Active ({data.channels.filter((channel) => !channel.archivedAt).length})</button><button type="button" aria-pressed={archived} onClick={() => setArchived(true)}>Archived ({data.channels.filter((channel) => channel.archivedAt).length})</button></div><button type="button" className="icon-button" aria-label="Refresh channels" disabled={query.isFetching} onClick={() => { void refresh().catch(() => {}); }}><RefreshCw size={16} /></button></div>
-      {visible.length ? <ul className="channel-manager-list">{visible.map((channel) => <li className="channel-manager-row" key={channel.id}><Hash size={18} aria-hidden="true" /><div><h3>{channel.name}</h3>{channel.description ? <p>{channel.description}</p> : null}<div className="channel-manager-meta"><span>{channel.visibility === 'internal' ? 'Internal team' : 'Client-accessible'}</span><span>{channel.memberIds.length} members</span>{channel.archivedAt ? <span>Archived · read-only</span> : null}</div><div className="channel-manager-actions">{onOpenChannel ? <button type="button" className="text-button" onClick={() => onOpenChannel(channel)}>{archived ? 'Read channel history' : 'Open channel'}<ArrowUpRight size={13} /></button> : null}{data.canManage ? <><button type="button" className="text-button" onClick={() => open('edit', channel)}>Edit channel</button><button type="button" className="text-button" onClick={() => open(channel.archivedAt ? 'restore' : 'archive', channel)}>{channel.archivedAt ? <><RotateCcw size={13} />Restore</> : <><Archive size={13} />Archive</>}</button></> : null}</div></div></li>)}</ul> : <p className="channel-management-help">{archived ? 'No archived channels. Archived conversations remain available here.' : 'No active channels are available to you.'}</p>}
+      {searchTerm ? <p className="sr-only" role="status">{visible.length} {visible.length === 1 ? 'channel matches' : 'channels match'} this search.</p> : null}
+      {visible.length ? <ul ref={listRef} className="channel-manager-list">{visible.map((channel) => <li className="channel-manager-row" data-channel-id={channel.id} key={channel.id}><Hash size={18} aria-hidden="true" /><div><h3>{channel.name}</h3>{channel.description ? <p>{channel.description}</p> : null}<div className="channel-manager-meta"><span>{channel.visibility === 'internal' ? 'Internal team' : 'Client-accessible'}</span><span>{channel.memberIds.length} {channel.memberIds.length === 1 ? 'member' : 'members'}</span>{channel.archivedAt ? <span>Archived · read-only</span> : null}</div><div className="channel-manager-actions">{onOpenChannel ? <button type="button" className="text-button" onClick={() => onOpenChannel(channel)}>{archived ? 'Read channel history' : 'Open channel'}<ArrowUpRight size={13} /></button> : null}{data.canManage ? <><button type="button" data-channel-action="edit" className="text-button" onClick={() => open('edit', channel)}>Edit channel</button><button type="button" data-channel-action={channel.archivedAt ? 'restore' : 'archive'} className="text-button" onClick={() => open(channel.archivedAt ? 'restore' : 'archive', channel)}>{channel.archivedAt ? <><RotateCcw size={13} />Restore</> : <><Archive size={13} />Archive</>}</button></> : null}</div></div></li>)}</ul> : <div className="channel-manager-empty"><h3>{searchTerm ? 'No matching channels' : archived ? 'No archived channels' : 'No active channels'}</h3><p>{searchTerm ? `No ${archived ? 'archived' : 'active'} channels match “${search.trim()}”.` : archived ? 'Archived conversations remain available here for reference.' : data.canManage ? 'Create a channel to start a focused conversation.' : 'No active channels are available to you.'}</p>{searchTerm ? <button type="button" className="text-button" onClick={() => { setSearch(''); searchRef.current?.focus(); }}>Clear search</button> : null}</div>}
     </>}
   </Modal>;
 }

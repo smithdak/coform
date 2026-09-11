@@ -29,7 +29,10 @@ export function mergeHarnessDetails(previous: HarnessSessionDetail | undefined, 
   const ordered = [...events.values()].sort((a, b) => a.sequence - b.sequence);
   if (new Set(ordered.map(event => event.sequence)).size !== ordered.length) throw new Error('The trajectory contains conflicting event sequences.');
   const newer = next.session.revision >= previous.session.revision ? next : previous;
-  return { ...newer, events: ordered, hasEarlier: direction === 'before' ? next.hasEarlier : previous.hasEarlier,
+  // Sharing is API-owned and can change without advancing the native session.
+  // Keep its own newest revision, including an explicit unlink tombstone.
+  const workLink = (next.session.workLink?.revision ?? 0) >= (previous.session.workLink?.revision ?? 0) ? next.session.workLink : previous.session.workLink;
+  return { ...newer, session: { ...newer.session, ...(workLink ? { workLink } : {}) }, events: ordered, hasEarlier: direction === 'before' ? next.hasEarlier : previous.hasEarlier,
     firstSequence: ordered[0]?.sequence ?? next.firstSequence, lastSequence: ordered.at(-1)?.sequence ?? next.lastSequence };
 }
 

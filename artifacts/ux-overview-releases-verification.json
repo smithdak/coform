@@ -1,0 +1,370 @@
+{
+  "checkedAt": "2026-09-11T14:47:37.419810+00:00",
+  "status": "passed",
+  "scope": "Authorized Overview/Releases refinement and separate bounded My work/Channels sidebar; local installation complete.",
+  "image": "sha256:04f1146bcfd9a388855c4d4b78210425dac7837128462b303b09c1d0d517ba9f",
+  "sourceFingerprint": "6aa3eb1887e651b1aebe94835b205e44fd48d3f4621782aa5f9f7feb3d13eab9",
+  "sourceFiles": 408,
+  "checks": {
+    "webTestsPassed": 154,
+    "webTestFiles": 27,
+    "strictFrontendAndAffectedE2EChecks": "passed",
+    "productionBuild": "passed",
+    "isolatedBrowserScenariosPassed": 10,
+    "isolatedViewports": [
+      1440,
+      1024,
+      390
+    ],
+    "installedFlowsPassed": 6,
+    "installedCaptures": 16,
+    "imageFilesCompared": 407,
+    "servedAssetsCompared": 29,
+    "manualImpeccableReview": "ship",
+    "materialVisualFindings": 0,
+    "correctionRounds": 0
+  },
+  "preserved": {
+    "privateNativeSessions": 2,
+    "persistedNativeBytesEventsApprovalsReceipts": true,
+    "canonicalRevision": 4,
+    "acceptedArtifact": true,
+    "retainedConfigurationFiles": 10,
+    "jobsAndReleases": true,
+    "unrelatedServices": 5,
+    "nativeBridgeProcessUnchanged": true,
+    "authenticatedSessionContinuity": true,
+    "allowance": {
+      "revision": 166,
+      "runtimeSeconds": 480,
+      "attempts": 1,
+      "activeReservations": 0
+    }
+  },
+  "cleanup": {
+    "checkedAt": "2026-09-11T14:46:05.536906+00:00",
+    "status": "passed",
+    "exactFixtureHandleStopped": 79266,
+    "portsClosed": {
+      "3261": true,
+      "3262": true
+    },
+    "privateAccessFileRemoved": true,
+    "installedServicesStopped": false
+  },
+  "limits": [
+    "No installed provider turn, staging authorization, preview-access creation, integration or customer decision performed.",
+    "Release/Overview browser task projections are explicit synthetic GET-only data; isolated session attention uses deterministic injected providers.",
+    "Unchanged backend/native source tests retain previous evidence and were not rerun for this UI-only change.",
+    "No automated Impeccable detector or whole-product accessibility certification claimed.",
+    "Existing Vite bundle-size warning remains.",
+    "Initial baseline container-locator failure is retained separately; all implementation browser scenarios passed on their first run.",
+    "Installed private session titles and transcript content are masked in screenshots; stored records were not edited."
+  ],
+  "reports": [
+    {
+      "path": "artifacts/ux-overview-releases-baseline-initial-locator.json",
+      "sha256": "3baebe743e5d1dd1276b9618242b41d6dab804a32ef2e1afdb7680723977096b"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-baseline.json",
+      "sha256": "bff6bedc7c1fa9b6aa329c0fe5b4a02ab0e166d758d923a35fee408306d87a48"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-browser-initial.json",
+      "sha256": "86802d442adc4ce1e8a127a06d1ba4a544d5d17224c8088820a6781c0479e311"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-client-navigation.json",
+      "sha256": "edb0f02dd1afdb96652302ce1b16b14ab80c562559e180b6f5f6ae7ec431beaf"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-finish-review.json",
+      "sha256": "e79365eff240c6fd229432a3842364ef8aa5f4c9feb65ba7db02187b134ae0cf"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-fixture-cleanup.json",
+      "sha256": "5636777ab2e5cadf418743cdb6679fe13b832c68d9fe634cd874b5cf61f43fb1"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-host-before.json",
+      "sha256": "3a70f878a1c891fde1fea8fb285041ee1910b0ef8f92aba992f84e22741e7171"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-image-source.json",
+      "sha256": "1bc49884d64b5ea57b824c9b6ee5f7fee61cae64991e081380d40bc448db0c45"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-installation-after.json",
+      "sha256": "2a47bc21b3ae1e9ebf8b1666c6c3d6aa40d099c28c93337fdd1133bb2f196279"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-installation-before.json",
+      "sha256": "e454c789e066d8be72862ba557d3a6cbed49a3e4f7ae3fe9c85aa1e00726a395"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-installation-preapply.json",
+      "sha256": "0d0f03791f5f6e52697d2199aee3343c7712c4001932ed8fb1e011dabd37ad15"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-installation-verification.json",
+      "sha256": "abfb5143b7abbfe92edeb6866d7c0ca1527e5e1c8e3e8ad5651ce38f59d45d29"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-installed.json",
+      "sha256": "8944b33a01cb5e820ea3f09cf96fd1bb12b0802c1a262d6b51bfa081e9ada617"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-native-sessions-after.json",
+      "sha256": "cb7be7a123069a882bcb5aff5146104cc05dfee7c58ac5aba71a9accae269752"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-native-sessions-before.json",
+      "sha256": "150e100b58f361657ee539f546ec2f582a0e4fdd86610afb0985dd65c5dfbf4d"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-served-assets.json",
+      "sha256": "a8ca1de57b02c7bd5683ebdb0b3079803149907d4526bf7641eac6f86e0c0151"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-session-continuity.json",
+      "sha256": "968ee175909d0f9b17565ea633eb015d64ac33626f07abeab3230347a672cfca"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-source-check.json",
+      "sha256": "ef0a0ae74cd97db6e74a8babb5daae79ce9cbff5b5b0a4f1521360e54b6bba1f"
+    },
+    {
+      "path": "artifacts/ux-overview-releases-source-manifest.json",
+      "sha256": "a3544fe475e1d6a4d6131c047b4f275159aec08c5f84fe68389f9a26237576ad"
+    }
+  ],
+  "captures": [
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-all-sessions-1024.png",
+      "sha256": "ce3ebe908b6b702927b654d3f44bf7f5cbb03c6d37fc50fb4242790e7062a347"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-all-sessions-1440.png",
+      "sha256": "3e017e4f0ae86487e2e048b14e6d380d55bef24334b35d94e8a14d8c1c1cd0e0"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-all-sessions-390.png",
+      "sha256": "4b70570c4627f7ee6a9372eefa915be33c28f4943f97758ebceb335e7368b25c"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-baseline-initial-locator-overview-desktop.png",
+      "sha256": "38ee31aba21c893ebde0214b5c02d3b4be146b05977ebee6adca959282f3d613"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-baseline-initial-locator-overview-lower-desktop.png",
+      "sha256": "04b58f78a0b7d0ddb0af44d286a1cd1c9c850d677649ffd041a8e421857a69b8"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-baseline-navigation-mobile.png",
+      "sha256": "47509c606afb0587228a35e5aa35337e4b0487762f469c27ba131f5dc2bcb166"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-baseline-overview-desktop.png",
+      "sha256": "a9a8d01c8b368367e87f99e6d35951ef5312510f956fe48f1952ae662ef49eda"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-baseline-overview-lower-desktop.png",
+      "sha256": "04b58f78a0b7d0ddb0af44d286a1cd1c9c850d677649ffd041a8e421857a69b8"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-baseline-overview-lower-mobile.png",
+      "sha256": "69d1e181db24935539d74f7d80d30ff7e5474a322d6264dae3b72e6fe02efc24"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-baseline-overview-mobile.png",
+      "sha256": "414239c47f3ee77f6114a01cdb9e542ad1f88460bd62f2ff7b01630645e9216d"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-baseline-releases-desktop.png",
+      "sha256": "ad7ef1a30b291e9738dae2249db3af23732e32879411cc76ef5167c7df6767d6"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-baseline-releases-lower-desktop.png",
+      "sha256": "1239bdf73668a808c4e986d7205e9c5f65be681d0bd7b33d2d7eb63ad7e846f8"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-baseline-releases-lower-mobile.png",
+      "sha256": "2b0675d5eb16f8bd701ab63cad79ac5f85b306e8f4fcf10ed9a55749568222d0"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-baseline-releases-mobile.png",
+      "sha256": "9239723dafd6dac437220768aca00c6dfa7b261c636433e0cc7035a6d44e639c"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-candidates-1440.png",
+      "sha256": "515bfd87c64c1bc23c81f16fdcd62be3f1304424272f12436aaf23259c201633"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-candidates-390.png",
+      "sha256": "76e8753be32e57d9ca03b746d307624e0c05ec919d9753467acf2cce7f5c72fa"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-current-1440.png",
+      "sha256": "7f9ca49c3357007c36480c136aacea92285a9e6e7593315e67e2d8ddc8b9646c"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-current-390.png",
+      "sha256": "cb59e8a0abd70db39f105e8f9f25170336c95b53a37f2dff5b9686c819723818"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-candidate-detail-desktop.png",
+      "sha256": "afab76fb0c7a58890d5c274ce20acbe630960152d59e25483f7211bd0b269ca6"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-candidate-detail-mobile.png",
+      "sha256": "b3ebd3509976ffe440d18e54fcdc63b9470d364e3c876b1ea01d26a877969bf5"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-candidates-desktop.png",
+      "sha256": "55832feb183fb34fe2c09c05fbde79f01c5a5dbf02c8743fe00b6ddc0b814f16"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-candidates-mobile.png",
+      "sha256": "0e485875a81087dafc2f12b1ecb7b6248ee58b0312c23b476f11ae59872f5e99"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-overview-desktop.png",
+      "sha256": "feea42ba140ce3f23e493c48ca3027a4217900f73a32f286b2f819839f76790b"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-overview-mobile.png",
+      "sha256": "240202033e413d6345223c347d52ce591dab2c0b9dd9e09eddc455584ef81e39"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-overview-operations-desktop.png",
+      "sha256": "f75fdda3a62c9b830a988c0157e5b0d9de19231ceaa5e8f1945aee37b4c9b87a"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-overview-operations-mobile.png",
+      "sha256": "0966b465a642637637b08468c5df234f33d865a0d35eec0119b0bce7f4c5b1ee"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-release-result-desktop.png",
+      "sha256": "0b64d8f56c87d58f92b4fa4ed6b055cbd6493991c2ab72995771dd14f7fc6678"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-release-result-mobile.png",
+      "sha256": "96ae12e3e6ddc17d3ee831e2c410bf54ba6415c8fe304b2b84701ad953bec47c"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-releases-desktop.png",
+      "sha256": "f3112d05147fff2125b5a29ffac8f0230943bda96ea40fa3ce8f337d327ece23"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-releases-mobile.png",
+      "sha256": "86dfc338560aa2dcdfca86dc7da8fd8d98bfbd9d4766965c03f6384b8af76fea"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-session-history-desktop.png",
+      "sha256": "ac4aebb7b888a239e2e47b1c4620c19da715aaa8ca2e5cd916ac2f66f56ea71c"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-session-history-mobile.png",
+      "sha256": "a5a9fdfca25046e446293ac15b04a8a4f5151d7b6b7aa3805b5bfea705c42602"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-sidebar-desktop.png",
+      "sha256": "feea42ba140ce3f23e493c48ca3027a4217900f73a32f286b2f819839f76790b"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-installed-sidebar-mobile.png",
+      "sha256": "5f6dbf708577c9ebde7eeca709ff264739895307cc1c702ff9d0ed32561ad52e"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-landing-1440.png",
+      "sha256": "c7efb84c69a3625961507a76991593a7570173da282957a85b5036e2ae35d989"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-landing-390.png",
+      "sha256": "25c7c6111235ceca9a787d32ee91282e603a436c83e0cf34c8eee0c4b4c5c5d4"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-navigation-attention-1440.png",
+      "sha256": "df3cf154f82c7ee6232b4f60bfecc405ec60ae08362e5e0270a762b46f4c4eb2"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-navigation-attention-390.png",
+      "sha256": "4c5a31bef322b31111c12002113172842fe2aa1b4e74df6bf11fe87aa734737b"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-overview-activity-desktop.png",
+      "sha256": "c43554eb510b20d35ef6a51d0b6a723c8cff25eaf0b520b2cbcc2f77475691a0"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-overview-activity-mobile.png",
+      "sha256": "20f58fe3d2cf5a2dd27bf5027e49d516ecab21d69a93abc47f4c423f4c7a988d"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-overview-desktop.png",
+      "sha256": "c43554eb510b20d35ef6a51d0b6a723c8cff25eaf0b520b2cbcc2f77475691a0"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-overview-installation-desktop.png",
+      "sha256": "0b5b9e77ae4863ba130b0fda5a1f15b361613e9d5bbf90c4d8aafa13c9b803fd"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-overview-installation-mobile.png",
+      "sha256": "a1133dca2fd48fd386a110aecaa1cc1f82e8a41407ffd5e7762c2a6fb8b3d7cb"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-overview-mobile.png",
+      "sha256": "2c726e74f2af2427ade84e5c728c54c56260620b0b3082576212f63c403d8fd5"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-overview-task-desktop.png",
+      "sha256": "6fecd34d991d8b457c3019dc88e343979ec6c120cdfd67ec5e6c3a6e5e632a1a"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-overview-task-mobile.png",
+      "sha256": "bd29321eed69a240940343c0d2ca21c67895931b8e6e339b5fdb3c09d740e6ea"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-result-1440.png",
+      "sha256": "61256302b69f26e7147bf77cf059373f13c9db0395cb7a2da291bc4926b4bc9a"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-result-390.png",
+      "sha256": "da5d12079767a7ce33538e9743c8ac5804ed9ecfaaffb51e7a6fdda7849222a5"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-sidebar-1024.png",
+      "sha256": "8c287c27e75b868ae49c4dc84150af09dd70ede164319e60e0a3b3a4c02ddd8e"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-sidebar-1440.png",
+      "sha256": "00ace8ecae935c7380c986cda351fab1e1614b247552fbbc2183ded8c95c6878"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-sidebar-390.png",
+      "sha256": "ba0fe506f5b77b4969857466c27e718fdf51d3ae0cd9e1e1a55c1054466f50cc"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-workspace-navigation-desktop.png",
+      "sha256": "a0e0cd1823c06d87242c8131e19353d42e19f2123af21bffed3e3b73bafafccc"
+    },
+    {
+      "path": "artifacts/screenshots/ux-overview-releases-workspace-navigation-mobile.png",
+      "sha256": "aad0afc2ca08d2142275e7e37c0c335febac43e5ae672e6d8809a4623e709cc0"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ux-overview-releases.md",
+      "sha256": "d49014b72605f6fd2b96595c041d8d28a6e7ba5e14bb44a37e961d6d911713ba"
+    },
+    {
+      "path": "PRODUCT.md",
+      "sha256": "00fbda4478d7005a87c854393b96e45f892ae3bd1745a91d6a100f2cc58a70ed"
+    },
+    {
+      "path": "DESIGN.md",
+      "sha256": "e5f47be4a0a10b5467e1424c06dd1035cd057e8c822222ab42f160d5a0ce5f4c"
+    }
+  ]
+}

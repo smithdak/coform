@@ -1,0 +1,171 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-09-10T20:36:14.947846+00:00",
+  "scope": "User-requested visual distinction of the shared right panel, installed after the separately verified Inbox/title checkpoint.",
+  "image": "sha256:bd5361bd8799dcb83e950e95c82d30c610b259d746c8cba828361a86126e0d0b",
+  "sourceFingerprint": "97598dcbcd9a25c248bc8a94aa3fb1f416136614fdf603dbd14c292592100eb5",
+  "sourceFiles": 373,
+  "currentSourceMismatches": [],
+  "changedSourceSinceInboxCheckpoint": [
+    "apps/web/src/resizable-panel.css"
+  ],
+  "imageFilesCompared": 372,
+  "excludedFromImage": [
+    {
+      "path": ".env.example",
+      "reason": "Existing Docker ignore rule excludes environment files and templates."
+    }
+  ],
+  "servedAssetsCompared": 27,
+  "verification": {
+    "strictFrontendBuild": "passed",
+    "installedPanels": 6,
+    "viewports": [
+      "1440x1000 split",
+      "960x1000 stacked",
+      "390x844 mobile"
+    ],
+    "minimumSampledTextContrast": 5.663890307708583,
+    "inboxContinuity": [
+      {
+        "viewport": "desktop",
+        "retainedInbox": true,
+        "selectedRow": true,
+        "closeFocusReturned": true,
+        "filterRetained": true
+      },
+      {
+        "viewport": "stacked",
+        "retainedInbox": true,
+        "selectedRow": true,
+        "closeFocusReturned": true,
+        "filterRetained": true
+      },
+      {
+        "viewport": "mobile",
+        "retainedInbox": true,
+        "selectedRow": true,
+        "closeFocusReturned": true,
+        "filterRetained": true
+      }
+    ],
+    "resize": {
+      "keyboardDelta": 16,
+      "pointerDelta": 40,
+      "resetWidth": 480
+    },
+    "pageOverflow": false,
+    "browserErrors": [],
+    "domainWrites": 0,
+    "providerCommands": 0,
+    "browserBeforeAfterStateEqual": true,
+    "installationPreservation": {
+      "budget": true,
+      "canonical": true,
+      "acceptedArtifact": true,
+      "historicalCanonicalRecord": true,
+      "retainedConfiguration": true,
+      "readiness": true,
+      "engineeringJobs": true,
+      "deliveryJobs": true,
+      "activeReleases": true
+    },
+    "unchangedServices": [
+      "postgres",
+      "realtime",
+      "runner",
+      "temporal",
+      "workflow-worker"
+    ],
+    "nativeBridgeProcessUnchanged": true,
+    "authenticationContinuity": true,
+    "temporarySessionsClosed": true
+  },
+  "evidence": [
+    {
+      "path": "artifacts/ux-panel-distinction-source-manifest.json",
+      "sha256": "c0c18a393d079a2b66922c85377451abff1c3bcbc95b307f4e7e385db90f1977"
+    },
+    {
+      "path": "artifacts/ux-panel-distinction-image-source.json",
+      "sha256": "1f9aab9068cac0dec88f2a4dca15680fb0023f85afe6d2b39c942d31c55c70b1"
+    },
+    {
+      "path": "artifacts/ux-panel-distinction-served-assets.json",
+      "sha256": "b2f8322b882f718ad983860111d0726658389ec9515ec694331f67426ecc740c"
+    },
+    {
+      "path": "artifacts/ux-panel-distinction-installation-before.json",
+      "sha256": "b4d7fe1a370e597d3134246fe91372c51a3380e0a95c4a64c86b8a71148e90bc"
+    },
+    {
+      "path": "artifacts/ux-panel-distinction-installation-after.json",
+      "sha256": "bcb1a22caebe5f6dff33612af510546566d74346c95f8ee7c3998474f6002bec"
+    },
+    {
+      "path": "artifacts/ux-panel-distinction-installation-verification.json",
+      "sha256": "ac6a3d68e83b7342fe1f491414f45083225451a4690717f5b58ecdaaf2361bd9"
+    },
+    {
+      "path": "artifacts/ux-panel-distinction-session-continuity.json",
+      "sha256": "1ae0babe294787078b0f7ac810cfdbecf8357c6395334cf8563f0a21d55f4965"
+    },
+    {
+      "path": "artifacts/ux-panel-distinction-build.log",
+      "sha256": "1666e692952a86def35ba84990a8bd7c629bd08cb388c0374b7a3a7161899220"
+    },
+    {
+      "path": "artifacts/ux-panel-distinction-image-build.log",
+      "sha256": "b92e55e67445365ed7e53c1f6eb36bb4f3a02df4f20af7ae35faec3221694213"
+    },
+    {
+      "path": "artifacts/ux-panel-distinction-preview.json",
+      "sha256": "2be1068122e21db3f898e268cc3d2fe8b885256de0c3f2d4b37bb7245744c2b3"
+    },
+    {
+      "path": "artifacts/ux-panel-distinction-installed.json",
+      "sha256": "644270700f9ed10e869c14ab02a1f9de8af803b58fc691855f238ddbc1787db2"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "artifacts/screenshots/ux-panel-distinction-installed-work-desktop.png",
+      "sha256": "f464231a3e4eb29e1d1066ddac53aa3216766f49803b356fb3d2409fa5e3bbf5"
+    },
+    {
+      "path": "artifacts/screenshots/ux-panel-distinction-installed-people-desktop.png",
+      "sha256": "844ed166f6befc61653a48a84c3bd434143e4462a51e5ca6308614da2f406bc4"
+    },
+    {
+      "path": "artifacts/screenshots/ux-panel-distinction-installed-work-stacked.png",
+      "sha256": "759f808095cce2e8095205a0034ad5a0545122f441e3c2f095ffae6950299b8e"
+    },
+    {
+      "path": "artifacts/screenshots/ux-panel-distinction-installed-people-stacked.png",
+      "sha256": "cbf3d16061caf63158a05bcf47629aee64b1261a452a99fc837975350b3d9b65"
+    },
+    {
+      "path": "artifacts/screenshots/ux-panel-distinction-installed-work-mobile.png",
+      "sha256": "ea526e69d74a41f4291bef49b2290dd8e0afda6c6402796443ac54b03d578c13"
+    },
+    {
+      "path": "artifacts/screenshots/ux-panel-distinction-installed-people-mobile.png",
+      "sha256": "6b4b198856401573dc7391d89e252dc5b1a5769702a17266538de6baed213635"
+    }
+  ],
+  "visualReview": {
+    "result": "No blocking finding in reviewed installed captures",
+    "captures": [
+      "work-desktop",
+      "people-stacked",
+      "work-mobile"
+    ],
+    "otherPanels": "Browser measurements and captured evidence; no claim of separate visual review."
+  },
+  "limitations": [
+    "No existing authorized document has an originating discussion; no data created. Shared discussion styling was inspected in source only.",
+    "The 117 web tests and five focused browser cases belong to the preceding Inbox/title and document-opening checkpoint. They were not rerun for this stylesheet-only refinement.",
+    "Before/after API observations are separate reads, not a transactional database snapshot.",
+    "Successful live provider turns and configured execution stories remain pending account-holder action and the recorded approval gate."
+  ]
+}

@@ -2,9 +2,9 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { HarnessSessionDetailSchema, HarnessSessionSchema, type HarnessLogin, type Scope } from '@coform/contracts';
+import { HarnessSessionDetailSchema, HarnessSessionSchema, type HarnessLogin, type HarnessWorkProgress, type Scope } from '@coform/contracts';
 import { createHarness } from '../src/bridge.js';
-import { fingerprint } from '../src/store.js';
+import { fingerprint, HarnessStore } from '../src/store.js';
 import { HarnessError, type BridgeRequest, type ExecutionReceipt, type HarnessConfiguration, type NativeProvider, type NativeTurn } from '../src/types.js';
 
 // Every provider is explicitly injected. These tests never launch a CLI, sign in,
@@ -14,15 +14,16 @@ const fixtures: Array<{ close: () => Promise<void>; directory: string; release: 
 function deferred<T = void>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }
 const stoppedBy = (signal: AbortSignal) => new Promise<void>(resolve => { if (signal.aborted) resolve(); else signal.addEventListener('abort', () => resolve(), { once: true }); });
 
-async function fixture(options: { run?: NativeProvider['run']; authority?: (request: BridgeRequest, receipt: ExecutionReceipt) => Promise<void>; reportStopped?: (receipt: ExecutionReceipt) => Promise<void> } = {}) {
+async function fixture(options: { run?: NativeProvider['run']; authority?: (request: BridgeRequest, receipt: ExecutionReceipt) => Promise<void>; reportStopped?: (receipt: ExecutionReceipt) => Promise<void>; reportWorkProgress?: (report: HarnessWorkProgress) => Promise<void> } = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'coform-harness-bridge-test-'));
-  const status: NativeProvider['status'] = async () => ({ id: 'codex', provider: 'codex', name: 'Injected fake provider', status: 'ready', models: [{ id: 'fake-model', name: 'Explicit fake model' }] });
+  const status: NativeProvider['status'] = async () => ({ id: 'codex', provider: 'codex', name: 'Injected fake provider', status: 'ready', models: [{ id: 'fake-model', name: 'Explicit fake model', isDefault: true, defaultReasoningEffort: 'low', reasoningEfforts: [{ id: 'low', name: 'Low' }, { id: 'high', name: 'High' }] }], approvalPolicies: [{ id: 'untrusted', name: 'Review actions' }, { id: 'on-request', name: 'Workspace access' }] });
   const provider: NativeProvider = { status: vi.fn(status), run: vi.fn(options.run ?? (async () => {})), login: vi.fn(async () => { throw new Error('Provider login is forbidden in bridge fixtures.'); }) };
   const authority = vi.fn(options.authority ?? (async () => {}));
   const reportStopped = vi.fn(options.reportStopped ?? (async () => {}));
   const createWorkspace = vi.fn(async (_project: HarnessConfiguration['projects'][number], path: string) => { await mkdir(path, { recursive: true, mode: 0o700 }); });
   const configuration: HarnessConfiguration = { directory, projects: [{ id: 'fixture-project', name: 'Isolated fake project', scope, rootPath: join(directory, 'unused-project') }], binaries: { codex: '/never-execute-codex', claude: '/never-execute-claude' } };
-  const dependencies = { providers: { codex: provider, claude: provider }, authority, reportStopped, createWorkspace };
+  const readBranches = vi.fn(async () => ({ projectId: 'fixture-project', branches: [{ name: 'fixture-feature', commit: 'b'.repeat(40), current: false }], headCommit: 'a'.repeat(40) }));
+  const dependencies = { providers: { codex: provider, claude: provider }, authority, reportStopped, createWorkspace, readBranches, ...(options.reportWorkProgress ? { reportWorkProgress: options.reportWorkProgress } : {}) };
   const harness = await createHarness(configuration, dependencies);
   const cleanup = { close: () => harness.close(), directory, release: [] as Array<() => void> }; fixtures.push(cleanup);
   const dispatch = (path: string, method = 'GET', body?: unknown, key?: string, actorId = 'fixture-human', requestScope = scope) => harness.dispatch({ actorId, scope: requestScope, method, path, ...(body === undefined ? {} : { body }), ...(key ? { idempotencyKey: key } : {}) });
@@ -33,7 +34,7 @@ async function fixture(options: { run?: NativeProvider['run']; authority?: (requ
   const read = async (id: string, query = '') => HarnessSessionDetailSchema.parse((await dispatch(`/sessions/${id}${query}`)).body);
   const receipt = async (id: string) => (await harness.store.load(id, 'fixture-human', scope)).executionReceipts;
   const start = (id: string, revision: number, key = 'prompt', execution = { attemptId: 'fixture-attempt', deadlineAt: new Date(Date.now() + 60_000).toISOString() }) => dispatch(`/sessions/${id}/turns`, 'POST', { expectedRevision: revision, text: 'An explicit fake prompt', runtimeSeconds: 60, execution }, key);
-  return { ...harness, dispatch, create, read, receipt, start, provider, authority, reportStopped, createWorkspace, configuration, dependencies, cleanup };
+  return { ...harness, dispatch, create, read, receipt, start, provider, authority, reportStopped, createWorkspace, readBranches, configuration, dependencies, cleanup };
 }
 
 afterEach(async () => {
@@ -43,6 +44,45 @@ afterEach(async () => {
 });
 
 describe('durable session commands and source boundaries', () => {
+  test('branch selection is scoped, cached for reads, freshly reviewed before checkout, and retained across creation retry', async () => {
+    const f = await fixture();
+    const path = '/projects/fixture-project/branches';
+    expect((await f.dispatch(path)).body).toMatchObject({ branches: [{ name: 'fixture-feature', commit: 'b'.repeat(40) }] });
+    await f.dispatch(path); expect(f.readBranches).toHaveBeenCalledOnce();
+    await expect(f.dispatch(path, 'GET', undefined, undefined, 'fixture-human', { ...scope, clientId: 'other-client' })).rejects.toMatchObject({ status: 403 });
+    const body = { title: 'Pinned branch', connectionId: 'codex', projectId: 'fixture-project', branch: 'fixture-feature', baseCommit: 'b'.repeat(40), model: 'fake-model' };
+    await expect(f.dispatch('/sessions', 'POST', { ...body, baseCommit: 'a'.repeat(40) }, 'stale-branch')).rejects.toMatchObject({ code: 'BRANCH_CHANGED' });
+    expect(f.createWorkspace).not.toHaveBeenCalled();
+    vi.spyOn(f.store, 'save').mockRejectedValueOnce(new Error('Injected loss after checkout'));
+    await expect(f.dispatch('/sessions', 'POST', body, 'pinned-branch')).rejects.toThrow('Injected loss after checkout');
+    const checked = f.readBranches.mock.calls.length;
+    f.readBranches.mockResolvedValue({ projectId: 'fixture-project', branches: [{ name: 'fixture-feature', commit: 'c'.repeat(40), current: false }], headCommit: 'a'.repeat(40) });
+    const created = await f.dispatch('/sessions', 'POST', body, 'pinned-branch');
+    expect(created.body).toMatchObject({ session: { branch: body.branch, baseCommit: body.baseCommit } });
+    expect(f.readBranches).toHaveBeenCalledTimes(checked);
+    expect((f.createWorkspace.mock.calls.at(-1) as unknown[])[2]).toEqual({ branch: body.branch, baseCommit: body.baseCommit });
+    expect(f.provider.run).not.toHaveBeenCalled();
+  });
+
+  test('turn controls persist, reach the provider, and exact retries cannot silently change permissions', async () => {
+    const f = await fixture(); const session = await f.create();
+    const execution = { attemptId: 'controls-attempt', deadlineAt: new Date(Date.now() + 60_000).toISOString() };
+    const body = { expectedRevision: session.revision, text: 'Synthetic controlled turn', model: 'fake-model', reasoningEffort: 'high', approvalPolicy: 'on-request', execution };
+    for (const invalid of [{ model: 'invented' }, { reasoningEffort: 'max' }, { approvalPolicy: 'bypassPermissions' }]) await expect(f.dispatch(`/sessions/${session.id}/turns`, 'POST', { ...body, ...invalid }, `invalid-${JSON.stringify(invalid)}`)).rejects.toMatchObject({ code: 'CONTROL_UNAVAILABLE' });
+    expect(f.provider.run).not.toHaveBeenCalled(); expect((await f.read(session.id)).events).toHaveLength(0);
+    const first = await f.dispatch(`/sessions/${session.id}/turns`, 'POST', body, 'controls-turn');
+    await vi.waitFor(() => expect(f.provider.run).toHaveBeenCalledOnce());
+    expect(vi.mocked(f.provider.run).mock.calls[0]?.[0].session).toMatchObject({ model: 'fake-model', reasoningEffort: 'high', approvalPolicy: 'on-request' });
+    await vi.waitFor(async () => expect((await f.receipt(session.id))[0]?.status).toBe('stopped'));
+    expect(await f.dispatch(`/sessions/${session.id}/turns`, 'POST', body, 'controls-turn')).toEqual(first);
+    await expect(f.dispatch(`/sessions/${session.id}/turns`, 'POST', { ...body, approvalPolicy: 'untrusted' }, 'controls-turn')).rejects.toMatchObject({ code: 'IDEMPOTENCY_CONFLICT' });
+    const current = (await f.read(session.id)).session;
+    expect(current).toMatchObject({ model: 'fake-model', reasoningEffort: 'high', approvalPolicy: 'on-request' });
+    await f.start(session.id, current.revision, 'retain-controls', { ...execution, attemptId: 'second-controls' });
+    await vi.waitFor(() => expect(f.provider.run).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(f.provider.run).mock.calls[1]?.[0].session).toMatchObject({ reasoningEffort: 'high', approvalPolicy: 'on-request' });
+  });
+
   test('creation replays one durable identity and rejects changed payloads, actors, and every scope dimension', async () => {
     const f = await fixture(); const session = await f.create();
     expect((await f.create()).id).toBe(session.id);
@@ -139,6 +179,10 @@ describe('actual fake-provider execution lifetime', () => {
     const session = await f.create(); await f.start(session.id, session.revision);
     let detail = await f.read(session.id); await vi.waitFor(async () => { detail = await f.read(session.id); expect(detail.approvals).toHaveLength(1); });
     const approval = detail.approvals[0]!; expect(detail.session.status).toBe('waiting-approval'); expect(approval.status).toBe('pending');
+    const listing = await f.store.list('fixture-human', scope);
+    expect(listing[0]).toMatchObject({ pendingApprovalCount: 1, pendingApprovalId: approval.id });
+    expect(JSON.stringify(listing)).not.toContain('no-process-is-run');
+    expect(await f.store.list('different-human', scope)).toEqual([]);
     const path = `/sessions/${session.id}/approvals/${approval.id}`;
     await expect(f.dispatch(path, 'POST', { expectedRevision: approval.revision + 1, decision: 'approve' }, 'wrong-revision')).rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
     const decision = { expectedRevision: approval.revision, decision: 'approve' };
@@ -147,6 +191,7 @@ describe('actual fake-provider execution lifetime', () => {
     expect(await answered.promise).toEqual({ decision: 'approve' });
     await expect(f.dispatch(path, 'POST', decision, 'second-decision')).rejects.toMatchObject({ code: 'APPROVAL_EXPIRED' });
     const recorded = await f.read(session.id); expect(recorded.approvals[0]).toMatchObject({ status: 'approved', revision: 2 });
+    expect((await f.store.list('fixture-human', scope))[0]?.pendingApprovalId).toBeUndefined();
     expect(recorded.events.filter(event => event.kind === 'approval' && event.status === 'completed')).toHaveLength(1);
     expect(f.provider.run).toHaveBeenCalledTimes(1); finish.resolve();
   });
@@ -167,8 +212,9 @@ describe('actual fake-provider execution lifetime', () => {
   test('interrupting a held connection preflight never invokes the fake native provider', async () => {
     const checked = deferred(); const release = deferred();
     const f = await fixture(); f.cleanup.release.push(() => release.resolve());
-    vi.mocked(f.provider.status).mockImplementation(async () => { checked.resolve(); await release.promise; return { id: 'codex', provider: 'codex', name: 'Injected fake', status: 'ready', models: [] }; });
-    const session = await f.create(); await f.start(session.id, session.revision); await checked.promise;
+    const session = await f.create();
+    vi.mocked(f.provider.status).mockImplementation(async () => { checked.resolve(); await release.promise; return { id: 'codex', provider: 'codex', name: 'Injected fake', status: 'ready', models: [{ id: 'fake-model', name: 'Fixture model' }] }; });
+    await f.start(session.id, session.revision); await checked.promise;
     const current = await f.read(session.id); await f.dispatch(`/sessions/${session.id}/interrupt`, 'POST', { expectedRevision: current.session.revision }, 'preflight-stop');
     release.resolve(); await vi.waitFor(() => expect(f.reportStopped).toHaveBeenCalledTimes(1));
     expect(f.provider.run).not.toHaveBeenCalled();
@@ -220,6 +266,61 @@ describe('actual fake-provider execution lifetime', () => {
 });
 
 describe('native sign-in exact command recovery with injected functions only', () => {
+  test.each(['complete', 'failed', 'cancelled'] as const)('a %s sign-in keeps its result through timeout, explicit cancel, close, and late callbacks', async status => {
+    const f = await fixture(); vi.useFakeTimers(); let update!: (state: HarnessLogin) => void;
+    const initial: HarnessLogin = { id: 'terminal-login', provider: 'codex', status: 'waiting' };
+    const cancel = vi.fn(async () => { update({ ...initial, status: 'cancelled' }); });
+    vi.mocked(f.provider.login).mockImplementation(async input => { update = input.onUpdate; return { initial, cancel }; });
+    const start = await f.dispatch('/connections/codex/login', 'POST', {}, 'start');
+    const terminal: HarnessLogin = { ...initial, status, message: `Fixture ${status} result` }; update(terminal);
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    const cancelled = await f.dispatch('/connections/codex/login', 'DELETE', {}, 'cancel');
+    expect(cancelled.body).toEqual(terminal);
+    expect(await f.dispatch('/connections/codex/login', 'DELETE', {}, 'cancel')).toEqual(cancelled);
+    await f.close();
+    update(initial); update({ ...initial, status: 'failed' });
+    expect((await f.dispatch('/connections/codex/login')).body).toEqual(terminal);
+    expect(await f.dispatch('/connections/codex/login', 'POST', {}, 'start')).toEqual(start);
+    expect(cancel).not.toHaveBeenCalled();
+  });
+
+  test('a synchronously completed sign-in does not acquire a later cancellation', async () => {
+    const f = await fixture(); vi.useFakeTimers(); const cancel = vi.fn(async () => {});
+    const complete: HarnessLogin = { id: 'sync-login', provider: 'codex', status: 'complete', message: 'Connected.' };
+    vi.mocked(f.provider.login).mockImplementation(async input => { input.onUpdate(complete); return { initial: complete, cancel }; });
+    await f.dispatch('/connections/codex/login', 'POST', {}, 'start');
+    await vi.advanceTimersByTimeAsync(10 * 60_000); await f.close();
+    expect((await f.dispatch('/connections/codex/login')).body).toEqual(complete);
+    expect(cancel).not.toHaveBeenCalled();
+  });
+
+  test.each(['timeout', 'cancel', 'close'] as const)('a waiting sign-in %s removes stale credentials and preserves its exact start receipt', async action => {
+    const f = await fixture(); vi.useFakeTimers(); let update!: (state: HarnessLogin) => void;
+    const initial: HarnessLogin = { id: 'waiting-login', provider: 'codex', status: 'waiting', url: 'https://auth.openai.com/fixture', userCode: 'fixture-code', acceptsCode: true, message: 'Open the stale sign-in link.' };
+    const cancel = vi.fn(async () => { update({ ...initial, status: 'cancelled' }); });
+    vi.mocked(f.provider.login).mockImplementation(async input => { update = input.onUpdate; return { initial, cancel }; });
+    const start = await f.dispatch('/connections/codex/login', 'POST', {}, 'start');
+    if (action === 'timeout') {
+      await vi.advanceTimersByTimeAsync(10 * 60_000);
+      await vi.waitFor(async () => expect((await f.dispatch('/connections/codex/login')).body).toMatchObject({ status: 'cancelled' }));
+    }
+    else if (action === 'cancel') await f.dispatch('/connections/codex/login', 'DELETE', {}, 'cancel');
+    else await f.close();
+    expect((await f.dispatch('/connections/codex/login')).body).toEqual({ id: initial.id, provider: 'codex', status: 'cancelled', message: expect.stringContaining(action === 'timeout' ? 'expired' : 'cancelled') });
+    expect((await f.dispatch('/connections/codex/login')).body).toMatchObject({ message: expect.stringContaining('Start provider sign-in again') });
+    await f.close(); expect(cancel).toHaveBeenCalledTimes(1);
+    expect(await f.dispatch('/connections/codex/login', 'POST', {}, 'start')).toEqual(start);
+    expect(f.provider.login).toHaveBeenCalledTimes(1);
+  });
+
+  test('completion arriving during cancellation keeps the confirmed successful result', async () => {
+    const f = await fixture(); let update!: (state: HarnessLogin) => void;
+    const complete: HarnessLogin = { id: 'racing-login', provider: 'codex', status: 'complete', message: 'Connected.' };
+    vi.mocked(f.provider.login).mockImplementation(async input => { update = input.onUpdate; return { initial: { ...complete, status: 'waiting' }, cancel: async () => { update(complete); } }; });
+    await f.dispatch('/connections/codex/login', 'POST', {}, 'start');
+    expect((await f.dispatch('/connections/codex/login', 'DELETE', {}, 'cancel')).body).toEqual(complete);
+  });
+
   test('completed sign-in and restart replay their original command without another native login', async () => {
     const f = await fixture(); let update!: (state: HarnessLogin) => void;
     const initial: HarnessLogin = { id: 'fake-login', provider: 'codex', status: 'waiting' };
@@ -277,3 +378,156 @@ test('full trajectory pagination retains every raw event without gaps or private
   expect(pages.filter(event => event.kind === 'provider').map(event => event.data)).toEqual(Array.from({ length: 425 }, (_, index) => ({ index, original: { nested: ['retained', index] } })));
   await expect(f.dispatch(`/sessions/${session.id}?after=0`, 'GET', undefined, undefined, 'another-human')).rejects.toMatchObject({ code: 'SESSION_NOT_FOUND' });
 }, 30_000);
+
+describe('task updates from explicitly linked native turns', () => {
+  test('publishes a final response after confirmed stop without a browser read or private trace fields', async () => {
+    const shared: HarnessWorkProgress[] = []; const order: string[] = [];
+    const f = await fixture({
+      run: async turn => {
+        await turn.emit({ kind: 'reasoning', turnId: turn.turnId, title: 'Private', text: 'Private reasoning', operation: 'event' });
+        await turn.emit({ kind: 'assistant', turnId: turn.turnId, itemId: 'final', title: 'Agent', text: 'A readable shared result.', operation: 'replace', status: 'completed' });
+      },
+      reportStopped: async () => { order.push('stopped'); },
+      reportWorkProgress: async report => { order.push(report.phase); shared.push(structuredClone(report)); },
+    });
+    const session = await f.create();
+    await f.start(session.id, session.revision, 'shared-turn', { attemptId: 'shared-attempt', deadlineAt: new Date(Date.now() + 60_000).toISOString(), workSharing: { shareResults: true } } as Parameters<typeof f.start>[3]);
+    await vi.waitFor(() => expect(shared.some(report => report.phase === 'completed')).toBe(true));
+    expect(shared.at(-1)?.result?.body).toBe('A readable shared result.');
+    expect(JSON.stringify(shared)).not.toContain('Private reasoning');
+    expect(JSON.stringify(shared)).not.toContain('An explicit fake prompt');
+    expect(order.indexOf('stopped')).toBeLessThan(order.indexOf('completed'));
+    expect(f.provider.run).toHaveBeenCalledTimes(1);
+    expect((await f.receipt(session.id))[0]).not.toHaveProperty('workSharing');
+  });
+
+  test('retains an unacknowledged final report across restart and retries only the report', async () => {
+    let unavailable = true; const received: HarnessWorkProgress[] = [];
+    const f = await fixture({
+      run: async turn => { await turn.emit({ kind: 'assistant', turnId: turn.turnId, itemId: 'answer', title: 'Agent', text: 'Durable shared response.', operation: 'replace', status: 'completed' }); },
+      reportWorkProgress: async report => { if (unavailable) throw new Error('Synthetic API outage'); received.push(structuredClone(report)); },
+    });
+    const session = await f.create();
+    await f.start(session.id, session.revision, 'recover-shared-turn', { attemptId: 'recover-shared-attempt', deadlineAt: new Date(Date.now() + 60_000).toISOString(), workSharing: { shareResults: true } } as Parameters<typeof f.start>[3]);
+    await vi.waitFor(async () => expect((await f.store.load(session.id, 'fixture-human', scope)).pendingWorkReports?.['recover-shared-attempt']?.report.phase).toBe('completed'));
+    await f.close();
+    const retained = (await f.store.load(session.id, 'fixture-human', scope)).pendingWorkReports?.['recover-shared-attempt']?.report;
+    unavailable = false;
+    const restarted = await createHarness(f.configuration, f.dependencies); f.cleanup.close = () => restarted.close();
+    await vi.waitFor(() => expect(received).toContainEqual(retained), { timeout: 12_000, interval: 50 });
+    expect(f.provider.run).toHaveBeenCalledTimes(1);
+    expect((await restarted.store.events(session.id)).filter(event => event.kind === 'user')).toHaveLength(1);
+    expect((await restarted.store.load(session.id, 'fixture-human', scope)).pendingWorkReports).toEqual({});
+  }, 15_000);
+
+  test('restart reports an unconfirmed stop rather than replaying a stale running update', async () => {
+    const entered = deferred(); const received: HarnessWorkProgress[] = [];
+    const f = await fixture({ run: async turn => { entered.resolve(); await stoppedBy(turn.signal); }, reportWorkProgress: async report => { received.push(structuredClone(report)); } });
+    const session = await f.create();
+    await f.start(session.id, session.revision, 'crash-shared-turn', { attemptId: 'crash-shared-attempt', deadlineAt: new Date(Date.now() + 60_000).toISOString(), workSharing: { shareResults: true } } as Parameters<typeof f.start>[3]);
+    await entered.promise;
+    const copy = `${f.configuration.directory}-shared-crash`; await cp(f.configuration.directory, copy, { recursive: true });
+    await f.close(); received.length = 0;
+    const restarted = await createHarness({ ...f.configuration, directory: copy }, f.dependencies);
+    fixtures.push({ close: () => restarted.close(), directory: copy, release: [] });
+    await vi.waitFor(() => expect(received.some(report => report.phase === 'unconfirmed')).toBe(true), { timeout: 12_000, interval: 50 });
+    expect(received.every(report => report.phase === 'unconfirmed' && !report.result)).toBe(true);
+    expect(f.provider.run).toHaveBeenCalledTimes(1);
+  }, 15_000);
+
+  test('a crash during terminal state persistence retains the final report in the same durable append', async () => {
+    const f = await fixture({ run: async turn => { await turn.emit({ kind: 'assistant', turnId: turn.turnId, itemId: 'final', title: 'Agent', text: 'Final response survives the crash.', operation: 'replace', status: 'completed' }); }, reportWorkProgress: async () => {} });
+    const session = await f.create(); const save = f.store.save.bind(f.store); let failed = false;
+    vi.spyOn(f.store, 'save').mockImplementation(async record => {
+      if (!failed && record.session.status === 'idle' && record.session.lastSequence > 0) { failed = true; throw new Error('Synthetic crash after terminal log fsync'); }
+      await save(record);
+    });
+    await f.start(session.id, session.revision, 'terminal-crash', { attemptId: 'terminal-crash-attempt', deadlineAt: new Date(Date.now() + 60_000).toISOString(), workSharing: { shareResults: true } } as Parameters<typeof f.start>[3]);
+    await vi.waitFor(() => expect(failed).toBe(true));
+    const copy = `${f.configuration.directory}-terminal-crash`; await cp(f.configuration.directory, copy, { recursive: true });
+    const received: HarnessWorkProgress[] = [];
+    const restarted = await createHarness({ ...f.configuration, directory: copy }, { ...f.dependencies, reportWorkProgress: async report => { received.push(structuredClone(report)); } });
+    fixtures.push({ close: () => restarted.close(), directory: copy, release: [] });
+    await vi.waitFor(() => expect(received.some(report => report.phase === 'completed')).toBe(true));
+    expect(received.at(-1)?.result?.body).toBe('Final response survives the crash.');
+    const record = await restarted.store.load(session.id, 'fixture-human', scope);
+    expect(record.session.status).toBe('idle'); expect(record.executionReceipts[0]?.status).toBe('stopped');
+    expect((await restarted.store.events(session.id)).filter(event => event.kind === 'user')).toHaveLength(1);
+    expect(f.provider.run).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([false, true])('a slow stop acknowledgement does not block the next turn or clear its active entry (linked=%s)', async linked => {
+    const enteredReport = deferred(); const allowReport = deferred(); const firstReported = deferred(); const secondEntered = deferred(); let invocations = 0;
+    const f = await fixture({
+      run: async turn => {
+        if (++invocations === 1) await turn.emit({ kind: 'assistant', turnId: turn.turnId, itemId: 'final', title: 'Agent', text: 'The first turn finished.', operation: 'replace', status: 'completed' });
+        else { secondEntered.resolve(); await stoppedBy(turn.signal); }
+      },
+      reportStopped: async receipt => { if (receipt.attemptId === 'slow-first') { enteredReport.resolve(); await allowReport.promise; firstReported.resolve(); } },
+      reportWorkProgress: async () => {},
+    });
+    f.cleanup.release.push(() => allowReport.resolve());
+    const session = await f.create();
+    await f.start(session.id, session.revision, 'slow-first', { attemptId: 'slow-first', deadlineAt: new Date(Date.now() + 60_000).toISOString(), ...(linked ? { workSharing: { shareResults: true } } : {}) } as Parameters<typeof f.start>[3]);
+    await enteredReport.promise;
+    const first = await f.store.load(session.id, 'fixture-human', scope);
+    expect(first.session.status).toBe('idle'); expect(first.executionReceipts[0]?.status).toBe('stopped');
+    if (linked) expect(first.pendingWorkReports?.['slow-first']?.report.phase).toBe('completed');
+    const next = await f.start(session.id, first.session.revision, 'next-turn', { attemptId: 'next-attempt', deadlineAt: new Date(Date.now() + 60_000).toISOString(), ...(linked ? { workSharing: { shareResults: true } } : {}) } as Parameters<typeof f.start>[3]);
+    await secondEntered.promise; expect(next.status).toBe(202); expect(f.provider.run).toHaveBeenCalledTimes(2);
+    allowReport.resolve(); await firstReported.promise;
+    const current = await f.read(session.id); expect(current.session.status).toBe('running');
+    expect(current.session.currentTurnId).toBe((next.body as { turnId: string }).turnId);
+    await expect(f.dispatch(`/sessions/${session.id}/interrupt`, 'POST', { expectedRevision: current.session.revision }, 'interrupt-next')).resolves.toMatchObject({ status: 202 });
+    await vi.waitFor(async () => expect((await f.receipt(session.id))[1]?.status).toBe('stopped'));
+    expect((await f.read(session.id)).events.filter(event => event.kind === 'user')).toHaveLength(2);
+  });
+
+  test('recovering an active pending append queues an unconfirmed update without replaying its prompt', async () => {
+    const f = await fixture({ reportWorkProgress: async () => {} }); const session = await f.create(); const save = f.store.save.bind(f.store);
+    vi.spyOn(f.store, 'save').mockImplementation(async record => { if (record.executionReceipts.length) throw new Error('Synthetic crash after prompt append'); await save(record); });
+    await expect(f.start(session.id, session.revision, 'pending-prompt', { attemptId: 'pending-prompt-attempt', deadlineAt: new Date(Date.now() + 60_000).toISOString(), workSharing: { shareResults: true } } as Parameters<typeof f.start>[3])).rejects.toThrow('Synthetic crash');
+    const copy = `${f.configuration.directory}-pending-prompt`; await cp(f.configuration.directory, copy, { recursive: true });
+    const received: HarnessWorkProgress[] = [];
+    const restarted = await createHarness({ ...f.configuration, directory: copy }, { ...f.dependencies, reportWorkProgress: async report => { received.push(structuredClone(report)); } });
+    fixtures.push({ close: () => restarted.close(), directory: copy, release: [] });
+    await vi.waitFor(() => expect(received).toHaveLength(1));
+    expect(received[0]).toMatchObject({ phase: 'unconfirmed', sequence: 1, attemptId: 'pending-prompt-attempt' });
+    expect(received[0]).not.toHaveProperty('result');
+    expect((await restarted.store.load(session.id, 'fixture-human', scope)).executionReceipts[0]?.status).toBe('uncertain');
+    expect((await restarted.store.events(session.id)).filter(event => event.kind === 'user')).toHaveLength(1); expect(f.provider.run).not.toHaveBeenCalled();
+  });
+
+  test('a second crash during restart interruption persistence keeps its unconfirmed report durable', async () => {
+    const entered = deferred();
+    const f = await fixture({ run: async turn => { entered.resolve(); await stoppedBy(turn.signal); }, reportWorkProgress: async () => {} });
+    const session = await f.create();
+    await f.start(session.id, session.revision, 'restart-append', { attemptId: 'restart-append-attempt', deadlineAt: new Date(Date.now() + 60_000).toISOString(), workSharing: { shareResults: true } } as Parameters<typeof f.start>[3]);
+    await entered.promise;
+    const copy = `${f.configuration.directory}-restart-append`; await cp(f.configuration.directory, copy, { recursive: true });
+    const interruptedStore = new HarnessStore(copy);
+    vi.spyOn(interruptedStore, 'save').mockRejectedValueOnce(new Error('Synthetic second crash after interruption append'));
+    await expect(interruptedStore.initialize()).rejects.toThrow('Synthetic second crash');
+    const received: HarnessWorkProgress[] = [];
+    const restarted = await createHarness({ ...f.configuration, directory: copy }, { ...f.dependencies, reportWorkProgress: async report => { received.push(structuredClone(report)); } });
+    fixtures.push({ close: () => restarted.close(), directory: copy, release: [] });
+    await vi.waitFor(() => expect(received).toHaveLength(1));
+    expect(received[0]).toMatchObject({ phase: 'unconfirmed', sequence: 2, attemptId: 'restart-append-attempt' });
+    expect(received[0]).not.toHaveProperty('result');
+    expect((await restarted.store.events(session.id)).map(event => event.sequence)).toEqual([1, 2]);
+    expect(f.provider.run).toHaveBeenCalledTimes(1);
+  });
+
+  test('approval authority can inspect the session without waiting on its own file lock', async () => {
+    let inspect = async () => {};
+    const f = await fixture({
+      run: async turn => { await turn.approve({ kind: 'tool', title: 'Fixture request', description: 'An isolated request with no tool operation.' }); },
+      authority: async request => { if (request.path.includes('/approvals/')) await inspect(); },
+    });
+    const session = await f.create(); inspect = async () => { await f.read(session.id); };
+    await f.start(session.id, session.revision, 'approval-lock');
+    await vi.waitFor(async () => expect((await f.read(session.id)).approvals).toHaveLength(1));
+    const approval = (await f.read(session.id)).approvals[0]!;
+    await expect(f.dispatch(`/sessions/${session.id}/approvals/${approval.id}`, 'POST', { expectedRevision: approval.revision, decision: 'deny' }, 'approval-lock-answer')).resolves.toMatchObject({ status: 200 });
+  });
+});

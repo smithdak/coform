@@ -115,7 +115,7 @@ test('an explicitly selected accepted version becomes visible execution context 
   await page.getByRole('button', { name: 'New task', exact: true }).click();
   const dialog = page.getByRole('dialog');
   const title = `Pinned source work ${randomUUID().slice(0, 8)}`;
-  await dialog.getByLabel('Work title').fill(title);
+  await dialog.getByLabel('Task title').fill(title);
   await dialog.getByLabel('Objective', { exact: true }).fill('Prepare a campaign requirement using the explicitly selected historical source.');
   await dialog.getByLabel('Assign to').selectOption('agent-analyst');
   const historical = dialog.getByRole('checkbox', { name: new RegExp(`${sourceTitle}.*revision 1.*Earlier accepted version`) });
@@ -124,9 +124,9 @@ test('an explicitly selected accepted version becomes visible execution context 
   await dialog.getByRole('checkbox', { name: new RegExp(`${definitionTitle}.*definition v1`) }).check();
   await expect(dialog.getByRole('checkbox', { name: new RegExp(`${sourceTitle}.*revision 2`) })).not.toBeChecked();
   await expect(dialog.getByRole('checkbox', { name: /Unaccepted output fixture/ })).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Create work', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Work proposal created', exact: true })).toBeVisible();
-  await page.getByRole('dialog').getByRole('button', { name: 'Select conditions for work', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Create task', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Task proposal created', exact: true })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Select conditions for task', exact: true }).click();
   await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   const snapshot = await (await page.request.get(`${apiUrl}/api/engagements/eng-northstar`)).json() as { workItems: WorkItem[] };
   const work = snapshot.workItems.find((item) => item.title === title)!;
@@ -134,9 +134,10 @@ test('an explicitly selected accepted version becomes visible execution context 
   expect(work.businessBinding?.requirements).toEqual([definitionRef]);
   expect(work.acceptanceRequirementVersions).toEqual([definition.id]);
   expect(work.inputArtifactIds).not.toContain(second.artifact.id);
+  await page.getByRole('complementary', { name: 'Work details', exact: true }).locator('summary').filter({ hasText: /^Accepted inputs/ }).click();
   await page.getByRole('button', { name: new RegExp(`${sourceTitle} Document revision 1`) }).click();
-  await expect(page.locator('.artifact-preview-body')).toContainText('Historical accepted source');
-  await expect(page.locator('.artifact-preview-body')).not.toContainText('Newer accepted source');
+  await expect(page.locator('.artifact-reader-content')).toContainText('Historical accepted source');
+  await expect(page.locator('.artifact-reader-content')).not.toContainText('Newer accepted source');
   await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
 
   // The later mutable draft must not silently replace the selected immutable input.
@@ -178,7 +179,10 @@ test('an explicitly selected accepted version becomes visible execution context 
   expect(conditionContext.digest).toBe(definition.digest);
   expect(JSON.parse(conditionContext.body)).toMatchObject({ condition: definitionText, source: { artifactVersionId: first.artifact.id, artifactDigest: first.artifact.digest } });
   await page.getByRole('button', { name: 'Read deliverable', exact: true }).click();
-  await expect(page.locator('.artifact-preview-body')).toHaveText(rawOutput);
+  await expect(page.locator('.artifact-reader-content').getByRole('heading', { name: 'Synthetic runner fixture', exact: true })).toBeVisible();
+  await page.getByText('Version details & original source', { exact: true }).click();
+  await page.getByText('Read original source', { exact: true }).click();
+  await expect(page.locator('.artifact-reader-source code')).toHaveText(rawOutput);
   await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
 
   await page.getByRole('link', { name: /Synthetic campaign draft Open the attributed draft/ }).click();
@@ -232,7 +236,7 @@ test('an explicitly selected accepted version becomes visible execution context 
   await page.getByLabel('Workspace access token').fill(reviewerToken);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
   await openWorkspaceView(page, 'Board');
-  await page.getByRole('searchbox', { name: 'Search work items', exact: true }).fill(title);
+  await page.getByRole('searchbox', { name: 'Search tasks', exact: true }).fill(title);
   await page.locator('.work-card').filter({ hasText: title }).click();
   const details = page.locator('.work-detail');
   await expect(details).toContainText(definitionText);

@@ -1,9 +1,9 @@
-import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, expect, test, vi } from 'vitest';
-import { ensureWorkspace, planWorkspace } from '../src/workspace.js';
-import type { captureNative } from '../src/process.js';
+import { ensureWorkspace, planWorkspace, workspaceBranches } from '../src/workspace.js';
+import { captureNative } from '../src/process.js';
 
 const directories: string[] = [];
 afterEach(async () => { for (const path of directories.splice(0)) await rm(path, { recursive: true, force: true }); });
@@ -42,4 +42,22 @@ test('an attached worktree or symlink is rejected without a new checkout or dest
   const second = await fixture(); await symlink(second.root, second.target);
   await expect(ensureWorkspace(second.plan, {}, second.capture)).rejects.toMatchObject({ code: 'WORKSPACE_UNAVAILABLE' });
   expect(second.capture.mock.calls.filter(call => call[1].includes('add'))).toHaveLength(0);
+});
+
+test('an isolated Git branch is checked out at its reviewed commit while the original checkout stays unchanged', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'coform-branch-git-test-')); directories.push(directory);
+  const root = join(directory, 'repo'), target = join(directory, 'private-worktree'); await mkdir(root);
+  const git = async (...args: string[]) => { const result = await captureNative('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-C', root, ...args], {}); expect(result.code, result.stderr).toBe(0); return result.stdout.trim(); };
+  await git('init', '-b', 'main'); await writeFile(join(root, 'source.txt'), 'main content'); await git('add', 'source.txt'); await git('commit', '-m', 'Fixture main');
+  const main = await git('rev-parse', 'HEAD'); await git('switch', '-c', 'feature'); await writeFile(join(root, 'source.txt'), 'selected branch content'); await git('commit', '-am', 'Fixture feature');
+  const feature = await git('rev-parse', 'HEAD'); await git('switch', 'main');
+  const catalog = await workspaceBranches(root, 'fixture-project', {});
+  expect(catalog).toMatchObject({ currentBranch: 'main', headCommit: main, branches: expect.arrayContaining([{ name: 'feature', commit: feature, current: false }]) });
+  await expect(planWorkspace(root, target, {}, undefined, { branch: 'feature', baseCommit: main })).rejects.toMatchObject({ code: 'BRANCH_CHANGED' });
+  const plan = await planWorkspace(root, target, {}, undefined, { branch: 'feature', baseCommit: feature });
+  await git('branch', '-f', 'feature', main); // Movement after the saved intent cannot retarget its exact checkout.
+  await ensureWorkspace(plan, {}); await ensureWorkspace(plan, {});
+  expect(await readFile(join(target, 'source.txt'), 'utf8')).toBe('selected branch content');
+  expect(await readFile(join(root, 'source.txt'), 'utf8')).toBe('main content');
+  expect(await git('rev-parse', 'HEAD')).toBe(main); expect(await git('branch', '--show-current')).toBe('main');
 });

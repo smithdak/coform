@@ -1,13 +1,13 @@
 import { createHash, randomUUID, type Hash } from 'node:crypto';
 import { mkdir, open, readFile, readdir, rename, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { HarnessEventSchema, HarnessSessionSchema, type HarnessApproval, type HarnessEvent, type HarnessSession, type Scope } from '@coform/contracts';
+import { HarnessEventSchema, HarnessSessionSchema, HarnessWorkProgressSchema, type HarnessApproval, type HarnessEvent, type HarnessSession, type HarnessWorkProgress, type Scope } from '@coform/contracts';
 import { HarnessError, type ExecutionReceipt, type NativeEvent } from './types.js';
 import type { WorkspacePlan } from './workspace.js';
 
 export const fingerprint = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export const sameScope = (left: Scope, right: Scope) => ['organizationId', 'workspaceId', 'clientId', 'clientSpaceId', 'engagementId'].every(key => left[key as keyof Scope] === right[key as keyof Scope]);
-export interface SessionRecord { session: HarnessSession; workspacePath: string; approvals: HarnessApproval[]; executionReceipts: ExecutionReceipt[]; commands?: Record<string, Receipt> }
+export interface SessionRecord { session: HarnessSession; workspacePath: string; approvals: HarnessApproval[]; executionReceipts: ExecutionReceipt[]; commands?: Record<string, Receipt>; workSharing?: Record<string, { shareResults: boolean }>; pendingWorkReports?: Record<string, { report: HarnessWorkProgress; blocked?: boolean }> }
 export interface Receipt { digest: string; response: unknown; status: number }
 export interface SessionCreation { digest: string; projectRootPath: string; record: SessionRecord; workspace?: WorkspacePlan }
 interface PendingAppend { schemaVersion: 1 | 2; event: HarnessEvent; record: SessionRecord; previousLength: number; previousDigest: string; digest: string }
@@ -50,6 +50,10 @@ export class HarnessStore {
         record.session.error = 'The harness restarted while this turn was active. Its prior process stop is unconfirmed; no prompt was replayed.';
         for (const receipt of record.executionReceipts) if (receipt.status === 'running' || receipt.status === 'not-started') receipt.status = 'uncertain';
         for (const approval of record.approvals) if (approval.status === 'pending') { approval.status = 'expired'; approval.revision++; }
+        for (const receipt of record.executionReceipts) if (receipt.status === 'uncertain' && record.workSharing?.[receipt.attemptId]) {
+          this.retainUnconfirmedWork(record, receipt, record.session.lastSequence + 1);
+          await this.append(record, { kind: 'status', turnId: receipt.turnId, title: 'Session interrupted', text: 'The bridge restarted. The prior native stop remains unconfirmed.', operation: 'event' });
+        }
       }
       await this.save(record);
     }
@@ -66,12 +70,26 @@ export class HarnessStore {
     const sessions: HarnessSession[] = [];
     for (const entry of await readdir(join(this.directory, 'sessions'))) {
       try { const record = JSON.parse(await readFile(join(this.directory, 'sessions', entry, 'session.json'), 'utf8')) as SessionRecord;
-        if (record.session.ownerId === actorId && sameScope(record.session.scope, scope)) sessions.push(HarnessSessionSchema.parse(record.session));
+        if (record.session.ownerId === actorId && sameScope(record.session.scope, scope)) {
+          const pending = record.approvals.filter(approval => approval.status === 'pending' && approval.turnId === record.session.currentTurnId);
+          sessions.push(HarnessSessionSchema.parse({ ...record.session, ...(pending.length ? { pendingApprovalCount: pending.length, pendingApprovalId: pending[0]!.id } : {}) }));
+        }
       } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
     }
     return sessions.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
   save(record: SessionRecord) { return this.atomic(this.sessionPath(record.session.id), record); }
+  async pendingWorkSessions(): Promise<Array<{ sessionId: string; actorId: string; scope: Scope }>> {
+    const pending: Array<{ sessionId: string; actorId: string; scope: Scope }> = [];
+    for (const entry of await readdir(join(this.directory, 'sessions'))) {
+      let record: SessionRecord;
+      try { record = JSON.parse(await readFile(join(this.directory, 'sessions', entry, 'session.json'), 'utf8')) as SessionRecord; }
+      catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue; throw error; }
+      const session = HarnessSessionSchema.parse(record.session);
+      if (Object.values(record.pendingWorkReports ?? {}).some(value => !value.blocked)) pending.push({ sessionId: session.id, actorId: session.ownerId, scope: session.scope });
+    }
+    return pending;
+  }
   async events(id: string): Promise<HarnessEvent[]> {
     let content: string;
     try { content = await readFile(this.eventsPath(id), 'utf8'); }
@@ -143,9 +161,15 @@ export class HarnessStore {
       record.session.error = 'The harness recovered an interrupted write. Its prior process stop is unconfirmed; no prompt was replayed.';
       for (const receipt of record.executionReceipts) if (receipt.status === 'running' || receipt.status === 'not-started') receipt.status = 'uncertain';
       for (const approval of record.approvals) if (approval.status === 'pending') { approval.status = 'expired'; approval.revision++; }
+      for (const receipt of record.executionReceipts) if (receipt.status === 'uncertain') this.retainUnconfirmedWork(record, receipt, pending.event.sequence);
     }
     await this.save(record); await this.clearPending(id);
     this.cursors.set(id, { sequence: pending.event.sequence, length: prefix.length + line.length, hash: prefixHash.update(line) });
+  }
+  private retainUnconfirmedWork(record: SessionRecord, receipt: ExecutionReceipt, sequence: number) {
+    if (!record.workSharing?.[receipt.attemptId]) return;
+    record.pendingWorkReports ??= {};
+    record.pendingWorkReports[receipt.attemptId] = { report: HarnessWorkProgressSchema.parse({ sessionId: record.session.id, turnId: receipt.turnId, attemptId: receipt.attemptId, deadlineAt: receipt.deadlineAt, sequence, phase: 'unconfirmed' }) };
   }
   private receiptPath(key: string) { return join(this.directory, 'commands', fingerprint(key) + '.json'); }
   async commandReceipt(key: string, digest: string): Promise<Receipt | undefined> {

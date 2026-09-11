@@ -1,12 +1,12 @@
 import type { WorkItem, WorkStatus } from '@coform/contracts';
 
 export const workBoardGroups: ReadonlyArray<{ name: string; className: string; statuses: readonly WorkStatus[]; empty: string }> = [
-  { name: 'Up next', className: 'next', statuses: ['proposed', 'ready'], empty: 'No proposed or ready work.' },
-  { name: 'In progress', className: 'progress', statuses: ['running'], empty: 'No work is running.' },
-  { name: 'In review', className: 'review', statuses: ['verifying', 'waiting-for-decision'], empty: 'No work is awaiting review.' },
-  { name: 'Needs attention', className: 'attention', statuses: ['rework', 'blocked', 'failed'], empty: 'No work needs attention.' },
-  { name: 'Completed', className: 'done', statuses: ['completed'], empty: 'No completed work yet.' },
-  { name: 'Cancelled', className: 'cancelled', statuses: ['cancelled'], empty: 'No cancelled work.' },
+  { name: 'Up next', className: 'next', statuses: ['proposed', 'ready'], empty: 'No proposed or ready tasks.' },
+  { name: 'In progress', className: 'progress', statuses: ['running'], empty: 'No tasks are running.' },
+  { name: 'In review', className: 'review', statuses: ['verifying', 'waiting-for-decision'], empty: 'No tasks are awaiting review.' },
+  { name: 'Needs attention', className: 'attention', statuses: ['rework', 'blocked', 'failed'], empty: 'No tasks need attention.' },
+  { name: 'Completed', className: 'done', statuses: ['completed'], empty: 'No completed tasks yet.' },
+  { name: 'Cancelled', className: 'cancelled', statuses: ['cancelled'], empty: 'No cancelled tasks.' },
 ];
 
 export type BoardStatusFilter = WorkStatus | 'all' | 'review';

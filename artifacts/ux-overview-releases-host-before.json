@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-09-11T14:33:55.175Z",
+  "unit": "coform-harness.service",
+  "MainPID": "3232976",
+  "ExecMainStartTimestampMonotonic": "1068747391744",
+  "ActiveState": "active",
+  "SubState": "running",
+  "configurationHashes": {
+    "data/harness/config.json": "ff4876cb9334dc948edaceef10f07c99d036765c4974b49ed7718353baf4cce9",
+    "data/harness/api.env": "f4af875de6e0303b4ecb8769cb1d9cf77881641945961bc8d54ebd88677ba35d"
+  },
+  "unitConfigurationSha256": "9ece06e38c8f43641ebf3b48775a6a8601ada347b6d48e364a3348a248ad42c4",
+  "providerStateSource": "/tmp/coform-session-workspace-providers-after.json",
+  "providerState": [
+    {
+      "provider": "codex",
+      "status": "ready"
+    },
+    {
+      "provider": "claude",
+      "status": "sign-in-required"
+    }
+  ]
+}

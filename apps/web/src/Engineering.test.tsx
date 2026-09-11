@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ContextBundleSchema, EngineeringJobSchema, EngineeringSpecSchema, RepositoryCandidateReceiptSchema, type EngineeringJob } from '@coform/contracts';
-import { EngineeringJobDetail } from './Engineering';
+import { EngineeringJobDetail, engineeringNextStep } from './Engineering';
 import { configuredFixture, engineeringStatus, readEngineeringCandidate, readEngineeringContext, readEngineeringSnapshot } from './engineering-api';
 import type { EngagementData } from './api';
 
@@ -44,7 +44,7 @@ describe('engineering fixture UI boundaries', () => {
     const html = render(job({ status: 'running', checkpointId: 'checkpoint-fixture', checkpointDigest: digest, artifactVersionId: 'patch-fixture' }));
     expect(html).toContain('Durable checkpoint recorded');
     expect(html).toContain('Download immutable patch');
-    expect(html).toContain('operator-prescribed source changes · no model call');
+    expect(html).toContain('Deterministic fixture · no model call');
     expect(html).not.toContain('Private Git candidate recorded');
     expect(html).not.toContain('Checks passed');
     expect(engineeringStatus(job({ status: 'verifying' })).label).toBe('Result incomplete');
@@ -62,9 +62,19 @@ describe('engineering fixture UI boundaries', () => {
     expect(engineeringStatus(complete()).label).toBe('Candidate recorded');
     expect(html).toContain(candidateCommit);
     expect(html).toContain('Inspect candidate receipt');
-    expect(html).toContain('Development integration and staging require their own verification and authority.');
-    expect(html).toContain('customer acceptance remain separate recorded steps');
+    expect(html).toContain('It has not been integrated or released by this request.');
+    expect(html).toContain('customer acceptance remain separate decisions');
     expect(html).not.toContain('Checks passed');
+  });
+
+  it('offers build review only after the complete candidate receipt and checkpoint are recorded', () => {
+    expect(engineeringNextStep(complete()).canReviewBuild).toBe(true);
+    for (const missing of ['candidateReceiptId', 'candidateCommit', 'checkpointId', 'checkpointDigest', 'artifactVersionId'] as const) {
+      const incomplete = { ...complete() }; delete incomplete[missing];
+      expect(engineeringNextStep(incomplete).canReviewBuild).toBe(false);
+    }
+    expect(engineeringNextStep({ ...complete(), status: 'running' }).canReviewBuild).toBe(false);
+    expect(engineeringNextStep(job({ status: 'blocked', candidateOperationId: 'unresolved-effect' }))).toMatchObject({ canReviewBuild: false, title: 'Wait for candidate confirmation' });
   });
 
   it('rejects a candidate receipt belonging to a different execution or checkpoint', () => {

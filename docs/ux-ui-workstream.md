@@ -1,6 +1,8 @@
 # UX/UI workstream
 
-Status: the client/Team/Work follow-up is implemented and installed, with a private native subscription harness for both ChatGPT/Codex and Claude. The [current verification record](client-work-verification.md) records the exact source, browser and installation scope. Live account login and a real provider turn remain unverified. The earlier configured execution regression approval remains separate; the complete architecture is unfinished. These checks do not establish formal parity with T3 Code, Claude, ChatGPT, or DeepSeek, or complete accessibility compliance.
+The installed and verified [unified workspace refinement](ux-unified-workspace.md) follows the user's request for one workspace, a private My work channel, direct attention actions, readable deliverables, and automatic linked task updates. The [earlier cohesion refinement](ux-cohesion-refinement.md) preserves its journey matrix and historical evidence. The wider live-provider and configured-execution checks remain separate. The records below retain their original source and installation scope; they are not fresh certification of the latest worktree.
+
+Historical status: the client/Team/Work follow-up was installed with a private native subscription harness for both ChatGPT/Codex and Claude. Its [verification record](client-work-verification.md) retains that exact scope; the mode switch is removed by the latest refinement. Live account login and a real provider turn remain unverified. The earlier configured execution regression approval remains separate; the complete architecture is unfinished. These checks do not establish formal product-benchmark parity or complete accessibility compliance.
 
 ## Client spaces, Team, and Work follow-up
 

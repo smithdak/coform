@@ -23,7 +23,7 @@ async function fillCreation(page: Page, kind: Kind, title: string) {
     await page.getByLabel('Document title', { exact: true }).fill(title);
   } else {
     await page.getByRole('button', { name: 'New task', exact: true }).click();
-    await page.getByLabel('Work title', { exact: true }).fill(title);
+    await page.getByLabel('Task title', { exact: true }).fill(title);
     await page.getByLabel('Objective', { exact: true }).fill('Synthetic browser recovery check. Keep this human-owned work proposed; do not start any execution.');
     await expect(page.getByRole('combobox', { name: 'Assign to', exact: true })).toHaveValue('');
   }
@@ -73,9 +73,9 @@ for (const kind of ['document', 'work'] as const) {
     try {
       await fillCreation(page, kind, title);
       const dialog = page.getByRole('dialog');
-      await dialog.getByRole('button', { name: kind === 'document' ? 'Create document' : 'Create work', exact: true }).click();
+      await dialog.getByRole('button', { name: kind === 'document' ? 'Create document' : 'Create task', exact: true }).click();
       await expect(dialog.getByText(/The save could not be confirmed/)).toBeVisible();
-      await expect(dialog.getByLabel(kind === 'document' ? 'Document title' : 'Work title', { exact: true })).toBeDisabled();
+      await expect(dialog.getByLabel(kind === 'document' ? 'Document title' : 'Task title', { exact: true })).toBeDisabled();
       await expect(dialog.getByRole('button', { name: 'Retry save', exact: true })).toBeEnabled();
       expect(commands).toHaveLength(1);
       await dialog.getByRole('button', { name: 'Retry save', exact: true }).click();
@@ -120,9 +120,9 @@ for (const kind of ['document', 'work'] as const) {
     try {
       await fillCreation(page, kind, title);
       const dialog = page.getByRole('dialog');
-      await dialog.getByRole('button', { name: kind === 'document' ? 'Create document' : 'Create work', exact: true }).click();
+      await dialog.getByRole('button', { name: kind === 'document' ? 'Create document' : 'Create task', exact: true }).click();
       await expect(dialog.getByText(kind === 'document' ? /Your document is saved/ : /Your work is saved/)).toBeVisible();
-      const open = dialog.getByRole('button', { name: kind === 'document' ? 'Open saved document' : 'Open saved work', exact: true });
+      const open = dialog.getByRole('button', { name: kind === 'document' ? 'Open saved document' : 'Open saved task', exact: true });
       await expect(open).toBeEnabled();
       expect(failedRefreshes).toBeGreaterThan(0);
       expect(posts).toBe(1);

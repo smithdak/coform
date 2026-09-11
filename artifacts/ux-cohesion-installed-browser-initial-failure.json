@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "profile": "installed-ux-cohesion-read-only",
+  "origin": "http://localhost:3001",
+  "startedAt": "2026-09-10T19:50:33.834Z",
+  "status": "failed",
+  "steps": [
+    {
+      "name": "Northstar client rail and Team overview",
+      "status": "passed"
+    },
+    {
+      "name": "Channel search and recovery desktop",
+      "status": "passed"
+    },
+    {
+      "name": "Tasks discovery and filter recovery desktop",
+      "status": "passed"
+    },
+    {
+      "name": "Client search keyboard recovery desktop",
+      "status": "passed"
+    },
+    {
+      "name": "installed Inbox desktop",
+      "status": "passed"
+    },
+    {
+      "name": "private native Work and real connection catalog",
+      "status": "passed"
+    },
+    {
+      "name": "Settings agent connections desktop",
+      "status": "passed"
+    },
+    {
+      "name": "Team navigation mobile",
+      "status": "passed"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-team-desktop.png",
+      "sha256": "947fe33649e36d8f11490caa11851ea5159bdae1f1ba6155603e1726703a7d48",
+      "bytes": 144535,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-channels-desktop.png",
+      "sha256": "7b29a9ce223a801cb9d965ce4222c4bbeb4125a4ab841bd228a395e34763f92d",
+      "bytes": 164719,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-tasks-desktop.png",
+      "sha256": "bd0db0c2d5c069f41dd796a7717b3962c0bcf5c13b1e74aa10fbf43f57f960d0",
+      "bytes": 216392,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-search-desktop.png",
+      "sha256": "2cffc810b9809553cdc74fd77549fb302cbb6f4bed66add2f3fd07c846dfd85b",
+      "bytes": 214775,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-inbox-desktop.png",
+      "sha256": "a83ccd814e1eb5e669d34d51cc2f12aa529d6f190d03449f16a859c81b9186e0",
+      "bytes": 132991,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-sessions-desktop.png",
+      "sha256": "d843e3e9c649b8e17c5c5159487627c41573e7d3b716e23f64a5ec90d9f53f53",
+      "bytes": 111563,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-connections-desktop.png",
+      "sha256": "dc1b6d3f1c8808b7d5a9893e45d821f0c8bd1556bb5694dc9d08e2afae7c046d",
+      "bytes": 103430,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-settings-desktop.png",
+      "sha256": "63dcc0344074c016504d1d274a5455d0415b12ef5363e00388326b69ac3d4c80",
+      "bytes": 137529,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-team-mobile.png",
+      "sha256": "fa999ed2d17adcfebd3b032403c5772bc7095e1c5e1bda34e934df73e49e1197",
+      "bytes": 42555,
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390
+    }
+  ],
+  "targetMeasurements": [],
+  "privacyChecks": [
+    {
+      "surface": "Work desktop",
+      "label": "Only you"
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "httpErrors": [],
+  "blockedWrites": [],
+  "expectedAnonymousSessionChecks": [
+    {
+      "kind": "response",
+      "path": "/api/session",
+      "status": 401
+    },
+    {
+      "kind": "console",
+      "path": "/api/session",
+      "status": 401
+    }
+  ],
+  "operations": {
+    "appDataWrites": 0,
+    "providerLoginRequests": 0,
+    "promptRequests": 0,
+    "sessionCreationRequests": 0,
+    "channelWrites": 0,
+    "budgetWrites": 0,
+    "temporaryLoginCreated": true,
+    "temporaryLoginClosed": true
+  },
+  "limitations": [
+    "Read-only installed navigation and provider status; no provider login, prompt, session creation, channel change, or budget policy change is exercised.",
+    "Authorized before/after reads are separate responses, not one database snapshot.",
+    "Existing private session titles and content are masked in screenshots; session projections are represented only by counts and hashes."
+  ],
+  "before": {
+    "budget": {
+      "budget": {
+        "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+        "scope": {
+          "organizationId": "org-coform",
+          "workspaceId": "workspace-studio",
+          "clientId": "client-northstar",
+          "clientSpaceId": "space-northstar",
+          "engagementId": "eng-northstar"
+        },
+        "revision": 166,
+        "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+        "historicalUsage": "unmetered",
+        "currency": "USD",
+        "limitMinor": 0,
+        "reservedMinor": 0,
+        "observedMinor": 0,
+        "unknownUsage": false,
+        "runtimeLimitSeconds": 4500,
+        "reservedRuntimeSeconds": 0,
+        "consumedRuntimeSeconds": 4020,
+        "generationLimit": 30,
+        "reservedGenerations": 0,
+        "consumedGenerations": 29,
+        "concurrencyLimit": 2,
+        "activeReservations": 0
+      },
+      "availableRuntimeSeconds": 480,
+      "availableGenerations": 1,
+      "availableConcurrency": 2,
+      "unknownMoneyReservations": 0,
+      "activeLegacyHolds": 0
+    },
+    "channelCount": 5,
+    "channelsSha256": "a7b7f53dc1ff10f21ab5aa7c604b89e3091fc184cf6e22516255d83e1ee7b674",
+    "sessionCount": 1,
+    "sessionsSha256": "8c7410b6ad11fb23d8ea7959bb2ebc821683cea085eea69385cc541b952e7bf5"
+  },
+  "catalog": {
+    "available": true,
+    "projectCount": 1,
+    "connections": [
+      {
+        "id": "codex",
+        "provider": "codex",
+        "status": "ready"
+      },
+      {
+        "id": "claude",
+        "provider": "claude",
+        "status": "sign-in-required"
+      }
+    ]
+  },
+  "failure": {
+    "step": "Tasks discovery and filter recovery mobile",
+    "name": "AssertionError",
+    "messageSha256": "d3aa50eee13cacd781e34b59980dae44117db2764467003cf4f47cd130e57736"
+  },
+  "finishedAt": "2026-09-10T19:50:44.986Z",
+  "durationMs": 11152
+}

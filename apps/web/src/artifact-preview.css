@@ -1,0 +1,61 @@
+.modal.artifact-reader-modal{width:min(760px,calc(100vw - 48px));max-width:760px;padding:24px;background:var(--surface)}
+.artifact-reader-modal .modal-header{align-items:flex-start;margin-bottom:12px}
+.artifact-reader-modal .modal-header h2{font-size:24px;line-height:1.3;overflow-wrap:anywhere}
+.artifact-reader-meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;line-height:1.6;color:var(--muted);padding-bottom:24px;border-bottom:1px solid var(--line)}
+.artifact-reader-meta>span:first-child{color:var(--ink);font-weight:600}
+.artifact-reader-content{padding:26px 0;min-width:0;color:var(--ink);font-size:16px;line-height:1.65;overflow-wrap:anywhere}
+.artifact-reader-content h3{margin:0 0 8px;font-size:20px;line-height:1.4;color:var(--ink)}
+.artifact-reader-content .deliverable-introduction{margin:0 0 14px;font-size:14px;color:var(--muted)}
+.deliverable-explanation,.deliverable-format-notice p{font-size:14px;line-height:1.7;color:var(--muted);margin:12px 0 20px;max-width:70ch}
+.deliverable-prose{max-width:72ch;font-size:16px;line-height:1.7;color:var(--ink)}
+.deliverable-plain{white-space:pre-wrap}
+.deliverable-prose p{margin:0 0 1em}
+.deliverable-prose h1,.deliverable-prose h2,.deliverable-prose h3,.deliverable-prose h4,.deliverable-prose h5,.deliverable-prose h6{font-family:inherit;line-height:1.35;margin:1.5em 0 .5em;font-weight:650}
+.deliverable-prose h1{font-size:24px}.deliverable-prose h2{font-size:22px}.deliverable-prose h3{font-size:20px}.deliverable-prose h4,.deliverable-prose h5,.deliverable-prose h6{font-size:17px}
+.deliverable-prose>:first-child{margin-top:0}.deliverable-prose>:last-child{margin-bottom:0}
+.deliverable-prose ul,.deliverable-prose ol{padding-left:24px;margin:12px 0 20px}.deliverable-prose li{margin:5px 0}
+.deliverable-prose blockquote{margin:20px 0;padding:0 18px;border-left:1px solid var(--line);color:var(--muted)}
+.deliverable-prose a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.deliverable-prose code{font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.deliverable-prose pre,.deliverable-code{margin:14px 0;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:6px;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+.deliverable-code code{font:inherit}
+.deliverable-prose table{display:block;max-width:100%;overflow:auto;border-collapse:collapse;font-size:14px}.deliverable-prose th,.deliverable-prose td{padding:10px 12px;border:1px solid var(--line);text-align:left}
+.deliverable-files ul{list-style:none;padding:0;margin:24px 0 0;border-top:1px solid var(--line)}
+.deliverable-files li{padding:16px 0;border-bottom:1px solid var(--line)}
+.deliverable-file-heading{display:flex;align-items:flex-start;gap:10px;min-width:0;font-size:15px;line-height:1.5}
+.deliverable-file-heading>svg{flex-shrink:0;margin-top:2px;color:var(--muted)}
+.deliverable-file-heading strong{flex:1;min-width:0;overflow-wrap:anywhere}
+.deliverable-file-heading>span{flex-shrink:0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.deliverable-file-identity{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+.deliverable-file-identity summary{cursor:pointer;min-height:28px;padding:4px 0;width:fit-content}
+.deliverable-files .deliverable-file-identity{margin-left:28px}
+.deliverable-file-identity code,.artifact-reader-details code{font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.artifact-reader-details{padding:16px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.artifact-reader-details>summary,.artifact-reader-source>summary{cursor:pointer;min-height:32px;padding:6px 0;line-height:1.5}
+.artifact-reader-details dl,.deliverable-file-identity dl{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,3fr);gap:10px 18px;margin:16px 0;font-size:13px;line-height:1.65}
+.artifact-reader-details dt,.deliverable-file-identity dt{color:var(--muted)}
+.artifact-reader-details dd,.deliverable-file-identity dd{margin:0;min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+.artifact-reader-source{margin:12px 0 0}.artifact-reader-source .deliverable-code{max-height:55dvh;overflow:auto}
+.modal.artifact-reader-modal>.artifact-reader-actions{margin:8px -24px -24px;padding:16px 24px;border-top:1px solid var(--line)}
+.artifact-reader-actions .button{min-height:40px}
+.deliverable-changes{border-top:1px solid var(--line);margin-top:24px}
+.deliverable-change{padding:14px 0;border-bottom:1px solid var(--line)}
+.deliverable-change>summary{cursor:pointer;font-size:15px;font-weight:600;line-height:1.6;min-height:32px;overflow-wrap:anywhere}
+.deliverable-change>summary>span:last-child{display:block;margin-left:18px;font-size:13px;font-weight:400;color:var(--muted)}
+.artifact-reader-loading{font-size:16px;color:var(--muted);padding:28px 0}
+@media(max-width:760px){
+  .modal.artifact-reader-modal{width:calc(100vw - 24px);padding:20px;max-height:calc(100dvh - 24px)}
+  .artifact-reader-modal .modal-header h2{font-size:21px}
+  .artifact-reader-modal .modal-header>.icon-button{width:44px;height:44px;flex-shrink:0;margin:-8px -10px 0 0}
+  .artifact-reader-meta{padding-bottom:20px;gap:4px 12px}
+  .artifact-reader-content{padding:22px 0}
+  .artifact-reader-actions .button{min-height:44px}
+  .modal.artifact-reader-modal>.artifact-reader-actions{margin:8px -20px -20px;padding:14px 20px}
+  .artifact-reader-details>summary,.artifact-reader-source>summary,.deliverable-file-identity summary,.deliverable-change>summary{min-height:44px;display:list-item;padding:11px 0}
+  .artifact-reader-details dl,.deliverable-file-identity dl{grid-template-columns:1fr;gap:4px;margin:12px 0}
+  .artifact-reader-details dd,.deliverable-file-identity dd{margin-bottom:10px}
+  .deliverable-file-heading{flex-wrap:wrap;gap:6px 10px}
+  .deliverable-file-heading strong{flex-basis:calc(100% - 28px)}
+  .deliverable-file-heading>span{margin-left:28px}
+  .deliverable-files li{padding:14px 0 8px}
+}

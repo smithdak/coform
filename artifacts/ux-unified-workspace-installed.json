@@ -1,0 +1,558 @@
+{
+  "recordedAt": "2026-09-10T21:43:31.444Z",
+  "origin": "http://127.0.0.1:3001",
+  "scope": "Installed unified navigation, My work chooser and unsubmitted form, Inbox task hierarchy and eligible local action modal, readable existing deliverable at desktop/mobile. No domain writes or provider commands.",
+  "result": "passed",
+  "steps": [
+    {
+      "name": "My work desktop",
+      "oneSidebar": true,
+      "sharedPagesAndChannelsAvailable": true,
+      "sessionCount": 1,
+      "pickerFocusAndReturn": true,
+      "pickerToNewSessionFocus": true,
+      "formSubmitted": false
+    },
+    {
+      "name": "Inbox task action desktop",
+      "workId": "59563ea0-749a-48d1-8079-cae154d0efe1",
+      "nextActionVisible": true,
+      "directModal": true,
+      "objectiveSha256": "6a7001dc3c8d58b4086605a7f6edda24fde5c6b9408a5e6983af7dc6be97ba4e",
+      "contextDisclosed": true,
+      "retainedInboxAndFilter": true,
+      "closeRestoredFocus": true
+    },
+    {
+      "name": "Readable existing deliverable desktop",
+      "artifactId": "d24d97cf-11de-47b1-bb1e-85bbaf301666",
+      "digest": "5adbd868a4dd6680f2b7d3bd67caf57780088e1ebf65a1fdea31565780aad903",
+      "fileCount": 4,
+      "fontSize": 16,
+      "exactOriginalDisclosure": true,
+      "closeRestoredFocus": true,
+      "screenshot": "artifacts/screenshots/ux-unified-installed-deliverable-desktop.png"
+    },
+    {
+      "name": "My work mobile",
+      "oneSidebar": true,
+      "sharedPagesAndChannelsAvailable": true,
+      "sessionCount": 1,
+      "pickerFocusAndReturn": true,
+      "pickerToNewSessionFocus": true,
+      "formSubmitted": false
+    },
+    {
+      "name": "Inbox task action mobile",
+      "workId": "59563ea0-749a-48d1-8079-cae154d0efe1",
+      "nextActionVisible": true,
+      "directModal": true,
+      "objectiveSha256": "6a7001dc3c8d58b4086605a7f6edda24fde5c6b9408a5e6983af7dc6be97ba4e",
+      "contextDisclosed": true,
+      "retainedInboxAndFilter": true,
+      "closeRestoredFocus": true
+    },
+    {
+      "name": "Readable existing deliverable mobile",
+      "artifactId": "d24d97cf-11de-47b1-bb1e-85bbaf301666",
+      "digest": "5adbd868a4dd6680f2b7d3bd67caf57780088e1ebf65a1fdea31565780aad903",
+      "fileCount": 4,
+      "fontSize": 16,
+      "exactOriginalDisclosure": true,
+      "closeRestoredFocus": true,
+      "screenshot": "artifacts/screenshots/ux-unified-installed-deliverable-mobile.png"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-navigation-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-my-work-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-session-details-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-session-picker-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-new-session-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-inbox-task-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-conditions-modal-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-task-context-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-deliverable-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-navigation-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-my-work-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-session-details-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-session-picker-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-new-session-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-inbox-task-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-conditions-modal-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-task-context-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": false
+    },
+    {
+      "path": "artifacts/screenshots/ux-unified-installed-deliverable-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "layout": {
+        "width": 390,
+        "height": 844
+      },
+      "privateSessionContentMasked": false
+    }
+  ],
+  "measurements": [
+    {
+      "viewport": "desktop",
+      "control": "Search sessions",
+      "fontSize": 14,
+      "height": 21,
+      "width": 542,
+      "targetHeight": 46,
+      "targetWidth": 587,
+      "targetElement": "LABEL"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Session title",
+      "fontSize": 14,
+      "height": 43,
+      "width": 640,
+      "targetHeight": 43,
+      "targetWidth": 640,
+      "targetElement": "INPUT"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Project",
+      "fontSize": 14,
+      "height": 40,
+      "width": 640,
+      "targetHeight": 40,
+      "targetWidth": 640,
+      "targetElement": "SELECT"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Coding agent",
+      "fontSize": 14,
+      "height": 40,
+      "width": 640,
+      "targetHeight": 40,
+      "targetWidth": 640,
+      "targetElement": "SELECT"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Linked task",
+      "fontSize": 14,
+      "height": 40,
+      "width": 640,
+      "targetHeight": 40,
+      "targetWidth": 640,
+      "targetElement": "SELECT"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Reader close",
+      "fontSize": 15,
+      "height": 36,
+      "width": 36,
+      "targetHeight": 36,
+      "targetWidth": 36,
+      "targetElement": "BUTTON"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Download original",
+      "fontSize": 14,
+      "height": 40,
+      "width": 177.375,
+      "targetHeight": 40,
+      "targetWidth": 177.375,
+      "targetElement": "BUTTON"
+    },
+    {
+      "viewport": "mobile",
+      "control": "Search sessions",
+      "fontSize": 16,
+      "height": 24,
+      "width": 258,
+      "targetHeight": 49,
+      "targetWidth": 303,
+      "targetElement": "LABEL"
+    },
+    {
+      "viewport": "mobile",
+      "control": "Session title",
+      "fontSize": 16,
+      "height": 46,
+      "width": 339,
+      "targetHeight": 46,
+      "targetWidth": 339,
+      "targetElement": "INPUT"
+    },
+    {
+      "viewport": "mobile",
+      "control": "Project",
+      "fontSize": 16,
+      "height": 44,
+      "width": 339,
+      "targetHeight": 44,
+      "targetWidth": 339,
+      "targetElement": "SELECT"
+    },
+    {
+      "viewport": "mobile",
+      "control": "Coding agent",
+      "fontSize": 16,
+      "height": 44,
+      "width": 339,
+      "targetHeight": 44,
+      "targetWidth": 339,
+      "targetElement": "SELECT"
+    },
+    {
+      "viewport": "mobile",
+      "control": "Linked task",
+      "fontSize": 16,
+      "height": 44,
+      "width": 339,
+      "targetHeight": 44,
+      "targetWidth": 339,
+      "targetElement": "SELECT"
+    },
+    {
+      "viewport": "mobile",
+      "control": "Reader close",
+      "fontSize": 15,
+      "height": 44,
+      "width": 44,
+      "targetHeight": 44,
+      "targetWidth": 44,
+      "targetElement": "BUTTON"
+    },
+    {
+      "viewport": "mobile",
+      "control": "Download original",
+      "fontSize": 14,
+      "height": 44,
+      "width": 177.375,
+      "targetHeight": 44,
+      "targetWidth": 177.375,
+      "targetElement": "BUTTON"
+    }
+  ],
+  "measurementFailures": [],
+  "limitations": [
+    "Before/after authorized GETs are separate responses, not an atomic database snapshot.",
+    "Private native transcript, session title, and identifying details are masked in captures; no prompt or provider action is performed."
+  ],
+  "network": {
+    "authentication": [
+      {
+        "method": "POST",
+        "path": "/api/auth/session"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/auth/session"
+      }
+    ],
+    "blocked": [],
+    "errors": [],
+    "expectedAnonymousChecks": [
+      {
+        "method": "GET",
+        "path": "/api/session",
+        "status": 401
+      }
+    ]
+  },
+  "pageErrors": [],
+  "cleanup": {
+    "temporarySessionRevoked": true,
+    "browserClosed": true
+  },
+  "before": {
+    "hashes": {
+      "engagement": "e8c3ac7c783b84907089ffb0ddba305d1404dedba08056b073618d09b61bd044",
+      "inbox": "dd459cbb1254c83c98829e8f4f4b127804d18418cefce389b7ccc4783d7ce4ef",
+      "budget": "0c2082ad32e5893f790e007e7d51ab576932ad98a4b46ad79fa0f7551b39c28c",
+      "channels": "a7b7f53dc1ff10f21ab5aa7c604b89e3091fc184cf6e22516255d83e1ee7b674",
+      "sessions": "8c7410b6ad11fb23d8ea7959bb2ebc821683cea085eea69385cc541b952e7bf5"
+    },
+    "budget": {
+      "budget": {
+        "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+        "scope": {
+          "organizationId": "org-coform",
+          "workspaceId": "workspace-studio",
+          "clientId": "client-northstar",
+          "clientSpaceId": "space-northstar",
+          "engagementId": "eng-northstar"
+        },
+        "revision": 166,
+        "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+        "historicalUsage": "unmetered",
+        "currency": "USD",
+        "limitMinor": 0,
+        "reservedMinor": 0,
+        "observedMinor": 0,
+        "unknownUsage": false,
+        "runtimeLimitSeconds": 4500,
+        "reservedRuntimeSeconds": 0,
+        "consumedRuntimeSeconds": 4020,
+        "generationLimit": 30,
+        "reservedGenerations": 0,
+        "consumedGenerations": 29,
+        "concurrencyLimit": 2,
+        "activeReservations": 0
+      },
+      "availableRuntimeSeconds": 480,
+      "availableGenerations": 1,
+      "availableConcurrency": 2,
+      "unknownMoneyReservations": 0,
+      "activeLegacyHolds": 0
+    },
+    "taskCount": 56,
+    "artifactCount": 91,
+    "channelCount": 5,
+    "sessionCount": 1
+  },
+  "after": {
+    "hashes": {
+      "engagement": "e8c3ac7c783b84907089ffb0ddba305d1404dedba08056b073618d09b61bd044",
+      "inbox": "dd459cbb1254c83c98829e8f4f4b127804d18418cefce389b7ccc4783d7ce4ef",
+      "budget": "0c2082ad32e5893f790e007e7d51ab576932ad98a4b46ad79fa0f7551b39c28c",
+      "channels": "a7b7f53dc1ff10f21ab5aa7c604b89e3091fc184cf6e22516255d83e1ee7b674",
+      "sessions": "8c7410b6ad11fb23d8ea7959bb2ebc821683cea085eea69385cc541b952e7bf5"
+    },
+    "budget": {
+      "budget": {
+        "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+        "scope": {
+          "organizationId": "org-coform",
+          "workspaceId": "workspace-studio",
+          "clientId": "client-northstar",
+          "clientSpaceId": "space-northstar",
+          "engagementId": "eng-northstar"
+        },
+        "revision": 166,
+        "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+        "historicalUsage": "unmetered",
+        "currency": "USD",
+        "limitMinor": 0,
+        "reservedMinor": 0,
+        "observedMinor": 0,
+        "unknownUsage": false,
+        "runtimeLimitSeconds": 4500,
+        "reservedRuntimeSeconds": 0,
+        "consumedRuntimeSeconds": 4020,
+        "generationLimit": 30,
+        "reservedGenerations": 0,
+        "consumedGenerations": 29,
+        "concurrencyLimit": 2,
+        "activeReservations": 0
+      },
+      "availableRuntimeSeconds": 480,
+      "availableGenerations": 1,
+      "availableConcurrency": 2,
+      "unknownMoneyReservations": 0,
+      "activeLegacyHolds": 0
+    },
+    "taskCount": 56,
+    "artifactCount": 91,
+    "channelCount": 5,
+    "sessionCount": 1
+  },
+  "recordsUnchanged": true
+}

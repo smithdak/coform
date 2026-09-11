@@ -1,0 +1,10 @@
+{
+  "command": "pnpm check",
+  "sessionId": 71113,
+  "result": "failed",
+  "typecheck": "16 package checks passed; script typecheck passed",
+  "failure": "The dependency-plan modal title test expected an exact h2 opening tag without attributes. The new focusable reading title adds tabindex=-1 while retaining the same accessible title binding.",
+  "correction": "Assert each dialog's unique aria-labelledby target and heading text while allowing additional heading attributes.",
+  "observedPackageResults": { "api": { "passed": 205, "skipped": 5 }, "harness": { "passed": 66 }, "web": { "passed": 137, "failed": 1 } },
+  "boundary": "Harness durability corrections are subsequent source changes and require new checks. Build did not run because the source test stage failed. This record does not claim a complete passing source gate."
+}

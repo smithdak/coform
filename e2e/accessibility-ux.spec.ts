@@ -1,4 +1,4 @@
-import { openWorkspaceView, workspaceLink, type WorkspaceDestination } from './workspace-navigation';
+import { openWorkspaceNavigation, openWorkspaceView, workspaceLink, type WorkspaceDestination } from './workspace-navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -18,7 +18,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await signIn(page);
-    for (const view of ['Conversation', 'Board', 'Documents', 'Overview', 'Code', 'Releases'] satisfies WorkspaceDestination[]) {
+    for (const view of ['Conversation', 'Board', 'Documents', 'Overview', 'Inbox', 'Work', 'Code', 'Releases'] satisfies WorkspaceDestination[]) {
       await openWorkspaceView(page, view);
       await expect(workspaceLink(page, view)).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('.work-surface .loading-state')).toHaveCount(0);
@@ -28,7 +28,20 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
       if (view === 'Conversation') await expect(page.locator('.composer textarea').first()).toBeInViewport();
       if (view === 'Documents') await expect(page.getByRole('searchbox', { name: 'Search documents' })).toBeVisible();
       if (view === 'Board' && viewport.label !== 'desktop') await expect(page.locator('.work-list')).toBeVisible();
-      await page.screenshot({ path: `artifacts/screenshots/ux-full-${view.toLowerCase()}-${viewport.label}.png` });
+      if (view === 'Inbox') {
+        await expect(page.getByRole('button', { name: 'Refresh Inbox', exact: true })).toBeVisible();
+        await expect(page.getByRole('button', { name: /^All\s*\d+$/ })).toBeVisible();
+      }
+      if (view === 'Work') {
+        const picker = page.getByRole('button', { name: 'Choose session', exact: true });
+        await expect(picker).toBeVisible();
+        await picker.click();
+        await expect(page.getByRole('searchbox', { name: 'Search sessions', exact: true })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(picker).toBeFocused();
+        await expect(page.getByRole('button', { name: 'New session', exact: true }).first()).toBeVisible();
+      }
+      await page.screenshot({ path: `artifacts/screenshots/ux-unified-full-${view.toLowerCase()}-${viewport.label}.png` });
     }
     await page.getByRole('button', { name: 'New task', exact: true }).click();
     const dialog = page.getByRole('dialog');
@@ -37,6 +50,76 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     expect(errors).toEqual([]);
+  });
+}
+
+test('mobile client navigation and Inbox actions are reachable touch targets', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await signIn(page);
+  await expect(page.locator('.client-attention-shortcut')).toHaveAccessibleName(/^Needs your attention: \d+ items$/);
+  await openWorkspaceNavigation(page);
+  const targets = [
+    page.getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: 'My work home', exact: true }),
+    page.getByRole('navigation', { name: 'Workspace pages', exact: true }).getByRole('link', { name: 'Tasks', exact: true }),
+    page.getByRole('navigation', { name: 'Channels', exact: true }).getByRole('link', { name: 'general', exact: true }),
+  ];
+  for (const target of targets) {
+    await target.scrollIntoViewIfNeeded();
+    await expect(target).toBeInViewport();
+    const bounds = await target.boundingBox();
+    expect(bounds?.width, `${await target.innerText()}: touch target width`).toBeGreaterThanOrEqual(44);
+    expect(bounds?.height, `${await target.innerText()}: touch target height`).toBeGreaterThanOrEqual(44);
+  }
+  await openWorkspaceView(page, 'Inbox');
+  const refresh = page.getByRole('button', { name: 'Refresh Inbox', exact: true });
+  await expect(refresh).toBeInViewport();
+  const bounds = await refresh.boundingBox();
+  expect(bounds?.width).toBeGreaterThanOrEqual(44);
+  expect(bounds?.height).toBeGreaterThanOrEqual(44);
+  await refresh.focus();
+  await page.keyboard.press('Enter');
+  await expect(refresh).toBeEnabled();
+  await expect(page.getByRole('button', { name: /^All\s*\d+$/ })).toBeVisible();
+});
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 720, height: 500 }]) {
+  test(`Work session discovery and creation fit ${viewport.width}px with readable inputs`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await signIn(page);
+    await openWorkspaceView(page, 'Work');
+    const picker = page.getByRole('button', { name: 'Choose session', exact: true });
+    await picker.click();
+    const sessions = page.getByRole('dialog', { name: 'Your sessions', exact: true });
+    const search = page.getByRole('searchbox', { name: 'Search sessions', exact: true });
+    await expect(search).toBeFocused();
+    await expect(search).toBeInViewport();
+    expect(await search.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);
+    await search.fill('No matching session for this reflow check');
+    await expect(page.locator('.session-list')).toContainText('No sessions match this search.');
+    await page.getByRole('button', { name: 'Clear search', exact: true }).click();
+    await expect(search).toHaveValue('');
+    const create = sessions.getByRole('button', { name: 'New session', exact: true });
+    const bounds = await create.boundingBox();
+    expect(bounds?.width).toBeGreaterThanOrEqual(44);
+    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+    await create.click();
+    const title = page.getByRole('textbox', { name: 'Session title', exact: true });
+    await expect(title).toBeFocused();
+    for (const field of [title, page.getByRole('combobox', { name: 'Project', exact: true }), page.getByRole('combobox', { name: 'Coding agent', exact: true })]) {
+      await field.scrollIntoViewIfNeeded();
+      await expect(field).toBeInViewport();
+      expect(await field.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.locator('.session-main').evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    await page.getByRole('button', { name: 'Back to sessions', exact: true }).click();
+    await expect(page.getByRole('textbox', { name: 'Session title', exact: true })).toHaveCount(0);
+    await picker.click();
+    await expect(search).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(picker).toBeFocused();
   });
 }
 
@@ -76,6 +159,6 @@ test('rendered common text, placeholder, avatar, and primary-action colors meet 
       return { name: sample.name, foreground: style.color, background: back, ratio: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
     });
   });
-  await writeFile('artifacts/ux-rendered-contrast.json', JSON.stringify({ scope: 'Eight rendered samples at 1440x1000; not a whole-product accessibility audit.', samples }, null, 2));
+  await writeFile('artifacts/ux-unified-rendered-contrast.json', JSON.stringify({ scope: 'Eight rendered samples at 1440x1000; not a whole-product accessibility audit.', samples }, null, 2));
   for (const sample of samples) expect(sample.ratio, sample.name).toBeGreaterThanOrEqual(4.5);
 });

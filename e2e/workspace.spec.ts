@@ -25,11 +25,11 @@ test('two people share durable conversation and create revision-bound work from 
     await alex.getByRole('textbox', { name: /^Message / }).fill(message);
     await alex.getByRole('button', { name: 'Send message', exact: true }).click();
     await expect(jordan.getByText(message, { exact: true })).toBeVisible();
-    await alex.locator('article').filter({ hasText: message }).getByRole('button', { name: 'Create work' }).click();
+    await alex.locator('article').filter({ hasText: message }).getByRole('button', { name: 'Create task' }).click();
     const title = `Traceable work ${randomUUID().slice(0, 8)}`;
-    await alex.getByLabel('Work title').fill(title);
+    await alex.getByLabel('Task title').fill(title);
     await alex.getByRole('textbox', { name: 'Objective', exact: true }).fill('Prepare a requirement with an explicit acceptance example.');
-    await alex.getByRole('dialog').getByRole('button', { name: 'Create work' }).click();
+    await alex.getByRole('dialog').getByRole('button', { name: 'Create task' }).click();
     await expect(alex.getByRole('heading', { name: title })).toBeVisible();
     await openWorkspaceView(jordan, 'Board');
     await expect(jordan.getByRole('heading', { name: title })).toBeVisible();

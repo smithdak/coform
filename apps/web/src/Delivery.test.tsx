@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DeliveryJobSchema, EnvironmentRegistrationSchema, type DeliveryJob } from '@coform/delivery';
 import { EngineeringJobSchema, WorkItemSchema } from '@coform/contracts';
-import { deliveryStatus, engineeringBuildCandidateIsCurrent, hasIntegrationReceipt, IntegrationReceipt, isIntegrationOperation, requiredDeliveryWorkRevision } from './Delivery';
+import { buildNextStep, deliveryStatus, engineeringBuildCandidateIsCurrent, hasIntegrationReceipt, IntegrationReceipt, isIntegrationOperation, releaseCandidateState, releaseOperationState, requiredDeliveryWorkRevision, type DeliverySnapshot } from './Delivery';
+import type { EngagementData } from './api';
 
 const scope = { organizationId: 'org-fixture', workspaceId: 'workspace-fixture', clientId: 'client-fixture', clientSpaceId: 'space-fixture', engagementId: 'eng-fixture' };
 const digest = 'a'.repeat(64);
@@ -37,6 +38,51 @@ function fixture(): DeliveryJob {
 
 // These records test UI claims only; real Git/Docker effects are verified separately.
 describe('separate development integration display', () => {
+  it('keeps candidate readiness bound to current work, accepted conditions, target, exact evidence and prior release', () => {
+    const build = { ...fixture(), id: 'build-job', kind: 'build' as const, resultWorkRevision: 3 };
+    const ref = businessBinding.requirements[0]!;
+    const work = { id: build.workItemId, revision: 3, businessBinding, planRevision: businessBinding.planRevision, policyVersion: businessBinding.policyVersion, acceptanceRequirementVersions: [ref.versionId] };
+    const data = { workItems: [work], requirementVersions: [{ id: ref.versionId, requirementId: ref.requirementId, artifactVersionId: ref.artifactVersionId, digest: ref.digest, title: 'Fixture condition', revision: 1 }], requirementAcceptances: [{ id: ref.acceptanceId, requirementVersionId: ref.versionId, requirementDigest: ref.digest, outcome: 'accepted', actor: { kind: 'human' } }] } as unknown as EngagementData;
+    const environment = { id: build.environmentId, revision: build.environmentRevision, verificationProfileDigest: digest };
+    const delivery = { environments: [environment], jobs: [build], activeReleases: [] } as unknown as DeliverySnapshot;
+    expect(releaseCandidateState(build, data, delivery)).toMatchObject({ kind: 'ready', ready: true });
+    for (const changed of [{ revision: 4 }, { policyVersion: 'other' }, { acceptanceRequirementVersions: [] }, { businessBinding: { ...businessBinding, planRevision: 4 } }]) {
+      expect(releaseCandidateState(build, { ...data, workItems: [{ ...data.workItems[0]!, ...changed }] }, delivery).ready).toBe(false);
+    }
+    expect(releaseCandidateState(build, { ...data, requirementAcceptances: [] }, delivery).ready).toBe(false);
+    expect(releaseCandidateState(build, data, { ...delivery, environments: [{ ...delivery.environments[0]!, revision: 2 }] }).ready).toBe(false);
+    expect(releaseCandidateState(build, data, { ...delivery, environments: [{ ...delivery.environments[0]!, verificationProfileDigest: 'd'.repeat(64) }] }).ready).toBe(false);
+    expect(releaseCandidateState({ ...build, verification: { ...build.verification!, buildId: 'wrong-build' } }, data, delivery).ready).toBe(false);
+    const missingIntegration = { ...build }; delete missingIntegration.integrationReceipt;
+    expect(releaseCandidateState(missingIntegration, data, delivery)).toMatchObject({ kind: 'integration', ready: false });
+    for (const status of ['queued', 'running', 'dispatched', 'uncertain', 'succeeded'] as const) {
+      expect(releaseCandidateState(build, data, { ...delivery, jobs: [build, { ...build, id: 'release-job', kind: 'release', sourceBuildJobId: build.id, status }] })).toMatchObject({ kind: 'recorded', ready: false });
+    }
+  });
+
+  it('offers staging inspection only for a confirmed active release and preserves unresolved or historical outcomes', () => {
+    const base = { ...fixture(), kind: 'release' as const, id: 'release-job', operationId: 'promotion' };
+    const receipt = { status: 'confirmed' as const } as NonNullable<DeliveryJob['receipt']>;
+    const current = { activeReleases: [{ environmentId: base.environmentId, jobId: base.id, releaseId: base.operationId }] } as DeliverySnapshot;
+    expect(releaseOperationState({ ...base, receipt }, current).action).toBe('preview');
+    expect(releaseOperationState(base, current).action).toBe('review');
+    expect(releaseOperationState({ ...base, receipt }, { ...current, activeReleases: [] }).action).toBe('history');
+    expect(releaseOperationState({ ...base, receipt, status: 'uncertain' }, current).action).toBe('reconcile');
+    expect(releaseOperationState({ ...base, status: 'running', leaseExpiresAt: '2000-01-01T00:00:00Z' }, current)).toMatchObject({ action: 'wait', confirmed: false });
+    expect(releaseOperationState({ ...base, reconciliation: 'not-promoted' }, current).title).toBe('The target was not changed');
+  });
+
+  it('offers only the recorded next decision, never release from an incomplete build or mismatched integration receipt', () => {
+    const build = { ...fixture(), kind: 'build' as const };
+    expect(buildNextStep(build).action).toBe('release');
+    const withoutIntegration = { ...build }; delete withoutIntegration.integrationReceipt;
+    expect(buildNextStep(withoutIntegration).action).toBe('integrate');
+    expect(buildNextStep({ ...build, integrationReceipt: { ...build.integrationReceipt!, candidateCommit: 'f'.repeat(40) } }).action).toBe('integrate');
+    const incomplete = { ...build }; delete incomplete.verification;
+    expect(buildNextStep(incomplete).action).toBe('inspect');
+    expect(buildNextStep({ ...build, status: 'uncertain' }).action).toBe('wait');
+    expect(buildNextStep({ ...build, status: 'blocked' }).action).toBe('review');
+  });
   it('labels Git integration distinctly from staging and preserves pending customer acceptance', () => {
     const job = fixture();
     expect(deliveryStatus(job).label).toBe('Integration confirmed');

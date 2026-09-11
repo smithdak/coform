@@ -2,6 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { acceptedConditionFixture, selectFixtureCondition } from './helpers/conditions';
+import { openWorkspaceView } from './workspace-navigation';
+import { openReleaseCandidate, openReleaseResult } from './helpers/releases';
 import type { ArtifactVersion, SharedDocument, WorkItem } from '../packages/contracts/src/index.js';
 import type { DeliveryJob } from '../packages/delivery/src/index.js';
 
@@ -23,7 +25,7 @@ test('exact committed source is built, verified, human-authorized and usable on 
   await page.goto('/');
   await page.getByLabel('Workspace access token').fill(access.tokens.alex);
   await page.getByRole('button', { name: 'Enter workspace' }).click();
-  await expect(page.getByRole('tab', { name: 'Conversation' })).toBeVisible();
+  await openWorkspaceView(page, 'Conversation');
   const appOrigin = new URL(page.url()).origin;
   const engagementPath = `/api/engagements/${fixture.scope.engagementId}`;
   const title = `Synthetic staging browser ${randomUUID().slice(0, 8)}`;
@@ -33,13 +35,13 @@ test('exact committed source is built, verified, human-authorized and usable on 
   });
   const { artifact: requirements } = await command<{ artifact: ArtifactVersion }>(page, `/api/documents/${document.id}/accept`, { expectedRevision: document.revision });
 
-  await page.getByRole('button', { name: 'New work', exact: true }).click();
+  await page.getByRole('button', { name: 'New task', exact: true }).click();
   const workDialog = page.getByRole('dialog');
-  await workDialog.getByLabel('Work title').fill(title);
+  await workDialog.getByLabel('Task title').fill(title);
   await workDialog.getByLabel('Objective', { exact: true }).fill('Synthetic local acceptance: build the exact committed campaign, inspect protected checks, explicitly authorize staging, then exercise the actual served website. Customer acceptance is a separate decision.');
   await workDialog.getByLabel('Assign to').selectOption('human-alex');
   await workDialog.getByRole('checkbox', { name: new RegExp(`${requirementsTitle}.*revision 1`) }).check();
-  await workDialog.getByRole('button', { name: 'Create work', exact: true }).click();
+  await workDialog.getByRole('button', { name: 'Create task', exact: true }).click();
   await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   const initialState = await get<{ workItems: WorkItem[] }>(page, engagementPath);
   let work = initialState.workItems.find((item) => item.title === title)!;
@@ -47,19 +49,19 @@ test('exact committed source is built, verified, human-authorized and usable on 
   work = await selectFixtureCondition(page, work, condition.ref);
   expect(work.inputArtifactIds).toContain(requirements.id);
 
-  await page.getByRole('tab', { name: 'Code', exact: true }).click();
-  const buildRequest = page.locator('.delivery-request-disclosure');
+  await openWorkspaceView(page, 'Code');
+  await page.getByRole('button', { name: 'Request a build', exact: true }).click();
+  const buildRequest = page.locator('.build-request');
   await expect(buildRequest).toBeVisible();
-  if (await buildRequest.getAttribute('open') === null) await buildRequest.locator('summary').first().click();
   await page.getByRole('combobox', { name: 'Repository', exact: true }).selectOption(fixture.repositoryId);
   await page.getByRole('combobox', { name: 'Staging environment', exact: true }).selectOption(fixture.environmentId);
   await page.getByRole('combobox', { name: 'Delivery work', exact: true }).selectOption(work.id);
   await page.getByRole('combobox', { name: 'Accepted requirements', exact: true }).selectOption(requirements.id);
   await expect(page.getByRole('textbox', { name: /^Base commit/ })).toHaveValue(fixture.baseCommit);
   await expect(page.getByRole('textbox', { name: /^Candidate commit/ })).toHaveValue(fixture.candidateCommit);
-  await buildRequest.locator('summary').first().click();
+  await page.getByRole('button', { name: 'Back to history', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Delivery work', exact: true })).toBeHidden();
-  await buildRequest.locator('summary').first().click();
+  await page.getByRole('button', { name: 'Request a build', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Delivery work', exact: true })).toHaveValue(work.id);
   await expect(page.getByRole('combobox', { name: 'Accepted requirements', exact: true })).toHaveValue(requirements.id);
   await page.locator('.build-request').getByText('Protected verification scope', { exact: true }).click();
@@ -81,6 +83,7 @@ test('exact committed source is built, verified, human-authorized and usable on 
   await expect(page.locator('.build-detail')).toContainText('No passing independent verification recorded.');
   await expect(page.locator('.build-detail')).not.toContainText('Checks passed');
 
+  await page.getByRole('button', { name: 'Review build setup', exact: true }).click();
   await page.getByRole('combobox', { name: 'Delivery work', exact: true }).selectOption(work.id);
   await page.getByRole('textbox', { name: /^Candidate commit/ }).fill(fixture.candidateCommit);
   await expect(page.getByRole('button', { name: 'Request build & verification' })).toBeEnabled();
@@ -106,13 +109,14 @@ test('exact committed source is built, verified, human-authorized and usable on 
   await page.locator('.build-detail').getByText('Build log', { exact: true }).click();
   await expect(page.locator('.build-log pre')).toContainText('Built the committed synthetic campaign website');
   await page.getByRole('button', { name: 'Close work details' }).click();
-  await page.screenshot({ path: 'artifacts/screenshots/delivery-code.png', fullPage: true });
+  await page.screenshot({ path: 'artifacts/screenshots/ux-session-workspace-delivery-code.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-  await page.screenshot({ path: 'artifacts/screenshots/delivery-code-mobile.png', fullPage: true });
+  expect(await page.evaluate(() => window.document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  await page.screenshot({ path: 'artifacts/screenshots/ux-session-workspace-delivery-code-mobile.png', fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1050 });
 
-  await page.getByRole('tab', { name: 'Releases', exact: true }).click();
+  await openWorkspaceView(page, 'Releases');
+  await openReleaseCandidate(page, build!.id, title);
   const candidate = page.locator('.release-candidate').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
   await expect(candidate).toContainText('Customer acceptance remains a separate decision.');
   await expect(candidate.getByRole('button', { name: 'Review & authorize' })).toBeEnabled();
@@ -127,7 +131,7 @@ test('exact committed source is built, verified, human-authorized and usable on 
   await approval.getByLabel('Reason for release').fill('Authorize this synthetic, independently checked candidate for private staging inspection only. Customer outcome acceptance remains pending.');
   await expect(approval.getByRole('button', { name: 'Authorize staging release', exact: true })).toBeDisabled();
   await approval.getByRole('checkbox', { name: /I authorize this exact build/ }).check();
-  await page.screenshot({ path: 'artifacts/screenshots/delivery-authorization.png', fullPage: true });
+  await page.screenshot({ path: 'artifacts/screenshots/ux-overview-releases-delivery-authorization.png', fullPage: true });
   const releaseResponse = page.waitForResponse((response) => response.url().endsWith(`/api/delivery/jobs/${build!.id}/authorize-release`) && response.request().method() === 'POST');
   await approval.getByRole('button', { name: 'Authorize staging release', exact: true }).click();
   const response = await releaseResponse;
@@ -142,6 +146,7 @@ test('exact committed source is built, verified, human-authorized and usable on 
   const after = await get<{ workItems: WorkItem[] }>(page, engagementPath);
   expect(after.workItems.find((item) => item.id === work.id)).toMatchObject({ status: 'verifying', customerAcceptance: 'pending' });
 
+  await openReleaseResult(page, release.id, title);
   const operation = page.locator('.release-operation').filter({ hasText: title }).filter({ has: page.getByText('Promotion receipt confirmed', { exact: true }) });
   await expect(operation).toContainText('Promotion confirmed');
   await operation.getByRole('button', { name: 'Create staging access link', exact: true }).click();
@@ -150,7 +155,7 @@ test('exact committed source is built, verified, human-authorized and usable on 
   const previewURL = new URL((await previewLink.getAttribute('href'))!);
   expect(previewURL.origin).not.toBe(appOrigin);
   expect(previewURL.hostname).not.toBe(new URL(appOrigin).hostname);
-  await page.screenshot({ path: 'artifacts/screenshots/delivery-release.png', fullPage: true });
+  await page.screenshot({ path: 'artifacts/screenshots/ux-overview-releases-delivery-release.png', fullPage: true });
   const newPage = context.waitForEvent('page');
   await previewLink.click();
   const staged = await newPage;
@@ -160,7 +165,7 @@ test('exact committed source is built, verified, human-authorized and usable on 
   expect(previewCookies.some((cookie) => cookie.name === 'coform_session')).toBe(false);
   await staged.getByRole('button', { name: 'Check the preview' }).click();
   await expect(staged.getByRole('status')).toHaveText('Preview interaction passed.');
-  await staged.screenshot({ path: 'artifacts/screenshots/staged-result.png', fullPage: true });
+  await staged.screenshot({ path: 'artifacts/screenshots/ux-session-workspace-staged-result.png', fullPage: true });
   await staged.getByRole('link', { name: 'Read launch details' }).click();
   await expect(staged.getByRole('heading', { name: 'Launch details', exact: true })).toBeVisible();
   await staged.getByRole('link', { name: 'Back to campaign' }).click();

@@ -1,22 +1,40 @@
 import { PrerequisiteReview, prerequisiteCommand, requiresPrerequisiteReview, RetainedPrerequisite, usePrerequisiteReview } from './WorkPrerequisites';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowDownToLine, ArrowUpRight, Check, Circle, Code2, FileCheck2, GitBranch, GitCommitHorizontal, Play, RefreshCw, ShieldCheck, Terminal } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Check, Circle, Code2, FileCheck2, GitBranch, GitCommitHorizontal, Play, RefreshCw, ShieldCheck, Terminal } from 'lucide-react';
 import type { Actor, EngineeringJob, WorkItem } from '@coform/contracts';
 import { api, errorMessage, type EngagementData } from './api';
 import { dateTime, EmptyState, ErrorNotice, Loading } from './components';
 import { configuredFixture, engineeringStatus, engineeringWorkStatuses, readEngineeringCandidate, readEngineeringContext, useEngineering, type EngineeringSnapshot } from './engineering-api';
 import { availableSources, CapturedContext, downloadArtifact } from './Work';
 import { BusinessConditions, currentConditions } from './Conditions';
+import './engineering-workspace.css';
 
-interface EngineeringProps { data: EngagementData; actor: Actor; onNotice: (message: string) => void; onSelectWork: (work: WorkItem) => void; initialWorkId?: string | undefined }
+interface EngineeringProps { data: EngagementData; actor: Actor; onNotice: (message: string) => void; onSelectWork: (work: WorkItem) => void; initialWorkId?: string | undefined; onRequestBuild?: ((workId: string) => void) | undefined }
 
-export function EngineeringPanel({ data, actor, onNotice, onSelectWork, initialWorkId }: EngineeringProps) {
+export function EngineeringPanel({ data, actor, onNotice, onSelectWork, initialWorkId, onRequestBuild }: EngineeringProps) {
   const query = useEngineering(data.engagement.id);
   const client = useQueryClient();
   const [selectedId, setSelectedId] = useState('');
+  const [page, setPage] = useState<'history' | 'request' | 'result'>(initialWorkId ? 'request' : 'history');
+  const [search, setSearch] = useState('');
+  const [limit, setLimit] = useState(8);
+  const history = useRef<HTMLDivElement>(null);
+  const result = useRef<HTMLDivElement>(null);
+  const request = useRef<HTMLElement>(null);
+  const linkedWorkOpened = useRef(false);
+  useEffect(() => {
+    if (!initialWorkId || !query.data || linkedWorkOpened.current) return;
+    linkedWorkOpened.current = true;
+    const linked = [...query.data.jobs].sort((left, right) => right.createdAt.localeCompare(left.createdAt)).find(job => job.workItemId === initialWorkId);
+    if (linked) { setSelectedId(linked.id); setPage('result'); requestAnimationFrame(() => result.current?.focus({ preventScroll: true })); }
+  }, [initialWorkId, query.data]);
+  useEffect(() => { if (page === 'request') request.current?.querySelector<HTMLElement>('select:not(:disabled), input:not(:disabled)')?.focus({ preventScroll: true }); }, [page, query.isPending]);
   const jobs = [...(query.data?.jobs ?? [])].sort((left, right) => right.createdAt.localeCompare(left.createdAt));
-  const selected = jobs.find((job) => job.id === selectedId) ?? jobs.find((job) => job.workItemId === initialWorkId) ?? jobs[0];
+  const selected = jobs.find((job) => job.id === selectedId);
+  const matching = jobs.filter(job => `${data.workItems.find(work => work.id === job.workItemId)?.title ?? ''} ${job.repositoryId} ${engineeringStatus(job).label}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const back = () => { setPage('history'); requestAnimationFrame(() => { const button = history.current?.querySelector<HTMLButtonElement>('[aria-current="true"]'); (button ?? history.current)?.focus({ preventScroll: true }); button?.scrollIntoView({ block: 'nearest' }); }); };
+  const openResult = () => requestAnimationFrame(() => { result.current?.focus({ preventScroll: true }); result.current?.scrollIntoView({ block: 'start' }); });
   async function refresh() {
     await Promise.all([
       client.invalidateQueries({ queryKey: ['engineering', data.engagement.id] }),
@@ -26,12 +44,14 @@ export function EngineeringPanel({ data, actor, onNotice, onSelectWork, initialW
   }
   if (query.isPending) return <Loading text="Loading engineering configuration…" />;
   if (query.error) return <div className="delivery-content"><ErrorNotice message={errorMessage(query.error)} retry={() => { void query.refetch(); }} /></div>;
-  return <div className="delivery-content engineering-content">
-    <div className="delivery-intro"><h2>A bounded engineering fixture.</h2><p>Apply operator-prescribed changes to a registered repository. This fixture does not call a model or turn requirements into code on its own.</p></div>
-    {configuredFixture(query.data) ? <EngineeringRequest data={data} actor={actor} configuration={query.data} initialWorkId={initialWorkId} onSelectWork={onSelectWork} onCreated={async (job) => { setSelectedId(job.id); await refresh(); onNotice('Engineering fixture request recorded. Its durable result will appear in Code.'); }} /> : <EmptyState icon={<Code2 size={24} />} title="Engineering fixture is not configured" description="An operator must register an enabled deterministic fixture and a scoped repository with an exact path policy. Native model runtimes are unavailable in this profile." />}
-    <section className="delivery-section"><div className="delivery-section-heading"><h3>Engineering history</h3><button type="button" className="text-button" onClick={() => { void refresh(); }}><RefreshCw size={13} />Refresh</button></div>
-      {jobs.length ? <div className="build-history-layout"><div className="build-history-list" aria-label="Engineering requests">{jobs.map((job) => <button type="button" className={`build-history-item ${selected?.id === job.id ? 'selected' : ''}`} key={job.id} onClick={() => setSelectedId(job.id)} aria-pressed={selected?.id === job.id}><div><Terminal size={13} /><span className="engineering-fixture-label">Fixture</span><EngineeringStatus job={job} /></div><strong>{data.workItems.find((work) => work.id === job.workItemId)?.title ?? 'Engineering work'}</strong><span>{dateTime(job.createdAt)}</span></button>)}</div>{selected ? <EngineeringJobDetail key={selected.id} job={selected} data={data} onSelectWork={onSelectWork} /> : null}</div> : <div className="delivery-quiet"><GitBranch size={21} /><div><strong>No engineering requests yet.</strong><p>Select engineering work and an accepted source version above to prepare its first candidate.</p></div></div>}
+  return <div className="delivery-content engineering-content engineering-workspace">
+    <section className="engineering-page" hidden={page !== 'request'} ref={request}><button type="button" className="text-button delivery-result-back" onClick={back}><ArrowLeft size={14} />Back to engineering history</button><div className="engineering-overview-heading"><div><h3>Prepare a source candidate</h3><p>Apply the operator's prescribed changes. This fixture does not call a model.</p></div></div>{configuredFixture(query.data) ? <EngineeringRequest data={data} actor={actor} configuration={query.data} initialWorkId={initialWorkId} onSelectWork={onSelectWork} onCreated={async job => { setSelectedId(job.id); await refresh(); setPage('result'); openResult(); onNotice('Engineering fixture request recorded. Its durable result will appear here.'); }} /> : <div className="delivery-quiet"><Code2 size={20} /><div><strong>Engineering fixture is not configured.</strong><p>An operator must register an enabled deterministic fixture and a scoped repository with an exact path policy. Native model runtimes are unavailable in this profile.</p></div></div>}</section>
+    <section className="engineering-page" hidden={page !== 'history'}><div className="engineering-overview-heading"><div><h3>Engineering history</h3><p>Recorded source changes from the deterministic fixture. No model call.</p></div><button type="button" className="button primary" onClick={() => setPage('request')}><Play size={14} />Prepare a candidate</button></div><div className="engineering-history-toolbar"><label><span className="sr-only">Search engineering requests</span><input type="search" aria-label="Search engineering requests" placeholder="Find a task or repository…" value={search} onChange={event => { setSearch(event.target.value); setLimit(8); }} /></label><span>{matching.length} requests</span><button type="button" className="text-button" onClick={() => { void refresh(); }}><RefreshCw size={13} />Refresh</button></div>
+      <div className="engineering-history" aria-label="Engineering requests" role="group" tabIndex={-1} ref={history}>{matching.slice(0, limit).map(job => <button type="button" className="build-history-item engineering-history-row" key={job.id} onClick={() => { setSelectedId(job.id); setPage('result'); openResult(); }} aria-current={selected?.id === job.id ? 'true' : undefined}><div className="engineering-history-main"><strong>{data.workItems.find(work => work.id === job.workItemId)?.title ?? 'Engineering task'}</strong><span>{dateTime(job.createdAt)} · {job.repositoryId}</span></div><EngineeringStatus job={job} /><ArrowRight size={15} aria-hidden="true" /></button>)}</div>
+      {!matching.length ? <div className="delivery-quiet"><GitBranch size={21} /><div><strong>{search ? 'No engineering requests match.' : 'No engineering requests yet.'}</strong><p>{search ? 'Try the task name or registered repository.' : 'Prepare a candidate from an engineering task and its accepted requirements.'}</p>{search ? <button type="button" className="text-button" onClick={() => setSearch('')}>Clear search</button> : null}</div></div> : null}
+      {matching.length > limit ? <button type="button" className="button secondary engineering-show-more" onClick={() => setLimit(value => value + 8)}>Show more requests ({matching.length - limit} remaining)</button> : null}
     </section>
+    {page === 'result' ? <div className="engineering-page delivery-result-region" ref={result} role="region" aria-label="Selected engineering result" tabIndex={-1}><button type="button" className="text-button delivery-result-back" onClick={back}><ArrowLeft size={14} />Back to engineering history</button>{selected ? <EngineeringJobDetail key={selected.id} job={selected} data={data} onSelectWork={onSelectWork} onRequestBuild={onRequestBuild} /> : <p className="info-notice">This request is no longer available. Return to history to select a current record.</p>}</div> : null}
   </div>;
 }
 
@@ -90,7 +110,7 @@ export function EngineeringRequest({ data, actor, configuration, initialWorkId, 
     {work ? <BusinessConditions binding={work.businessBinding} data={data} /> : null}{source ? <p className="delivery-source-note"><FileCheck2 size={13} /><span><strong>{source.title}</strong> is pinned at revision {source.artifact.sourceRevision}. The fixture records these requirements as context; it does not verify their business outcome.</span></p> : null}
     <PrerequisiteReview review={prerequisiteReview} work={work} data={data} disabled={pending || missingPlannedInput} />
     {missingPlannedInput ? <p className="info-notice">Planned work must already include this accepted requirements version as an input. Select the needed version when creating work, before proposing its dependency plan. Existing work inputs cannot be changed here.</p> : null}
-    {!eligibleWork.length ? <div className="info-notice"><Code2 size={15} /><span>Create work with execution type Engineering and assign an agent. Proposed, ready, blocked, or rework items can be requested here.</span></div> : null}
+    {!eligibleWork.length ? <div className="info-notice"><Code2 size={15} /><span>Create a task with execution type Engineering and assign an agent. Proposed, ready, blocked, or rework items can be requested here.</span></div> : null}
     {!sources.length ? <p className="field-help">Accept a document version or reviewed deliverable before requesting the fixture.</p> : null}
     {active ? <p className="field-help">This work has an active request or unresolved candidate publication. Its existing operation must finish or be reconciled before retrying.</p> : null}
     {(repositoryKey && !repository) || (runtimeKey && !runtime) ? <ErrorNotice message="The selected operator configuration changed. Select its current revision before requesting execution." /> : null}
@@ -104,12 +124,21 @@ export function EngineeringStatus({ job }: { job: EngineeringJob }) {
   return <span className={`delivery-status delivery-status-${status.className}`}>{status.className === 'succeeded' ? <Check size={11} /> : <Circle size={9} />}{status.label}</span>;
 }
 
-export function EngineeringJobDetail({ job, data, onSelectWork }: { job: EngineeringJob; data: EngagementData; onSelectWork: (work: WorkItem) => void }) {
+export function engineeringNextStep(job: EngineeringJob) {
+  const confirmed = job.status === 'verifying' && job.candidateOutcome === 'confirmed' && Boolean(job.candidateReceiptId && job.candidateCommit && job.checkpointId && job.checkpointDigest && job.artifactVersionId);
+  if (confirmed) return { title: 'Review the candidate for a build', description: 'The source candidate is recorded. An independent build is the next review step; integration, staging, and customer acceptance remain separate decisions.', canReviewBuild: true };
+  if (job.candidateOperationId && !job.candidateOutcome) return { title: 'Wait for candidate confirmation', description: 'The original publication has no conclusive receipt. It must complete or be reconciled before another attempt.', canReviewBuild: false };
+  if (['queued', 'running'].includes(job.status)) return { title: job.status === 'queued' ? 'Waiting to prepare source' : 'Source preparation is running', description: 'This request will update as the supervisor records its checkpoint and candidate. No new request is needed.', canReviewBuild: false };
+  return { title: 'Review the recorded outcome', description: job.summary || 'Inspect the request and its captured context before deciding how to continue.', canReviewBuild: false };
+}
+
+export function EngineeringJobDetail({ job, data, onSelectWork, onRequestBuild }: { job: EngineeringJob; data: EngagementData; onSelectWork: (work: WorkItem) => void; onRequestBuild?: ((workId: string) => void) | undefined }) {
   const [downloadPending, setDownloadPending] = useState(false);
   const [error, setError] = useState('');
   const [showCandidate, setShowCandidate] = useState(false);
   const work = data.workItems.find((item) => item.id === job.workItemId);
   const hasCheckpoint = Boolean(job.checkpointId && job.checkpointDigest && job.artifactVersionId);
+  const next = engineeringNextStep(job);
   async function downloadPatch() {
     if (!job.artifactVersionId) return;
     setDownloadPending(true); setError('');
@@ -117,12 +146,15 @@ export function EngineeringJobDetail({ job, data, onSelectWork }: { job: Enginee
     catch (cause) { setError(errorMessage(cause)); }
     finally { setDownloadPending(false); }
   }
-  return <article className="build-detail engineering-job-detail"><div className="build-detail-heading"><div><h3>{work?.title ?? 'Engineering work'}</h3></div><EngineeringStatus job={job} /></div>
-    <p className="delivery-summary">{job.summary}</p><p className="field-help">Deterministic fixture · operator-prescribed source changes · no model call.</p>
-    <dl className="delivery-metadata"><div><dt>Work revision</dt><dd>{job.workRevision}</dd></div><div><dt>Runtime</dt><dd>{job.runtimeId}</dd></div><div><dt>Repository</dt><dd>{job.repositoryId}</dd></div><div><dt>Requirements digest</dt><dd><code>{job.requirementsDigest}</code></dd></div><div><dt>Requested</dt><dd>{dateTime(job.createdAt)}</dd></div>{job.executionDeadlineAt ? <div><dt>Execution deadline</dt><dd>{dateTime(job.executionDeadlineAt)}</dd></div> : null}</dl>
-    {hasCheckpoint ? <div className="engineering-checkpoint"><GitCommitHorizontal size={17} /><div><strong>Durable checkpoint recorded</strong><code>{job.checkpointId}</code><code>{job.checkpointDigest}</code><button type="button" className="text-button" disabled={downloadPending} onClick={() => { void downloadPatch(); }}><ArrowDownToLine size={13} />{downloadPending ? 'Loading verified patch…' : 'Download immutable patch'}</button></div></div> : <div className="delivery-quiet"><GitBranch size={18} /><p>No complete durable checkpoint has been recorded for this request.</p></div>}
-    {job.candidateOutcome === 'confirmed' && job.candidateReceiptId && job.candidateCommit ? <section className="engineering-candidate"><h4><GitBranch size={14} />Private Git candidate recorded</h4><code>{job.candidateCommit}</code><p>This commit is recorded in the private candidate namespace. Development integration and staging require their own verification and authority.</p><button type="button" className="text-button" aria-expanded={showCandidate} onClick={() => setShowCandidate(!showCandidate)}>{showCandidate ? 'Hide candidate receipt' : 'Inspect candidate receipt'}</button>{showCandidate ? <CandidateReceipt job={job} /> : null}</section> : job.candidateOperationId ? <div className="info-notice"><GitBranch size={15} /><span>{job.candidateOutcome === 'not-published' ? 'Reconciliation recorded that this candidate was not published.' : 'Candidate publication has no conclusive receipt yet. Its original operation must complete or be reconciled before another attempt.'}</span></div> : null}
-    <RetainedPrerequisite binding={job.prerequisiteBinding} data={data} /><BusinessConditions binding={job.businessBinding} data={data} /><EngineeringContext job={job} data={data} /><p className="field-help">Build verification, development integration, staging release, and customer acceptance remain separate recorded steps.</p>
+  return <article className="build-detail engineering-job-detail"><div className="build-detail-heading"><div><h3>{work?.title ?? 'Engineering task'}</h3><p className="field-help">{dateTime(job.createdAt)} · Deterministic fixture · no model call</p></div><EngineeringStatus job={job} /></div>
+    <section className="engineering-next-step" aria-label="Engineering next step"><h4>{next.title}</h4><p>{next.description}</p>{next.canReviewBuild && onRequestBuild ? <button type="button" className="button primary" onClick={() => onRequestBuild(job.workItemId)}>Review build setup<ArrowRight size={14} /></button> : null}</section>
+    {next.description !== job.summary && job.summary ? <p className="delivery-summary">{job.summary}</p> : null}
+    <dl className="engineering-progress"><div><dt>Source checkpoint</dt><dd>{hasCheckpoint ? 'Recorded' : 'Not recorded'}</dd></div><div><dt>Private candidate</dt><dd>{job.candidateOutcome === 'confirmed' && job.candidateReceiptId && job.candidateCommit ? 'Confirmed' : job.candidateOutcome === 'not-published' ? 'Not published' : job.candidateOperationId ? 'Awaiting confirmation' : 'Not recorded'}</dd></div></dl>
+    {hasCheckpoint ? <div className="engineering-output-actions"><button type="button" className="button secondary" disabled={downloadPending} onClick={() => { void downloadPatch(); }}><ArrowDownToLine size={14} />{downloadPending ? 'Loading verified patch…' : 'Download immutable patch'}</button><details className="engineering-detail-disclosure"><summary>Source checkpoint identity</summary><p>Durable checkpoint recorded</p><code>{job.checkpointId}</code><code>{job.checkpointDigest}</code></details></div> : null}
+    {job.candidateOutcome === 'confirmed' && job.candidateReceiptId && job.candidateCommit ? <section className="engineering-candidate"><h4><GitBranch size={14} />Private Git candidate recorded</h4><p>This candidate is available for independent verification. It has not been integrated or released by this request.</p><details className="engineering-detail-disclosure"><summary>Candidate commit</summary><code>{job.candidateCommit}</code></details><button type="button" className="text-button" aria-expanded={showCandidate} onClick={() => setShowCandidate(!showCandidate)}>{showCandidate ? 'Hide candidate receipt' : 'Inspect candidate receipt'}</button>{showCandidate ? <CandidateReceipt job={job} /> : null}</section> : null}
+    <details className="engineering-detail-disclosure"><summary>Accepted conditions & prerequisites</summary><RetainedPrerequisite binding={job.prerequisiteBinding} data={data} /><BusinessConditions binding={job.businessBinding} data={data} /></details>
+    <details className="engineering-detail-disclosure"><summary>Exact request & execution details</summary><dl className="delivery-metadata"><div><dt>Work revision</dt><dd>{job.workRevision}</dd></div><div><dt>Runtime</dt><dd>{job.runtimeId}</dd></div><div><dt>Repository</dt><dd>{job.repositoryId}</dd></div><div><dt>Requirements digest</dt><dd><code>{job.requirementsDigest}</code></dd></div><div><dt>Requested</dt><dd>{dateTime(job.createdAt)}</dd></div>{job.executionDeadlineAt ? <div><dt>Execution deadline</dt><dd>{dateTime(job.executionDeadlineAt)}</dd></div> : null}</dl></details>
+    <EngineeringContext job={job} data={data} />
     {work ? <button type="button" className="text-button" onClick={() => onSelectWork(work)}>Open work details<ArrowUpRight size={13} /></button> : null}
     {error ? <ErrorNotice message={error} /> : null}
   </article>;

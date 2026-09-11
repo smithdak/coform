@@ -1,0 +1,442 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "e2e/accessibility-ux.spec.ts",
+      "--output=/tmp/coform-polish-accessibility-results",
+      "--reporter=list,json"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/coform-polish-accessibility-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "accessibility-ux.spec.ts",
+      "file": "accessibility-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "implemented workspace views fit the desktop viewport and keep their primary controls reachable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5517,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:06:43.269Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-8aa2d78057584d436328",
+          "file": "accessibility-ux.spec.ts",
+          "line": 14,
+          "column": 3
+        },
+        {
+          "title": "implemented workspace views fit the mobile viewport and keep their primary controls reachable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5492,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:06:49.753Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-ff1b677d19cc33a94458",
+          "file": "accessibility-ux.spec.ts",
+          "line": 14,
+          "column": 3
+        },
+        {
+          "title": "implemented workspace views fit the zoom-reflow viewport and keep their primary controls reachable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5609,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:06:55.253Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-e8490a464b63da48fb64",
+          "file": "accessibility-ux.spec.ts",
+          "line": 14,
+          "column": 3
+        },
+        {
+          "title": "mobile client navigation and Inbox actions are reachable touch targets",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 784,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m44\u001b[39m\nReceived:    \u001b[31m37\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m44\u001b[39m\nReceived:    \u001b[31m37\u001b[39m\n    at /home/dakota/projects/coform/e2e/accessibility-ux.spec.ts:67:28",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/accessibility-ux.spec.ts",
+                      "column": 28,
+                      "line": 67
+                    },
+                    "snippet": "  65 |     const bounds = await target.boundingBox();\n  66 |     expect(bounds?.width).toBeGreaterThanOrEqual(44);\n> 67 |     expect(bounds?.height).toBeGreaterThanOrEqual(44);\n     |                            ^\n  68 |   }\n  69 |   await openWorkspaceView(page, 'Inbox');\n  70 |   const refresh = page.getByRole('button', { name: 'Refresh Inbox', exact: true });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/accessibility-ux.spec.ts",
+                        "column": 28,
+                        "line": 67
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m44\u001b[39m\nReceived:    \u001b[31m37\u001b[39m\n\n  65 |     const bounds = await target.boundingBox();\n  66 |     expect(bounds?.width).toBeGreaterThanOrEqual(44);\n> 67 |     expect(bounds?.height).toBeGreaterThanOrEqual(44);\n     |                            ^\n  68 |   }\n  69 |   await openWorkspaceView(page, 'Inbox');\n  70 |   const refresh = page.getByRole('button', { name: 'Refresh Inbox', exact: true });\n    at /home/dakota/projects/coform/e2e/accessibility-ux.spec.ts:67:28"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:07:00.869Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-polish-accessibility-results/accessibility-ux-mobile-cl-31573-are-reachable-touch-targets/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-polish-accessibility-results/accessibility-ux-mobile-cl-31573-are-reachable-touch-targets/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-polish-accessibility-results/accessibility-ux-mobile-cl-31573-are-reachable-touch-targets/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/accessibility-ux.spec.ts",
+                    "column": 28,
+                    "line": 67
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-fbecfb3f5dd3006de262",
+          "file": "accessibility-ux.spec.ts",
+          "line": 51,
+          "column": 1
+        },
+        {
+          "title": "Work session discovery and creation fit 390px with readable inputs",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 16103,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('No sessions match this search.', { exact: true })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('No sessions match this search.', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText('No sessions match this search.', { exact: true })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('No sessions match this search.', { exact: true })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('No sessions match this search.', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText('No sessions match this search.', { exact: true })\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/accessibility-ux.spec.ts:91:85",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/accessibility-ux.spec.ts",
+                      "column": 85,
+                      "line": 91
+                    },
+                    "snippet": "  89 |     expect(await search.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);\n  90 |     await search.fill('No matching session for this reflow check');\n> 91 |     await expect(page.getByText('No sessions match this search.', { exact: true })).toBeVisible();\n     |                                                                                     ^\n  92 |     await page.getByRole('button', { name: 'Clear search', exact: true }).click();\n  93 |     await expect(search).toHaveValue('');\n  94 |     const create = page.getByRole('button', { name: 'New session', exact: true }).first();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/accessibility-ux.spec.ts",
+                        "column": 85,
+                        "line": 91
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('No sessions match this search.', { exact: true })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('No sessions match this search.', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText('No sessions match this search.', { exact: true })\u001b[22m\n\n\n  89 |     expect(await search.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);\n  90 |     await search.fill('No matching session for this reflow check');\n> 91 |     await expect(page.getByText('No sessions match this search.', { exact: true })).toBeVisible();\n     |                                                                                     ^\n  92 |     await page.getByRole('button', { name: 'Clear search', exact: true }).click();\n  93 |     await expect(search).toHaveValue('');\n  94 |     const create = page.getByRole('button', { name: 'New session', exact: true }).first();\n    at /home/dakota/projects/coform/e2e/accessibility-ux.spec.ts:91:85"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:07:02.185Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-polish-accessibility-results/accessibility-ux-Work-sess-cefcb--390px-with-readable-inputs/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-polish-accessibility-results/accessibility-ux-Work-sess-cefcb--390px-with-readable-inputs/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-polish-accessibility-results/accessibility-ux-Work-sess-cefcb--390px-with-readable-inputs/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/accessibility-ux.spec.ts",
+                    "column": 85,
+                    "line": 91
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-189764acae31adfe459c",
+          "file": "accessibility-ux.spec.ts",
+          "line": 82,
+          "column": 3
+        },
+        {
+          "title": "Work session discovery and creation fit 720px with readable inputs",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 16152,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('No sessions match this search.', { exact: true })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('No sessions match this search.', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText('No sessions match this search.', { exact: true })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('No sessions match this search.', { exact: true })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('No sessions match this search.', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText('No sessions match this search.', { exact: true })\u001b[22m\n\n    at /home/dakota/projects/coform/e2e/accessibility-ux.spec.ts:91:85",
+                    "location": {
+                      "file": "/home/dakota/projects/coform/e2e/accessibility-ux.spec.ts",
+                      "column": 85,
+                      "line": 91
+                    },
+                    "snippet": "  89 |     expect(await search.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);\n  90 |     await search.fill('No matching session for this reflow check');\n> 91 |     await expect(page.getByText('No sessions match this search.', { exact: true })).toBeVisible();\n     |                                                                                     ^\n  92 |     await page.getByRole('button', { name: 'Clear search', exact: true }).click();\n  93 |     await expect(search).toHaveValue('');\n  94 |     const create = page.getByRole('button', { name: 'New session', exact: true }).first();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/dakota/projects/coform/e2e/accessibility-ux.spec.ts",
+                        "column": 85,
+                        "line": 91
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('No sessions match this search.', { exact: true })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('No sessions match this search.', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText('No sessions match this search.', { exact: true })\u001b[22m\n\n\n  89 |     expect(await search.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);\n  90 |     await search.fill('No matching session for this reflow check');\n> 91 |     await expect(page.getByText('No sessions match this search.', { exact: true })).toBeVisible();\n     |                                                                                     ^\n  92 |     await page.getByRole('button', { name: 'Clear search', exact: true }).click();\n  93 |     await expect(search).toHaveValue('');\n  94 |     const create = page.getByRole('button', { name: 'New session', exact: true }).first();\n    at /home/dakota/projects/coform/e2e/accessibility-ux.spec.ts:91:85"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:07:19.686Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/coform-polish-accessibility-results/accessibility-ux-Work-sess-6c415--720px-with-readable-inputs/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/coform-polish-accessibility-results/accessibility-ux-Work-sess-6c415--720px-with-readable-inputs/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/coform-polish-accessibility-results/accessibility-ux-Work-sess-6c415--720px-with-readable-inputs/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/dakota/projects/coform/e2e/accessibility-ux.spec.ts",
+                    "column": 85,
+                    "line": 91
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-b014635b995ac834e6ff",
+          "file": "accessibility-ux.spec.ts",
+          "line": 82,
+          "column": 3
+        },
+        {
+          "title": "rendered common text, placeholder, avatar, and primary-action colors meet text contrast",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 633,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-10T19:07:36.601Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3d8f159e5b869eaa0a32-0e03adf51d2aae6ea394",
+          "file": "accessibility-ux.spec.ts",
+          "line": 114,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-10T19:06:42.814Z",
+    "duration": 53364.653,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

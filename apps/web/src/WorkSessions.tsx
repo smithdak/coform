@@ -1,65 +1,86 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { ArrowDown, ArrowLeft, ArrowUp, Bot, ChevronRight, Code2, FileCode2, GitBranch, ListTree, MessageSquare, Plus, Search, Settings2, ShieldCheck, Square, Terminal, X } from 'lucide-react';
-import { HarnessCreateSessionSchema, HarnessSessionSchema, type Actor, type HarnessApproval, type HarnessCatalog, type HarnessEvent, type HarnessSession, type HarnessSessionDetail, type WorkItem } from '@coform/contracts';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowDown, ArrowLeft, ArrowUp, Bot, ChevronRight, Code2, FileCode2, GitBranch, Folder, ListTree, MessageSquare, Plus, ShieldCheck, Square, Terminal, X } from 'lucide-react';
+import { HarnessBranchesSchema, HarnessCreateSessionSchema, HarnessSessionSchema, HarnessWorkLinkUpdateSchema, type Actor, type HarnessApproval, type HarnessCatalog, type HarnessEvent, type HarnessSession, type HarnessSessionDetail, type WorkItem } from '@coform/contracts';
 import { api, errorMessage, type EngagementData } from './api';
 import { dateTime, ErrorNotice, Loading } from './components';
-import { creationRecovery } from './creation-recovery';
+import { creationRecovery, releaseCreationRecovery } from './creation-recovery';
 import { harnessPath, harnessTranscript, harnessTrajectory, mergeHarnessDetails, readHarnessDetail, sessionPath, useHarnessCatalog, useHarnessSession, useHarnessSessions, type TrajectoryNode } from './harness-api';
 import { useHarnessCommand } from './harness-command';
 import { HarnessConnections, providerName } from './HarnessConnections';
 import { ExecutionAllowance } from './Budget';
 import { ResizablePanel } from './ResizablePanel';
 import { AgentMessage } from './AgentMessage';
+import { SessionRunControls, sessionControlsAvailable } from './SessionRunControls';
+import { SessionLanding } from './SessionLanding';
 import './work-sessions.css';
 
-const Delivery = lazy(() => import('./Delivery').then(module => ({ default: module.CodeView })));
 const statusName: Record<HarnessSession['status'], string> = { idle: 'Ready', running: 'Working', 'waiting-approval': 'Needs your response', interrupted: 'Interrupted', failed: 'Failed', archived: 'Archived' };
 interface WorkSessionsProps {
   data: EngagementData; actor: Actor; onNotice: (message: string) => void; onSelectWork: (work: WorkItem) => void;
-  selectedSessionId?: string | null; selectedApprovalId?: string | null; onSelectSession: (id: string | null) => void; onOpenSettings?: () => void;
+  browseAll?: boolean; selectedSessionId?: string | null; selectedApprovalId?: string | null; onSelectSession: (id: string | null) => void; onOpenSettings?: () => void;
 }
 
 export function WorkSessions(props: WorkSessionsProps) {
   return <ScopedWorkSessions key={`${props.actor.id}:${props.data.engagement.id}`} {...props} />;
 }
-function ScopedWorkSessions({ data, actor, onNotice, onSelectWork, selectedSessionId, selectedApprovalId, onSelectSession, onOpenSettings }: WorkSessionsProps) {
+function ScopedWorkSessions({ data, actor, onSelectWork, selectedSessionId, selectedApprovalId, onSelectSession, browseAll }: WorkSessionsProps) {
   const list = useHarnessSessions(data.engagement.id, actor.id);
   const catalog = useHarnessCatalog(data.engagement.id, actor.id);
-  const [filter, setFilter] = useState('');
-  const [mode, setMode] = useState<'session' | 'new' | 'connections' | 'delivery'>('session');
-  const [mobileList, setMobileList] = useState(!selectedSessionId);
+  const [mode, setMode] = useState<'session' | 'connections'>('session');
+  const main = useRef<HTMLDivElement>(null);
+  const focusView = useRef(false);
+  const [focusRequest, refocus] = useState(0);
+  function requestFocus() { focusView.current = true; refocus(value => value + 1); }
   const sessions = list.error ? [] : [...(list.data ?? [])].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const selected = selectedSessionId ? sessions.find(session => session.id === selectedSessionId) : sessions[0];
-  const visible = sessions.filter(session => `${session.title} ${providerName(session.provider)} ${statusName[session.status]}`.toLocaleLowerCase().includes(filter.toLocaleLowerCase().trim()));
-  useEffect(() => { if (selectedSessionId) { setMode('session'); setMobileList(false); } }, [selectedSessionId]);
-  function select(id: string) { onSelectSession(id); setMode('session'); setMobileList(false); }
-  function create() { setMode('new'); setMobileList(false); }
-  function secondary(next: 'connections' | 'delivery') { setMode(next); setMobileList(false); }
-  return <div className="work-sessions" data-mobile-view={mobileList ? 'list' : 'session'}>
-    <aside className="session-rail" aria-label="Work sessions"><div className="session-rail-header"><h2>Sessions</h2><button type="button" className="icon-button" aria-label="New session" title="New session" onClick={create}><Plus size={18} /></button></div>
-      <label className="session-search"><Search size={15} /><input type="search" aria-label="Search sessions" placeholder="Search sessions" value={filter} onChange={event => setFilter(event.target.value)} /></label>
-      <div className="session-list">{list.isPending ? <p className="session-list-empty" role="status">Loading sessions…</p> : list.error ? <ErrorNotice message={errorMessage(list.error)} retry={() => { void list.refetch(); }} /> : visible.length ? visible.map(session => <button type="button" key={session.id} className="session-list-item" aria-current={selected?.id === session.id && mode === 'session' ? 'page' : undefined} onClick={() => select(session.id)}><strong>{session.title}</strong><span><span>{providerName(session.provider)}</span><span>{statusName[session.status]}</span></span><span><time dateTime={session.updatedAt}>{dateTime(session.updatedAt)}</time></span></button>) : <p className="session-list-empty">{filter.trim() ? 'No sessions match this search.' : 'Your coding sessions will appear here.'}{filter.trim() ? <button type="button" className="text-button" onClick={() => setFilter('')}>Clear search</button> : null}</p>}</div>
-      <div className="session-rail-footer"><button type="button" onClick={() => secondary('connections')}><Bot size={16} />Agent connections</button><button type="button" onClick={() => secondary('delivery')}><GitBranch size={16} />Delivery & verification</button>{onOpenSettings ? <button type="button" onClick={onOpenSettings}><Settings2 size={16} />Settings</button> : null}</div>
-    </aside>
-    <div className="session-main">
-      {mode !== 'session' ? <header className="session-header"><button type="button" className="text-button" onClick={() => { setMode('session'); setMobileList(true); }}><ArrowLeft size={16} />Back to sessions</button></header> : null}
-      {mode === 'connections' ? <div className="session-secondary session-connections-view"><HarnessConnections engagementId={data.engagement.id} actorId={actor.id} /></div>
-        : mode === 'delivery' ? <div className="session-secondary"><Suspense fallback={<Loading text="Opening delivery records…" />}><Delivery data={data} actor={actor} onNotice={onNotice} onSelectWork={onSelectWork} /></Suspense></div>
-        : mode === 'new' ? catalog.isPending ? <Loading text="Loading session options…" /> : catalog.error ? <ErrorNotice message={errorMessage(catalog.error)} retry={() => { void catalog.refetch(); }} /> : <NewSession key={`${data.engagement.id}:${actor.id}`} catalog={catalog.data} engagementId={data.engagement.id} actorId={actor.id} onConnected={() => secondary('connections')} onCreated={select} />
+  const selected = selectedSessionId ? sessions.find(session => session.id === selectedSessionId) : undefined;
+  useEffect(() => { setMode('session'); }, [selectedSessionId, browseAll]);
+  useEffect(() => {
+    if (!focusView.current) return;
+    const target = main.current?.querySelector<HTMLElement>('textarea[name="opening-prompt"]:not(:disabled)') ?? main.current?.querySelector<HTMLElement>('h2[tabindex], h3[tabindex]') ?? main.current;
+    if (target) { focusView.current = false; target.focus({ preventScroll: true }); }
+  }, [mode, selected?.id, catalog.isPending, list.isPending, focusRequest]);
+  function select(id: string) { requestFocus(); onSelectSession(id); setMode('session'); }
+  function create() { requestFocus(); onSelectSession(null); setMode('session'); }
+  function connections() { requestFocus(); setMode('connections'); }
+  return <div className="work-sessions" data-session-view={Boolean(selectedSessionId) && mode === 'session'}>
+    <div className="session-channel-toolbar" aria-label="Session controls">
+      <div className="session-channel-actions">{selectedSessionId ? <button type="button" className="text-button session-compact-action" aria-label="My work" title="My work" onClick={create}><ArrowLeft size={16} /><span className="session-action-label">My work</span></button> : null}<button type="button" className="button secondary small" onClick={create}><Plus size={16} />New session</button></div>
+      <button type="button" className="text-button session-connections-button session-compact-action" aria-label="Agent connections" title="Agent connections" onClick={connections} disabled={mode === 'connections'}><Bot size={16} /><span className="session-action-label">Agent connections</span></button>
+    </div>
+    <div ref={main} className="session-main" tabIndex={-1}>
+      {mode === 'connections' ? <><header className="session-header"><button type="button" className="text-button" onClick={() => { requestFocus(); setMode('session'); }}><ArrowLeft size={16} />{selectedSessionId ? 'Back to session' : 'Back to My work'}</button></header><div className="session-secondary session-connections-view"><HarnessConnections engagementId={data.engagement.id} actorId={actor.id} /></div></>
+        : !selectedSessionId ? <SessionLanding browseAll={browseAll} sessions={sessions} loading={list.isPending} error={list.error ? errorMessage(list.error) : undefined} onRetry={() => { void list.refetch(); }} onSelect={select}>
+          {catalog.isPending ? <Loading text="Loading session options…" /> : catalog.error ? <ErrorNotice message={errorMessage(catalog.error)} retry={() => { void catalog.refetch(); }} /> : <NewSession key={`${data.engagement.id}:${actor.id}`} catalog={catalog.data} workItems={data.workItems} engagementId={data.engagement.id} actorId={actor.id} onConnected={connections} onCreated={select} />}
+        </SessionLanding>
         : list.isPending ? <Loading text="Loading sessions…" /> : list.error ? <div className="session-empty"><ErrorNotice message={errorMessage(list.error)} retry={() => { void list.refetch(); }} /></div>
-        : selected ? <SessionWorkspace key={`${actor.id}:${selected.id}`} sessionId={selected.id} selectedApprovalId={selectedApprovalId} engagementId={data.engagement.id} actor={actor} catalog={catalog.error ? undefined : catalog.data} onBack={() => setMobileList(true)} onConnections={() => secondary('connections')} />
-        : <div className="session-empty"><h2>{selectedSessionId ? 'Session unavailable' : 'What do you want to work on?'}</h2><p>{selectedSessionId ? 'This session is not in your current authorized session list. Select another session or refresh your access.' : 'Start a session in a registered project with Codex or Claude Code. Your prompts, agent output, tools, and decisions stay together in its trajectory.'}</p><div className="session-empty-actions"><button type="button" className="button primary" onClick={create}><Plus size={16} />New session</button><button type="button" className="button secondary" onClick={() => secondary('connections')}>Connect an agent</button></div></div>}
+        : selected ? <SessionWorkspace key={`${actor.id}:${selected.id}`} sessionId={selected.id} selectedApprovalId={selectedApprovalId} engagementId={data.engagement.id} actor={actor} catalog={catalog.error ? undefined : catalog.data} workItems={data.workItems} onSelectWork={onSelectWork} onBack={create} onConnections={connections} />
+        : <div className="session-empty"><h2 tabIndex={-1}>Session unavailable</h2><p>This session is not in your current authorized session list. Return to My work to choose another session.</p><button type="button" className="button secondary" onClick={create}>Back to My work</button></div>}
     </div>
   </div>;
 }
 
-function NewSession({ catalog, engagementId, actorId, onConnected, onCreated }: { catalog: HarnessCatalog; engagementId: string; actorId: string; onConnected: () => void; onCreated: (id: string) => void }) {
+function newSessionDraft(catalog: HarnessCatalog) {
+  const ready = catalog.connections.filter(connection => connection.status === 'ready');
+  return { title: '', openingPrompt: '', connectionId: ready.length === 1 ? ready[0]!.id : '', projectId: catalog.projects.length === 1 ? catalog.projects[0]!.id : '', branch: '', model: 'default', reasoningEffort: 'default', approvalPolicy: 'default', workItemId: '', shareResults: false };
+}
+
+function NewSession({ catalog, workItems, engagementId, actorId, onConnected, onCreated }: { catalog: HarnessCatalog; workItems: WorkItem[]; engagementId: string; actorId: string; onConnected: () => void; onCreated: (id: string) => void }) {
   const client = useQueryClient();
-  const [draft] = useState(() => creationRecovery({ actorId, engagementId, form: 'harness:new-session-draft' }, () => ({ title: '', connectionId: '', projectId: '', model: '' })));
+  const [draft] = useState(() => creationRecovery({ actorId, engagementId, form: 'harness:new-session-draft' }, () => newSessionDraft(catalog)));
   const [, redraw] = useState(0);
-  const update = (key: keyof typeof draft, value: string) => { draft[key] = value; redraw(n => n + 1); };
+  function update<Key extends keyof typeof draft>(key: Key, value: typeof draft[Key]) { draft[key] = value; redraw(n => n + 1); }
+  const sharingHelpId = useId();
+  const linkedWork = workItems.find(work => work.id === draft.workItemId);
   const connection = catalog.connections.find(item => item.id === draft.connectionId);
+  const branches = useQuery({ queryKey: ['harness-branches', engagementId, actorId, draft.projectId], enabled: Boolean(draft.projectId), queryFn: async () => {
+    const result = HarnessBranchesSchema.parse(await api(`${harnessPath(engagementId)}/projects/${encodeURIComponent(draft.projectId)}/branches`));
+    if (result.projectId !== draft.projectId) throw new Error('The branch list does not match this project.');
+    return result;
+  } });
+  const branch = branches.data?.branches.find(item => item.name === (draft.branch || branches.data.currentBranch));
+  const controls = { model: draft.model, reasoningEffort: draft.reasoningEffort, approvalPolicy: draft.approvalPolicy };
+
   const command = useHarnessCommand<{ session: HarnessSession }>(actorId, engagementId, 'new-session', async (result, isCurrent) => {
     const session = HarnessSessionSchema.parse(result.session);
     if (session.scope.engagementId !== engagementId || session.ownerId !== actorId) throw new Error('The created session does not match this account and engagement.');
@@ -70,29 +91,43 @@ function NewSession({ catalog, engagementId, actorId, onConnected, onCreated }: 
     const after = client.getQueryState(key);
     if (!after || after.status !== 'success' || after.fetchStatus !== 'idle' || after.dataUpdateCount <= before) throw new Error('A fresh authorized session list is not available yet.');
     if (!isCurrent()) return false;
-    draft.title = ''; draft.connectionId = ''; draft.projectId = ''; draft.model = ''; onCreated(session.id);
+    const promptDraft = creationRecovery({ actorId, engagementId, form: `harness:prompt:${session.id}` }, () => ({ text: '', runtimeSeconds: 300 }));
+    if (!promptDraft.text) promptDraft.text = draft.openingPrompt;
+    Object.assign(draft, newSessionDraft(catalog)); onCreated(session.id);
   });
-  const valid = catalog.available && connection && connection.status === 'ready' && catalog.projects.some(project => project.id === draft.projectId) && draft.title.trim() && (!draft.model || connection.models.some(model => model.id === draft.model));
-  return <div className="session-new"><h2>New session</h2><p>Choose the project and connected agent. Creating a session does not send a prompt or start execution.</p>
+  const title = draft.title.trim() || draft.openingPrompt.trim().split('\n')[0]?.slice(0, 160) || '';
+  const valid = catalog.available && connection && connection.status === 'ready' && catalog.projects.some(project => project.id === draft.projectId) && title && (!draft.workItemId || linkedWork) && sessionControlsAvailable(connection, controls) && !branches.isPending && !branches.error && (!draft.branch || branch);
+  return <div className="session-new"><h2 tabIndex={-1}>What do you want to work on?</h2><p>Prepare a private session, then review and send your opening prompt.</p>
     {!catalog.available ? <p className="info-notice">{catalog.message ?? 'The harness is not available. Check agent connections and the installation service.'}</p> : null}
-    <form className="stack-form" onSubmit={event => { event.preventDefault(); if (!valid || command.locked) return; const body = HarnessCreateSessionSchema.parse({ title: draft.title, connectionId: draft.connectionId, projectId: draft.projectId, ...(draft.model ? { model: draft.model } : {}) }); void command.perform(`${harnessPath(engagementId)}/sessions`, body); }}>
-      <fieldset disabled={command.locked}><label>Session title<input autoFocus maxLength={160} required value={draft.title} onChange={event => update('title', event.target.value)} placeholder="What are you working on?" /></label>
-        <label>Project<select required value={draft.projectId} onChange={event => update('projectId', event.target.value)}><option value="">Choose a registered project</option>{catalog.projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
-        <label>Coding agent<select required value={draft.connectionId} onChange={event => { update('connectionId', event.target.value); update('model', ''); }}><option value="">Choose a connection</option>{catalog.connections.map(item => <option key={item.id} value={item.id} disabled={item.status !== 'ready'}>{item.name} · {providerName(item.provider)}{item.status !== 'ready' ? ' · not connected' : ''}</option>)}</select></label>
-        {connection?.models.length ? <label>Model<select value={draft.model} onChange={event => update('model', event.target.value)}><option value="">Use connection default</option>{connection.models.map(model => <option key={model.id} value={model.id}>{model.name}</option>)}</select></label> : null}
+    <form className="stack-form" onSubmit={event => { event.preventDefault(); if (!valid || command.locked) return; const body = HarnessCreateSessionSchema.parse({ title, connectionId: draft.connectionId, projectId: draft.projectId, ...controls, ...(branch ? { branch: branch.name, baseCommit: branch.commit } : {}), ...(linkedWork ? { workItemId: linkedWork.id, expectedWorkRevision: linkedWork.revision, shareResults: draft.shareResults } : {}) }); void command.perform(`${harnessPath(engagementId)}/sessions`, body); }}>
+      <fieldset disabled={command.locked}>
+        <label className="session-opening-label"><span className="sr-only">Opening prompt</span><textarea name="opening-prompt" rows={3} maxLength={100_000} value={draft.openingPrompt} onChange={event => update('openingPrompt', event.target.value)} placeholder="Describe what you want to build, investigate, or change…" /></label>
+        <div className="session-setup-controls">
+          <label><Folder size={15} /><span className="sr-only">Project</span><select aria-label="Project" required value={draft.projectId} onChange={event => { update('projectId', event.target.value); update('branch', ''); }}><option value="">Choose a project</option>{catalog.projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
+          <label><Bot size={15} /><span className="sr-only">Coding agent</span><select aria-label="Coding agent" required value={draft.connectionId} onChange={event => { update('connectionId', event.target.value); update('model', 'default'); update('reasoningEffort', 'default'); update('approvalPolicy', 'default'); }}><option value="">Choose an agent</option>{catalog.connections.map(item => <option key={item.id} value={item.id} disabled={item.status !== 'ready'}>{providerName(item.provider)}{item.status !== 'ready' ? ' · not connected' : ''}</option>)}</select></label>
+          <label><GitBranch size={15} /><span className="sr-only">Branch</span><select aria-label="Branch" disabled={!branches.data || branches.isPending} value={draft.branch} onChange={event => update('branch', event.target.value)}><option value="">{branches.data?.currentBranch ?? (branches.data ? 'Detached project HEAD' : 'Choose a project first')}</option>{branches.data?.branches.map(item => <option key={item.name} value={item.name}>{item.name} · {item.commit.slice(0, 7)}</option>)}</select></label>
+        </div>
+        {draft.projectId && branches.isPending ? <p className="field-help" role="status">Loading project branches…</p> : branches.error ? <ErrorNotice message={errorMessage(branches.error)} retry={() => { void branches.refetch(); }} /> : null}
+        <SessionRunControls connection={connection} value={controls} disabled={command.locked} onChange={value => { Object.assign(draft, value); redraw(n => n + 1); }} />
+        <details className="session-new-sharing session-new-options"><summary>Session options <span>{draft.title || (linkedWork ? linkedWork.title : 'Name & task sharing')}</span></summary>
+        <label className="session-title-label">Session title <span className="field-help">Optional when an opening prompt is provided</span><input name="session-title" aria-label="Session title" maxLength={160} value={draft.title} onChange={event => update('title', event.target.value)} placeholder="Name this work" /></label>
+
+        <label>Linked task <span className="field-help">Optional</span><select aria-label="Linked task" value={draft.workItemId} aria-describedby={sharingHelpId} onChange={event => { update('workItemId', event.target.value); update('shareResults', false); }}><option value="">No linked task · private session</option>{draft.workItemId && !linkedWork ? <option value={draft.workItemId}>Linked task unavailable</option> : null}{workItems.map(work => <option key={work.id} value={work.id}>{work.title}</option>)}</select></label>
+        <div id={sharingHelpId} className="session-sharing-help">{linkedWork ? <><p><strong>Share progress with this task</strong><br />Teammates who can access the task will see session progress. Prompts, tool details, and approval decisions stay private.</p><label className="session-share-results"><input type="checkbox" aria-label="Also share final responses" checked={draft.shareResults} onChange={event => update('shareResults', event.target.checked)} /><span>Also share final responses<span className="field-help">Each final agent response will be visible to teammates who can access the task.</span></span></label></> : <p>{draft.workItemId ? 'This task is no longer available. Choose another task or no linked task to continue.' : 'Nothing from this session is shared with teammates unless you link a task.'}</p>}</div>
+        </details>
       </fieldset>
       {!catalog.projects.length ? <p className="field-help">An installation operator must register a project before a session can be created.</p> : null}
-      {!catalog.connections.some(item => item.status === 'ready') ? <p className="field-help">Connect a coding agent before creating the session. <button className="text-button" type="button" onClick={onConnected}>Manage agent connections</button></p> : null}
+      {!catalog.connections.some(item => item.status === 'ready') ? <p className="field-help">Connect an agent to create a session. <button className="text-button" type="button" onClick={onConnected}>Manage agent connections</button></p> : null}
       <CommandFeedback command={command} />
       {!command.locked ? <button type="submit" className="button primary" disabled={!valid}>Create session<ArrowUp size={15} /></button> : command.pending ? <p role="status">Recording session…</p> : null}
     </form>
   </div>;
 }
 
-function SessionWorkspace({ sessionId, selectedApprovalId, engagementId, actor, catalog, onBack, onConnections }: { sessionId: string; selectedApprovalId?: string | null | undefined; engagementId: string; actor: Actor; catalog?: HarnessCatalog | undefined; onBack: () => void; onConnections: () => void }) {
+function SessionWorkspace({ sessionId, selectedApprovalId, engagementId, actor, catalog, workItems, onSelectWork, onBack, onConnections }: { sessionId: string; selectedApprovalId?: string | null | undefined; engagementId: string; actor: Actor; catalog?: HarnessCatalog | undefined; workItems: WorkItem[]; onSelectWork: (work: WorkItem) => void; onBack: () => void; onConnections: () => void }) {
   const client = useQueryClient();
   const query = useHarnessSession(engagementId, actor.id, sessionId);
-  const [traceOpen, setTraceOpen] = useState(() => window.innerWidth >= 1300);
+  const [traceOpen, setTraceOpen] = useState(false);
   const traceToggle = useRef<HTMLButtonElement>(null);
   const [selectedEventId, setSelectedEventId] = useState<string>();
   const [earlierPending, setEarlierPending] = useState(false);
@@ -114,7 +149,7 @@ function SessionWorkspace({ sessionId, selectedApprovalId, engagementId, actor, 
     if (request) { focusedApproval.current = selectedApprovalId; request.scrollIntoView({ block: 'nearest' }); request.focus(); }
   }, [selectedApprovalId, detail?.approvals]);
   const owner = session?.ownerId === actor.id && actor.kind === 'human';
-  const [draft] = useState(() => creationRecovery({ actorId: actor.id, engagementId, form: `harness:prompt:${sessionId}` }, () => ({ text: '', runtimeSeconds: 300 })));
+  const [draft] = useState(() => creationRecovery({ actorId: actor.id, engagementId, form: `harness:prompt:${sessionId}` }, () => ({ text: '', runtimeSeconds: 300, model: undefined as string | undefined, reasoningEffort: undefined as string | undefined, approvalPolicy: undefined as string | undefined })));
   const [, redraw] = useState(0);
   async function refresh() {
     const key = ['harness-session', engagementId, actor.id, sessionId];
@@ -152,50 +187,100 @@ function SessionWorkspace({ sessionId, selectedApprovalId, engagementId, actor, 
   if (query.error || !detail || !session) return <div className="session-empty"><ErrorNotice message={errorMessage(query.error)} retry={() => { void query.refetch(); }} /><button type="button" className="text-button" onClick={onBack}><ArrowLeft size={15} />Back to sessions</button></div>;
   const connection = catalog?.connections.find(item => item.id === session.connectionId);
   const project = catalog?.projects.find(item => item.id === session.projectId);
-  const canSend = owner && !['running', 'waiting-approval', 'archived'].includes(session.status) && connection?.status === 'ready' && catalog?.available;
+  const controls = { model: draft.model ?? session.model ?? 'default', reasoningEffort: draft.reasoningEffort ?? session.reasoningEffort ?? 'default', approvalPolicy: draft.approvalPolicy ?? session.approvalPolicy ?? 'default' };
+  const controlsAvailable = sessionControlsAvailable(connection, controls);
+  const canSend = controlsAvailable && owner && !['running', 'waiting-approval', 'archived'].includes(session.status) && connection?.status === 'ready' && catalog?.available;
+  const linkedWork = workItems.find(work => work.id === session.workLink?.workItemId);
   const selectedEvent = detail.events.find(event => event.id === selectedEventId);
-  return <><header className="session-header"><button type="button" className="icon-button session-mobile-back" aria-label="Back to sessions" onClick={onBack}><ArrowLeft size={18} /></button><div className="session-header-copy"><h2>{session.title}</h2><div className="session-header-meta"><span>{providerName(session.provider)}{session.model ? ` · ${session.model}` : ''}</span><span>{project?.name ?? session.projectId}</span><strong role="status">{statusName[session.status]}</strong></div></div><div className="session-header-actions"><button type="button" ref={traceToggle} className="button secondary small" aria-pressed={traceOpen} onClick={() => setTraceOpen(!traceOpen)}><ListTree size={15} />Trajectory<span>{detail.events.length}</span></button>{owner && ['running', 'waiting-approval'].includes(session.status) ? <button type="button" className="button secondary small" disabled={interrupt.locked} onClick={() => { void interrupt.perform(`${sessionPath(engagementId, sessionId)}/interrupt`, { expectedRevision: session.revision }); }}><Square size={13} />Interrupt</button> : null}</div></header>
+  const interruptionRecorded = session.status === 'interrupted' && messages.some(message => message.text.trim() === session.error?.trim());
+  return <><header className="session-header session-chat-header"><div className="session-header-copy"><h2 tabIndex={-1} title={session.title}>{session.title}</h2><div className="session-header-meta"><strong role="status">{statusName[session.status]}</strong></div></div><div className="session-header-actions"><button type="button" ref={traceToggle} className="button secondary small session-compact-action" aria-label={`Trajectory ${detail.events.length}`} title="Trajectory" aria-pressed={traceOpen} onClick={() => setTraceOpen(!traceOpen)}><ListTree size={15} /><span className="session-action-label">Trajectory</span><span className="session-action-count">{detail.events.length}</span></button>{owner && ['running', 'waiting-approval'].includes(session.status) ? <button type="button" className="button secondary small session-compact-action" aria-label="Interrupt" title="Interrupt" disabled={interrupt.locked} onClick={() => { void interrupt.perform(`${sessionPath(engagementId, sessionId)}/interrupt`, { expectedRevision: session.revision }); }}><Square size={13} /><span className="session-action-label">Interrupt</span></button> : null}</div></header>
+    <div className="session-sharing-status">{session.workLink?.workItemId ? <><span>{linkedWork ? <>{session.workLink.shareResults ? 'Progress and final responses shared with' : 'Progress shared with'} <button type="button" className="text-button" onClick={() => onSelectWork(linkedWork)}>{linkedWork.title}</button>.</> : 'Task sharing is unavailable. Choose another task or unlink this session in Session details.'}</span><span>Prompts, tools, and approvals stay private.</span></> : <span>Private session · no task updates shared.</span>}</div>
     {detail.approvals.some(approval => approval.status === 'pending') ? <div className="session-attention" role="status"><ShieldCheck size={17} /><span>Your response is needed to continue.</span><button type="button" className="button secondary small" onClick={() => { const request = scroll.current?.querySelector<HTMLElement>('.session-approval'); request?.scrollIntoView({ block: 'nearest' }); request?.focus(); }}>Review request</button></div> : null}
-    <SessionDetails session={session} engagementId={engagementId} actor={actor} refresh={refresh} />
+    <SessionDetails session={session} engagementId={engagementId} actor={actor} workItems={workItems} executionPending={detail.executionReceipts?.some(receipt => receipt.status === 'running' || receipt.status === 'uncertain') ?? false} refresh={refresh} />
     <div className="session-body"><div className="session-conversation"><div ref={scroll} className="session-transcript" aria-label="Session conversation" onScroll={event => { const element = event.currentTarget; pinned.current = element.scrollHeight - element.scrollTop - element.clientHeight < 64; if (pinned.current) setShowLatest(false); }}>
       {detail.hasEarlier ? <button type="button" className="text-button session-earlier" disabled={earlierPending} onClick={() => { void loadEarlier(); }}>{earlierPending ? 'Loading earlier events…' : 'Load earlier events'}</button> : null}{earlierError ? <ErrorNotice message={earlierError} retry={() => { void loadEarlier(); }} /> : null}
       {detail.lastSequence < session.lastSequence ? <p className="field-help" role="status">Loading the remaining trajectory… Showing through event {detail.lastSequence} of {session.lastSequence}.</p> : null}
-      {!messages.length ? <div className="session-status-note"><MessageSquare size={20} /><span>This session is ready for its first prompt. Provider output and tool activity will appear here when recorded.</span></div> : messages.map(message => message.kind === 'reasoning' ? <details className="session-message" key={message.id}><summary>{message.title || 'Recorded reasoning'}</summary><div className="session-message-content">{['assistant', 'reasoning'].includes(message.kind) ? <AgentMessage text={message.text} /> : message.text}</div></details> : <article key={message.id} className={`session-message session-message-${message.kind}`}><div className="session-message-heading"><strong>{message.kind === 'user' ? owner ? 'You' : 'Session owner' : message.kind === 'assistant' ? providerName(session.provider) : message.title}</strong><time dateTime={message.createdAt}>{dateTime(message.createdAt)}</time><button type="button" className="text-button" aria-label={`Inspect ${message.kind} event`} onClick={() => { setSelectedEventId(message.eventIds.at(-1)); setTraceOpen(true); }}>Trace</button></div><div className="session-message-content">{['assistant', 'reasoning'].includes(message.kind) ? <AgentMessage text={message.text} /> : message.text}</div></article>)}
-      {session.error ? <ErrorNotice message={session.error} /> : null}<CommandFeedback command={interrupt} />
+      {!messages.length ? <div className="session-status-note"><MessageSquare size={20} /><span>No prompts or agent messages have been recorded in this session.</span></div> : messages.map(message => message.kind === 'reasoning' ? <details className="session-message" key={message.id}><summary>{message.title || 'Recorded reasoning'}</summary><div className="session-message-content">{['assistant', 'reasoning'].includes(message.kind) ? <AgentMessage text={message.text} /> : message.text}</div></details> : <article key={message.id} className={`session-message session-message-${message.kind}`}><div className="session-message-heading"><strong>{message.kind === 'user' ? owner ? 'You' : 'Session owner' : message.kind === 'assistant' ? providerName(session.provider) : message.title}</strong><time dateTime={message.createdAt}>{dateTime(message.createdAt)}</time><button type="button" className="text-button" aria-label={`Inspect ${message.kind} event`} onClick={() => { setSelectedEventId(message.eventIds.at(-1)); setTraceOpen(true); }}>Trace</button></div><div className="session-message-content">{['assistant', 'reasoning'].includes(message.kind) ? <AgentMessage text={message.text} /> : message.text}</div></article>)}
+      {session.error && !interruptionRecorded ? session.status === 'interrupted' ? <p className="session-status-note" role="status">{session.error}</p> : <ErrorNotice message={session.error} /> : null}<CommandFeedback command={interrupt} />
       {detail.approvals.filter(approval => approval.status === 'pending').map(approval => <SessionApproval key={approval.id} approval={approval} session={session} engagementId={engagementId} actor={actor} refresh={refresh} />)}
       {session.status === 'running' ? <p className="session-status-note" role="status"><Bot size={17} />The agent is working. Open Trajectory to inspect recorded tools and provider events.</p> : null}
     </div>
     {showLatest ? <button type="button" className="text-button session-jump" onClick={() => { pinned.current = true; if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight; setShowLatest(false); }}>Jump to latest<ArrowDown size={14} /></button> : null}
-    <form className="session-composer" onSubmit={event => { event.preventDefault(); if (!canSend || prompt.locked || !draft.text.trim()) return; pinned.current = true; void prompt.perform(`${sessionPath(engagementId, sessionId)}/turns`, { expectedRevision: session.revision, text: draft.text.trim(), runtimeSeconds: draft.runtimeSeconds }); }}>
-      <div className="session-composer-box"><textarea aria-label="Prompt the coding agent" placeholder="Describe the next task…" rows={3} maxLength={100_000} value={draft.text} readOnly={prompt.locked} disabled={!owner || session.status === 'archived'} onChange={event => { draft.text = event.target.value; redraw(n => n + 1); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} /><div className="session-composer-actions"><label className="session-runtime">Maximum run time<select aria-label="Maximum run time" value={draft.runtimeSeconds} disabled={prompt.locked || !owner} onChange={event => { draft.runtimeSeconds = Number(event.target.value); redraw(n => n + 1); }}>{[{ seconds: 30, label: '30 seconds' }, { seconds: 120, label: '2 minutes' }, { seconds: 300, label: '5 minutes' }, { seconds: 600, label: '10 minutes' }, { seconds: 1800, label: '30 minutes' }, { seconds: 3600, label: '60 minutes' }].map(option => <option key={option.seconds} value={option.seconds}>{option.label}</option>)}</select></label><button type="submit" className="button primary" disabled={!canSend || prompt.locked || !draft.text.trim()}><ArrowUp size={16} />{prompt.pending ? 'Sending…' : 'Send prompt'}</button></div></div>
+    <form className="session-composer" onSubmit={event => { event.preventDefault(); if (!canSend || prompt.locked || !draft.text.trim()) return; pinned.current = true; void prompt.perform(`${sessionPath(engagementId, sessionId)}/turns`, { expectedRevision: session.revision, text: draft.text.trim(), runtimeSeconds: draft.runtimeSeconds, ...controls }); }}>
+      <div className="session-composer-box"><textarea aria-label="Prompt the coding agent" placeholder="Describe the next task…" rows={3} maxLength={100_000} value={draft.text} readOnly={prompt.locked} disabled={!owner || session.status === 'archived'} onChange={event => { draft.text = event.target.value; redraw(n => n + 1); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} /><SessionRunControls connection={connection} value={controls} disabled={prompt.locked || !owner || ['running', 'waiting-approval', 'archived'].includes(session.status)} onChange={value => { Object.assign(draft, value); redraw(n => n + 1); }} /><div className="session-composer-actions"><label className="session-runtime"><span className="session-runtime-label">Maximum run time</span><select aria-label="Maximum run time" value={draft.runtimeSeconds} disabled={prompt.locked || !owner} onChange={event => { draft.runtimeSeconds = Number(event.target.value); redraw(n => n + 1); }}>{[{ seconds: 30, label: '30 seconds' }, { seconds: 120, label: '2 minutes' }, { seconds: 300, label: '5 minutes' }, { seconds: 600, label: '10 minutes' }, { seconds: 1800, label: '30 minutes' }, { seconds: 3600, label: '60 minutes' }].map(option => <option key={option.seconds} value={option.seconds}>{option.label}</option>)}</select></label><button type="submit" className="button primary" disabled={!canSend || prompt.locked || !draft.text.trim()}><ArrowUp size={16} />{prompt.pending ? 'Sending…' : 'Send prompt'}</button></div></div>
+      <details className="session-workspace-context"><summary><span><Bot size={14} />{providerName(session.provider)}</span><span><GitBranch size={14} />{session.branch ?? 'Branch not recorded'}</span><ChevronRight className="session-context-chevron" size={14} /></summary><div><span><Folder size={14} />{project?.name ?? session.projectId}</span><span>Isolated workspace</span><button type="button" className="text-button" onClick={onBack}>Change agent or branch in a new session</button></div></details>
+      {!controlsAvailable ? <p className="field-help" role="status">A selected model or permission is no longer available. Review the controls before sending.</p> : null}
       <CommandFeedback command={prompt} />
-      <p className="session-composer-help">{!owner ? 'Only this session’s owner can send prompts or respond to approvals.' : session.status === 'archived' ? 'This session is archived.' : session.status === 'waiting-approval' ? 'Respond to the pending request above before sending another prompt.' : session.status === 'running' ? 'Wait for this turn to finish, or interrupt it before sending another prompt.' : connection?.status !== 'ready' || !catalog?.available ? <>A ready agent connection is required. <button type="button" className="text-button" onClick={onConnections}>Check connections</button></> : 'Sending starts a bounded provider turn against shared execution limits. Continuing after its time limit requires another prompt. Ctrl/⌘ + Enter to send.'}</p>
+      <p className="session-composer-help">{!owner ? 'Only this session’s owner can send prompts or respond to approvals.' : session.status === 'archived' ? 'This session is archived.' : session.status === 'waiting-approval' ? 'Respond to the pending request above before sending another prompt.' : session.status === 'running' ? 'Wait for this turn to finish, or interrupt it before sending another prompt.' : connection?.status !== 'ready' || !catalog?.available ? <>A ready agent connection is required. <button type="button" className="text-button" onClick={onConnections}>Check connections</button></> : session.status === 'interrupted' ? 'This turn was interrupted. Review its output, then send a new prompt to continue within the selected run time.' : session.status === 'failed' ? 'Review the error above, then send a new prompt when you’re ready to try again.' : 'Ctrl/⌘ + Enter to send within the selected run time.'}</p>
     </form></div>
     {traceOpen ? <Trajectory events={detail.events} selected={selectedEvent} onSelect={setSelectedEventId} onClose={() => { setTraceOpen(false); traceToggle.current?.focus(); }} /> : null}</div>
   </>;
 }
 
 function CommandFeedback({ command }: { command: { error: string; pending: boolean; uncertain: boolean; saved: unknown; retry: () => Promise<void> } }) {
-  return <>{command.error ? <ErrorNotice message={command.error} /> : null}{command.uncertain || command.saved ? <div className="session-command-recovery" role="status"><p>{command.saved ? 'The request is recorded. Refresh its result to continue.' : 'The result is not confirmed. Retry this same request to check its outcome; no new prompt will be created.'}</p><button type="button" className="button secondary" disabled={command.pending} onClick={() => { void command.retry(); }}>{command.saved ? 'Refresh saved result' : 'Retry exact request'}</button></div> : null}</>;
+  return <>{command.error ? <ErrorNotice message={command.error} /> : null}{command.uncertain || command.saved ? <div className="session-command-recovery" role="status"><p>{command.saved ? 'The request is recorded. Refresh its result to continue.' : 'The result is not confirmed. Retry the exact request to check its outcome.'}</p><button type="button" className="button secondary" disabled={command.pending} onClick={() => { void command.retry(); }}>{command.saved ? 'Refresh saved result' : 'Retry exact request'}</button></div> : null}</>;
 }
 
-function SessionDetails({ session, engagementId, actor, refresh }: { session: HarnessSession; engagementId: string; actor: Actor; refresh: () => Promise<void> }) {
+function SessionDetails({ session, engagementId, actor, workItems, executionPending, refresh }: { session: HarnessSession; engagementId: string; actor: Actor; workItems: WorkItem[]; executionPending: boolean; refresh: () => Promise<void> }) {
   const [title, setTitle] = useState(session.title);
   const [reviewedRevision] = useState(session.revision);
   const command = useHarnessCommand<{ session: HarnessSession }>(actor.id, engagementId, `update:${session.id}`, async result => { if (result.session.id !== session.id) throw new Error('The update receipt does not match this session.'); await refresh(); });
   const owner = actor.kind === 'human' && session.ownerId === actor.id;
   return <details className="session-info"><summary>Session details</summary><div><dl><dt>Created</dt><dd>{dateTime(session.createdAt)}</dd><dt>Session</dt><dd>{session.id}</dd>{session.providerSessionId ? <><dt>Provider session</dt><dd>{session.providerSessionId}</dd></> : null}<dt>Connection</dt><dd>{session.connectionId}</dd><dt>Project</dt><dd>{session.projectId}</dd></dl><ExecutionAllowance engagementId={engagementId} compact />
-    {owner ? <><form onSubmit={event => { event.preventDefault(); if (title.trim() && !command.locked) void command.perform(sessionPath(engagementId, session.id), { expectedRevision: session.revision, title: title.trim() }, 'PATCH'); }}><label>Session title<input value={title} maxLength={160} disabled={command.locked} onChange={event => setTitle(event.target.value)} /></label><button className="button secondary" disabled={command.locked || !title.trim() || title.trim() === session.title}>Rename session</button></form><button type="button" className="text-button" disabled={command.locked || ['running', 'waiting-approval'].includes(session.status)} onClick={() => { void command.perform(sessionPath(engagementId, session.id), { expectedRevision: session.revision, archived: session.status !== 'archived' }, 'PATCH'); }}>{session.status === 'archived' ? 'Restore session' : 'Archive session'}</button><p className="field-help">Archiving keeps the recorded trajectory. Finish or interrupt an active turn first.</p>{reviewedRevision !== session.revision ? <p className="field-help">Current session revision {session.revision}.</p> : null}<CommandFeedback command={command} /></> : null}
+    {owner ? <><SessionWorkLink session={session} engagementId={engagementId} actorId={actor.id} workItems={workItems} executionPending={executionPending} refresh={refresh} /><form onSubmit={event => { event.preventDefault(); if (title.trim() && !command.locked) void command.perform(sessionPath(engagementId, session.id), { expectedRevision: session.revision, title: title.trim() }, 'PATCH'); }}><label>Session title<input value={title} maxLength={160} disabled={command.locked} onChange={event => setTitle(event.target.value)} /></label><button className="button secondary" disabled={command.locked || !title.trim() || title.trim() === session.title}>Rename session</button></form><button type="button" className="text-button" disabled={command.locked || ['running', 'waiting-approval'].includes(session.status)} onClick={() => { void command.perform(sessionPath(engagementId, session.id), { expectedRevision: session.revision, archived: session.status !== 'archived' }, 'PATCH'); }}>{session.status === 'archived' ? 'Restore session' : 'Archive session'}</button><p className="field-help">Archiving keeps the recorded trajectory. Finish or interrupt an active turn first.</p>{reviewedRevision !== session.revision ? <p className="field-help">Current session revision {session.revision}.</p> : null}<CommandFeedback command={command} /></> : null}
   </div></details>;
 }
 
+function SessionWorkLink({ session, engagementId, actorId, workItems, executionPending, refresh }: { session: HarnessSession; engagementId: string; actorId: string; workItems: WorkItem[]; executionPending: boolean; refresh: () => Promise<void> }) {
+  const [draft] = useState(() => creationRecovery({ actorId, engagementId, form: `harness:work-link-draft:${session.id}` }, () => ({ workItemId: session.workLink?.workItemId ?? '', shareResults: session.workLink?.shareResults ?? false, reviewedLinkRevision: session.workLink?.revision ?? 0 })));
+  const [, redraw] = useState(0);
+  const [saved, setSaved] = useState(false);
+  const helpId = useId();
+  const selectedWork = workItems.find(work => work.id === draft.workItemId);
+  const command = useHarnessCommand<{ session: HarnessSession }>(actorId, engagementId, `work-link:${session.id}`, async (result, isCurrent) => {
+    const returned = HarnessSessionSchema.parse(result.session);
+    if (returned.id !== session.id || returned.ownerId !== actorId || returned.scope.engagementId !== engagementId) throw new Error('The sharing receipt does not match this session.');
+    await refresh();
+    if (!isCurrent()) return false;
+    draft.workItemId = returned.workLink?.workItemId ?? ''; draft.shareResults = returned.workLink?.shareResults ?? false; draft.reviewedLinkRevision = returned.workLink?.revision ?? 0;
+    setSaved(true); redraw(n => n + 1);
+  });
+  const active = ['running', 'waiting-approval'].includes(session.status) || executionPending;
+  const stale = draft.reviewedLinkRevision !== (session.workLink?.revision ?? 0);
+  const changed = draft.workItemId !== (session.workLink?.workItemId ?? '') || draft.shareResults !== (session.workLink?.shareResults ?? false);
+  return <form className="session-work-link" onSubmit={event => {
+    event.preventDefault(); if (command.locked || active || stale || !changed || (draft.workItemId && !selectedWork)) return;
+    const body = HarnessWorkLinkUpdateSchema.parse({ expectedSessionRevision: session.revision, expectedLinkRevision: draft.reviewedLinkRevision, workItemId: selectedWork?.id ?? null, ...(selectedWork ? { expectedWorkRevision: selectedWork.revision } : {}), shareResults: Boolean(selectedWork && draft.shareResults) });
+    setSaved(false); void command.perform(`${sessionPath(engagementId, session.id)}/work-link`, body, 'PATCH');
+  }}>
+    <fieldset disabled={command.locked || active}><legend>Task sharing</legend><label>Linked task<select aria-label="Linked task" aria-describedby={helpId} value={draft.workItemId} onChange={event => { draft.workItemId = event.target.value; draft.shareResults = false; setSaved(false); redraw(n => n + 1); }}><option value="">No linked task · private session</option>{draft.workItemId && !selectedWork ? <option value={draft.workItemId}>Linked task unavailable</option> : null}{workItems.map(work => <option key={work.id} value={work.id}>{work.title}</option>)}</select></label>
+      <p id={helpId} className="field-help">{selectedWork ? 'Progress is shared with teammates who can access this task. Prompts, tools, and approval decisions stay private.' : 'Without a linked task, this session does not share task updates.'}</p>
+      {selectedWork ? <label className="session-share-results"><input type="checkbox" aria-label="Also share final responses" checked={draft.shareResults} onChange={event => { draft.shareResults = event.target.checked; setSaved(false); redraw(n => n + 1); }} /><span>Also share final responses<span className="field-help">Each final agent response will be visible to teammates who can access the task.</span></span></label> : null}
+    </fieldset>
+    <p className="field-help">Changes apply to future turns. Updates already shared stay on their tasks.</p>
+    {active ? <p className="field-help">Finish or interrupt the current turn and confirm it has stopped before changing task sharing.</p> : null}
+    {stale && !command.locked ? <div role="status"><p>Task sharing changed elsewhere. Review the current settings before saving.</p><button type="button" className="button secondary" onClick={() => { draft.workItemId = session.workLink?.workItemId ?? ''; draft.shareResults = session.workLink?.shareResults ?? false; draft.reviewedLinkRevision = session.workLink?.revision ?? 0; setSaved(false); redraw(n => n + 1); }}>Review current task sharing</button></div> : null}
+    <button type="submit" className="button secondary" disabled={command.locked || active || stale || !changed || Boolean(draft.workItemId && !selectedWork)}>Save task sharing</button>
+    {saved && !stale ? <p role="status">Task sharing saved.</p> : null}<CommandFeedback command={command} />
+  </form>;
+}
+
 function SessionApproval({ approval, session, engagementId, actor, refresh }: { approval: HarnessApproval; session: HarnessSession; engagementId: string; actor: Actor; refresh: () => Promise<void> }) {
-  const [answers, setAnswers] = useState<Record<string, string[]>>({});
-  const command = useHarnessCommand<{ approval: HarnessApproval; session: HarnessSession }>(actor.id, engagementId, `approval:${session.id}:${approval.id}`, async result => { if (result.approval.id !== approval.id || result.session.id !== session.id) throw new Error('The response does not match this approval.'); await refresh(); });
+  const recoveryKey = { actorId: actor.id, engagementId, form: `harness:approval-draft:${session.id}:${approval.id}` };
+  const [draft] = useState(() => creationRecovery(recoveryKey, () => ({ answers: {} as Record<string, string[]> })));
+  const [, redraw] = useState(0);
+  const answers = draft.answers;
+  function answer(questionId: string, value: string) { draft.answers = { ...draft.answers, [questionId]: [value] }; redraw(n => n + 1); }
+  const command = useHarnessCommand<{ approval: HarnessApproval; session: HarnessSession }>(actor.id, engagementId, `approval:${session.id}:${approval.id}`, async result => {
+    if (result.approval.id !== approval.id || result.session.id !== session.id) throw new Error('The response does not match this approval.');
+    // The confirmed response owns the locked draft; the command retains its exact body if refreshing fails.
+    releaseCreationRecovery(recoveryKey, draft);
+    await refresh();
+  });
   const canDecide = actor.kind === 'human' && session.ownerId === actor.id && approval.status === 'pending' && !command.locked;
   function respond(decision: 'approve' | 'deny') { if (canDecide) void command.perform(`${sessionPath(engagementId, session.id)}/approvals/${encodeURIComponent(approval.id)}`, { expectedRevision: approval.revision, decision, ...(approval.questions?.length ? { answers } : {}) }); }
   return <section className="session-approval" data-approval-id={approval.id} aria-label="Agent approval request" tabIndex={-1}><h4><ShieldCheck size={15} /> {approval.title}</h4><p>{approval.description}</p>{approval.data !== undefined ? <details><summary>Exact requested operation</summary><pre>{JSON.stringify(approval.data, null, 2)}</pre></details> : null}
-    {approval.questions?.map(question => <label key={question.id}>{question.question}{question.options?.length ? <select value={answers[question.id]?.[0] ?? ''} disabled={!canDecide} onChange={event => setAnswers(value => ({ ...value, [question.id]: [event.target.value] }))}><option value="">Choose a response</option>{question.options.map(option => <option value={option} key={option}>{option}</option>)}</select> : <input value={answers[question.id]?.[0] ?? ''} disabled={!canDecide} onChange={event => setAnswers(value => ({ ...value, [question.id]: [event.target.value] }))} />}</label>)}
+    {approval.questions?.map(question => <label key={question.id}>{question.question}{question.options?.length ? <select value={answers[question.id]?.[0] ?? ''} disabled={!canDecide} onChange={event => answer(question.id, event.target.value)}><option value="">Choose a response</option>{question.options.map(option => <option value={option} key={option}>{option}</option>)}</select> : <input value={answers[question.id]?.[0] ?? ''} disabled={!canDecide} onChange={event => answer(question.id, event.target.value)} />}</label>)}
     <div className="session-approval-actions"><button type="button" className="button secondary" disabled={!canDecide} onClick={() => respond('deny')}>Deny request</button><button type="button" className="button primary" disabled={!canDecide || Boolean(approval.questions?.some(question => !answers[question.id]?.[0]?.trim()))} onClick={() => respond('approve')}>{approval.kind === 'input' ? 'Send response' : 'Approve request'}</button></div><CommandFeedback command={command} />
   </section>;
 }

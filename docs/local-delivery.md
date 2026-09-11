@@ -21,12 +21,12 @@ The supervisor runs on the host because it must invoke the local Docker daemon a
 ## Exercise the workspace path
 
 1. Sign in to Northstar. Create and accept a requirements document. `data/delivery/fixture.json` contains the sample requirements text and exact base/candidate commits.
-2. Create work for the campaign change. In **Code**, select the work, accepted requirements version, registered repository, exact commits, and registered staging environment. Review the protected checks before requesting the build.
+2. Create a task for the campaign change. In **Engineering & builds**, select the task, accepted requirements version, registered repository, exact commits, and registered staging environment. Review the protected checks before requesting the build.
 3. Wait for the actual build and verification records. The supported profile checks the built file digests through HTTP, the configured heading text, and the configured local navigation link. Those checks do not establish every possible requirement in the document.
 4. In **Releases**, review the exact candidate, requirements version, build digest, and independent evidence. Record the explicit human release authorization for that version and target.
 5. Open the staged result after promotion is confirmed. Follow the details link and use **Check the preview** to exercise the built JavaScript. Source and build records retain the digests of the bytes that were promoted.
 
-Staging authorization does not accept the customer deliverable. Work remains in verification with customer acceptance pending until a human records the separate version-bound acceptance decision on the Board.
+Staging authorization does not accept the customer deliverable. Work remains in verification with customer acceptance pending until a human records the separate version-bound acceptance decision in **Tasks**.
 
 The preview listener uses `http://127.0.0.2:3004`, separate from the workspace origin and its cookies. It requires a short-lived ticket issued after workspace authorization, and checks current access for each asset request. The preview process does not receive human workspace session tokens. Candidate content is never rendered as application HTML under the Coform origin.
 

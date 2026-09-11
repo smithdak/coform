@@ -1,0 +1,99 @@
+{
+  "status": "passed",
+  "command": "pnpm check",
+  "log": "artifacts/ux-session-workspace-source-check.log",
+  "packageTestsPassed": 849,
+  "packageTestsSkipped": 7,
+  "setupChecksPassed": 3,
+  "totalChecksPassed": 852,
+  "strictTypecheckPackages": 16,
+  "buildPackages": 16,
+  "packages": [
+    {
+      "package": "@coform/contracts",
+      "passed": 34,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/persistence",
+      "passed": 7,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/workflows",
+      "passed": 11,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/harness",
+      "passed": 83,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/domain",
+      "passed": 180,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/delivery",
+      "passed": 38,
+      "skipped": 2
+    },
+    {
+      "package": "@coform/document-sync",
+      "passed": 36,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/runtime-api",
+      "passed": 6,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/workflow-worker",
+      "passed": 19,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/runner",
+      "passed": 38,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/delivery-worker",
+      "passed": 11,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/runtime-engineering",
+      "passed": 17,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/api",
+      "passed": 207,
+      "skipped": 5
+    },
+    {
+      "package": "@coform/web",
+      "passed": 144,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/realtime",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "package": "@coform/engineering-worker",
+      "passed": 17,
+      "skipped": 0
+    }
+  ],
+  "scope": "Terminal successful full source gate before bounded session CSS/markup review correction; final web confirmation covers that later batch.",
+  "limitations": [
+    "Seven environment-dependent checks skipped.",
+    "Existing Vite bundle-size warning remains.",
+    "Native process-group tests ran with isolated child-process permissions; no live provider turn."
+  ]
+}

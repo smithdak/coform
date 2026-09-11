@@ -6,7 +6,7 @@ This profile lets humans order existing work and inspect the exact accepted outc
 
 Create work and select its accepted business conditions first. For engineering or a direct build, select the accepted requirements input when creating the work. The current interface does not edit an existing work item's selected sources.
 
-From Board, open **Dependency plans**, then **Propose dependency change**. Choose the affected work and its prerequisites, explain the ordering, and review the complete proposed change before submitting. Another human can open the recorded revision and accept or reject it with a reason. The proposer may also record a separate decision if their current permissions permit it.
+From **Tasks**, open **Dependency plans**, then **Propose dependency change**. Choose the affected work and its prerequisites, explain the ordering, and review the complete proposed change before submitting. Another human can open the recorded revision and accept or reject it with a reason. The proposer may also record a separate decision if their current permissions permit it.
 
 The proposal is immutable. Acceptance checks every listed work revision, its accepted conditions, current source permissions, and the complete reachable scheduling graph, then applies all changes in one transaction. A stale or invalid change applies nothing. Plan acceptance preserves the selected business conditions and advances each affected work's plan revision. It does not make work Ready or begin execution.
 

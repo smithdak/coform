@@ -1,0 +1,453 @@
+{
+  "proof": "preview",
+  "status": "passed",
+  "startedAt": "2026-09-10T20:27:10.818Z",
+  "panels": [
+    {
+      "name": "work",
+      "background": [
+        238,
+        241,
+        237
+      ],
+      "mainBackground": [
+        250,
+        249,
+        246
+      ],
+      "headerBackground": [
+        227,
+        233,
+        226
+      ],
+      "borderLeft": {
+        "width": "1px",
+        "color": "rgb(164, 178, 166)"
+      },
+      "borderTop": {
+        "width": "0px",
+        "color": "rgb(210, 218, 210)"
+      },
+      "samples": [
+        {
+          "selector": ".work-detail-assignee",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "13px",
+          "contrast": 5.663890307708583
+        },
+        {
+          "selector": ".work-detail-facts dt",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "12px",
+          "contrast": 5.663890307708583
+        },
+        {
+          "selector": ".work-objective > summary",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "14px",
+          "contrast": 5.663890307708583
+        }
+      ],
+      "layout": "split",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "scrollWidth": 1440
+      },
+      "screenshot": "artifacts/screenshots/ux-panel-distinction-preview-work-desktop.png"
+    },
+    {
+      "name": "people",
+      "background": [
+        238,
+        241,
+        237
+      ],
+      "mainBackground": [
+        250,
+        249,
+        246
+      ],
+      "headerBackground": [
+        227,
+        233,
+        226
+      ],
+      "borderLeft": {
+        "width": "1px",
+        "color": "rgb(164, 178, 166)"
+      },
+      "borderTop": {
+        "width": "0px",
+        "color": "rgb(210, 218, 210)"
+      },
+      "samples": [
+        {
+          "selector": ".member-row > div > span",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "12px",
+          "contrast": 5.663890307708583
+        },
+        {
+          "selector": ".context-fineprint",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "12px",
+          "contrast": 5.663890307708583
+        },
+        {
+          "selector": ".context-prose",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "14px",
+          "contrast": 5.663890307708583
+        }
+      ],
+      "layout": "split",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "scrollWidth": 1440
+      },
+      "screenshot": "artifacts/screenshots/ux-panel-distinction-preview-people-desktop.png"
+    },
+    {
+      "name": "work",
+      "background": [
+        238,
+        241,
+        237
+      ],
+      "mainBackground": [
+        250,
+        249,
+        246
+      ],
+      "headerBackground": [
+        227,
+        233,
+        226
+      ],
+      "borderLeft": {
+        "width": "0px",
+        "color": "rgb(36, 39, 41)"
+      },
+      "borderTop": {
+        "width": "1px",
+        "color": "rgb(164, 178, 166)"
+      },
+      "samples": [
+        {
+          "selector": ".work-detail-assignee",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "13px",
+          "contrast": 5.663890307708583
+        },
+        {
+          "selector": ".work-detail-facts dt",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "12px",
+          "contrast": 5.663890307708583
+        },
+        {
+          "selector": ".work-objective > summary",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "14px",
+          "contrast": 5.663890307708583
+        }
+      ],
+      "layout": "stacked",
+      "viewport": {
+        "width": 960,
+        "height": 1000,
+        "scrollWidth": 960
+      },
+      "screenshot": "artifacts/screenshots/ux-panel-distinction-preview-work-stacked.png"
+    },
+    {
+      "name": "people",
+      "background": [
+        238,
+        241,
+        237
+      ],
+      "mainBackground": [
+        250,
+        249,
+        246
+      ],
+      "headerBackground": [
+        227,
+        233,
+        226
+      ],
+      "borderLeft": {
+        "width": "0px",
+        "color": "rgb(36, 39, 41)"
+      },
+      "borderTop": {
+        "width": "1px",
+        "color": "rgb(164, 178, 166)"
+      },
+      "samples": [
+        {
+          "selector": ".member-row > div > span",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "12px",
+          "contrast": 5.663890307708583
+        },
+        {
+          "selector": ".context-fineprint",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "12px",
+          "contrast": 5.663890307708583
+        },
+        {
+          "selector": ".context-prose",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "14px",
+          "contrast": 5.663890307708583
+        }
+      ],
+      "layout": "stacked",
+      "viewport": {
+        "width": 960,
+        "height": 1000,
+        "scrollWidth": 960
+      },
+      "screenshot": "artifacts/screenshots/ux-panel-distinction-preview-people-stacked.png"
+    },
+    {
+      "name": "work",
+      "background": [
+        238,
+        241,
+        237
+      ],
+      "mainBackground": [
+        250,
+        249,
+        246
+      ],
+      "headerBackground": [
+        227,
+        233,
+        226
+      ],
+      "borderLeft": {
+        "width": "1px",
+        "color": "rgb(164, 178, 166)"
+      },
+      "borderTop": {
+        "width": "0px",
+        "color": "rgb(210, 218, 210)"
+      },
+      "samples": [
+        {
+          "selector": ".work-detail-assignee",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "13px",
+          "contrast": 5.663890307708583
+        },
+        {
+          "selector": ".work-detail-facts dt",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "12px",
+          "contrast": 5.663890307708583
+        },
+        {
+          "selector": ".work-objective > summary",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "14px",
+          "contrast": 5.663890307708583
+        }
+      ],
+      "layout": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390
+      },
+      "screenshot": "artifacts/screenshots/ux-panel-distinction-preview-work-mobile.png"
+    },
+    {
+      "name": "people",
+      "background": [
+        238,
+        241,
+        237
+      ],
+      "mainBackground": [
+        250,
+        249,
+        246
+      ],
+      "headerBackground": [
+        227,
+        233,
+        226
+      ],
+      "borderLeft": {
+        "width": "1px",
+        "color": "rgb(164, 178, 166)"
+      },
+      "borderTop": {
+        "width": "0px",
+        "color": "rgb(210, 218, 210)"
+      },
+      "samples": [
+        {
+          "selector": ".member-row > div > span",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "13px",
+          "contrast": 5.663890307708583
+        },
+        {
+          "selector": ".context-fineprint",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "13px",
+          "contrast": 5.663890307708583
+        },
+        {
+          "selector": ".context-prose",
+          "textColor": "rgb(83, 98, 88)",
+          "background": [
+            238,
+            241,
+            237
+          ],
+          "fontSize": "14px",
+          "contrast": 5.663890307708583
+        }
+      ],
+      "layout": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390
+      },
+      "screenshot": "artifacts/screenshots/ux-panel-distinction-preview-people-mobile.png"
+    }
+  ],
+  "inbox": [
+    {
+      "viewport": "desktop",
+      "retainedInbox": true,
+      "selectedRow": true,
+      "closeFocusReturned": true,
+      "filterRetained": true
+    },
+    {
+      "viewport": "stacked",
+      "retainedInbox": true,
+      "selectedRow": true,
+      "closeFocusReturned": true,
+      "filterRetained": true
+    },
+    {
+      "viewport": "mobile",
+      "retainedInbox": true,
+      "selectedRow": true,
+      "closeFocusReturned": true,
+      "filterRetained": true
+    }
+  ],
+  "resize": {
+    "keyboardDelta": 16,
+    "pointerDelta": 40,
+    "resetWidth": 480
+  },
+  "errors": [],
+  "blockedWrites": [],
+  "temporaryLoginCreated": true,
+  "temporaryLoginClosed": true,
+  "domainWrites": 0,
+  "providerCommands": 0,
+  "beforeSha256": "a21af97510a7e3d2f091d17f28f2652ba2c525c4798b5a843471f96d86c46840",
+  "discussionAvailability": "No existing authorized document has an originating discussion; no data created",
+  "afterSha256": "a21af97510a7e3d2f091d17f28f2652ba2c525c4798b5a843471f96d86c46840",
+  "finishedAt": "2026-09-10T20:27:36.952Z"
+}

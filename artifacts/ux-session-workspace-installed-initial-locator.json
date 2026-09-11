@@ -1,0 +1,220 @@
+{
+  "recordedAt": "2026-09-11T13:51:02.279Z",
+  "origin": "http://127.0.0.1:3001",
+  "scope": "Installed session landing/sidebar/controls and compact Engineering & builds at desktop/mobile. Unsubmitted forms and existing records only; no domain writes or provider commands.",
+  "result": "failed",
+  "steps": [
+    {
+      "name": "My work desktop",
+      "landingDoesNotAutoSelect": true,
+      "sidebarSessionCount": 2
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-initial-locator-navigation-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-initial-locator-landing-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-initial-locator-chat-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-initial-locator-build-overview-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-initial-locator-build-request-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    },
+    {
+      "path": "artifacts/screenshots/ux-session-workspace-installed-initial-locator-build-result-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "layout": {
+        "width": 1440,
+        "height": 1000
+      },
+      "privateSessionContentMasked": true,
+      "privacyRedactionMechanism": "Temporary screenshot-only visibility:hidden preserves geometry without covering a foreground modal; styles automatically removed after capture."
+    }
+  ],
+  "measurements": [],
+  "measurementFailures": [],
+  "limitations": [
+    "Before/after authorized GETs are separate responses, not an atomic database snapshot.",
+    "Private native transcript, session title, and identifying details are masked in captures; no prompt or provider action is performed."
+  ],
+  "network": {
+    "authentication": [
+      {
+        "method": "POST",
+        "path": "/api/auth/session"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/auth/session"
+      }
+    ],
+    "blocked": [],
+    "errors": [],
+    "expectedAnonymousChecks": [
+      {
+        "method": "GET",
+        "path": "/api/session",
+        "status": 401
+      }
+    ]
+  },
+  "pageErrors": [],
+  "cleanup": {
+    "temporarySessionRevoked": true,
+    "browserClosed": true
+  },
+  "before": {
+    "hashes": {
+      "engagement": "e8c3ac7c783b84907089ffb0ddba305d1404dedba08056b073618d09b61bd044",
+      "inbox": "dd459cbb1254c83c98829e8f4f4b127804d18418cefce389b7ccc4783d7ce4ef",
+      "budget": "0c2082ad32e5893f790e007e7d51ab576932ad98a4b46ad79fa0f7551b39c28c",
+      "channels": "a7b7f53dc1ff10f21ab5aa7c604b89e3091fc184cf6e22516255d83e1ee7b674",
+      "sessions": "34a825b17a1645994b706793f408d6a9d63246de1e44f35e2dd055d861e76722"
+    },
+    "budget": {
+      "budget": {
+        "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+        "scope": {
+          "organizationId": "org-coform",
+          "workspaceId": "workspace-studio",
+          "clientId": "client-northstar",
+          "clientSpaceId": "space-northstar",
+          "engagementId": "eng-northstar"
+        },
+        "revision": 166,
+        "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+        "historicalUsage": "unmetered",
+        "currency": "USD",
+        "limitMinor": 0,
+        "reservedMinor": 0,
+        "observedMinor": 0,
+        "unknownUsage": false,
+        "runtimeLimitSeconds": 4500,
+        "reservedRuntimeSeconds": 0,
+        "consumedRuntimeSeconds": 4020,
+        "generationLimit": 30,
+        "reservedGenerations": 0,
+        "consumedGenerations": 29,
+        "concurrencyLimit": 2,
+        "activeReservations": 0
+      },
+      "availableRuntimeSeconds": 480,
+      "availableGenerations": 1,
+      "availableConcurrency": 2,
+      "unknownMoneyReservations": 0,
+      "activeLegacyHolds": 0
+    },
+    "taskCount": 56,
+    "artifactCount": 91,
+    "channelCount": 5,
+    "sessionCount": 2
+  },
+  "failedStep": "Engineering and builds desktop",
+  "failure": "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.engineering-overview-heading')\nExpected: visible\nError: strict mode violation: locator('.engineering-overview-heading') resolved to 2 elements:\n    1) <div class=\"engineering-overview-heading\">\u2026</div> aka locator('.engineering-overview-heading').first()\n    2) <div class=\"engineering-overview-heading\">\u2026</div> aka locator('section:nth-child(2) > .engineering-overview-heading')\n\nCall log:\n  - Expect \"toBeVisible\" locator('.engineering-overview-heading') with timeout 5000ms\n  - waiting for locator('.engineering-overview-heading')\n\n    at captureRawStack (/home/dakota/projects/coform/node_modules/.pnpm/playwright-core@1.63.0/node_modules/playwright-core/lib/coreBundle.js:8588:17)\n    at callMatcherAsStep (/home/dakota/projects/coform/node_modules/.pnpm/playwright@1.63.0/node_modules/playwright/lib/matchers/expect.js:13310:57)\n    at Object.toBeVisible (/home/dakota/projects/coform/node_modules/.pnpm/playwright@1.63.0/node_modules/playwright/lib/matchers/expect.js:13302:23)\n    at engineering (/tmp/coform-session-workspace-installed.cjs:126:63)\n    at async /tmp/coform-session-workspace-installed.cjs:164:29",
+  "after": {
+    "hashes": {
+      "engagement": "e8c3ac7c783b84907089ffb0ddba305d1404dedba08056b073618d09b61bd044",
+      "inbox": "dd459cbb1254c83c98829e8f4f4b127804d18418cefce389b7ccc4783d7ce4ef",
+      "budget": "0c2082ad32e5893f790e007e7d51ab576932ad98a4b46ad79fa0f7551b39c28c",
+      "channels": "a7b7f53dc1ff10f21ab5aa7c604b89e3091fc184cf6e22516255d83e1ee7b674",
+      "sessions": "34a825b17a1645994b706793f408d6a9d63246de1e44f35e2dd055d861e76722"
+    },
+    "budget": {
+      "budget": {
+        "id": "budget-23bea29c766146d7a6b93a18be57113c753078395231b151e2b214e8a7faf034",
+        "scope": {
+          "organizationId": "org-coform",
+          "workspaceId": "workspace-studio",
+          "clientId": "client-northstar",
+          "clientSpaceId": "space-northstar",
+          "engagementId": "eng-northstar"
+        },
+        "revision": 166,
+        "accountingStartedAt": "2026-09-09T15:44:02.433Z",
+        "historicalUsage": "unmetered",
+        "currency": "USD",
+        "limitMinor": 0,
+        "reservedMinor": 0,
+        "observedMinor": 0,
+        "unknownUsage": false,
+        "runtimeLimitSeconds": 4500,
+        "reservedRuntimeSeconds": 0,
+        "consumedRuntimeSeconds": 4020,
+        "generationLimit": 30,
+        "reservedGenerations": 0,
+        "consumedGenerations": 29,
+        "concurrencyLimit": 2,
+        "activeReservations": 0
+      },
+      "availableRuntimeSeconds": 480,
+      "availableGenerations": 1,
+      "availableConcurrency": 2,
+      "unknownMoneyReservations": 0,
+      "activeLegacyHolds": 0
+    },
+    "taskCount": 56,
+    "artifactCount": 91,
+    "channelCount": 5,
+    "sessionCount": 2
+  },
+  "recordsUnchanged": true
+}

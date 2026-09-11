@@ -1,0 +1,85 @@
+{
+  "checkedAt": "2026-09-10T21:44:04.108Z",
+  "before": "artifacts/ux-unified-workspace-installation-before.json",
+  "after": "artifacts/ux-unified-workspace-installation-after.json",
+  "hostBefore": "artifacts/ux-unified-workspace-host-before.json",
+  "hostAfter": "artifacts/ux-unified-workspace-host-after.json",
+  "image": "sha256:ea69210a7dd47cb62d8971b196305a962e0ce97005dc76575f0f4304ce233c2c",
+  "status": "passed",
+  "equalBeforeAfter": {
+    "budget": true,
+    "canonical": true,
+    "acceptedArtifact": true,
+    "historicalCanonicalRecord": true,
+    "retainedConfiguration": true,
+    "readiness": true,
+    "engineeringJobs": true,
+    "deliveryJobs": true,
+    "activeReleases": true
+  },
+  "api": {
+    "previousId": "dde8c6939232956d074f60d5cb0616a5d47978bafc74d93109547630644b2008",
+    "previousImage": "sha256:bd5361bd8799dcb83e950e95c82d30c610b259d746c8cba828361a86126e0d0b",
+    "service": "api",
+    "id": "9e17e1b6f73200345c50c4998693dab8868f72bfe5579ee049c4a340583dcd0f",
+    "image": "sha256:ea69210a7dd47cb62d8971b196305a962e0ce97005dc76575f0f4304ce233c2c",
+    "running": true,
+    "startedAt": "2026-09-10T21:42:21.595185015Z",
+    "mounts": [
+      {
+        "type": "volume",
+        "name": "coform_artifact-data",
+        "destination": "/app/data"
+      }
+    ]
+  },
+  "unchangedServices": [
+    "postgres",
+    "realtime",
+    "runner",
+    "temporal",
+    "workflow-worker"
+  ],
+  "nativeBridge": {
+    "checkedAt": "2026-09-10T21:33:08.495Z",
+    "unit": "coform-harness.service",
+    "MainPID": "2896077",
+    "ExecMainStartTimestampMonotonic": "1011687291418",
+    "ActiveState": "active",
+    "SubState": "running",
+    "configurationHashes": {
+      "data/harness/config.json": "ff4876cb9334dc948edaceef10f07c99d036765c4974b49ed7718353baf4cce9",
+      "data/harness/api.env": "f4af875de6e0303b4ecb8769cb1d9cf77881641945961bc8d54ebd88677ba35d"
+    },
+    "unitConfigurationSha256": "9ece06e38c8f43641ebf3b48775a6a8601ada347b6d48e364a3348a248ad42c4",
+    "providerStateSource": "/tmp/coform-unified-providers-after.json",
+    "providerState": [
+      {
+        "provider": "codex",
+        "status": "ready"
+      },
+      {
+        "provider": "claude",
+        "status": "sign-in-required"
+      }
+    ],
+    "previousPID": "2773700",
+    "currentPID": "2896077",
+    "sameProcess": false,
+    "intendedRestart": true,
+    "sameConfiguration": true,
+    "sameProviderState": true
+  },
+  "allowance": {
+    "revision": 166,
+    "remainingRuntimeSeconds": 480,
+    "remainingAttempts": 1,
+    "activeReservations": 0
+  },
+  "limitations": [
+    "The compared API reads are separate observations, not one database snapshot.",
+    "Only recorded canonical state, artifacts, configuration hashes, jobs, releases, container identities and native bridge process identity are proven preserved.",
+    "Image/source and served asset matching, browser continuity, pre-existing authentication sessions, and additional credential/configuration hashes require separate verification.",
+    "Snapshot operation counts describe the capture operations; API startup can perform existing idempotent initialization."
+  ]
+}

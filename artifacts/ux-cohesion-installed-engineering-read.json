@@ -1,0 +1,144 @@
+{
+  "startedAt": "2026-09-10T20:21:57.872Z",
+  "status": "passed",
+  "checks": [
+    {
+      "size": "desktop",
+      "loadedBuilds": 27,
+      "protectedChecks": 3,
+      "buildReadAndFocusReturn": true
+    },
+    {
+      "size": "desktop",
+      "loadedEngineeringJobs": 4,
+      "candidateState": "verifying",
+      "candidateOutcome": "confirmed",
+      "candidateReceiptRead": true
+    },
+    {
+      "size": "mobile",
+      "loadedBuilds": 27,
+      "protectedChecks": 3,
+      "buildReadAndFocusReturn": true
+    },
+    {
+      "size": "mobile",
+      "loadedEngineeringJobs": 4,
+      "candidateState": "verifying",
+      "candidateOutcome": "confirmed",
+      "candidateReceiptRead": true
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-engineering-build-result-desktop.png",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-engineering-protected-evidence-desktop.png",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-engineering-build-digests-desktop.png",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-engineering-candidate-desktop.png",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-engineering-candidate-receipt-desktop.png",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-engineering-build-result-mobile.png",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-engineering-protected-evidence-mobile.png",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-engineering-build-digests-mobile.png",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-engineering-candidate-mobile.png",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390
+    },
+    {
+      "path": "artifacts/screenshots/ux-cohesion-installed-engineering-candidate-receipt-mobile.png",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390
+    }
+  ],
+  "blockedWrites": [],
+  "errors": [],
+  "operations": {
+    "providerLogins": 0,
+    "domainWrites": 0,
+    "buildRequests": 0,
+    "integrationRequests": 0,
+    "stagingRequests": 0,
+    "previewTickets": 0,
+    "temporaryLoginCreated": true,
+    "temporaryLoginClosed": true
+  },
+  "limitations": [
+    "Read-only inspection of existing recorded builds, protected evidence and deterministic engineering candidates. No execution, integration, staging, preview, or acceptance gate is exercised."
+  ],
+  "before": {
+    "sha256": "fabb63fbfdb2b45241aeb9106a17da78ba6382f77fab2efb2a8ad1e189b807e9",
+    "budgetRevision": 166,
+    "availableRuntimeSeconds": 480,
+    "availableAttempts": 1,
+    "repositoryCount": 5,
+    "environmentCount": 5,
+    "deliveryJobs": 47,
+    "deliveryStatuses": {
+      "succeeded": 36,
+      "blocked": 11
+    },
+    "engineeringJobs": 4,
+    "engineeringStatuses": {
+      "verifying": 4
+    }
+  },
+  "after": {
+    "sha256": "fabb63fbfdb2b45241aeb9106a17da78ba6382f77fab2efb2a8ad1e189b807e9",
+    "budgetRevision": 166,
+    "availableRuntimeSeconds": 480,
+    "availableAttempts": 1,
+    "repositoryCount": 5,
+    "environmentCount": 5,
+    "deliveryJobs": 47,
+    "deliveryStatuses": {
+      "succeeded": 36,
+      "blocked": 11
+    },
+    "engineeringJobs": 4,
+    "engineeringStatuses": {
+      "verifying": 4
+    }
+  },
+  "finishedAt": "2026-09-10T20:22:05.466Z"
+}

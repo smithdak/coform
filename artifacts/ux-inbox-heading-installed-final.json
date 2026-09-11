@@ -1,0 +1,454 @@
+{
+  "recordedAt": "2026-09-10T20:12:58.344Z",
+  "origin": "http://127.0.0.1:3001",
+  "scope": "Installed seven-view title consolidation and Inbox task details at desktop/mobile, plus revised Inbox at actual native200%zoom; all domain writes denied except temporary authentication. No deep private-session content or provider execution is inspected.",
+  "headingChecks": [
+    {
+      "view": "inbox",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "label": "desktop"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Inbox"
+        }
+      ],
+      "layout": {
+        "width": 1440,
+        "height": 1000,
+        "scrollWidth": 1440
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-inbox-desktop.png"
+    },
+    {
+      "view": "overview",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "label": "desktop"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Overview"
+        }
+      ],
+      "layout": {
+        "width": 1440,
+        "height": 1000,
+        "scrollWidth": 1440
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-overview-desktop.png"
+    },
+    {
+      "view": "board",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "label": "desktop"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Tasks"
+        }
+      ],
+      "layout": {
+        "width": 1440,
+        "height": 1000,
+        "scrollWidth": 1440
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-board-desktop.png"
+    },
+    {
+      "view": "documents",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "label": "desktop"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Documents"
+        }
+      ],
+      "layout": {
+        "width": 1440,
+        "height": 1000,
+        "scrollWidth": 1440
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-documents-desktop.png"
+    },
+    {
+      "view": "conversation",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "label": "desktop"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "# general"
+        }
+      ],
+      "layout": {
+        "width": 1440,
+        "height": 1000,
+        "scrollWidth": 1440
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-conversation-desktop.png"
+    },
+    {
+      "view": "releases",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "label": "desktop"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Releases"
+        }
+      ],
+      "layout": {
+        "width": 1440,
+        "height": 1000,
+        "scrollWidth": 1440
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-releases-desktop.png"
+    },
+    {
+      "view": "code",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "label": "desktop"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Engineering & builds"
+        }
+      ],
+      "layout": {
+        "width": 1440,
+        "height": 1000,
+        "scrollWidth": 1440
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-code-desktop.png"
+    },
+    {
+      "view": "inbox",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "label": "mobile"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Inbox"
+        }
+      ],
+      "layout": {
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-inbox-mobile.png"
+    },
+    {
+      "view": "overview",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "label": "mobile"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Overview"
+        }
+      ],
+      "layout": {
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-overview-mobile.png"
+    },
+    {
+      "view": "board",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "label": "mobile"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Tasks"
+        }
+      ],
+      "layout": {
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-board-mobile.png"
+    },
+    {
+      "view": "documents",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "label": "mobile"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Documents"
+        }
+      ],
+      "layout": {
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-documents-mobile.png"
+    },
+    {
+      "view": "conversation",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "label": "mobile"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "# general"
+        }
+      ],
+      "layout": {
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-conversation-mobile.png"
+    },
+    {
+      "view": "releases",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "label": "mobile"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Releases"
+        }
+      ],
+      "layout": {
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-releases-mobile.png"
+    },
+    {
+      "view": "code",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "label": "mobile"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Engineering & builds"
+        }
+      ],
+      "layout": {
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-code-mobile.png"
+    },
+    {
+      "view": "inbox",
+      "viewport": {
+        "width": 720,
+        "height": 450,
+        "label": "zoom200"
+      },
+      "titles": [
+        {
+          "tag": "H1",
+          "id": "workspace-heading",
+          "title": "Inbox"
+        }
+      ],
+      "layout": {
+        "width": 720,
+        "height": 450,
+        "scrollWidth": 720
+      },
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-inbox-zoom200.png"
+    }
+  ],
+  "inboxDetails": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "label": "desktop"
+      },
+      "workId": "59563ea0-749a-48d1-8079-cae154d0efe1",
+      "objectiveSha256": "6a7001dc3c8d58b4086605a7f6edda24fde5c6b9408a5e6983af7dc6be97ba4e",
+      "objectiveShownImmediately": true,
+      "position": {
+        "x": 981,
+        "y": 361.28125,
+        "right": 1405,
+        "bottom": 384.375,
+        "visibleInViewport": true
+      },
+      "panelBounds": {
+        "x": 960,
+        "y": 106,
+        "width": 480,
+        "height": 894
+      },
+      "stayedInInbox": true,
+      "selectedRow": true,
+      "closeRestoredFocus": true,
+      "retainedFilter": "Needs action",
+      "personalReadProjectionUnchanged": true,
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-task-open-desktop.png"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "label": "mobile"
+      },
+      "workId": "59563ea0-749a-48d1-8079-cae154d0efe1",
+      "objectiveSha256": "6a7001dc3c8d58b4086605a7f6edda24fde5c6b9408a5e6983af7dc6be97ba4e",
+      "objectiveShownImmediately": true,
+      "position": {
+        "x": 21,
+        "y": 258.59375,
+        "right": 355,
+        "bottom": 304.78125,
+        "visibleInViewport": true
+      },
+      "panelBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "stayedInInbox": true,
+      "selectedRow": true,
+      "closeRestoredFocus": true,
+      "retainedFilter": "Needs action",
+      "personalReadProjectionUnchanged": true,
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-task-open-mobile.png"
+    },
+    {
+      "viewport": {
+        "width": 720,
+        "height": 450,
+        "label": "zoom200"
+      },
+      "workId": "59563ea0-749a-48d1-8079-cae154d0efe1",
+      "objectiveSha256": "6a7001dc3c8d58b4086605a7f6edda24fde5c6b9408a5e6983af7dc6be97ba4e",
+      "objectiveShownImmediately": true,
+      "position": {
+        "x": 21,
+        "y": 261.2890625,
+        "right": 692.5,
+        "bottom": 284.3828125,
+        "visibleInViewport": true
+      },
+      "panelBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 720,
+        "height": 450
+      },
+      "stayedInInbox": true,
+      "selectedRow": true,
+      "closeRestoredFocus": true,
+      "retainedFilter": "Needs action",
+      "personalReadProjectionUnchanged": true,
+      "screenshot": "artifacts/screenshots/ux-inbox-heading-final-task-open-zoom200.png"
+    }
+  ],
+  "nativeZoom": {
+    "before": {
+      "width": 1440,
+      "height": 900,
+      "devicePixelRatio": 1,
+      "visualViewportScale": 1
+    },
+    "mechanism": "Chromium settingsPrivate.setDefaultZoom(2)",
+    "after": {
+      "width": 720,
+      "height": 450,
+      "devicePixelRatio": 2,
+      "visualViewportScale": 1
+    }
+  },
+  "network": {
+    "authentication": [
+      {
+        "method": "POST",
+        "path": "/api/auth/session"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/auth/session"
+      }
+    ],
+    "blocked": [],
+    "errors": [],
+    "expectedAnonymousChecks": [
+      {
+        "method": "GET",
+        "path": "/api/session",
+        "status": 401
+      }
+    ]
+  },
+  "pageErrors": [],
+  "cleanup": {
+    "nativeZoomRestored": true,
+    "temporarySessionRevoked": true,
+    "browserClosed": true
+  },
+  "result": "passed"
+}

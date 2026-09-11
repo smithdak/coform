@@ -1,0 +1,20 @@
+{
+  "recordedAt": "2026-09-10T21:35:37.201881+00:00",
+  "fixtureProcessTerminal": true,
+  "fixtureSessionId": 84145,
+  "ports": [
+    {
+      "port": 3221,
+      "closed": true
+    },
+    {
+      "port": 3222,
+      "closed": true
+    }
+  ],
+  "temporaryAccessPath": "/tmp/coform-unified-access.json",
+  "accessFileRemoved": true,
+  "manualRemovalNeeded": false,
+  "browsers": "Each final sharing and consent owner reported all browser contexts closed. The separate anonymous readiness browser was explicitly closed.",
+  "installedServicesTouched": false
+}

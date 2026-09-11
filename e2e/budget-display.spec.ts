@@ -53,6 +53,7 @@ test('the real account projection appears read-only in Overview and work details
     await page.screenshot({ path: 'artifacts/screenshots/execution-allowance.png', fullPage: true });
 
     await page.locator('.work-table-row').first().click();
+    await page.getByRole('complementary', { name: 'Work details', exact: true }).getByText('Execution allowance', { exact: true }).click();
     const shared = page.getByRole('region', { name: 'Shared engagement allowance', exact: true });
     await expect(shared).toContainText('20m runtime allowance remaining');
     await expect(shared).toContainText('6 execution attempts remaining');

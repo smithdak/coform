@@ -2,15 +2,17 @@ import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { z } from 'zod';
-import { HarnessApprovalResponseSchema, HarnessCreateSessionSchema, HarnessPromptSchema, HarnessSessionUpdateSchema, ScopeSchema, type HarnessApproval, type HarnessLogin, type HarnessProvider, type Scope } from '@coform/contracts';
+import { HarnessApprovalResponseSchema, HarnessBranchesSchema, HarnessCreateSessionSchema, HarnessPromptSchema, HarnessSessionUpdateSchema, HarnessWorkProgressSchema, ScopeSchema, type HarnessApproval, type HarnessBranches, type HarnessLogin, type HarnessProvider, type HarnessWorkProgress, type Scope } from '@coform/contracts';
 import { codexProvider } from './codex.js';
 import { claudeProvider } from './claude.js';
 import { nativeEnvironment, object } from './process.js';
 import { fingerprint, HarnessStore, sameScope, type Receipt, type SessionRecord } from './store.js';
 import { HarnessError, type BridgeRequest, type ExecutionReceipt, type HarnessConfiguration, type NativeApproval, type NativeEvent, type NativeProvider } from './types.js';
-import { ensureWorkspace, planWorkspace } from './workspace.js';
+import { ensureWorkspace, planWorkspace, workspaceBranches } from './workspace.js';
+import { workProgressReport } from './work-progress.js';
+import { controlsFor, validateControls } from './controls.js';
 
-const TurnBody = HarnessPromptSchema.extend({ execution: z.object({ attemptId: z.string().min(1), deadlineAt: z.string().datetime() }).strict() });
+const TurnBody = HarnessPromptSchema.extend({ execution: z.object({ attemptId: z.string().min(1), deadlineAt: z.string().datetime(), workSharing: z.object({ shareResults: z.boolean() }).strict().optional() }).strict() });
 const RequestSchema = z.object({ actorId: z.string().min(1).max(200), scope: ScopeSchema, method: z.enum(['GET', 'POST', 'PATCH', 'DELETE']), path: z.string().startsWith('/').max(1000), body: z.unknown().optional(), idempotencyKey: z.string().min(1).max(240).optional() }).strict();
 type ActiveTurn = { controller: AbortController; promise: Promise<void>; approvals: Map<string, (answer: { decision: 'approve' | 'deny'; answers?: Record<string, string[]> }) => void> };
 type LoginRun = { state: HarnessLogin; cancel: () => Promise<void>; code?: (code: string) => Promise<void>; expires: ReturnType<typeof setTimeout> };
@@ -20,13 +22,104 @@ export async function createHarness(configuration: HarnessConfiguration, depende
   providers?: Record<HarnessProvider, NativeProvider>;
   authority?: (request: BridgeRequest, receipt: ExecutionReceipt) => Promise<void>;
   reportStopped?: (receipt: ExecutionReceipt) => Promise<void>;
-  createWorkspace?: (project: HarnessConfiguration['projects'][number], path: string) => Promise<void>;
+  reportWorkProgress?: (report: HarnessWorkProgress) => Promise<void>;
+  createWorkspace?: (project: HarnessConfiguration['projects'][number], path: string, selection?: { branch: string; baseCommit: string }) => Promise<void>;
+  readBranches?: (project: HarnessConfiguration['projects'][number]) => Promise<HarnessBranches>;
 } = {}) {
   const store = new HarnessStore(configuration.directory); await store.initialize();
   const providers = dependencies.providers ?? { codex: codexProvider, claude: claudeProvider };
   const active = new Map<string, ActiveTurn>();
+  const sharingSessions = new Map<string, BridgeRequest>();
+  const sharingInFlight = new Map<string, Promise<void>>();
+  const terminalReports = new Set<Promise<void>>();
+  for (const pending of await store.pendingWorkSessions()) sharingSessions.set(pending.sessionId, { actorId: pending.actorId, scope: pending.scope, method: 'GET', path: `/sessions/${pending.sessionId}` });
+  async function sendWorkProgress(report: HarnessWorkProgress) {
+    if (dependencies.reportWorkProgress) return dependencies.reportWorkProgress(report);
+    if (!configuration.authority) throw new Error('Task sharing is not configured.');
+    const response = await fetch(new URL(`/api/internal/harness/attempts/${encodeURIComponent(report.attemptId)}/progress`, configuration.authority.url), { method: 'POST', headers: { Authorization: `Bearer ${configuration.authority.token}`, 'Content-Type': 'application/json', 'Idempotency-Key': `work:${report.attemptId}:${report.sequence}` }, body: JSON.stringify(report), signal: AbortSignal.timeout(2500) });
+    if (!response.ok) throw Object.assign(new Error('The task update could not be confirmed.'), { permanent: [400, 403, 404, 409, 413].includes(response.status) });
+  }
+  async function flushWorkReports(request: BridgeRequest, sessionId: string) {
+    const existing = sharingInFlight.get(sessionId); if (existing) return existing;
+    const operation = (async () => {
+      const attempted = new Set<string>();
+      // A terminal record can replace a running report while its request is in
+      // flight. Drain those newer sequences without retrying a failed sequence.
+      while (true) {
+        const record = await store.load(sessionId, request.actorId, request.scope);
+        const reports = Object.values(record.pendingWorkReports ?? {}).filter(pending => !pending.blocked && !attempted.has(JSON.stringify([pending.report.attemptId, pending.report.sequence])));
+        if (!reports.length) break;
+        for (const pending of reports) {
+          const report = HarnessWorkProgressSchema.parse(pending.report);
+          attempted.add(JSON.stringify([report.attemptId, report.sequence]));
+          try {
+            // Terminal results cannot outrun the original immutable stop receipt.
+            if (['completed', 'failed', 'interrupted'].includes(report.phase)) {
+              const receipt = record.executionReceipts.find(value => value.attemptId === report.attemptId && value.turnId === report.turnId);
+              if (!receipt || receipt.status !== 'stopped') throw new Error('The native stop is not confirmed.');
+              await reportStopped(receipt);
+            }
+            await sendWorkProgress(report);
+            await store.exclusive(sessionId, async () => {
+              const latest = await store.load(sessionId, request.actorId, request.scope);
+              if (latest.pendingWorkReports?.[report.attemptId]?.report.sequence === report.sequence) {
+                delete latest.pendingWorkReports[report.attemptId]; await store.save(latest);
+              }
+            });
+          } catch (error) {
+            if (error && typeof error === 'object' && 'permanent' in error && error.permanent) await store.exclusive(sessionId, async () => {
+              const latest = await store.load(sessionId, request.actorId, request.scope);
+              const retained = latest.pendingWorkReports?.[report.attemptId];
+              if (retained?.report.sequence === report.sequence) {
+                retained.blocked = true;
+                await store.append(latest, { kind: 'status', turnId: report.turnId, title: 'Task sharing unavailable', text: 'This update could not be shared with the linked task. Review the task link in Session details before continuing.', operation: 'event' });
+              }
+            });
+          }
+        }
+      }
+      await store.exclusive(sessionId, async () => {
+        const latest = await store.load(sessionId, request.actorId, request.scope);
+        if (!Object.values(latest.pendingWorkReports ?? {}).some(value => !value.blocked)) sharingSessions.delete(sessionId);
+      });
+    })();
+    sharingInFlight.set(sessionId, operation);
+    try { await operation; } finally { if (sharingInFlight.get(sessionId) === operation) sharingInFlight.delete(sessionId); }
+  }
+  async function shareWorkProgress(request: BridgeRequest, sessionId: string, receipt: ExecutionReceipt, phase: HarnessWorkProgress['phase']) {
+    try {
+      const queued = await store.exclusive(sessionId, async () => {
+        const record = await store.load(sessionId, request.actorId, request.scope);
+        const sharing = record.workSharing?.[receipt.attemptId]; if (!sharing) return;
+        if (['running', 'waiting-approval'].includes(phase) && (record.session.currentTurnId !== receipt.turnId || record.session.status !== phase)) return;
+        const existing = record.pendingWorkReports?.[receipt.attemptId]?.report;
+        if (existing && ['completed', 'failed', 'interrupted', 'unconfirmed'].includes(existing.phase) && !['completed', 'failed', 'interrupted', 'unconfirmed'].includes(phase)) return;
+        const report = workProgressReport(record.session, receipt, phase, phase === 'completed' && sharing.shareResults ? await store.events(sessionId) : [], sharing.shareResults);
+        record.pendingWorkReports ??= {};
+        record.pendingWorkReports[receipt.attemptId] = { report };
+        await store.save(record);
+        sharingSessions.set(sessionId, request);
+        return true;
+      });
+      if (queued) void flushWorkReports(request, sessionId).catch(() => {});
+    } catch { /* Sharing recovery never retries a native turn or changes its outcome. */ }
+  }
+  const sharingRetry = setInterval(() => { for (const [sessionId, request] of sharingSessions) void flushWorkReports(request, sessionId).catch(() => {}); }, 10_000);
+  sharingRetry.unref();
   const logins = new Map<string, LoginRun>();
   const connectionCache = new Map<string, { checkedAt: number; value: Awaited<ReturnType<NativeProvider['status']>> }>();
+  const branchCache = new Map<string, { checkedAt: number; value: HarnessBranches }>();
+  async function cancelLogin(key: string, login: LoginRun, message = 'Sign-in cancelled. Start provider sign-in again when you are ready.') {
+    clearTimeout(login.expires);
+    if (login.state.status !== 'waiting') return;
+    await login.cancel();
+    // Completion can arrive while native cancellation is being acknowledged.
+    // Keep that result, and never retain an expired link or code after a stop.
+    if (login.state.status === 'waiting' || login.state.status === 'cancelled') {
+      login.state = { id: login.state.id, provider: login.state.provider, status: 'cancelled', message };
+    }
+    connectionCache.delete(key);
+  }
   const profile = async (actorId: string, provider: HarnessProvider) => { const path = join(configuration.directory, 'profiles', fingerprint(actorId), provider); await mkdir(path, { recursive: true, mode: 0o700 }); return path; };
   const binary = (provider: HarnessProvider) => configuration.binaries?.[provider] ?? provider;
   async function authorized(request: BridgeRequest, receipt: ExecutionReceipt) {
@@ -50,6 +143,13 @@ export async function createHarness(configuration: HarnessConfiguration, depende
     const value = await providers[provider].status({ binary: binary(provider), profilePath: await profile(actorId, provider) });
     connectionCache.set(key, { checkedAt: Date.now(), value }); return value;
   }
+  async function branches(project: HarnessConfiguration['projects'][number], fresh = false) {
+    const key = fingerprint([project.id, project.rootPath, project.scope]), cached = branchCache.get(key);
+    if (!fresh && cached && Date.now() - cached.checkedAt < 5000) return cached.value;
+    const value = HarnessBranchesSchema.parse(dependencies.readBranches ? await dependencies.readBranches(project) : await workspaceBranches(project.rootPath, project.id, {}));
+    if (value.projectId !== project.id) throw new HarnessError(409, 'PROJECT_UNAVAILABLE', 'The branch catalog does not match this project.');
+    branchCache.set(key, { checkedAt: Date.now(), value }); return value;
+  }
   async function emit(request: BridgeRequest, id: string, event: NativeEvent) {
     await store.exclusive(id, async () => { const record = await store.load(id, request.actorId, request.scope); await store.append(record, event); });
   }
@@ -68,6 +168,8 @@ export async function createHarness(configuration: HarnessConfiguration, depende
         record.approvals.push(approval); record.session.status = 'waiting-approval'; record.session.revision++;
         await store.append(record, { kind: 'approval', turnId, itemId: approval.id, title: approval.title, text: approval.description, data: input.data, status: 'pending', operation: 'event' });
       });
+      const held = (await store.load(id, request.actorId, request.scope)).executionReceipts.find(item => item.turnId === turnId);
+      if (held) await shareWorkProgress(request, id, held, 'waiting-approval');
       const answer = await answered;
       if (answer.decision === 'approve') {
         const record = await store.load(id, request.actorId, request.scope);
@@ -89,12 +191,19 @@ export async function createHarness(configuration: HarnessConfiguration, depende
       if (controller.signal.aborted) throw new Error('This turn was stopped before dispatch.');
       const ready = await connection(request.actorId, initial.session.provider, true);
       if (ready.status !== 'ready') throw new HarnessError(409, 'SUBSCRIPTION_REQUIRED', ready.message ?? 'Connect the selected subscription before starting this turn.');
+      validateControls(ready, initial.session);
+      const advertisedModel = initial.session.model && initial.session.model !== 'default' ? ready.models.find(model => model.id === initial.session.model) : ready.models.find(model => model.isDefault || model.id === 'default');
+      const nativeSession = { ...initial.session,
+        ...((!initial.session.model || initial.session.model === 'default') && advertisedModel ? { model: advertisedModel.id } : {}),
+        ...(initial.session.reasoningEffort === 'default' && advertisedModel?.defaultReasoningEffort ? { reasoningEffort: advertisedModel.defaultReasoningEffort } : {}),
+      };
       await authorized(request, receipt);
       if (controller.signal.aborted) throw new Error('This turn was stopped before dispatch.');
       await store.exclusive(id, async () => {
         const record = await store.load(id, request.actorId, request.scope);
         record.executionReceipts.find(item => item.turnId === turnId)!.status = 'running'; await store.save(record);
       });
+      await shareWorkProgress(request, id, receipt, 'running');
       let checking = false;
       heartbeat = setInterval(() => {
         if (checking) return; checking = true;
@@ -106,7 +215,7 @@ export async function createHarness(configuration: HarnessConfiguration, depende
       started = true; stopped = false;
       try {
         await providers[initial.session.provider].run({
-          session: initial.session, turnId, text, deadlineAt: receipt.deadlineAt, cwd: initial.workspacePath, profilePath, binary: binary(initial.session.provider), signal: controller.signal,
+          session: nativeSession, turnId, text, deadlineAt: receipt.deadlineAt, cwd: initial.workspacePath, profilePath, binary: binary(initial.session.provider), signal: controller.signal,
           emit: event => emit(request, id, event),
           onSession: providerSessionId => store.exclusive(id, async () => { const record = await store.load(id, request.actorId, request.scope); record.session.providerSessionId = providerSessionId; await store.save(record); }),
           approve: input => requestApproval(request, id, turnId, input),
@@ -128,12 +237,33 @@ export async function createHarness(configuration: HarnessConfiguration, depende
         else delete record.session.error;
         delete record.session.currentTurnId; record.session.revision++;
         for (const approval of record.approvals) if (approval.turnId === turnId && approval.status === 'pending') { approval.status = 'expired'; approval.revision++; }
+        const sharing = record.workSharing?.[terminal.attemptId];
+        if (sharing) {
+          const phase = !stopped ? 'unconfirmed' : failure ? controller.signal.aborted ? 'interrupted' : 'failed' : 'completed';
+          const report = workProgressReport({ ...record.session, lastSequence: record.session.lastSequence + 1 }, terminal, phase, phase === 'completed' && sharing.shareResults ? await store.events(id) : [], sharing.shareResults);
+          record.pendingWorkReports ??= {};
+          record.pendingWorkReports[terminal.attemptId] = { report };
+        }
+        // The terminal event, exact stop receipt, and pending task update share
+        // one durable append intent before any external acknowledgement.
         await store.append(record, { kind: failure ? 'error' : 'status', turnId, title: failure ? controller.signal.aborted ? 'Session stopped' : 'Turn failed' : 'Turn completed', text: failure ? record.session.error! : 'The native agent completed this turn.', data: { nativeProcessStarted: started, stopConfirmed: stopped }, status: failure ? controller.signal.aborted ? 'cancelled' : 'failed' : 'completed', operation: 'event' });
+        if (sharing) sharingSessions.set(id, request);
         terminalReceipt = terminal;
       });
-      if (terminalReceipt?.status === 'stopped') {
-        try { await reportStopped(terminalReceipt); }
-        catch { await emit(request, id, { kind: 'status', turnId, title: 'Allowance refresh pending', text: 'The native process stopped. Its allowance receipt is retained; the API has not yet acknowledged it.', operation: 'event' }); }
+      // Local execution is over. A slow report must not keep an idle session
+      // in the active registry or reject an already admitted next prompt.
+      if (active.get(id)?.controller === controller) active.delete(id);
+      if (terminalReceipt) {
+        const receipt = terminalReceipt;
+        const reporting = (async () => {
+          if (receipt.status === 'stopped') {
+            try { await reportStopped(receipt); }
+            catch { await emit(request, id, { kind: 'status', turnId, title: 'Allowance refresh pending', text: 'The native process stopped. Its allowance receipt is retained; the API has not yet acknowledged it.', operation: 'event' }); }
+          }
+          if (sharingSessions.has(id)) await flushWorkReports(request, id);
+        })().catch(() => {});
+        terminalReports.add(reporting);
+        void reporting.finally(() => terminalReports.delete(reporting));
       }
     }
   }
@@ -156,6 +286,11 @@ export async function createHarness(configuration: HarnessConfiguration, depende
     const digest = fingerprint(request.body ?? null);
     const projects = configuration.projects.filter(project => sameScope(project.scope, request.scope));
     if (parts[0] === 'catalog' && request.method === 'GET') return { status: 200, body: { available: true, projects: projects.map(({ id, name }) => ({ id, name, description: 'Each session uses a separate checkout.' })), connections: await Promise.all((['codex', 'claude'] as const).map(provider => connection(request.actorId, provider))) } };
+    if (parts[0] === 'projects' && parts[1] && parts[2] === 'branches' && parts.length === 3 && request.method === 'GET') {
+      const project = projects.find(project => project.id === parts[1]);
+      if (!project) throw new HarnessError(403, 'PROJECT_UNAVAILABLE', 'This project is not connected to the selected client space.');
+      return { status: 200, body: await branches(project) };
+    }
     if (parts[0] === 'connections') {
       const provider = z.enum(['codex', 'claude']).parse(parts[1]);
       if (parts[2] !== 'login') throw new HarnessError(404, 'NOT_FOUND', 'This connection action is unavailable.');
@@ -180,20 +315,28 @@ export async function createHarness(configuration: HarnessConfiguration, depende
         const uncertain: HarnessLogin = { id: previous?.state.id ?? `login-${command.slice(0, 32)}`, provider, status: 'failed', message: 'The previous sign-in action has an unconfirmed outcome. Refresh the connection before starting another explicit sign-in action.' };
         await rememberLogin(uncertain);
         if (request.method === 'DELETE') {
-          if (previous) { clearTimeout(previous.expires); await previous.cancel(); previous.state = { ...previous.state, status: 'cancelled' }; }
+          if (previous) await cancelLogin(key, previous);
           return rememberLogin(previous?.state ?? { id: uncertain.id, provider, status: 'cancelled' });
         }
         if (code) { await previous!.code!(code); return rememberLogin(previous!.state); }
         if (previous) clearTimeout(previous.expires);
         let observed: HarnessLogin | undefined, current: LoginRun | undefined;
         const login = await providers[provider].login({ binary: binary(provider), profilePath: await profile(request.actorId, provider), onUpdate: state => {
-          observed = state;
-          if (current && logins.get(key) === current) current.state = state;
+          if (!observed || observed.status === 'waiting') observed = state;
+          if (current && logins.get(key) === current && current.state.status === 'waiting') {
+            current.state = state;
+            if (state.status !== 'waiting') clearTimeout(current.expires);
+          }
           connectionCache.delete(key);
         } });
-        const expires = setTimeout(() => { void login.cancel().catch(() => { if (current) current.state = uncertain; }); }, 10 * 60_000);
+        const expires = setTimeout(() => {
+          void store.exclusive(`login:${key}`, async () => {
+            if (current && logins.get(key) === current) await cancelLogin(key, current, 'This sign-in expired. Start provider sign-in again.');
+          }).catch(() => { if (current?.state.status === 'waiting') current.state = { ...uncertain, id: current.state.id }; });
+        }, 10 * 60_000);
         current = { state: observed ?? login.initial, cancel: login.cancel, ...(login.code ? { code: login.code } : {}), expires };
         logins.set(key, current);
+        if (current.state.status !== 'waiting') clearTimeout(expires);
         return rememberLogin(current.state);
       });
     }
@@ -215,15 +358,22 @@ export async function createHarness(configuration: HarnessConfiguration, depende
         await mkdir(join(configuration.directory, 'worktrees', fingerprint(request.actorId)), { recursive: true, mode: 0o700 });
         let creation = await store.creation(key, digest);
         if (!creation) {
+          if ((body.branch === undefined) !== (body.baseCommit === undefined)) throw new HarnessError(400, 'BRANCH_REQUIRED', 'Choose a branch and its exact reviewed commit together.');
+          const selection = body.branch && body.baseCommit ? { branch: body.branch, baseCommit: body.baseCommit } : undefined;
+          if (selection) {
+            const current = await branches(project, true);
+            if (!current.branches.some(branch => branch.name === selection.branch && branch.commit === selection.baseCommit)) throw new HarnessError(409, 'BRANCH_CHANGED', 'The selected branch changed. Refresh and review its current commit before creating the session.');
+          }
+          validateControls(await connection(request.actorId, provider), body);
           const now = new Date().toISOString();
-          const record: SessionRecord = { session: { id, scope: request.scope, ownerId: request.actorId, title: body.title, provider, connectionId: body.connectionId, projectId: body.projectId, ...(body.model ? { model: body.model } : {}), status: 'idle', revision: 1, createdAt: now, updatedAt: now, lastSequence: 0 }, workspacePath, approvals: [], executionReceipts: [] };
+          const workspace = dependencies.createWorkspace ? undefined : await planWorkspace(project.rootPath, workspacePath, nativeEnvironment(await profile(request.actorId, provider), provider), undefined, selection);
+          const record: SessionRecord = { session: { id, scope: request.scope, ownerId: request.actorId, title: body.title, provider, connectionId: body.connectionId, projectId: body.projectId, ...controlsFor({}, body), ...(selection ? selection : workspace ? { baseCommit: workspace.baseCommit } : {}), status: 'idle', revision: 1, createdAt: now, updatedAt: now, lastSequence: 0 }, workspacePath, approvals: [], executionReceipts: [] };
           remember(record, key, digest, { session: record.session }, 201);
-          const workspace = dependencies.createWorkspace ? undefined : await planWorkspace(project.rootPath, workspacePath, nativeEnvironment(await profile(request.actorId, provider), provider));
           creation = { digest, projectRootPath: project.rootPath, record, ...(workspace ? { workspace } : {}) };
           await store.saveCreation(key, creation);
         }
         if (creation.projectRootPath !== project.rootPath || creation.record.workspacePath !== workspacePath || creation.record.session.id !== id || creation.record.session.ownerId !== request.actorId || !sameScope(creation.record.session.scope, request.scope) || Boolean(creation.workspace) === Boolean(dependencies.createWorkspace)) throw new HarnessError(409, 'CREATION_CONFIGURATION_CHANGED', 'The original session creation no longer matches this project configuration. Restore its original binding before retrying.');
-        if (dependencies.createWorkspace) await dependencies.createWorkspace(project, workspacePath);
+        if (dependencies.createWorkspace) await dependencies.createWorkspace(project, workspacePath, creation.record.session.branch && creation.record.session.baseCommit ? { branch: creation.record.session.branch, baseCommit: creation.record.session.baseCommit } : undefined);
         else await ensureWorkspace(creation.workspace!, nativeEnvironment(await profile(request.actorId, provider), provider));
         const record = creation.record;
         const receipt = checkReceipt(record, key, digest)!; await store.save(record);
@@ -245,6 +395,16 @@ export async function createHarness(configuration: HarnessConfiguration, depende
       });
     }
     const key = commandKey(request);
+    if (parts[2] === 'approvals' && parts[3] && request.method === 'POST') {
+      // The authority API can be inspecting this session while holding its own
+      // engagement lock. Never call it while holding the session's file lock.
+      const current = await store.load(id, request.actorId, request.scope);
+      if (!checkReceipt(current, key, digest)) {
+        const approval = current.approvals.find(value => value.id === parts[3]);
+        const receipt = current.executionReceipts.find(value => value.turnId === approval?.turnId);
+        if (receipt) await authorized(request, receipt);
+      }
+    }
     let launch: { turnId: string; text: string; controller: AbortController } | undefined;
     let interrupt: ActiveTurn | undefined;
     let answer: { active: ActiveTurn; id: string; decision: 'approve' | 'deny'; answers?: Record<string, string[]> } | undefined;
@@ -265,11 +425,15 @@ export async function createHarness(configuration: HarnessConfiguration, depende
         if (record.executionReceipts.some(receipt => receipt.status === 'uncertain' && Date.parse(receipt.deadlineAt) > Date.now())) throw new HarnessError(409, 'STOP_UNCONFIRMED', 'The previous native run has not confirmed that it stopped. Its execution deadline is still active.');
         if (record.executionReceipts.some(receipt => receipt.attemptId === body.execution.attemptId)) throw new HarnessError(409, 'ATTEMPT_ALREADY_USED', 'This execution attempt is already attached to a turn.');
         if (Date.parse(body.execution.deadlineAt) <= Date.now() || Date.parse(body.execution.deadlineAt) > Date.now() + 3_601_000) throw new HarnessError(400, 'INVALID_DEADLINE', 'The turn needs a current, bounded execution deadline.');
+        const controls = controlsFor(record.session, body);
+        validateControls(await connection(request.actorId, record.session.provider), controls);
+        Object.assign(record.session, controls);
         const turnId = randomUUID();
         record.session.currentTurnId = turnId; record.session.status = 'running'; record.session.revision++; delete record.session.error;
-        record.executionReceipts.push({ turnId, ...body.execution, status: 'not-started' });
+        record.executionReceipts.push({ turnId, attemptId: body.execution.attemptId, deadlineAt: body.execution.deadlineAt, status: 'not-started' });
+        if (body.execution.workSharing) { record.workSharing ??= {}; record.workSharing[body.execution.attemptId] = body.execution.workSharing; }
         const receipt = remember(record, key, digest, { session: record.session, turnId }, 202);
-        await store.append(record, { turnId, itemId: turnId, kind: 'user', title: 'You', text: body.text, operation: 'event', status: 'completed' });
+        await store.append(record, { turnId, itemId: turnId, kind: 'user', title: 'You', text: body.text, data: { controls }, operation: 'event', status: 'completed' });
         launch = { turnId, text: body.text, controller: new AbortController() };
         return { body: receipt.response, status: receipt.status };
       }
@@ -285,7 +449,6 @@ export async function createHarness(configuration: HarnessConfiguration, depende
         revision(approval.revision, body.expectedRevision);
         const running = active.get(id), execution = record.executionReceipts.find(item => item.turnId === approval.turnId);
         if (!running || running.controller.signal.aborted || !running.approvals.has(approval.id) || !execution) throw new HarnessError(409, 'APPROVAL_EXPIRED', 'The native request is no longer active.');
-        await authorized(request, execution);
         approval.status = body.decision === 'approve' ? 'approved' : 'denied'; approval.revision++;
         record.session.status = record.approvals.some(item => item.status === 'pending') ? 'waiting-approval' : 'running'; record.session.revision++;
         const receipt = remember(record, key, digest, { approval, session: record.session });
@@ -304,12 +467,18 @@ export async function createHarness(configuration: HarnessConfiguration, depende
       }).finally(() => { if (active.get(id) === running) active.delete(id); });
     }
     if (interrupt) interrupt.controller.abort(new Error('Stopped by the session owner.'));
-    if (answer) answer.active.approvals.get(answer.id)?.({ decision: answer.decision, ...(answer.answers ? { answers: answer.answers } : {}) });
+    if (answer) {
+      answer.active.approvals.get(answer.id)?.({ decision: answer.decision, ...(answer.answers ? { answers: answer.answers } : {}) });
+      const record = await store.load(id, request.actorId, request.scope);
+      const receipt = record.executionReceipts.find(value => value.turnId === record.session.currentTurnId);
+      if (receipt) await shareWorkProgress(request, id, receipt, record.session.status === 'waiting-approval' ? 'waiting-approval' : 'running');
+    }
     return result;
   }
+  for (const [sessionId, request] of sharingSessions) void flushWorkReports(request, sessionId).catch(() => {});
   return {
     dispatch,
-    async close() { for (const turn of active.values()) turn.controller.abort(); await Promise.all([...active.values()].map(turn => turn.promise)); for (const login of logins.values()) { clearTimeout(login.expires); await login.cancel(); } },
+    async close() { clearInterval(sharingRetry); for (const turn of active.values()) turn.controller.abort(); await Promise.all([...active.values()].map(turn => turn.promise)); await Promise.allSettled([...terminalReports]); await Promise.allSettled([...sharingInFlight.values()]); for (const [key, login] of logins) await store.exclusive(`login:${key}`, () => cancelLogin(key, login)); },
     store,
   };
 }
