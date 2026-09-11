@@ -1,11 +1,62 @@
 # Coform — Shared Workspace and Delivery Architecture
 
+[Documentation](docs/README.md) · [Current status](docs/implementation-status.md) · [Product brief](PRODUCT.md) · [Design system](DESIGN.md)
+
+<details>
+<summary><strong>On this page</strong></summary>
+
+- [1. Product decision](#1-product-decision)
+- [2. Product boundaries and success measures](#2-product-boundaries-and-success-measures)
+- [3. Complete product surface](#3-complete-product-surface)
+- [4. Shared workspace experience](#4-shared-workspace-experience)
+- [5. Example end-to-end engagement](#5-example-end-to-end-engagement)
+- [6. Architectural shape](#6-architectural-shape)
+- [7. Technology baseline and rationale](#7-technology-baseline-and-rationale)
+- [8. Domain model and ownership](#8-domain-model-and-ownership)
+- [9. Work graph and context](#9-work-graph-and-context)
+- [10. Agent organization and scheduling](#10-agent-organization-and-scheduling)
+- [11. Durable execution and reconciliation](#11-durable-execution-and-reconciliation)
+- [12. Runtime and provider strategy](#12-runtime-and-provider-strategy)
+- [13. Execution contracts](#13-execution-contracts)
+- [14. Isolation, tools, and authority](#14-isolation-tools-and-authority)
+- [15. Client environments and platform packs](#15-client-environments-and-platform-packs)
+- [16. Connector consistency](#16-connector-consistency)
+- [17. Privacy and retention](#17-privacy-and-retention)
+- [18. Verification and evidence](#18-verification-and-evidence)
+- [19. Evaluation and improvement](#19-evaluation-and-improvement)
+- [20. Cost, scheduling, and commercial model](#20-cost-scheduling-and-commercial-model)
+- [21. Deployment and operations](#21-deployment-and-operations)
+- [22. Repository organization](#22-repository-organization)
+- [23. Engineering methodology](#23-engineering-methodology)
+- [24. Implementation sequence and acceptance gates](#24-implementation-sequence-and-acceptance-gates)
+- [25. Required failure scenarios](#25-required-failure-scenarios)
+- [26. Decisions deliberately left to implementation evidence](#26-decisions-deliberately-left-to-implementation-evidence)
+- [27. Design review outcome](#27-design-review-outcome)
+
+</details>
+
+> [!NOTE]
+> **Design snapshot · 9 September 2026.** This document defines the intended product and its acceptance gates. Use [implementation status](docs/implementation-status.md) for current capabilities and verification; dated technology selections below remain part of the design record.
+
+| Reading path | Sections |
+| :--- | :--- |
+| Understand the product | [Product decision](#1-product-decision) · [Product surface](#3-complete-product-surface) · [Shared workspace](#4-shared-workspace-experience) |
+| Follow the system | [Architecture](#6-architectural-shape) · [Domain ownership](#8-domain-model-and-ownership) · [Work and context](#9-work-graph-and-context) |
+| Implement execution | [Durable workflows](#11-durable-execution-and-reconciliation) · [Runtimes](#12-runtime-and-provider-strategy) · [Contracts](#13-execution-contracts) |
+| Review boundaries | [Authority](#14-isolation-tools-and-authority) · [Privacy](#17-privacy-and-retention) · [Evidence](#18-verification-and-evidence) |
+| Plan delivery | [Operations](#21-deployment-and-operations) · [Release gates](#24-implementation-sequence-and-acceptance-gates) · [Failure scenarios](#25-required-failure-scenarios) |
+
+<details>
+<summary><strong>Original design record</strong></summary>
+
 Design date: 9 September 2026  
 Revision: Shared human–agent workspace is the primary product surface.  
 Status: Proposed architecture, ready to turn into implementation work. This document describes a new product; it does not assert that any component has been built or integration-tested.  
 Product name: **Coform**  
 Proposed repository name: `coform`  
 Positioning: A shared workspace for digital experience teams and their agents.
+
+</details>
 
 ## 1. Product decision
 
@@ -104,7 +155,9 @@ Local document caching/offline edits are optional per client policy. Reconnectin
 
 ### Multi-person acceptance story
 
-A strategist posts a campaign brief in the client's discovery channel and mentions the analyst agent. The agent prepares a linked requirement document. A human analyst edits it while a designer and design agent explore an approved direction. An architect resolves an integration question in the same thread. The engineering agent takes assigned implementation work while a human engineer handles an adjacent integration. QA reports evidence against the integrated candidate. A scoped client guest reviews the preview and records the required decision. The release agent executes the authorized promotion and posts the release record back to the channel.
+A strategist posts a campaign brief in the client's discovery channel and mentions the analyst agent. The agent prepares a linked requirement document. A human analyst edits it while a designer and design agent explore an approved direction. An architect resolves an integration question in the same thread. The engineering agent takes assigned implementation work while a human engineer handles an adjacent integration.
+
+QA reports evidence against the integrated candidate. A scoped client guest reviews the preview and records the required decision. The release agent executes the authorized promotion and posts the release record back to the channel.
 
 All participants see the same permitted work and accepted versions. The conversation, board, documents, previews, and release are connected views of that engagement.
 
@@ -171,6 +224,8 @@ Versions below are source-checked design baselines as of the design date. Pin ex
 | Observability | OpenTelemetry to a customer-controlled collector; structured redacted logs | Useful operational diagnosis without vendor collection of client work |
 | Verification | Vitest for focused domain tests, fast-check for invariants, Playwright for browser behavior, real-service integration tests | Test failure behavior and product outcomes rather than mirroring implementation |
 | Packaging | Versioned OCI images, Compose for local/private single-host installation; TypeScript runner distribution | One product usable on a development machine and in enterprise infrastructure |
+
+### Technology source notes at the design date
 
 Microsoft released TypeScript 7 on 8 July 2026. Its native compiler changes tooling integration considerations; validate tools that depend on the compiler API rather than assuming all TypeScript 6 plugins work unchanged. [TypeScript 7 announcement](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/).
 
@@ -310,6 +365,9 @@ Routing considers task-specific evaluation results, data location, account permi
 
 Illustrative domain contracts below define the architecture; implementation must add runtime schemas, authentication, serialization tests, and concrete adapters. Identifiers are intentionally simple here. Timestamps use UTC ISO strings; hashes identify immutable content. Currency amounts use integer minor units where applicable.
 
+<details>
+<summary><strong>Illustrative TypeScript contracts</strong></summary>
+
 ```ts
 export type Scope = Readonly<{
   organizationId: string;
@@ -387,6 +445,10 @@ export interface AgentRuntime {
   interrupt(runId: string, reason: string): Promise<void>;
 }
 ```
+
+</details>
+
+### Adapter extensions and failures
 
 Keep provider-specific options in adapter-owned, schema-validated extension data. Do not use a single permissive `Record<string, any>` across the core. Unsupported actions return typed failures. Resume and fresh attempts are explicit coordinator commands, not implicit consequences of reading an event stream.
 

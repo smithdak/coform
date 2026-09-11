@@ -1,6 +1,19 @@
 # Shared document suggestions
 
-The [canonical document and proposal decision](adr/0006-canonical-document-proposals.md) describes saved selections and human review. The [fenced agent execution](adr/0007-fenced-document-suggestions.md) path is installed and verified: 505 source tests, 128 PostgreSQL API tests, seven isolated executor scenarios, and the complete 40-scenario browser/service suite passed. The [installation record](../artifacts/document-suggestion-installation-verification.json) also confirms the actual Temporal unconfigured-provider path creates a blocker without invocation or consumed allowance. Model output in configured service tests is explicitly synthetic.
+[Documentation](README.md) · [Current status](implementation-status.md)
+
+<details>
+<summary><strong>On this page</strong></summary>
+
+- [Ask the assigned agent](#ask-the-assigned-agent)
+- [Review a suggestion](#review-a-suggestion)
+- [Save and reconnect](#save-and-reconnect)
+- [Source visibility and history](#source-visibility-and-history)
+- [Verification commands](#verification-commands)
+
+</details>
+
+Propose a replacement for a saved text selection, or ask the assigned agent to prepare one. Review the attributed suggestion before applying it to the shared draft.
 
 ## Ask the assigned agent
 
@@ -9,6 +22,8 @@ The [canonical document and proposal decision](adr/0006-canonical-document-propo
 3. Select the work item, review the agent and original text, enter the instruction, and submit. The request captures the saved selection and advances the exact work revision to Ready.
 4. The workflow admits that request with its immutable source context and existing execution allowance. A configured runner can return one attributed suggestion. Review it through the normal **Apply to draft** or **Reject** actions below.
 5. A blocked request shows its recorded reason. An unconfigured model makes no provider invocation or consumed runtime/attempt charge. Changed selections require a fresh selection; unchanged model output records no proposal. Reviewable work requires explicit rework before another request. The generic Ready action cannot replay an old suggestion target.
+
+### Captured inputs and provider setup
 
 The runner receives the instruction, selected text, objective, and complete mandatory accepted source bodies. This input is limited to 60,000 UTF-16 text units; instruction text is limited to 8,000. This is a text allowance, not a token estimate. The provider response supplies replacement text and a reason; the API derives the target, agent author, and source provenance from the authorized run.
 
@@ -23,6 +38,8 @@ The private installation needs explicit `OPENAI_API_KEY` and `OPENAI_MODEL` conf
 5. If the selection changed, the application attempt becomes **Stale** and makes no edit. Select the current text to record a new suggestion. Rejected and stale suggestions remain in document history.
 
 The proposer remains the content author. The human who applies the exact replacement is recorded separately as its approver. The same person can propose and apply draft text; this does not grant independent verification credit. Accepted document versions, agreed business conditions, work selection, release authorization, and customer acceptance remain separate records and actions.
+
+### Supported selections
 
 The current selection profile supports one nonempty text span with uniform formatting, up to 2,048 UTF-16 units and 8 KiB. Mixed formatting, cross-node selections, unsupported content, and split Unicode characters cannot be proposed. Selection and replacement preserve supported original formatting; changing formatting requires a normal editor change and a new selection.
 
@@ -44,9 +61,18 @@ Applied proposal references follow the resulting draft and its later accepted ar
 
 Source graphs that lead from a mutable document back to its own earlier artifact through linked work or context remain unsupported. An agent request with that lineage is rejected before it creates a target or readies work. Application also checks every prior document reader against the resulting draft inside the same transaction; a newly introduced source cycle rolls back the complete application.
 
+### Identity and verification scope
+
 The private sign-in flow creates human sessions only. The agent runner authenticates as a service bound to its agent execution. Isolated executor tests inject synthetic provider results through the real API, journal, ledger, and collaboration boundaries. They establish authority and recovery behavior without establishing model quality or provider billing conformance.
 
 ## Verification commands
+
+<details>
+<summary><strong>Recorded milestone evidence</strong></summary>
+
+The [canonical document and proposal decision](adr/0006-canonical-document-proposals.md) describes saved selections and human review. The [fenced agent execution](adr/0007-fenced-document-suggestions.md) path is installed and verified: 505 source tests, 128 PostgreSQL API tests, seven isolated executor scenarios, and the complete 40-scenario browser/service suite passed. The [installation record](../artifacts/document-suggestion-installation-verification.json) also confirms the actual Temporal unconfigured-provider path creates a blocker without invocation or consumed allowance. Model output in configured service tests is explicitly synthetic.
+
+</details>
 
 Use the normal [local setup](../README.md) and Node 24 environment:
 

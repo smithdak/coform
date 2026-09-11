@@ -1,6 +1,22 @@
 # Produce repository candidates through a bounded engineering runtime
 
-Status: implemented deterministic fixture profile, 9 September 2026. Contracts, broker storage, Git adapters, engineering admission, candidate-aware builds, development integration, and bounded observation are implemented. The current source API suite passes against real PostgreSQL. A configured engineering supervisor-to-browser smoke is still a separate pending gate in this record. Native execution remains disabled.
+[Decision index](README.md) · [Operator guide](../local-engineering.md) · [Current status](../implementation-status.md)
+
+<details>
+<summary><strong>On this page</strong></summary>
+
+- [Outcome and scope](#outcome-and-scope)
+- [Supported profile and authority records](#supported-profile-and-authority-records)
+- [Admission, execution, and checkpoints](#admission-execution-and-checkpoints)
+- [Private candidate publication and recovery](#private-candidate-publication-and-recovery)
+- [Independent build, development integration, and staging](#independent-build-development-integration-and-staging)
+- [Shared execution accounting](#shared-execution-accounting)
+- [Verification and remaining gates](#verification-and-remaining-gates)
+
+</details>
+
+> [!NOTE]
+> **Recorded status:** implemented deterministic fixture profile, 9 September 2026. Contracts, broker storage, Git adapters, engineering admission, candidate-aware builds, development integration, and bounded observation are implemented. The current source API suite passes against real PostgreSQL. A configured engineering supervisor-to-browser smoke is still a separate pending gate in this record. Native execution remains disabled.
 
 ## Outcome and scope
 
@@ -48,6 +64,8 @@ The implemented admission command is human initiated. It accepts proposed, ready
 
 Within the engagement transaction, admission records the running work revision, immutable spec/context, narrow grant, reservation, command receipt, and outbox event. Dispatch binds one worker and fixed deadline and charges the full runtime allowance once. A different worker cannot convert an existing dispatched attempt into another invocation. The supervisor writes a durable attempt marker before requesting API dispatch; missing journal/session state does not authorize repeating the fixture.
 
+### Broker actions and checkpoint freezing
+
 Every broker operation carries its canonical body digest, original operation ID, complete execution bindings, and current checkpoint anchor. The fresh API loader supplies actual work, source authority, grant, budget, reservation, and attempt records. The broker runs the pure checks before effects and again at the relevant local boundary. Cached local receipts require current read authority and retain their original request fingerprint; they cannot rewind the API checkpoint or become new tool authority.
 
 API workspace checkpoint publication uses `complete:false`. It validates the actual bounded files, manifest, patch body/digest, contributor attribution, scope, audience, and previous checkpoint. Publication advances the durable checkpoint without settling execution. Preparing a candidate freezes that checkpoint: the API loader reports `toolEffectsAllowed:false`, so the broker rejects fresh effects while permitted cached receipts and supervisor export remain readable.
@@ -57,6 +75,8 @@ API workspace checkpoint publication uses `complete:false`. It validates the act
 Candidate publication has two durable API phases. First, `candidate-intent` allocates the fixed operation ID and separate supervisor publication grant for the final checkpoint. Next, `candidate-dispatch` records the full immutable Git intent before ref mutation: exact commit metadata, checkpoint, candidate commit/ref, registered repository revision, physical repository/Git identities, and effect-lock identity. The private intent never enters the public job DTO.
 
 The Git adapter constructs the commit from the actual immutable source, disables hooks/external filters and inherited Git configuration, checks the registered base, and compares-and-swaps a supervisor-derived private candidate ref. API effect authority requires the full recorded intent. A confirmed receipt must match that intent's exact commit/ref, scope, checkpoint, source digest, and attribution. The API then records the candidate, moves the unchanged work to verifying/pending acceptance, and settles the original execution only after the trusted supervisor has completed its local broker/Git work.
+
+### Observation after the original deadline
 
 A lost publication result remains unresolved. New engineering admission cannot bypass an unresolved candidate operation. Automatic discovery exposes eligible blocked operations only after the original fixed deadline. It never invokes the original fixture again.
 
@@ -71,6 +91,8 @@ Engineering build admission requires the confirmed candidate receipt for the sam
 A failed build can retry the same candidate only through its exact blocked predecessor at the current work revision, retaining the same receipt, patch, requirements, repository/environment, and plan/policy. A completed build or a changed work revision cannot silently reuse this retry exception. Changed source or an advanced development base requires a new explicitly admitted candidate and current evidence.
 
 Build artifacts preserve engineering contributors and intersect the approved source audience. Authorization of derived delivery jobs, lists/events, preview tickets, build-manifest downloads, and evidence reads rechecks the retained engineering candidate and original patch. The build-manifest read path resolves retained build provenance directly to avoid an artifact-to-delivery-job recursion cycle; evidence authorization follows its exact artifact/digest. This is a concrete engineering-derived build boundary, not a claim that every unrelated historical artifact has general transitive lineage.
+
+### Integration and staging decisions
 
 The human integration command requires the current successfully verified build, exact work revision, source receipt, requirements, and policy. Integration is its own bounded execution. Before compare-and-swap of the registered development branch, the API records the full private Git integration intent. Completion needs the exact intended candidate, source/build/verification identities, authorization, and integration receipt. An advanced base, expired decision, changed operator configuration, or revoked current source access denies effect authority.
 

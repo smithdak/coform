@@ -90,13 +90,34 @@ components:
 
 # Design System: Coform
 
+[Documentation](docs/README.md) · [Current status](docs/implementation-status.md) · [Product brief](PRODUCT.md)
+
+<details>
+<summary><strong>On this page</strong></summary>
+
+- [Overview](#overview)
+- [Colors](#colors)
+- [Typography](#typography)
+- [Layout](#layout)
+- [Elevation & Depth](#elevation--depth)
+- [Shapes](#shapes)
+- [Components](#components)
+- [Do's and Don'ts](#dos-and-donts)
+- [One workspace and My work](#one-workspace-and-my-work)
+- [Team Overview and focused Releases](#team-overview-and-focused-releases)
+- [Journey continuity refinement](#journey-continuity-refinement)
+- [One page heading and Inbox task continuity](#one-page-heading-and-inbox-task-continuity)
+- [Right panel separation](#right-panel-separation)
+
+</details>
+
 ## Overview
 
 **Creative North Star: "A calm, readable work environment"**
 
 Coform is a working application. Warm neutral surfaces, charcoal text, and a restrained green action accent give conversations, documents, and decisions room to be read. Familiar controls and compact navigation support repeated use. The system uses the local operating system's sans serif font; it makes no remote font requests.
 
-The current source follows the compact navigation, session history, team Overview, focused Releases, direct task attention, and readable modal rules below. [The session workspace record](docs/ux-session-workspace.md) retains the preceding September 11 session checkpoint; [the unified workspace record](docs/ux-unified-workspace.md) retains the earlier checkpoint. Later navigation, Overview, and Releases changes require separate verification evidence. Earlier verification counts in this document remain scoped to their historical checkpoints. They do not establish validation of later source, whole-product accessibility compliance, or product-benchmark parity. [PRODUCT.md](PRODUCT.md) owns product truth; [the UX workstream](docs/ux-ui-workstream.md) owns the wider completion requirements.
+These rules cover workspace navigation, sessions, Overview, Releases, task actions, and reading surfaces. [PRODUCT.md](PRODUCT.md) owns product behavior; [implementation status](docs/implementation-status.md) identifies current verification. The [UX workstream](docs/ux-ui-workstream.md) retains the wider requirements and historical evidence. Earlier checks do not certify later source, complete accessibility, or benchmark parity.
 
 **Key Characteristics:**
 
@@ -109,6 +130,16 @@ The current source follows the compact navigation, session history, team Overvie
 
 The primary palette is green plus warm neutrals. The frontmatter records the reused CSS primitives from [styles.css](apps/web/src/styles.css); semantic warning, failure, and informational treatments remain separate component rules.
 
+| Role | Token | Use |
+| :--- | :--- | :--- |
+| Accent | `#2c624e` | Primary actions and meaningful active states |
+| Main text | `#242729` | Titles and readable content |
+| Supporting text | `#63676a` | Secondary descriptions and metadata |
+| Page | `#faf9f6` | Warm paper background |
+| Surface | `#ffffff` | Editing and raised reading surfaces |
+| Sidebar | `#f1f0eb` | Persistent navigation |
+| Divider | `#dedfd9` | Separation between related surfaces |
+
 The green family belongs to primary actions, selected navigation, links, and live or accepted state indicators. It is not the default color for paragraphs or inactive surfaces. Charcoal carries titles and content; muted text carries secondary descriptions and metadata. Paper is the main working background, white is an editable or raised surface, and the sidebar and subtle surface provide restrained separation.
 
 Dividers use the line color; stronger boundaries identify inputs and controls. Border contrast alone is not evidence of keyboard accessibility. The common focus treatment is an explicit green outline, and state labels retain their text.
@@ -119,6 +150,16 @@ Computed contrast must be checked in the rendered state, including nested avatar
 
 One system sans serif family serves navigation, forms, headings, and prose. Monospace is reserved for exact identifiers, code, and digests; it is not a display style.
 
+| Text role | Default size | Line height |
+| :--- | :--- | :--- |
+| Title | `1.375rem` | `1.3` |
+| Body | `0.9375rem` | `1.5` |
+| Reading | `1rem` | `1.75` |
+| Label | `0.875rem` | `1.4` |
+| Metadata | `0.75rem` | `1.4` |
+
+These defaults match the token definitions above; the surface-specific rules below describe their application.
+
 The fixed source scale is 12, 13, 14, 15, 16, 18, 20, 22, and 24px at the default 16px root size. Metadata starts at 12px; general controls use 14px; conversation and task text use 15px; document prose uses 16px. Titles are usually 18–24px. The document's own heading hierarchy and the sign-in introduction have larger, explicitly scoped values.
 
 Conversation prose uses a 1.65 line height and document prose 1.75. Document paragraphs are constrained to 75ch; compact rows and structured data use the available width. Dense layout should come from ordering and spacing, rather than shrinking important text. The mobile composer and modal text inputs use 16px text.
@@ -127,11 +168,17 @@ Conversation prose uses a 1.65 line height and document prose 1.75. Document par
 
 The desktop shell uses a 240px sidebar, a 48px top bar, a minimum 72px engagement header, and 44px tabs. The first desktop review showed 164px of top chrome, compared with 240px in the installed baseline. Work, people, and discussion context appears on demand.
 
-**The Readable Context Rule.** The right panel defaults to 480px, with a preferred width between 360px and 720px. Its actual split width is clamped to leave at least 400px for the main workspace. If the available desktop workspace cannot fit both minimum widths, the panel stacks below the main surface. At 760px and below, Work and People use a full-width dialog; document discussion remains stacked with its document. Temporary size constraints preserve the preferred width.
+### The Readable Context Rule
 
-**The Adjustable Context Rule.** In split layout, the panel's left divider supports pointer dragging and keyboard resizing. Left Arrow widens it, Right Arrow narrows it, Shift increases the step from 16px to 48px, and Home and End select the currently available bounds. Double-click restores 480px. Settings offers the same width preference and a layout reset. The preference is saved in this browser, with an in-memory fallback when storage is unavailable; it stores no work content or authority and is not an account-wide setting.
+The right panel defaults to 480px, with a preferred width between 360px and 720px. Its actual split width is clamped to leave at least 400px for the main workspace. If the available desktop workspace cannot fit both minimum widths, the panel stacks below the main surface. At 760px and below, Work and People use a full-width dialog; document discussion remains stacked with its document. Temporary size constraints preserve the preferred width.
+
+### The Adjustable Context Rule
+
+In split layout, the panel's left divider supports pointer dragging and keyboard resizing. Left Arrow widens it, Right Arrow narrows it, Shift increases the step from 16px to 48px, and Home and End select the currently available bounds. Double-click restores 480px. Settings offers the same width preference and a layout reset. The preference is saved in this browser, with an in-memory fallback when storage is unavailable; it stores no work content or authority and is not an account-wide setting.
 
 At 760px and below, navigation becomes a drawer. The correction batch omits the engagement description and uses a minimum 56px engagement header. The sign-in form comes first on mobile. A separate short-desktop rule reduces sign-in spacing at heights of 680px and below.
+
+### Tasks, documents, and conversation rhythm
 
 Work has Board and List layouts. The Board preserves six truthful status groups in horizontally scrollable columns at least 240px wide; it does not squeeze every group into one viewport. Mobile initially selects List and keeps a subsequent explicit layout choice. Document discovery uses compact rows with title, preview, attribution, accepted/draft revision, and date; metadata folds below the title on mobile. Long titles may increase row height.
 
@@ -159,25 +206,25 @@ Search uses the same input vocabulary in the sidebar command dialog and within c
 
 Review surfaces keep business condition definitions, evidence, and the resulting human decision distinct. Technical identity remains available through exact-source and receipt disclosures. A compact summary must not hide the specific version a person is confirming. Shared editing retains its durable-save and authorization indicators through layout changes.
 
-**The Next Step Rule.** Work details lead with the title, actual status, assignee, and one state-specific action. The action opens the relevant conditions, deliverable, evidence, or decision form directly. Exact eligibility, source identity, and fresh human confirmation still apply. An unresolved command takes priority and retains its exact recovery. Objective and observed progress follow; Inbox expands the objective immediately. Review content stays together, while Context & activity and Task settings use collapsed disclosures. Session progress is shown separately from review evidence and business acceptance.
+### The Next Step Rule
 
-**The Readable Modal Rule.** Common dialogs use a white surface, a clear sticky header, readable spacing, and a consistent action footer. Opening focuses the first form field or reading title; closing restores the opener without stealing focus from a newly opened dialog. Deliverable previews verify the exact artifact identity and display prose, known condition definitions, recorded file changes, or build file inventories. A manifest states that file contents are not included. Unknown structured formats explain their limits, with exact original source available by disclosure and download. JSON is not the default reading experience.
+Work details lead with the title, actual status, assignee, and one state-specific action. The action opens the relevant conditions, deliverable, evidence, or decision form directly. Exact eligibility, source identity, and fresh human confirmation still apply. An unresolved command takes priority and retains its exact recovery. Objective and observed progress follow; Inbox expands the objective immediately. Review content stays together, while Context & activity and Task settings use collapsed disclosures. Session progress is shown separately from review evidence and business acceptance.
 
-**The Settings Scope Rule.** Settings is reachable from the sidebar and top bar, with Layout, Agents & execution, and People & access sections. People & agents also opens directly beside Settings in workspace administration. Layout provides browser-local width and navigation preferences, including 480px, 560px, and 640px width presets and reset. Agents & execution shows the engagement's recorded allowance; an authorized human administrator can edit the existing provider, runtime, attempt, and concurrency limits through an explicit revision-bound save. Limits preserve recorded usage and reservations, and increasing them can allow already-ready work to start. Uncertain saves retain the exact request for an explicit retry; a confirmed save with a failed refresh retries the read. Installation connections report configuration only, not successful connectivity. Project and runner registration remain operator-managed; My work exposes subscription sign-in and supported per-session model, reasoning, and approval choices. People & access shows the current account and authorized membership counts and opens the existing people panel; invitations, role changes, and access-token management remain unavailable in the app.
+### The Readable Modal Rule
+
+Common dialogs use a white surface, a clear sticky header, readable spacing, and a consistent action footer. Opening focuses the first form field or reading title; closing restores the opener without stealing focus from a newly opened dialog. Deliverable previews verify the exact artifact identity and display prose, known condition definitions, recorded file changes, or build file inventories. A manifest states that file contents are not included. Unknown structured formats explain their limits, with exact original source available by disclosure and download. JSON is not the default reading experience.
+
+### The Settings Scope Rule
+
+Settings is reachable from the sidebar and top bar, with Layout, Agents & execution, and People & access sections. People & agents also opens directly beside Settings in workspace administration. Layout provides browser-local width and navigation preferences, including 480px, 560px, and 640px width presets and reset. Agents & execution shows the engagement's recorded allowance; an authorized human administrator can edit the existing provider, runtime, attempt, and concurrency limits through an explicit revision-bound save.
+
+Limits preserve recorded usage and reservations, and increasing them can allow already-ready work to start. Uncertain saves retain the exact request for an explicit retry; a confirmed save with a failed refresh retries the read. Installation connections report configuration only, not successful connectivity. Project and runner registration remain operator-managed; My work exposes subscription sign-in and supported per-session model, reasoning, and approval choices.
+
+People & access shows the current account and authorized membership counts and opens the existing people panel; invitations, role changes, and access-token management remain unavailable in the app.
 
 ### Historical verification coverage
 
-These records describe earlier refinement checkpoints. The September 11 session and engineering changes require their own evidence in the session workspace record.
-
-| Surface | Earlier checkpoint evidence |
-| --- | --- |
-| Conversation and navigation | Keyboard search, mobile focus restoration, deep links, resize/reading continuity, scoped drafts, immutable send/edit retries, and current-session cache boundaries pass browser checks. |
-| Document library and editor | Compact rows and editor controls have independent visual confirmation. Save checks preserve later typing and distinguish a confirmed save from a failed refresh. The full installed collaboration/acceptance regression is tracked separately. |
-| Work details and conditions | Prior isolated API/browser checks confirm exact evidence replay, retained notes, fresh confirmations, and disabled decision entry for blocked work. The Next step summary and disclosure hierarchy pass the focused review, recovery, and complete human acceptance journeys, with independent desktop/mobile visual review. |
-| Adjustable panel and Settings | Pointer/keyboard resizing, persistence, cross-tab updates, sidebar collapse, mobile focus, and browser-local policy recovery pass. Nine final installed scenarios pass; six current source-preview captures were independently reviewed. Earlier native-zoom evidence remains separate. |
-| Code and releases | Counted history/result and current/candidate navigation has rendered desktop/mobile confirmation with focus restoration. Actual installed authority dialogs remain part of the final regression gate. |
-| Overview and people | Metrics open the complete matching queue, preserve the filter through reload, and use the Board's status definitions. People distinguish membership from execution authority. Latest activity reads the chronological tail without changing replay cursors. |
-| Accessibility and resilience | Six primary tabs pass desktop, 390px mobile, and 720px reflow checks. Eight rendered text samples meet 4.5:1. True Chromium 200% zoom passes the six main views; identity surfaces and the final installed run are recorded in the workstream. |
+Earlier visual, keyboard, save/recovery, and accessibility checks are recorded in the [UX workstream](docs/ux-ui-workstream.md) and [cohesion refinement](docs/ux-cohesion-refinement.md). Their counts remain bound to those checkpoints; they do not certify later source, whole-product accessibility, or live provider execution. Use [implementation status](docs/implementation-status.md) for the current checkpoint.
 
 ## Do's and Don'ts
 
@@ -191,16 +238,31 @@ These records describe earlier refinement checkpoints. The September 11 session 
 - Don't hide a changed source or authorization failure behind a stale successful view.
 - Don't use automatic retries or layout changes to silently renew a person's review of a different version.
 
-
 ## One workspace and My work
 
-A narrow far-left client rail establishes the current client. One adjacent sidebar reads in this order: workspace pages, My work, Channels, and administration. My work and Channels are peer sections with their own disclosure controls; private sessions are not nested inside the shared channel list. Each preview is limited to three rows and keeps its current destination; pending responses receive priority within the session preview. The My work heading opens its landing and retains the full Needs you count even when collapsed. All sessions opens complete history, while Show all channels expands the shared list inline. People & agents sits beside Settings, and channel management stays next to the channel heading. Real links retain current-page state and modified-click behavior.
+A narrow far-left client rail establishes the current client. One adjacent sidebar reads in this order: workspace pages, My work, Channels, and administration. My work and Channels are peer sections with their own disclosure controls; private sessions are not nested inside the shared channel list. Each preview is limited to three rows and keeps its current destination; pending responses receive priority within the session preview.
+
+The My work heading opens its landing and retains the full Needs you count even when collapsed. All sessions opens complete history, while Show all channels expands the shared list inline. People & agents sits beside Settings, and channel management stays next to the channel heading. Real links retain current-page state and modified-click behavior.
+
+### Mobile navigation and focus
 
 Desktop initially exposes the bounded previews. In the mobile drawer, inactive collections initially collapse and the active collection opens; explicit expansion takes precedence over those defaults. The shared navigation content scrolls above the administration area. Shorter navigation comes from grouping and disclosure, preserving readable text and 44px mobile targets. Selected items remain in previews, and disclosure state and keyboard focus must survive ordinary data refreshes.
 
-Opening My work without a session shows a landing page, never an automatically selected conversation. Prompt-first setup is followed by Needs you, up to six recent sessions, and an archived-session disclosure. All sessions changes the recent area into complete unarchived history, searchable by title, provider, or status. It initially shows eight matching rows, with Show more to reach every older session. A compact Needs you count filters the history to sessions needing a response, avoiding repeated session titles; archives stay reachable. Activating All sessions focuses and scrolls its heading once after loading; searching and background refreshes must not steal focus. The sidebar count represents sessions with pending responses, including a reported pending approval before a matching status update; a session link can carry the exact pending approval. Refresh failures expose recovery and do not present stale counts as current attention. Session setup places project, coding agent, branch, model, reasoning, and approval controls beside the opening prompt. Optional naming and task sharing sit in Session options. Create session prepares the workspace and transfers the opening prompt into the retained composer draft for a separate Send prompt action.
+### Session discovery and setup
 
-An opened session uses one conversation column with its title once in the content. The composer retains unsent drafts across session changes and keeps the maximum run time beside Send prompt. Project and isolated-workspace context use a disclosure below the composer. Changing the coding agent or source branch starts a new session. The provider trajectory opens only when requested, shares the adjustable panel preference, and stacks when the conversation cannot retain 400px. Raw records remain behind deliberate disclosure. Agent Markdown uses readable paragraphs, lists, code blocks, and tables. A visible approval banner points to the exact request; Inbox also exposes pending requests without equating read state with approval. Account sign-in lives under Agents & execution and My work's agent connections.
+Opening My work without a session shows a landing page, never an automatically selected conversation. Prompt-first setup is followed by Needs you, up to six recent sessions, and an archived-session disclosure. All sessions changes the recent area into complete unarchived history, searchable by title, provider, or status. It initially shows eight matching rows, with Show more to reach every older session.
+
+A compact Needs you count filters the history to sessions needing a response, avoiding repeated session titles; archives stay reachable. Activating All sessions focuses and scrolls its heading once after loading; searching and background refreshes must not steal focus. The sidebar count represents sessions with pending responses, including a reported pending approval before a matching status update; a session link can carry the exact pending approval.
+
+Refresh failures expose recovery and do not present stale counts as current attention. Session setup places project, coding agent, branch, model, reasoning, and approval controls beside the opening prompt. Optional naming and task sharing sit in Session options. Create session prepares the workspace and transfers the opening prompt into the retained composer draft for a separate Send prompt action.
+
+### Conversation and approvals
+
+An opened session uses one conversation column with its title once in the content. The composer retains unsent drafts across session changes and keeps the maximum run time beside Send prompt. Project and isolated-workspace context use a disclosure below the composer. Changing the coding agent or source branch starts a new session. The provider trajectory opens only when requested, shares the adjustable panel preference, and stacks when the conversation cannot retain 400px.
+
+Raw records remain behind deliberate disclosure. Agent Markdown uses readable paragraphs, lists, code blocks, and tables. A visible approval banner points to the exact request; Inbox also exposes pending requests without equating read state with approval. Account sign-in lives under Agents & execution and My work's agent connections.
+
+### Sharing session updates
 
 A session may link to an authorized task during creation or through Session details. Linking shares turn progress automatically; sharing final responses is an explicit option, initially off. Changes apply to future turns and preserve prior updates on their original task. Teammates read authorized Session updates in task details; final responses open in a reading modal. A completed agent turn is not a completed task or an acceptance decision.
 
@@ -208,9 +270,13 @@ A session may link to an authorized task during creation or through Session deta
 
 Overview leads with compact task-queue links, then prioritized open tasks and recent team activity. Blocked, failed, and review work appear before ordinary ready or running tasks; completed and cancelled work remain accessible through the full task list. Task rows open their existing context rather than adding another overview workflow. Execution allowance, reported charges, and installation readiness sit inside Execution & installation. Configuration status remains distinct from a successful execution or measured business impact.
 
+### Release collections and decisions
+
 Releases uses three counted collections: Current staging, Candidates, and History. Current staging includes active targets and pending or uncertain operations. Candidates show verified build records with explicit readiness or the missing next step. History retains all staging and reconciliation operations. Each collection keeps its own search and progressive list limit; candidates additionally filter by readiness. A selected record replaces its list with a focused result, and Back restores the list context and opening row when it remains available.
 
 Release results lead with the next action or recorded consequence. Business conditions, exact build verification, promotion receipts, and release identity remain available through deliberate disclosures. Staging authorization stays a separate human confirmation of the exact build and target. Creating a temporary staging access link and reconciling an uncertain operation remain explicit actions; navigating or searching the release lists does not perform them. Development integration and customer acceptance keep their separate decisions.
+
+### Native provider controls
 
 Native account status, available models, and supported reasoning levels come from the provider clients. Approval permissions expose only the bridge-supported policies, with an explanation of the selected policy. Unsupported choices remain unavailable; a failed catalog read explains recovery instead of inventing choices. Controls are checked again before execution, and they do not change the engagement allowance or remove human approval boundaries. Branch selection uses registered project branches and their exact commits; a moved branch requires a fresh review before session creation. Private session identity is tied to the current human and full engagement scope.
 
@@ -219,7 +285,6 @@ Native account status, available models, and supported reasoning levels come fro
 Engineering & builds opens a compact overview, with task-first rows, search, and eight initial history records followed by Show more. Build & verification and Engineering fixture identify the two kinds of work. A request form opens deliberately and keeps its inputs when the person returns to history. An existing task deep link opens its recorded engineering result; without a record, it opens the relevant setup. Selecting a result moves focus into that result, and Back restores history context.
 
 Results lead with the actual task, recorded status, and next useful decision. A confirmed source candidate offers Review build setup; a blocked build explains its blocker; an uncertain operation requires reconciliation. Exact commits, execution context, accepted conditions, protected evidence, and receipts remain available through disclosures. Development integration has a separate operation history. Build readiness depends on matching records, and integration and release controls retain their current eligibility and explicit human confirmations. Technical detail stays progressive without concealing the version being authorized or implying customer acceptance.
-
 
 ## Journey continuity refinement
 
@@ -231,7 +296,6 @@ Inbox read changes announce the confirmed result and keep keyboard triage on the
 
 The [earlier refinement record](docs/ux-cohesion-refinement.md) preserves that pass’s source, browser and screenshot evidence. Those checks remain historical; they do not certify later refinements or live-provider behavior.
 
-
 ## One page heading and Inbox task continuity
 
 The workspace section bar owns each page's visible title. Surface headers carry useful descriptions, filters, counts or actions without repeating that title. Navigation labels and distinct task, document, session and section names remain available. An embedded delivery view retains its contextual heading because it has no standalone workspace heading.
@@ -239,7 +303,6 @@ The workspace section bar owns each page's visible title. Surface headers carry 
 Inbox puts its filters and refresh control in one toolbar. Opening a task keeps the Inbox route and list mounted, marks the selected row, and opens the resizable right panel. The task objective is expanded after the next-action area, preserving authored line breaks. Closing the panel restores the opening control; task changes within an open panel do not send focus back to the prior row. Small screens use the full-width panel with contained keyboard focus. Read state remains a separate explicit action.
 
 Mobile Tasks search, assignee and status controls use 16px text and at least 44px targets, as do their adjacent task actions.
-
 
 ## Right panel separation
 

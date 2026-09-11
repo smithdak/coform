@@ -1,29 +1,67 @@
 # Coform
 
-Coform is a shared workspace for digital experience agency teams and their agents. Delivery leads, designers, engineers, strategists, and reviewers collaborate within client engagements. The product supports sustained daily work: discussing requirements, coauthoring documents, assigning work, reviewing evidence, and making delivery decisions.
+[Documentation](docs/README.md) · [Current status](docs/implementation-status.md) · [Design system](DESIGN.md)
 
-The authoritative product scope is [Coform-Architecture.md](Coform-Architecture.md). Current implemented capabilities and limits are recorded in [docs/implementation-status.md](docs/implementation-status.md). The architecture describes the intended product, not proof that every capability exists.
+Coform is a private shared workspace for digital experience agency teams and their agents. Delivery leads, designers, engineers, strategists, and reviewers discuss requirements, coauthor documents, assign work, review evidence, and make delivery decisions within client engagements.
+
+The [architecture](Coform-Architecture.md) defines the intended product. [Implementation status](docs/implementation-status.md) records what is implemented and verified.
 
 ## Product truth
 
-- People work in scoped client spaces and channels. Agent identities are explicit; membership and execution authority are separate.
-- Each client space has one workspace and one shared sidebar. My work is its own private section beside Channels, holding each person's coding sessions connected to their ChatGPT/Codex or Claude subscription. Each collection shows a bounded preview that retains the selected destination and prioritizes pending session responses. My work opens session setup, Needs you, and recent sessions; All sessions opens the complete searchable history with progressive disclosure and reachable archives. Shared channels can expand to their full list. On mobile, inactive collections initially collapse, and explicit expansion remains under the person's control. Shared tasks, documents, engineering, and releases remain available. People & agents sits beside Settings in workspace administration, and the far-left rail switches client spaces.
-- The personal client Inbox brings together authorized mentions, thread replies, assigned tasks, and pending coding-session approvals. Reading an item does not resolve the underlying work or approve an agent action. Channel administrators can create, rename, describe, archive, and restore channels; archived history stays readable.
-- Conversations are shared team conversations. Mentioning an agent does not promise a model response or start execution.
-- Document drafts support durable collaboration, immutable accepted versions, and attributed suggestions. Accepting a document version, accepting a condition definition, and accepting a business outcome are different decisions.
-- Work has versioned sources, requirements, ownership, execution status, and review evidence. Blocked, failed, cancelled, and completed are distinct states.
-- Engineering & builds starts with compact, searchable histories. A person opens a request form or a specific result deliberately; results lead with the next decision and disclose exact source, checks, and receipts when needed. A configured synthetic fixture must not be described as a general autonomous coding agent. Preparing a candidate, checking a build, integrating source, authorizing staging, and accepting a customer outcome remain separate operations.
-- Overview leads with task queues, prioritized open work, and recent team activity. Execution allowance and installation readiness remain available through a separate disclosure. Releases separates current staging, verified candidates, and operation history into searchable lists; opening a record explains its next decision before showing exact technical identity. An active target, pending operation, uncertain outcome, and historical release remain distinct.
-- Native sessions use a separate operator-host bridge, subscription sign-in, isolated worktrees, explicit provider approvals, and recorded trajectories. A person can link a session to an authorized task: turn progress appears there automatically, and sharing final responses requires an explicit choice. Private session titles, prompts, reasoning, and tool traces are not published as task-update fields. Access to shared updates follows both the task's current permissions and the captured source permissions. Integration, staging, and customer acceptance remain explicit decisions. Successful fake-provider tests do not establish live native subscription conformance.
-- Session setup leads with an opening prompt and offers the registered project, ready coding agent, reviewed branch, and provider-supported model, reasoning, and approval controls. Creation prepares the isolated session and retains the opening prompt for a separate Send prompt action. A selected branch is bound to its reviewed commit; a moved branch requires renewed review. Unavailable provider capabilities stay unavailable, and session choices cannot raise the engagement's execution allowance or bypass its authority checks.
-- Unknown costs remain unknown. Review and execution safeguards must remain effective as the interface improves.
+### Client spaces and navigation
+
+People work in scoped client spaces and channels. Agent identities are explicit; membership and execution authority are separate.
+
+Each client has one workspace and sidebar. **My work** holds private coding sessions beside shared **Channels**. Both use bounded previews that retain the selected destination; sessions prioritize pending responses. Complete session history remains searchable, archives stay reachable, and channels can expand to their full list. Mobile disclosure respects the person’s choices. The client rail switches spaces; **People & agents** sits beside **Settings**.
+
+### Inbox and conversations
+
+**Inbox** brings together authorized mentions, replies, assigned tasks, and pending session approvals. Reading an item does not resolve work or approve an agent action. Administrators can create, rename, describe, archive, and restore channels while keeping archived history readable.
+
+Conversations are shared team discussions. Mentioning an agent does not promise a response or start execution.
+
+### Documents and task state
+
+Documents support durable collaboration, immutable accepted versions, and attributed suggestions. Accepting a document, a condition definition, and a business outcome are separate decisions.
+
+Tasks retain versioned sources, requirements, ownership, execution status, and review evidence. Blocked, failed, cancelled, and completed remain distinct states.
+
+### Engineering, Overview, and Releases
+
+**Overview** leads with task queues, prioritized open work, and recent activity. Execution allowance and installation readiness remain available by disclosure.
+
+**Engineering & builds** opens searchable histories; people deliberately open requests or results. Results lead with the next decision and disclose exact source, checks, and receipts. The configured synthetic fixture is not a general autonomous coding agent.
+
+**Releases** separates current staging, verified candidates, and history. Active targets, pending operations, uncertain outcomes, and historical releases remain distinct. Candidate preparation, build verification, source integration, staging authorization, and customer acceptance are separate operations.
+
+### Private sessions and task sharing
+
+Native ChatGPT/Codex and Claude sessions use a separate host bridge, subscription sign-in, isolated worktrees, explicit provider approvals, and recorded trajectories. Linking a task shares turn progress; sharing final responses requires a separate choice.
+
+Private titles, prompts, reasoning, and tool traces are not task-update fields. Shared updates require current task access and captured source permissions. Successful injected-provider tests do not establish live subscription conformance. See the [native session guide](docs/native-harness.md).
+
+### Session setup and execution
+
+Setup leads with an opening prompt, registered project, connected agent, reviewed branch, and supported model, reasoning, and approval controls. **Create session** prepares the worktree and retains the prompt; **Send prompt** starts a turn.
+
+A branch is bound to its reviewed commit; a moved branch requires renewed review. Unavailable provider capabilities stay unavailable. Session choices cannot raise execution allowance or bypass authority checks.
+
+### Costs and safeguards
+
+Unknown costs remain unknown. Review and execution safeguards must remain effective as the interface improves.
 
 ## Voice
 
-Direct, calm, and helpful. Name the action and its object. Use brief helper text at the decision where it matters. Explain errors with a useful recovery. Keep technical receipts available in context while leading with the consequence for the team.
+Be direct, calm, and helpful. Name the action and its object. Explain consequences where people decide, pair errors with recovery, and keep exact technical receipts available in context.
 
 ## Current priority
 
-The current user-directed workstream shortens the sidebar through distinct My work and Channels sections, bounded previews, and mobile disclosure. Complete session history remains searchable beyond the preview. Overview brings team work forward, while Releases uses focused current, candidate, and history views. My work retains prompt-first setup, genuine provider controls, and a Needs you count for pending responses. Engineering & builds keeps its compact overview, request, and result flows; Inbox tasks preserve their list context in a right panel, and deliverable modals lead with readable content. The subscription-connected harness supports both ChatGPT/Codex and Claude, with linked progress and deliberately shared final responses available to authorized teammates. Its UX benchmark is the quality of leading daily AI workspaces such as T3 Code, Claude, and ChatGPT. This is a quality ambition across the implemented application, not a claim of current parity. [The session workspace record](docs/ux-session-workspace.md) retains the preceding session checkpoint; later navigation, Overview, and Releases changes require their own verification evidence.
+- Keep **My work** and **Channels** compact, with complete discovery, useful attention counts, and deliberate mobile disclosure.
+- Bring team work forward in **Overview** and make **Releases** easy to scan and review.
+- Preserve prompt-first session setup and provider-supported controls.
+- Keep engineering requests and results focused, Inbox task context visible beside its list, and deliverables readable in modals.
+- Support linked progress and deliberately shared final responses for authorized teammates.
 
-The interface must remain useful with real, accumulated engagement data, keyboard navigation, small screens, long content, asynchronous updates, empty states, errors, and interrupted work. Visual polish alone does not establish completion.
+The quality benchmark includes T3 Code, Claude, and ChatGPT; this is an ambition, not a claim of parity. The [Overview and Releases record](docs/ux-overview-releases.md) and [preceding session record](docs/ux-session-workspace.md) retain the relevant evidence.
+
+The interface must remain useful with accumulated data, keyboard navigation, small screens, long content, asynchronous updates, empty states, errors, and interrupted work. Visual polish alone does not establish completion.

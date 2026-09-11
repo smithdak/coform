@@ -1,6 +1,29 @@
 # Persist shared execution reservations before dispatch
 
-Status: accepted, 9 September 2026. Shared contracts and pure transitions are implemented, with 57 passing domain tests and strict contract/domain typechecks. API, worker, and browser integration are being verified separately; those passing failure tests are required before declaring the limits enforced in the product. This change does not enable a model provider or establish the complete sustained-operation gate.
+[Decision index](README.md) · [Operator guide](../execution-limits.md) · [Current status](../implementation-status.md)
+
+<details>
+<summary><strong>On this page</strong></summary>
+
+- [Problem and existing boundaries](#problem-and-existing-boundaries)
+- [Decision](#decision)
+- [Shared contracts and invariants](#shared-contracts-and-invariants)
+- [Authoritative transitions and existing route integration](#authoritative-transitions-and-existing-route-integration)
+- [Persistence, scheduling, and recovery](#persistence-scheduling-and-recovery)
+- [Monetary uncertainty and historical installation state](#monetary-uncertainty-and-historical-installation-state)
+- [Smallest complete vertical path and failure evidence](#smallest-complete-vertical-path-and-failure-evidence)
+
+</details>
+
+> [!NOTE]
+> **Recorded status:** accepted, 9 September 2026.
+
+<details>
+<summary><strong>Status detail and verification evidence</strong></summary>
+
+Shared contracts and pure transitions are implemented, with 57 passing domain tests and strict contract/domain typechecks. API, worker, and browser integration are being verified separately; those passing failure tests are required before declaring the limits enforced in the product. This change does not enable a model provider or establish the complete sustained-operation gate.
+
+</details>
 
 ## Problem and existing boundaries
 
@@ -36,6 +59,8 @@ Extend `BudgetReservation` with its own revision, the execution kind, logical ex
 
 Every reservation binds the full organization/workspace/client/client-space/engagement scope. An attempt cannot settle another scope's account. All counter changes require the matching account and reservation revision/state. At minimum, the repository enforces unique reservation identity per execution kind/logical execution/attempt and unique accounting event identity per transition or provider receipt.
 
+### Pure transitions and fresh dispatch checks
+
 The pure domain exports `reserveBudget`, `dispatchBudget`, `markBudgetUncertain`, `reconcileBudget`, `releaseBudget`, `settleUnknownUsage`, `assertReservationAuthority`, and `projectBudget`. They compute transitions and reject invalid accounting; API authentication and trusted evidence collection remain outside pure policy.
 
 Dispatch rechecks current limits and monetary uncertainty after admission. If a sibling reports unknown provider usage while another reservation waits, that waiting reservation cannot start a paid invocation. Local-only work still obeys time, attempt, and slot limits while bypassing provider-money uncertainty. Policy changes cannot turn earlier admission into irrevocable dispatch authority.
@@ -53,6 +78,8 @@ Dispatch rechecks current limits and monetary uncertainty after admission. If a 
 | Cancellation, handoff, or lost lease | Fence execution immediately and stop further actions. A revoked grant or lost HTTP connection alone does not prove that a provider/container stopped; retain the slot and mark uncertain until the stop/deadline condition is satisfied. |
 | Accounting/receipt reconciliation | Accept deduplicated historical usage and stop evidence through an effect-free accounting path even after publication authority expires. It cannot publish an artifact, mint a new execution, repeat a promotion, or grant customer acceptance. |
 
+### Worker deadlines and dispatch receipts
+
 The API returns the canonical reservation and deadline. The document runner checks readiness before provider dispatch: a missing provider creates a known not-dispatched result and releases the reservation without charging a generation. Once dispatch was recorded, losing the response or the local invocation journal cannot authorize another provider call. Repeated dispatch requests first inspect durable state and return reconciliation status; a cached success response is not a fresh start permit. Preserve the existing provider invocation journal, and fsync its directory publication before treating it as durable crash evidence.
 
 The supervisor's local Docker/OS controls must honor the remaining canonical allowance, rather than restarting the full configured timeout after a delayed claim. Include preparation, verification, and child work in the declared profile's accounting boundary; bound sequential subprocess work as well as the Docker child. Unsupported adapters must not advertise a hard physical runtime limit merely because the API stops accepting heartbeats.
@@ -65,9 +92,15 @@ Add a shared API reservation service and persisted account/reservation/immutable
 
 Use a consistent order within one engagement command: engagement advisory lock, applicable account/capacity rows in stable ID order, execution/work rows, then the existing outbox publication lock. Recovery uses the same order. Future workspace or installation-wide caps add shared parent accounts; they cannot be approximated by summing unlocked per-worker counters. Child execution reserves against the same root account and any narrower child account, so siblings cannot each spend the parent's full allowance.
 
+### Scheduling and admission resumption
+
 Keep the existing workflow and supervisor transports. `runnableWork` proposes eligible work; the transaction decides admission. Polling or Temporal retries reuse the same logical intent and cannot allocate a second reservation. Capacity shortages defer an unclaimed job with a typed reason; they must not monopolize polling ahead of other eligible scopes. Budget exhaustion requires a policy change or a separately authorized future accounting period, not an automatic retry that invents new allowance.
 
-The document dispatcher retains work IDs learned from the durable `work.ready` outbox and periodically rereads their canonical state, considering at most 25 candidates per tick with a ten-second per-item cooldown. It reuses `prepare:<work ID>:<revision>` and Temporal's explicit `ALLOW_DUPLICATE_FAILED_ONLY` policy, so a workflow that failed admission can resume after capacity or policy changes without a new ready event. Active or completed workflows remain deduplicated. Nonready/nonagent work is removed; budget events can accelerate reconsideration. This is admission resumption, not a new grant or provider invocation permission. Its eight focused scheduler tests pass alongside the two existing workflow tests.
+The document dispatcher retains work IDs learned from the durable `work.ready` outbox and periodically rereads their canonical state, considering at most 25 candidates per tick with a ten-second per-item cooldown. It reuses `prepare:<work ID>:<revision>` and Temporal's explicit `ALLOW_DUPLICATE_FAILED_ONLY` policy, so a workflow that failed admission can resume after capacity or policy changes without a new ready event.
+
+Active or completed workflows remain deduplicated. Nonready/nonagent work is removed; budget events can accelerate reconsideration. This is admission resumption, not a new grant or provider invocation permission. Its eight focused scheduler tests pass alongside the two existing workflow tests.
+
+### Separate stop, effect, and charge recovery
 
 Before dispatch, a cancelled/expired reservation can release its runtime, generation, slot, and monetary hold because no external attempt began. After dispatch, the conservative runtime/generation charge remains even if the outcome is uncertain. Completion and currency reporting settle independently. If a process may still be alive, keep its slot through the fixed deadline or until trusted stop evidence; do not free capacity just because a new fencing generation exists. An implementation must state the supported deadline/stop evidence profile, rather than treating arbitrary stale records as stopped.
 
@@ -84,6 +117,8 @@ The current adapter returns `costMinor: null`. After a real invocation, that rem
 Once an attempt has been marked monetarily unknown, execution settlement passes `observedMinor: null`; a subsequent `settleUnknownUsage` transition receives the complete remaining unknown holds under the same lock. This separates freeing a stopped execution slot from clearing a reported currency hold. Local-only execution also uses a null monetary observation, with `moneyStatus: not-applicable`, so the projection cannot manufacture a measured infrastructure charge.
 
 Local repository execution has no model-provider charge, so it can bypass the provider-money admission gate while still consuming shared runtime, attempts, and slots. Its host electricity, storage, and infrastructure costs remain unmetered. Displaying `not-applicable` for provider charges must not turn into a total delivery cost of zero.
+
+### Historical accounts and projections
 
 Initial account activation records `accountingStartedAt` and whether earlier activity was unmetered. Inspect existing runs/jobs before admitting new work. Already active or dispatched historical executions need explicit adoption with a conservative hold or reconciliation; they are not silently imported as zero usage. Settled older activity stays visibly outside the new accounting period. Changing a policy revision does not erase counters; a reset requires an explicit, separately recorded accounting period or operator adjustment.
 

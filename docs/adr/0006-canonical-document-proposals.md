@@ -1,6 +1,27 @@
 # Persist canonical document edits before broadcasting attributed proposals
 
-Status: implemented and verified on the private evaluation installation, 9 September 2026. The [installation record](../../artifacts/document-proposal-installation-verification.json) binds corrected image `sha256:4d7ec88a605083d7589d3e27ac0255d05c47d6b9d164b0401cf9fffbe984708d` to 427 standard tests, 113 actual PostgreSQL API tests, 14 realtime scenarios, three proposal synchronization scenarios, three isolated browser stories, and all 30 complete browser scenarios passing in 202.89521 seconds. The [retained document migration](../../artifacts/document-proposal-upgrade-verification.json), [repeated initialization](../../artifacts/document-proposal-reupgrade-verification.json), installed empty-text regression, and retained business-acceptance check preserve accepted records. The earlier [canonical-only gate](../../artifacts/canonical-document-verification.json) and [business-acceptance milestone](../../artifacts/business-acceptance-installation-verification.json) remain separate historical evidence.
+[Decision index](README.md) · [Operator guide](../local-document-proposals.md) · [Current status](../implementation-status.md)
+
+<details>
+<summary><strong>On this page</strong></summary>
+
+- [Decision](#decision)
+- [Canonical draft state](#canonical-draft-state)
+- [Save and synchronization transaction](#save-and-synchronization-transaction)
+- [Attributed proposal profile](#attributed-proposal-profile)
+- [Verification gates](#verification-gates)
+
+</details>
+
+> [!NOTE]
+> **Recorded status:** implemented and verified on the private evaluation installation, 9 September 2026.
+
+<details>
+<summary><strong>Status detail and verification evidence</strong></summary>
+
+The [installation record](../../artifacts/document-proposal-installation-verification.json) binds corrected image `sha256:4d7ec88a605083d7589d3e27ac0255d05c47d6b9d164b0401cf9fffbe984708d` to 427 standard tests, 113 actual PostgreSQL API tests, 14 realtime scenarios, three proposal synchronization scenarios, three isolated browser stories, and all 30 complete browser scenarios passing in 202.89521 seconds. The [retained document migration](../../artifacts/document-proposal-upgrade-verification.json), [repeated initialization](../../artifacts/document-proposal-reupgrade-verification.json), installed empty-text regression, and retained business-acceptance check preserve accepted records. The earlier [canonical-only gate](../../artifacts/canonical-document-verification.json) and [business-acceptance milestone](../../artifacts/business-acceptance-installation-verification.json) remain separate historical evidence.
+
+</details>
 
 ## Decision
 
@@ -41,6 +62,8 @@ The internal commands are:
 
 A contained duplicate does not advance the revision or add a contributor. A structural update that leaves rendered content unchanged can advance the durable frontier without inventing visible authorship. An actual content change retains historical contributors and adds its authenticated writer.
 
+### Broadcast committed state
+
 For SyncStep2 and Update, the room queue awaits the API command, verifies the returned canonical state contains both the previous room state and the complete incoming update, revalidates connected readers, then applies and broadcasts the committed snapshot and its save receipt. The original protocol frame is now a contained no-op. `onChange` no longer writes to the database.
 
 Refresh the room before SyncStep1 replies and periodically while it is open. This repairs a commit that survived a lost response, and later brings API-applied proposals into existing rooms. Refreshes share the same queue and cannot regress a revision. Unchanged refreshes do not repeatedly broadcast save receipts.
@@ -55,11 +78,15 @@ The initial proposal replaces one nonempty span within one attached `XmlText` be
 
 The server binds the exact selected text, the ordered Yjs character identities of every selected UTF-16 unit, a uniform supported mark set, the text node identity, and its ancestor identities and attributes. A text-only comparison is insufficient: deleting and retyping identical text, including inside unchanged endpoints, must make the original proposal stale. Reject embeds, mixed formatting, cross-node selections, and boundaries splitting a Unicode scalar. Bound the selection to 2,048 UTF-16 units and 8 KiB, and its text node to 16,384 units so repeated public identity lookups remain bounded.
 
+### Create and review an attributed proposal
+
 Fresh creation validates the selection against the current durable revision and frontier, then retains that base. Current-source authorization cannot stand in for the provenance of arbitrary older draft state. A stale creation requires a fresh explicit selection; replay with the original command key still retrieves the authorized immutable result after later edits. The authenticated server supplies the proposer identity and immutable proposal digest. It records a suggestion without changing the draft. The UI shows the original text, replacement, reason, proposer, and decision status.
 
 Applying or rejecting is a separate human command against the exact proposal digest. Application resolves and verifies the original anchor in the latest canonical snapshot, preserving unrelated outside edits. It atomically records one immutable decision, application receipt, attributed draft change, canonical state, and outbox event. A stale anchor records a non-applied outcome and requires a fresh selection; it never guesses where to edit.
 
 A proposal does not accept a document, amend an accepted business condition, replace work selection, or certify a deliverable. Accepted versions, requirements, evidence, and customer decisions remain unchanged. Readers and cached command replays retain the original document and source authorization.
+
+### Attribution and retained source access
 
 Application preserves the proposal's content author in draft attribution; the human decision and application receipt separately identify who approved and submitted the change. Approval of exact attributed text does not invent authorship. Editing its wording requires a new proposal. The draft and later immutable artifacts retain applied proposal references so original source restrictions follow the resulting content, including after later work or document configuration changes. An application cannot publish an originally restricted suggestion to a newly broadened document audience.
 

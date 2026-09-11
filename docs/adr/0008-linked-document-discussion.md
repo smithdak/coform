@@ -1,6 +1,9 @@
 # Keep a linked document and its originating discussion visible together
 
-Status: installed and verified, 9 September 2026, 21:10:40 UTC. The [installation record](../../artifacts/document-discussion-installation-verification.json) closes this slice separately from the preceding [fenced document suggestion](0007-fenced-document-suggestions.md) milestone.
+[Decision index](README.md) · [Operator guide](../local-document-discussion.md) · [Current status](../implementation-status.md)
+
+> [!NOTE]
+> **Recorded status:** installed and verified, 9 September 2026, 21:10:40 UTC. The [installation record](../../artifacts/document-discussion-installation-verification.json) closes this slice separately from the preceding [fenced document suggestion](0007-fenced-document-suggestions.md) milestone.
 
 ## Decision
 
@@ -28,6 +31,10 @@ Reviewed dependency plans follow separately. They require explicit plan decision
 
 ## Current source evidence
 
-The source gate passes 526 tests and strict checks/builds across 15 packages, including 45 web tests. All 142 API tests also pass on PostgreSQL in 130.62 seconds. Six actual isolated browser/service scenarios passed in 42.900212 seconds, including fully settled delayed reads/sends across revocation and a successful reply delayed across two authorized document threads. Both fixture runs were admitted and dispatched before either unknown-cost checkpoint, preserving finite charges and holds without inventing a provider receipt. Desktop/source-history/390-pixel screenshots were inspected with no layout correction required. The 130-case engineering boundary proof is reused only after confirming its source fingerprint is unchanged.
+The source gate passes 526 tests and strict checks/builds across 15 packages, including 45 web tests. All 142 API tests also pass on PostgreSQL in 130.62 seconds. Six actual isolated browser/service scenarios passed in 42.900212 seconds, including fully settled delayed reads/sends across revocation and a successful reply delayed across two authorized document threads. Both fixture runs were admitted and dispatched before either unknown-cost checkpoint, preserving finite charges and holds without inventing a provider receipt.
 
-Image `sha256:43106f799feffedaf15273c37def09cd762a6640ac7c2bf004de39d66bfd7ea0` passed all 46 installed/isolated browser scenarios in 318.881811 seconds, with no failures, flakes, or skips. This final suite includes the shared public-session guard refactor. It renders its sign-in page without browser errors. Its actual Temporal saved-selection request completed with one blocked run, no provider invocation, no consumed allowance, and a released undispatched reservation. Repeated canonical initialization preserves revision 4, accepted artifact bytes, and attribution. The retained business check preserves original operations, evidence, decision, and allowance. Authorized retained-data inventory finds no eligible document-work-origin links; populated discussion behavior is therefore verified through the isolated services, not claimed as a retained installed-data scenario.
+Desktop/source-history/390-pixel screenshots were inspected with no layout correction required. The 130-case engineering boundary proof is reused only after confirming its source fingerprint is unchanged.
+
+Image `sha256:43106f799feffedaf15273c37def09cd762a6640ac7c2bf004de39d66bfd7ea0` passed all 46 installed/isolated browser scenarios in 318.881811 seconds, with no failures, flakes, or skips. This final suite includes the shared public-session guard refactor. It renders its sign-in page without browser errors. Its actual Temporal saved-selection request completed with one blocked run, no provider invocation, no consumed allowance, and a released undispatched reservation.
+
+Repeated canonical initialization preserves revision 4, accepted artifact bytes, and attribution. The retained business check preserves original operations, evidence, decision, and allowance. Authorized retained-data inventory finds no eligible document-work-origin links; populated discussion behavior is therefore verified through the isolated services, not claimed as a retained installed-data scenario.

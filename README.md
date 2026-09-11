@@ -138,6 +138,7 @@ A TypeScript monorepo managed with pnpm and Turborepo.
 
 | Start here | Explore further |
 | :--- | :--- |
+| [Documentation index](docs/README.md) | Reading paths for product, setup, architecture decisions, and verification |
 | [Product overview](PRODUCT.md) | Audience, workspace behavior, and product boundaries |
 | [Architecture](Coform-Architecture.md) | Full product specification and intended system design |
 | [Implementation status](docs/implementation-status.md) | Current evidence, supported capabilities, and operating limits |

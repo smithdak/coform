@@ -1,5 +1,20 @@
 # Client spaces, Team, and Work verification
 
+[Documentation](README.md) · [UX history](README.md#ux-and-verification-records) · [Current status](implementation-status.md)
+
+<details>
+<summary><strong>On this page</strong></summary>
+
+- [Implemented behavior](#implemented-behavior)
+- [Source evidence](#source-evidence)
+- [Browser evidence](#browser-evidence)
+- [Installation and live-provider evidence](#installation-and-live-provider-evidence)
+
+</details>
+
+> [!NOTE]
+> **Historical checkpoint.** Results and authorization notes apply to the source and installation recorded here. See [current status](implementation-status.md) for later changes.
+
 This record covers the client-space navigation and native session implementation. The source gate, 26 selected browser scenarios, and installation checks pass. Subscription sign-in and live provider turns remain unverified.
 
 ## Implemented behavior
@@ -40,9 +55,17 @@ The [installation record](../artifacts/client-work-installation-verification.jso
 
 Before/after reads preserve canonical revision 4 and its exact digests, the accepted artifact and attribution, ten historical configuration hashes, engineering/delivery jobs, active releases and the entire allowance projection. Revision 163 retains **600 seconds and two attempts**, with zero active reservations. No policy changed and no installed execution was started. The new native bridge configuration and service actor are additive.
 
+### Host bridge and Compose layers
+
 The operator-host native bridge runs as `coform-harness.service`, a transient user service with restart-on-failure, bound to the private Docker gateway. It is active for this local session; this record does not claim boot-persistent provisioning. The API retains all existing delivery, engineering and business-acceptance Compose layers plus the native harness overlay. The regular app is at `http://localhost:3001`.
 
-The [installed browser inspection](../artifacts/client-work-installed-browser.json) passes ten read-only checks in 11.099 seconds, with eleven desktop/mobile captures and no unexpected page, console or HTTP errors. Both real native clients are detected, with their connections marked sign-in-required and no sessions created. The initial diagnostic classified the expected anonymous session-check 401 as a failure; the corrected harness records that exact pre-authentication response separately and still rejects any post-authentication error. Budget, channels and native sessions are unchanged, and the temporary login is closed. Account-holder subscription sign-in and an actual live provider turn are **not verified** by the source, fixture or read-only installation evidence.
+### Read-only browser inspection
+
+The [installed browser inspection](../artifacts/client-work-installed-browser.json) passes ten read-only checks in 11.099 seconds, with eleven desktop/mobile captures and no unexpected page, console or HTTP errors. Both real native clients are detected, with their connections marked sign-in-required and no sessions created. The initial diagnostic classified the expected anonymous session-check 401 as a failure; the corrected harness records that exact pre-authentication response separately and still rejects any post-authentication error.
+
+Budget, channels and native sessions are unchanged, and the temporary login is closed. Account-holder subscription sign-in and an actual live provider turn are **not verified** by the source, fixture or read-only installation evidence.
+
+### Subscription and isolation limits
 
 The host bridge supports native ChatGPT/Codex and Claude subscription connections and rejects API-key fallback. Subscription billing is not a measured per-turn monetary charge in Coform; absent token/cost observations remain absent. See [native-harness.md](native-harness.md) for setup, recovery, and operating instructions.
 

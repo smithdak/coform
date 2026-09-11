@@ -1,5 +1,23 @@
 # UX/UI workstream
 
+[Documentation](README.md) · [UX history](README.md#ux-and-verification-records) · [Current status](implementation-status.md)
+
+<details>
+<summary><strong>On this page</strong></summary>
+
+- [Client spaces, Team, and Work follow-up](#client-spaces-team-and-work-follow-up)
+- [Wider panel and Settings follow-up](#wider-panel-and-settings-follow-up)
+- [Original UX checkpoint](#original-ux-checkpoint)
+- [Required completion evidence](#required-completion-evidence)
+- [Verification and installation](#verification-and-installation)
+- [Remaining authorization](#remaining-authorization)
+- [Method and baseline](#method-and-baseline)
+
+</details>
+
+> [!NOTE]
+> **Historical checkpoint.** Results and authorization notes apply to the source and installation recorded here. See [current status](implementation-status.md) for later changes.
+
 The installed and verified [unified workspace refinement](ux-unified-workspace.md) follows the user's request for one workspace, a private My work channel, direct attention actions, readable deliverables, and automatic linked task updates. The [earlier cohesion refinement](ux-cohesion-refinement.md) preserves its journey matrix and historical evidence. The wider live-provider and configured-execution checks remain separate. The records below retain their original source and installation scope; they are not fresh certification of the latest worktree.
 
 Historical status: the client/Team/Work follow-up was installed with a private native subscription harness for both ChatGPT/Codex and Claude. Its [verification record](client-work-verification.md) retains that exact scope; the mode switch is removed by the latest refinement. Live account login and a real provider turn remain unverified. The earlier configured execution regression approval remains separate; the complete architecture is unfinished. These checks do not establish formal product-benchmark parity or complete accessibility compliance.
@@ -10,6 +28,8 @@ A narrow far-left rail switches client spaces and shows attention across authori
 
 Work provides private sessions connected through native ChatGPT/Codex and Claude profiles, with a prompt composer, provider approvals, interruption, nested trajectories, raw events and earlier trace pages. The existing engineering/build controls remain reachable from Work. Settings includes native connections alongside the earlier layout and execution settings. The 480px resizable panel remains available.
 
+### Recorded client and Work evidence
+
 The [source gate](../artifacts/client-work-source-verification.json) passes 764 tests with seven environment-dependent skips and strict checks/builds across 16 packages. The [final browser runs](../artifacts/client-work-browser-verification.json) pass 26 scenarios without failures, flakes or skips against isolated data and deterministic providers. Desktop/mobile review confirms the navigation, attention controls and trace layout. [Installation verification](../artifacts/client-work-installation-verification.json) records all six services running, four apps sharing the new image, 367 matched installed source files and preserved historical data/configuration/allowance. Real subscription sign-in and execution are separate from these fixture results.
 
 ## Wider panel and Settings follow-up
@@ -19,6 +39,8 @@ The right panel now starts at 480px, supports pointer and keyboard resizing, and
 Work details lead with the title, status, assignee, exact deliverable version, qualifying condition coverage, and one state-specific next action. Recovery remains prominent. Objective, accepted inputs, allowance details, and exact artifact identifiers are secondary disclosures.
 
 Settings is available in the sidebar and top bar. Layout preferences are editable by the current user. Agents & execution exposes the existing administrator-only engagement policy with exact revision checks, stable save retries, retained drafts and confirmed-save/failed-refresh separation. Installation connections and People & access show actual configuration and membership; model credentials, invitations, role changes and access-token administration remain operator-managed or unavailable in this app. UI testing does not change installed policies.
+
+### Recorded panel and Settings evidence
 
 The [follow-up browser record](../artifacts/ux-panel-settings-browser-verification.json) verifies 31 unique scenarios across a 26-pass/one-failure initial run and seven passing follow-ups. The corrected failure was visible keyboard focus after Settings → People → close. Policy-save cases use fully intercepted browser-local projections and receipts, while checking that the actual installed allowance remains unchanged. The [source gate](../artifacts/ux-panel-settings-source-verification.json) passes 692 tests (including 96 web tests), with seven environment-dependent skips and checks/builds across 15 packages. No configured execution scenario is included.
 
@@ -54,9 +76,13 @@ Unconfirmed commands retain their original key and payload. Confirmed saves dist
 - [Contrast](../artifacts/ux-rendered-contrast.json): eight rendered text samples meet 4.5:1. Responsive tests also emulate reduced motion. These sampled checks are separate from a complete product audit.
 - [Activity](../artifacts/ux-installed-activity-verification.json): the point observation reads events 622–821 with watermark 821 while the original forward page retains 1–200. Exact tail/visibility behavior has a focused PostgreSQL API regression; dispatcher/SSE cursor behavior is unchanged.
 
+### Original installed image and preservation
+
 Final image: `sha256:ee96b8acc7c1c2b3ecafc1f4900d5ef04ff071d5c3d0ae6a6fedc81932029f75`. All four app containers share it; all six services run. The [final source comparison](../artifacts/ux-final-installed-source-verification.json) matches all 305 files in the [manifest](../artifacts/ux-final-source-manifest.json). That manifest covers runtime/build/test source and configuration; documentation and verification records are excluded.
 
 The [final installed state](../artifacts/ux-final-installation-state.json) preserves the canonical document, accepted artifact, all 10 recorded configuration hashes, engineering/delivery operations, active release identities, and allowance. 600 seconds and two attempts remain; active reservations and unknown-money holds are zero. No provider was invoked, and no allowance policy was changed or reset. The last image update contains the document-work link and the corrected test steps; its broad regression evidence is supplemented by the complete acceptance journey, independent desktop/mobile review, and final installed UI smoke check.
+
+### Hosted CI follow-up
 
 Post-push verification of `2333791` found a [hosted CI timeout](https://github.com/smithdak/coform/actions/runs/34500697726) in the existing Git snapshot/receipt integration test. Package-local Vitest uses a five-second default; this case had previously approached that bound and passed the isolated local reproduction in 2.8 seconds. A test-only follow-up gives this one case 15 seconds, preserving all assertions and runtime deadlines. The delivery package then passed 38 tests with two configured Docker skips, plus strict typechecking. The installed image and its recorded manifest predate this test-harness change; application runtime files are unchanged.
 

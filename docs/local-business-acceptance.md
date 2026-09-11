@@ -1,8 +1,19 @@
 # Local accepted business condition fixture
 
-This profile carries an explicitly accepted business condition through real local engineering, build, integration, and staging, then records a separate independent review and customer decision. It extends the [local engineering profile](local-engineering.md) using separate repositories and staging targets. The adapter still applies operator-prescribed source changes; it does not interpret arbitrary prose or invoke a model or native account. [ADR 0005](adr/0005-business-acceptance.md) defines the acceptance and historical-record boundaries.
+[Documentation](README.md) · [Current status](implementation-status.md)
 
-The configured primary business-acceptance flow, safe resumption, fresh configured browser story, and complete 11-scenario browser suite pass on the new private image. They exercise actual preview interaction followed by separate synthetic review and customer decisions. The [installation record](../artifacts/business-acceptance-installation-verification.json) binds the results to the image and source; the earlier engineering milestone remains separate evidence.
+<details>
+<summary><strong>On this page</strong></summary>
+
+- [Prepare the operator configuration](#prepare-the-operator-configuration)
+- [Start the combined installation](#start-the-combined-installation)
+- [Exercise the accepted-condition flow](#exercise-the-accepted-condition-flow)
+- [Run the recorded acceptance checks](#run-the-recorded-acceptance-checks)
+- [Allowance, recovery, and evidence limits](#allowance-recovery-and-evidence-limits)
+
+</details>
+
+This profile carries an explicitly accepted business condition through real local engineering, build, integration, and staging, then records a separate independent review and customer decision. It extends the [local engineering profile](local-engineering.md) using separate repositories and staging targets. The adapter still applies operator-prescribed source changes; it does not interpret arbitrary prose or invoke a model or native account. [ADR 0005](adr/0005-business-acceptance.md) defines the acceptance and historical-record boundaries.
 
 ## Prepare the operator configuration
 
@@ -15,11 +26,17 @@ pnpm verify:engineering-boundary
 pnpm setup:business-acceptance
 ```
 
+### Proof and conformance lifetime
+
 The first command records the tested source fingerprint and fixture protocol evidence in `artifacts/engineering-boundary-verification.json`. Initial setup requires a matching proof less than 24 hours old and checks the fingerprint again before publishing the new enabled runtime registration. The conformance record expires seven days after the proof observation. Rerunning a proof does not silently renew an existing runtime registration.
+
+### Configuration and preserved state
 
 Setup writes new configuration under `data/business-acceptance`. It merges previous engineering and delivery registrations, preserving their original service credentials, worker state directories, candidate journal root, effect locks, repository roots, and staging targets. It does not rewrite anything under `data/engineering` or `data/delivery`, rotate credentials, reset Git, or start a service. Conflicting old identities or inconsistent historical state cause an error instead of replacement.
 
 Private JSON, environment, metadata, and proof files are created exclusively with mode `0600` under a mode `0700` installation directory. `fixture.json` is written last. Reentry preserves a completed installation; an incomplete directory is retained for operator inspection and is never automatically cleaned up or reset.
+
+### Binding reference
 
 | New binding | Identifier or path |
 | --- | --- |
@@ -67,11 +84,20 @@ Open `http://localhost:3001`. The preview remains on the separately authorized `
 6. After staging is confirmed, open its authorized preview and observe the required heading, button result, and navigation. Work must still show customer acceptance pending at this point.
 7. An authorized human who is independent of the artifact author, all recorded contributors, and the assignee records a result against the exact condition acceptance and current deliverable. Make a separate explicit customer acceptance decision using that evidence. Only this last step completes the business outcome.
 
+### Attribution and changed conditions
+
 Complete implementation attribution is required for independent business evidence for every artifact type. Selecting a new condition cannot repair an old artifact's unknown authorship. An unanchored Git build without established complete implementation provenance can still have historical delivery records, but it cannot establish business acceptance merely because its protected checks passed.
 
 The initial UI supports this single-condition human-review profile. Automatic extraction, general business-condition evaluators, live attributed document proposals, and native engineering are later work. A definition change creates a new immutable version and decision, then an explicit replacement selection. Old versions, evidence, context, and decisions remain intact. Fresh effects require current bindings; authorized observation may inspect an original exact intent without repeating its effect.
 
 ## Run the recorded acceptance checks
+
+<details>
+<summary><strong>Recorded milestone evidence</strong></summary>
+
+The configured primary business-acceptance flow, safe resumption, fresh configured browser story, and complete 11-scenario browser suite pass on the new private image. They exercise actual preview interaction followed by separate synthetic review and customer decisions. The [installation record](../artifacts/business-acceptance-installation-verification.json) binds the results to the image and source; the earlier engineering milestone remains separate evidence.
+
+</details>
 
 Run the primary smoke without concurrent Northstar jobs changing shared allowance or its active staging target:
 

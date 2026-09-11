@@ -1,12 +1,20 @@
 # Human-reviewed dependency plans and exact prerequisite acceptance
 
-Status: implemented and installed gate passed, 9 September 2026.
+[Decision index](README.md) · [Operator guide](../local-dependency-plans.md) · [Current status](../implementation-status.md)
 
-The [source gate](../../artifacts/dependency-verification.json) records 616 source tests, strict checks/builds across 15 packages, 166 PostgreSQL API cases across the full run and corrected parser rerun, three isolated browser stories, a fresh 136-case engineering boundary proof, and two real-Docker checks. The source manifest contains 262 files at fingerprint `8f3eefcb6f8aa24ec344d6dbfb9cfa61bc1507c7da820a2a5644daa60471d5a6`.
+<details>
+<summary><strong>On this page</strong></summary>
 
-Private image `sha256:49b26ad9a011f6e496a4151335466f08e0dcd336cae7e739310344bc3328996d` passed all 49 browser/service scenarios in 358.969131 seconds, with no failures, flakes, or skips. Its [installation record](../../artifacts/dependency-installation-verification.json) includes the actual Temporal run retaining its reviewed prerequisite receipt, then blocking at the unconfigured runner with no consumed allowance. Repeated canonical initialization and the original accepted business delivery resumption passed.
+- [Decision](#decision)
+- [Start from the reviewed accepted outcomes](#start-from-the-reviewed-accepted-outcomes)
+- [Current authority and retained provenance](#current-authority-and-retained-provenance)
+- [Verification and exclusions](#verification-and-exclusions)
+- [Recorded installation evidence](#recorded-installation-evidence)
 
-The [first installed run](../../artifacts/dependency-initial-install-failure.json) passed 45 scenarios and exposed four event-refresh starvation failures. Successful API responses contained the new records while repeated SSE history invalidations superseded their in-flight queries. The corrected stream starts at the authorized snapshot watermark and coalesces refreshes while retaining events received during a read. Original failed reports and traces remain preserved. The [held-detail regression](../../artifacts/dependency-refresh-blocked-detail-failure.json) additionally proves that engagement authority refreshes must run independently of delayed detail reads. The final browser test removes the private view before releasing its original authorized response.
+</details>
+
+> [!NOTE]
+> **Recorded status:** implemented and installed gate passed, 9 September 2026.
 
 ## Decision
 
@@ -23,6 +31,8 @@ Readiness resolves actual predecessor work, artifact bytes, condition acceptance
 The authorized readiness projection supplies an exact prerequisite digest. The human's start command confirms it; the command captures an immutable receipt under the engagement lock before reserving execution allowance. The receipt retains the downstream plan/business binding and each predecessor's completed revision, decision identity/digest, artifact identity/digest, and full business binding. Carry this identity into the immutable execution context/spec and derived output provenance. Prerequisite bodies enter model context only through existing explicit source selection.
 
 The stable selection digest excludes generated receipt IDs, capture time, and status-only work revision changes. An unchanged valid receipt is reused from engineering through its build and subsequent integration/staging authorizations. It retains original owners, assignees, and source identities, including the predecessor assignee used by independent acceptance validation. Planned engineering/build requirements inputs must be selected when creating work, before the dependency review; there is no existing-work source-edit command in this profile.
+
+### Reaffirm or change the reviewed ordering
 
 When selected business conditions change, a human can explicitly reaffirm the same ordering in a new revision, including an empty ordering. Opening a review requires a fresh authorized result even when another component already cached readiness. Closing and reopening discards the prior confirmation. Historical review reconstructs the original business policy, and a refreshed failed decision attempt requires a new confirmation of its exact immutable revision.
 
@@ -41,3 +51,11 @@ Validate raw immutable plan and decision records when walking a work's provenanc
 Use actual commands and persistence to establish A → B → C, show B waiting until A has independent evidence and customer acceptance, capture the exact accepted outcome when B starts, and leave C waiting. Exercise stale/partial decisions, outside-edge cycles, private and revoked sources, missing or ambiguous legacy acceptance, plan/business atomicity, last-edge removal, suggestion mode preservation, every execution admission mode, and retained historical reads. Browser checks cover the immutable proposal/review/decision flow and explicit start receipt, including narrow screens and authority loss.
 
 Existing records, counters, journals, accepted artifacts, and condition identities remain intact. There is no automatic decomposition, automatic start on predecessor completion, planner model, recursive delegation, new execution runtime, or new budget pool in this slice. Broader scheduling, typed milestones, and automatic source-impact replanning follow separately.
+
+## Recorded installation evidence
+
+The [source gate](../../artifacts/dependency-verification.json) records 616 source tests, strict checks/builds across 15 packages, 166 PostgreSQL API cases across the full run and corrected parser rerun, three isolated browser stories, a fresh 136-case engineering boundary proof, and two real-Docker checks. The source manifest contains 262 files at fingerprint `8f3eefcb6f8aa24ec344d6dbfb9cfa61bc1507c7da820a2a5644daa60471d5a6`.
+
+Private image `sha256:49b26ad9a011f6e496a4151335466f08e0dcd336cae7e739310344bc3328996d` passed all 49 browser/service scenarios in 358.969131 seconds, with no failures, flakes, or skips. Its [installation record](../../artifacts/dependency-installation-verification.json) includes the actual Temporal run retaining its reviewed prerequisite receipt, then blocking at the unconfigured runner with no consumed allowance. Repeated canonical initialization and the original accepted business delivery resumption passed.
+
+The [first installed run](../../artifacts/dependency-initial-install-failure.json) passed 45 scenarios and exposed four event-refresh starvation failures. Successful API responses contained the new records while repeated SSE history invalidations superseded their in-flight queries. The corrected stream starts at the authorized snapshot watermark and coalesces refreshes while retaining events received during a read. Original failed reports and traces remain preserved. The [held-detail regression](../../artifacts/dependency-refresh-blocked-detail-failure.json) additionally proves that engagement authority refreshes must run independently of delayed detail reads. The final browser test removes the private view before releasing its original authorized response.

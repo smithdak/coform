@@ -1,6 +1,27 @@
 # Produce document suggestions through fenced agent executions
 
-Status: implemented and installed, 9 September 2026. The [installation record](../../artifacts/document-suggestion-installation-verification.json) binds 505 source tests, strict checks/builds across 15 packages, 128 PostgreSQL API tests, two explicit Docker checks, the refreshed 130-case runtime boundary proof, and all 40 browser/service scenarios to image `sha256:cc7cb3d735194ff57bb7fc714f18d0f03d2581eb9f80a8f878c370e2c9129d83`. Seven isolated executor scenarios use injected synthetic provider results; the actual installed Temporal path verifies a missing-provider blocker with no invocation or consumed allowance. Retained canonical/accepted records and the original business-acceptance operations, evidence, decision, and allowance survive the upgrade. No model or native account was invoked. Existing canonical editing and human-reviewed proposals remain governed by [ADR 0006](0006-canonical-document-proposals.md).
+[Decision index](README.md) · [Operator guide](../local-document-proposals.md) · [Current status](../implementation-status.md)
+
+<details>
+<summary><strong>On this page</strong></summary>
+
+- [Decision](#decision)
+- [Request and captured target](#request-and-captured-target)
+- [Execution inputs and authority](#execution-inputs-and-authority)
+- [Checkpoint and replay](#checkpoint-and-replay)
+- [Product trigger and validation gate](#product-trigger-and-validation-gate)
+
+</details>
+
+> [!NOTE]
+> **Recorded status:** implemented and installed, 9 September 2026.
+
+<details>
+<summary><strong>Status detail and verification evidence</strong></summary>
+
+The [installation record](../../artifacts/document-suggestion-installation-verification.json) binds 505 source tests, strict checks/builds across 15 packages, 128 PostgreSQL API tests, two explicit Docker checks, the refreshed 130-case runtime boundary proof, and all 40 browser/service scenarios to image `sha256:cc7cb3d735194ff57bb7fc714f18d0f03d2581eb9f80a8f878c370e2c9129d83`. Seven isolated executor scenarios use injected synthetic provider results; the actual installed Temporal path verifies a missing-provider blocker with no invocation or consumed allowance. Retained canonical/accepted records and the original business-acceptance operations, evidence, decision, and allowance survive the upgrade. No model or native account was invoked. Existing canonical editing and human-reviewed proposals remain governed by [ADR 0006](0006-canonical-document-proposals.md).
+
+</details>
 
 ## Decision
 
@@ -30,6 +51,8 @@ The operation uses the existing `document` execution allowance: at most 120 seco
 
 Before dispatch, the API rechecks the initiating authority, assigned agent, current accepted business binding, all original target sources, and all actual run inputs. It resolves the captured anchor against current canonical state: unrelated edits remain valid; a changed selected span requires a fresh selection. Provider readiness and valid context precede durable dispatch and its allowance charge.
 
+### Model inputs and retained provenance
+
 The runtime receives `{objective, contextBundle, selectedText, instruction}` with mandatory accepted condition bodies and their original sources. The shared 60,000-character limit counts UTF-16 units in the objective, selected text, instruction, and all retained source bodies. The provider prompt serializes the objective only once, inside the bundle. This is a text allowance, not a token or complete JSON-byte limit; mandatory sources cannot be silently omitted. Source text is untrusted data. The model returns only bounded plain-text `{replacement, reason}`; it cannot supply document IDs, anchors, authors, grants, source bindings, or CRDT updates.
 
 The proposal preserves every consumed source. Its server-owned execution binding contains `runId`, `attemptId`, the original `fencingGeneration`, `targetId`, `targetDigest`, `contextBundle: {id, digest}`, and the immutable original `BusinessBinding` alongside the original document binding. The bundle's source bodies do not substitute for accepted condition identities: the bundle does not itself contain their acceptance decision IDs. Retained-source checks follow both original document provenance and the actual execution bundle, including later proposal/application reads, command replays, and derived draft/artifact access.
@@ -40,15 +63,21 @@ Live execution authority is separate from historical access. Creating a new prop
 
 A strict suggestion result branch in the internal run checkpoint revalidates live publication authority under the engagement lock, then atomically creates one immutable proposal, records `outputProposalId` on the run, settles execution, and emits the outbox event. The proposal author comes from the run's agent, and the target's captured anchor and source binding are preserved. The run becomes `verifying` and the work becomes `waiting-for-decision`. Suggestion output cannot cross into ordinary artifact submission or replace the work candidate.
 
-Publication leaves the draft, accepted artifact, work candidate, business conditions, and customer decision unchanged. A stale selected span discovered before dispatch blocks invocation. If it changes during invocation, the captured proposal may still be published while live authority remains valid, for the existing audited stale-decision behavior; do not require successful anchor resolution again at publication or silently rebase it. Human application resolves the anchor against the latest canonical state. Unrelated concurrent edits continue through canonical synchronization. Application still checks current sources and publication audience and records the agent as content author separately from the human approver. Neither execution settlement nor proposal application completes the work or substitutes for artifact acceptance and customer review.
+Publication leaves the draft, accepted artifact, work candidate, business conditions, and customer decision unchanged. A stale selected span discovered before dispatch blocks invocation. If it changes during invocation, the captured proposal may still be published while live authority remains valid, for the existing audited stale-decision behavior; do not require successful anchor resolution again at publication or silently rebase it.
+
+Human application resolves the anchor against the latest canonical state. Unrelated concurrent edits continue through canonical synchronization. Application still checks current sources and publication audience and records the agent as content author separately from the human approver. Neither execution settlement nor proposal application completes the work or substitutes for artifact acceptance and customer review.
 
 Application captures every currently authorized document reader before the mutation, commits canonical state and appended proposal provenance inside the transaction, then performs fresh document/source authorization walks for all captured readers. A newly introduced cycle or unreadable source returns `409 PUBLICATION_SOURCE_INVALID` and rolls back the snapshot, metadata, and outbox before an application or decision is stored. Successful pre-mutation walks are not reused to authorize the changed graph.
+
+### Replay, no-change results, and stop evidence
 
 The durable runner result binds operation, run, attempt, worker, fence, reservation/deadline, target identity/digest, and context identity/digest before checkpoint submission. Lost checkpoint responses replay the same result and produce one proposal. Cached receipt reads require current retained-source authorization and confer no fresh execution authority. Missing or dispatched-only journals, uncertain dispatch responses, revoked authority, or an elapsed deadline cannot authorize another invocation or late new publication.
 
 If the validated result exactly repeats the selected text, the runner records an explicit blocked/no-change outcome with its runtime and usage and creates no proposal. The bound cached result follows the same path without invoking the provider again.
 
-A blocked checkpoint may report `executionStopped: true` only as a trusted observation that the local runtime promise settled or a fully bound cached result proves local completion. The flag is rejected on other checkpoint statuses. Without this observation, dispatched blocked outcomes retain their execution slot until the fixed deadline; undispatched blocked attempts release their unused reservation. Successful publication settles local execution normally. Unknown, missing, or mismatched journals provide no stop proof. Local SDK settlement or abort does not prove remote provider processing or billing stopped: unavailable provider cost remains unknown and held, never invented as zero.
+A blocked checkpoint may report `executionStopped: true` only as a trusted observation that the local runtime promise settled or a fully bound cached result proves local completion. The flag is rejected on other checkpoint statuses. Without this observation, dispatched blocked outcomes retain their execution slot until the fixed deadline; undispatched blocked attempts release their unused reservation.
+
+Successful publication settles local execution normally. Unknown, missing, or mismatched journals provide no stop proof. Local SDK settlement or abort does not prove remote provider processing or billing stopped: unavailable provider cost remains unknown and held, never invented as zero.
 
 ## Product trigger and validation gate
 

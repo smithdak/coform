@@ -1,8 +1,12 @@
 # Execution plan and acceptance gates
 
-The architecture is the product specification. This plan sequences work; it does not reduce the complete release to a chat interface. `implementation-status.md` records what has actually been verified.
+[Documentation](README.md) · [Architecture](README.md#architecture-and-implementation) · [Current status](implementation-status.md)
+
+The architecture is the product specification. This plan sequences work; it does not reduce the complete release to a chat interface. [Implementation status](implementation-status.md) records what has actually been verified.
 
 The [remaining architecture roadmap](remaining-architecture.md) maps the current installed baseline to ten concrete next slices, their dependencies, acceptance gates and external prerequisites.
+
+## Delivery sequence
 
 | Order | Deliverable | Gate before expanding |
 | --- | --- | --- |
@@ -16,8 +20,12 @@ The [remaining architecture roadmap](remaining-architecture.md) maps the current
 | 8 | Scheduling fairness, cumulative budget reservations, outcome and operator-time reporting | Concurrent engagements respect full-tree resource policy; unknown costs and outcomes remain explicit |
 | 9 | Upgrade/export/deletion/restore, entitlement and installation docs | Another operator completes the entire engagement and recovery story |
 
+## Checks before expanding a slice
+
 Keep critical invariants in the pure domain package. Put authorization and operation reconciliation checks at every executing boundary; a unit-tested helper that is never called by a route does not satisfy the gate. Bind acceptance to exact artifacts, requirements, plan and policy versions.
 
 Before model, runtime or prompt changes, run the deterministic suite, adapter conformance scenarios and controlled-budget live evaluation when configured. Before release integration changes, run against a real repository and preview target. Mocked connectors and screenshots alone cannot establish the complete-product gate.
+
+## Repository baseline
 
 Source files remain reviewable in the shared workspace. Establish the repository's first reviewed baseline before using affected-change CI or publishing a release; no remote repository or commercial distribution decision is assumed.

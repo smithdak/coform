@@ -1,0 +1,105 @@
+# Coform documentation
+
+<p align="center">
+  <img src="assets/readme-banner.svg" alt="Coform — Shared work. Clear decisions." width="1200" />
+</p>
+
+<p align="center">
+  <strong>Understand the product. Run the workspace. Follow the evidence.</strong><br />
+  A guide to Coform’s product direction, local operations, and architecture decisions.
+</p>
+
+<p align="center">
+  <a href="../README.md">Repository</a> ·
+  <a href="#product-and-design">Product &amp; design</a> ·
+  <a href="#setup-and-operations">Setup &amp; operations</a> ·
+  <a href="#architecture-and-implementation">Architecture</a> ·
+  <a href="#ux-and-verification-records">Verification</a>
+</p>
+
+---
+
+## Choose a starting point
+
+| I want to… | Start here |
+| :--- | :--- |
+| Understand who Coform serves and how it works | [Product brief](../PRODUCT.md) |
+| Try the workspace locally | [Quick start](../README.md#run-locally), then [local development](local-development.md) |
+| Connect a coding agent and start a private session | [Native session setup](native-harness.md) |
+| Find out what is implemented and verified | [Implementation status](implementation-status.md) |
+| Plan the next implementation slice | [Remaining architecture](remaining-architecture.md) and [build order](implementation-plan.md) |
+| Understand a technical decision | [Architecture decision index](adr/README.md) |
+
+> [!NOTE]
+> The architecture describes the intended product. Setup guides describe supported local profiles. Verification records describe specific source and installation checkpoints; historical counts and images are not current measurements. Use [implementation status](implementation-status.md) to locate the current evidence and unfinished release gates.
+
+## Product and design
+
+| Document | What you’ll find |
+| :--- | :--- |
+| [Product brief](../PRODUCT.md) | Audience, workspace behavior, voice, and current product priorities |
+| [Design system](../DESIGN.md) | Colors, typography, layout, component rules, and journey continuity |
+| [Product architecture](../Coform-Architecture.md) | The complete intended product, system boundaries, execution contracts, and release gates |
+
+## Setup and operations
+
+### Start and configure the workspace
+
+| Guide | Use it for |
+| :--- | :--- |
+| [Local development](local-development.md) | Node/pnpm setup, collaboration, Compose installation, and verification commands |
+| [Native sessions](native-harness.md) | Registering repositories, connecting subscriptions, approvals, sharing, and recovery |
+| [Execution allowance](execution-limits.md) | Inspecting shared runtime, attempt, and monetary limits without resetting usage |
+| [Durable dispatcher](local-dispatcher.md) | Stable consumer identities, coordinated upgrades, and isolated recovery checks |
+
+### Collaborate and review work
+
+| Guide | Use it for |
+| :--- | :--- |
+| [Document suggestions](local-document-proposals.md) | Saved selections, agent requests, attributed suggestions, and explicit human review |
+| [Linked discussion](local-document-discussion.md) | Keeping a document and its originating conversation visible together |
+| [Dependency plans](local-dependency-plans.md) | Proposing ordering, reviewing accepted prerequisites, and explicitly starting work |
+
+### Exercise local delivery
+
+Follow the profiles in order when preparing a fresh evaluation installation:
+
+1. **[Delivery](local-delivery.md)** — connect a registered Git repository to an offline build, protected checks, and private staging.
+2. **[Engineering](local-engineering.md)** — add prescribed source edits, immutable candidates, and a separate development integration decision.
+3. **[Business acceptance](local-business-acceptance.md)** — carry an accepted condition through delivery, independent review, and a separate customer decision.
+
+These profiles use explicitly synthetic content and deterministic engineering fixtures. Their evidence remains distinct from live native subscription execution and real customer acceptance.
+
+## Architecture and implementation
+
+| Document | What you’ll find |
+| :--- | :--- |
+| [Implementation status](implementation-status.md) | Current checkpoint, supported boundaries, operating limits, and historical evidence |
+| [Remaining architecture](remaining-architecture.md) | Ten remaining slices, dependencies, acceptance gates, and external prerequisites |
+| [Implementation plan](implementation-plan.md) | Build sequence and checks required before expanding each slice |
+| [Architecture decisions](adr/README.md) | Ten records covering persistence, execution, delivery, documents, and scheduling |
+
+### Package and process guides
+
+| Guide | Boundary |
+| :--- | :--- |
+| [Engineering file broker](../packages/runtime-engineering/README.md) | Bounded file operations, durable workspace state, replay, and publication |
+| [Engineering supervisor](../apps/engineering-worker/README.md) | Operator configuration, dispatch, checkpoints, and observation |
+| [Delivery adapter](../packages/delivery/README.md) | Git candidates, isolated builds, independent checks, integration, and staging |
+
+## UX and verification records
+
+Read the refinement sequence from newest to oldest. Each report keeps its original source identity, test scope, corrections, and remaining limits.
+
+| Record | Focus |
+| :--- | :--- |
+| [Overview, Releases, and sidebar](ux-overview-releases.md) | Team attention, focused release collections, and My work beside Channels |
+| [Session workspace](ux-session-workspace.md) | Session setup and provider controls, sidebar attention, and compact engineering flows |
+| [Unified workspace](ux-unified-workspace.md) | One shared navigation, direct task actions, readable deliverables, and optional session sharing |
+| [Cohesion completion audit](ux-cohesion-completion-audit.md) | Reconciled Inbox and panel evidence for the earlier checkpoint |
+| [Cohesion refinement](ux-cohesion-refinement.md) | Journey coverage, findings, corrections, and reproducible isolated fixtures |
+| [Client spaces and native sessions](client-work-verification.md) | The earlier Team/Work implementation and its verification boundaries |
+| [UX/UI workstream](ux-ui-workstream.md) | Original UX requirements, panel/Settings follow-up, and historical checks |
+| [Architecture verification history](verification-history.md) | Earlier dispatcher, document, engineering, and business-acceptance milestones |
+
+Machine-readable summaries and manifests live in [`artifacts/`](../artifacts). Raw logs, screenshots, traces, credentials, and runtime stores remain local. References to those captures describe the installation that produced the record.
