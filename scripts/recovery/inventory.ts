@@ -38,7 +38,13 @@ export async function validateRecoveryInspection(configuration: RecoveryConfigur
   if (!pointer) return;
   const bounded = bounds(configuration, limits), directory = dirname(pointer.manifestFile); inventoryBounded(bounded);
   if (pointer.manifestFile !== join(directory, manifestName) || !configuration.roots.some(root => root.path === directory && root.components.length === 1 && root.components[0] === 'configuration')) throw new Error('Current inspection manifest must belong to its dedicated captured private configuration root');
-  await noPending(directory); const manifest = await readManifest(directory, bounded);
+  await noPending(directory);
+  const profile: unknown = JSON.parse(await readInventoryFile(join(directory, manifestName), bounded, 20_000_000));
+  if (profile && typeof profile === 'object' && 'profile' in profile && profile.profile === 'linux-recovery-containers@1') {
+    const { validateSuccessorInspection } = await import('./inventory-successor.js');
+    return validateSuccessorInspection(configuration, limits, options);
+  }
+  const manifest = await readManifest(directory, bounded);
   if (manifest.selection.directory !== directory || manifest.configurationDigest !== inventoryObjectDigest(configuration) || options.sourceRevision && options.sourceRevision !== manifest.selection.sourceRevision) throw new Error('Current inspection does not match the selected source inventory or release attestation');
   const expectedSnapshots = ['recovery.json', ...['api', 'runner', 'realtime', 'workflow'].map(name => `${name}.env`), ...manifest.containers.map(container => `container-${container.service}.json`), ...manifest.hosts.map(host => `${host.selection.service}.env`)];
   if (inventoryObjectDigest(manifest.snapshots.map(file => file.path).sort()) !== inventoryObjectDigest(expectedSnapshots.map(name => join(directory, name)).sort()) || manifest.hosts.length !== manifest.selection.hostSupervisors.length) throw new Error('Current inspection has incomplete service snapshots');

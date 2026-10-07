@@ -6,11 +6,15 @@ import { assertRetiredGeneration, createInstallationGuard } from '../../packages
 import { inspectRecoveryApplication } from './activation-application.js';
 import { readActivationPlan, type InstallationActivationPlan } from './activation-plan.js';
 import { activationDigest } from './activation-state.js';
+import type { RecoveryInspectionLimits } from './archive.js';
 
 /** No fallback to the launcher's environment or old .env authority. The service
  * still performs its own production lifecycle guard before opening listeners. */
-export async function activatedService(staged: string, name: string): Promise<{ plan: InstallationActivationPlan; entrypoint: string; loader: string; environment: NodeJS.ProcessEnv }> {
+export async function validatedActivatedService(staged: string, name: string, callerLimits: RecoveryInspectionLimits = {}) {
+  const bounded = () => { callerLimits.signal?.throwIfAborted(); if (Date.now() >= (callerLimits.deadline ?? Infinity)) throw new Error('Activated service verification deadline expired'); };
+  bounded();
   const plan = await readActivationPlan(staged);
+  bounded();
   if (!plan || plan.request.staged !== staged) throw new Error('An immutable activated installation plan is required');
   const evidence = await readPrivateRecoveryRecord(join(staged, 'ACTIVATION-VERIFIED.json'));
   if (!evidence) throw new Error('Installation verification has not completed');
@@ -24,14 +28,21 @@ export async function activatedService(staged: string, name: string): Promise<{ 
   const selected = plan.configuration.services.find(service => service.name === name);
   const directories: Record<string, string> = { api: 'api', runner: 'runner', workflow: 'workflow-worker', realtime: 'realtime', harness: 'harness', engineering: 'engineering-worker', delivery: 'delivery-worker' };
   if (!selected || !directories[name] || selected.packageName !== `@coform/${directories[name]}`) throw new Error('Service is not installed in this reviewed recovery profile');
-  const limits = { maxEntities: plan.request.maxDatabaseEntries, maxBytes: plan.request.maxDatabaseBytes, deadline: Date.now() + Math.min(plan.request.timeoutMs, 60_000) };
+  const limits = { maxEntities: plan.request.maxDatabaseEntries, maxBytes: plan.request.maxDatabaseBytes, deadline: Math.min(callerLimits.deadline ?? Infinity, Date.now() + Math.min(plan.request.timeoutMs, 60_000)), ...(callerLimits.signal ? { signal: callerLimits.signal } : {}) };
   if (activationDigest(await inspectRecoveryApplication({ directory: plan.application.directory, webDistDirectory: plan.application.webDistDirectory, limits })) !== activationDigest(plan.application)) throw new Error('Reviewed application release changed before service start');
   for (const file of plan.configuration.files) {
+    bounded();
     const bytes = await readPrivateRecoveryRecord(join(staged, 'activation-configuration', file.relativePath));
     if (!bytes || activationDigest(JSON.parse(bytes.toString('utf8'))) !== activationDigest(JSON.parse(file.content))) throw new Error('Published service credentials or bindings changed');
   }
+  bounded();
+  return { plan, selected, entrypoint: join(plan.application.directory, 'apps', directories[name]!, 'src', 'server.ts') };
+}
+
+export async function activatedService(staged: string, name: string): Promise<{ plan: InstallationActivationPlan; entrypoint: string; loader: string; environment: NodeJS.ProcessEnv }> {
+  const { plan, selected, entrypoint } = await validatedActivatedService(staged, name);
   const require = createRequire(join(plan.application.directory, 'package.json'));
-  return { plan, entrypoint: join(plan.application.directory, 'apps', directories[name]!, 'src', 'server.ts'), loader: require.resolve('tsx'), environment: { PATH: process.env['PATH'], LANG: 'C', ...selected.environment } };
+  return { plan, entrypoint, loader: require.resolve('tsx'), environment: { PATH: process.env['PATH'], LANG: 'C', ...selected.environment } };
 }
 
 export async function runActivatedService(staged: string, name: string): Promise<void> {

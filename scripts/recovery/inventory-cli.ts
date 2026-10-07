@@ -14,8 +14,10 @@ try {
   const operation = { signal: abort.signal, deadline: Date.now() + 600_000 };
   if (positionals[0] === 'generate' || positionals[0] === 'refresh') {
     if (!values.selection || values.config || values.stopped) throw new Error('Generation requires one private selection file');
-    const input = inventoryParse(ComposeInventorySelectionSchema, JSON.parse(await readInventoryFile(resolve(values.selection), operation)), 'Compose inventory selection');
-    const result = await writeComposeInventory(input, positionals[0], {}, operation);
+    const raw: unknown = JSON.parse(await readInventoryFile(resolve(values.selection), operation));
+    const result = raw && typeof raw === 'object' && 'profile' in raw && raw.profile === 'linux-recovery-containers@1'
+      ? await (await import('./inventory-successor.js')).writeSuccessorInventory(inventoryParse((await import('./inventory-successor-profile.js')).RecoveryContainerInventorySelectionSchema, raw, 'successor inventory selection'), positionals[0], {}, operation)
+      : await writeComposeInventory(inventoryParse(ComposeInventorySelectionSchema, raw, 'Compose inventory selection'), positionals[0], {}, operation);
     console.log(JSON.stringify({ status: 'inspected', inspectionId: result.inspectionId, snapshots: result.snapshots, sourceFiles: result.sourceFiles }));
   } else if (positionals[0] === 'check') {
     if (!values.config || values.selection) throw new Error('Check requires one private recovery configuration');
