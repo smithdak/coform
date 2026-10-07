@@ -60,6 +60,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm --filter @coform/web build
       - run: pnpm test:browser:ci
+      - run: pnpm test:browser:onboarding
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -68,5 +69,6 @@ jobs:
             playwright-report/
             test-results/
             artifacts/release-browser-report.json
+            artifacts/onboarding-browser-report.json
             artifacts/screenshots/
           retention-days: 7

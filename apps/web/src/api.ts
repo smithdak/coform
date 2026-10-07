@@ -1,11 +1,13 @@
 import type {
   Actor, ActorRef, ArtifactVersion, Channel, Decision, Evidence, MessageRevision, Scope,
-  HarnessWorkUpdate, SharedDocument, WorkItem, RequirementVersion, RequirementAcceptance, BusinessBinding,
+  HarnessWorkUpdate, SharedDocument, WorkItem, RequirementVersion, RequirementAcceptance, BusinessBinding, Membership,
 } from '@coform/contracts';
 
 export interface ClientSpace { id: string; name: string; engagementId: string }
 export interface Session {
   actor: Actor;
+  memberships?: Membership[];
+  onboarding?: { required: boolean };
   workspaces: { id: string; name: string; clientSpaces: ClientSpace[] }[];
 }
 export interface EngagementData {

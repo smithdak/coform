@@ -5,6 +5,7 @@ import { createApp } from './app.js';
 import { resolve } from 'node:path';
 import { EngineeringConfigurationSchema, DispatcherBindingsSchema } from '@coform/contracts';
 import { DeliveryConfigurationSchema } from '@coform/delivery';
+import { OidcConfigurationSchema } from './auth.js';
 
 const database = await createDatabase({
   ...(process.env['DATABASE_URL'] ? { url: process.env['DATABASE_URL'] } : {}),
@@ -14,11 +15,13 @@ let tokens: unknown;
 try { tokens = JSON.parse(process.env['COFORM_SESSION_TOKENS'] ?? '{}'); }
 catch { throw new Error('COFORM_SESSION_TOKENS must be a JSON object mapping private access tokens to human actor IDs.'); }
 if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens) || Object.entries(tokens).some(([key, value]) => key.length < 16 || typeof value !== 'string')) throw new Error('COFORM_SESSION_TOKENS contains invalid token mappings.');
-if (!Object.keys(tokens).length) console.warn('No local access tokens configured. Run the installation setup command before signing in.');
+const oidc = process.env['COFORM_OIDC_CONFIG'] ? OidcConfigurationSchema.parse(JSON.parse(process.env['COFORM_OIDC_CONFIG'])) : undefined;
+if (!Object.keys(tokens).length && !oidc) console.warn('No sign-in configured. Configure COFORM_OIDC_CONFIG for team sign-in or run local development setup.');
 const app = await createApp({
   database,
   artifactStore: createFileBlobStore(resolve(process.env['COFORM_ARTIFACT_DIR'] ?? '../../data/artifacts')),
   sessionTokens: tokens as Record<string, string>,
+  ...(oidc ? { oidc, seedSample: false } : {}),
   dispatcherBindings: DispatcherBindingsSchema.parse(JSON.parse(process.env['COFORM_DISPATCHER_BINDINGS'] ?? '[]')),
   ...(process.env['COFORM_HARNESS_URL'] && process.env['COFORM_HARNESS_TOKEN'] ? { harness: { url: process.env['COFORM_HARNESS_URL'], token: process.env['COFORM_HARNESS_TOKEN'] } } : {}),
   ...(process.env['COFORM_EXECUTION_LIMITS'] ? { executionLimits: ExecutionLimitsSchema.parse(JSON.parse(process.env['COFORM_EXECUTION_LIMITS'])) } : {}),

@@ -59,7 +59,7 @@ export async function createDatabase(options: { url?: string; directory?: string
       close: () => client.close(),
     };
   }
-  const migrations = await Promise.all(['0001_foundation.sql', '0002_document_state.sql', '0003_dispatcher.sql'].map((name) => readFile(new URL(`../migrations/${name}`, import.meta.url), 'utf8')));
+  const migrations = await Promise.all(['0001_foundation.sql', '0002_document_state.sql', '0003_dispatcher.sql', '0004_identity.sql'].map((name) => readFile(new URL(`../migrations/${name}`, import.meta.url), 'utf8')));
   await database.transaction(async (transaction) => {
     // Serialize startup/migrations across application instances.
     await transaction.query('SELECT pg_advisory_xact_lock(782813)');

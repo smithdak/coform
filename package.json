@@ -36,7 +36,8 @@
     "private:engineering": "docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.delivery.yaml -f deploy/compose.engineering.yaml --profile app up -d --build",
     "private:delivery": "docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.delivery.yaml --profile app up -d --build",
     "setup:harness": "node --import tsx scripts/setup-harness.ts",
-    "harness:start": "node --import tsx scripts/start-harness.ts"
+    "harness:start": "node --import tsx scripts/start-harness.ts",
+    "test:browser:onboarding": "playwright test --config playwright.onboarding.config.ts"
   },
   "devDependencies": {
     "zod": "catalog:",

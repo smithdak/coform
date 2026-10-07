@@ -16,6 +16,7 @@
     "@coform/delivery": "workspace:*",
     "@coform/persistence": "workspace:*",
     "hono": "catalog:",
+    "openid-client": "6.8.8",
     "@hono/node-server": "catalog:",
     "zod": "catalog:",
     "@coform/document-sync": "workspace:*"

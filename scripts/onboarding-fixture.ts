@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto';
+import { resolve } from 'node:path';
+import { serve } from '@hono/node-server';
+import { createApp } from '../apps/api/src/app.js';
+import type { OidcFetch } from '../apps/api/src/auth.js';
+import { createDatabase, listEntities } from '../packages/persistence/src/index.js';
+
+// Explicit isolated browser fixture: no environment file, seed users, access
+// tokens, installed database, provider account, or external network is used.
+const port = Number(process.env['COFORM_ONBOARDING_FIXTURE_PORT'] ?? 3112);
+if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid onboarding fixture port.');
+const origin = `http://127.0.0.1:${port}`;
+const issuer = 'https://coform-browser-identity.example';
+const config = { issuer, clientId: 'coform-browser-test', clientSecret: 'isolated-browser-fixture', redirectUri: `${origin}/api/auth/oidc/callback`, bootstrapEmail: 'owner@example.com', label: 'Test team account' };
+const profiles = {
+  owner: { sub: 'owner-subject', email: 'owner@example.com', name: 'Avery Owner' },
+  member: { sub: 'member-subject', email: 'member@example.com', name: 'Morgan Member' },
+  stranger: { sub: 'stranger-subject', email: 'stranger@example.com', name: 'Uninvited Person' },
+};
+const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const codes = new Map<string, { nonce: string; challenge: string; profile: keyof typeof profiles }>();
+let exchanges = 0;
+const transport: OidcFetch = async (url, init) => {
+  const target = new URL(url);
+  if (target.href === `${issuer}/.well-known/openid-configuration`) return Response.json({ issuer, authorization_endpoint: `${issuer}/authorize`, token_endpoint: `${issuer}/token`, jwks_uri: `${issuer}/keys`, response_types_supported: ['code'], subject_types_supported: ['public'], id_token_signing_alg_values_supported: ['RS256'], code_challenge_methods_supported: ['S256'] });
+  if (target.href === `${issuer}/keys`) return Response.json({ keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'browser-fixture', use: 'sig', alg: 'RS256' }] });
+  assert.equal(target.href, `${issuer}/token`, 'No external identity requests are permitted.');
+  const body = new URLSearchParams(init.body as URLSearchParams);
+  const code = body.get('code') ?? '';
+  const entry = codes.get(code);
+  if (!entry) return Response.json({ error: 'invalid_grant' }, { status: 400 });
+  codes.delete(code);
+  assert.equal(body.get('client_id'), config.clientId);
+  assert.equal(body.get('client_secret'), config.clientSecret);
+  assert.equal(body.get('redirect_uri'), config.redirectUri);
+  assert.equal(createHash('sha256').update(body.get('code_verifier') ?? '').digest('base64url'), entry.challenge);
+  exchanges++;
+  const time = Math.floor(Date.now() / 1000);
+  const header = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'browser-fixture' })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ iss: issuer, aud: config.clientId, iat: time, exp: time + 300, nonce: entry.nonce, email_verified: true, ...profiles[entry.profile] })).toString('base64url');
+  const unsigned = `${header}.${payload}`;
+  const signature = sign('RSA-SHA256', Buffer.from(unsigned), privateKey).toString('base64url');
+  return Response.json({ token_type: 'Bearer', access_token: 'discarded-fixture-access-token', id_token: `${unsigned}.${signature}`, expires_in: 300 });
+};
+const database = await createDatabase({});
+const app = await createApp({ database, sessionTokens: {}, webOrigin: origin, secureCookies: false, oidc: config, oidcFetch: transport, webDistDir: resolve('apps/web/dist') });
+// These controls live only in this executable's loopback server, outside the
+// product router. A Playwright request supplies the selected synthetic identity.
+const server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
+  const path = new URL(request.url).pathname;
+  if (!path.startsWith('/__fixture__/')) return app.fetch(request);
+  if (request.headers.get('x-coform-onboarding-fixture') !== 'isolated-browser-check') return new Response('Fixture control required', { status: 403 });
+  if (path === '/__fixture__/reset' && request.method === 'POST') {
+    await database.query('TRUNCATE entities,sessions,outbox,command_receipts,identities,invitations,login_transactions RESTART IDENTITY');
+    codes.clear(); exchanges = 0;
+    return Response.json({ reset: true });
+  }
+  if (path === '/__fixture__/identity' && request.method === 'POST') {
+    const { url, profile } = await request.json() as { url: string; profile: keyof typeof profiles };
+    const authorization = new URL(url);
+    assert.equal(authorization.origin, issuer); assert.equal(authorization.pathname, '/authorize');
+    assert.equal(authorization.searchParams.get('client_id'), config.clientId);
+    assert.equal(authorization.searchParams.get('redirect_uri'), config.redirectUri);
+    assert.equal(authorization.searchParams.get('code_challenge_method'), 'S256');
+    assert.equal(authorization.searchParams.get('scope'), 'openid email profile');
+    assert.ok(Object.hasOwn(profiles, profile));
+    const nonce = authorization.searchParams.get('nonce'); const challenge = authorization.searchParams.get('code_challenge'); const state = authorization.searchParams.get('state');
+    assert.ok(nonce && challenge && state);
+    const code = randomUUID(); codes.set(code, { nonce, challenge, profile });
+    const callback = new URL(config.redirectUri); callback.search = new URLSearchParams({ code, state }).toString();
+    return Response.json({ callback: callback.href });
+  }
+  if (path === '/__fixture__/state' && request.method === 'GET') return Response.json({ actors: (await listEntities(database, 'actor')).length, engagements: (await listEntities(database, 'engagement')).length, memberships: await listEntities(database, 'membership'), identities: (await database.query('SELECT actor_id FROM identities')).length, exchanges });
+  return new Response('Not found', { status: 404 });
+} });
+let closing: Promise<void> | undefined;
+function close() {
+  return closing ??= (async () => {
+    const stopped = new Promise<void>((resolveClose, reject) => server.close(error => error ? reject(error) : resolveClose()));
+    if ('closeAllConnections' in server) server.closeAllConnections();
+    await stopped; await database.close();
+  })();
+}
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => { void close().then(() => process.exit(0), error => { console.error(error); process.exit(1); }); });
+server.once('error', error => { console.error(error); void database.close().finally(() => process.exit(1)); });
+console.log(`Isolated onboarding fixture ready at ${origin}; signed synthetic identities only.`);

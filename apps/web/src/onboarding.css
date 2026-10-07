@@ -1,0 +1,19 @@
+.onboarding-form { display: grid; gap: 16px; margin-bottom: 16px; }
+.onboarding-form > div { display: grid; gap: 6px; }
+.team-invitations { margin-top: 24px; }
+.team-invitations form { display: grid; gap: 12px; margin-block: 16px; }
+.team-invitations label { display: grid; gap: 6px; }
+.team-invitations input, .team-invitations select { min-width: 0; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: inherit; font: inherit; }
+.team-invitations fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+.team-invitations .invitation-channel { display: flex; align-items: center; gap: 8px; padding-block: 5px; }
+.team-invitations .invitation-channel input { width: auto; }
+.invitation-link { overflow-wrap: anywhere; }
+.invitation-list { list-style: none; padding: 0; }
+.invitation-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-block: 12px; }
+.invitation-list strong, .invitation-list span { display: block; overflow-wrap: anywhere; }
+.invitation-list span { font-size: 12px; }
+.team-invitations .button, .team-invitations input:not([type="checkbox"]), .team-invitations select, .onboarding-form .button, .sign-in-page .sign-in-submit { min-height: 44px; }
+.team-invitations .invitation-channel { min-height: 44px; }
+@media (max-width: 760px) {
+  .team-invitations input, .team-invitations select { font-size: 16px; }
+}

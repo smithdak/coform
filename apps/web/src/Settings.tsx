@@ -6,6 +6,8 @@ import { Avatar, ErrorNotice, Modal } from './components';
 import { ExecutionSettings } from './ExecutionSettings';
 import { usePanelWidthPreference } from './ResizablePanel';
 import { HarnessConnections } from './HarnessConnections';
+import { TeamInvitations } from './TeamInvitations';
+import { AgentSetup } from './AgentSetup';
 import './settings.css';
 
 type Section = 'layout' | 'execution' | 'access';
@@ -43,6 +45,7 @@ export function Settings({ session, data, workspaceName, collapsed, onCollapsedC
         <section hidden={section !== 'execution'} aria-labelledby="settings-execution-title">
           <header className="settings-section-header"><h3 id="settings-execution-title">Agents & execution</h3><p>{data ? `Limits are shared by everyone working in ${data.engagement.name}.` : 'Choose an engagement to view its execution limits.'}</p></header>
           {data ? <ExecutionSettings engagementId={data.engagement.id} actor={session.actor} /> : null}
+          {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <AgentSetup key={data.engagement.id} data={data} /> : null}
           {data ? <HarnessConnections engagementId={data.engagement.id} actorId={session.actor.id} /> : null}
           <section className="settings-installation" aria-labelledby="settings-connections-title"><h4 id="settings-connections-title">Installation connections</h4>
             {readiness.isPending ? <p role="status">Loading connection configuration…</p> : readiness.error ? <ErrorNotice message="Connection configuration could not be loaded." retry={() => { void readiness.refetch(); }} /> : <dl>{[
@@ -57,7 +60,7 @@ export function Settings({ session, data, workspaceName, collapsed, onCollapsedC
           <header className="settings-section-header"><h3 id="settings-access-title">People & access</h3><p>Your account and the team in this engagement.</p></header>
           <div className="settings-account"><Avatar actor={session.actor} /><div><strong>{session.actor.name}</strong><p>{session.actor.role}</p></div><span>You</span></div>
           {data ? <><div className="settings-team-summary"><div><Users size={19} /><strong>{data.members.filter((member) => member.kind === 'human').length} people</strong></div><div><Bot size={19} /><strong>{data.members.filter((member) => member.kind === 'agent').length} agents</strong></div></div><button type="button" className="button secondary" onClick={onOpenPeople}>View people & agents<ArrowRight size={16} /></button></> : null}
-          <div className="settings-access-note"><h4>Invitations and permissions</h4><p>Your workspace administrator manages access. Invitations, role changes, and access-token management are not available in this app yet.</p></div>
+          {data && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <TeamInvitations key={data.engagement.id} data={data} /> : <div className="settings-access-note"><h4>Invitations and permissions</h4><p>Your workspace administrator manages invitations and access to this engagement.</p></div>}
         </section>
       </div>
     </div>

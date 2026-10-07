@@ -1,0 +1,63 @@
+# Private team sign-in and first setup
+
+The supported private-team profile uses one OpenID Connect provider and PostgreSQL. Coform uses the provider for identity, then creates its own revocable browser sessions and engagement memberships. It does not accept open registration or derive membership roles from identity-provider claims.
+
+## Configure the installation
+
+Create a confidential web application in your organization’s OIDC provider. Register exactly `https://coform.your-domain.example/api/auth/oidc/callback` as its authorization-code redirect URI. Enable the `openid email profile` scopes and S256 PKCE. The provider must issue an ID token containing `sub`, `email`, and boolean `email_verified: true`, and publish its signing keys through discovery. Coform validates signatures, issuer, audience, expiry, state, nonce, and the PKCE exchange using pinned `openid-client`.
+
+Supply these environment variables through your installation’s secret manager:
+
+```dotenv
+DATABASE_URL=postgres://USER:PASSWORD@DATABASE_HOST/coform
+WEB_ORIGIN=https://coform.your-domain.example
+COFORM_SECURE_COOKIES=true
+COFORM_OIDC_CONFIG={"issuer":"https://identity.your-domain.example","clientId":"coform","clientSecret":"YOUR_CONFIDENTIAL_CLIENT_SECRET","redirectUri":"https://coform.your-domain.example/api/auth/oidc/callback","bootstrapEmail":"owner@your-domain.example","label":"your team account"}
+```
+
+Keep `COFORM_SESSION_TOKENS` unset for this profile. Start against a fresh database. When OIDC is enabled the API does not seed sample people, memberships, clients, or work. Existing development databases with seeded memberships are deliberately not eligible for owner bootstrap; do not point a fresh team installation at a sample database. The normal application startup applies the identity migration alongside existing migrations.
+
+Serve the web app and `/api` under the configured primary `WEB_ORIGIN`. The callback origin must match that origin. HTTPS requires secure cookies. HTTP is allowed only for a localhost callback; the identity issuer must still use HTTPS. The callback never trusts a request Host header or a caller-provided return URL.
+
+Only the configured bootstrap email, verified by the configured issuer, can claim a database with no engagements or memberships. After that first sign-in, the owner is permanently bound to the provider’s issuer and subject. A later account with the same email cannot take over that identity. Changing `bootstrapEmail` cannot create another owner or override existing memberships.
+
+## Create the workspace and invite people
+
+1. The configured owner chooses **Continue with your team account** and signs in through the organization’s identity provider.
+2. Coform asks for the organization, workspace, first client, and first engagement. Completing the form creates an administrator membership and general, discovery, design, engineering, and releases channels. Concurrent setup submissions create only one engagement.
+3. Open **Settings → People & access**. Enter the invited person’s exact email address, choose their role, and select their channels. Create the invitation and share its link with that person using your normal communication channel.
+4. The recipient opens the link and signs in with the invited account. The invitation is valid for seven days and can be accepted only once. Coform rechecks the inviter’s current administrator authority and channel access at acceptance.
+5. Administrators can revoke pending invitations or remove current engagement access from the same settings screen. The final administrator cannot be removed in the OIDC profile; invite another administrator first.
+
+Client reviewers can be invited only to client-visible channels. Create a client channel in channel management before inviting a reviewer. Their membership does not grant access to internal channels, tasks, documents, or private sessions. This slice provides scoped client conversation access; formal customer acceptance surfaces remain separate work.
+
+Invitations cannot silently replace or elevate an existing membership. An administrator must first remove an existing membership before inviting that person with a different role. Existing authored work and decisions retain attribution. Removing the membership revokes access to the engagement and fences assigned runs using the existing revocation path.
+
+The provider’s access and ID tokens are used only during sign-in and are not sent to the browser or retained. Browser sessions last 12 hours and logout deletes the session server-side. Sessions and login state use HttpOnly cookies. State and PKCE transactions expire after ten minutes and are consumed once; authorization codes and invitation secrets are not stored in browser local storage. Invitations keep a hashed secret in their authority table; the originating administrator’s durable command receipt includes the generated link for idempotent delivery and must remain private with the database.
+
+## Add your first engagement agent
+
+Open **Settings → Agents & execution → Your engagement agents** as an administrator. Give the agent a name and responsibility, select its channels, and choose **Create agent**. The new identity becomes available for task assignment in this engagement. It receives no provider credentials or execution grant from creation; execution still requires the task’s explicit controls, accepted context, configured runtime, and available allowance.
+
+The same screen lists the repositories and coding runtimes configured for this engagement. These entries are installation settings, not proof of a working provider connection. Your operator must configure a repository, runtime, and its verification evidence for the generated engagement scope before engineering can run. Configured fixture runtimes remain visibly labeled as deterministic fixtures.
+
+## Verification and recovery
+
+Run the same integration suite against a disposable PostgreSQL schema:
+
+```sh
+TEST_DATABASE_URL=postgres://USER:PASSWORD@localhost/coform_test pnpm --filter @coform/api exec vitest run tests/auth.test.ts
+pnpm --filter @coform/web exec vitest run src/Onboarding.test.tsx
+pnpm --filter @coform/web build
+pnpm exec playwright test --config playwright.onboarding.config.ts
+```
+
+The API tests use a local injected OIDC transport with real RSA-signed ID tokens; they make no account or identity-provider network calls. They verify setup, session revocation, signed claims, callback replay/expiry/browser binding, scoped member and client invitations, invitation expiry/revocation, revoked inviter authority, and protection against email-based account linking or invitation role elevation. This is protocol and application verification, not certification against a live identity-provider tenant.
+
+The dedicated browser suite starts and disposes its own loopback server on port 3112 and an empty PGlite database. It does not load `.env` or installed data. It uses the normal `openid-client` discovery, PKCE exchange, signature verification, callback, session, and invitation routes; only the identity transport and account-selection page are synthetic. Desktop (1440 × 1000) and mobile (390 × 844) walkthroughs create the owner workspace and first agent, accept a scoped member invitation in a second browser, post a channel message, remove membership, and verify denied engagement access and repeat sign-in. Assertions check persisted identities/memberships, page and dialog reflow, sign-in keyboard activation, control labels, and mobile input legibility. These checks are narrower than a full accessibility audit.
+
+The browser runner writes `artifacts/onboarding-browser-report.json` and `artifacts/screenshots/onboarding-*.png`; traces remain under `test-results/onboarding` only on failure. `COFORM_ONBOARDING_FIXTURE_PORT` selects another loopback port if needed. Chromium must be installed using the repository’s pinned Playwright version. Screenshots contain synthetic invitation links for the already disposed fixture, never real account credentials.
+
+Backup the `identities` and `invitations` tables with the rest of the database. Invalidate browser sessions and `login_transactions` during a disaster-recovery restore; an interrupted sign-in should restart from the login screen. The current recovery procedure documents which transient records it resets.
+
+The implementation follows the [openid-client OIDC example](https://github.com/panva/openid-client/blob/main/examples/oidc.ts) and enables its [signature verification option](https://github.com/panva/openid-client/blob/main/docs/functions/enableNonRepudiationChecks.md). Live tenant configuration and an independent operator onboarding walkthrough remain release evidence to collect with the chosen identity account.

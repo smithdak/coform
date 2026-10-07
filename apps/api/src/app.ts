@@ -30,10 +30,12 @@ import { DocumentSuggestionApiError, registerDocumentSuggestionRoutes } from './
 import { DependencyPlanApiError, registerDependencyPlanRoutes } from './dependency-plans.js';
 import { createDispatcherStore, DispatcherError, registerDispatcherRoutes } from './dispatcher.js';
 import { WorkspaceManagementError, registerWorkspaceManagementRoutes } from './workspace-management.js';
+import { registerAgentConfiguration } from './agent-configuration.js';
 import { HarnessApiError, registerHarnessApi, type HarnessApiOptions } from './harness-api.js';
 import { DocumentAnchorError } from '@coform/document-sync/anchors';
 import { CanonicalDocumentError } from '@coform/document-sync/canonical';
 import { DeliveryError, DeliveryJobSchema, type DeliveryConfiguration } from '@coform/delivery';
+import { AuthenticationError, registerAuthentication, publicAuthenticationPath, onboardingState, type OidcConfiguration, type OidcFetch } from './auth.js';
 
 type Environment = { Variables: { actor: Actor } };
 type ApiContext = Context<Environment>;
@@ -61,6 +63,8 @@ export type AppOptions = {
   executionLimits?: ExecutionLimits;
   dispatcherBindings?: DispatcherBinding[];
   harness?: HarnessApiOptions;
+  oidc?: OidcConfiguration;
+  oidcFetch?: OidcFetch;
 };
 
 class HttpError extends Error {
@@ -102,7 +106,8 @@ export async function createApp(options: AppOptions) {
   if (new Set(credentials.map(hash)).size !== credentials.length) throw new Error('All service credentials must be distinct.');
   const { database } = options;
   const allowedOrigins = new Set(options.webOrigin.split(',').map((value) => value.trim()).filter(Boolean));
-  if (options.seedSample !== false) await seed(database);
+  if (options.seedSample !== false && !options.oidc) await seed(database);
+  if (options.serviceToken) await putEntity(database, 'actor', { id: 'service-worker', kind: 'service', name: 'Workflow service', role: 'Scoped workflow execution service', availability: 'active' });
   if (options.deliveryServiceToken) await putEntity(database, 'actor', { id: 'service-delivery', kind: 'service', name: 'Local delivery supervisor', role: 'Isolated build, verification, and staging service', availability: 'active' });
   if (options.engineeringServiceToken) await putEntity(database, 'actor', { id: 'service-engineering', kind: 'service', name: 'Engineering supervisor', role: 'Scoped fixture engineering and candidate publication', availability: 'active' });
   if (options.harness) await putEntity(database, 'actor', { id: 'service-harness', kind: 'service', name: 'Native agent bridge', role: 'Private subscription-backed agent sessions', availability: 'active' });
@@ -510,6 +515,7 @@ export async function createApp(options: AppOptions) {
   }
 
   app.onError((error, context) => {
+    if (error instanceof AuthenticationError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof HarnessApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof WorkspaceManagementError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof DispatcherError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
@@ -548,13 +554,18 @@ export async function createApp(options: AppOptions) {
       const worker = await getEntity<Actor>(database, 'actor', isHarness ? 'service-harness' : isEngineering ? 'service-engineering' : isDelivery ? 'service-delivery' : 'service-worker');
       if (!worker) throw new HttpError(503, 'NOT_INITIALIZED', 'The installation has not been initialized.');
       context.set('actor', worker);
-    } else if (context.req.path.startsWith('/api/') && (!['/api/health', '/api/auth/session'].includes(context.req.path) || (context.req.path === '/api/auth/session' && context.req.method !== 'POST'))) {
+    } else if (context.req.path.startsWith('/api/') && !publicAuthenticationPath(context.req.path) && (!['/api/health', '/api/auth/session'].includes(context.req.path) || (context.req.path === '/api/auth/session' && context.req.method !== 'POST'))) {
       context.set('actor', await actorForSession(getCookie(context, 'coform_session')));
     }
     if (!['GET', 'HEAD', 'OPTIONS'].includes(context.req.method) && !context.req.path.startsWith('/api/internal/') && (!origin || !allowedOrigins.has(origin))) {
       throw new HttpError(403, 'ORIGIN_REQUIRED', 'Workspace changes require a verified browser origin.');
     }
     await next();
+  });
+
+  registerAuthentication(app, { database, parse, assertSession: assertPublicCommandSession, command }, {
+    ...(options.oidc ? { oidc: options.oidc } : {}), ...(options.oidcFetch ? { oidcFetch: options.oidcFetch } : {}),
+    webOrigin: options.webOrigin, secureCookies: options.secureCookies ?? false, localTokensEnabled: Object.keys(options.sessionTokens).length > 0,
   });
 
   app.get('/api/health', (context) => context.json({ status: 'healthy', service: 'coform-api' }));
@@ -582,7 +593,8 @@ export async function createApp(options: AppOptions) {
     const actor = context.get('actor');
     const memberships = (await listEntities<Membership>(database, 'membership')).filter((entry) => entry.actorId === actor.id && !entry.revokedAt);
     const engagements = (await listEntities<Engagement>(database, 'engagement')).filter((entry) => memberships.some((member) => member.scope.engagementId === entry.id));
-    return context.json({ actor, memberships, workspaces: [{ id: 'workspace-studio', name: 'Coform Studio', clientSpaces: engagements.map((entry) => ({ id: entry.scope.clientSpaceId, name: entry.clientName, engagementId: entry.id })) }] });
+    const workspaces = await listEntities<{ id: string; name: string }>(database, 'workspace');
+    return context.json({ actor, memberships, onboarding: await onboardingState(database, actor), workspaces: [...new Set(engagements.map(entry => entry.scope.workspaceId))].map(id => ({ id, name: workspaces.find(workspace => workspace.id === id)?.name ?? 'Coform Studio', clientSpaces: engagements.filter(entry => entry.scope.workspaceId === id).map(entry => ({ id: entry.scope.clientSpaceId, name: entry.clientName, engagementId: entry.id })) })) });
   });
   app.get('/api/engagements/:id/budget', async (context) => {
     return context.json(await database.transaction(async (sql) => {
@@ -1013,6 +1025,7 @@ export async function createApp(options: AppOptions) {
       if (admin.role !== 'admin') throw new HttpError(403, 'ADMIN_REQUIRED', 'Only an administrator can revoke membership.');
       const current = await entity<Membership>(sql, 'membership', original.id, actor, true, true);
       assertRevision(current.revision, input.expectedRevision);
+      if (options.oidc && current.role === 'admin' && !current.revokedAt && !(await listEntities<Membership>(sql, 'membership', current.scope.engagementId)).some(member => member.id !== current.id && member.role === 'admin' && !member.revokedAt)) throw new HttpError(409, 'LAST_ADMINISTRATOR', 'Invite another administrator before removing the last administrator.');
       const revoked = { ...current, revision: current.revision + 1, revokedAt: now() };
       await putEntity(sql, 'membership', revoked);
       const works = (await listEntities<WorkItem>(sql, 'work', current.scope.engagementId)).filter((work) => work.assignee.id === current.actorId);
@@ -1306,6 +1319,7 @@ export async function createApp(options: AppOptions) {
   registerDispatcherRoutes(app, { store: dispatchers, parse });
   const harnessApi = registerHarnessApi(app, { database, budgets, entity, membership, authorizeWorkSnapshot, assertSession: assertPublicCommandSession, command, parse }, options.harness);
   registerWorkspaceManagementRoutes(app, { database, entity, channel, membership, visible, command, parse, nativeAttention: harnessApi.attention });
+  registerAgentConfiguration(app, { database, entity, channel, membership, command, parse }, options.engineering);
 
   if (options.webDistDir) {
     app.get('/api/*', (context) => context.json({ error: { code: 'NOT_FOUND', message: 'This API endpoint does not exist.' } }, 404));

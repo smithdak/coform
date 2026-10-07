@@ -1,13 +1,14 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
-import { ArrowRight, CircleHelp, Inbox as InboxIcon, LockKeyhole, Menu, PanelLeftOpen, Plus, Settings as SettingsIcon, X } from 'lucide-react';
+import { Inbox as InboxIcon, Menu, PanelLeftOpen, Plus, Settings as SettingsIcon, X } from 'lucide-react';
 import { AttentionInboxSchema, type AttentionItem, type WorkItem } from '@coform/contracts';
 import { api, ApiError, errorMessage, type EngagementData, type Session } from './api';
 import { Avatar, ErrorNotice, Loading, Logo, statusLabels } from './components';
 import { tabbableElements } from './focusable';
 import type { BoardStatusFilter } from './work-board';
 import { Conversation } from './Conversation';
+import { SignIn, Onboarding, invitationFromLocation } from './Onboarding';
 import { DocumentDiscussion } from './DocumentDiscussion';
 import { resolveDocumentDiscussion } from './document-discussion';
 import { createWorkspaceUpdates, snapshotWatermark, type WorkspaceConnection } from './workspace-updates';
@@ -44,9 +45,10 @@ export function App() {
     lastActor.current = actorId;
   }, [session.data?.actor.id, session.error]);
   if (session.isPending) return <div className="app-loading"><Logo /><Loading /></div>;
-  if (session.error instanceof ApiError && session.error.status === 401) return <SignIn onSuccess={() => { void queryClient.invalidateQueries({ queryKey: ['session'] }); }} />;
+  if (invitationFromLocation() || (session.error instanceof ApiError && session.error.status === 401)) return <SignIn onSuccess={() => { void queryClient.invalidateQueries({ queryKey: ['session'] }); }} />;
   if (session.error) return <div className="app-loading"><Logo /><ErrorNotice message={`Coform couldn’t connect to the workspace. ${errorMessage(session.error)}`} retry={() => { void session.refetch(); }} /></div>;
   if (!session.data) return null;
+  if (session.data.onboarding?.required) return <Onboarding onSuccess={() => { void session.refetch(); }} onSignOut={async () => { await api('/api/auth/session', { method: 'DELETE' }); await queryClient.resetQueries({ queryKey: ['session'] }); }} />;
   return <WorkspaceSession key={session.data.actor.id} session={session.data} onSessionEnded={async () => { await queryClient.resetQueries({ queryKey: ['session'] }); }} />;
 }
 
@@ -59,22 +61,6 @@ function WorkspaceSession({ session, onSessionEnded }: { session: Session; onSes
   return <QueryClientProvider client={client}><Workspace session={session} onSessionEnded={onSessionEnded} /></QueryClientProvider>;
 }
 
-function SignIn({ onSuccess }: { onSuccess: () => void }) {
-  const [token, setToken] = useState('');
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState('');
-  async function signIn(event: React.FormEvent) {
-    event.preventDefault();
-    setPending(true); setError('');
-    try { await api('/api/auth/session', { method: 'POST', body: { token: token.trim() } }); setToken(''); onSuccess(); }
-    catch (cause) { setError(errorMessage(cause)); }
-    finally { setPending(false); }
-  }
-  return <main className="sign-in-page">
-    <section className="sign-in-story"><Logo /><div className="sign-in-intro"><h1>Good work.<br />Great company.</h1><p>A place for your team and your agents to think together, make decisions, and deliver work that matters.</p></div><footer>Human direction. Shared context. Meaningful outcomes.</footer></section>
-    <section className="sign-in-form"><span className="private-label"><LockKeyhole size={13} /> YOUR PRIVATE WORKSPACE</span><div><h2>Welcome to Coform</h2><p className="muted sign-in-description">Bring your people, agents, and projects into one shared workspace.</p><form onSubmit={(event) => { void signIn(event); }}><label htmlFor="access-token">Workspace access token</label><input id="access-token" type="password" value={token} onChange={(event) => setToken(event.target.value)} autoComplete="current-password" placeholder="Enter your access token" required /><p className="field-help">Use the token provided by your workspace administrator.</p>{error ? <ErrorNotice message={error} /> : null}<button className="button primary sign-in-submit" disabled={pending || !token.trim()}>{pending ? 'Signing in…' : 'Enter workspace'}<ArrowRight size={17} /></button></form><div className="setup-note"><CircleHelp size={17} /><p>Need access? Ask your workspace administrator for your personal access token.</p></div></div><span className="sign-in-bottom"><LockKeyhole size={12} /> Access is limited to your workspace memberships.</span></section>
-  </main>;
-}
 
 type View = WorkspaceView;
 const viewLabels: Record<View, string> = { overview: 'Overview', inbox: 'Inbox', conversation: 'Conversation', board: 'Tasks', documents: 'Documents', releases: 'Releases', work: 'My work', code: 'Engineering & builds' };
