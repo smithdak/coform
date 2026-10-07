@@ -481,6 +481,29 @@
         "Fresh stopped inventory yields verified and staged new-release archive",
         "Owned cleanup is confirmed before deleting fixture files"
       ]
+    },
+    {
+      "id": "realtime-shutdown-and-durable-reconnect",
+      "faults": [
+        "Open editor during room-service stop",
+        "Initialization pending before commit or response lost after commit",
+        "Installation guard stalls beyond shutdown deadline",
+        "Revoked membership attempts reconnect"
+      ],
+      "commands": [
+        "COFORM_REALTIME_RESTART_TEST_DATABASE_URL=<disposable-local-postgres> pnpm test:realtime-restarts",
+        "pnpm exec playwright test e2e/realtime-access.spec.ts"
+      ],
+      "expect": [
+        "Accepted API work drains before transport closure; no false durable receipt",
+        "Exactly one bounded stop result; timed-out outcome stays unconfirmed",
+        "Delayed guard cannot initiate later API work",
+        "Fresh authorized room reloads durable state; revoked client receives no content"
+      ],
+      "boundary": "Six actual PostgreSQL/HTTP/WebSocket cases and14 existing realtime regressions. Synthetic sessions and local transport; installed-image and independent operator evidence remain separate. Signal failure exit is reviewed/typechecked, not an injected child-process timeout test.",
+      "recordedReports": [
+        "artifacts/realtime-shutdown-verification.json"
+      ]
     }
   ],
   "externalGates": [

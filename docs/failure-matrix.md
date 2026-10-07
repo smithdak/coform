@@ -27,6 +27,8 @@ Run package tests from their package through `pnpm --filter … exec vitest run 
 | Production runner/workflow crashes, shared revocation and real deadline expiry | [Causal process checks](worker-restart-verification.md); [authority and deadline extension](worker-restart-authority.md) | Twelve actual-process cases preserve attempts, results, deadlines and unknown holds; pre-journal cases make zero model calls and a workflow retry deduplicates two execute requests. Requires explicit disposable PostgreSQL; synthetic fetch transport, no installed restart authorization. |
 | Reviewed promotion changes execution policy/data, reopening uses stale authority, or backup uses old inventory | [Application promotion rehearsal](upgrade-promotion-verification.md) | Exact overrides, full SQL/schema/files, actual four-service replacement and verified new-release archive; synthetic reopening decision and injected foreign-process inspection, no independent installed acceptance. |
 
+| Realtime stop during document initialization, lost write response or stalled authority check | [Realtime recovery](realtime-recovery.md); `pnpm test:realtime-restarts`; existing realtime access suite | Six PostgreSQL shutdown/reconnect cases and14 regressions preserve durable truth and current access. Explicit15-second drain bound; no installed-image or independent-operator certification. |
+
 ## Delivery-effects rehearsal
 
 From the repository root, run:

@@ -417,7 +417,7 @@
           "title": "Installed runner/workflow restart epochs and realtime reconnection evidence",
           "status": "in_progress",
           "owner": "root",
-          "progress": "Use the 12 independently verified production-worker causal cases to extend the reviewed installed restart contract without adopting old worker identities or republishing uncertain local results. Add exact installed worker readiness/history, bounded four-role inventory and post-restart realtime current-authority/durable-content checks.",
+          "progress": "35b847f fixes upgraded TCP transport shutdown, unpublished loading-room races and bounded drain failures. Six actual PostgreSQL cases and14 realtime regressions pass. Four-role container epochs and fresh matching-image rehearsal are in progress; earlier images cannot certify the new runtime.",
           "limits": "Ordinary worker restart remains refused until implementation and its installed fixture pass. Existing worker reports are synthetic transport evidence, not live provider billing acceptance."
         }
       ]
@@ -503,7 +503,7 @@
           "title": "Representative engagement and full applicable failure matrix",
           "status": "in_progress",
           "owner": "real_engineering",
-          "progress": "Executable failure map includes 20 groups, now adding 12 causal production-worker crash, pre-journal, current authority and real deadline checks. Core recovery, repeat backup, physical delivery and HTTPS staging retain their separate evidence. The original-Compose candidate promotion/reopening fixture also passes with complete preservation and a new archive. Final optional/restart and independent installed/live-account gates remain open."
+          "progress": "Executable failure map includes 21 groups, now adding 12 causal production-worker crash, pre-journal, current authority and real deadline checks. Core recovery, repeat backup, physical delivery and HTTPS staging retain their separate evidence. The original-Compose candidate promotion/reopening fixture also passes with complete preservation and a new archive. Final optional/restart and independent installed/live-account gates remain open. Realtime shutdown adds six PostgreSQL interruption/reconnect cases and14 existing protocol regressions."
         },
         {
           "id": "M7.3",
@@ -1390,6 +1390,14 @@
         "Session expires during source walk:401 and no source projection"
       ],
       "limits": "Synthetic receipts and local identity fixtures; no real provider billing acceptance. Inaccessible and private harness executions remain closed."
+    },
+    {
+      "scope": "Realtime bounded shutdown and durable reconnect",
+      "commit": "35b847f",
+      "result": "Six PostgreSQL cases passed in19.357s including actual15-second drain expiry;14 existing realtime regressions pass in36.6s",
+      "procedure": "docs/realtime-recovery.md",
+      "artifact": "artifacts/realtime-shutdown-verification.json",
+      "limits": "Synthetic sessions, loopback transport, no installed-image or independent acceptance. Frozen owned-file manifest is post-run; final executable timeout exit was reviewed and typechecked after runtime tests."
     }
   ]
 }

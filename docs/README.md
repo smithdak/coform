@@ -63,6 +63,7 @@
 | [Coordinated backup](local-recovery.md) and [activation](recovery-activation.md) | Quiesced archives, exact same-release restoration, current authority and interrupted recovery |
 | [Recovered container launch](container-recovery-launch.md) and [successor inventory](recovery-successor-inventory.md) | Reviewed immutable core images, current restored topology and a subsequent backup |
 | [Retention and decommissioning](retention-and-decommission.md) | Reviewed operational removal, preserved archives and delivered outputs, and interrupted cleanup |
+| [Realtime document recovery](realtime-recovery.md) | Bounded shutdown, durable saves, uncertain outcomes and current-access reconnect |
 | [Private-team release rehearsal](private-team-release.md) | The complete operator/engagement walkthrough, evidence record, supported profile, and open release gates |
 | [Private-team browser checkpoint](browser-release-checkpoint.md) | Realistic history, narrow layouts, keyboard use and failed-request recovery |
 | [HTTPS collaboration rehearsal](private-proxy-verification.md) | Secure sessions, live events, shared editing and revocation through the documented Nginx proxy |
