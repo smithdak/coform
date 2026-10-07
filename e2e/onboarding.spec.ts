@@ -21,6 +21,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
   test(`fresh owner invites a teammate, collaborates, and removes access on ${viewport.label}`, async ({ page, context, browser, baseURL }) => {
     expect((await context.request.post('/__fixture__/reset', { headers: fixtureHeaders })).ok()).toBe(true);
     const before = await (await context.request.get('/__fixture__/state', { headers: fixtureHeaders })).json();
+    expect(before.database).toBe(process.env['COFORM_ONBOARDING_TEST_DATABASE_URL'] ? 'postgres' : 'pglite');
     expect(before).toMatchObject({ actors: 0, engagements: 0, identities: 0, exchanges: 0 });
     await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: 'reduce' });
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));

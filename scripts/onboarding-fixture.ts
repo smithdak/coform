@@ -12,8 +12,9 @@ import { createDatabase, listEntities } from '../packages/persistence/src/index.
 import { createParticipationApi, createParticipationExecutor, runParticipationLoop } from '../apps/runner/src/participation.js';
 import { RunJournal } from '../apps/runner/src/journal.js';
 
-// Explicit isolated browser fixture: no environment file, seed users, access
-// tokens, installed database, provider account, or external network is used.
+// No environment file or installed configuration is read. Optional explicit test
+// PostgreSQL uses a fresh throwaway schema; the default remains embedded memory.
+// Human identity, GitHub and provider responses are synthetic in either mode.
 const port = Number(process.env['COFORM_ONBOARDING_FIXTURE_PORT'] ?? 3112);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid onboarding fixture port.');
 const origin = `http://127.0.0.1:${port}`;
@@ -49,7 +50,20 @@ const transport: OidcFetch = async (url, init) => {
   const signature = sign('RSA-SHA256', Buffer.from(unsigned), privateKey).toString('base64url');
   return Response.json({ token_type: 'Bearer', access_token: 'discarded-fixture-access-token', id_token: `${unsigned}.${signature}`, expires_in: 300 });
 };
-const database = await createDatabase({});
+const testDatabaseUrl = process.env['COFORM_ONBOARDING_TEST_DATABASE_URL'];
+let testSchema: string | undefined;
+if (testDatabaseUrl) {
+  let target: URL;
+  try { target = new URL(testDatabaseUrl); } catch { throw new Error('Invalid onboarding test database URL; connection details are withheld.'); }
+  if (!['postgres:', 'postgresql:'].includes(target.protocol) || target.hostname !== '127.0.0.1' || target.search || target.hash || !target.username || !target.password || target.pathname === '/') throw new Error('Onboarding PostgreSQL requires an explicit isolated loopback test database URL.');
+  testSchema = `coform_browser_${randomUUID().replaceAll('-', '')}`;
+}
+const database = await createDatabase(testDatabaseUrl ? { url: testDatabaseUrl, schema: testSchema! } : {});
+let databaseClosing: Promise<void> | undefined;
+const closeDatabase = () => databaseClosing ??= (async () => {
+  try { if (testSchema) await database.query(`DROP SCHEMA "${testSchema}" CASCADE`); }
+  finally { await database.close(); }
+})();
 const sharedReplies = process.env['COFORM_ONBOARDING_WITH_PARTICIPATION'] === 'true';
 const serviceToken = 'isolated-onboarding-participation-service';
 let providerInvocations = 0;
@@ -95,7 +109,7 @@ const server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
     const callback = new URL(config.redirectUri); callback.search = new URLSearchParams({ code, state }).toString();
     return Response.json({ callback: callback.href });
   }
-  if (path === '/__fixture__/state' && request.method === 'GET') return Response.json({ actors: (await listEntities<{ kind: string }>(database, 'actor')).filter(actor => actor.kind !== 'service').length, engagements: (await listEntities(database, 'engagement')).length, memberships: await listEntities(database, 'membership'), identities: (await database.query('SELECT actor_id FROM identities')).length, exchanges, providerInvocations });
+  if (path === '/__fixture__/state' && request.method === 'GET') return Response.json({ database: database.kind, actors: (await listEntities<{ kind: string }>(database, 'actor')).filter(actor => actor.kind !== 'service').length, engagements: (await listEntities(database, 'engagement')).length, memberships: await listEntities(database, 'membership'), identities: (await database.query('SELECT actor_id FROM identities')).length, exchanges, providerInvocations });
   return new Response('Not found', { status: 404 });
 } });
 let participationLoop: Promise<void> | undefined;
@@ -114,9 +128,9 @@ function close() {
     shutdown.abort(new Error('Isolated fixture closing')); await participationLoop;
     const stopped = new Promise<void>((resolveClose, reject) => server.close(error => error ? reject(error) : resolveClose()));
     if ('closeAllConnections' in server) server.closeAllConnections();
-    await stopped; await database.close(); if (directory) await rm(directory, { recursive: true, force: true });
+    await stopped; await closeDatabase(); if (directory) await rm(directory, { recursive: true, force: true });
   })();
 }
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => { void close().then(() => process.exit(0), error => { console.error(error); process.exit(1); }); });
-server.once('error', error => { console.error(error); void database.close().finally(() => process.exit(1)); });
-console.log(`Isolated onboarding fixture ready at ${origin}; signed synthetic identities only.`);
+server.once('error', error => { console.error(error); void closeDatabase().finally(() => process.exit(1)); });
+console.log(`Isolated onboarding fixture ready at ${origin}; ${database.kind}; signed synthetic identities only.`);

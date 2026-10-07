@@ -76,6 +76,18 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.3-alpine@sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7
+        env:
+          POSTGRES_USER: coform
+          POSTGRES_PASSWORD: isolated-browser-ci-only
+          POSTGRES_DB: coform_browser_ci
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U coform -d coform_browser_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -87,6 +99,8 @@ jobs:
       - run: pnpm --filter @coform/web build
       - run: pnpm test:browser:ci
       - run: pnpm test:browser:onboarding
+        env:
+          COFORM_ONBOARDING_TEST_DATABASE_URL: postgres://coform:isolated-browser-ci-only@127.0.0.1:5432/coform_browser_ci
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -96,5 +110,6 @@ jobs:
             test-results/
             artifacts/release-browser-report.json
             artifacts/onboarding-browser-report.json
+            artifacts/onboarding-postgres-browser-report.json
             artifacts/screenshots/
           retention-days: 7
