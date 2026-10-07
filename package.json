@@ -16,6 +16,7 @@
     "test:browser:onboarding": "playwright test --config playwright.onboarding.config.ts",
     "test:browser:proxy": "playwright test --config playwright.proxy.config.ts",
     "test:proxy-fixture": "node --import tsx --test scripts/private-proxy-fixture.test.ts",
+    "test:postgres-schema": "node --import tsx --test scripts/recovery/postgres-schema.test.ts",
     "verify:scheduling": "node --import tsx scripts/verify-scheduling.ts",
     "verify:delivery-effects": "node --import tsx scripts/verify-delivery-effects.ts",
     "verify:load": "node --import tsx scripts/verify-load.ts",

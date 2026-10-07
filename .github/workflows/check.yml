@@ -80,6 +80,10 @@ jobs:
       - run: node --import tsx --test scripts/release/upgrade-state.test.ts
         env:
           COFORM_UPGRADE_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
+      - run: pnpm test:postgres-schema
+        env:
+          COFORM_SCHEMA_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
+          COFORM_RECOVERY_TEST_CONTAINER: ${{ job.services.postgres.id }}
   packaging:
     runs-on: ubuntu-latest
     timeout-minutes: 20
