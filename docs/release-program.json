@@ -381,8 +381,9 @@
           "title": "Reviewed routine service restart and lost-start-response observation",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "progress": "Append-only API/realtime epochs and focused Docker checks are implemented and independently reviewed. Combined rehearsal found that required image verification evicts retained Docker startup events; reconciliation stayed closed without replay. Bounded pre-effect event guards and a new actual-image rehearsal are in progress. Separate production runner/workflow process evidence now covers 12 cases at c42d749 and b518069.",
-          "limits": "Initial launch currently refuses restart. A service crash does not inherently require database restoration. Old runner attempts retain their unknown holds and deadlines rather than being silently reclaimed."
+          "progress": "Reviewed API/realtime epochs, immutable guarded start observations and explicit zero-effect continuation are implemented. Eight focused Docker/record cases pass in 47.788s with strict types and independent review. The guard fixes verified-image inspection evicting bounded Docker history. Combined optional-worker/restart/archive rehearsal now runs from an isolated clean 0218f21 checkout; no combined pass claimed yet.",
+          "limits": "Initial launch currently refuses restart. A service crash does not inherently require database restoration. Old runner attempts retain their unknown holds and deadlines rather than being silently reclaimed.",
+          "implementationCommit": "0218f21"
         },
         {
           "id": "M5.8",
@@ -401,6 +402,14 @@
           "completedCommit": "b518069",
           "progress": "Seven actual PostgreSQL/Temporal/production-process cases pass in 34.37 seconds; five additional pre-journal, shared revocation and actual 60-second deadline cases pass in 61.343 seconds. All 122/124 respective source hashes were unchanged and independently rechecked. Retry HTTP requests retain exact run/attempt/fence; no repeated model request or result.",
           "limits": "Fetch-level synthetic Responses transport, no OS network isolation or live account. Existing worker identity/reclaim behavior is unchanged. Unknown charges remain held and unpublished old-worker local results stay fenced. This evidence does not itself enable installed container restart epochs."
+        },
+        {
+          "id": "M5.10",
+          "title": "Installed runner/workflow restart epochs and realtime reconnection evidence",
+          "status": "in_progress",
+          "owner": "root",
+          "progress": "Use the 12 independently verified production-worker causal cases to extend the reviewed installed restart contract without adopting old worker identities or republishing uncertain local results. Add exact installed worker readiness/history, bounded four-role inventory and post-restart realtime current-authority/durable-content checks.",
+          "limits": "Ordinary worker restart remains refused until implementation and its installed fixture pass. Existing worker reports are synthetic transport evidence, not live provider billing acceptance."
         }
       ]
     },
@@ -1329,6 +1338,13 @@
       "result": "All four jobs passed: check, integration, browser and packaging",
       "url": "https://github.com/smithdak/coform/actions/runs/37700177431",
       "limits": "This checkpoint predates the later authority/deadline extension and candidate-promotion/container-restart slices; their source-specific checks remain separate."
+    },
+    {
+      "scope": "Guarded restart and complete optional successor inventory implementation",
+      "commit": "0218f21",
+      "result": "Eight focused actual Docker/history tests passed, zero skips, 47.788 seconds; strict release types and two independent reviews passed",
+      "procedure": "docs/container-recovery-launch.md",
+      "limits": "Earlier combined attempt failed after its Docker history was evicted during image verification. Isolated committed full repeat is running; no combined success claimed. CI recovery checks now use their own PostgreSQL job to retain timing headroom."
     }
   ]
 }

@@ -18,6 +18,7 @@ import { certifyOriginalReleaseRestore, inspectUpgradeCandidate, startUpgradeCan
 import { prepareUpgradePlan, type UpgradeRequest } from './upgrade-plan.js';
 import { approveUpgradePromotion } from './upgrade-promotion.js';
 import { rehearseUpgradePromotion } from '../verification/upgrade-promotion-fixture.js';
+import { removeRecordedFixtureContainer } from '../verification/owned-container-cleanup.js';
 
 const require = createRequire(new URL('../../packages/persistence/package.json', import.meta.url));
 const postgres = require('postgres') as typeof import('../../packages/persistence/node_modules/postgres');
@@ -145,14 +146,10 @@ test('actual old/new images preserve authority in maintenance, refuse changed-st
     try { await sql?.end(); } catch (error) { cleanupErrors.push(error); }
     for (const { name, directory } of candidates) {
       try {
-        const selected = (await docker('ps', '--all', '--no-trunc', '--filter', `name=^/${name}$`, '--format', '{{.ID}}')).stdout.trim();
-        if (selected) {
-          const receipt = JSON.parse(await readFile(join(directory, 'CANDIDATE-CREATED.json'), 'utf8')) as { containerId: string };
-          assert.equal(selected, receipt.containerId, 'Fixture cleanup cannot adopt a replaced candidate');
-          const actual = await inspectUpgradeCandidate(directory, { deadline: Date.now() + 60_000 });
-          assert.equal(actual.containerId, receipt.containerId); await docker('rm', '--force', actual.containerId);
-        }
-        assert.equal((await docker('ps', '--all', '--filter', `name=^/${name}$`, '--format', '{{.ID}}')).stdout.trim(), '', 'Owned candidate must be absent before deleting fixture files');
+        await removeRecordedFixtureContainer({ docker, name, recordedId: async () => {
+          try { return (JSON.parse(await readFile(join(directory, 'CANDIDATE-CREATED.json'), 'utf8')) as { containerId: string }).containerId; }
+          catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw error; }
+        }, validate: async id => { assert.equal((await inspectUpgradeCandidate(directory, { deadline: Date.now() + 60_000 })).containerId, id); } });
       } catch (error) { cleanupErrors.push(error); }
     }
     try { await compose('down', '--remove-orphans', '--timeout', '1'); } catch (error) { cleanupErrors.push(error); }

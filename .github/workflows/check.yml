@@ -150,6 +150,7 @@ jobs:
       - run: COFORM_CONTAINER_GUARD_PACKAGE="$COFORM_RELEASE_TEST_PACKAGE" pnpm test:release
         env:
           COFORM_CONTAINER_EPOCH_TEST: '1'
+          COFORM_FIXTURE_CLEANUP_TEST: '1'
       - name: Retain nonsecret release evidence
         if: always()
         run: |

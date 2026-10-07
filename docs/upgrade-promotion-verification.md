@@ -32,7 +32,10 @@ The fixture follows the [manual upgrade procedure](application-upgrade.md):
 
 Cleanup must prove the recorded candidate IDs and all disposable project
 containers absent before deleting fixture files. A cleanup failure retains the
-private evidence and fails the test.
+private evidence and fails the test. A later [focused Docker cleanup check](../artifacts/fixture-cleanup-verification.json)
+passed in 5.945 seconds, refusing renamed recorded IDs and reused names before
+removing only an exact owned ID. It strengthens candidate cleanup after the
+recorded full rehearsal; the two results have distinct source boundaries.
 
 ## Reproduce
 

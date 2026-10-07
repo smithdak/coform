@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "profile": "disposable-docker-fixture-cleanup@1",
+  "status": "passed",
+  "recordedAt": "2026-10-07T23:28:02.382635+00:00",
+  "baselineRevision": "0218f21a8dcc8b0f53dd3133766faaedd4f744fb",
+  "workingTreeFiles": [
+    "scripts/verification/owned-container-cleanup.ts",
+    "scripts/verification/owned-container-cleanup.test.ts",
+    "scripts/release/upgrade.test.ts"
+  ],
+  "sourceFiles": {
+    "scripts/verification/owned-container-cleanup.ts": "bb2bf84c7d0954ae2856f02dd689f0f97d32a942905567674af8c8d346bca46b",
+    "scripts/verification/owned-container-cleanup.test.ts": "5514b8dc57234b399a384d35929dca49cf0dd47cd740c0bca373740ac1661301",
+    "scripts/release/upgrade.test.ts": "3a2929176e563bc56cb1ed9a136a5780fd84abcf83338b3711d1ee642b6b23fc"
+  },
+  "command": "COFORM_FIXTURE_CLEANUP_TEST=1 node --import tsx --test scripts/verification/owned-container-cleanup.test.ts",
+  "tests": 1,
+  "passed": 1,
+  "skipped": 0,
+  "testDurationMs": 5945.457406,
+  "checks": [
+    "Renamed recorded container refuses cleanup and remains present",
+    "Removed original and reused name refuses cleanup and preserves replacement",
+    "Missing recorded identity cannot adopt a present named object",
+    "Exact owned ID passes independent validator and is removed",
+    "Absent exact ID permits idempotent cleanup",
+    "Test-owned IDs are removed in finally before private Docker config deletion"
+  ],
+  "limits": [
+    "Actual local Docker created containers with no mounted application data; no installed target changes.",
+    "This focused follow-up strengthens cleanup after the separate 366.265-second promotion report; that full flow was not rerun for this cleanup-only change.",
+    "File hashes were captured immediately after the focused run; this report does not assert a before/after manifest measurement."
+  ]
+}
