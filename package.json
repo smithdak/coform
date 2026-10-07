@@ -10,7 +10,7 @@
     "dev": "tsx scripts/with-env.ts turbo run dev --filter=@coform/web --filter=@coform/api",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck && tsc --project scripts/tsconfig.engineering.json && tsc --project scripts/tsconfig.recovery.json",
-    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts && node --import tsx scripts/installation-setup.test.ts && pnpm test:recovery",
+    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts && node --import tsx scripts/installation-setup.test.ts && node --import tsx scripts/setup-team.test.ts && pnpm test:recovery",
     "test:e2e": "playwright test",
     "test:browser:ci": "node --import tsx scripts/verify-browser.ts",
     "test:browser:onboarding": "playwright test --config playwright.onboarding.config.ts",
@@ -40,7 +40,8 @@
     "private:engineering": "docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.delivery.yaml -f deploy/compose.engineering.yaml --profile app up -d --build",
     "private:delivery": "docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.delivery.yaml --profile app up -d --build",
     "setup:harness": "node --import tsx scripts/setup-harness.ts",
-    "harness:start": "node --import tsx scripts/start-harness.ts"
+    "harness:start": "node --import tsx scripts/start-harness.ts",
+    "setup:team": "node --import tsx scripts/setup-team.ts"
   },
   "devDependencies": {
     "zod": "catalog:",

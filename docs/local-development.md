@@ -63,12 +63,16 @@ For native subscription sessions, use the separate [native harness guide](native
 
 ## Private installation
 
+For a fresh private team, follow [team onboarding](team-onboarding.md) to configure OIDC, your HTTPS origin, and the private JSON setup file:
+
 ```sh
-pnpm setup:local
+pnpm setup:team --config /private/coform-team.json
 pnpm private:up
 ```
 
-Open **http://localhost:3001**. The Compose profile uses PostgreSQL, persistent Temporal development storage, the API serving the built UI, collaboration, workflow worker and runner. Ports bind to loopback. All base images are pinned by digest. This is a single-host development/private evaluation profile; enterprise OIDC, supported production Temporal operations, runtime database-role separation and restore certification remain release gates.
+For sample evaluation only, use `pnpm setup:local` in a separate fresh checkout, then `pnpm private:up`.
+
+Open the configured HTTPS origin for your team, or **http://localhost:3001** for sample evaluation. The Compose profile uses PostgreSQL, persistent Temporal development storage, the API serving the built UI, collaboration, workflow worker and runner. Ports bind to loopback. All base images are pinned by digest. This is a single-host development/private evaluation profile; live identity-provider acceptance, supported production Temporal operations, runtime database-role separation and remaining release verification remain tracked release gates.
 
 The profile runs six Compose services, with the API serving the built UI at port 3001 and persisting data in PostgreSQL. The optional local delivery supervisor runs separately on the operator host. See [implementation status](implementation-status.md) for recorded installation verification.
 

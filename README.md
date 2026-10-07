@@ -80,16 +80,16 @@ Sessions stay private unless their owner links a task and chooses what to share.
 
 ### Private installation
 
-After installing dependencies and starting Docker:
+For a fresh private team, configure your organization’s OIDC identity provider and save the private configuration described in [team onboarding](docs/team-onboarding.md):
 
 ```sh
-pnpm setup:local
+pnpm setup:team --config /private/coform-team.json
 pnpm private:up
 ```
 
-Open **[localhost:3001](http://localhost:3001)**. The Compose profile runs PostgreSQL, persistent Temporal development storage, the API serving the built UI, collaboration, the workflow worker, and the document runner. Ports bind to loopback, and base images are pinned by digest.
+Open your configured HTTPS origin. Setup generates PostgreSQL/service credentials and an active installation generation without sample users or local access tokens. The Compose profile runs PostgreSQL, persistent Temporal development storage, the API serving the built UI, collaboration, the workflow worker, and the document runner. Ports bind to loopback behind your HTTPS proxy, and base images are pinned by digest.
 
-The host API and container API both use port 3001; run one profile at a time. PGlite and container PostgreSQL have separate stores, so switching profiles is not a migration. Enterprise OIDC, supported production Temporal operations, database-role separation, and restore certification remain release gates. See the [installation guide](docs/local-development.md#private-installation).
+For sample evaluation at **[localhost:3001](http://localhost:3001)**, use `pnpm setup:local` in a separate fresh checkout. The host API and container API both use port 3001; run one profile at a time. PGlite and container PostgreSQL have separate stores, so switching profiles is not a migration. Live identity-provider acceptance, supported production Temporal operations, database-role separation, and remaining release verification are tracked in [implementation status](docs/implementation-status.md).
 
 <details>
 <summary><strong>Optional delivery and engineering profiles</strong></summary>

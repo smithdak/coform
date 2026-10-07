@@ -46,6 +46,9 @@ jobs:
       - run: npm install --global pnpm@11.22.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:postgres
+      - run: node --import tsx scripts/setup-team.test.ts
+        env:
+          COFORM_TEAM_TEST_COMPOSE: 'true'
       - run: docker pull "$COFORM_DELIVERY_DOCKER_IMAGE"
       - run: node --import tsx scripts/installation-setup.test.ts
         env:

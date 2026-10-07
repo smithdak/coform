@@ -1,3 +1,4 @@
+import { collaborationUrl } from './realtime-url';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from '@tanstack/react-router';
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
@@ -360,7 +361,7 @@ function LiveEditor({ document, onMatchingTitleChange, onStateChange, refresh, o
       void checkSaved();
     };
     provider = new HocuspocusProvider({
-      url: (import.meta.env['VITE_REALTIME_URL'] as string | undefined) ?? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${import.meta.env.DEV ? location.host : `${location.hostname}:3002`}/collaboration`,
+      url: collaborationUrl(location, import.meta.env.DEV, import.meta.env['VITE_REALTIME_URL'] as string | undefined),
       name: document.id,
       document: ydoc,
       token: 'session',

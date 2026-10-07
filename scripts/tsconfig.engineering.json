@@ -32,6 +32,8 @@
     "client-work-fixture.ts",
     "installation-setup.ts",
     "installation-setup.test.ts",
-    "start-delivery-worker.ts"
+    "start-delivery-worker.ts",
+    "setup-team.ts",
+    "setup-team.test.ts"
   ]
 }

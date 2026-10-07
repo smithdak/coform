@@ -6,7 +6,38 @@ The supported private-team profile uses one OpenID Connect provider and PostgreS
 
 Create a confidential web application in your organization’s OIDC provider. Register exactly `https://coform.your-domain.example/api/auth/oidc/callback` as its authorization-code redirect URI. Enable the `openid email profile` scopes and S256 PKCE. The provider must issue an ID token containing `sub`, `email`, and boolean `email_verified: true`, and publish its signing keys through discovery. Coform validates signatures, issuer, audience, expiry, state, nonce, and the PKCE exchange using pinned `openid-client`.
 
-Supply these environment variables through your installation’s secret manager:
+Use a fresh checkout with no `.env`, no retained `data` contents, and fresh PostgreSQL/Temporal volumes. The initial installer supports the repository’s single-host Compose PostgreSQL profile. Existing sample installations must stay separate. Existing private-team installations retain their credentials and use the [installation lifecycle upgrade procedure](installation-lifecycle.md).
+
+Save a private JSON configuration, owned by your operator account and readable only by that account (`chmod 600 /private/coform-team.json`):
+
+```json
+{
+  "webOrigin": "https://coform.your-domain.example",
+  "oidc": {
+    "issuer": "https://identity.your-domain.example",
+    "clientId": "coform",
+    "clientSecret": "YOUR_CONFIDENTIAL_CLIENT_SECRET",
+    "bootstrapEmail": "owner@your-domain.example",
+    "label": "your team account"
+  }
+}
+```
+
+From the fresh checkout, run:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm setup:team --config /private/coform-team.json
+pnpm private:up
+```
+
+`setup:team` creates a mode-600 `.env` containing generated PostgreSQL and service credentials, the validated OIDC callback, an active private installation generation, and stable dispatcher identities. It creates no sample users, local access-token file, provider key, or paid execution allowance. Repeat `pnpm setup:team` to validate and preserve the exact current installation. A different supplied identity configuration is rejected; this command is not a credential-rotation tool. The setup command makes no database, identity-provider, or model calls.
+
+Configure your HTTPS reverse proxy before allowing sign-in. Route the configured origin to the built application and API on loopback port 3001 and proxy the realtime WebSocket endpoint to loopback port 3002, using the [example Nginx server block](../deploy/nginx.private-team.conf) or equivalent proxy settings. The browser uses `wss://<configured-origin>/collaboration` for HTTPS; the proxy must forward WebSocket Upgrade and Origin headers and leave API event streams unbuffered. Certificate provisioning and reverse-proxy reload are operator deployment actions; this setup command does not perform them. Keep generated PostgreSQL and Temporal volumes with this installation’s identity. The standard Compose project is named `coform`; use a clean host or an explicitly separate Compose project and ports when another installation already exists. The host operator and standard container must use the matching UID described in the lifecycle guide.
+
+The control directory defaults outside installed data at `~/.local/state/coform/<checkout-path-hash>/control`; `--control-directory /absolute/operator/control` can select another private canonical path. Keep it outside every captured backup data root. Setup preserves `.env.team.pending` credentials if publication is interrupted and resumes the same generation. A retained `.env.setup.lock` means another setup may be active: only remove a stale lock after confirming the previous process has stopped. A mismatched or partially written `.env.team.ready` is preserved for operator inspection rather than overwritten. No setup retry revives a retired generation.
+
+For an operator-managed secret environment, the equivalent core settings are:
 
 ```dotenv
 DATABASE_URL=postgres://USER:PASSWORD@DATABASE_HOST/coform
@@ -15,7 +46,7 @@ COFORM_SECURE_COOKIES=true
 COFORM_OIDC_CONFIG={"issuer":"https://identity.your-domain.example","clientId":"coform","clientSecret":"YOUR_CONFIDENTIAL_CLIENT_SECRET","redirectUri":"https://coform.your-domain.example/api/auth/oidc/callback","bootstrapEmail":"owner@your-domain.example","label":"your team account"}
 ```
 
-Keep `COFORM_SESSION_TOKENS` unset for this profile. Start against a fresh database. When OIDC is enabled the API does not seed sample people, memberships, clients, or work. Existing development databases with seeded memberships are deliberately not eligible for owner bootstrap; do not point a fresh team installation at a sample database. The normal application startup applies the identity migration alongside existing migrations.
+Also supply the private lifecycle and dispatcher settings provisioned by `setup:team`; the API refuses an unguarded private-team launch. Keep `COFORM_SESSION_TOKENS` unset for this profile. Start against a fresh database. When OIDC is enabled the API does not seed sample people, memberships, clients, or work. Existing development databases with seeded memberships are deliberately not eligible for owner bootstrap; do not point a fresh team installation at a sample database. The normal application startup applies the identity migration alongside existing migrations.
 
 Serve the web app and `/api` under the configured primary `WEB_ORIGIN`. The callback origin must match that origin. HTTPS requires secure cookies. HTTP is allowed only for a localhost callback; the identity issuer must still use HTTPS. The callback never trusts a request Host header or a caller-provided return URL.
 
@@ -43,15 +74,18 @@ The same screen lists the repositories and coding runtimes configured for this e
 
 ## Verification and recovery
 
-Run the same integration suite against a disposable PostgreSQL schema:
+Run the same integration suite against disposable PostgreSQL. The setup launch rehearsal additionally requires permission to create and drop its uniquely named temporary database:
 
 ```sh
+COFORM_TEAM_TEST_COMPOSE=true TEST_DATABASE_URL=postgres://USER:PASSWORD@localhost/coform_test node --import tsx scripts/setup-team.test.ts
 TEST_DATABASE_URL=postgres://USER:PASSWORD@localhost/coform_test pnpm --filter @coform/api exec vitest run tests/auth.test.ts
 pnpm --filter @coform/api exec vitest run tests/client-visibility.test.ts tests/delivery.test.ts
 pnpm --filter @coform/web exec vitest run src/Onboarding.test.tsx src/ClientReview.test.tsx
 pnpm --filter @coform/web build
 pnpm exec playwright test --config playwright.onboarding.config.ts
 ```
+
+Installer tests launch the actual API process with generated private-team settings and a fresh temporary PostgreSQL database, verify that only the configured workflow service exists before sign-in, reject local token login, and retire the generation to verify process shutdown. CLI tests cover private file permissions, repeated setup, interrupted publication, stale development state, identity-change refusal, and retired-generation refusal. With `COFORM_TEAM_TEST_COMPOSE=true`, Docker Compose rendering also verifies that the literal OIDC secret, PostgreSQL password, and private installation binding reach the intended services without interpolation changes. The database launch check is skipped unless `TEST_DATABASE_URL` is set and runs in integration CI. This startup rehearsal does not contact the configured issuer.
 
 The API tests use a local injected OIDC transport with real RSA-signed ID tokens; they make no account or identity-provider network calls. They verify setup, session revocation, signed claims, callback replay/expiry/browser binding, scoped member and client invitations, invitation expiry/revocation, revoked inviter authority, and protection against email-based account linking or invitation role elevation. This is protocol and application verification, not certification against a live identity-provider tenant.
 
