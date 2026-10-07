@@ -10,12 +10,13 @@ import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { prepareRestoredTemporalNamespace } from './activation-temporal.js';
 import { startRecoveryTemporalContainer, stopRecoveryTemporalContainer } from './activation-temporal-container.js';
+import { LOCAL_RECOVERY_DOCKER } from './docker-transport.js';
 
 const require = createRequire(new URL('../../apps/workflow-worker/package.json', import.meta.url));
 const { Connection, Client } = require('@temporalio/client') as typeof import('../../apps/workflow-worker/node_modules/@temporalio/client');
 const execute = promisify(execFile);
 const image = 'temporalio/temporal:1.6.1@sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0';
-const docker = (...args: string[]) => execute('docker', args, { timeout: 30_000, maxBuffer: 1_000_000 });
+const docker = (...args: string[]) => execute('docker', [...LOCAL_RECOVERY_DOCKER, ...args], { timeout: 30_000, maxBuffer: 1_000_000 });
 const limits = () => ({ maxBytes: 1_000_000, maxEntities: 1000, deadline: Date.now() + 20_000 });
 
 test('actual stopped Temporal SQLite copy retains old histories and requires an unused owned recovery namespace', { skip: process.env['COFORM_TEMPORAL_RECOVERY_TEST'] !== '1', timeout: 120_000 }, async () => {
@@ -76,6 +77,15 @@ test('actual stopped Temporal SQLite copy retains old histories and requires an 
     await stopRecoveryTemporalContainer(containerBinding, limits());
     assert.equal((await docker('inspect', '--format', '{{.State.Status}}', containerBinding.name)).stdout.trim(), 'exited');
     assert.equal((await startRecoveryTemporalContainer(containerBinding, limits())).containerId, container.containerId, 'A stopped owned server resumes the same physical binding');
+  } catch (error) {
+    // These are disposable synthetic fixtures. Preserve bounded server evidence
+    // before cleanup so a failed readiness check is actionable in CI.
+    for (const name of names) {
+      const state = await docker('inspect', '--format', '{{json .State}}', name).catch(() => undefined);
+      const logs = await docker('logs', '--tail', '40', name).catch(() => undefined);
+      console.error(`Temporal recovery fixture ${name}: ${state?.stdout.trim() ?? 'not created'}\n${logs?.stdout ?? ''}${logs?.stderr ?? ''}`);
+    }
+    throw error;
   } finally {
     for (const connection of connections) await connection.close();
     for (const name of names) await docker('rm', '--force', name).catch(() => {});
