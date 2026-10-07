@@ -16,6 +16,7 @@ import { encodeInventoryEnvironment, InventoryDigestSchema, InventoryPathSchema,
 import { HostProcessEvidenceSchema, HostSupervisorSelectionSchema, inspectCompiledHostSupervisor } from './inventory-host.js';
 import type { InspectedRecoveryConfiguration } from './inventory-profile.js';
 import { assertSuccessorPostgresContinuity } from './inventory-successor-postgres.js';
+import { inspectSuccessorTargetConfigurations } from './inventory-successor-targets.js';
 
 export const successorCore = ['api', 'runner', 'realtime', 'workflow'] as const;
 export const RecoveryContainerInventorySelectionSchema = z.strictObject({
@@ -40,7 +41,7 @@ export const SuccessorAuthoritySchema = z.strictObject({
   activationPlanDigest: InventoryDigestSchema, generationId: z.uuid(), sourceRevision: z.string().regex(/^[a-f0-9]{40,64}$/),
   database: SuccessorDatabaseIdentitySchema,
   containers: z.array(z.strictObject({ service: z.enum([...successorCore, 'postgres', 'temporal']), identity: z.string(), id: z.string().regex(/^[a-f0-9]{64}$/), authorityDigest: InventoryDigestSchema })).length(6),
-  roots: z.array(SuccessorPhysicalRootSchema).min(1).max(100), sourceFiles: z.array(file).max(100), hosts: z.array(SuccessorHostEvidenceSchema).max(2),
+  roots: z.array(SuccessorPhysicalRootSchema).min(1).max(100), sourceFiles: z.array(file).max(10_000), hosts: z.array(SuccessorHostEvidenceSchema).max(2),
 });
 export type SuccessorAuthority = z.infer<typeof SuccessorAuthoritySchema>;
 
@@ -82,17 +83,20 @@ export async function prepareSuccessorInventory(raw: RecoveryContainerInventoryS
   }
   let sourceBytes = 0;
   async function sourceFile(path: string) {
+    if (sourceFiles.length >= Math.min(input.limits.maxEntries, 10_000)) throw new Error('Successor current authority exceeds its bounded record limit');
     const content = await readInventoryFile(path, limits, 20_000_000); sourceBytes += Buffer.byteLength(content);
     if (sourceBytes > Math.min(input.limits.maxBytes, 100_000_000)) throw new Error('Successor current authority exceeds its bounded inspection limit');
     sourceFiles.push({ path, digest: inventoryDigest(content) }); return content;
   }
   await sourceFile(join(input.staged, 'ACTIVATION-PLAN.json')); await sourceFile(join(input.staged, 'ACTIVATION-VERIFIED.json'));
+  const targetConfigurations = await inspectSuccessorTargetConfigurations(plan, sourceFile);
+  if (targetConfigurations) await addRoot(targetConfigurations, ['configuration']);
   for (const root of plan.sourceConfiguration.roots) await addRoot(restoredPath(plan.sourceConfiguration, input.staged, root.path), root.components);
   const rootNames = await readdir(join(input.staged, 'roots'));
   if (inventoryObjectDigest(rootNames.sort()) !== inventoryObjectDigest(plan.sourceConfiguration.roots.map(root => root.id).sort())) throw new Error('Successor restored store inventory has omitted or unclassified roots');
   await addRoot(join(input.staged, 'activation-configuration'), ['configuration']);
   for (const entry of await readdir(input.staged, { withFileTypes: true })) {
-    if (['roots', 'activation-configuration'].includes(entry.name)) continue;
+    if (['roots', 'activation-configuration'].includes(entry.name) || targetConfigurations && join(input.staged, entry.name) === targetConfigurations) continue;
     if (!entry.isFile() || entry.name.includes('.pending')) throw new Error('Successor staging metadata contains unsupported or interrupted state');
     await addRoot(join(input.staged, entry.name), ['configuration']);
   }
@@ -111,7 +115,7 @@ export async function prepareSuccessorInventory(raw: RecoveryContainerInventoryS
     await addRoot(directory, ['configuration']);
     for (const name of await readdir(directory)) {
       if (name === 'container.lock') continue;
-      if (!/^CONTAINER-(?:PLAN|STARTED|CREATED|CONTINUED|LAUNCHED|VERIFIED|STOPPED)\.json$/.test(name)) throw new Error('Container launch has interrupted or unclassified private publication state');
+      if (!/^CONTAINER-(?:PLAN|STARTED|CREATED|CONTINUED|OBSERVED|LAUNCHED|VERIFIED|STOPPED|GUARD-\d{4})\.json$/.test(name) && !/^CONTAINER-EPOCH-\d{4}-(?:PLAN|INTENT|CONTINUED|OBSERVED|LAUNCHED|VERIFIED|STOPPED|GUARD-\d{4})\.json$/.test(name)) throw new Error('Container launch has interrupted or unclassified private publication state');
       await sourceFile(join(directory, name));
     }
     await sourceFile(join(input.staged, `CONTAINER-SELECTED-${service}.json`));

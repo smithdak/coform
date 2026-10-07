@@ -38,7 +38,6 @@ jobs:
       TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
       COFORM_DELIVERY_DOCKER_IMAGE: node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e
       COFORM_BROWSER_DOCKER_IMAGE: mcr.microsoft.com/playwright@sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7
-      COFORM_TEMPORAL_RECOVERY_IMAGE: temporalio/temporal:1.6.1@sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -75,6 +74,32 @@ jobs:
             artifacts/release-delivery-effects-report.json
           if-no-files-found: ignore
           retention-days: 7
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.3-alpine@sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7
+        env:
+          POSTGRES_USER: coform
+          POSTGRES_PASSWORD: isolated-ci-only
+          POSTGRES_DB: coform
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U coform -d coform"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
+      COFORM_TEMPORAL_RECOVERY_IMAGE: temporalio/temporal:1.6.1@sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --global pnpm@11.22.0
+      - run: pnpm install --frozen-lockfile
+      - run: docker pull node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e
       - run: docker pull "$COFORM_TEMPORAL_RECOVERY_IMAGE"
       - run: pnpm test:worker-restarts
         env:
@@ -122,7 +147,9 @@ jobs:
           printf 'COFORM_RELEASE_TEST_PACKAGE=%s/release\n' "$package_root" >> "$GITHUB_ENV"
           pnpm release:package stage --repository "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --directory "$package_root/release"
       - run: pnpm release:package build --directory "$COFORM_RELEASE_TEST_PACKAGE" --timeout-seconds 900
-      - run: pnpm test:release
+      - run: COFORM_CONTAINER_GUARD_PACKAGE="$COFORM_RELEASE_TEST_PACKAGE" pnpm test:release
+        env:
+          COFORM_CONTAINER_EPOCH_TEST: '1'
       - name: Retain nonsecret release evidence
         if: always()
         run: |

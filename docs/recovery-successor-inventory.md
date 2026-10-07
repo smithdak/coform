@@ -90,6 +90,13 @@ observed service authority select the next recovery credentials. Source code,
 `node_modules` and the external lifecycle control root remain outside capture.
 These files contain credentials and must remain private.
 
+For optional workers, the inventory also retains the known
+`restored-configuration/` directory and its target-cutover receipts. The recorded
+source paths, role-specific files and remapped configuration must match the
+immutable compiled worker bindings and the target receipt linked by activation
+verification. Missing files, extra partial publications or changed bindings are
+refused. These retained cutover records do not supply new service credentials.
+
 Stop each core service with the reviewed launcher, stop optional host workers
 under their normal supervisor procedure, and stop the exact recovered Temporal
 container using the activation procedure. Leave PostgreSQL running. Complete a
@@ -118,6 +125,13 @@ cause; do not edit snapshots individually. Changed topology requires a new
 reviewed inventory directory. Generation and refresh require an active generation;
 read-only source validation also works after retirement so an interrupted recovery
 can recheck its original evidence without reactivating old credentials.
+Immediately before publication, the generator rechecks every selected source
+file and generated snapshot and confirms that its generation is still active.
+Selected source records are bounded by the smaller of `maxEntries` and 10,000,
+with a 100 MB aggregate inspection bound and a 20 MB manifest bound. A reviewed
+API or realtime restart keeps its original records and every execution epoch;
+the inventory also retains each exact, hash-linked pre-start guard. An unfinished
+or unverified epoch blocks current inventory.
 
 ## Verification limits
 
@@ -128,3 +142,26 @@ themselves prove a complete optional-worker recovery and second backup. Those
 positive engagement rehearsals and independent operator acceptance remain
 separate evidence. No inventory check constitutes human delivery approval, a
 provider spending decision, or permission to delete operational or retained data.
+
+The optional-service rehearsal is selected explicitly, with two existing verified
+release packages and an available package store:
+
+```bash
+COFORM_UPGRADE_CURRENT_PACKAGE=/private/releases/original \
+COFORM_UPGRADE_CANDIDATE_PACKAGE=/private/releases/candidate \
+COFORM_OPTIONAL_RECOVERY_WORKERS=1 \
+COFORM_CONTAINER_RESTART_TEST=1 \
+COFORM_OPTIONAL_RECOVERY_PNPM_STORE=/private/operator/pnpm-store \
+node --import tsx scripts/release/upgrade-successor.test.ts
+```
+
+It creates an isolated clean host checkout, installs the exact frozen dependencies
+with normal registry metadata and supply-chain checks, and runs the actual
+engineering and delivery service entrypoints. Its provider runtime is disabled,
+its provider credential is synthetic, and both queues must remain empty. All
+containers, target Git/staging stores and recovery archives belong to the
+disposable fixture. Foreign-host process inspection is injected; successful
+fixture results do not establish a production operator's `/proc` visibility.
+The restart flag additionally exercises a lost initial start response, two
+reviewed API restart epochs and a realtime restart before the next inventory.
+Execution-worker restart protocols remain separate from this API/realtime check.

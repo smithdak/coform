@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, readdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
+import { createInstallationGuard } from '../../packages/installation/src/index.js';
 import { inspectRecordedContainerActivation, readContainerActivationVerification } from '../release/activation-container.js';
 import { RecoveryConfigurationSchema, validateBindings, type RecoveryConfiguration, type RecoveryInspectionLimits } from './archive.js';
 import { withRecoveryLocks } from './authorize-targets.js';
@@ -68,12 +69,12 @@ export async function validateSuccessorInspection(configuration: RecoveryConfigu
   if (inventoryObjectDigest(names.map(name => join(directory, name)).sort()) !== inventoryObjectDigest(manifest.snapshots.map(file => file.path).sort()) || manifest.authority.hosts.length !== manifest.selection.hostSupervisors.length || inventoryObjectDigest(manifest.authority.roots.map(root => root.path).sort()) !== inventoryObjectDigest(configuration.roots.map(root => root.path).sort())) throw new Error('Successor inspection omits configured authority or durable roots');
   await filesUnchanged([...manifest.snapshots, ...manifest.authority.sourceFiles], limits);
   await currentAuthority(manifest, limits, options.requireStopped === true);
-  await filesUnchanged(manifest.authority.sourceFiles, limits);
+  await filesUnchanged([...manifest.snapshots, ...manifest.authority.sourceFiles], limits);
   await noPending(directory);
   if (inventoryObjectDigest(await readManifest(directory, limits)) !== inventoryObjectDigest(manifest)) throw new Error('Successor inspection changed during validation');
 }
 
-export async function writeSuccessorInventory(raw: RecoveryContainerInventorySelection, mode: 'generate' | 'refresh', dependencies: SuccessorInventoryDependencies & { afterSnapshot?: (name: string) => Promise<void> } = {}, operation: RecoveryInspectionLimits = {}) {
+export async function writeSuccessorInventory(raw: RecoveryContainerInventorySelection, mode: 'generate' | 'refresh', dependencies: SuccessorInventoryDependencies & { afterSnapshot?: (name: string) => Promise<void>; beforePublication?: () => Promise<void> } = {}, operation: RecoveryInspectionLimits = {}) {
   const input = inventoryParse(RecoveryContainerInventorySelectionSchema, raw, 'successor inventory selection');
   const limits: InspectionLimits = { deadline: Math.min(operation.deadline ?? Infinity, Date.now() + input.limits.timeoutMs), ...(operation.signal ? { signal: operation.signal } : {}) }; inventoryBounded(limits);
   await privateInventoryDirectory(dirname(input.directory)); if (mode === 'generate') await mkdir(input.directory, { mode: 0o700 }); await privateInventoryDirectory(input.directory);
@@ -102,7 +103,12 @@ export async function writeSuccessorInventory(raw: RecoveryContainerInventorySel
     const { inspection: _pointer, ...withoutPointer } = prepared.configuration; await validateBindings(RecoveryConfigurationSchema.parse(withoutPointer), limits);
     const manifest = inventoryParse(SuccessorInspectionManifestSchema, { version: 1, profile: 'linux-recovery-containers@1', inspectionId, observedAt: new Date().toISOString(), selection: input, configurationDigest: inventoryObjectDigest(prepared.configuration), snapshots: Object.entries(prepared.files).map(([name, content]) => ({ path: join(input.directory, name), digest: inventoryDigest(content) })), authority: prepared.authority }, 'successor inspection publication');
     await filesUnchanged(manifest.authority.sourceFiles, limits); await currentAuthority(manifest, limits, false);
-    held(); await replaceInventoryFile(join(input.directory, manifestName), JSON.stringify(manifest, null, 2) + '\n');
+    await dependencies.beforePublication?.(); // Deterministic fixture race boundary; never supplied by the CLI.
+    await filesUnchanged([...manifest.snapshots, ...manifest.authority.sourceFiles], limits);
+    await createInstallationGuard(prepared.configuration.lifecycle!.binding).assertActive();
+    const publication = JSON.stringify(manifest, null, 2) + '\n';
+    if (Buffer.byteLength(publication) > Math.min(input.limits.maxBytes, 20_000_000)) throw new Error('Successor inspection manifest exceeds its bounded publication limit');
+    held(); await replaceInventoryFile(join(input.directory, manifestName), publication);
     for (const name of await readdir(input.directory)) if (permitted.test(name) && /\.pending-[a-f0-9-]{36}$/.test(name)) await rm(join(input.directory, name));
     held(); await rm(join(input.directory, pendingName)); await syncInventoryDirectory(input.directory);
     return { configuration: prepared.configuration, inspectionId, snapshots: manifest.snapshots.length, sourceFiles: manifest.authority.sourceFiles.length };

@@ -15,6 +15,8 @@ import { bounded, canonical, command, digest, privateDirectory, readRegular, sha
 import { ReleaseImageReceiptSchema, verifyBuiltRelease } from './image.js';
 import { ReleaseManifestSchema } from './package.js';
 import { readUpgradeRecord, writeUpgradeRecord } from './upgrade-record.js';
+import { ContainerExecutionSchema, ContainerVerificationSchema, ContainerRestartPlanSchema, ContainerRestartIntentSchema, ContainerRestartLaunchedSchema, ContainerRestartVerifiedSchema, containerEpochPath, readContainerExecutionHistory, timestampNanoseconds } from './activation-container-epochs.js';
+import { ContainerStartGuardSchema, ContainerGuardProofSchema, assertGuardedStartProof, eventSince, guardPath, proveGuardedContainerStart, readContainerEventInterval, readContainerStartGuards, type ContainerGuardProof, type ContainerStartGuard } from './activation-container-guards.js';
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const absolute = z.string().refine(path => isAbsolute(path) && resolve(path) === path && path !== '/' && !/[,\x00-\x1f\x7f]/.test(path));
@@ -32,9 +34,8 @@ const planPayload = z.strictObject({
 export const ContainerActivationPlanSchema = planPayload.extend({ digest: hash }).superRefine((value, context) => { const { digest: expected, ...payload } = value; if (digest(payload) !== expected) context.addIssue({ code: 'custom', message: 'Container activation plan digest mismatch' }); });
 export type ContainerActivationPlan = z.infer<typeof ContainerActivationPlanSchema>;
 export type ContainerActivationRequest = z.infer<typeof requestSchema>;
-const startTimestamp = z.string().regex(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/).refine(value => value !== '0001-01-01T00:00:00Z');
-const launchedSchema = z.strictObject({ version: z.literal(1), planDigest: hash, containerId: hash, startedAt: startTimestamp });
-export const ContainerActivationVerificationSchema = z.strictObject({ version: z.literal(1), planDigest: hash, containerId: hash, imageId: z.string().regex(/^sha256:[a-f0-9]{64}$/), activationPlanDigest: hash, activeGenerationId: z.uuid(), service: serviceSchema, startedAt: startTimestamp, health: z.enum(['active-health-and-new-service-authority', 'bound-ready-event-and-new-service-authority']), scope: planPayload.shape.scope });
+const launchedSchema = ContainerExecutionSchema;
+export const ContainerActivationVerificationSchema = ContainerVerificationSchema;
 type Options = { limits: Limits; inspectProcesses?: typeof assertNoOpenSourceFiles };
 const tmpfs = { '/tmp': 'rw,noexec,nosuid,nodev,size=16m,mode=1777' };
 const within = (parent: string, path: string) => path === parent || path.startsWith(parent + '/');
@@ -125,7 +126,7 @@ async function assertContainerActivationPlan(plan: ContainerActivationPlan, limi
   if (digest(expected) !== plan.digest) throw new Error('Container source, runtime, lifecycle, authority or physical mounts changed after review');
 }
 const intent = (plan: ContainerActivationPlan) => ({ version: 1, planDigest: plan.digest, operationId: plan.operationId, name: plan.name, imageId: plan.release.imageId, action: 'start-once; no-automatic-replay' });
-async function ownedContainer(plan: ContainerActivationPlan, limits: Limits) {
+async function ownedContainer(plan: ContainerActivationPlan, limits: Limits, observeUncertainExecution = false) {
   await assertSelected(plan, limits);
   const started = JSON.parse((await readUpgradeRecord(join(plan.request.directory, 'CONTAINER-STARTED.json'), 100_000, limits)).toString());
   if (digest(started) !== digest(intent(plan))) throw new Error('Container start intent differs from its reviewed plan');
@@ -136,9 +137,9 @@ async function ownedContainer(plan: ContainerActivationPlan, limits: Limits) {
   }
   if (actual.Name !== '/' + plan.name || actual.Image !== plan.release.imageId || actual.Config.Labels?.['coform.recovery.launch'] !== plan.digest || actual.Config.Labels?.['coform.recovery.operation'] !== plan.operationId || actual.Config.User !== 'node' || actual.Config.WorkingDir !== '/app' || actual.Config.Entrypoint?.length || digest(actual.Config.Cmd) !== digest(plan.command) || digest(containerEnvironment(actual)) !== digest(plan.environment) || actual.HostConfig.Privileged || actual.HostConfig.ReadonlyRootfs !== true || actual.HostConfig.NetworkMode !== 'host' || Object.keys(actual.HostConfig.PortBindings).length || digest(actual.HostConfig.RestartPolicy) !== digest({ Name: 'no', MaximumRetryCount: 0 }) || digest(actual.HostConfig.CapDrop) !== digest(['ALL']) || digest(actual.HostConfig.SecurityOpt) !== digest(['no-new-privileges']) || digest(actual.HostConfig.Tmpfs) !== digest(tmpfs) || actual.Mounts.some(mount => mount.Type === 'tmpfs' ? mount.Destination !== '/tmp' || !mount.RW : mount.Type !== 'bind') || digest(actual.Mounts.filter(mount => mount.Type !== 'tmpfs').map(mount => ({ source: mount.Source, target: mount.Destination, writable: mount.RW })).sort((a, b) => a.target.localeCompare(b.target))) !== digest(plan.mounts.map(({ source, target, writable }) => ({ source, target, writable })))) throw new Error('Successor container differs from its exact reviewed launch configuration');
   for (const expected of plan.mounts) if (digest(await mount(expected.source, expected.writable)) !== digest(expected)) throw new Error('Successor physical mount identity changed');
-  if (await exists(join(plan.request.directory, 'CONTAINER-LAUNCHED.json'))) {
+  if (!observeUncertainExecution && await exists(join(plan.request.directory, 'CONTAINER-LAUNCHED.json'))) {
     const launched = await readLaunched(plan, limits);
-    if (launched.containerId !== actual.Id || launched.startedAt !== await observedStart(plan, actual.Id, limits)) throw new Error('The recorded successor container was restarted outside its one-start authority');
+    if (launched.containerId !== actual.Id || launched.startedAt !== await observedStart(plan, actual.Id, limits)) throw new Error('The recorded successor container was restarted outside its recorded execution authority');
   }
   return actual;
 }
@@ -147,8 +148,7 @@ async function observedStart(plan: ContainerActivationPlan, id: string, limits: 
   return records[0]!.State.StartedAt;
 }
 async function readLaunched(plan: ContainerActivationPlan, limits: Limits) {
-  const record = launchedSchema.parse(JSON.parse((await readUpgradeRecord(join(plan.request.directory, 'CONTAINER-LAUNCHED.json'), 100_000, limits)).toString()));
-  if (record.planDigest !== plan.digest) throw new Error('Successor start receipt differs from its plan'); return record;
+  return (await readContainerExecutionHistory(plan.request.directory, plan.digest, limits)).current;
 }
 async function listenerUnused(endpoint: string) {
   const server = createServer(); await new Promise<void>((resolve, reject) => { server.once('error', () => reject(new Error('Successor service listen port is already in use'))); server.listen(Number(new URL(endpoint).port), '127.0.0.1', resolve); });
@@ -158,17 +158,20 @@ async function assertNeverStarted(plan: ContainerActivationPlan, id: string, lim
   const records = z.array(z.object({ Id: z.literal(id), RestartCount: z.literal(0), State: z.object({ Status: z.literal('created'), Pid: z.literal(0), StartedAt: z.literal('0001-01-01T00:00:00Z') }) })).length(1);
   if (!records.safeParse(JSON.parse((await docker(plan.request.directory, ['inspect', '--type', 'container', id], limits)).toString())).success) throw new Error('Only the exact recorded never-started container can continue; exited or uncertain execution cannot replay');
 }
-export async function startContainerActivation(input: { directory: string; acceptedPlanDigest: string; continueCreated?: boolean }, options: Options & { afterCreated?: () => Promise<void> }) {
+export async function startContainerActivation(input: { directory: string; acceptedPlanDigest: string; continueCreated?: boolean }, options: Options & { afterCreated?: () => Promise<void>; afterStarted?: () => Promise<void> }) {
   const plan = await readContainerActivationPlan(input.directory, options.limits);
   return withRecoveryLocks([join(input.directory, 'container.lock')], async held => {
     if (input.acceptedPlanDigest !== plan.digest) throw new Error('Explicit acceptance of the exact container launch plan is required');
     await assertSelected(plan, options.limits);
     const started = await exists(join(input.directory, 'CONTAINER-STARTED.json'));
+    let priorGuardProof: ContainerGuardProof | undefined;
     if (started && !input.continueCreated) throw new Error('Container start intent already exists; inspect or stop it without replaying startup');
     if (!started && input.continueCreated) throw new Error('Continue-created requires an existing recorded start intent');
     if (started) {
       if (!await exists(join(input.directory, 'CONTAINER-CREATED.json'))) throw new Error('An interrupted creation without a durable container ID permits observation and stop only');
       const recorded = await ownedContainer(plan, options.limits); await assertNeverStarted(plan, recorded.Id, options.limits);
+      const guards = await startGuards(plan, recorded.Id, options.limits);
+      if (guards.length) priorGuardProof = await observeGuard(plan, guards.at(-1)!, options.limits, 0);
     }
     for (const expected of plan.mounts) if (digest(await mount(expected.source, expected.writable)) !== digest(expected)) throw new Error('Container physical mounts changed after review');
     await assertContainerActivationPlan(plan, options.limits);
@@ -198,30 +201,50 @@ export async function startContainerActivation(input: { directory: string; accep
     }
     await validatedActivatedService(plan.request.staged, plan.service, options.limits); await quiescent();
     const ready = await ownedContainer(plan, options.limits); if (ready.Id !== id) throw new Error('Successor changed before its one allowed start');
+    await assertNeverStarted(plan, id, options.limits);
+    const state = await executionState(plan, id, options.limits);
+    const guard = await publishStartGuard(plan, state, options.limits, held, undefined, priorGuardProof);
     await assertNeverStarted(plan, id, options.limits); held(); bounded(options.limits); await docker(input.directory, ['start', id], options.limits);
-    const launched = launchedSchema.parse({ version: 1, planDigest: plan.digest, containerId: id, startedAt: await observedStart(plan, id, options.limits) });
+    await options.afterStarted?.(); // Fixture-only lost response/publication boundary.
+    const proof = await observeGuard(plan, guard, options.limits, 1);
+    await ownedContainer(plan, options.limits, true);
+    if (await observedStart(plan, id, options.limits) !== proof.startedAt) throw new Error('Container changed before its guarded start could be published');
+    const launched = launchedSchema.parse({ version: 1, planDigest: plan.digest, containerId: id, startedAt: proof.startedAt, guardDigest: guard.digest });
+    held(); await writeUpgradeRecord(join(input.directory, 'CONTAINER-OBSERVED.json'), { version: 1, planDigest: plan.digest, containerId: id, proof });
     held(); await writeUpgradeRecord(join(input.directory, 'CONTAINER-LAUNCHED.json'), launched);
     return { planDigest: plan.digest, containerId: id, endpoint: plan.endpoint, status: 'starting', scope: plan.scope };
   }, options.limits);
 }
 export async function inspectContainerActivation(directory: string, limits: Limits) {
-  const plan = await readContainerActivationPlan(directory, limits), actual = await ownedContainer(plan, limits);
-  return { planDigest: plan.digest, containerId: actual.Id, state: actual.State.Status, endpoint: plan.endpoint, scope: plan.scope };
+  const plan = await readContainerActivationPlan(directory, limits);
+  const history = await exists(join(directory, 'CONTAINER-LAUNCHED.json')) ? await readContainerExecutionHistory(directory, plan.digest, limits) : undefined;
+  const uncertain = Boolean(history?.pending?.intent && !history.pending.launched), actual = await ownedContainer(plan, limits, uncertain);
+  return { planDigest: plan.digest, containerId: actual.Id, state: actual.State.Status, endpoint: plan.endpoint, scope: plan.scope, ...(uncertain ? { execution: 'uncertain; observe-start-or-stop-only' } : {}) };
 }
 export async function stopContainerActivation(directory: string, limits: Limits) {
   const plan = await readContainerActivationPlan(directory, limits);
   return withRecoveryLocks([join(directory, 'container.lock')], async held => {
-    let actual = await ownedContainer(plan, limits);
-    if (!['created', 'exited', 'dead'].includes(actual.State.Status)) { held(); await docker(directory, ['stop', '--time', '10', actual.Id], limits); actual = await ownedContainer(plan, limits); }
+    const history = await exists(join(directory, 'CONTAINER-LAUNCHED.json')) ? await readContainerExecutionHistory(directory, plan.digest, limits) : undefined;
+    const uncertain = Boolean(history?.pending?.intent && !history.pending.launched);
+    let actual = await ownedContainer(plan, limits, uncertain);
+    if (!['created', 'exited', 'dead'].includes(actual.State.Status)) { held(); await docker(directory, ['stop', '--time', '10', actual.Id], limits); actual = await ownedContainer(plan, limits, uncertain); }
     if (!['created', 'exited', 'dead'].includes(actual.State.Status)) throw new Error('Successor service did not stop');
-    const receipt = { version: 1, planDigest: plan.digest, containerId: actual.Id, stopped: true }; held(); await writeUpgradeRecord(join(directory, 'CONTAINER-STOPPED.json'), receipt); return receipt;
+    const observed = await observedStart(plan, actual.Id, limits);
+    const epoch = history?.epochs.findLast(item => item.launched || item.intent && observed !== item.plan.previousStartedAt);
+    const receipt = { version: 1, planDigest: plan.digest, containerId: actual.Id, stopped: true };
+    const path = epoch ? containerEpochPath(directory, epoch.plan.epoch, 'STOPPED') : join(directory, 'CONTAINER-STOPPED.json');
+    // An uncertain stop remains historical truth after observation; do not
+    // rewrite it as if its execution had been known at the time of stopping.
+    held(); if (!await exists(path)) await writeUpgradeRecord(path, epoch ? { ...receipt, epochPlanDigest: epoch.plan.digest, startedAt: observed, execution: uncertain ? 'uncertain' : 'observed' } : receipt); return receipt;
   }, limits);
 }
 export async function verifyContainerActivation(directory: string, limits: Limits) {
   const plan = await readContainerActivationPlan(directory, limits);
   return withRecoveryLocks([join(directory, 'container.lock')], async held => {
     await assertContainerActivationPlan(plan, limits); const actual = await ownedContainer(plan, limits);
-    const launched = await readLaunched(plan, limits); if (launched.containerId !== actual.Id) throw new Error('Successor launch receipt belongs to another container');
+    const history = await readContainerExecutionHistory(directory, plan.digest, limits), launched = history.current;
+    if (history.pending && !history.pending.launched) throw new Error('Container restart has no durable execution observation');
+    if (launched.containerId !== actual.Id) throw new Error('Successor launch receipt belongs to another container');
     if (actual.State.Status !== 'running') throw new Error('Successor service must be running to prove readiness');
     const { plan: activation } = await validatedActivatedService(plan.request.staged, plan.service, limits);
     const signal = AbortSignal.any([AbortSignal.timeout(Math.max(1, Math.min(5000, limits.deadline - Date.now()))), ...(limits.signal ? [limits.signal] : [])]);
@@ -234,7 +257,7 @@ export async function verifyContainerActivation(directory: string, limits: Limit
     } else {
       // Readiness logs come from the byte-verified application, not from image
       // verification authority. No provider or business job is run as a probe.
-      const lines = (await docker(directory, ['logs', '--tail', '1000', actual.Id], limits)).toString().split('\n');
+      const lines = (await docker(directory, ['logs', '--since', launched.startedAt, '--tail', '1000', actual.Id], limits)).toString().split('\n');
       const expected = plan.service === 'realtime' ? { event: 'realtime.ready', port: Number(new URL(plan.endpoint!).port) } : { event: 'workflow-worker.ready', taskQueue: activation.configuration.dispatcher.taskQueue, namespace: activation.configuration.dispatcher.namespace, consumerId: activation.configuration.dispatcher.consumerId };
       if (!lines.some(line => { try { return digest(JSON.parse(line)) === digest(expected); } catch { return false; } })) throw new Error('Successor service has not reported its exact activated readiness binding');
       readiness = 'bound-ready-event-and-new-service-authority';
@@ -244,7 +267,8 @@ export async function verifyContainerActivation(directory: string, limits: Limit
     const after = await ownedContainer(plan, limits); if (after.Id !== actual.Id || after.State.Status !== 'running') throw new Error('Successor service changed during readiness verification');
     await validatedActivatedService(plan.request.staged, plan.service, limits);
     const receipt = ContainerActivationVerificationSchema.parse({ version: 1, planDigest: plan.digest, containerId: actual.Id, imageId: plan.release.imageId, activationPlanDigest: plan.activationPlanDigest, activeGenerationId: plan.generationId, service: plan.service, startedAt: launched.startedAt, health: readiness, scope: plan.scope });
-    held(); bounded(limits); await writeUpgradeRecord(join(directory, 'CONTAINER-VERIFIED.json'), receipt); return receipt;
+    const epoch = history.epochs.at(-1);
+    held(); bounded(limits); await writeUpgradeRecord(epoch ? containerEpochPath(directory, epoch.plan.epoch, 'VERIFIED') : join(directory, 'CONTAINER-VERIFIED.json'), epoch ? ContainerRestartVerifiedSchema.parse({ version: 1, epochPlanDigest: epoch.plan.digest, verification: receipt }) : receipt); return receipt;
   }, limits);
 }
 
@@ -253,13 +277,154 @@ export async function verifyContainerActivation(directory: string, limits: Limit
 export async function inspectRecordedContainerActivation(directory: string, limits: Limits) {
   const plan = await readContainerActivationPlan(directory, limits);
   if (!await exists(join(directory, 'CONTAINER-CREATED.json'))) throw new Error('Current inventory requires a durably recorded successor container ID');
-  return { plan, actual: await ownedContainer(plan, limits) };
+  const actual = await ownedContainer(plan, limits);
+  if ((await readContainerExecutionHistory(directory, plan.digest, limits)).pending) throw new Error('Current inventory requires a fully verified latest container execution');
+  return { plan, actual };
 }
 
 export async function readContainerActivationVerification(directory: string, limits: Limits) {
   const { plan, actual } = await inspectRecordedContainerActivation(directory, limits);
-  const launched = await readLaunched(plan, limits);
-  const receipt = ContainerActivationVerificationSchema.parse(JSON.parse((await readUpgradeRecord(join(directory, 'CONTAINER-VERIFIED.json'), 100_000, limits)).toString()));
+  const history = await readContainerExecutionHistory(directory, plan.digest, limits), launched = history.current;
+  const receipt = history.verification;
+  if (!receipt) throw new Error('Container execution has no readiness receipt');
   if (receipt.planDigest !== plan.digest || receipt.containerId !== actual.Id || receipt.containerId !== launched.containerId || receipt.startedAt !== launched.startedAt || receipt.imageId !== plan.release.imageId || receipt.activationPlanDigest !== plan.activationPlanDigest || receipt.activeGenerationId !== plan.generationId || receipt.service !== plan.service || receipt.scope !== plan.scope) throw new Error('Container readiness receipt differs from its recorded launch');
   return receipt;
+}
+
+async function executionState(plan: ContainerActivationPlan, id: string, limits: Limits) {
+  const schema = z.array(z.object({ Id: z.literal(id), Created: z.string(), RestartCount: z.literal(0), State: z.object({ Status: z.string(), Running: z.boolean(), Paused: z.boolean(), Restarting: z.boolean(), Pid: z.number().int(), StartedAt: z.string(), FinishedAt: z.string() }).passthrough() })).length(1);
+  return schema.parse(JSON.parse((await docker(plan.request.directory, ['inspect', '--type', 'container', id], limits)).toString()))[0]!;
+}
+function assertStoppedExecution(value: Awaited<ReturnType<typeof executionState>>) {
+  if (value.State.Status !== 'exited' || value.State.Running || value.State.Paused || value.State.Restarting || value.State.Pid !== 0) throw new Error('A reviewed restart requires the exact previous process to be stopped');
+}
+type RestartPlan = z.infer<typeof ContainerRestartPlanSchema>;
+const startGuards = (plan: ContainerActivationPlan, id: string, limits: Limits, epoch?: RestartPlan) => readContainerStartGuards(plan.request.directory, { planDigest: plan.digest, containerId: id, epochPlanDigest: epoch?.digest ?? null }, limits, epoch?.epoch);
+async function observeGuard(plan: ContainerActivationPlan, guard: ContainerStartGuard, limits: Limits, starts: 0 | 1) {
+  const before = await executionState(plan, guard.containerId, limits);
+  if (before.Created !== guard.createdAt || starts === 0 && digest(before.State) !== guard.stateDigest) throw new Error('Container changed from its exact guarded state');
+  const events = await readContainerEventInterval(args => docker(plan.request.directory, args, limits), eventSince(guard.cursor.timeNano));
+  const proof = proveGuardedContainerStart(guard, before.State.StartedAt, events, starts);
+  if (digest(await executionState(plan, guard.containerId, limits)) !== digest(before)) throw new Error('Container execution changed during lifecycle observation');
+  return proof;
+}
+async function publishStartGuard(plan: ContainerActivationPlan, state: Awaited<ReturnType<typeof executionState>>, limits: Limits, held: () => void, epoch?: RestartPlan, previousProof?: ContainerGuardProof) {
+  const guards = await startGuards(plan, state.Id, limits, epoch), previous = guards.at(-1);
+  if (previous ? previousProof?.guardDigest !== previous.digest || previousProof.targetStarts.length !== 0 || previous.stateDigest !== digest(state.State) : previousProof) throw new Error('A new start guard requires exact immutable no-effect continuation proof');
+  const events = await readContainerEventInterval(args => docker(plan.request.directory, args, limits), new Date(Date.now() - 60_000).toISOString());
+  const cursor = events.at(-1); if (!cursor) throw new Error('Docker has no retained event cursor for a bounded start guard');
+  if (digest(await executionState(plan, state.Id, limits)) !== digest(state)) throw new Error('Container changed across pre-start cursor capture');
+  const payload = { version: 1, sequence: guards.length + 1, planDigest: plan.digest, containerId: state.Id, epochPlanDigest: epoch?.digest ?? null, previousGuardDigest: previous?.digest ?? null, previousNoEffectProof: previousProof ?? null, stateDigest: digest(state.State), createdAt: state.Created, previousStartedAt: state.State.StartedAt, previousFinishedAt: state.State.FinishedAt, observedAt: new Date().toISOString(), cursor };
+  const guard = ContainerStartGuardSchema.parse({ ...payload, digest: digest(payload) });
+  held(); bounded(limits); await writeUpgradeRecord(guardPath(plan.request.directory, guard.sequence, epoch?.epoch), guard);
+  if (digest(await executionState(plan, state.Id, limits)) !== digest(state)) throw new Error('Container changed immediately before the guarded start effect');
+  return guard;
+}
+async function restartPreflight(plan: ContainerActivationPlan, options: Options) {
+  await assertContainerActivationPlan(plan, options.limits);
+  const { plan: activation } = await validatedActivatedService(plan.request.staged, plan.service, options.limits);
+  await validateRecoveryInspection(activation.sourceConfiguration, options.limits, { requireStopped: true });
+  await (options.inspectProcesses ?? assertNoOpenSourceFiles)(plan.mounts.filter(mount => mount.writable).map(mount => mount.source), options.limits);
+  if (plan.endpoint) await listenerUnused(plan.endpoint);
+}
+
+/** Planning never starts a process. Only API and realtime have this restart
+ * contract; execution workers await their separate interruption rehearsals. */
+export async function prepareContainerRestart(input: { directory: string; reviewer: string }, options: Options) {
+  const plan = await readContainerActivationPlan(input.directory, options.limits);
+  if (plan.service !== 'api' && plan.service !== 'realtime') throw new Error('Runner and workflow restart epochs require separate verified execution-recovery support');
+  return withRecoveryLocks([join(input.directory, 'container.lock')], async held => {
+    await assertContainerActivationPlan(plan, options.limits);
+    const actual = await ownedContainer(plan, options.limits), history = await readContainerExecutionHistory(input.directory, plan.digest, options.limits);
+    if (history.pending) {
+      if (history.pending.plan.reviewer !== input.reviewer) throw new Error('A different reviewed restart is already pending');
+      return history.pending.plan;
+    }
+    await readContainerActivationVerification(input.directory, options.limits);
+    const state = await executionState(plan, actual.Id, options.limits); assertStoppedExecution(state);
+    await restartPreflight(plan, options);
+    const after = await executionState(plan, actual.Id, options.limits); assertStoppedExecution(after);
+    if (digest(state) !== digest(after)) throw new Error('Stopped container changed while preparing restart');
+    const payload = { version: 1, epoch: history.epochs.length + 1, planDigest: plan.digest, containerId: actual.Id, service: plan.service, previousExecutionDigest: digest(history.current), previousVerificationDigest: digest(history.verification), previousStartedAt: history.current.startedAt, previousFinishedAt: state.State.FinishedAt, stoppedStateDigest: digest(state.State), reviewer: input.reviewer, decision: 'restart-exact-stopped-service; preserve-data-and-authority; no-worker-replay' };
+    const result = ContainerRestartPlanSchema.parse({ ...payload, digest: digest(payload) });
+    held(); bounded(options.limits); await writeUpgradeRecord(containerEpochPath(input.directory, result.epoch, 'PLAN'), result); return result;
+  }, options.limits);
+}
+
+export async function restartContainerActivation(input: { directory: string; acceptedRestartDigest: string; continueUnstarted?: boolean }, options: Options & { afterIntent?: () => Promise<void>; afterStarted?: () => Promise<void> }) {
+  const plan = await readContainerActivationPlan(input.directory, options.limits);
+  return withRecoveryLocks([join(input.directory, 'container.lock')], async held => {
+    const history = await readContainerExecutionHistory(input.directory, plan.digest, options.limits), epoch = history.pending;
+    if (!epoch || epoch.plan.digest !== input.acceptedRestartDigest || epoch.launched) throw new Error('Explicit acceptance of the pending, unobserved restart plan is required');
+    if (epoch.intent && !input.continueUnstarted) throw new Error('Restart intent already exists; observe its result without replay, or explicitly prove it never started');
+    if (!epoch.intent && input.continueUnstarted) throw new Error('Continue-restart requires an existing accepted intent');
+    let priorGuardProof: ContainerGuardProof | undefined;
+    if (epoch.intent) {
+      const guards = await startGuards(plan, epoch.plan.containerId, options.limits, epoch.plan);
+      if (!guards.length) throw new Error('An interrupted restart without a pre-start guard cannot gain continuation authority');
+      priorGuardProof = await observeGuard(plan, guards.at(-1)!, options.limits, 0);
+    }
+    await restartPreflight(plan, options);
+    const actual = await ownedContainer(plan, options.limits), state = await executionState(plan, actual.Id, options.limits); assertStoppedExecution(state);
+    if (actual.Id !== epoch.plan.containerId || digest(state.State) !== epoch.plan.stoppedStateDigest) throw new Error('Container stopped state differs from the reviewed restart');
+    if (epoch.intent) {
+      held(); await writeUpgradeRecord(containerEpochPath(input.directory, epoch.plan.epoch, 'CONTINUED'), { version: 1, epochPlanDigest: epoch.plan.digest, decision: 'explicit-complete-history-proof-of-no-start-effect' });
+    } else {
+      held(); await writeUpgradeRecord(containerEpochPath(input.directory, epoch.plan.epoch, 'INTENT'), ContainerRestartIntentSchema.parse({ version: 1, epochPlanDigest: epoch.plan.digest, acceptedAt: new Date().toISOString(), action: 'start-exact-container-once' }));
+    }
+    await restartPreflight(plan, options);
+    const final = await ownedContainer(plan, options.limits), finalState = await executionState(plan, final.Id, options.limits); assertStoppedExecution(finalState);
+    if (final.Id !== actual.Id || digest(finalState.State) !== epoch.plan.stoppedStateDigest) throw new Error('Container changed immediately before its accepted restart');
+    const guard = await publishStartGuard(plan, finalState, options.limits, held, epoch.plan, priorGuardProof);
+    await options.afterIntent?.(); // Fixture-only interruption after intent and guard, before the start effect.
+    await ownedContainer(plan, options.limits);
+    if (digest(await executionState(plan, actual.Id, options.limits)) !== digest(finalState)) throw new Error('Container changed immediately before the guarded restart effect');
+    held(); bounded(options.limits); await docker(input.directory, ['start', actual.Id], options.limits); await options.afterStarted?.();
+    const proof = await observeGuard(plan, guard, options.limits, 1);
+    await ownedContainer(plan, options.limits, true);
+    if (await observedStart(plan, actual.Id, options.limits) !== proof.startedAt) throw new Error('Container changed before its guarded restart could be published');
+    const execution = launchedSchema.parse({ version: 1, planDigest: plan.digest, containerId: actual.Id, startedAt: proof.startedAt, guardDigest: guard.digest });
+    if (timestampNanoseconds(execution.startedAt) <= timestampNanoseconds(epoch.plan.previousStartedAt)) throw new Error('Docker did not report a new restart execution');
+    const receipt = ContainerRestartLaunchedSchema.parse({ version: 1, epochPlanDigest: epoch.plan.digest, execution });
+    held(); await writeUpgradeRecord(containerEpochPath(input.directory, epoch.plan.epoch, 'OBSERVED'), { version: 1, planDigest: plan.digest, containerId: actual.Id, epochPlanDigest: epoch.plan.digest, proof });
+    held(); await writeUpgradeRecord(containerEpochPath(input.directory, epoch.plan.epoch, 'LAUNCHED'), receipt);
+    return { planDigest: plan.digest, restartDigest: epoch.plan.digest, epoch: epoch.plan.epoch, containerId: actual.Id, startedAt: execution.startedAt, status: 'starting' };
+  }, options.limits);
+}
+
+/** Observe a lost Docker response/publication. This operation never calls
+ * docker start and refuses when the exact guarded event interval is absent. */
+export async function observeContainerStart(input: { directory: string; acceptedDigest: string }, limits: Limits, options: { afterObserved?: () => Promise<void> } = {}) {
+  const plan = await readContainerActivationPlan(input.directory, limits);
+  return withRecoveryLocks([join(input.directory, 'container.lock')], async held => {
+    if (!await exists(join(input.directory, 'CONTAINER-CREATED.json'))) throw new Error('Start observation requires the original durable container ID');
+    const actual = await ownedContainer(plan, limits, true);
+    const history = await exists(join(input.directory, 'CONTAINER-LAUNCHED.json')) ? await readContainerExecutionHistory(input.directory, plan.digest, limits) : undefined;
+    const epoch = history?.pending;
+    if (history && (!epoch?.intent || epoch.launched) || input.acceptedDigest !== (epoch?.plan.digest ?? plan.digest)) throw new Error('Observation requires explicit acceptance of the exact pending start intent');
+    const startedAt = await observedStart(plan, actual.Id, limits);
+    if (epoch && (startedAt === epoch.plan.previousStartedAt || timestampNanoseconds(startedAt) < timestampNanoseconds(epoch.intent!.acceptedAt))) throw new Error('The pending restart has no provable new execution');
+    const guards = await startGuards(plan, actual.Id, limits, epoch?.plan), guard = guards.at(-1);
+    if (!guard) throw new Error('Old execution without a pre-start guard cannot gain observation authority');
+    const execution = launchedSchema.parse({ version: 1, planDigest: plan.digest, containerId: actual.Id, startedAt, guardDigest: guard.digest });
+    const observedPath = epoch ? containerEpochPath(input.directory, epoch.plan.epoch, 'OBSERVED') : join(input.directory, 'CONTAINER-OBSERVED.json');
+    let proof: ContainerGuardProof;
+    if (await exists(observedPath)) {
+      const prior = z.strictObject({ version: z.literal(1), planDigest: z.literal(plan.digest), containerId: z.literal(actual.Id), ...(epoch ? { epochPlanDigest: z.literal(epoch.plan.digest) } : {}), proof: ContainerGuardProofSchema }).parse(JSON.parse((await readUpgradeRecord(observedPath, 100_000, limits)).toString()));
+      proof = prior.proof;
+      assertGuardedStartProof(guard, proof, startedAt);
+    } else proof = await observeGuard(plan, guard, limits, 1);
+    // Full image verification emits many Docker archive events. Capture proof
+    // first, then certify only after all current authority/execution checks.
+    await assertContainerActivationPlan(plan, limits);
+    const { plan: activation } = await validatedActivatedService(plan.request.staged, plan.service, limits);
+    await validateRecoveryInspection(activation.sourceConfiguration, limits, { requireStopped: true });
+    await ownedContainer(plan, limits, true);
+    if (await observedStart(plan, actual.Id, limits) !== startedAt) throw new Error('Container changed before its observation could be published');
+    const observed = { version: 1, planDigest: plan.digest, containerId: actual.Id, ...(epoch ? { epochPlanDigest: epoch.plan.digest } : {}), proof };
+    held(); bounded(limits); await writeUpgradeRecord(epoch ? containerEpochPath(input.directory, epoch.plan.epoch, 'OBSERVED') : join(input.directory, 'CONTAINER-OBSERVED.json'), observed);
+    await options.afterObserved?.(); // Fixture-only interrupted observation publication.
+    held(); await writeUpgradeRecord(epoch ? containerEpochPath(input.directory, epoch.plan.epoch, 'LAUNCHED') : join(input.directory, 'CONTAINER-LAUNCHED.json'), epoch ? ContainerRestartLaunchedSchema.parse({ version: 1, epochPlanDigest: epoch.plan.digest, execution }) : execution);
+    return { planDigest: plan.digest, containerId: actual.Id, startedAt, effect: 'observed-without-starting', epoch: epoch?.plan.epoch ?? 0 };
+  }, limits);
 }
