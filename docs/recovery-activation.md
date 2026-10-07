@@ -7,13 +7,14 @@ installation control directory and exact physical identities. Hard-loss recovery
 without that authority and successive restore generations are not certified by
 the present rehearsals.
 
-**Status:** the database reconciliation, workflow namespace, and reviewed
-filesystem progression substeps below are implemented and independently tested.
-The operator command that joins them, rotates credentials, verifies every new
-service binding, and activates the complete replacement is still being built.
-Do not treat a substep receipt as permission to start an installation. Continue
-to use [local recovery](local-recovery.md) for private capture, quarantine, and
-isolated restore rehearsal.
+**Status:** the complete source-available activation coordinator is implemented
+with a real disposable PostgreSQL/Temporal rehearsal, including interruptions
+at every irreversible phase. It retains current security and accounting, rotates
+service authority, and verifies the replacement before publishing its active
+generation. This is isolated integration evidence. Full Linux process inspection,
+real OIDC sign-in, installed service startup and an independent operator engagement
+remain required installation acceptance. No installed Coform service or state was
+used in the rehearsal.
 
 ## A private decision before any retirement
 
@@ -49,7 +50,7 @@ oversized inventories, changed state, and physical identity mismatches fail clos
 
 Each restored engagement needs a current source human administrator with an
 identity. Current memberships, channels, participation policies, their actors,
-and immutable imported-source and source-binding revocations are carried forward
+and immutable imported-source, source-binding and delegation revocations are carried forward
 within restored scopes. Missing historical authorities are revoked, disabled,
 or archived. Scope changes, conflicting identity ownership, or changed historical
 revocations require resolution before activation. Login identities become exactly
@@ -60,7 +61,11 @@ revoked, and accepted invitation provenance remains in the restored database.
 
 All current accounting is retained, including reservations for work created after
 the backup. Currency, accounting origin, reservation identity, original cost and
-dispatched worker/deadline cannot change. Aggregate money, runtime, generation,
+dispatched worker/deadline and parent-allocation lineage cannot change. Immutable
+delegation proposals, decisions, mandates, allocations and child invocation links
+are preserved with current accounting; no parent cap creates a second money hold.
+Restored delegation-parent pointers are removed, so old mandates cannot admit
+children without a new human decision. Aggregate money, runtime, generation,
 concurrency and unknown-usage counters must agree with all current reservations.
 Undispatched reservations can be released. Dispatched reservations become uncertain
 and retain unknown monetary holds and their original fixed deadlines. No provider
@@ -70,7 +75,10 @@ Ready work is blocked, running or queued work is stopped, grants are revoked,
 dispatched effect attempts remain uncertain, and pending dispatcher work is
 cleared. Newly allocated outbox sequences are greater than both histories, so an
 old dispatch identity cannot be reused. The transaction records an immutable
-operation receipt. A retry checks the source again and returns that receipt;
+operation receipt and exact post-transaction state digest. Dispatcher preparation
+checks that digest and saves its own post-state digest atomically. A changed
+replacement database before activation is refused, including after a crash between
+a database commit and a filesystem receipt. A retry checks the source again;
 interrupted sequence allocations are never rolled back or reused.
 
 This transaction is one stage. Its caller must independently verify the archive,
@@ -189,34 +197,169 @@ state; changing the harness directory alone cannot safely migrate them. Their
 bytes remain in the archive and source for a dedicated migration. They are never
 cleared, rewritten or replayed to make activation pass.
 
-## Remaining activation orchestration
+## Operator activation command
 
-1. Verify all private plan inputs and stopped-service/process/database checks,
-   with one overall deadline and cancellation signal. No open source inspection
-   connection may be mistaken for a foreign writer or left active during preflight.
-2. Retire the original lifecycle permanently, then prepare its sole inactive
-   successor. All old processes and externally supervised jobs must already be
-   stopped; cooperative generation guards do not cancel a dispatched provider call.
-3. Authorize physical data targets using the reviewed current source inventory.
-   Reconcile the restored PostgreSQL database atomically. Preserve proof linking
-   its pre-mutation state to the verified custom-format archive.
-4. Start only an isolated restored Temporal server, prove its image, owned
-   container identity, loopback port and exact bind mount, then create and inspect
-   the fresh generation namespace. Retain old histories for inspection.
-5. Publish private replacement configurations using current security/source
-   allowlists, exact restored paths, a new dispatcher consumer at the preserved
-   outbox frontier, and newly generated API/runner, harness, engineering and
-   delivery service credentials. Never write over original configuration or
-   installation bindings.
-6. Recheck all evidence and publish the complete activation receipt before
-   activating the successor. Then an operator can start services with the exact
-   new configurations and perform human sign-in and reviewed-work acceptance.
+Prepare a fresh empty PostgreSQL database named `coform_restore_<unique suffix>`
+on the explicit loopback PostgreSQL 18 server. The name must differ from the
+source. Supply its password through the private environment variable declared in
+the capture configuration, never a command-line argument. Stage the trusted archive
+with `pnpm recovery stage` as described in [local recovery](local-recovery.md).
+Use a separate private directory outside installed stores and application checkouts.
 
-After retirement, failure or cancellation leaves the old installation permanently
-fenced and the replacement inactive. Resume the same immutable plan; do not remove
-retirement records, invent new identities, or restart an old provider attempt.
-The final command needs interruption rehearsals at every irreversible boundary,
-followed by a real operator engagement and recovery walkthrough.
+Keep **all** original API, realtime, runner, workflow, harness, engineering and
+delivery workers, Temporal, developer watchers, editors and externally supervised
+jobs stopped. Every actual service container must be listed in `stoppedContainers`.
+PostgreSQL remains running without other source or replacement client sessions.
+The tool verifies stopped containers, PostgreSQL connections and Linux `/proc`
+visibility, including files and working directories. Uninspectable processes are
+a refusal. Operator attestation still binds the exact topology; a cooperative
+lifecycle guard cannot revoke a provider invocation already dispatched elsewhere.
+
+The recovery process must both own its private configuration/application/control
+files **and** have sufficient visibility to inspect every Linux process. A normal
+unprivileged account on a shared Linux host often cannot inspect root or other-user
+processes; this remains a refusal. Simply using `sudo` on another user's private
+installation also fails the ownership checks. A host operator must establish and
+rehearse the same-ownership/full-visibility execution profile; this tool grants no
+capabilities, changes no installed ownership and excludes no launcher PIDs.
+The isolated namespace process test below does not certify that host privilege setup.
+
+Launch planning and application directly from a separate operator working directory.
+Use the reviewed Node executable and absolute loader/CLI paths. Change the original
+shell's directory first, so its own cwd is outside every source/replacement store
+and release directory; do not leave a shell, `pnpm`, editor or wrapper process
+waiting with its cwd in the source checkout. Do not wrap this in a subshell whose
+parent remains in the source. For example, with Node installed at `/usr/bin/node`:
+
+```sh
+cd /srv/coform-recovery/operator
+```
+
+The initial activation profile requires Temporal to have its own exact captured
+root with only the `temporal` component. It preserves the complete pristine tree
+before startup, then checks every non-Temporal byte on retries. Only the exact owned
+Temporal container can establish that its SQLite files may legitimately change.
+API/runner/artifact/configuration paths cannot point inside that mutable root.
+
+Prepare a private JSON request with this shape (use actual absolute operator paths
+and declared per-service configuration selections):
+
+```json
+{
+  "version": 1,
+  "archive": "/srv/coform-recovery/archive",
+  "checksum": "<separately retained 64-character archive checksum>",
+  "staged": "/srv/coform-recovery/replacement",
+  "targetDatabase": "coform_restore_reviewed_20261007",
+  "postgresContainer": "<actual PostgreSQL client container identity>",
+  "sourceApplicationDirectory": "/srv/coform-release",
+  "sourceWebDistDirectory": "/srv/coform-release/apps/web/dist",
+  "applicationDirectory": "/srv/coform-release",
+  "webDistDirectory": "/srv/coform-release/apps/web/dist",
+  "temporalAddress": "127.0.0.1:27233",
+  "endpoints": {
+    "api": "http://127.0.0.1:23101",
+    "runner": "http://127.0.0.1:23103",
+    "realtime": "http://127.0.0.1:23102"
+  },
+  "environmentFiles": {
+    "api": ["/srv/coform-release/.env"],
+    "runner": ["/srv/coform-release/.env"],
+    "workflow": ["/srv/coform-release/.env"],
+    "realtime": ["/srv/coform-release/.env"]
+  },
+  "timeoutMs": 180000,
+  "maxDatabaseEntries": 10000,
+  "maxDatabaseBytes": 8000000
+}
+```
+
+Omit `postgresContainer` only when matching local PostgreSQL 18 client tools are
+installed. Include each installed optional worker's `environmentFiles` selection;
+include a distinct `endpoints.harness` for an installed empty native harness.
+The exact public web origin/OIDC callback remains the current one, normally served
+by the operator's existing loopback reverse proxy. Changing that callback or exposing
+new network bindings requires separate deployment authorization.
+
+The stopped source, selected backup and replacement **must use the same supported
+application release**. Actual tracked file bytes and executable modes are compared
+against HEAD, including files hidden by Git index flags. Extra files in executable
+source trees are refused. The plan pins source/web inventories, the tracked lockfile,
+and the resolved Node executable's identity and bytes. Installed `node_modules`
+bytes are **not attested**: use a clean, reviewed `pnpm install --frozen-lockfile`
+release installation before planning. For a container source, the operator must also establish that its pinned image
+was built from this exact release; selecting a host checkout alone does not
+attest the image filesystem. Upgrade separately after recovery; matching
+SQL schema numbers do not make an older binary safe for newer authority contracts.
+
+```sh
+/usr/bin/node --import /srv/coform-release/node_modules/tsx/dist/loader.mjs /srv/coform-release/scripts/recovery/activation-cli.ts plan --request /srv/coform-recovery/request.json --quiesced
+```
+
+This restores only the precreated empty replacement database, clears login state,
+compiles fresh credentials once and writes `ACTIVATION-PLAN.json` privately. Git and
+staging targets get a read-only physical preflight and private cutover plan. No
+source is retired and no replacement service is active yet. The public output
+contains the review location, checksum and counts only. Privately review current
+membership/OIDC administrators, source restrictions, current credentials, the
+lost-work/operation inventory, retained monetary uncertainty, exact paths and
+release identity. Approval binds **the entire plan**, not just its database subplan.
+
+```sh
+/usr/bin/node --import /srv/coform-release/node_modules/tsx/dist/loader.mjs /srv/coform-release/scripts/recovery/activation-cli.ts apply --staged /srv/coform-recovery/replacement --accept <planDigest> --quiesced
+```
+
+Apply verifies the accepted plan, original external control authority, unchanged
+source state and pristine restored bytes, then permanently retires the source.
+It publishes exact Git/staging fences and bindings where installed, reconciles the
+replacement database, establishes a new dispatcher above both histories, publishes
+private per-service configuration and starts only the owned restored Temporal server.
+It verifies an unused generation namespace and the complete final evidence before
+writing `ACTIVATION-VERIFIED.json` and activating the successor. Original intents,
+source configurations and historical workflow runs are never rewritten or replayed.
+
+After success, start each installed service under the operator's service manager:
+
+```sh
+/usr/bin/node --import /srv/coform-release/node_modules/tsx/dist/loader.mjs /srv/coform-release/scripts/recovery/activation-cli.ts service --staged /srv/coform-recovery/replacement --service api
+/usr/bin/node --import /srv/coform-release/node_modules/tsx/dist/loader.mjs /srv/coform-release/scripts/recovery/activation-cli.ts service --staged /srv/coform-recovery/replacement --service runner
+/usr/bin/node --import /srv/coform-release/node_modules/tsx/dist/loader.mjs /srv/coform-release/scripts/recovery/activation-cli.ts service --staged /srv/coform-recovery/replacement --service realtime
+/usr/bin/node --import /srv/coform-release/node_modules/tsx/dist/loader.mjs /srv/coform-release/scripts/recovery/activation-cli.ts service --staged /srv/coform-recovery/replacement --service workflow
+```
+
+Use the same command with `engineering`, `delivery`, or `harness` only when present
+in the accepted plan. Each command stays in the foreground and runs the exact
+reviewed entrypoint with its private environment; it does not source the old `.env`
+or inherit ambient credentials. It rechecks active authority, release/runtime bytes
+and all published configuration first. The service itself performs its production
+lifecycle startup/continuous guards. Perform human OIDC sign-in, membership/source
+access checks, a fresh reviewed work decision and expected private reverse-proxy
+checks before admitting the team. Old service tokens and old sessions must fail.
+
+## Interrupted activation and abort
+
+Before final activation, failure or cancellation after retirement leaves the old
+installation permanently fenced and the replacement inactive. The command stops
+only its exact owned Temporal server on failure, with a separate 15-second cleanup
+bound; persistent data and the private plan remain. A forced process kill can leave
+that owned server running while all replacement application services remain fenced.
+Resume the **same** command and digest. Immutable receipts and concrete identities
+allow retry without repeated provider work or regenerated credentials. Do not remove
+fences, rewrite the plan, replace physical roots or invent another successor.
+
+A crash after `pg_restore` commits but before `DATABASE-RESTORED.json` is published
+is deliberately not adopted. The original generation is still active and untouched;
+keep writers stopped, retain that abandoned target privately for investigation,
+create a different empty `coform_restore_*` target and prepare a new request before
+an activation plan exists. Never empty or overwrite the failed target merely to
+make a retry pass. If `ACTIVATION-PLAN.json` already exists, its request is immutable:
+use a separate new quarantine only before retirement, or resume its exact plan.
+
+After successful activation, a repeated apply is a status check bound to the exact
+final receipt; it does not demand that legitimate new work remain unused. Any later
+recovery needs a separately certified successive-generation procedure. Hard loss of
+the original source/control authority, nonempty native sessions/profiles, remote
+Docker/Temporal, and changed worker physical bindings remain explicit limitations.
 
 ## Reproducible isolated evidence
 
@@ -225,14 +368,18 @@ to an explicitly isolated loopback PostgreSQL 18 server; the test creates and dr
 unique databases. It never points at installed Coform data.
 
 ```sh
-node --import tsx scripts/recovery/activation-state.test.ts
-node --import tsx scripts/recovery/authorize-targets.test.ts
-node --import tsx scripts/recovery/activation-configuration.test.ts
-COFORM_TEMPORAL_RECOVERY_TEST=1 node --import tsx scripts/recovery/activation-temporal.test.ts
+node --import tsx --test scripts/recovery/activation-state.test.ts
+node --import tsx --test scripts/recovery/authorize-targets.test.ts
+node --import tsx --test scripts/recovery/activation-configuration.test.ts
+COFORM_TEMPORAL_RECOVERY_TEST=1 node --import tsx --test scripts/recovery/activation-temporal.test.ts
+COFORM_TEMPORAL_RECOVERY_TEST=1 pnpm test:recovery
 pnpm exec tsc -p scripts/tsconfig.recovery.json --noEmit
 ```
 
-The database test requires `COFORM_ACTIVATION_TEST_DATABASE_URL`; without it the
+The complete suite requires private `COFORM_RECOVERY_TEST_CONTAINER`,
+`COFORM_RECOVERY_TEST_PASSWORD` and `COFORM_ACTIVATION_TEST_DATABASE_URL` bindings
+to the same disposable PostgreSQL 18 fixture. The database test requires
+`COFORM_ACTIVATION_TEST_DATABASE_URL`; without it the
 actual PostgreSQL case is skipped. Its fixture covers post-backup permission and
 identity revocation, source revocations, unknown cost holds, corrupted accounting,
 transaction interruption and retry, changed collaborative state, cancelled or
@@ -240,3 +387,18 @@ oversized inspection, and source immutability. The Temporal test uses the cached
 pinned Compose image, stops a private server before copying its SQLite files,
 verifies the original workflow run on the replacement, and rejects a conflicting
 or already used new namespace. Temporary containers and data are removed afterward.
+
+The combined `scripts/recovery/activation.test.ts` uses unique owned database and
+Temporal fixtures. It injects only the Linux foreign-process inspection boundary
+because shared CI hosts cannot inspect every unrelated user's process. PostgreSQL
+quiescence, custom dump/restore, authority reconciliation, Temporal SQLite retention,
+container bindings, API startup/authentication and all irreversible phase interruptions
+are real checks. It does not certify installed `/proc` visibility, external OIDC or
+provider accounts, or a human operator's acceptance. It never invokes a provider.
+
+`process-launch.test.ts` separately runs the production Linux process inspector
+inside a disposable same-UID PID namespace, without callbacks or PID exclusions.
+A direct absolute Node launch from an outside operator cwd passes; keeping a parent
+in the source cwd is refused. The container has no network, read-only source mounts
+and a bounded temporary cache filesystem. This is real `/proc` launch-mechanics
+evidence, separate from the combined test's explicitly injected host visibility.

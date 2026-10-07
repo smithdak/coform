@@ -84,3 +84,10 @@ export async function stopRecoveryTemporalContainer(input: RecoveryTemporalConta
   if (!current || current.State.Status === 'exited' || current.State.Status === 'created') return;
   if (current.State.Status !== 'running' || (await docker(['stop', '--time', '5', current.Id], limits)).code !== 0) throw new Error('Owned recovery Temporal server did not stop within its bound');
 }
+
+/** Read-only identity check used before deciding whether Temporal may have
+ * legitimately changed the pristine SQLite copy on an interrupted activation. */
+export async function inspectRecoveryTemporalContainer(input: RecoveryTemporalContainer, limits: ActivationLimits): Promise<{ status: string; containerId: string } | undefined> {
+  const current = await inspect(RecoveryTemporalContainerSchema.parse(input), limits);
+  return current ? { status: current.State.Status, containerId: current.Id } : undefined;
+}

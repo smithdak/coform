@@ -4,7 +4,8 @@ import {
   ActorSchema, BudgetReservationSchema, BudgetSchema, ChannelSchema, DocumentRunSchema,
   EngineeringAttemptSchema, EngineeringJobSchema, EngineeringObservationSchema, MembershipSchema, ParticipationJobSchema, ScopeSchema,
   SharedParticipationPolicySchema, WorkItemSchema,
-  SourceRevocationSchema, SourceBindingRevocationSchema,
+  SourceRevocationSchema, SourceBindingRevocationSchema, DelegationRevocationSchema,
+  DelegationProposalSchema, DelegationDecisionSchema, DelegationMandateSchema, DelegationAllocationSchema, DelegationExecutionSchema,
 } from '../../packages/contracts/src/index.js';
 import { DeliveryJobSchema } from '../../packages/delivery/src/index.js';
 import { getEntity, putEntity, type Database, type SqlConnection } from '../../packages/persistence/src/index.js';
@@ -26,10 +27,11 @@ export const ActivationSnapshotSchema = z.strictObject({
 });
 export type ActivationSnapshot = z.infer<typeof ActivationSnapshotSchema>;
 export type ActivationLimits = { maxEntities: number; maxBytes: number; deadline: number; signal?: AbortSignal };
-const accountingKinds = new Set(['execution-budget', 'budget-reservation', 'budget-ledger-entry', 'budget-provider-receipt', 'budget-legacy-hold']);
-const immutableAccounting = new Set(['budget-ledger-entry', 'budget-provider-receipt', 'budget-legacy-hold']);
+const delegationHistory = { 'delegation-proposal': DelegationProposalSchema, 'delegation-decision': DelegationDecisionSchema, 'delegation-mandate': DelegationMandateSchema, 'delegation-allocation': DelegationAllocationSchema, 'delegation-execution': DelegationExecutionSchema };
+const accountingKinds = new Set([...Object.keys(delegationHistory), 'execution-budget', 'budget-reservation', 'budget-ledger-entry', 'budget-provider-receipt', 'budget-legacy-hold']);
+const immutableAccounting = new Set([...Object.keys(delegationHistory), 'budget-ledger-entry', 'budget-provider-receipt', 'budget-legacy-hold']);
 const securityKinds = new Set(['membership', 'channel', 'participation-policy']);
-const revocationKinds = new Set(['source-revocation', 'source-binding-revocation']);
+const revocationKinds = new Set(['source-revocation', 'source-binding-revocation', 'delegation-revocation']);
 const grantKinds = new Set(['grant', 'delivery-grant', 'engineering-grant', 'engineering-publication-grant', 'engineering-observation-grant']);
 
 function sorted(value: unknown): unknown {
@@ -45,15 +47,15 @@ function bounded(limits: ActivationLimits) {
   if (Date.now() >= limits.deadline) throw new Error('Installation activation exceeded its overall deadline');
 }
 
-async function readSnapshot(sql: SqlConnection, limits: ActivationLimits): Promise<ActivationSnapshot> {
+export async function captureActivationTransactionSnapshot(sql: SqlConnection, limits: ActivationLimits): Promise<ActivationSnapshot> {
   bounded(limits);
   const identity = (await sql.query<{ systemIdentifier: string; oid: string; name: string; schemaVersion: number; serverVersion: string }>(`SELECT (SELECT system_identifier::text FROM pg_control_system()) AS "systemIdentifier", (SELECT oid::text FROM pg_database WHERE datname=current_database()) AS oid, current_database() AS name, (SELECT max(version)::int FROM public.schema_migrations) AS "schemaVersion", current_setting('server_version_num') AS "serverVersion"`))[0];
   if (!identity || !/^18\d{4}$/.test(identity.serverVersion)) throw new Error('Activation requires the supported PostgreSQL 18 database');
   const { serverVersion: _, ...database } = identity;
-  const size = (await sql.query<{ count: number; bytes: string }>("SELECT count(*)::int AS count, COALESCE(sum(octet_length(body::text)),0)::text AS bytes FROM public.entities WHERE kind <> 'recovery-activation'"))[0]!;
+  const size = (await sql.query<{ count: number; bytes: string }>("SELECT count(*)::int AS count, COALESCE(sum(octet_length(body::text)),0)::text AS bytes FROM public.entities WHERE kind NOT IN ('recovery-activation','recovery-dispatcher')"))[0]!;
   if (size.count > limits.maxEntities || Number(size.bytes) > limits.maxBytes) throw new Error('Activation database snapshot exceeds its declared bound');
-  const entities = await sql.query<Entity>("SELECT kind,id,body FROM public.entities WHERE kind <> 'recovery-activation' ORDER BY kind,id LIMIT $1", [limits.maxEntities + 1]);
-  const malformed = await sql.query("SELECT id FROM public.entities WHERE kind <> 'recovery-activation' AND (client_id <> COALESCE(body->'scope'->>'clientId','') OR engagement_id <> COALESCE(body->'scope'->>'engagementId','') OR revision <> COALESCE((body->>'revision')::int,1)) LIMIT 1");
+  const entities = await sql.query<Entity>("SELECT kind,id,body FROM public.entities WHERE kind NOT IN ('recovery-activation','recovery-dispatcher') ORDER BY kind,id LIMIT $1", [limits.maxEntities + 1]);
+  const malformed = await sql.query("SELECT id FROM public.entities WHERE kind NOT IN ('recovery-activation','recovery-dispatcher') AND (client_id <> COALESCE(body->'scope'->>'clientId','') OR engagement_id <> COALESCE(body->'scope'->>'engagementId','') OR revision <> COALESCE((body->>'revision')::int,1)) LIMIT 1");
   if (malformed.length) throw new Error('Entity indexes disagree with their retained identities');
   const identities = await sql.query<z.infer<typeof identitySchema>>('SELECT issuer,subject,actor_id AS "actorId",email,created_at::text AS "createdAt" FROM public.identities ORDER BY issuer,subject LIMIT $1', [limits.maxEntities + 1]);
   const sequence = (await sql.query<{ value: string }>('SELECT GREATEST(last_value, (SELECT COALESCE(max(sequence),0) FROM public.outbox))::text AS value FROM public.outbox_sequence_seq'))[0]!.value;
@@ -82,7 +84,7 @@ export async function captureActivationSnapshot(database: Database, limits: Acti
   return database.transaction(async sql => {
     await sql.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
     await sql.query("SET LOCAL statement_timeout='10s'"); await sql.query("SET LOCAL lock_timeout='2s'");
-    return readSnapshot(sql, limits);
+    return captureActivationTransactionSnapshot(sql, limits);
   });
 }
 
@@ -113,6 +115,7 @@ export function planDatabaseActivation(input: { source: ActivationSnapshot; rest
     if (!latest || activationDigest(latest) !== activationDigest(value)) throw new Error('Current source cannot remove or alter an immutable source revocation');
   }
   for (const value of security) {
+    if (value.kind === 'delegation-revocation') DelegationRevocationSchema.parse(value.body);
     if (value.kind === 'source-revocation') SourceRevocationSchema.parse(value.body);
     if (value.kind === 'source-binding-revocation') SourceBindingRevocationSchema.parse(value.body);
   }
@@ -152,14 +155,19 @@ export function planDatabaseActivation(input: { source: ActivationSnapshot; rest
     }
     if (value.kind === 'budget-reservation') {
       const before = BudgetReservationSchema.parse(value.body), after = BudgetReservationSchema.parse(latest.body);
-      const immutable = ['id', 'budgetId', 'scope', 'workItemId', 'executionKind', 'executionId', 'attemptId', 'fencingGeneration', 'costMinor', 'runtimeSeconds', 'generationUnits', 'createdAt'] as const;
-      if (immutable.some(field => activationDigest(before[field]) !== activationDigest(after[field])) || after.revision < before.revision || before.workerId && (before.workerId !== after.workerId || before.dispatchedAt !== after.dispatchedAt || before.deadlineAt !== after.deadlineAt)) throw new Error('Current source reservation changed its original execution authority');
+      const immutable = ['id', 'budgetId', 'scope', 'workItemId', 'executionKind', 'executionId', 'attemptId', 'fencingGeneration', 'parentAllocationId', 'costMinor', 'runtimeSeconds', 'generationUnits', 'createdAt'] as const;
+      if (immutable.some(field => activationDigest(before[field] ?? null) !== activationDigest(after[field] ?? null)) || after.revision < before.revision || before.workerId && (before.workerId !== after.workerId || before.dispatchedAt !== after.dispatchedAt || before.deadlineAt !== after.deadlineAt)) throw new Error('Current source reservation changed its original execution authority');
     }
   }
-  for (const value of accounting) { if (value.kind === 'execution-budget') BudgetSchema.parse(value.body); if (value.kind === 'budget-reservation') BudgetReservationSchema.parse(value.body); }
+  for (const value of accounting) { if (Object.hasOwn(delegationHistory, value.kind)) delegationHistory[value.kind as keyof typeof delegationHistory].parse(value.body); if (value.kind === 'execution-budget') BudgetSchema.parse(value.body); if (value.kind === 'budget-reservation') BudgetReservationSchema.parse(value.body); }
   const budgets = accounting.filter(value => value.kind === 'execution-budget').map(value => BudgetSchema.parse(value.body));
   const reservations = accounting.filter(value => value.kind === 'budget-reservation').map(value => BudgetReservationSchema.parse(value.body));
   for (const reservation of reservations) if (!budgets.some(budget => budget.id === reservation.budgetId && scopeKey(budget.scope) === scopeKey(reservation.scope))) throw new Error('A current reservation has no matching budget authority');
+  for (const reservation of reservations.filter(value => value.parentAllocationId)) {
+    const allocation = accounting.find(value => value.kind === 'delegation-allocation' && value.id === reservation.parentAllocationId);
+    const execution = accounting.find(value => value.kind === 'delegation-execution' && value.body['reservationId'] === reservation.id);
+    if (!allocation || scopeKey(allocation.body['scope']) !== scopeKey(reservation.scope) || !execution || scopeKey(execution.body['scope']) !== scopeKey(reservation.scope) || execution.body['attemptId'] !== reservation.attemptId || execution.body['runId'] !== reservation.executionId || execution.body['workItemId'] !== reservation.workItemId || (execution.body['binding'] as { allocationId?: string }).allocationId !== reservation.parentAllocationId) throw new Error('A delegated reservation lost its immutable parent allocation or invocation lineage');
+  }
   for (const budget of budgets) {
     const held = reservations.filter(value => value.budgetId === budget.id);
     const undispatched = held.filter(value => value.status === 'reserved');
@@ -194,7 +202,7 @@ function fenceEntity(value: Entity, at: string): Entity | undefined {
 }
 
 /** Mutate only the verified replacement, atomically; original attempts/intents remain unchanged. */
-export async function applyDatabaseActivation(input: { database: Database; sourceDatabase: Database; plan: DatabaseActivationPlan; acceptedPlanDigest: string; limits: ActivationLimits }): Promise<{ planDigest: string; fenced: number; accountingRecords: number }> {
+export async function applyDatabaseActivation(input: { database: Database; sourceDatabase: Database; plan: DatabaseActivationPlan; acceptedPlanDigest: string; limits: ActivationLimits }): Promise<{ planDigest: string; fenced: number; accountingRecords: number; postStateDigest: string }> {
   const plan = DatabaseActivationPlanSchema.parse(input.plan);
   const planDigest = activationDigest(plan);
   if (input.acceptedPlanDigest !== planDigest) throw new Error('Operator acceptance must match the exact private activation plan');
@@ -207,13 +215,14 @@ export async function applyDatabaseActivation(input: { database: Database; sourc
     await sql.query('SELECT pg_advisory_xact_lock(782818)');
     const currentDatabase = (await sql.query<{ oid: string; name: string; systemIdentifier: string }>('SELECT (SELECT oid::text FROM pg_database WHERE datname=current_database()) AS oid,current_database() AS name,(SELECT system_identifier::text FROM pg_control_system()) AS "systemIdentifier"'))[0]!;
     if (currentDatabase.oid !== plan.targetDatabase.oid || currentDatabase.name !== plan.targetDatabase.name || currentDatabase.systemIdentifier !== plan.targetDatabase.systemIdentifier) throw new Error('Activation database physical identity differs from the reviewed replacement');
-    const completed = await getEntity<{ id: string; planDigest: string; fenced: number; accountingRecords: number }>(sql, 'recovery-activation', plan.operationId);
+    const completed = await getEntity<{ id: string; planDigest: string; fenced: number; accountingRecords: number; postStateDigest: string }>(sql, 'recovery-activation', plan.operationId);
     if (completed) {
       if (completed.planDigest !== planDigest) throw new Error('This activation operation already records a different immutable plan');
-      return { planDigest, fenced: completed.fenced, accountingRecords: completed.accountingRecords };
+      if (!await getEntity(sql, 'recovery-dispatcher', `dispatcher:${plan.operationId}`) && activationDigest(await captureActivationTransactionSnapshot(sql, input.limits)) !== completed.postStateDigest) throw new Error('Prepared replacement database changed before dispatcher isolation');
+      return { planDigest, fenced: completed.fenced, accountingRecords: completed.accountingRecords, postStateDigest: completed.postStateDigest };
     }
     await sql.query('LOCK TABLE public.entities,public.identities,public.invitations,public.sessions,public.login_transactions,public.dispatcher_consumers,public.dispatcher_pending_work,public.outbox IN EXCLUSIVE MODE');
-    const snapshot = await readSnapshot(sql, input.limits);
+    const snapshot = await captureActivationTransactionSnapshot(sql, input.limits);
     // Sequence allocation is nontransactional; interrupted attempts may have
     // advanced it without committing any data. Such advances are never undone.
     if (BigInt(snapshot.outboxFrontier) < BigInt(plan.originalTargetFrontier)) throw new Error('Replacement sequence frontier regressed');
@@ -248,13 +257,17 @@ export async function applyDatabaseActivation(input: { database: Database; sourc
     }
     let fenced = 0;
     for (const value of snapshot.entities) { const changed = fenceEntity(value, plan.createdAt); if (changed) { await put(changed); fenced++; } }
+    // A restored child requires a fresh human mandate: immutable delegation
+    // history and leaf holds survive, but no old parent pointer can admit work.
+    await sql.query("DELETE FROM public.entities WHERE kind='delegation-parent'");
     await sql.query('DELETE FROM public.sessions'); await sql.query('DELETE FROM public.login_transactions');
     await sql.query('UPDATE public.invitations SET revoked_at=$1 WHERE accepted_at IS NULL AND revoked_at IS NULL', [plan.createdAt]);
     await sql.query('DELETE FROM public.dispatcher_pending_work');
     await sql.query('UPDATE public.dispatcher_consumers SET cursor=GREATEST(cursor,$1::bigint),updated_at=$2', [plan.outboxFrontier, plan.createdAt]);
-    const receipt = { id: plan.operationId, planDigest, fenced, accountingRecords: plan.currentAccounting.length, createdAt: plan.createdAt, sourceSnapshotDigest: plan.sourceSnapshotDigest, targetSnapshotDigest: plan.targetSnapshotDigest, authorityReview: 'explicit-operator-accepted', dispatch: 'fenced-no-replay', sourceAccounting: 'current-preserved' };
+    const postStateDigest = activationDigest(await captureActivationTransactionSnapshot(sql, input.limits));
+    const receipt = { id: plan.operationId, planDigest, postStateDigest, fenced, accountingRecords: plan.currentAccounting.length, createdAt: plan.createdAt, sourceSnapshotDigest: plan.sourceSnapshotDigest, targetSnapshotDigest: plan.targetSnapshotDigest, authorityReview: 'explicit-operator-accepted', dispatch: 'fenced-no-replay', sourceAccounting: 'current-preserved' };
     await putEntity(sql, 'recovery-activation', receipt, true);
     bounded(input.limits);
-    return { planDigest, fenced, accountingRecords: plan.currentAccounting.length };
+    return { planDigest, fenced, accountingRecords: plan.currentAccounting.length, postStateDigest };
   });
 }

@@ -56,6 +56,8 @@ test('actual PostgreSQL activation keeps current security and post-backup cost h
       await putEntity(sql, 'grant', { id: 'grant-before-backup', scope: work.scope, actor: work.assignee, operations: ['draft'], targetIds: [work.id], generation: 1, expiresAt: first.deadlineAt });
       await putEntity(sql, 'run', { id: 'run-before-backup', scope: work.scope, workItemId: work.id, workRevision: work.revision, actor: work.assignee, fencingGeneration: 1, grantId: 'grant-before-backup', status: 'running', summary: 'Provider dispatched once', createdAt: first.createdAt, updatedAt: first.createdAt, leaseExpiresAt: first.deadlineAt, budgetReservationId: first.id, attemptId: first.attemptId, workerId: first.workerId, executionDeadlineAt: first.deadlineAt });
     });
+    const archivedDelegation = { id: 'delegation-parent-before-backup', scope: work.scope, mandateId: 'historical-mandate' };
+    await putEntity(value.source, 'delegation-parent', archivedDelegation);
     const backup = await captureActivationSnapshot(value.source, limits());
     await copyEntities(backup, value.target);
     await appendEvent(value.target, { type: 'work.ready', scope: work.scope, aggregateId: work.id, payload: { workItem: { ...work, status: 'ready' } } });
@@ -78,6 +80,8 @@ test('actual PostgreSQL activation keeps current security and post-backup cost h
     await value.target.query("INSERT INTO sessions(token_hash,actor_id,expires_at) VALUES ('old-session','human-alex',clock_timestamp()+interval '1 hour')");
     await value.target.query("INSERT INTO login_transactions(state_hash,browser_hash,code_verifier,nonce,issuer,expires_at) VALUES ('old-state','old-browser','old-pkce','old-nonce','https://fixture.invalid',clock_timestamp()+interval '1 hour')");
     for (const accepted of [false, true]) await value.target.query('INSERT INTO invitations(id,token_hash,email,issuer,scope,role,channel_ids,invited_by,expires_at,accepted_at,accepted_by) VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8,clock_timestamp()+interval \'1 day\',$9,$10)', [`invite-${accepted}`, `hash-${accepted}`, 'invite@fixture.invalid', 'https://fixture.invalid', JSON.stringify(work.scope), 'member', '[]', 'human-alex', accepted ? new Date().toISOString() : null, accepted ? 'human-jordan' : null]);
+    const delegationRevocation = { id: 'revoked-mandate', scope: work.scope, mandateId: 'revoked-mandate', mandateDigest: 'd'.repeat(64), actor: { id: 'human-alex', kind: 'human' }, reason: 'Human revoked after capture', createdAt: new Date().toISOString() };
+    await putEntity(value.source, 'delegation-revocation', delegationRevocation, true);
     const source = await captureActivationSnapshot(value.source, limits());
     const restored = await captureActivationSnapshot(value.target, limits());
     const plan = planDatabaseActivation({ source, restored, operationId: randomUUID(), createdAt: new Date().toISOString(), archiveDigest: 'a'.repeat(64) });
@@ -86,13 +90,15 @@ test('actual PostgreSQL activation keeps current security and post-backup cost h
     const dispatcherInput = { database: value.target, databasePlan: plan, previousBinding, generationId: randomUUID(), limits: limits() };
     await assert.rejects(prepareRecoveryDispatcher(dispatcherInput), /reconciliation must commit/);
     assert.ok(plan.lostSourceEntities.some(row => row.id === postBackup.id));
-    for (const change of ['cost', 'currency', 'held-total', 'missing-revocation'] as const) {
+    for (const change of ['cost', 'currency', 'held-total', 'missing-revocation', 'parent-allocation', 'unlinked-post-backup'] as const) {
       const corrupted = structuredClone(source);
       if (change === 'cost') corrupted.entities.find(row => row.kind === 'budget-reservation' && row.id === first.id)!.body['costMinor'] = 26;
+      if (change === 'unlinked-post-backup') corrupted.entities.find(row => row.kind === 'budget-reservation' && row.id === postBackup.id)!.body['parentAllocationId'] = 'missing-parent-allocation';
+      if (change === 'parent-allocation') corrupted.entities.find(row => row.kind === 'budget-reservation' && row.id === first.id)!.body['parentAllocationId'] = 'forged-parent-allocation';
       if (change === 'currency') corrupted.entities.find(row => row.kind === 'execution-budget' && row.id === first.budgetId)!.body['currency'] = 'EUR';
       if (change === 'held-total') corrupted.entities.find(row => row.kind === 'execution-budget' && row.id === first.budgetId)!.body['reservedMinor'] = 0;
       if (change === 'missing-revocation') corrupted.entities = corrupted.entities.filter(row => row.id !== originalRevocation.id);
-      assert.throws(() => planDatabaseActivation({ source: corrupted, restored, operationId: randomUUID(), createdAt: new Date().toISOString(), archiveDigest: 'a'.repeat(64) }), /authority|provenance|holds|revocation/);
+      assert.throws(() => planDatabaseActivation({ source: corrupted, restored, operationId: randomUUID(), createdAt: new Date().toISOString(), archiveDigest: 'a'.repeat(64) }), /authority|provenance|holds|revocation|lineage/);
     }
     await assert.rejects(captureActivationSnapshot(value.source, { ...limits(), maxBytes: 1 }), /declared bound/);
     await assert.rejects(captureActivationSnapshot(value.source, { ...limits(), deadline: 0 }), /deadline/);
@@ -114,6 +120,8 @@ test('actual PostgreSQL activation keeps current security and post-backup cost h
     await assert.rejects(applyDatabaseActivation({ database: value.source, sourceDatabase: value.source, plan, acceptedPlanDigest: approved, limits: limits() }), /physical identity/);
     const completed = await applyDatabaseActivation({ database: value.target, sourceDatabase: value.source, plan, acceptedPlanDigest: approved, limits: limits() });
     assert.ok(completed.fenced >= 3);
+    assert.equal(await getEntity(value.target, 'delegation-parent', archivedDelegation.id), undefined);
+    assert.deepEqual(await getEntity(value.target, 'delegation-revocation', delegationRevocation.id), delegationRevocation);
     assert.deepEqual(await applyDatabaseActivation({ database: value.target, sourceDatabase: value.source, plan, acceptedPlanDigest: approved, limits: limits() }), completed);
     assert.equal((await getEntity<{ status: string }>(value.target, 'work', work.id))!.status, 'blocked');
     assert.equal((await getEntity<{ status: string }>(value.target, 'run', first.executionId))!.status, 'cancelled');
@@ -138,8 +146,15 @@ test('actual PostgreSQL activation keeps current security and post-backup cost h
     assert.throws(() => planDatabaseActivation({ source: noAdmin, restored, operationId: randomUUID(), createdAt: new Date().toISOString(), archiveDigest: 'a'.repeat(64) }), /current source administrator/);
     const conflicting = structuredClone(source); conflicting.identities.find(identity => restored.identities.some(previous => previous.subject === identity.subject))!.actorId = 'different-actor';
     assert.throws(() => planDatabaseActivation({ source: conflicting, restored, operationId: randomUUID(), createdAt: new Date().toISOString(), archiveDigest: 'a'.repeat(64) }));
+    await value.target.query("INSERT INTO document_updates(document_id,revision,actor_id,update_base64) VALUES('changed-after-commit',1,'human-alex','AQID')");
+    await assert.rejects(prepareRecoveryDispatcher(dispatcherInput), /changed after authority reconciliation/);
+    await assert.rejects(applyDatabaseActivation({ database: value.target, sourceDatabase: value.source, plan, acceptedPlanDigest: approved, limits: limits() }), /changed before dispatcher isolation/);
+    await value.target.query("DELETE FROM document_updates WHERE document_id='changed-after-commit'");
     const dispatcher = await prepareRecoveryDispatcher(dispatcherInput);
     assert.deepEqual(await prepareRecoveryDispatcher(dispatcherInput), dispatcher);
+    await value.target.query("INSERT INTO document_updates(document_id,revision,actor_id,update_base64) VALUES('changed-after-dispatcher',1,'human-alex','AQID')");
+    await assert.rejects(prepareRecoveryDispatcher(dispatcherInput), /changed before installation activation/);
+    await value.target.query("DELETE FROM document_updates WHERE document_id='changed-after-dispatcher'");
     await assert.rejects(prepareRecoveryDispatcher({ ...dispatcherInput, generationId: randomUUID() }), /receipt or retained progress differs/);
     const store = await createDispatcherStore(value.target, [dispatcher.binding]);
     await assert.rejects(store.state(previousBinding.consumerId), /not configured/);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chmod, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { captureArchive, captureSourceInventory, stageRestore, verifyArchive } from './archive.js';
+import { captureActivationFileInventory, captureArchive, captureSourceInventory, stageRestore, verifyArchive } from './archive.js';
 import { restoredPath, verifyPristineRestore } from './activation-inventory.js';
 import { fixture } from './fixtures.js';
 
@@ -44,5 +44,21 @@ test('caller cancellation and overall deadline interrupt the read-only inventory
     const started = Date.now();
     await assert.rejects(verifyPristineRestore({ archive: value.destination, staged, manifestSha256: captured.manifestSha256, limits: { maxBytes: 10_000_000, maxEntities: 5000, deadline: Date.now() + 5 } }), /time limit|deadline/);
     assert.ok(Date.now() - started < 1000, 'The caller deadline must bound archive hashing, not just its next phase');
+  } finally { await value.cleanup(); }
+});
+
+test('activation retry inventory omits only declared Temporal contents and still pins its directory and every other byte', async () => {
+  const value = await fixture();
+  try {
+    const limits = { deadline: Date.now() + 10_000 };
+    const original = await captureActivationFileInventory(value.configuration, limits);
+    assert.ok(original.some(entry => entry.path === 'roots/state/temporal'));
+    assert.ok(!original.some(entry => entry.path.startsWith('roots/state/temporal/')));
+    await writeFile(join(value.state, 'temporal/temporal.db'), 'owned SQLite writes after first startup');
+    assert.deepEqual(await captureActivationFileInventory(value.configuration, limits), original);
+    await writeFile(join(value.state, 'runner/run.json'), 'another worker changed a journal');
+    assert.notDeepEqual(await captureActivationFileInventory(value.configuration, limits), original);
+    await assert.rejects(captureActivationFileInventory({ ...value.configuration, temporal: { ...value.configuration.temporal, directory: join(value.state, 'configuration') } }, limits), /another declared recovery component/);
+    await assert.rejects(captureActivationFileInventory(value.configuration, { ...limits, signal: AbortSignal.abort() }));
   } finally { await value.cleanup(); }
 });

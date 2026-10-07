@@ -140,7 +140,7 @@ async function fileSnapshot(path: string, limit: number, deadline: number, desti
 async function syncDirectory(path: string): Promise<void> { const handle = await open(path, 'r'); try { await handle.sync(); } finally { await handle.close(); } }
 
 /** Capture every byte and empty directory; no filters silently omit journals, secrets or Git objects. */
-async function inventory(config: RecoveryConfiguration, deadline: number, copyRoot?: string, signal?: AbortSignal): Promise<Entry[]> {
+async function inventory(config: RecoveryConfiguration, deadline: number, copyRoot?: string, signal?: AbortSignal, omitTemporalContents?: string): Promise<Entry[]> {
   const entries: Entry[] = []; let size = 0;
   async function walk(source: string, archivePath: string): Promise<void> {
     checkTime(deadline, signal);
@@ -151,7 +151,7 @@ async function inventory(config: RecoveryConfiguration, deadline: number, copyRo
     if (info.isDirectory()) {
       entries.push({ path: archivePath, type: 'directory', mode, size: 0, sha256: null });
       if (copyRoot) await mkdir(join(copyRoot, archivePath), { mode: 0o700 });
-      const names = (await readdir(source)).sort();
+      const names = source === omitTemporalContents ? [] : (await readdir(source)).sort();
       for (const name of names) {
         entrySchema.shape.path.parse(name);
         await walk(join(source, name), `${archivePath}/${name}`);
@@ -173,6 +173,20 @@ async function inventory(config: RecoveryConfiguration, deadline: number, copyRo
 export async function captureSourceInventory(configuration: RecoveryConfiguration, limits: RecoveryInspectionLimits = {}): Promise<Entry[]> {
   const config = RecoveryConfigurationSchema.parse(configuration);
   return inventory(config, Math.min(Date.now() + config.limits.timeoutMs, limits.deadline ?? Infinity), undefined, limits.signal);
+}
+
+/** Activation retry only: the complete pristine restore must already be pinned.
+ * Preserve the Temporal directory entry, but omit only its mutable contents;
+ * archive capture and verification never call this selective inventory. */
+export async function captureActivationFileInventory(configuration: RecoveryConfiguration, limits: RecoveryInspectionLimits): Promise<Entry[]> {
+  const config = RecoveryConfigurationSchema.parse(configuration);
+  const mount = config.mounts.find(value => within(value.runtimePath, config.temporal.directory));
+  const path = mount ? join(mount.hostPath, relative(mount.runtimePath, config.temporal.directory)) : config.temporal.directory;
+  if (mount && path !== config.temporal.directory && config.roots.some(root => within(root.path, config.temporal.directory))) failure('Temporal path has ambiguous host and runtime interpretations');
+  if (!config.roots.some(root => within(root.path, path) && root.components.includes('temporal'))) failure('Mutable Temporal directory is outside its declared component root');
+  if (Object.values(config.configuration).flat().some(file => within(path, file)) || config.roots.some(root => within(path, root.path) && root.path !== path) || config.roots.some(root => root.path === path && root.components.some(component => component !== 'temporal'))) failure('The mutable Temporal directory also contains another declared recovery component');
+  await canonical(path, true);
+  return inventory(config, Math.min(Date.now() + config.limits.timeoutMs, limits.deadline ?? Infinity), undefined, limits.signal, path);
 }
 
 /** Check actual worker configs so a repository or journal outside declared roots cannot disappear. */

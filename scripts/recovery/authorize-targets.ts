@@ -9,12 +9,12 @@ import { CandidatePublicationIntentSchema, DevelopmentIntegrationIntentSchema } 
 import { physicalRepository } from '../../packages/delivery/src/engineering-git.js';
 import { stagingOperationFingerprint } from '../../packages/delivery/src/staging.js';
 import { digest, scopeDigest, syncDirectory } from '../../packages/delivery/src/shared.js';
-import { createRestoreBindingAuthority, createRetiredTarget, gitRestoreAuthorityPath, gitRetirementPath, isRecoveryPublicationTemporary, readPrivateRecoveryRecord, recoverInterruptedRecoveryPublication, RestoreBindingAuthoritySchema, RetiredTargetSchema, stagingPhysicalLocation, stagingRestoreAuthorityPath, stagingRetirementPath, writeImmutableRecoveryRecord } from '../../packages/delivery/src/restore-authority.js';
+import { createRestoreBindingAuthority, createRetiredTarget, gitRestoreAuthorityPath, gitRetirementPath, isRecoveryPublicationTemporary, readPrivateRecoveryRecord, readRestoreAuthority, recoverInterruptedRecoveryPublication, RestoreBindingAuthoritySchema, RetiredTargetSchema, stagingPhysicalLocation, stagingRestoreAuthorityPath, stagingRetirementPath, writeImmutableRecoveryRecord } from '../../packages/delivery/src/restore-authority.js';
 import { EngineeringWorkerConfigSchema } from '../../apps/engineering-worker/src/config.js';
 import { DeliveryWorkerConfigSchema } from '../../apps/delivery-worker/src/config.js';
-import { assertRetiredGeneration, InstallationBindingSchema } from '../../packages/installation/src/index.js';
+import { assertRetiredGeneration, createInstallationGuard, InstallationBindingSchema } from '../../packages/installation/src/index.js';
 import { canonical, RecoveryInventoryEntrySchema, verifyArchive } from './archive.js';
-import type { RecoveryConfiguration } from './archive.js';
+import type { RecoveryConfiguration, RecoveryInspectionLimits } from './archive.js';
 
 export const SourceProgressionReviewSchema = z.strictObject({
   version: z.literal(1), operationId: z.string().uuid(), activationPlanDigest: z.string().regex(/^[a-f0-9]{64}$/),
@@ -34,48 +34,56 @@ type Plan = z.infer<typeof planSchema>;
 const within = (parent: string, path: string) => path === parent || path.startsWith(parent + '/');
 function ensure(value: unknown, message: string): asserts value { if (!value) throw new Error(message); }
 
-async function hashFile(path: string, maxBytes: number): Promise<string> {
+function bounded(limits: RecoveryInspectionLimits) { limits.signal?.throwIfAborted(); ensure(Date.now() < (limits.deadline ?? Infinity), 'Target cutover deadline expired'); }
+
+async function hashFile(path: string, maxBytes: number, limits: RecoveryInspectionLimits): Promise<string> {
+  bounded(limits);
   await canonical(path, false); const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
     const before = await file.stat(); ensure(before.size <= maxBytes, 'Cutover input exceeded its recorded bound');
     const hash = createHash('sha256'); let bytes = 0;
-    for await (const chunk of file.createReadStream({ autoClose: false })) { bytes += (chunk as Buffer).length; ensure(bytes <= maxBytes, 'Cutover input grew during verification'); hash.update(chunk); }
+    for await (const chunk of file.createReadStream({ autoClose: false })) { bounded(limits); bytes += (chunk as Buffer).length; ensure(bytes <= maxBytes, 'Cutover input grew during verification'); hash.update(chunk); }
     const after = await file.stat(); ensure(bytes === before.size && before.size === after.size && before.mtimeMs === after.mtimeMs && before.ctimeMs === after.ctimeMs, 'Cutover input changed during verification');
     return hash.digest('hex');
   } finally { await file.close(); }
 }
 
 /** Hold the same kernel locks used by the original effectors until retirement is durable. */
-async function withLocks<T>(paths: string[], action: (assertHeld: () => void, holderPids: number[]) => Promise<T>): Promise<T> {
+export async function withRecoveryLocks<T>(paths: string[], action: (assertHeld: () => void, holderPids: number[]) => Promise<T>, limits: RecoveryInspectionLimits = {}): Promise<T> {
   const sorted = [...new Set(paths)].sort();
   const holders: ReturnType<typeof spawn>[] = []; let lost = false;
-  const assertHeld = () => ensure(!lost && holders.every(holder => holder.exitCode === null && holder.signalCode === null), 'A source effect lock was lost; no cutover authority can be committed');
+  const assertHeld = () => { bounded(limits); ensure(!lost && holders.every(holder => holder.exitCode === null && holder.signalCode === null), 'A source effect lock was lost; no cutover authority can be committed'); };
   async function acquire(index: number): Promise<T> {
+    bounded(limits);
     const path = sorted[index]; if (!path) { assertHeld(); return action(assertHeld, holders.flatMap(holder => holder.pid ? [holder.pid] : [])); }
     await canonical(dirname(path), true);
     const handle = await open(path, constants.O_CREAT | constants.O_RDWR | constants.O_NOFOLLOW, 0o600);
     try { const info = await handle.stat(); ensure(info.isFile() && info.nlink === 1 && info.uid === process.getuid?.() && (info.mode & 0o022) === 0, 'Source effect lock must be operator-owned and not writable by others'); } finally { await handle.close(); }
-    const child = spawn('flock', ['--exclusive', '--timeout', '30', path, process.execPath, '-e', "process.stdout.write('locked\\n');process.stdin.resume()"], { stdio: ['pipe', 'pipe', 'ignore'] });
+    const child = spawn('flock', ['--exclusive', '--timeout', '30', path, process.execPath, '-e', "process.stdout.write('locked\\n');process.stdin.resume()"], { cwd: dirname(path), stdio: ['pipe', 'pipe', 'ignore'] });
     holders.push(child); let releasing = false;
+    const cancel = () => { lost = true; child.kill('SIGKILL'); };
+    limits.signal?.addEventListener('abort', cancel, { once: true });
+    const deadline = limits.deadline ? setTimeout(cancel, Math.max(1, limits.deadline - Date.now())) : undefined;
     child.once('exit', () => { if (!releasing) lost = true; });
     const closed = new Promise<void>(resolve => child.once('close', () => resolve())); child.stdin.on('error', () => {});
     try {
       await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('Source effect lock acquisition timed out')), 35_000); let output = '';
+        const timer = setTimeout(() => reject(new Error('Source effect lock acquisition timed out')), Math.min(35_000, Math.max(1, (limits.deadline ?? Infinity) - Date.now()))); let output = '';
         child.once('error', () => { clearTimeout(timer); reject(new Error('Source effect lock could not start')); });
         child.once('exit', () => { clearTimeout(timer); reject(new Error('Source effect lock ended before acquisition')); });
         child.stdout.on('data', (chunk: Buffer) => { output += chunk.toString(); if (output.includes('locked\n')) { clearTimeout(timer); resolve(); } });
       });
       return await acquire(index + 1);
-    } finally { releasing = true; child.stdin.end(); if (child.exitCode === null) child.kill('SIGTERM'); await closed; }
+    } finally { if (deadline) clearTimeout(deadline); limits.signal?.removeEventListener('abort', cancel); releasing = true; child.stdin.end(); if (child.exitCode === null) child.kill('SIGTERM'); await closed; }
   }
   return acquire(0);
 }
 
 /** Operator-only data-target authorization. Does not activate API, Temporal or provider workers. */
-export async function authorizeOfflineTargets(input: { archive: string; manifestSha256: string; staged: string; quiesced: boolean; checkQuiescence: (configuration: RecoveryConfiguration) => Promise<void>; sourceReview?: SourceProgressionReview; afterRetirement?: (holderPids: number[]) => Promise<void> }): Promise<{ targets: number; planFingerprint: string; installationActivation: 'pending' }> {
+export async function authorizeOfflineTargets(input: { archive: string; manifestSha256: string; staged: string; quiesced: boolean; checkQuiescence: (configuration: RecoveryConfiguration) => Promise<void>; sourceReview?: SourceProgressionReview; prepareOnly?: boolean; limits?: RecoveryInspectionLimits; afterRetirement?: (holderPids: number[]) => Promise<void> }): Promise<{ targets: number; planFingerprint: string; installationActivation: 'pending' }> {
+  const limits = input.limits ?? {}; bounded(limits);
   ensure(input.quiesced, 'Offline target cutover requires explicit stopped-writer attestation');
-  const manifest = await verifyArchive(input.archive, input.manifestSha256); await canonical(input.staged, true);
+  const manifest = await verifyArchive(input.archive, input.manifestSha256, limits); await canonical(input.staged, true);
   const sourceReview = input.sourceReview ? SourceProgressionReviewSchema.parse(input.sourceReview) : undefined;
   async function retiredSource() {
     if (!sourceReview) return;
@@ -83,7 +91,8 @@ export async function authorizeOfflineTargets(input: { archive: string; manifest
     const names = new Set(sourceReview.inventory.map(entry => entry.path));
     ensure(names.size === sourceReview.inventory.length && manifest.configuration.roots.every(root => names.has(`roots/${root.id}`)), 'Reviewed source inventory omits a captured root or duplicates state');
     for (const entry of sourceReview.inventory) ensure(manifest.configuration.roots.some(root => within(`roots/${root.id}`, entry.path)), 'Reviewed source inventory contains an unknown root');
-    await assertRetiredGeneration(sourceReview.binding, { version: 1, operationId: sourceReview.operationId, evidenceDigest: sourceReview.activationPlanDigest });
+    if (input.prepareOnly) await createInstallationGuard(sourceReview.binding).assertActive();
+    else await assertRetiredGeneration(sourceReview.binding, { version: 1, operationId: sourceReview.operationId, evidenceDigest: sourceReview.activationPlanDigest });
   }
   await retiredSource();
   const stagedInfo = await lstat(input.staged); ensure(stagedInfo.uid === process.getuid?.() && (stagedInfo.mode & 0o077) === 0, 'Staged restore must remain private to its operator');
@@ -173,15 +182,16 @@ export async function authorizeOfflineTargets(input: { archive: string; manifest
     const targetAllowed = new Set(plan.targets.map(target => target.authorityPath));
     const sourceExpected = new Set<string>(), targetExpected = new Set<string>();
     for (const entry of manifest.entries) {
+      bounded(limits);
       if (entry.path === 'postgres.dump') continue;
       const root = manifest.configuration.roots.find(root => within(`roots/${root.id}`, entry.path)); ensure(root, 'Archive entry has no source root');
       const source = join(root.path, relative(`roots/${root.id}`, entry.path)); const target = join(input.staged, entry.path);
       targetExpected.add(target);
       await canonical(target, entry.type === 'directory');
-      if (entry.type === 'file') ensure(await hashFile(target, entry.size) === entry.sha256, 'Original or restored bytes changed after the offline snapshot');
+      if (entry.type === 'file') ensure(await hashFile(target, entry.size, limits) === entry.sha256, 'Original or restored bytes changed after the offline snapshot');
       if (!sourceReview) {
         sourceExpected.add(source); await canonical(source, entry.type === 'directory');
-        if (entry.type === 'file') ensure(await hashFile(source, entry.size) === entry.sha256, 'Original or restored bytes changed after the offline snapshot');
+        if (entry.type === 'file') ensure(await hashFile(source, entry.size, limits) === entry.sha256, 'Original or restored bytes changed after the offline snapshot');
       }
     }
     for (const entry of sourceReview?.inventory ?? []) {
@@ -189,15 +199,16 @@ export async function authorizeOfflineTargets(input: { archive: string; manifest
       const source = join(root.path, relative(`roots/${root.id}`, entry.path)); sourceExpected.add(source);
       await canonical(source, entry.type === 'directory');
       ensure(((await lstat(source)).mode & 0o777) === entry.mode, 'Reviewed source permissions changed');
-      if (entry.type === 'file') ensure(await hashFile(source, entry.size) === entry.sha256, 'Current source changed after explicit progression review');
+      if (entry.type === 'file') ensure(await hashFile(source, entry.size, limits) === entry.sha256, 'Current source changed after explicit progression review');
     }
     async function extras(path: string, expected: Set<string>, allowed: Set<string>) {
       for (const name of await readdir(path)) {
+        bounded(limits);
         const child = join(path, name); ensure(expected.has(child) || allowed.has(child) || [...allowed].some(final => isRecoveryPublicationTemporary(child, final)), 'Unrecorded state appeared after the snapshot'); await canonical(child);
         if ((await lstat(child)).isDirectory()) await extras(child, expected, allowed);
       }
     }
-    for (const root of manifest.configuration.roots) { await extras(root.path, sourceExpected, sourceAllowed); await extras(restored(root.path), targetExpected, targetAllowed); }
+    for (const root of manifest.configuration.roots) { if ((await lstat(root.path)).isDirectory()) await extras(root.path, sourceExpected, sourceAllowed); if ((await lstat(restored(root.path))).isDirectory()) await extras(restored(root.path), targetExpected, targetAllowed); }
     for (const target of plan.targets) for (const identity of [target.authority.source, target.authority.target]) {
       const info = await lstat(identity.location.rootPath); ensure(`${info.dev}:${info.ino}` === identity.location.rootIdentity, 'A source or restored root was replaced after planning');
       if (identity.kind === 'git') {
@@ -207,9 +218,10 @@ export async function authorizeOfflineTargets(input: { archive: string; manifest
     }
   }
   await unchanged(); await input.checkQuiescence(manifest.configuration);
+  if (input.prepareOnly) { ensure(sourceReview, 'Preparation without retirement requires a complete installation review plan'); return { targets: plan.targets.length, planFingerprint: plan.fingerprint, installationActivation: 'pending' }; }
   // Existing source profiles create their lock directories before effects. Never invent an absent root.
   for (const target of plan.targets) await canonical(dirname(target.lockPath), true);
-  await withLocks(plan.targets.map(target => target.lockPath), async (assertHeld, holderPids) => {
+  await withRecoveryLocks(plan.targets.map(target => target.lockPath), async (assertHeld, holderPids) => {
     await unchanged();
     for (const target of plan.targets) { assertHeld(); await writeImmutableRecoveryRecord(target.fencePath, target.fence); }
     await input.afterRetirement?.(holderPids); assertHeld();
@@ -235,7 +247,31 @@ export async function authorizeOfflineTargets(input: { archive: string; manifest
     assertHeld();
     await writeImmutableRecoveryRecord(join(input.staged, 'DATA-TARGETS-AUTHORIZED.json'), plan.activation, { afterTemporarySync: async () => assertHeld() });
     assertHeld();
-  });
+  }, limits);
   await syncDirectory(input.staged);
   return { targets: plan.targets.length, planFingerprint: plan.fingerprint, installationActivation: 'pending' };
+}
+
+/** Read-only verification after Temporal has started. Original payload bytes are
+ * separately pinned by the activation coordinator; these records bind effects. */
+export async function inspectCommittedTargets(staged: string, sourceReview: SourceProgressionReview, limits: RecoveryInspectionLimits = {}): Promise<{ targets: number; planFingerprint: string; sourceAdditions: string[]; targetAdditions: string[] } | undefined> {
+  const path = join(staged, 'CUTOVER-PLAN.json'); await recoverInterruptedRecoveryPublication(path);
+  const bytes = await readPrivateRecoveryRecord(path); if (!bytes) return undefined;
+  const plan = planSchema.parse(JSON.parse(bytes.toString('utf8'))), { fingerprint, ...payload } = plan;
+  ensure(plan.staged === staged && digest(JSON.stringify(payload)) === fingerprint && JSON.stringify(plan.sourceReview) === JSON.stringify(sourceReview), 'Cutover phase belongs to another immutable activation plan');
+  for (const target of plan.targets) {
+    bounded(limits);
+    const authority = await readRestoreAuthority(target.authorityPath);
+    ensure(authority && JSON.stringify(authority) === JSON.stringify(target.authority), 'Committed physical target authority changed');
+    for (const identity of [authority.source, authority.target]) {
+      await canonical(identity.location.rootPath, true);
+      const root = await lstat(identity.location.rootPath); ensure(`${root.dev}:${root.ino}` === identity.location.rootIdentity, 'Committed target physical root was replaced');
+      if (identity.kind === 'git') {
+        for (const [path, expected] of [[identity.location.gitDirectory, identity.location.gitIdentity], [identity.location.effectLockPath, identity.location.effectLockIdentity]]) {
+          await canonical(path!); const info = await lstat(path!); ensure(`${info.dev}:${info.ino}` === expected, 'Committed Git or effect-lock physical identity changed');
+        }
+      }
+    }
+  }
+  return { targets: plan.targets.length, planFingerprint: fingerprint, sourceAdditions: plan.targets.flatMap(target => [target.fencePath, target.lockPath]), targetAdditions: plan.targets.map(target => target.authorityPath) };
 }
