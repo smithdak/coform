@@ -934,6 +934,44 @@
         "API/realtime bind collisions and early proxy interruption remove owned fixture resources"
       ],
       "limits": "Signed synthetic identity provider and self-signed loopback certificate; no actual tenant, trusted certificate or installed deployment. All37 measured source/asset hashes unchanged; final operator acceptance remains open."
+    },
+    {
+      "scope": "Real private GitHub read conformance",
+      "commit": "2082403",
+      "result": "6 declared checks and19 API outcomes pass;31 actual GET requests, including one generated-invalid-token401; disposable schema cleanup passed",
+      "procedure": "docs/github-live-verification.md",
+      "artifact": "artifacts/github-live-verification.json",
+      "checks": [
+        "Exact private repository/commit/Markdown path matches local Git tree/blob and SHA256",
+        "Authorized import/retrieval/search and idempotent replay retain one immutable source/artifact",
+        "Outside audience/path denied before network; invalid credential denies retained bytes and original credential restores access",
+        "Local revocation blocks reads/search/reimport without external requests while immutable history remains",
+        "No external writes, permission changes, deployment, paid provider invocation or retained credential"
+      ],
+      "limits": "Existing CLI credential retains broader write/admin capabilities. Local identities are synthetic; actual credential/Contents revocation, dedicated least-privilege provisioning and independent operator acceptance remain open."
+    },
+    {
+      "scope": "Recovery identity timestamp precision",
+      "commit": "f0bedff",
+      "result": "Actual PostgreSQL regression reproduced microsecond truncation before fix and passed after explicit text-to-timestamptz binding",
+      "checks": [
+        "Current identity authority retains exact .123456 timestamp precision",
+        "Existing recovery transaction, retry, revocation and accounting assertions pass"
+      ],
+      "limits": "Narrow carry-forward defect fix; it does not certify installed upgrade or final operator acceptance."
+    },
+    {
+      "scope": "Export, physical delivery and exact packaging integrated checkpoint",
+      "commit": "0ce20ca",
+      "result": "All four CI jobs passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37685667439",
+      "checks": [
+        "Strict checks, unit regressions and production builds",
+        "PostgreSQL/Docker/Temporal recovery and physical delivery effect rehearsal",
+        "Both browser suites including readable export",
+        "Exact GITHUB_SHA image packaging and trusted-host verification"
+      ],
+      "limits": "UID1001 CI skips the separate freshUID1000 setup case, which has local evidence. Later HTTPS/liveGitHub/precision slices await their next integrated checkpoint. No independent installed acceptance."
     }
   ]
 }

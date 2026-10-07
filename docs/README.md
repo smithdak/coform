@@ -73,6 +73,7 @@
 | [Reviewed delegation](reviewed-delegation.md) | Human-reviewed specialist children, shared limits, explicit starts and parent takeover |
 | [Engagement reporting](engagement-reporting.md) | Authorized outcomes, usage coverage, rework and attributed effort corrections |
 | [Readable engagement export](engagement-export.md) | Permission-checked JSON downloads and the boundaries of portable copies |
+| [Live GitHub read verification](github-live-verification.md) | Pinned private source imports, current access checks and bounded real-account evidence |
 
 ### Exercise local delivery
 
