@@ -144,6 +144,13 @@
           "title": "Controlled-budget live provider conformance and condition-to-preview journey",
           "status": "awaiting_external_input",
           "dependency": "provider account and evaluation budget"
+        },
+        {
+          "id": "M1.5",
+          "title": "Seed-free operator engineering setup and bounded conformance procedure",
+          "status": "in_progress",
+          "owner": "real_engineering",
+          "progress": "Fresh-reader audit found current fixture commands hard-code sample engagement identities. Build a concrete supported registration/configuration/conformance procedure for real generated team IDs, with no paid invocation until account/budget authorization."
         }
       ]
     },
@@ -322,11 +329,11 @@
         {
           "id": "M5.4",
           "title": "Complete export, deletion and retention procedures",
-          "status": "completed",
+          "status": "in_progress",
           "owner": "onboarding_verification",
-          "progress": "Readable export at028f5a0 and reviewed whole-installation retention/decommissioning at85c50a2 implemented. Five actual PostgreSQL/Git/Docker disposal rehearsals plus three authority/state cases pass; root and second agent independently reviewed removal safety.",
-          "completedCommit": "85c50a2",
-          "limits": "Stock Linux/PostgreSQL18/schema4 profile. Private archive, delivered targets and permanent fences retained. No physical erase, remote-copy deletion, automatic archive expiry, per-engagement hard purge or native-session decommissioning; installed operator acceptance remains open."
+          "progress": "Readable export028f5a0 and reviewed decommission85c50a2 pass their declared fixtures. Fresh-reader audit found default rootful-Docker named-volume parents do not meet private operator-owned quarantine rules; explicit fresh-team private bind storage profile and install\u2192inventory\u2192disposal rehearsal are now in progress.",
+          "limits": "Stock Linux/PostgreSQL18/schema4 with private operator-owned source-root parents. Default Docker named-volume removal is not certified. No physical/remote/per-engagement erasure, automatic archive expiry or native-session decommissioning. Independent installed operator acceptance remains open.",
+          "implementationCommit": "85c50a2"
         },
         {
           "id": "M5.5",
@@ -1025,6 +1032,18 @@
         "Owned fixture database/container cleanup confirmed; shared PostgreSQL remains running"
       ],
       "limits": "Fixture /proc inspector is injected and Temporal file is opaque; separate existing tests exercise actual process/Temporal behavior. No installed operator acceptance or physical/remote/per-engagement erasure claim."
+    },
+    {
+      "scope": "Fresh-reader operator handoff audit",
+      "result": "Concrete remaining handoff gaps identified and assigned; not independent human acceptance",
+      "checks": [
+        "Activation guide must select effective service environment snapshots rather than incomplete installer .env",
+        "GitHub source overlay must resolve external private installation configuration under immutable image selection",
+        "Private-team lifecycle control directory needs actual supported CLI option",
+        "Fresh provider setup must use generated team identities rather than sample fixture IDs",
+        "Root-owned Docker named-volume parents do not meet decommission quarantine ownership rules"
+      ],
+      "limits": "Audit is agent review of code/docs. Existing private-/tmp disposal evidence remains valid only for its explicit ownership profile; supported fresh-install storage integration and provider handoff remain open."
     }
   ]
 }
