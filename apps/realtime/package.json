@@ -13,7 +13,8 @@
     "@hocuspocus/server": "catalog:",
     "yjs": "catalog:",
     "zod": "catalog:",
-    "@coform/document-sync": "workspace:*"
+    "@coform/document-sync": "workspace:*",
+    "@coform/installation": "workspace:*"
   },
   "devDependencies": {
     "vitest": "catalog:",

@@ -14,6 +14,7 @@ const durableOrigin = Object.freeze({ source: 'canonical-persistence' });
 const maxFrameBytes = MAX_UPDATE_BYTES + 16 * 1024;
 
 export interface RealtimeServiceOptions {
+  assertInstallationActive?: () => Promise<void>;
   apiUrl: string;
   serviceToken: string;
   webOrigins: string;
@@ -41,6 +42,7 @@ export function createRealtimeService(options: RealtimeServiceOptions) {
   }
 
   async function request(path: string, sessionToken: string, method: 'GET' | 'POST' | 'PUT' = 'GET', body?: unknown): Promise<unknown> {
+    await options.assertInstallationActive?.();
     const response = await fetch(api + '/api/internal' + path, {
       method,
       headers: { Authorization: 'Bearer ' + serviceToken, 'Content-Type': 'application/json', 'x-coform-session': sessionToken, 'Idempotency-Key': randomUUID() },
@@ -111,6 +113,7 @@ export function createRealtimeService(options: RealtimeServiceOptions) {
         throw new Error('The committed snapshot does not contain the complete room update');
       }
       await revalidate(document);
+      await options.assertInstallationActive?.();
       assertCurrent(document);
       if (failedRooms.has(document)) throw new Error('Document persistence recovery required');
       // This synchronously broadcasts an already committed snapshot. The original
@@ -144,6 +147,7 @@ export function createRealtimeService(options: RealtimeServiceOptions) {
       return authorize(decodeURIComponent(sessionToken), documentName);
     },
     async beforeHandleMessage({ context, documentName, document, update }) {
+      await options.assertInstallationActive?.();
       assertCurrent(document);
       if (failedRooms.has(document)) throw new Error('Document persistence recovery required');
       if (update.byteLength > maxFrameBytes) throw new Error('Document update too large');
@@ -151,6 +155,7 @@ export function createRealtimeService(options: RealtimeServiceOptions) {
       await revalidate(document);
     },
     async beforeHandleAwareness({ context, states }) {
+      await options.assertInstallationActive?.();
       const authenticated = contextSchema.parse(context);
       for (const [id] of states) states.set(id, { user: { id: authenticated.actor.id, name: authenticated.actor.name, kind: 'human' } });
     },
@@ -163,6 +168,7 @@ export function createRealtimeService(options: RealtimeServiceOptions) {
       return document;
     },
     async connected({ connection }) {
+      await options.assertInstallationActive?.();
       const receipt = receipts.get(connection.document);
       if (receipt) connection.sendStateless(JSON.stringify(receipt));
     },

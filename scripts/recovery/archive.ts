@@ -9,6 +9,7 @@ import { EngineeringWorkerConfigSchema } from '../../apps/engineering-worker/src
 import { HarnessConfigurationSchema } from '../../apps/harness/src/config.js';
 import { EngineeringConfigurationSchema } from '../../packages/contracts/src/index.js';
 import { DeliveryConfigurationSchema } from '../../packages/delivery/src/index.js';
+import { InstallationBindingSchema, installationFromEnvironment } from '../../packages/installation/src/index.js';
 
 const identifier = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
 const absolute = z.string().max(4096).refine(value => isAbsolute(value) && resolve(value) === value && value !== '/', 'Use a canonical, non-root absolute path');
@@ -17,6 +18,7 @@ const components = component.options;
 const rootSchema = z.strictObject({ id: identifier, path: absolute, components: z.array(component).min(1) });
 export const RecoveryConfigurationSchema = z.strictObject({
   version: z.literal(1), installationId: identifier,
+  lifecycle: z.strictObject({ bindingFile: absolute, binding: InstallationBindingSchema }).optional(),
   database: z.strictObject({ host: z.literal('127.0.0.1'), port: z.number().int().min(1).max(65535), name: identifier, user: z.string().regex(/^[a-z_][a-z0-9_]{0,62}$/), passwordEnvironment: z.string().regex(/^[A-Z][A-Z0-9_]+$/) }),
   roots: z.array(rootSchema).min(1).max(100),
   mounts: z.array(z.strictObject({ runtimePath: absolute, hostPath: absolute })).max(100),
@@ -179,6 +181,15 @@ export async function validateBindings(config: RecoveryConfiguration): Promise<v
     const parsed = parseEnv((await readRegular(file, 5_000_000)).toString('utf8'));
     environments.push(parsed); Object.assign(environment, parsed);
   }
+  const guarded = environments.some(value => value['COFORM_INSTALLATION_PROFILE'] === 'private-team' || value['NODE_ENV'] === 'production' || value['COFORM_OIDC_CONFIG'] || value['COFORM_INSTALLATION_BINDING']);
+  if (guarded && !config.lifecycle) failure('Private-team capture requires its explicit external installation lifecycle binding');
+  if (config.lifecycle) {
+    const { bindingFile, binding } = config.lifecycle;
+    if (config.roots.some(root => within(root.path, binding.controlDirectory) || within(binding.controlDirectory, root.path) || within(root.path, bindingFile))) failure('Installation fencing authority must stay outside captured roots');
+    if (environment['COFORM_INSTALLATION_BINDING'] !== bindingFile || environments.some(value => value['COFORM_INSTALLATION_BINDING'] && value['COFORM_INSTALLATION_BINDING'] !== bindingFile)) failure('Captured services do not share the declared installation lifecycle binding');
+    const installed = await installationFromEnvironment({ COFORM_INSTALLATION_PROFILE: 'private-team', COFORM_INSTALLATION_BINDING: bindingFile });
+    if (!installed || JSON.stringify(installed.binding) !== JSON.stringify(binding)) failure('Installation lifecycle manifest differs from the active installed binding');
+  }
   if (!environment['DATABASE_URL']) failure('The source configuration must explicitly bind DATABASE_URL');
   let database: URL;
   try { database = new URL(environment['DATABASE_URL']); } catch { return failure('The configured database URL is invalid'); }
@@ -193,7 +204,7 @@ export async function validateBindings(config: RecoveryConfiguration): Promise<v
   if (!environment['TEMPORAL_ADDRESS'] || !environment['TEMPORAL_NAMESPACE']) failure('Recovery requires explicit Temporal target and namespace bindings');
   if (environment['TEMPORAL_ADDRESS'] !== config.temporal.address || environment['TEMPORAL_NAMESPACE'] !== config.temporal.namespace) failure('Temporal storage identity differs from the installed workflow binding');
   // Unknown durable-path variables must be made explicit before expanding this recovery profile.
-  const known = new Set(['COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_DATA_DIR', 'COFORM_HARNESS_CONFIG', 'COFORM_DELIVERY_CONFIG', 'COFORM_ENGINEERING_CONFIG']);
+  const known = new Set(['COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_DATA_DIR', 'COFORM_HARNESS_CONFIG', 'COFORM_DELIVERY_CONFIG', 'COFORM_ENGINEERING_CONFIG', 'COFORM_OIDC_CONFIG']);
   for (const key of Object.keys(environment)) if ((/^COFORM_.*_(DIR|ROOT|PATH|CONFIG)$/.test(key) || key === 'PGLITE_DATA_DIR') && !known.has(key)) failure('An unrecognized durable-path setting requires an updated recovery profile');
   for (const file of config.configuration.harness) {
     const value = HarnessConfigurationSchema.parse(JSON.parse((await readRegular(file, 5_000_000)).toString('utf8')));
@@ -262,6 +273,9 @@ export async function captureArchive(input: { configuration: unknown; destinatio
     try { const header = Buffer.alloc(5); await dump.read(header, 0, 5, 0); if (!header.equals(Buffer.from('PGDMP'))) failure('PostgreSQL dump is not in custom archive format'); } finally { await dump.close(); }
     await input.adapter.verifyDatabaseDump(databasePath);
     await input.adapter.checkQuiescence(config);
+    // The fencing authority deliberately is not copied. Recheck its external
+    // binding so a concurrent retirement cannot silently produce an active archive.
+    if (config.lifecycle) await validateBindings(config);
     const after = await inventory(config, deadline);
     if (JSON.stringify(before) !== JSON.stringify(after)) failure('Installed state changed during database capture');
     checkTime(deadline);

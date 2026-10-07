@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { InstallationFencedError, type InstallationGuard } from '@coform/installation';
 import { Hono, type Context } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { streamSSE } from 'hono/streaming';
@@ -47,6 +48,7 @@ type Grant = { id: string; scope: Scope; actor: ActorRef; operations: string[]; 
 type EventRow = Row & { sequence: string; body: { type: string; scope: Scope; aggregateId: string; payload: Record<string, unknown> }; created_at: Date | string };
 
 export type AppOptions = {
+  installation?: InstallationGuard;
   database: Database;
   sessionTokens: Record<string, string>;
   webOrigin: string;
@@ -103,6 +105,7 @@ async function parse<T>(context: ApiContext, schema: z.ZodType<T>, maxBytes = 3_
 }
 
 export async function createApp(options: AppOptions) {
+  await options.installation?.assertStartupAllowed();
   if (options.deliveryServiceToken && options.serviceToken && matchesSecret(options.deliveryServiceToken, options.serviceToken)) throw new Error('Delivery and general service credentials must be distinct.');
   const credentials = [options.serviceToken, options.deliveryServiceToken, options.engineeringServiceToken, options.harness?.token].filter((value): value is string => Boolean(value));
   if (new Set(credentials.map(hash)).size !== credentials.length) throw new Error('All service credentials must be distinct.');
@@ -117,6 +120,18 @@ export async function createApp(options: AppOptions) {
   await budgets.initialize();
   const dispatchers = await createDispatcherStore(database, options.dispatcherBindings ?? []);
   const app = new Hono<Environment>();
+
+  app.use('*', async (context, next) => {
+    context.header('Cache-Control', 'no-store');
+    try {
+      if (context.req.path === '/api/health' && context.req.method === 'GET') await options.installation?.assertStartupAllowed();
+      else await options.installation?.assertActive();
+    } catch (error) {
+      if (!(error instanceof InstallationFencedError)) throw error;
+      return context.json({ error: { code: error.code, message: error.message } }, 503);
+    }
+    await next();
+  });
 
   async function actorForSession(token: string | undefined, sql: SqlConnection = database): Promise<Actor> {
     if (!token) throw new HttpError(401, 'AUTHENTICATION_REQUIRED', 'Sign in to this private workspace.');
@@ -1053,6 +1068,7 @@ export async function createApp(options: AppOptions) {
       // check from the start of the batch after logout or elapsed expiry.
       const current = await actorForSession(sessionToken);
       if (current.id !== actor.id || current.kind !== actor.kind) throw new HttpError(403, 'SESSION_ACTOR_CHANGED', 'The authenticated stream actor changed.');
+      await options.installation?.assertActive();
     }
     return streamSSE(context, async (stream) => {
       while (!stream.aborted) {
@@ -1077,7 +1093,7 @@ export async function createApp(options: AppOptions) {
             await stream.write(': keepalive\n\n');
           }
         } catch (error) {
-          if ((error instanceof HttpError && [401, 403].includes(error.status)) || (error instanceof DomainError && error.code === 'ACCESS_DENIED')) break;
+          if (error instanceof InstallationFencedError || (error instanceof HttpError && [401, 403].includes(error.status)) || (error instanceof DomainError && error.code === 'ACCESS_DENIED')) break;
           throw error;
         }
         await stream.sleep(750);

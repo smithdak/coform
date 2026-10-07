@@ -69,6 +69,17 @@ Create a mode-0700 operator directory outside every captured root. Inventory **h
 
 The captured effective environment must explicitly identify `DATABASE_URL`, `COFORM_ARTIFACT_DIR`, `COFORM_RUNNER_DATA_DIR`, `TEMPORAL_ADDRESS` and `TEMPORAL_NAMESPACE`. Record the settings actually used by the services; their working-directory defaults and Compose overrides must be resolved before capture. The recovery tool does not load this file into running services. Include each relevant private environment file in `configuration.environment`; later files supply effective shared values, but installed component declarations in earlier files are still checked.
 
+For the [private-team installation lifecycle](installation-lifecycle.md), also set
+`lifecycle` in the recovery configuration to
+`{"bindingFile":"/srv/coform-control/binding.json","binding":<exact binding-file JSON>}`.
+The captured environment must identify the same `COFORM_INSTALLATION_BINDING`.
+The control directory and binding file stay outside every captured root: the
+manifest retains their exact identity while capture verifies the active generation
+before and after the snapshot. The original fencing authority is never restored
+from backup. Private-team, production, and OIDC environments without this explicit
+binding are refused. The example above describes only the legacy development
+inventory until that lifecycle field is supplied.
+
 For container paths, add explicit mappings such as `{"runtimePath":"/app/data","hostPath":"/var/lib/docker/volumes/coform_artifact-data/_data"}`. Roots still use host paths. If two services mount different volumes at the same runtime path, use separately resolved host paths in the effective recovery environment; ambiguous mappings are refused. The temporal directory itself is a host path. The operator remains responsible for confirming mount ownership and target identity from Compose/Docker before attesting quiescence.
 
 For installed harness/engineering/delivery components, remove the corresponding `absent` entries; declare their roots and exact private JSON files in the corresponding `configuration` array. Label roots with every component they contain. Nested configured paths can share a root; declared capture roots themselves cannot overlap. The tool parses actual worker configurations and checks every referenced durable path, repository and staging root. Inline API engineering metadata and delivery bindings must match archived worker repository/environment identities and revisions. Inline harness/delivery **worker** configuration is refused. An installed component cannot be marked absent to omit its state. Unknown durable-path environment variables fail closed until the recovery profile is extended.

@@ -19,7 +19,8 @@
     "openid-client": "6.8.8",
     "@hono/node-server": "catalog:",
     "zod": "catalog:",
-    "@coform/document-sync": "workspace:*"
+    "@coform/document-sync": "workspace:*",
+    "@coform/installation": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "catalog:",

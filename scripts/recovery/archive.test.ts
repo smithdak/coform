@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { chmod, link, lstat, mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { captureArchive, RecoveryConfigurationSchema, stageRestore, validateBindings, verifyArchive } from './archive.js';
 import { fixture } from './fixtures.js';
+import { activateGeneration, initializeInstallation, retireGeneration, writeInstallationBinding } from '../../packages/installation/src/index.js';
 
 
 test('captures all state, credentials and historical uncertainty privately; restores identical bytes only into quarantine', async () => {
@@ -23,6 +24,39 @@ test('captures all state, credentials and historical uncertainty privately; rest
     const record = JSON.parse(await readFile(join(destination, 'RESTORE-NOT-ACTIVATED.json'), 'utf8'));
     assert.equal(record.originalRoots[0].path, value.state); assert.equal(record.activation, 'blocked');
     assert.equal(await readFile(join(value.state, 'candidate-journal/intent.json'), 'utf8'), value.files['candidate-journal/intent.json']);
+  } finally { await value.cleanup(); }
+});
+
+test('binds private-team archives to external lifecycle authority without copying it', async () => {
+  const value = await fixture();
+  try {
+    const binding = await initializeInstallation({ controlDirectory: join(value.base, 'control'), installationId: randomUUID(), generationId: randomUUID(), pollMs: 100, shutdownTimeoutMs: 1000 });
+    const bindingFile = join(binding.controlDirectory, 'binding.json');
+    await writeInstallationBinding(bindingFile, binding);
+    await activateGeneration(binding, { version: 1, operationId: randomUUID(), evidenceDigest: 'a'.repeat(64) });
+    await writeFile(value.configuration.configuration.environment[0]!, `\nCOFORM_INSTALLATION_PROFILE=private-team\nCOFORM_INSTALLATION_BINDING=${bindingFile}\nCOFORM_OIDC_CONFIG='{"private":"retained"}'\n`, { flag: 'a' });
+    await assert.rejects(validateBindings(value.configuration), /explicit external installation/);
+    value.configuration.lifecycle = { bindingFile, binding };
+    const captured = await captureArchive(value);
+    const manifest = await verifyArchive(value.destination, captured.manifestSha256);
+    assert.deepEqual(manifest.configuration.lifecycle, { bindingFile, binding });
+    assert.equal(manifest.entries.some(entry => entry.path.includes('retired.json') || entry.path.includes('active.json')), false);
+    await assert.rejects(validateBindings({ ...value.configuration, lifecycle: { bindingFile, binding: { ...binding, generationId: randomUUID() } } }), /manifest differs/);
+    await assert.rejects(validateBindings({ ...value.configuration, roots: [{ ...value.configuration.roots[0]!, path: value.base }] }), /outside captured/);
+  } finally { await value.cleanup(); }
+});
+
+test('refuses publication when the external generation retires during capture', async () => {
+  const value = await fixture();
+  try {
+    const binding = await initializeInstallation({ controlDirectory: join(value.base, 'control'), installationId: randomUUID(), generationId: randomUUID(), pollMs: 100, shutdownTimeoutMs: 1000 });
+    const bindingFile = join(binding.controlDirectory, 'binding.json'); await writeInstallationBinding(bindingFile, binding);
+    await activateGeneration(binding, { version: 1, operationId: randomUUID(), evidenceDigest: 'a'.repeat(64) });
+    await writeFile(value.configuration.configuration.environment[0]!, `\nCOFORM_INSTALLATION_BINDING=${bindingFile}\n`, { flag: 'a' });
+    value.configuration.lifecycle = { bindingFile, binding };
+    value.adapter.dumpDatabase = async (_config, target) => { await writeFile(target, 'PGDMP fixture'); await retireGeneration(binding, { version: 1, operationId: randomUUID(), evidenceDigest: 'b'.repeat(64) }); };
+    await assert.rejects(captureArchive(value), /installation generation is unavailable/);
+    await assert.rejects(lstat(value.destination), { code: 'ENOENT' });
   } finally { await value.cleanup(); }
 });
 

@@ -15,7 +15,8 @@
     "@anthropic-ai/claude-agent-sdk": "0.3.267",
     "@hono/node-server": "catalog:",
     "hono": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "@coform/installation": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "catalog:",

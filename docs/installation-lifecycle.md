@@ -1,0 +1,140 @@
+# Installation generations
+
+The private-team Linux profile binds the API, realtime service, document runner,
+native harness, engineering supervisor, delivery supervisor, and Temporal worker
+to one installation generation. The operator controls a separate private
+filesystem directory. **This directory must be outside every backup root.** It
+is a fencing authority, not application data to copy back from an archive.
+
+This slice supplies initial installation bootstrap and the runtime guards. The
+complete restored-installation activation command remains a release dependency;
+the target cutover in [local recovery](local-recovery.md) alone does not authorize
+starting a replacement installation.
+
+## Fresh installation
+
+Use the same Linux account and canonical filesystem namespace for the services
+and the lifecycle operator. The control directory must not already exist. Its
+parent must exist; mount the directory at the **same absolute path** in every
+service namespace. Symlinks, a copied control directory, publicly readable
+records, and different physical identities fail closed. The installed profile
+does not support independent copies of this authority in different containers.
+
+```sh
+pnpm exec tsx scripts/recovery/installation-cli.ts bootstrap \
+  --new-installation \
+  --control-directory /srv/coform-control \
+  --timeout-ms 10000 \
+  --poll-ms 250 \
+  --shutdown-timeout-ms 5000
+```
+
+Keep the resulting binding file private. Set these values in **every service's**
+private environment, including workers launched separately from the API:
+
+```dotenv
+COFORM_INSTALLATION_PROFILE=private-team
+COFORM_INSTALLATION_BINDING=/srv/coform-control/binding.json
+```
+
+The binding records the installation UUID, generation UUID, exact control path,
+device/inode identity, polling interval, and shutdown deadline. It contains no
+service credentials. Every referenced record and directory must be owned by the
+service account with no group or other access. The bootstrap command never
+modifies application databases, provider accounts, Temporal, or installed data.
+It has an overall deadline and honors cancellation between filesystem steps.
+An interrupted bootstrap can leave an incomplete new control directory. It does
+not overwrite that directory on retry: inspect the records and use a fresh path
+only while the installation has never served work. Never bootstrap a replacement
+for an installation being restored.
+
+`NODE_ENV=production` requires a binding. An API configured for OIDC also requires
+one. An explicit private-team profile cannot fall back to development mode.
+Existing hermetic `createApp` tests and local development without these production
+settings retain their unguarded setup; they are not the supported private-team
+deployment profile.
+
+## Runtime behavior
+
+Request handlers check the current generation. Event streams recheck immediately
+before each content/change/keepalive publication. Realtime checks authorizations,
+document publication, connection receipts, and awareness handling. Runner API
+calls and provider methods, worker authority clients, harness commands and native
+turn authority, and workflow dispatch calls also recheck the generation.
+
+Each process watches the authority at the configured interval. Retirement,
+missing or malformed control records, changed ownership/mode, and changed physical
+identity stop the process: active execution signals are aborted, servers close,
+and the process exits after the configured shutdown deadline if graceful cleanup
+does not finish. Existing durable attempt markers, grants, spending reservations,
+Git intents, and delivery decisions are preserved. A missing local provider
+result never becomes permission to dispatch that attempt again.
+
+Checks are cooperative, not an atomic transaction across PostgreSQL, providers,
+and filesystems. A request already in progress can finish before it observes
+retirement. An external provider may continue work after cancellation. Therefore
+the offline recovery preflight must still prove that old local processes,
+connections, and configured containers are stopped before activation. A Git
+retirement marker alone cannot establish this. Unknown provider cost holds remain
+unknown until independently reconciled.
+
+## Recovery state machine
+
+The library stores immutable generation, retirement, successor, and activation
+records. Publication writes and fsyncs a private temporary, atomically links the
+complete record without replacing a concurrent winner, then fsyncs the directory.
+An exact operator retry can finish a publication interrupted after linking. A
+partial temporary is never an authoritative record; foreign hard links are refused.
+
+1. Verify the trusted archive and staged data, and persist the operator's exact
+   recovery plan while services remain offline.
+2. Retire the old generation permanently. One retired generation can select only
+   one successor. Interrupted retirement never authorizes the old generation again.
+3. Prepare the replacement generation in the **original** control directory.
+   Original Git/staging intents remain immutable; their verified target cutover
+   authority is a separate requirement.
+4. Revoke restored sessions, login transactions, and pending invitations. Rotate
+   all service credentials, update the private harness configuration, and bind
+   every replacement service to the new generation.
+5. Fence restored queued/running agent work and Temporal dispatch so replay cannot
+   repeat an uncertain provider invocation. Preserve immutable attempts and
+   unknown monetary reservations rather than treating cancellation as zero cost.
+6. Review restored authority against the stopped source: memberships, channel
+   permissions, source bindings/revocations, and agent consent may have changed
+   after the backup. Conservatively reconcile revocations or obtain explicit
+   operator reconfirmation of the exact restored authority set. Retaining a
+   historical membership does not make it current authorization.
+7. Verify the exact replacement PostgreSQL, artifacts, collaboration state,
+   Temporal namespace/storage, worker configurations, physical effects, and
+   credentials. Persist the complete verification and operator acceptance receipt.
+8. Activate the successor only after all gates pass. Failure after retirement keeps
+   the old generation fenced and the replacement unavailable. Resume the same
+   immutable plan; do not remove retirement records to recover availability.
+
+Only the API may start in a prepared generation with the explicit setting
+`COFORM_INSTALLATION_MAINTENANCE=true`. Its health route is available; browser and
+internal worker requests return 503 until activation. Workers require an active
+generation at startup. Maintenance startup can initialize database schema and
+service metadata, so it is allowed only against the verified isolated replacement
+database, never the installed source.
+
+The runtime library supports bounded lineage validation across generations, but
+end-to-end repeated restore generations and hard-loss recovery are not certified.
+Missing old control authority needs a separate operator fencing procedure; making
+a new control directory is not evidence that the old installation is retired.
+
+## Evidence and remaining release work
+
+`pnpm --filter @coform/installation test` verifies retirement, competing successors,
+copied and altered records, publication retry, per-invocation refusal, and bounded
+shutdown of an actual child process. The API installation tests use real temporary
+PostgreSQL schemas when `TEST_DATABASE_URL` is set, including a stream retired
+during an awaited authorization read. Normal worker regression suites exercise
+their existing durable cancellation and no-repeat behavior.
+
+These checks prove the lifecycle boundary. Remaining work is the complete offline
+activation command, conservative
+restored-authority review, dispatch fencing, credential rotation, an actual
+PostgreSQL/Temporal replacement rehearsal, interrupted activation, and independent
+operator acceptance. No installed service or application data was restored by
+these tests.

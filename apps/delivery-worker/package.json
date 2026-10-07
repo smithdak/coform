@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": { "dev": "tsx watch src/server.ts", "start": "tsx src/server.ts", "build": "tsc --noEmit", "typecheck": "tsc --noEmit", "test": "vitest run" },
-  "dependencies": { "@coform/contracts": "workspace:*", "@coform/delivery": "workspace:*", "zod": "catalog:" },
+  "dependencies": { "@coform/contracts": "workspace:*", "@coform/delivery": "workspace:*", "zod": "catalog:", "@coform/installation": "workspace:*" },
   "devDependencies": { "tsx": "catalog:", "typescript": "catalog:", "vitest": "catalog:", "@types/node": "catalog:" }
 }

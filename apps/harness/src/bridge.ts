@@ -19,6 +19,7 @@ type LoginRun = { state: HarnessLogin; cancel: () => Promise<void>; code?: (code
 const revision = (actual: number, expected: number) => { if (actual !== expected) throw new HarnessError(409, 'REVISION_CONFLICT', 'This session changed. Refresh and review it before continuing.'); };
 
 export async function createHarness(configuration: HarnessConfiguration, dependencies: {
+  assertInstallationActive?: () => Promise<void>;
   providers?: Record<HarnessProvider, NativeProvider>;
   authority?: (request: BridgeRequest, receipt: ExecutionReceipt) => Promise<void>;
   reportStopped?: (receipt: ExecutionReceipt) => Promise<void>;
@@ -123,6 +124,7 @@ export async function createHarness(configuration: HarnessConfiguration, depende
   const profile = async (actorId: string, provider: HarnessProvider) => { const path = join(configuration.directory, 'profiles', fingerprint(actorId), provider); await mkdir(path, { recursive: true, mode: 0o700 }); return path; };
   const binary = (provider: HarnessProvider) => configuration.binaries?.[provider] ?? provider;
   async function authorized(request: BridgeRequest, receipt: ExecutionReceipt) {
+    await dependencies.assertInstallationActive?.();
     if (Date.parse(receipt.deadlineAt) <= Date.now()) throw new HarnessError(403, 'EXECUTION_EXPIRED', 'This turn reached its maximum run time.');
     if (dependencies.authority) return dependencies.authority(request, receipt);
     if (!configuration.authority) throw new HarnessError(503, 'AUTHORITY_UNAVAILABLE', 'The harness cannot verify this execution allowance.');
@@ -280,6 +282,7 @@ export async function createHarness(configuration: HarnessConfiguration, depende
     const saved = { digest, response: structuredClone(response), status }; record.commands ??= {}; record.commands[key] = saved; return saved;
   }
   async function dispatch(raw: BridgeRequest): Promise<{ body: unknown; status: number }> {
+    await dependencies.assertInstallationActive?.();
     const request = RequestSchema.parse(raw);
     const url = new URL(request.path, 'http://harness.local');
     const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);

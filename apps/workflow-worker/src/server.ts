@@ -1,4 +1,5 @@
 import { Connection, Client } from '@temporalio/client';
+import { guardAsyncMethods, installationFromEnvironment } from '@coform/installation';
 import { NativeConnection, Worker } from '@temporalio/worker';
 import { cancellationSignal, heartbeat } from '@temporalio/activity';
 import { createRequire } from 'node:module';
@@ -10,6 +11,7 @@ import { createDispatcherTemporal } from './temporal.js';
 import { configuredDispatcher, DOCUMENT_TASK_QUEUE } from './config.js';
 import { runDispatcherWorker } from './lifecycle.js';
 
+const installation = await installationFromEnvironment(process.env);
 const api = process.env['COFORM_API_URL'] ?? 'http://127.0.0.1:3001';
 const runner = process.env['COFORM_RUNNER_URL'] ?? 'http://127.0.0.1:3003';
 const token = process.env['COFORM_SERVICE_TOKEN'];
@@ -24,6 +26,7 @@ class ServiceRequestError extends Error {
 }
 
 async function command<T>(base: string, path: string, value?: unknown, idempotencyKey?: string, cancellation?: AbortSignal, timeoutMs = 9 * 60_000): Promise<T> {
+  await installation?.assertActive();
   const response = await fetch(`${base}${path}`, {
     method: value === undefined ? 'GET' : 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) },
@@ -50,12 +53,13 @@ const activities: DeliveryActivities = {
 };
 
 const abort = new AbortController();
+const stopInstallationMonitor = installation?.monitor(() => { abort.abort(installation.signal.reason); });
 const requestShutdown = () => abort.abort();
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, requestShutdown);
 let connection: Connection | undefined;
 let nativeConnection: NativeConnection | undefined;
 try {
-  const dispatcherApi = await createDispatcherApi({ url: api, token, binding });
+  const dispatcherApi = guardAsyncMethods(installation, await createDispatcherApi({ url: api, token, binding }));
   const stored = await boundedOperation(abort.signal, (operation) => dispatcherApi.state(operation));
   await assertDispatcherBinding(binding, stored.consumer);
   abort.signal.throwIfAborted();
@@ -79,4 +83,7 @@ try {
   for (const signal of ['SIGINT', 'SIGTERM'] as const) process.removeListener(signal, requestShutdown);
   try { if (nativeConnection) await nativeConnection.close(); }
   finally { if (connection) await connection.close(); }
+  // Retirement's forced-exit deadline must outlive potentially stuck native
+  // cleanup and any remaining handles. Only ordinary shutdown cancels monitoring.
+  if (!installation?.signal.aborted) stopInstallationMonitor?.();
 }

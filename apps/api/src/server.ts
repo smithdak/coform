@@ -1,4 +1,5 @@
 import { serve } from '@hono/node-server';
+import { installationFromEnvironment } from '@coform/installation';
 import { createDatabase, createFileBlobStore } from '@coform/persistence';
 import { ExecutionLimitsSchema } from './budgets.js';
 import { createApp } from './app.js';
@@ -7,6 +8,8 @@ import { EngineeringConfigurationSchema, DispatcherBindingsSchema } from '@cofor
 import { DeliveryConfigurationSchema } from '@coform/delivery';
 import { OidcConfigurationSchema } from './auth.js';
 
+const maintenance = process.env['COFORM_INSTALLATION_MAINTENANCE'] === 'true';
+const installation = await installationFromEnvironment(process.env, { allowMaintenance: maintenance });
 const database = await createDatabase({
   ...(process.env['DATABASE_URL'] ? { url: process.env['DATABASE_URL'] } : {}),
   directory: resolve(process.env['PGLITE_DATA_DIR'] ?? '../../data/coform'),
@@ -18,6 +21,7 @@ if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens) || Object.ent
 const oidc = process.env['COFORM_OIDC_CONFIG'] ? OidcConfigurationSchema.parse(JSON.parse(process.env['COFORM_OIDC_CONFIG'])) : undefined;
 if (!Object.keys(tokens).length && !oidc) console.warn('No sign-in configured. Configure COFORM_OIDC_CONFIG for team sign-in or run local development setup.');
 const app = await createApp({
+  ...(installation ? { installation } : {}),
   database,
   artifactStore: createFileBlobStore(resolve(process.env['COFORM_ARTIFACT_DIR'] ?? '../../data/artifacts')),
   sessionTokens: tokens as Record<string, string>,
@@ -38,6 +42,7 @@ const app = await createApp({
   ...(process.env['WEB_DIST_DIR'] ? { webDistDir: process.env['WEB_DIST_DIR'] } : {}),
 });
 const server = serve({ fetch: app.fetch, port: Number(process.env['API_PORT'] ?? 3001), hostname: process.env['API_HOST'] ?? '127.0.0.1' });
+installation?.monitor(shutdown, { allowMaintenance: maintenance });
 console.log(`Coform API listening at http://${process.env['API_HOST'] ?? '127.0.0.1'}:${process.env['API_PORT'] ?? 3001} (${database.kind})`);
 let closing = false;
 async function shutdown() {

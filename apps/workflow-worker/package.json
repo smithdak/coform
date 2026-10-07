@@ -16,7 +16,8 @@
     "@temporalio/worker": "catalog:",
     "zod": "catalog:",
     "@coform/contracts": "workspace:*",
-    "@coform/domain": "workspace:*"
+    "@coform/domain": "workspace:*",
+    "@coform/installation": "workspace:*"
   },
   "devDependencies": {
     "tsx": "catalog:",

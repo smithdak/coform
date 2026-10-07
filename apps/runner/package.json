@@ -14,7 +14,8 @@
     "@coform/runtime-api": "workspace:*",
     "hono": "catalog:",
     "@hono/node-server": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "@coform/installation": "workspace:*"
   },
   "devDependencies": {
     "tsx": "catalog:",
