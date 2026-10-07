@@ -1,10 +1,14 @@
 import { createRequire } from 'node:module';
 import { setTimeout } from 'node:timers/promises';
 import { z } from 'zod';
+import type { createDispatcherTemporal } from '../../apps/workflow-worker/src/temporal.js';
 import { activationDigest, type ActivationLimits } from './activation-state.js';
 
 const require = createRequire(new URL('../../apps/workflow-worker/package.json', import.meta.url));
 const { Connection } = require('@temporalio/client') as typeof import('../../apps/workflow-worker/node_modules/@temporalio/client');
+type TemporalConnection = Parameters<typeof createDispatcherTemporal>[0]['connection'];
+type NamespaceRetention = NonNullable<Parameters<TemporalConnection['workflowService']['registerNamespace']>[0]['workflowExecutionRetentionPeriod']>;
+const Long: { fromNumber(value: number): NonNullable<NamespaceRetention['seconds']> } = createRequire(require.resolve('@temporalio/client'))('long');
 export const RecoveryTemporalBindingSchema = z.strictObject({
   address: z.string().regex(/^127\.0\.0\.1:[1-9]\d{0,4}$/).refine(value => Number(value.split(':')[1]) <= 65535),
   previousNamespace: z.string().min(1).max(255),
@@ -33,7 +37,7 @@ export async function prepareRestoredTemporalNamespace(input: RecoveryTemporalBi
       try { namespace = await service.describeNamespace({ namespace: binding.namespace }); }
       catch (error) {
         if ((error as { code?: number }).code !== 5 || options.inspectOnly) throw error;
-        try { await service.registerNamespace({ namespace: binding.namespace, description, data, workflowExecutionRetentionPeriod: { seconds: 86400 }, isGlobalNamespace: false }); }
+        try { await service.registerNamespace({ namespace: binding.namespace, description, data, workflowExecutionRetentionPeriod: { seconds: Long.fromNumber(86400) }, isGlobalNamespace: false }); }
         catch (error) { if ((error as { code?: number }).code !== 6) throw error; }
         namespace = await service.describeNamespace({ namespace: binding.namespace });
       }

@@ -75,6 +75,8 @@ test('actual stopped Temporal SQLite copy retains old histories and requires an 
     const binding = { address: replacement.address, previousNamespace: 'default', namespace: `coform-recovery-${generationId}`, generationId, operationId: containerBinding.operationId, planDigest: containerBinding.planDigest };
     await assert.rejects(prepareRestoredTemporalNamespace(binding, limits(), { inspectOnly: true }));
     const prepared = await prepareRestoredTemporalNamespace(binding, limits());
+    const namespaceConfiguration = await replacement.connection.workflowService.describeNamespace({ namespace: binding.namespace });
+    assert.equal(namespaceConfiguration.config?.workflowExecutionRetentionTtl?.seconds?.toString(), '86400', 'The protobuf duration preserves the full one-day retention');
     assert.deepEqual(await prepareRestoredTemporalNamespace(binding, limits(), { inspectOnly: true }), prepared);
     await assert.rejects(prepareRestoredTemporalNamespace({ ...binding, planDigest: 'b'.repeat(64) }, limits()), /immutable recovery plan/);
     await assert.rejects(prepareRestoredTemporalNamespace({ ...binding, address: 'temporal.example.test:7233' }, limits()));
