@@ -284,11 +284,12 @@ explicit engineering execution decision. Inspect the durable checkpoint and
 private candidate after completion. Unknown provider cost still needs the
 normal [budget reconciliation](execution-limits.md) procedure.
 
-This tool registers engineering only. A separately reviewed delivery environment
-and protected verification profile are required for independent build checks,
-human integration and human release decisions. Account conformance does not
-complete those steps. Real-account useful delivery and an independent operator's
-acceptance remain separate release gates.
+This tool registers engineering only. Continue with the [fresh-team delivery
+registration procedure](provider-delivery.md) to prepare the protected browser
+profile and private staging environment from the actual installed engineering
+repository and journal. Account conformance does not complete independent build
+checks, human integration or human release decisions. Real-account useful delivery
+and an independent operator's acceptance remain separate release gates.
 
 ## Reproduce the no-account setup rehearsal
 

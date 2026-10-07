@@ -22,7 +22,7 @@ import { createPreviewServer } from '../apps/delivery-worker/src/preview.js';
 
 export const effectsBuildImage = 'node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e';
 const execute = promisify(execFile);
-export async function createDeliveryEffectsFixture(directory: string, databaseUrl: string, label: string) {
+export async function createDeliveryEffectsFixture(directory: string, databaseUrl: string, label: string, options: { previewOrigin?: string; webOrigin?: string } = {}) {
   assert.ok(directory.startsWith('/tmp/coform-delivery-effects-'));
   const schema = `coform_effects_${randomUUID().replaceAll('-', '')}`;
   await mkdir(directory, { mode: 0o700 });
@@ -64,16 +64,17 @@ export async function createDeliveryEffectsFixture(directory: string, databaseUr
     let api: DeliveryApi, worker: ReturnType<typeof createDeliveryWorker>;
     preview = createPreviewServer({ host: '127.0.0.2', port: 0, authorize: input => api.previewAuthority(input), readActive: id => worker.readActive(id) });
     await new Promise<void>((done, reject) => { preview!.once('error', reject); preview!.listen(0, '127.0.0.2', done); });
-    const previewAddress = preview.address(); assert.ok(previewAddress && typeof previewAddress !== 'string'); const previewOrigin = `http://127.0.0.2:${previewAddress.port}`;
+    const previewAddress = preview.address(); assert.ok(previewAddress && typeof previewAddress !== 'string'); const previewBackendOrigin = `http://127.0.0.2:${previewAddress.port}`;
+    const previewOrigin = options.previewOrigin ?? previewBackendOrigin, webOrigin = options.webOrigin ?? 'http://127.0.0.1';
     const delivery: DeliveryConfiguration = { repositories: [{ id: repositoryId, name: 'Disposable issue tracker', scope, revision: 1, baseCommit }], environments: [{ id: environmentId, name: 'Disposable private staging', scope, ...policy, verifierActorId: profile.verifierActorId, browserProfile: profile }], previewOrigin };
-    const app = await createApp({ database, webOrigin: 'http://127.0.0.1', sessionTokens: { [userToken]: 'human-alex' }, engineeringServiceToken: engineeringToken, deliveryServiceToken: deliveryToken, engineering, delivery, executionLimits: { limitMinor: 0, runtimeLimitSeconds: 1800, generationLimit: 8, concurrencyLimit: 4 } });
+    const app = await createApp({ database, webOrigin, sessionTokens: { [userToken]: 'human-alex' }, engineeringServiceToken: engineeringToken, deliveryServiceToken: deliveryToken, engineering, delivery, executionLimits: { limitMinor: 0, runtimeLimitSeconds: 1800, generationLimit: 8, concurrencyLimit: 4 } });
     await new Promise<void>((done, reject) => { apiServer = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 }, () => done()); apiServer.once('error', reject); });
     const address = apiServer!.address(); assert.ok(address && typeof address !== 'string'); const origin = `http://127.0.0.1:${address.port}`;
-    const login = await fetch(`${origin}/api/auth/session`, { method: 'POST', headers: { Origin: 'http://127.0.0.1', 'Content-Type': 'application/json' }, body: JSON.stringify({ token: userToken }), signal: AbortSignal.timeout(10_000) });
+    const login = await fetch(`${origin}/api/auth/session`, { method: 'POST', headers: { Origin: webOrigin, 'Content-Type': 'application/json' }, body: JSON.stringify({ token: userToken }), signal: AbortSignal.timeout(10_000) });
     assert.equal(login.status, 200); await login.arrayBuffer(); const cookie = login.headers.get('set-cookie')!.split(';')[0]!;
     async function request(path: string, method = 'GET', body?: unknown, key: string = randomUUID()): Promise<Response> {
       controller.signal.throwIfAborted();
-      const response = await fetch(`${origin}${path}`, { method, headers: { Cookie: cookie, Origin: 'http://127.0.0.1', 'Content-Type': 'application/json', 'Idempotency-Key': key }, ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]) });
+      const response = await fetch(`${origin}${path}`, { method, headers: { Cookie: cookie, Origin: webOrigin, 'Content-Type': 'application/json', 'Idempotency-Key': key }, ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]) });
       const bytes = await response.text(); const result = JSON.parse(bytes) as { error?: { code?: string } };
       requests.push({ path, method, status: response.status, ...(result.error?.code ? { code: result.error.code } : {}) });
       if (method !== 'GET') commands.push({ path, method, key });
@@ -108,6 +109,6 @@ export async function createDeliveryEffectsFixture(directory: string, databaseUr
     const pointer = join(stagingPath, scopeDigest(scope), digest(environmentId), 'current.json');
     async function pointerState() { try { const body = await readFile(pointer, 'utf8'); return { body, mtimeNs: (await stat(pointer, { bigint: true })).mtimeNs.toString() }; } catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; throw error; } }
     async function evidence() { return { label, baseCommit, head: await git('rev-parse', 'HEAD'), candidateCommit: engineered.candidateCommit, work: await getEntity<WorkItem>(database, 'work', work.id), engineeringJob: await getEntity<EngineeringJob>(database, 'engineering-job', engineered.id), deliveryJobs: await listEntities<DeliveryJob>(database, 'delivery-job', scope.engagementId), integrationIntents: await listEntities(database, 'delivery-integration-intent', scope.engagementId), integrationReceipts: await listEntities(database, 'delivery-integration-receipt', scope.engagementId), stagingReceipts: await listEntities(database, 'delivery-receipt', scope.engagementId), reservations: await listEntities<BudgetReservation>(database, 'budget-reservation', scope.engagementId), budgets: await listEntities<Budget>(database, 'execution-budget', scope.engagementId), pointer: await pointerState(), requests, commands }; }
-    return { close, database, scope, originalApi, runWith, integration, release, handoff, observer, evidence, git, build, engineered, request, value, pointerState, previewOrigin, readActive: () => worker.readActive(environmentId) };
+    return { close, database, scope, originalApi, runWith, integration, release, handoff, observer, evidence, git, build, engineered, request, value, pointerState, previewOrigin, previewBackendOrigin, readActive: () => worker.readActive(environmentId) };
   } catch (error) { await close(); throw error; }
 }

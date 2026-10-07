@@ -53,6 +53,9 @@ jobs:
       - run: pnpm test:provider-setup
         env:
           COFORM_PROVIDER_SETUP_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
+      - run: pnpm test:delivery-setup
+        env:
+          COFORM_DELIVERY_SETUP_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
       - run: docker pull "$COFORM_DELIVERY_DOCKER_IMAGE"
       - run: node --import tsx scripts/installation-setup.test.ts
         env:
@@ -63,6 +66,10 @@ jobs:
           COFORM_TEST_BROWSER: '1'
           COFORM_BROWSER_VERIFICATION_REPORT: ${{ github.workspace }}/artifacts/browser-application-verification.json
       - run: pnpm verify:delivery-effects
+      - run: docker pull nginx@sha256:0985e772fb9f729e6fa0980da05fca5d9c468e870eed43071545afa9d2e27d94
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm verify:delivery-proxy
+      - run: pnpm test:delivery-proxy-interruption
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -70,6 +77,9 @@ jobs:
           path: |
             artifacts/browser-application-verification.json
             artifacts/release-delivery-effects-report.json
+            artifacts/private-delivery-proxy-report.json
+            artifacts/private-delivery-proxy-interruption-report.json
+            artifacts/screenshots/private-delivery-proxy-*.png
           if-no-files-found: ignore
           retention-days: 7
       - run: docker pull "$COFORM_TEMPORAL_RECOVERY_IMAGE"

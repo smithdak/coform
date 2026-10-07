@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "observedAt": "2026-10-07T22:39:32.897Z",
+  "passed": true,
+  "durationMs": 26354,
+  "sourceHashes": {
+    "scripts/verify-delivery-proxy.ts": "54abeb9d63c8d704a5225f1c5ff793fa790ce12e8a9025df7f3d89a5c6d3f282",
+    "scripts/delivery-proxy-interruption.test.ts": "524790d5b42d8b503167844e86464f1c4ba44c6e17625991565e1e68a9d0533a"
+  },
+  "signal": "SIGTERM",
+  "interruptedAfter": "owned-nginx-started",
+  "childHandledSignal": true,
+  "removed": [
+    "exact-owned-proxy-container",
+    "exact-owned-postgresql-schema",
+    "owned-private-resource-root"
+  ],
+  "browserAcceptance": "not-run-by-interruption-check",
+  "providerCalls": 0,
+  "installedChanges": 0
+}

@@ -45,6 +45,8 @@
     "private-proxy-fixture.test.ts",
     "verify-github-live.ts",
     "team-storage.test.ts",
-    "team-storage-compose.test.ts"
+    "team-storage-compose.test.ts",
+    "verify-delivery-proxy.ts",
+    "delivery-proxy-interruption.test.ts"
   ]
 }

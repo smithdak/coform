@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "observedAt": "2026-10-07T22:27:20.000Z",
+  "kind": "fresh-team-delivery-registration-protocol",
+  "status": "passed",
+  "sourceHead": "f4fed478ddafc3969110aa30e189af5a76f76096",
+  "sourceFingerprint": "d2c4dd5c57a0bb0ec8a2d2847bc3092e523b385e1f669b15d0b94070c07d5679",
+  "sourcesUnchanged": true,
+  "nodeVersion": "v22.23.2",
+  "passedTests": 8,
+  "failedTests": 0,
+  "skippedTests": 0,
+  "durationMs": 9599.873801,
+  "strictTypecheck": "passed",
+  "technicalRequirements": 5,
+  "apiConfigurationDigest": "9c4ac7fe97fe1d2ceefc35a8a0164300f8f35e5fa763023573dbb0cf4d1a48ce",
+  "workerConfigurationDigest": "cc81e4f3a137786b479096690e292976d2abbe66c3b170f26d6becc83fd5206b",
+  "providerCalls": 0,
+  "installedChanges": 0,
+  "businessDecisionsCreated": 0,
+  "cleanup": "passed: owned PostgreSQL schema, temporary Git/storage/inventory/lifecycle and synthetic host process",
+  "reproduce": [
+    "COFORM_DELIVERY_SETUP_TEST_DATABASE_URL=<explicit-disposable-postgres-url> node --import tsx --test scripts/delivery-setup/delivery-setup.test.ts",
+    "pnpm exec tsc -p scripts/tsconfig.delivery-setup.json --noEmit"
+  ],
+  "observations": [
+    "Fresh signed synthetic OIDC onboarding and product-created agent; no seeded actors or session shortcuts",
+    "Existing fixture engineering registration and observed synthetic idle host; exact Git commit, lock and candidate journal retained",
+    "Private review/publication emits configuration accepted by real API and worker schemas; authenticated API listing and empty service queue pass",
+    "Current full scope, membership revision, installed registration, container identity, worker configuration and lifecycle checks fail closed",
+    "Changed branch head, nonempty/replaced/exposed/aliased storage and source fingerprint drift refuse publication",
+    "Existing global delivery credential refuses first registration, including another engagement",
+    "Separate HTTPS preview origin retained; same hostname, insecure remote origin, credentials and non-origin URLs refused",
+    "No work, runs, artifacts, requirements decisions, reservations, Git integrations or staging releases created"
+  ],
+  "limits": [
+    "Original linux-compose-private-team@1 inventory only; restored successor registration remains separate",
+    "Injected container inspection and synthetic signed IdP; not a live installed team or tenant acceptance",
+    "No paid provider execution or provider capability certification",
+    "No delivery build, browser execution or deployed TLS preview proxy in this rehearsal",
+    "The HTTPS preview transport rehearsal and actual DNS/certificate/perimeter acceptance are separate",
+    "The current source fingerprint includes uncommitted setup and package hooks at measurement time; sourceHead alone is not this evidence identity"
+  ]
+}
