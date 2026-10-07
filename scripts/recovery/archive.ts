@@ -20,7 +20,7 @@ export const RecoveryConfigurationSchema = z.strictObject({
   version: z.literal(1), installationId: identifier,
   lifecycle: z.strictObject({ bindingFile: absolute, binding: InstallationBindingSchema }).optional(),
   inspection: z.strictObject({ manifestFile: absolute }).optional(),
-  database: z.strictObject({ host: z.literal('127.0.0.1'), port: z.number().int().min(1).max(65535), name: identifier, user: z.string().regex(/^[a-z_][a-z0-9_]{0,62}$/), passwordEnvironment: z.string().regex(/^[A-Z][A-Z0-9_]+$/) }),
+  database: z.strictObject({ host: z.literal('127.0.0.1'), port: z.number().int().min(1).max(65535), name: z.string().regex(/^[a-z][a-z0-9_-]{0,62}$/), user: z.string().regex(/^[a-z_][a-z0-9_]{0,62}$/), passwordEnvironment: z.string().regex(/^[A-Z][A-Z0-9_]+$/) }),
   roots: z.array(rootSchema).min(1).max(100),
   mounts: z.array(z.strictObject({ runtimePath: absolute, hostPath: absolute })).max(100),
   temporal: z.strictObject({ directory: absolute, address: z.string().min(1), namespace: z.string().min(1), databaseFile: z.literal('temporal.db') }),

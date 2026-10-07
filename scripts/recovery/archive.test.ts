@@ -9,6 +9,14 @@ import { restoredPath, verifyPristineRestore } from './activation-inventory.js';
 import { activateGeneration, initializeInstallation, retireGeneration, writeInstallationBinding } from '../../packages/installation/src/index.js';
 
 
+test('recovered PostgreSQL identifiers remain eligible for a subsequent archive without widening unrelated IDs', () => {
+  const name = RecoveryConfigurationSchema.shape.database.shape.name;
+  for (const value of ['coform', 'coform-team', 'coform_restore_0123456789abcdef', 'a'.repeat(63)]) assert.equal(name.parse(value), value);
+  for (const value of ['a'.repeat(64), 'unsafe name', 'coform;drop', 'coform/other', 'coform\n', 'UPPER', '_leading', '']) assert.equal(name.safeParse(value).success, false);
+  assert.equal(RecoveryConfigurationSchema.shape.installationId.safeParse('installation_with_underscore').success, false);
+  assert.equal(RecoveryConfigurationSchema.shape.roots.element.shape.id.safeParse('root_with_underscore').success, false);
+});
+
 test('captures all state, credentials and historical uncertainty privately; restores identical bytes only into quarantine', async () => {
   const value = await fixture();
   try {
