@@ -80,7 +80,10 @@ test('Compose and the actual Linux container share the exact private read-only c
     for (const name of ['api', 'runner', 'realtime', 'workflow-worker']) {
       const service = composition.services[name]!;
       const mount = service.volumes.find(value => value.source === configured.binding.controlDirectory);
-      assert.equal(mount?.target, configured.binding.controlDirectory); assert.equal(mount?.read_only, true); assert.equal(mount?.bind?.create_host_path, false);
+      assert.equal(mount?.target, configured.binding.controlDirectory); assert.equal(mount?.read_only, true);
+      // Compose releases differ in whether their normalized JSON retains false
+      // booleans. An omitted create_host_path is also false in this model.
+      assert.notEqual(mount?.bind?.create_host_path, true);
       assert.equal(service.environment['COFORM_INSTALLATION_BINDING'], join(configured.binding.controlDirectory, 'binding.json'));
     }
     const repository = dirname(dirname(fileURLToPath(import.meta.url)));
