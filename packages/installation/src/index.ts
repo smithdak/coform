@@ -159,6 +159,13 @@ export async function retireGeneration(binding: InstallationBinding, receipt: Li
   await publish(join(generationDirectory(binding), 'retired.json'), receipt);
 }
 
+/** Read-only evidence check for an offline cutover bound to one reviewed plan. */
+export async function assertRetiredGeneration(binding: InstallationBinding, receipt: LifecycleReceipt): Promise<void> {
+  ReceiptSchema.parse(receipt); await lineage(binding);
+  const actual = await readRecord(join(generationDirectory(binding), 'retired.json'), ReceiptSchema);
+  if (JSON.stringify(actual) !== JSON.stringify(receipt)) throw new Error('Installation retirement belongs to another recovery operation');
+}
+
 /** One retired generation can have exactly one successor, including on retry. */
 export async function prepareGeneration(previous: InstallationBinding, generationId: string): Promise<InstallationBinding> {
   identifier.parse(generationId); await lineage(previous);

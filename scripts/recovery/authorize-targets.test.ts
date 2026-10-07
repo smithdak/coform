@@ -4,6 +4,8 @@ import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
+import { randomUUID } from 'node:crypto';
+import { activateGeneration, initializeInstallation, retireGeneration, writeInstallationBinding, type InstallationBinding } from '../../packages/installation/src/index.js';
 import { WorkspaceCheckpointSchema, engineeringCheckpointPayload, engineeringManifestPayload } from '../../packages/contracts/src/index.js';
 import { createEngineeringCandidateStore } from '../../packages/delivery/src/engineering-candidates.js';
 import { createLocalEnvironmentLock } from '../../packages/delivery/src/lock.js';
@@ -13,7 +15,7 @@ import { gitRetirementPath, gitRestoreAuthorityPath, stagingRestoreAuthorityPath
 import { engineeringGit } from '../../packages/delivery/src/engineering-git.js';
 import { DeliveryWorkerConfigSchema } from '../../apps/delivery-worker/src/config.js';
 import { EngineeringWorkerConfigSchema } from '../../apps/engineering-worker/src/config.js';
-import { captureArchive, stageRestore } from './archive.js';
+import { captureArchive, captureSourceInventory, stageRestore } from './archive.js';
 import { authorizeOfflineTargets } from './authorize-targets.js';
 import { fixture } from './fixtures.js';
 
@@ -21,7 +23,7 @@ const execute = promisify(execFile);
 async function git(path: string, ...args: string[]) { return (await execute('git', ['-C', path, ...args], { env: { PATH: process.env['PATH'], GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' } })).stdout.trim(); }
 const now = '2026-09-09T18:00:00.000Z'; const clock = () => new Date(now);
 
-async function setup(state: 'confirmed' | 'before-effect' | 'after-effect', legacyStaging = false) {
+async function setup(state: 'confirmed' | 'before-effect' | 'after-effect', legacyStaging = false, lifecycle = false) {
   const value = await fixture(); const repo = join(value.state, 'repository');
   await rm(join(repo, '.git'), { recursive: true });
   await git(repo, 'init', '-q', '-b', 'main'); await git(repo, 'config', 'user.name', 'Recovery fixture'); await git(repo, 'config', 'user.email', 'fixture@localhost');
@@ -53,14 +55,58 @@ async function setup(state: 'confirmed' | 'before-effect' | 'after-effect', lega
     const path = join(environment.rootPath, scopeDigest(scope), digest(environment.id), 'operations', `${digest(release.operationId)}.json`);
     const record = JSON.parse(await readFile(path, 'utf8')); delete record.location; await writeFile(path, JSON.stringify(record));
   }
+  let lifecycleBinding: InstallationBinding | undefined;
+  if (lifecycle) {
+    lifecycleBinding = await initializeInstallation({ controlDirectory: join(value.base, 'control'), installationId: randomUUID(), generationId: randomUUID(), pollMs: 100, shutdownTimeoutMs: 1000 });
+    const bindingFile = join(lifecycleBinding.controlDirectory, 'binding.json'); await writeInstallationBinding(bindingFile, lifecycleBinding);
+    await activateGeneration(lifecycleBinding, { version: 1, operationId: randomUUID(), evidenceDigest: 'a'.repeat(64) });
+    value.configuration.lifecycle = { bindingFile, binding: lifecycleBinding };
+    const file = value.configuration.configuration.environment[0]!;
+    await writeFile(file, `${await readFile(file, 'utf8')}COFORM_INSTALLATION_PROFILE=private-team\nCOFORM_INSTALLATION_BINDING=${bindingFile}\n`);
+  }
   const receipt = await captureArchive(value); const staged = join(value.base, 'restored'); await stageRestore({ archive: value.destination, destination: staged, manifestSha256: receipt.manifestSha256 });
   const mapped = (path: string) => path.replace(value.state, join(staged, 'roots/state'));
   const restoredBinding = { ...binding, rootPath: mapped(binding.rootPath), effectLockPath: mapped(binding.effectLockPath) };
   const restoredStore = createEngineeringCandidateStore({ ...config, root: mapped(config.root), bindings: [restoredBinding], withRepositoryLock: createLocalEnvironmentLock(join(mapped(worker.dataRoot), 'locks')) });
   const restoredStaging = createFilesystemStaging({ ...stagingConfig, environments: [{ ...environment, rootPath: mapped(environment.rootPath) }], withLock: createLocalEnvironmentLock(join(mapped(delivery.dataRoot), 'locks')), afterPointerSwap: async () => { swaps++; } });
   const input = { archive: value.destination, manifestSha256: receipt.manifestSha256, staged, quiesced: true, checkQuiescence: async () => {} };
-  return { ...value, input, source, sourceConfig: config, restoredStore, command, binding, restoredBinding, scope, restoredStaging, staging, release, environment, dispatched: () => dispatched, swaps: () => swaps, mapped };
+  return { ...value, lifecycleBinding, input, source, sourceConfig: config, restoredStore, command, binding, restoredBinding, scope, restoredStaging, staging, release, environment, dispatched: () => dispatched, swaps: () => swaps, mapped };
 }
+
+test('reviewed source progression requires the exact permanent lifecycle fence and never rewrites old restored intents', async () => {
+  const value = await setup('after-effect', false, true);
+  try {
+    await writeFile(join(value.binding.rootPath, 'index.html'), 'Current source work after the selected backup');
+    await writeFile(join(value.state, 'harness', 'new-uncertain-turn.json'), '{"status":"unknown","attempt":"after-backup"}');
+    const inventory = await captureSourceInventory(value.configuration);
+    const sourceReview = { version: 1 as const, operationId: randomUUID(), activationPlanDigest: 'b'.repeat(64), archiveDigest: value.input.manifestSha256, binding: value.lifecycleBinding!, inventory, inventoryDigest: digest(JSON.stringify(inventory)) };
+    await assert.rejects(authorizeOfflineTargets({ ...value.input, sourceReview }));
+    await retireGeneration(value.lifecycleBinding!, { version: 1, operationId: sourceReview.operationId, evidenceDigest: sourceReview.activationPlanDigest });
+    await assert.rejects(authorizeOfflineTargets({ ...value.input, sourceReview: { ...sourceReview, activationPlanDigest: 'c'.repeat(64) } }), /another recovery/);
+    const journal = join(value.mapped(value.sourceConfig.root), scopeDigest(value.scope), digest(value.binding.id), `${digest(value.command.operationId)}.json`);
+    const originalIntent = JSON.parse(await readFile(journal, 'utf8')).intent;
+    const result = await authorizeOfflineTargets({ ...value.input, sourceReview }); assert.equal(result.targets, 2);
+    assert.equal((await authorizeOfflineTargets({ ...value.input, sourceReview })).planFingerprint, result.planFingerprint);
+    await assert.rejects(authorizeOfflineTargets(value.input), /exact reviewed/);
+    assert.equal((await value.restoredStore.reconcile({ scope: value.scope, repositoryId: value.binding.id, repositoryRevision: 1, operationId: value.command.operationId })).status, 'confirmed');
+    assert.deepEqual(JSON.parse(await readFile(journal, 'utf8')).intent, originalIntent);
+    assert.equal(value.dispatched(), 1); assert.equal(value.swaps(), 1);
+    assert.equal(await readFile(join(value.binding.rootPath, 'index.html'), 'utf8'), 'Current source work after the selected backup');
+    assert.equal(await readFile(join(value.restoredBinding.rootPath, 'index.html'), 'utf8'), 'Hello');
+  } finally { await value.cleanup(); }
+});
+
+test('a reviewed source inventory rejects later changes before any Git or staging target is retired', async () => {
+  const value = await setup('confirmed', false, true);
+  try {
+    const inventory = await captureSourceInventory(value.configuration);
+    const sourceReview = { version: 1 as const, operationId: randomUUID(), activationPlanDigest: 'd'.repeat(64), archiveDigest: value.input.manifestSha256, binding: value.lifecycleBinding!, inventory, inventoryDigest: digest(JSON.stringify(inventory)) };
+    await retireGeneration(value.lifecycleBinding!, { version: 1, operationId: sourceReview.operationId, evidenceDigest: sourceReview.activationPlanDigest });
+    await writeFile(join(value.binding.rootPath, 'index.html'), 'Changed after review');
+    await assert.rejects(authorizeOfflineTargets({ ...value.input, sourceReview }), /Current source changed|recorded bound/);
+    await assert.rejects(readFile(gitRetirementPath(value.binding.effectLockPath)), { code: 'ENOENT' });
+  } finally { await value.cleanup(); }
+});
 
 for (const state of ['confirmed', 'before-effect', 'after-effect'] as const) test(`offline cutover preserves ${state} Git/staging history and never replays effects`, async () => {
   const value = await setup(state);

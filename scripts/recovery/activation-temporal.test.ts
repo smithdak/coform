@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { cp, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { promisify } from 'node:util';
+import { prepareRestoredTemporalNamespace } from './activation-temporal.js';
+
+const require = createRequire(new URL('../../apps/workflow-worker/package.json', import.meta.url));
+const { Connection, Client } = require('@temporalio/client') as typeof import('../../apps/workflow-worker/node_modules/@temporalio/client');
+const execute = promisify(execFile);
+const image = 'temporalio/temporal:1.6.1@sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0';
+const docker = (...args: string[]) => execute('docker', args, { timeout: 30_000, maxBuffer: 1_000_000 });
+const limits = () => ({ maxBytes: 1_000_000, maxEntities: 1000, deadline: Date.now() + 20_000 });
+
+test('actual stopped Temporal SQLite copy retains old histories and requires an unused owned recovery namespace', { skip: process.env['COFORM_TEMPORAL_RECOVERY_TEST'] !== '1', timeout: 120_000 }, async () => {
+  const base = await mkdtemp(join(tmpdir(), 'coform-temporal-recovery-'));
+  const source = join(base, 'source'), restored = join(base, 'restored');
+  await mkdir(source, { mode: 0o700 });
+  const names: string[] = []; const connections: Awaited<ReturnType<typeof Connection.connect>>[] = [];
+  async function start(path: string): Promise<{ address: string; connection: Awaited<ReturnType<typeof Connection.connect>> }> {
+    const name = `coform-recovery-temporal-${randomUUID()}`; names.push(name);
+    await docker('run', '--detach', '--pull', 'never', '--name', name, '--user', `${process.getuid!()}:${process.getgid!()}`, '--memory', '512m', '--cpus', '1', '--publish', '127.0.0.1::7233', '--mount', `type=bind,src=${path},dst=/recovery`, image, '--disable-config-file', '--disable-config-env', 'server', 'start-dev', '--ip', '0.0.0.0', '--db-filename', '/recovery/temporal.db', '--headless');
+    const address = (await docker('port', name, '7233/tcp')).stdout.trim(); assert.match(address, /^127\.0\.0\.1:\d+$/);
+    const deadline = Date.now() + 20_000;
+    while (true) {
+      try { const connection = await Connection.connect({ address, connectTimeout: 1000 }); connections.push(connection); return { address, connection }; }
+      catch (error) { if (Date.now() > deadline) throw error; await new Promise(resolve => setTimeout(resolve, 200)); }
+    }
+  }
+  try {
+    const original = await start(source);
+    const sourceClient = new Client({ connection: original.connection, namespace: 'default' });
+    const workflow = await sourceClient.workflow.start('prepareDeliverable', { taskQueue: 'coform-delivery-v1', workflowId: 'original-uncertain-execution', args: [{ workItemId: 'work-before-backup', expectedRevision: 1 }] });
+    const sourceRun = (await workflow.describe()).runId;
+    await original.connection.close(); connections.splice(connections.indexOf(original.connection), 1);
+    await docker('stop', '--time', '10', names[0]!);
+    await cp(source, restored, { recursive: true, errorOnExist: true, force: false });
+    const replacement = await start(restored);
+    const retained = new Client({ connection: replacement.connection, namespace: 'default' }).workflow.getHandle('original-uncertain-execution', sourceRun);
+    assert.equal((await retained.describe()).runId, sourceRun);
+    const history = await retained.fetchHistory();
+    assert.equal(history.events?.filter((event: { activityTaskScheduledEventAttributes?: unknown }) => event.activityTaskScheduledEventAttributes).length, 0, 'No worker executes restored history');
+    const generationId = randomUUID();
+    const binding = { address: replacement.address, previousNamespace: 'default', namespace: `coform-recovery-${generationId}`, generationId, operationId: randomUUID(), planDigest: 'a'.repeat(64) };
+    await assert.rejects(prepareRestoredTemporalNamespace(binding, limits(), { inspectOnly: true }));
+    const prepared = await prepareRestoredTemporalNamespace(binding, limits());
+    assert.deepEqual(await prepareRestoredTemporalNamespace(binding, limits(), { inspectOnly: true }), prepared);
+    await assert.rejects(prepareRestoredTemporalNamespace({ ...binding, planDigest: 'b'.repeat(64) }, limits()), /immutable recovery plan/);
+    await assert.rejects(prepareRestoredTemporalNamespace({ ...binding, address: 'temporal.example.test:7233' }, limits()));
+    await assert.rejects(prepareRestoredTemporalNamespace(binding, { ...limits(), deadline: 0 }), /deadline/);
+    await assert.rejects(prepareRestoredTemporalNamespace(binding, { ...limits(), signal: AbortSignal.abort() }));
+    const next = new Client({ connection: replacement.connection, namespace: binding.namespace });
+    await next.workflow.start('prepareDeliverable', { taskQueue: 'coform-delivery-v1', workflowId: 'unexpected-before-activation', args: [] });
+    // Visibility indexing is asynchronous. Wait within the same bounded rehearsal.
+    const deadline = Date.now() + 10_000;
+    while ((await replacement.connection.workflowService.countWorkflowExecutions({ namespace: binding.namespace })).count?.toString() === '0' && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 50));
+    await assert.rejects(prepareRestoredTemporalNamespace(binding, limits()), /already contains execution/);
+    assert.equal((await retained.describe()).runId, sourceRun, 'No old workflow is reset or rewritten');
+  } finally {
+    for (const connection of connections) await connection.close();
+    for (const name of names) await docker('rm', '--force', name).catch(() => {});
+    await rm(base, { recursive: true, force: true });
+  }
+});

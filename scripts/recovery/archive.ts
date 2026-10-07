@@ -42,10 +42,11 @@ export const RecoveryConfigurationSchema = z.strictObject({
 });
 export type RecoveryConfiguration = z.infer<typeof RecoveryConfigurationSchema>;
 
-const entrySchema = z.strictObject({
+export const RecoveryInventoryEntrySchema = z.strictObject({
   path: z.string().min(1).max(8192).refine(value => !isAbsolute(value) && !value.split('/').some(part => !part || part === '.' || part === '..') && !value.includes('\\') && !/[\x00-\x1f]/.test(value)),
   type: z.enum(['file', 'directory']), mode: z.number().int().min(0).max(0o777), size: z.number().int().nonnegative(), sha256: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
 });
+const entrySchema = RecoveryInventoryEntrySchema;
 type Entry = z.infer<typeof entrySchema>;
 const manifestSchema = z.strictObject({
   format: z.literal('coform-offline-archive@1'), archiveId: z.string().uuid(), createdAt: z.string().datetime(),
@@ -155,6 +156,13 @@ async function inventory(config: RecoveryConfiguration, deadline: number, copyRo
   }
   for (const root of [...config.roots].sort((a, b) => a.id.localeCompare(b.id))) await walk(root.path, `roots/${root.id}`);
   return entries;
+}
+
+/** Read-only complete inventory for a separately reviewed source-progression plan.
+ * Call only after stopped-writer checks; lifecycle retirement is proved later. */
+export async function captureSourceInventory(configuration: RecoveryConfiguration): Promise<Entry[]> {
+  const config = RecoveryConfigurationSchema.parse(configuration);
+  return inventory(config, Date.now() + config.limits.timeoutMs);
 }
 
 /** Check actual worker configs so a repository or journal outside declared roots cannot disappear. */

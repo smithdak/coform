@@ -12,14 +12,23 @@ import { digest, scopeDigest, syncDirectory } from '../../packages/delivery/src/
 import { createRestoreBindingAuthority, createRetiredTarget, gitRestoreAuthorityPath, gitRetirementPath, isRecoveryPublicationTemporary, readPrivateRecoveryRecord, recoverInterruptedRecoveryPublication, RestoreBindingAuthoritySchema, RetiredTargetSchema, stagingPhysicalLocation, stagingRestoreAuthorityPath, stagingRetirementPath, writeImmutableRecoveryRecord } from '../../packages/delivery/src/restore-authority.js';
 import { EngineeringWorkerConfigSchema } from '../../apps/engineering-worker/src/config.js';
 import { DeliveryWorkerConfigSchema } from '../../apps/delivery-worker/src/config.js';
-import { canonical, verifyArchive } from './archive.js';
+import { assertRetiredGeneration, InstallationBindingSchema } from '../../packages/installation/src/index.js';
+import { canonical, RecoveryInventoryEntrySchema, verifyArchive } from './archive.js';
 import type { RecoveryConfiguration } from './archive.js';
+
+export const SourceProgressionReviewSchema = z.strictObject({
+  version: z.literal(1), operationId: z.string().uuid(), activationPlanDigest: z.string().regex(/^[a-f0-9]{64}$/),
+  archiveDigest: z.string().regex(/^[a-f0-9]{64}$/), binding: InstallationBindingSchema,
+  inventory: z.array(RecoveryInventoryEntrySchema).min(1).max(1_000_000), inventoryDigest: z.string().regex(/^[a-f0-9]{64}$/),
+});
+export type SourceProgressionReview = z.infer<typeof SourceProgressionReviewSchema>;
 
 const planSchema = z.strictObject({
   format: z.literal('coform-offline-cutover@1'), archiveDigest: z.string().regex(/^[a-f0-9]{64}$/), archiveId: z.string().uuid(), staged: z.string(),
   targets: z.array(z.strictObject({ lockPath: z.string(), fencePath: z.string(), authorityPath: z.string(), fence: RetiredTargetSchema, authority: RestoreBindingAuthoritySchema })).max(200),
   activation: z.strictObject({ format: z.literal('coform-target-cutover-committed@1'), archiveDigest: z.string(), archiveId: z.string(), staged: z.string(), authorizedAt: z.string(), operatorUid: z.number(), installationActivation: z.literal('pending') }),
   fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+  sourceReview: SourceProgressionReviewSchema.optional(),
 });
 type Plan = z.infer<typeof planSchema>;
 const within = (parent: string, path: string) => path === parent || path.startsWith(parent + '/');
@@ -64,9 +73,19 @@ async function withLocks<T>(paths: string[], action: (assertHeld: () => void, ho
 }
 
 /** Operator-only data-target authorization. Does not activate API, Temporal or provider workers. */
-export async function authorizeOfflineTargets(input: { archive: string; manifestSha256: string; staged: string; quiesced: boolean; checkQuiescence: (configuration: RecoveryConfiguration) => Promise<void>; afterRetirement?: (holderPids: number[]) => Promise<void> }): Promise<{ targets: number; planFingerprint: string; installationActivation: 'pending' }> {
+export async function authorizeOfflineTargets(input: { archive: string; manifestSha256: string; staged: string; quiesced: boolean; checkQuiescence: (configuration: RecoveryConfiguration) => Promise<void>; sourceReview?: SourceProgressionReview; afterRetirement?: (holderPids: number[]) => Promise<void> }): Promise<{ targets: number; planFingerprint: string; installationActivation: 'pending' }> {
   ensure(input.quiesced, 'Offline target cutover requires explicit stopped-writer attestation');
   const manifest = await verifyArchive(input.archive, input.manifestSha256); await canonical(input.staged, true);
+  const sourceReview = input.sourceReview ? SourceProgressionReviewSchema.parse(input.sourceReview) : undefined;
+  async function retiredSource() {
+    if (!sourceReview) return;
+    ensure(sourceReview.archiveDigest === input.manifestSha256 && JSON.stringify(sourceReview.binding) === JSON.stringify(manifest.configuration.lifecycle?.binding) && digest(JSON.stringify(sourceReview.inventory)) === sourceReview.inventoryDigest, 'Source progression review differs from the original installation and archive');
+    const names = new Set(sourceReview.inventory.map(entry => entry.path));
+    ensure(names.size === sourceReview.inventory.length && manifest.configuration.roots.every(root => names.has(`roots/${root.id}`)), 'Reviewed source inventory omits a captured root or duplicates state');
+    for (const entry of sourceReview.inventory) ensure(manifest.configuration.roots.some(root => within(`roots/${root.id}`, entry.path)), 'Reviewed source inventory contains an unknown root');
+    await assertRetiredGeneration(sourceReview.binding, { version: 1, operationId: sourceReview.operationId, evidenceDigest: sourceReview.activationPlanDigest });
+  }
+  await retiredSource();
   const stagedInfo = await lstat(input.staged); ensure(stagedInfo.uid === process.getuid?.() && (stagedInfo.mode & 0o077) === 0, 'Staged restore must remain private to its operator');
   const marker = JSON.parse(await readFile(join(input.staged, 'RESTORE-NOT-ACTIVATED.json'), 'utf8')) as { archiveId?: string; manifestSha256?: string };
   ensure(marker.archiveId === manifest.archiveId && marker.manifestSha256 === input.manifestSha256, 'Staged restore belongs to another archive');
@@ -83,6 +102,7 @@ export async function authorizeOfflineTargets(input: { archive: string; manifest
   if (prior) {
     plan = planSchema.parse(JSON.parse(prior.toString('utf8'))); const { fingerprint, ...payload } = plan;
     ensure(digest(JSON.stringify(payload)) === fingerprint && plan.archiveDigest === input.manifestSha256 && plan.archiveId === manifest.archiveId && plan.staged === input.staged, 'Existing cutover plan has changed');
+    ensure(JSON.stringify(plan.sourceReview) === JSON.stringify(sourceReview), 'Retry requires the exact reviewed source-progression decision');
   } else {
     await input.checkQuiescence(manifest.configuration);
     const targets: Plan['targets'] = []; const seen = new Set<string>(); const now = new Date().toISOString(); const operatorUid = process.getuid!();
@@ -141,13 +161,14 @@ export async function authorizeOfflineTargets(input: { archive: string; manifest
       targets.push({ lockPath: join(worker.dataRoot, 'locks', `${digest(`${scopeDigest(binding.scope)}:${binding.id}`)}.lock`), fencePath, authorityPath: stagingRestoreAuthorityPath(target.location.rootPath), fence, authority });
     }
     ensure(targets.length > 0, 'This archive contains no supported Git or staging targets');
-    const payload = { format: 'coform-offline-cutover@1' as const, archiveDigest: input.manifestSha256, archiveId: manifest.archiveId, staged: input.staged, targets, activation };
+    const payload = { format: 'coform-offline-cutover@1' as const, archiveDigest: input.manifestSha256, archiveId: manifest.archiveId, staged: input.staged, targets, activation, ...(sourceReview ? { sourceReview } : {}) };
     plan = { ...payload, fingerprint: digest(JSON.stringify(payload)) };
     await writeImmutableRecoveryRecord(planPath, plan);
   }
   for (const target of plan.targets) { await recoverInterruptedRecoveryPublication(target.fencePath); await recoverInterruptedRecoveryPublication(target.authorityPath); }
   await recoverInterruptedRecoveryPublication(join(input.staged, 'DATA-TARGETS-AUTHORIZED.json'));
   async function unchanged() {
+    await retiredSource();
     const sourceAllowed = new Set(plan.targets.flatMap(target => [target.fencePath, target.lockPath]));
     const targetAllowed = new Set(plan.targets.map(target => target.authorityPath));
     const sourceExpected = new Set<string>(), targetExpected = new Set<string>();
@@ -155,9 +176,20 @@ export async function authorizeOfflineTargets(input: { archive: string; manifest
       if (entry.path === 'postgres.dump') continue;
       const root = manifest.configuration.roots.find(root => within(`roots/${root.id}`, entry.path)); ensure(root, 'Archive entry has no source root');
       const source = join(root.path, relative(`roots/${root.id}`, entry.path)); const target = join(input.staged, entry.path);
-      sourceExpected.add(source); targetExpected.add(target);
-      await canonical(source, entry.type === 'directory'); await canonical(target, entry.type === 'directory');
-      if (entry.type === 'file') ensure(await hashFile(source, entry.size) === entry.sha256 && await hashFile(target, entry.size) === entry.sha256, 'Original or restored bytes changed after the offline snapshot');
+      targetExpected.add(target);
+      await canonical(target, entry.type === 'directory');
+      if (entry.type === 'file') ensure(await hashFile(target, entry.size) === entry.sha256, 'Original or restored bytes changed after the offline snapshot');
+      if (!sourceReview) {
+        sourceExpected.add(source); await canonical(source, entry.type === 'directory');
+        if (entry.type === 'file') ensure(await hashFile(source, entry.size) === entry.sha256, 'Original or restored bytes changed after the offline snapshot');
+      }
+    }
+    for (const entry of sourceReview?.inventory ?? []) {
+      const root = manifest.configuration.roots.find(root => within(`roots/${root.id}`, entry.path))!;
+      const source = join(root.path, relative(`roots/${root.id}`, entry.path)); sourceExpected.add(source);
+      await canonical(source, entry.type === 'directory');
+      ensure(((await lstat(source)).mode & 0o777) === entry.mode, 'Reviewed source permissions changed');
+      if (entry.type === 'file') ensure(await hashFile(source, entry.size) === entry.sha256, 'Current source changed after explicit progression review');
     }
     async function extras(path: string, expected: Set<string>, allowed: Set<string>) {
       for (const name of await readdir(path)) {
