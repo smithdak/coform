@@ -10,6 +10,8 @@ import { OidcConfigurationSchema } from './auth.js';
 
 const maintenance = process.env['COFORM_INSTALLATION_MAINTENANCE'] === 'true';
 const installation = await installationFromEnvironment(process.env, { allowMaintenance: maintenance });
+const artifactStore = createFileBlobStore(resolve(process.env['COFORM_ARTIFACT_DIR'] ?? '../../data/artifacts'));
+await artifactStore.initialize();
 const database = await createDatabase({
   ...(process.env['DATABASE_URL'] ? { url: process.env['DATABASE_URL'] } : {}),
   directory: resolve(process.env['PGLITE_DATA_DIR'] ?? '../../data/coform'),
@@ -23,7 +25,7 @@ if (!Object.keys(tokens).length && !oidc) console.warn('No sign-in configured. C
 const app = await createApp({
   ...(installation ? { installation } : {}),
   database,
-  artifactStore: createFileBlobStore(resolve(process.env['COFORM_ARTIFACT_DIR'] ?? '../../data/artifacts')),
+  artifactStore,
   sessionTokens: tokens as Record<string, string>,
   ...(oidc ? { oidc, seedSample: false } : {}),
   dispatcherBindings: DispatcherBindingsSchema.parse(JSON.parse(process.env['COFORM_DISPATCHER_BINDINGS'] ?? '[]')),

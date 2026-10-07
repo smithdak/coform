@@ -79,7 +79,7 @@ async function ensureChildDirectory(parent: string, segment: string): Promise<st
  * API callers must authorize the artifact before invoking it. The storage root
  * is private installation infrastructure and must not be writable by runners.
  */
-export function createFileBlobStore(root: string): FileBlobStore {
+export function createFileBlobStore(root: string): FileBlobStore & { initialize(): Promise<void> } {
   if (typeof root !== 'string' || root.trim().length === 0) throw new BlobStoreError('UNSAFE_PATH', 'A private blob root is required');
   let rootPath: Promise<string> | undefined;
   const initialize = (): Promise<string> => {
@@ -121,6 +121,7 @@ export function createFileBlobStore(root: string): FileBlobStore {
   };
 
   return {
+    async initialize() { await initialize(); },
     async put(scope, body, mediaType) {
       const segments = scopeSegments(scope);
       if (typeof body !== 'string' || typeof mediaType !== 'string' || !mediaType.trim() || mediaType.length > 256 || /[\r\n]/.test(mediaType)) {

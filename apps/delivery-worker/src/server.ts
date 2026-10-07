@@ -1,4 +1,6 @@
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { syncDirectory } from '@coform/delivery';
 import { guardAsyncMethods, installationFromEnvironment } from '@coform/installation';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { DeliveryWorkerConfigSchema } from './config.js';
@@ -11,6 +13,8 @@ const path = process.env['COFORM_DELIVERY_CONFIG'];
 const token = process.env['COFORM_DELIVERY_SERVICE_TOKEN'];
 if (!path || !token) throw new Error('COFORM_DELIVERY_CONFIG and the dedicated COFORM_DELIVERY_SERVICE_TOKEN are required');
 const config = DeliveryWorkerConfigSchema.parse(JSON.parse(await readFile(path, 'utf8')));
+await mkdir(config.dataRoot, { recursive: true, mode: 0o700 });
+await syncDirectory(dirname(config.dataRoot));
 const apiUrl = process.env['COFORM_API_URL'] ?? 'http://127.0.0.1:3001';
 if (new URL(apiUrl).hostname === config.preview.host) throw new Error('The preview and control plane must use separate cookie hosts');
 const api = guardAsyncMethods(installation, createDeliveryApi({ apiUrl, token, workerId: config.workerId }));

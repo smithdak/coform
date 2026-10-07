@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
-import { chmod, link, mkdir, mkdtemp, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, link, mkdir, mkdtemp, readFile, readdir, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -98,8 +98,8 @@ test('Compose receives the generated private-team identity, exact literal OIDC s
   } finally { await f.clean(); }
 });
 
-test('the generated private-team environment boots the actual API with fresh PostgreSQL, active fencing and no seeded actors or token shortcut', { skip: !process.env['TEST_DATABASE_URL'], timeout: 30_000 }, async () => {
-  const f = await fixture(); const databaseName = `coform_team_launch_${randomUUID().replaceAll('-', '')}`; let administrator: Database | undefined; let observed: Database | undefined; let child: ReturnType<typeof spawn> | undefined;
+test('the generated private-team environment boots the API and runner with empty durable stores, fresh PostgreSQL, active fencing and no seeded token shortcut', { skip: !process.env['TEST_DATABASE_URL'], timeout: 30_000 }, async () => {
+  const f = await fixture(); const databaseName = `coform_team_launch_${randomUUID().replaceAll('-', '')}`; let administrator: Database | undefined; let observed: Database | undefined; let child: ReturnType<typeof spawn> | undefined; let runner: ReturnType<typeof spawn> | undefined;
   try {
     await setupTeam(f.options); const environment = parseEnv(await readFile(join(f.root, '.env'), 'utf8'));
     administrator = await createDatabase({ url: process.env['TEST_DATABASE_URL']! }); await administrator.query(`CREATE DATABASE "${databaseName}"`);
@@ -115,13 +115,26 @@ test('the generated private-team environment boots the actual API with fresh Pos
       if (healthy) break; await new Promise(resolve => setTimeout(resolve, 50));
     }
     assert.equal(healthy, true, 'Actual API must become healthy'); assert.match(output, /postgres/);
+    assert.equal((await stat(join(f.root, 'artifacts'))).mode & 0o777, 0o700);
+    assert.deepEqual(await readdir(join(f.root, 'artifacts')), [], 'Fresh artifact storage exists before any output is published');
+    const runnerProbe = createServer(); await new Promise<void>(resolve => runnerProbe.listen(0, '127.0.0.1', resolve)); const runnerAddress = runnerProbe.address(); assert.ok(runnerAddress && typeof runnerAddress === 'object'); await new Promise<void>(resolve => runnerProbe.close(() => resolve()));
+    const journal = join(f.root, 'runner');
+    runner = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), join(repository, 'apps/runner/src/server.ts')], { cwd: f.root, env: { PATH: process.env['PATH'], ...environment, COFORM_API_URL: origin, COFORM_RUNNER_HOST: '127.0.0.1', COFORM_RUNNER_PORT: String(runnerAddress.port), COFORM_RUNNER_DATA_DIR: journal }, stdio: 'ignore' });
+    let runnerHealthy = false;
+    for (let attempt = 0; attempt < 200; attempt++) {
+      if (runner.exitCode !== null) throw new Error('The isolated runner exited before readiness.');
+      try { runnerHealthy = (await fetch(`http://127.0.0.1:${runnerAddress.port}/health`)).ok; } catch { /* Wait only for the owned fixture. */ }
+      if (runnerHealthy) break; await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    assert.equal(runnerHealthy, true); assert.equal((await stat(journal)).mode & 0o777, 0o700);
+    assert.deepEqual(await readdir(journal), [], 'Fresh journal exists without any provider invocation or fabricated receipt');
     assert.deepEqual(await (await fetch(`${origin}/api/auth/config`)).json(), { oidc: { label: 'Team account' }, localTokensEnabled: false });
     assert.equal((await fetch(`${origin}/api/auth/session`, { method: 'POST', headers: { Origin: settings.webOrigin, 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'not-a-seeded-credential' }) })).status, 401);
     observed = await createDatabase({ url: url.href }); assert.deepEqual((await listEntities<{ id: string; kind: string }>(observed, 'actor')).map(actor => ({ id: actor.id, kind: actor.kind })), [{ id: 'service-worker', kind: 'service' }]); assert.deepEqual(await listEntities(observed, 'engagement'), []); assert.deepEqual(await listEntities(observed, 'membership'), []);
     const guard = (await installationFromEnvironment(environment))!; await retireGeneration(guard.binding, { version: 1, operationId: randomUUID(), evidenceDigest: 'c'.repeat(64) });
-    await new Promise<void>((resolve, reject) => { if (child!.exitCode !== null) return resolve(); const timer = setTimeout(() => reject(new Error('Fenced API did not stop')), 8_000); child!.once('exit', () => { clearTimeout(timer); resolve(); }); });
+    await Promise.all([child, runner].map(process => new Promise<void>((resolve, reject) => { if (process.exitCode !== null) return resolve(); const timer = setTimeout(() => reject(new Error('Fenced service did not stop')), 8_000); process.once('exit', () => { clearTimeout(timer); resolve(); }); })));
   } finally {
-    if (child && child.exitCode === null) { child.kill('SIGTERM'); await new Promise<void>(resolve => { const timer = setTimeout(() => { child!.kill('SIGKILL'); resolve(); }, 5_000); child!.once('exit', () => { clearTimeout(timer); resolve(); }); }); }
+    for (const process of [child, runner]) if (process && process.exitCode === null) { process.kill('SIGTERM'); await new Promise<void>(resolve => { const timer = setTimeout(() => { process.kill('SIGKILL'); resolve(); }, 5_000); process.once('exit', () => { clearTimeout(timer); resolve(); }); }); }
     await observed?.close(); if (administrator) { await administrator.query(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`); await administrator.close(); } await f.clean();
   }
 });

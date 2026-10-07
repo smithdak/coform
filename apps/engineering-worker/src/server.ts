@@ -5,6 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { EngineeringWorkerConfigSchema } from './config.js';
 import { createEngineeringApi } from './api.js';
 import { createEngineeringWorker } from './worker.js';
+import { privateDirectory } from './storage.js';
 
 const installation = await installationFromEnvironment(process.env);
 const configPath = process.env['COFORM_ENGINEERING_CONFIG'];
@@ -12,6 +13,8 @@ const token = process.env['COFORM_ENGINEERING_SERVICE_TOKEN'];
 if (!configPath || !token) throw new Error('COFORM_ENGINEERING_CONFIG and a dedicated COFORM_ENGINEERING_SERVICE_TOKEN are required');
 if (token === process.env['COFORM_SERVICE_TOKEN'] || token === process.env['COFORM_DELIVERY_SERVICE_TOKEN']) throw new Error('Engineering authority must use a separate credential');
 const config = EngineeringWorkerConfigSchema.parse(JSON.parse(await readFile(configPath, 'utf8')));
+await privateDirectory(config.dataRoot);
+await privateDirectory(config.candidateJournalRoot);
 const workerId = `${config.installationId.slice(0, 80)}:${randomUUID()}`;
 const api = guardAsyncMethods(installation, createEngineeringApi({ apiUrl: process.env['COFORM_API_URL'] ?? 'http://127.0.0.1:3001', token, workerId }));
 const providerApiKey = process.env['COFORM_ENGINEERING_OPENAI_API_KEY'];

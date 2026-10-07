@@ -18,6 +18,7 @@ const runtime = key && model ? guardAsyncMethods(installation, createPreparation
 const suggestionRuntime = key && model ? guardAsyncMethods(installation, createDocumentSuggestionRuntime({ apiKey: key, model })) : undefined;
 const participationRuntime = key && model ? guardAsyncMethods(installation, createParticipationRuntime({ apiKey: key, model })) : undefined;
 const journal = new RunJournal(process.env['COFORM_RUNNER_DATA_DIR'] ?? '../../data/runner');
+await journal.initialize();
 const app = new Hono();
 const inputSchema = z.object({ run: z.object({ id: z.string().min(1).max(200), fencingGeneration: z.number().int().positive() }), work: z.object({ id: z.string(), title: z.string(), objective: z.string() }) });
 const shutdown = new AbortController();
