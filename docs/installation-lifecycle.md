@@ -128,11 +128,17 @@ partial temporary is never an authoritative record; foreign hard links are refus
    immutable plan; do not remove retirement records to recover availability.
 
 Only the API may start in a prepared generation with the explicit setting
-`COFORM_INSTALLATION_MAINTENANCE=true`. Its health route is available; browser and
-internal worker requests return 503 until activation. Workers require an active
-generation at startup. Maintenance startup can initialize database schema and
-service metadata, so it is allowed only against the verified isolated replacement
-database, never the installed source.
+`COFORM_INSTALLATION_MAINTENANCE=true`. Only `GET /api/health` is available and
+reports `maintenance: true`, `ready: false`; every other request returns 503
+before authentication or business handlers. This gate remains closed even after
+the generation becomes active. Reopening requires an explicit restart with the
+setting absent or exactly `false`; misspelled boolean values refuse startup.
+Workers require an active generation at startup and stay stopped during upgrade
+checks. Maintenance startup can initialize database schema and service metadata.
+Restore preparation uses only the verified isolated replacement database. An
+active-source maintenance candidate additionally requires the separate reviewed
+upgrade plan, stopped writers and pre-start checkpoint; the flag alone does not
+authorize operating on installed state.
 
 The runtime library supports bounded lineage validation across generations, but
 end-to-end repeated restore generations and hard-loss recovery are not certified.
@@ -153,8 +159,9 @@ their existing durable cancellation and no-repeat behavior.
 These checks prove the lifecycle boundary. Current security/accounting
 reconciliation, generation-specific dispatch and actual PostgreSQL/Temporal
 replacement preparation have separate evidence in [recovery activation](recovery-activation.md).
-The complete offline activation command, configuration publication, full
-interruption matrix and independent operator acceptance remain unfinished. No
+The offline activation command and configuration publication have isolated
+PostgreSQL/Temporal evidence described there. A complete host/operator acceptance
+and the remaining interruption cases are separate release requirements. No
 installed service or application data was restored by these tests. The
 [schema upgrade rehearsal](supported-upgrade.md) covers transaction rollback and
 interrupted migration startup separately from restored-generation activation.

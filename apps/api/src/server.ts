@@ -7,8 +7,9 @@ import { resolve } from 'node:path';
 import { EngineeringConfigurationSchema, DispatcherBindingsSchema, GitHubSourceConfigurationSchema } from '@coform/contracts';
 import { DeliveryConfigurationSchema } from '@coform/delivery';
 import { OidcConfigurationSchema } from './auth.js';
+import { parseMaintenanceSetting } from './maintenance.js';
 
-const maintenance = process.env['COFORM_INSTALLATION_MAINTENANCE'] === 'true';
+const maintenance = parseMaintenanceSetting(process.env['COFORM_INSTALLATION_MAINTENANCE']);
 const installation = await installationFromEnvironment(process.env, { allowMaintenance: maintenance });
 const artifactStore = createFileBlobStore(resolve(process.env['COFORM_ARTIFACT_DIR'] ?? '../../data/artifacts'));
 await artifactStore.initialize();
@@ -23,6 +24,7 @@ if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens) || Object.ent
 const oidc = process.env['COFORM_OIDC_CONFIG'] ? OidcConfigurationSchema.parse(JSON.parse(process.env['COFORM_OIDC_CONFIG'])) : undefined;
 if (!Object.keys(tokens).length && !oidc) console.warn('No sign-in configured. Configure COFORM_OIDC_CONFIG for team sign-in or run local development setup.');
 const app = await createApp({
+  maintenance,
   ...(installation ? { installation } : {}),
   database,
   artifactStore,

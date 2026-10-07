@@ -56,6 +56,7 @@ type EventRow = Row & { sequence: string; body: { type: string; scope: Scope; ag
 
 export type AppOptions = {
   installation?: InstallationGuard;
+  maintenance?: boolean;
   database: Database;
   sessionTokens: Record<string, string>;
   webOrigin: string;
@@ -115,6 +116,7 @@ async function parse<T>(context: ApiContext, schema: z.ZodType<T>, maxBytes = 3_
 }
 
 export async function createApp(options: AppOptions) {
+  if (options.maintenance !== undefined && typeof options.maintenance !== 'boolean') throw new Error('API maintenance mode must be an explicit boolean.');
   await options.installation?.assertStartupAllowed();
   if (options.deliveryServiceToken && options.serviceToken && matchesSecret(options.deliveryServiceToken, options.serviceToken)) throw new Error('Delivery and general service credentials must be distinct.');
   const credentials = [options.serviceToken, options.deliveryServiceToken, options.engineeringServiceToken, options.harness?.token].filter((value): value is string => Boolean(value));
@@ -132,6 +134,7 @@ export async function createApp(options: AppOptions) {
   const app = new Hono<Environment>();
   app.use('*', async (context, next) => {
     context.header('Cache-Control', 'no-store');
+    if (options.maintenance && !(context.req.path === '/api/health' && context.req.method === 'GET')) return context.json({ error: { code: 'INSTALLATION_MAINTENANCE', message: 'Coform is temporarily unavailable during reviewed maintenance.' } }, 503);
     try {
       if (context.req.path === '/api/health' && context.req.method === 'GET') await options.installation?.assertStartupAllowed();
       else await options.installation?.assertActive();
@@ -628,7 +631,7 @@ export async function createApp(options: AppOptions) {
     webOrigin: options.webOrigin, secureCookies: options.secureCookies ?? false, localTokensEnabled: Object.keys(options.sessionTokens).length > 0,
   });
 
-  app.get('/api/health', (context) => context.json({ status: 'healthy', service: 'coform-api' }));
+  app.get('/api/health', (context) => context.json({ status: 'healthy', service: 'coform-api', ...(options.maintenance ? { maintenance: true, ready: false, maintenanceProtocol: 1 } : {}) }));
   app.get('/api/readiness', async (context) => {
     await database.query('SELECT 1');
     return context.json({ database: { status: 'ready', kind: database.kind }, workflow: { status: options.workflowConfigured ? 'configured' : 'unconfigured' }, runner: { status: options.runnerConfigured ? 'configured' : 'unconfigured' }, providers: { status: options.providersConfigured ? 'configured' : 'unconfigured' } });
