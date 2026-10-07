@@ -15,6 +15,7 @@
     "start-engineering-worker.ts",
     "verify-engineering.ts",
     "test-postgres.ts",
+    "verify-browser.ts",
     "preflight.ts",
     "setup-local.ts",
     "local-dispatcher-config.ts",

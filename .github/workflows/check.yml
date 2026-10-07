@@ -2,9 +2,15 @@ name: Check
 on:
   push:
   pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -13,3 +19,54 @@ jobs:
       - run: npm install --global pnpm@11.22.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.3-alpine@sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7
+        env:
+          POSTGRES_USER: coform
+          POSTGRES_PASSWORD: isolated-ci-only
+          POSTGRES_DB: coform
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U coform -d coform"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
+      COFORM_DELIVERY_DOCKER_IMAGE: node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --global pnpm@11.22.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:postgres
+      - run: docker pull "$COFORM_DELIVERY_DOCKER_IMAGE"
+      - run: pnpm --filter @coform/delivery test
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --global pnpm@11.22.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm --filter @coform/web build
+      - run: pnpm test:browser:ci
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure-report
+          path: |
+            playwright-report/
+            test-results/
+            artifacts/release-browser-report.json
+            artifacts/screenshots/
+          retention-days: 7

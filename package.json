@@ -12,6 +12,7 @@
     "typecheck": "turbo run typecheck && tsc --project scripts/tsconfig.engineering.json",
     "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts",
     "test:e2e": "playwright test",
+    "test:browser:ci": "node --import tsx scripts/verify-browser.ts",
     "check": "pnpm typecheck && pnpm test && pnpm build",
     "dev:full": "tsx scripts/with-env.ts turbo run dev --filter=!@coform/delivery-worker --filter=!@coform/engineering-worker --filter=!@coform/harness",
     "preflight": "tsx scripts/preflight.ts",
