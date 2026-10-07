@@ -223,3 +223,30 @@ test('bounds aggregate archive size and declares every component', async () => {
     assert.equal(RecoveryConfigurationSchema.safeParse({ ...value.configuration, roots: [{ ...value.configuration.roots[0], components: ['artifacts'] }] }).success, false);
   } finally { await value.cleanup(); }
 });
+
+test('caller deadline and cancellation shorten archive capture and leave no partial publication', async () => {
+  const value = await fixture();
+  try {
+    let dumps = 0;
+    await assert.rejects(captureArchive({ ...value, limits: { deadline: Date.now() - 1 } }), /time limit/);
+    const controller = new AbortController();
+    value.adapter.checkQuiescence = async () => { controller.abort(new Error('cancel before source inventory')); };
+    value.adapter.dumpDatabase = async () => { dumps++; };
+    await assert.rejects(captureArchive({ ...value, limits: { signal: controller.signal } }), /cancel before source inventory/);
+    assert.equal(dumps, 0);
+    const large = join(value.state, 'artifacts', 'inventory-cancellation'); await mkdir(large);
+    for (let i = 0; i < 200; i++) await writeFile(join(large, `entry-${i}`), 'bounded source entry');
+    const walking = new AbortController(); let cancellation: ReturnType<typeof setTimeout> | undefined;
+    value.adapter.checkQuiescence = async () => { cancellation = setTimeout(() => walking.abort(new Error('cancel during source inventory')), 10); };
+    try { await assert.rejects(captureArchive({ ...value, limits: { signal: walking.signal } }), /cancel during source inventory/); }
+    finally { clearTimeout(cancellation); }
+    assert.equal(dumps, 0, 'Cancellation interrupts the inventory before database capture');
+    const duringCopy = new AbortController();
+    value.adapter.checkQuiescence = async () => {};
+    value.adapter.dumpDatabase = async (_config, destination) => { dumps++; await writeFile(destination, 'PGDMP fixture'); duringCopy.abort(new Error('cancel after copied roots')); };
+    await assert.rejects(captureArchive({ ...value, limits: { deadline: Date.now() + 10_000, signal: duringCopy.signal } }), /cancel after copied roots/);
+    assert.equal(dumps, 1);
+    assert.deepEqual(await readdir(value.base), ['state']);
+    assert.equal(await readFile(join(value.state, 'artifacts/blob'), 'utf8'), value.files['artifacts/blob']);
+  } finally { await value.cleanup(); }
+});

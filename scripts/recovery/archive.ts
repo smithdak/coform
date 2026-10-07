@@ -191,10 +191,12 @@ export async function captureActivationFileInventory(configuration: RecoveryConf
 }
 
 /** Check actual worker configs so a repository or journal outside declared roots cannot disappear. */
-export async function validateBindings(config: RecoveryConfiguration): Promise<void> {
-  if (config.inspection) await import('./inventory.js').then(module => module.validateRecoveryInspection(config));
+export async function validateBindings(config: RecoveryConfiguration, limits: RecoveryInspectionLimits = {}): Promise<void> {
+  const bounded = () => checkTime(limits.deadline ?? Infinity, limits.signal); bounded();
+  if (config.inspection) await import('./inventory.js').then(module => module.validateRecoveryInspection(config, limits));
   const configured = new Set<string>();
   const requirePath = async (path: string, kind?: z.infer<typeof component>) => {
+    bounded();
     absolute.parse(path);
     const mount = config.mounts.find(mount => within(mount.runtimePath, path));
     const hostPath = mount ? join(mount.hostPath, relative(mount.runtimePath, path)) : path;
@@ -202,6 +204,7 @@ export async function validateBindings(config: RecoveryConfiguration): Promise<v
     await canonical(hostPath); configured.add(path);
   };
   for (const root of config.roots) {
+    bounded();
     const configurationOnly = root.components.length === 1 && root.components[0] === 'configuration';
     await canonical(root.path, configurationOnly ? undefined : true);
     const info = await lstat(root.path);
@@ -210,6 +213,7 @@ export async function validateBindings(config: RecoveryConfiguration): Promise<v
     if (info.isFile() && ((info.mode & 0o077) !== 0 || info.uid !== process.getuid?.())) failure('Standalone configuration files must be private and owned by this operator');
   }
   for (const mount of config.mounts) {
+    bounded();
     if (!config.roots.some(root => within(root.path, mount.hostPath))) failure('Runtime mount mapping is outside the inventory');
     await canonical(mount.hostPath, true);
   }
@@ -219,6 +223,7 @@ export async function validateBindings(config: RecoveryConfiguration): Promise<v
   const environment: Record<string, string> = {};
   const environments: Record<string, string | undefined>[] = [];
   for (const file of config.configuration.environment) {
+    bounded();
     const parsed = parseEnv((await readRegular(file, 5_000_000)).toString('utf8'));
     environments.push(parsed); Object.assign(environment, parsed);
   }
@@ -290,37 +295,41 @@ export async function validateBindings(config: RecoveryConfiguration): Promise<v
   }
 }
 
-export async function captureArchive(input: { configuration: unknown; destination: string; sourceRevision: string; quiesced: boolean; adapter: RecoveryAdapter }): Promise<{ archiveId: string; manifestSha256: string; files: number; bytes: number }> {
+export async function captureArchive(input: { configuration: unknown; destination: string; sourceRevision: string; quiesced: boolean; adapter: RecoveryAdapter; limits?: RecoveryInspectionLimits }): Promise<{ archiveId: string; manifestSha256: string; files: number; bytes: number }> {
   if (!input.quiesced) failure('Stop all writers and explicitly attest quiescence before capture');
   const config = RecoveryConfigurationSchema.parse(input.configuration);
+  const deadline = Math.min(Date.now() + config.limits.timeoutMs, input.limits?.deadline ?? Infinity), signal = input.limits?.signal;
+  const limits = { deadline, ...(signal ? { signal } : {}) }; checkTime(deadline, signal);
   if (!/^[a-f0-9]{40,64}$/.test(input.sourceRevision)) failure('Capture requires the exact installed source revision');
   await destinationAbsent(input.destination);
   if (config.roots.some(root => within(root.path, input.destination) || within(input.destination, root.path))) failure('Archive destination overlaps installed data');
-  await validateBindings(config);
-  if (config.inspection) await import('./inventory.js').then(module => module.validateRecoveryInspection(config, {}, { sourceRevision: input.sourceRevision }));
-  const deadline = Date.now() + config.limits.timeoutMs;
+  await validateBindings(config, limits);
+  if (config.inspection) await import('./inventory.js').then(module => module.validateRecoveryInspection(config, limits, { sourceRevision: input.sourceRevision }));
+  checkTime(deadline, signal);
   await input.adapter.checkQuiescence(config);
-  const before = await inventory(config, deadline);
+  const before = await inventory(config, deadline, undefined, signal);
   const temporary = join(dirname(input.destination), `.coform-backup-${randomUUID()}`);
   await mkdir(temporary, { mode: 0o700 });
   try {
     await mkdir(join(temporary, 'roots'), { mode: 0o700 });
-    const copied = await inventory(config, deadline, temporary);
+    const copied = await inventory(config, deadline, temporary, signal);
     if (JSON.stringify(before) !== JSON.stringify(copied)) failure('Installed state changed during capture');
     const databasePath = join(temporary, 'postgres.dump');
     await input.adapter.dumpDatabase(config, databasePath);
+    checkTime(deadline, signal);
     await chmod(databasePath, 0o600);
-    const database = await fileSnapshot(databasePath, config.limits.maxBytes, deadline);
+    const database = await fileSnapshot(databasePath, config.limits.maxBytes, deadline, undefined, undefined, signal);
     const dump = await open(databasePath, constants.O_RDONLY | constants.O_NOFOLLOW);
     try { const header = Buffer.alloc(5); await dump.read(header, 0, 5, 0); if (!header.equals(Buffer.from('PGDMP'))) failure('PostgreSQL dump is not in custom archive format'); } finally { await dump.close(); }
     await input.adapter.verifyDatabaseDump(databasePath);
+    checkTime(deadline, signal);
     await input.adapter.checkQuiescence(config);
     // The fencing authority deliberately is not copied. Recheck its external
     // binding so a concurrent retirement cannot silently produce an active archive.
-    if (config.lifecycle) await validateBindings(config);
-    const after = await inventory(config, deadline);
+    if (config.lifecycle) await validateBindings(config, limits);
+    const after = await inventory(config, deadline, undefined, signal);
     if (JSON.stringify(before) !== JSON.stringify(after)) failure('Installed state changed during database capture');
-    checkTime(deadline);
+    checkTime(deadline, signal);
     const entries = [...copied, { path: 'postgres.dump', type: 'file' as const, mode: 0o600, ...database }];
     const bytes = entries.reduce((total, entry) => total + entry.size, 0);
     if (bytes > config.limits.maxBytes) failure('Combined archive exceeded its byte limit');
@@ -331,6 +340,7 @@ export async function captureArchive(input: { configuration: unknown; destinatio
     await syncDirectory(join(temporary, 'roots')); await syncDirectory(temporary);
     // The private parent must remain under sole operator control during capture.
     await destinationAbsent(input.destination);
+    checkTime(deadline, signal);
     await rename(temporary, input.destination); await syncDirectory(dirname(input.destination));
     return { archiveId: manifest.archiveId, manifestSha256, files: entries.filter(entry => entry.type === 'file').length, bytes };
   } catch (error) { await rm(temporary, { recursive: true, force: true }); throw error; }
