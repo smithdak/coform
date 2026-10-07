@@ -57,6 +57,25 @@ test('sequence allocation, schema changes, unknown tables, corruption and captur
     await assert.rejects(captureUpgradeDatabaseState(database, limits()), /unsupported custom types/); await database.query('DROP TYPE public.candidate_mode');
     await database.query('CREATE FUNCTION public.candidate_behavior() RETURNS int LANGUAGE SQL AS $$ SELECT 1 $$');
     await assert.rejects(captureUpgradeDatabaseState(database, limits()), /unsupported custom objects in pg_proc/); await database.query('DROP FUNCTION public.candidate_behavior()');
+    const beforeComment = await captureUpgradeDatabaseState(database, limits());
+    await database.query("COMMENT ON COLUMN public.entities.body IS 'Retained business provenance'");
+    assert.notEqual(beforeComment.schemaDigest, (await captureUpgradeDatabaseState(database, limits())).schemaDigest);
+    await database.query('COMMENT ON COLUMN public.entities.body IS NULL'); assert.deepEqual(await captureUpgradeDatabaseState(database, limits()), beforeComment);
+    await database.query(`COMMENT ON DATABASE "${name}" IS 'Retained installation provenance'`);
+    assert.notEqual(beforeComment.schemaDigest, (await captureUpgradeDatabaseState(database, limits())).schemaDigest);
+    await database.query(`COMMENT ON DATABASE "${name}" IS NULL`); assert.deepEqual(await captureUpgradeDatabaseState(database, limits()), beforeComment);
+    await database.query('CREATE STATISTICS public.candidate_statistics ON kind,id FROM public.entities');
+    await assert.rejects(captureUpgradeDatabaseState(database, limits()), /unsupported custom objects in pg_statistic_ext/); await database.query('DROP STATISTICS public.candidate_statistics');
+    for (const [mutation, undo] of [
+      ['ALTER TABLE public.entities ALTER COLUMN body SET STORAGE EXTERNAL', 'ALTER TABLE public.entities ALTER COLUMN body SET STORAGE EXTENDED'],
+      ['ALTER TABLE public.entities ALTER COLUMN body SET STATISTICS 100', 'ALTER TABLE public.entities ALTER COLUMN body SET STATISTICS -1'],
+      ['ALTER TABLE public.entities REPLICA IDENTITY FULL', 'ALTER TABLE public.entities REPLICA IDENTITY DEFAULT'],
+      ["ALTER TABLE public.entities ALTER COLUMN body SET COMPRESSION pglz", "ALTER TABLE public.entities ALTER COLUMN body SET COMPRESSION default"],
+      ['ALTER TABLE public.entities ALTER COLUMN body SET (n_distinct=100)', 'ALTER TABLE public.entities ALTER COLUMN body RESET (n_distinct)'],
+    ]) {
+      const original = await captureUpgradeDatabaseState(database, limits()); await database.query(mutation!);
+      assert.notEqual(original.schemaDigest, (await captureUpgradeDatabaseState(database, limits())).schemaDigest); await database.query(undo!);
+    }
     const beforeSettings = await captureUpgradeDatabaseState(database, limits());
     await database.query(`ALTER DATABASE "${name}" SET search_path='pg_catalog'`);
     const changedSettings = await captureUpgradeDatabaseState(database, limits()); assert.notEqual(beforeSettings.schemaDigest, changedSettings.schemaDigest);

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-07T21:26:57.340048+00:00",
+  "scope": "stock PostgreSQL18/schema4 whole-installation operational decommission",
+  "passed": true,
+  "sourceDigestAlgorithm": "SHA256 of each sorted relative path, NUL, and file bytes",
+  "sourceDigest": "8387a089ef3c5eb620126ccc6a4d2d76e91c3973d09cbc58c6855987ebff91ba",
+  "sourceHashes": {
+    "docs/retention-and-decommission.md": "046f560385dd726effe7b7bb2b9613aeae9c60f629ebb3149c93fd867e88241c",
+    "scripts/recovery/disposal-cli.ts": "0df01ea9d76432d4a4eb1f03c9d89d4cf03cee070ba65407e3bdd112276a1e2d",
+    "scripts/recovery/disposal-files.ts": "526951ead9f4edd64e9ff62023462221b53c369fc5a4f52e8f6af944cd5f8e63",
+    "scripts/recovery/disposal-host.ts": "5cb58840283424ed65ebf2e893ef58ecdcc85504c7d45071b17595fd1f1d72eb",
+    "scripts/recovery/disposal-plan.ts": "2b31a7ef6c64965a547ac541a121c7802eef74bfd96aafae204a3f1c4b0bc7f3",
+    "scripts/recovery/disposal-state.ts": "fe5d956ddb3e9211fadbb5213ef36f2b3fb20b5e48fb19c898e6ff6b1e765947",
+    "scripts/recovery/disposal.test.ts": "12c4adcf8ad4b9873971f6d1452b5f0fffd73d415faac8860bc31376cd8d1966",
+    "scripts/recovery/disposal.ts": "5b47a1f65563a80a64472a3c462efd0b8c032a45559cf327ee038ed6119b3b59",
+    "scripts/recovery/postgres-authority.test.ts": "fbe7d0dac9b6f65b46ab196b99e3490148887b960fb112b20f3e3871d084f3d7",
+    "scripts/recovery/postgres-authority.ts": "2646820d11152e3acb97023e827e8084078fba484ea1b595e6874faaf5bfff04",
+    "scripts/release/upgrade-state.test.ts": "70a1d6eb2904f67bc977e0530ab0e659d19808c972a24961769a27c5f8cbd1de",
+    "scripts/release/upgrade-state.ts": "0b62650fe74dc70147547fa489f952aaa04df5aa2418bf13338f59bf550369a3"
+  },
+  "results": {
+    "disposal": {
+      "passed": 5,
+      "skipped": 0,
+      "durationSeconds": 75.05,
+      "command": "node --import tsx --test scripts/recovery/disposal.test.ts"
+    },
+    "stockSqlAuthority": {
+      "passed": 1,
+      "mutations": 12,
+      "command": "node --import tsx --test scripts/recovery/postgres-authority.test.ts"
+    },
+    "upgradeState": {
+      "passed": 2,
+      "command": "node --import tsx --test scripts/release/upgrade-state.test.ts"
+    },
+    "strictRecoveryTypes": "passed",
+    "strictReleaseTypes": "passed",
+    "whitespace": "passed"
+  },
+  "checks": [
+    "Verified retained archive and exact operator plan required before permanent retirement",
+    "Current SQL rows, sequences, settings and native schema fingerprint match reviewed state",
+    "Custom SQL authority not preserved by the archive refuses removal",
+    "Every original-database retry rechecks state even after recorded quarantine intent",
+    "Original PostgreSQL cluster/OID, stopped container ID, file inode/birthtime/bytes remain mandatory",
+    "Interrupted stages resume without adopting recreated databases or source paths",
+    "Archive restores application approval/accounting; old installation credential authority remains retired",
+    "Actual delivered Git HEAD/content and permanent effect tombstone remain intact"
+  ],
+  "cleanup": {
+    "ownedDatabasesRemaining": 0,
+    "ownedServiceContainersRemaining": 0,
+    "sharedPostgresStillRunning": true
+  },
+  "limits": [
+    "Disposable fixtures only; no installed data changed or independent operator acceptance",
+    "Foreign-process /proc inspection injected in disposal fixture; separate recovery tests exercise real process visibility",
+    "Temporal file is opaque fixture data; separate existing recovery tests exercise actual Temporal",
+    "No physical erasure, retained-archive expiry, remote-copy deletion, per-engagement hard purge or native-session decommission",
+    "SQL archive omits custom ownership and privileges; stock authority preflight fails closed",
+    "Synthetic local human decisions and recorded accounting fixture; no live coding-provider call"
+  ]
+}
