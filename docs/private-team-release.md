@@ -173,6 +173,12 @@ engineering/delivery supervisors must also be observed; an API-only health check
 does not establish repeatable recovery. Routine service restart has a separate
 reviewed continuation contract and remains an open implementation slice.
 
+The [production-worker interruption checks](worker-restart-verification.md) and
+[authority/deadline extension](worker-restart-authority.md) retain 12 actual-process
+cases. They verify existing attempt, result, revocation and budget behavior with
+synthetic model transport. These reports do not authorize installed worker replay
+or supply live-provider cancellation and billing acceptance.
+
 Download a [readable engagement export](engagement-export.md) as an authorized
 member, verify its digest and contents, and repeat after a permission change.
 The complete download must reflect current permissions or fail. This JSON copy

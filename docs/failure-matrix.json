@@ -432,6 +432,33 @@
         "artifacts/private-delivery-proxy-report.json",
         "artifacts/private-delivery-proxy-interruption-report.json"
       ]
+    },
+    {
+      "id": "production-worker-causal-restart-authority",
+      "faults": [
+        "SIGKILL before local journal after committed dispatch",
+        "SIGKILL mid provider response",
+        "SIGKILL after local confirmation or API result commit",
+        "workflow worker restarts while a live runner retains invocation",
+        "shared policy/channel revoked and later restored",
+        "original 60-second execution deadline expires after restart"
+      ],
+      "commands": [
+        "pnpm test:worker-restarts",
+        "node --import tsx --test scripts/worker-restarts-extended.test.ts"
+      ],
+      "expect": [
+        "One provider request/result for committed retries; zero calls for pre-journal fixture cases",
+        "Old runner identity and unpublished local result cannot grant a new worker authority",
+        "Same workflow run, attempt, fence and fixed deadlines",
+        "Revocation/restoration cannot revive old shared request",
+        "Expiry releases concurrency while unknown 50 minor hold and consumed allowance remain"
+      ],
+      "boundary": "Requires explicit COFORM_WORKER_RESTART_TEST_DATABASE_URL. Seven-case profile also requires cached pinned Temporal; extension needs only local PostgreSQL. Fetch injection with synthetic credentials is not OS network isolation, paid provider or installed-container restart authorization.",
+      "recordedReports": [
+        "artifacts/worker-restart-report.json",
+        "artifacts/worker-restart-authority-report.json"
+      ]
     }
   ],
   "externalGates": [

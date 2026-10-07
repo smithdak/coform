@@ -331,7 +331,27 @@ It verifies an unused generation namespace and the complete final evidence befor
 writing `ACTIVATION-VERIFIED.json` and activating the successor. Original intents,
 source configurations and historical workflow runs are never rewritten or replayed.
 
-After success, start each installed service under the operator's service manager:
+After success, choose the startup procedure for the reviewed installation profile.
+For the supported private-team **Compose installation**, use the
+[reviewed container launcher](container-recovery-launch.md) for the four core roles:
+API, runner, realtime and workflow. Start and verify API first, then the other
+roles, retaining each exact launch directory and readiness receipt. These records
+are required by the [successor inventory](recovery-successor-inventory.md) and
+second-backup procedure. Do not first run the four host commands below: a host
+process occupying the same endpoint or writable store correctly prevents the
+container launcher from starting that role.
+
+Installed optional engineering and delivery supervisors remain host processes.
+Under their normal service manager, launch only roles present in the accepted plan:
+
+```sh
+/usr/bin/node --import /srv/coform-release/node_modules/tsx/dist/loader.mjs /srv/coform-release/scripts/recovery/activation-cli.ts service --staged /srv/coform-recovery/replacement --service engineering
+/usr/bin/node --import /srv/coform-release/node_modules/tsx/dist/loader.mjs /srv/coform-release/scripts/recovery/activation-cli.ts service --staged /srv/coform-recovery/replacement --service delivery
+```
+
+For a **separately reviewed host-process installation**, the corresponding core
+commands are below. This branch does not produce the container launch records
+required by the supported successor-container inventory:
 
 ```sh
 /usr/bin/node --import /srv/coform-release/node_modules/tsx/dist/loader.mjs /srv/coform-release/scripts/recovery/activation-cli.ts service --staged /srv/coform-recovery/replacement --service api
@@ -340,8 +360,8 @@ After success, start each installed service under the operator's service manager
 /usr/bin/node --import /srv/coform-release/node_modules/tsx/dist/loader.mjs /srv/coform-release/scripts/recovery/activation-cli.ts service --staged /srv/coform-recovery/replacement --service workflow
 ```
 
-Use the same command with `engineering`, `delivery`, or `harness` only when present
-in the accepted plan. Each command stays in the foreground and runs the exact
+Use the same host command with `harness` only when present in the accepted plan.
+Each host command stays in the foreground and runs the exact
 reviewed entrypoint with its private environment; it does not source the old `.env`
 or inherit ambient credentials. It rechecks active authority, release/runtime bytes
 and all published configuration first. The service itself performs its production

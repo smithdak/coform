@@ -163,6 +163,14 @@
           "progress": "Fresh generated identities and current engineering registration/journal drive first delivery preparation and reviewed publication. Eight signed-OIDC PostgreSQL setup checks pass; real API accepts emitted configuration. Separate HTTPS preview hostname, generated technical verifier and minimal API/worker credentials are pinned.",
           "limits": "Original Compose inventory and representative issue-tracker/static-staging profile only; existing delivery registrations are refused. No paid provider, installed configuration change or business acceptance. Actual TLS preview path has separate synthetic-account evidence.",
           "completedCommit": "5fc6c8e"
+        },
+        {
+          "id": "M1.7",
+          "title": "Fresh scoped document and shared-response provider registration",
+          "status": "in_progress",
+          "owner": "real_engineering",
+          "progress": "Fresh-operator audit found the engagement walkthrough requires document agents before any supported document-runtime setup. Implement reviewed first registration with a nonsecret API declaration, runner-only key, exact scope/model/reservation bindings and unchanged human budget/participation decisions.",
+          "limits": "No account access, paid conformance, installation mutation or budget increase is implied. Preserve legacy registrations and immutable old attempts."
         }
       ]
     },
@@ -335,7 +343,7 @@
           "status": "in_progress",
           "owner": "installation_recovery",
           "implementationCommit": "74ca0b3",
-          "progress": "Reviewed exact old/new image checkpoints, maintenance candidate, explicit review-only promotion overlays and unchanged-state restore bridge are implemented at74ca0b3. The607.256-second d858b87 successor rehearsal additionally starts all four restored original-image core services and verifies a second archive. Installed promotion/reopening remains unverified.",
+          "progress": "Reviewed exact old/new image checkpoints, maintenance candidate, explicit review-only promotion overlays and unchanged-state restore bridge are implemented at74ca0b3. The607.256-second d858b87 successor rehearsal additionally starts all four restored original-image core services and verifies a second archive. Installed promotion/reopening remains unverified. A disposable manual promotion/reopening development rehearsal additionally passed 352.44 seconds with all four new-image core services and a verified archive; stricter full-state/execution-policy and cleanup checks await their final measured run.",
           "limits": "Schema4-to-schema4 only with byte-identical migrations and reviewed entity/configuration compatibility. Historical opaque authority/hold rows prove unchanged preservation, not budget-domain conformance. UID/GID1000 image fixture injects foreign /proc inspection. No full installed upgrade or independent operator acceptance yet."
         },
         {
@@ -372,7 +380,7 @@
           "title": "Reviewed routine service restart and lost-start-response observation",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "progress": "Design append-only restart epochs for exact owned containers and current activation. Observe ambiguous initial start without reissuing Docker start; readiness must belong to the new process epoch. Audit and rehearse runner/workflow journal, dispatcher and fixed-deadline behavior before enabling their restart roles.",
+          "progress": "Append-only API/realtime epochs and focused Docker checks are implemented and independently reviewed. Combined rehearsal found that required image verification evicts retained Docker startup events; reconciliation stayed closed without replay. Bounded pre-effect event guards and a new actual-image rehearsal are in progress. Separate production runner/workflow process evidence now covers 12 cases at c42d749 and b518069.",
           "limits": "Initial launch currently refuses restart. A service crash does not inherently require database restoration. Old runner attempts retain their unknown holds and deadlines rather than being silently reclaimed."
         },
         {
@@ -380,8 +388,18 @@
           "title": "Complete recovered engineering and delivery supervisor inventory and second backup",
           "status": "in_progress",
           "owner": "onboarding_verification",
-          "progress": "Compiled JSON authority and actual process-identity checks pass for both roles. Prepare a positive recovery with real activated supervisors, exact dependency-installed host checkout, restored repository/journals/staging and empty execution queues; include current restored-configuration receipts and second archive.",
+          "progress": "Actual source and activated engineering/delivery supervisors, exact compiled JSON authority, complete target/configuration inventory and a second verified archive passed a 647.7-second development rehearsal. Final combined optional/restart run failed safely in startup-event observation before reaching repeat backup; source-pinned combined verification remains pending.",
           "limits": "Process observer fixtures alone do not certify complete optional-worker recovery. No provider dispatch or business acceptance in this infrastructure rehearsal."
+        },
+        {
+          "id": "M5.9",
+          "title": "Causal production-worker interruption, revocation and deadline preservation",
+          "status": "completed",
+          "owner": "real_engineering",
+          "implementationCommit": "c42d749",
+          "completedCommit": "b518069",
+          "progress": "Seven actual PostgreSQL/Temporal/production-process cases pass in 34.37 seconds; five additional pre-journal, shared revocation and actual 60-second deadline cases pass in 61.343 seconds. All 122/124 respective source hashes were unchanged and independently rechecked. Retry HTTP requests retain exact run/attempt/fence; no repeated model request or result.",
+          "limits": "Fetch-level synthetic Responses transport, no OS network isolation or live account. Existing worker identity/reclaim behavior is unchanged. Unknown charges remain held and unpublished old-worker local results stay fenced. This evidence does not itself enable installed container restart epochs."
         }
       ]
     },
@@ -427,6 +445,14 @@
           "progress": "Authorized reported token/cost coverage, exact human-accepted outcomes, explicit rework and immutable attributed effort corrections/voids are implemented.",
           "completedCommit": "263b63b",
           "limits": "Internal-human acceptance does not certify customer identity. Missing usage/time remains unknown; private/native/infrastructure costs are excluded. Real provider billing remains unverified."
+        },
+        {
+          "id": "M6.5",
+          "title": "OIDC operator provider-charge reconciliation with current source authority",
+          "status": "in_progress",
+          "owner": "onboarding_verification",
+          "progress": "Fresh-team guide has no usable settlement workflow; old helper requires seed-token login. Add a bounded permission-filtered reservation projection, current-source checks on receipt submission and replay, and an explicit admin review form under Agents & execution.",
+          "limits": "Private harness and inaccessible original sources stay closed. Unknown holds remain reserved until a valid explicit receipt; no inferred free usage or automatic settlement."
         }
       ]
     },
@@ -457,7 +483,7 @@
           "title": "Representative engagement and full applicable failure matrix",
           "status": "in_progress",
           "owner": "real_engineering",
-          "progress": "Executable failure map now includes18 groups, adding exact recovered core launch, PostgreSQL/container identity continuity, interrupted inventory refresh and second verified archive, plus private HTTPS staging and interruption cleanup. Optional-worker recovery, ordinary restart epochs, latest installed candidate and independent/live-account checks remain separate evidence gates."
+          "progress": "Executable failure map includes 19 groups, now adding 12 causal production-worker crash, pre-journal, current authority and real deadline checks. Core recovery, repeat backup, physical delivery and HTTPS staging retain their separate evidence. Final optional/restart, installed-candidate and independent/live-account gates remain open."
         },
         {
           "id": "M7.3",
@@ -1249,6 +1275,36 @@
         "Old history isolation and immutable new namespace authority remain enforced"
       ],
       "limits": "Targeted equivalent-duration construction after the dated core successor report; not a repeated full installed recovery."
+    },
+    {
+      "scope": "Production worker causal restart and authority preservation",
+      "commit": "b518069",
+      "result": "Seven causal cases pass in 34.37s; five authority/actual-deadline cases pass in 61.343s; strict types and independent source rehash pass",
+      "procedure": "docs/worker-restart-authority.md",
+      "artifacts": [
+        "artifacts/worker-restart-report.json",
+        "artifacts/worker-restart-authority-report.json"
+      ],
+      "checks": [
+        "Actual SIGKILL at pre-journal, mid-invocation, locally confirmed and API-committed boundaries",
+        "Document/shared new-worker refusal, retained result cardinality and exact unknown charges/deadlines",
+        "Actual Temporal retry HTTP payloads preserve run/attempt/fence and produce one model request",
+        "Public policy/channel revocation and restored access cannot revive old job",
+        "Real 60-second expiry releases slot 180ms after original deadline while retaining 50 minor unknown hold and consumed allowance",
+        "All 122/124 measured source hashes unchanged; owned cleanup passed"
+      ],
+      "limits": "Synthetic local fetch transport and actors, not OS network sandbox, live provider or installed restart authority. Earlier source-change run is retained as failed evidence."
+    },
+    {
+      "scope": "Fresh delivery/recovery CI integration timeout",
+      "commit": "c29f373",
+      "result": "Check, browser and packaging passed; integration cancelled at 20-minute job bound during duplicate Chromium apt downloads",
+      "url": "https://github.com/smithdak/coform/actions/runs/37697991665",
+      "checks": [
+        "Failure log shows slow Ubuntu mirror downloads after delivery effects passed",
+        "c42d749 moves HTTPS staging checks to the existing browser job and adds actual worker crash checks to integration"
+      ],
+      "limits": "This is a failed integrated checkpoint. Replacement CI 37700177431 is running; last all-green checkpoint remains db6cb85."
     }
   ]
 }

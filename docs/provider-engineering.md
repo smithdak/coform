@@ -50,6 +50,16 @@ inventory, and start the host engineering supervisor from the same exact checkou
    repository effect lock must be private paths outside the repository. The tool
    inspects committed bytes without checkout, filters, hooks or branch writes.
 
+For the initial application profile, review the
+[representative issue tracker](../examples/issue-tracker) and the
+[delivery prerequisites](provider-delivery.md#check-the-prerequisites) **before
+preparing this registration or authorizing its account probe**. The repository's
+committed `build.mjs` must copy `src/index.html`, `src/client.js` and `src/site.css`
+into `COFORM_OUTPUT_DIR`. Allow the provider to edit those source files and protect
+the builder, as shown below. Setup does not copy or commit the example. A runtime
+registered for different paths cannot modify these build inputs; correcting an
+installed registration requires a separate reviewed configuration merge.
+
 This tool is deliberately limited to **first engineering registration**. It
 refuses an inspected API that already has engineering configuration or a service
 credential, including registrations in another engagement. Updating existing
@@ -94,8 +104,8 @@ are read and checked from the inventory. Substitute every `ACTUAL_*` value:
     "effectLockPath": "/private/team-engineering/locks/repository.lock",
     "pathPolicy": {
       "version": "application-files@1",
-      "allowedPaths": ["index.html", "app.js", "style.css"],
-      "protectedPaths": ["verification"]
+      "allowedPaths": ["src/index.html", "src/client.js", "src/site.css"],
+      "protectedPaths": ["build.mjs", "verification"]
     }
   },
   "runtimeId": "runtime-first-openai",
