@@ -376,6 +376,62 @@
         "artifacts/disposal-verification.json",
         "artifacts/private-storage-rehearsal.json"
       ]
+    },
+    {
+      "id": "recovered-core-launch-and-repeat-backup",
+      "faults": [
+        "wrong launch acceptance or changed physical mount",
+        "interrupted container creation",
+        "replacement container or unrecorded restart",
+        "replacement PostgreSQL container/image on retained database files",
+        "active writer during backup",
+        "interrupted successor inventory refresh"
+      ],
+      "commands": [
+        "node --import tsx --test scripts/release/upgrade-successor.test.ts",
+        "node --import tsx --test scripts/recovery/inventory-successor-postgres.test.ts"
+      ],
+      "expect": [
+        "exact original image under separately attested new active generation",
+        "never-started continuation cannot replay prior execution",
+        "valid unknown money hold and original attempt/deadline retained",
+        "current original PostgreSQL/container authority required",
+        "all four core services included and old credentials/generation refused",
+        "complete explicit refresh repairs interrupted publication",
+        "stopped recovered services produce a second verified and staged archive"
+      ],
+      "boundary": "Actual image fixture requires both verified upgrade package paths, UID/GID1000, cached PostgreSQL/Temporal and local Docker. Foreign /proc visibility is injected; optional workers absent. Second archive is staged, not activated into a second generation. Ordinary restart epochs and independent installed acceptance remain separate.",
+      "recordedReports": [
+        "artifacts/container-successor-verification.json"
+      ]
+    },
+    {
+      "id": "private-https-staging-and-interruption",
+      "faults": [
+        "loopback preview URL presented to a remote team",
+        "unexpected preview hostname",
+        "workspace session sent to candidate content",
+        "membership revoked after preview opens",
+        "SIGTERM after owned proxy start"
+      ],
+      "commands": [
+        "pnpm test:delivery-setup",
+        "pnpm verify:delivery-proxy",
+        "pnpm test:delivery-proxy-interruption"
+      ],
+      "expect": [
+        "explicit separate HTTPS origin and strict current registration",
+        "secure host-only preview cookie with no workspace-cookie transmission",
+        "exact staged assets and no caching",
+        "current revocation denies existing cookies and ticket reopening",
+        "signal waits for startup and removes exact owned proxy/schema/private files"
+      ],
+      "boundary": "Actual disposable PostgreSQL/Git/build/staging/Nginx/Chromium. Requires TEST_DATABASE_URL, cached build/browser/Nginx images and local Chromium. Setup requires COFORM_DELIVERY_SETUP_TEST_DATABASE_URL. Synthetic actors and engineering; self-signed loopback TLS. No installed DNS/certificate/perimeter or independent acceptance.",
+      "recordedReports": [
+        "artifacts/delivery-setup-verification.json",
+        "artifacts/private-delivery-proxy-report.json",
+        "artifacts/private-delivery-proxy-interruption-report.json"
+      ]
     }
   ],
   "externalGates": [

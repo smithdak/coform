@@ -158,10 +158,11 @@
         {
           "id": "M1.6",
           "title": "Seed-free delivery registration and protected staging setup",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "real_engineering",
-          "progress": "Existing delivery setup uses sample fixture identities. Prepare first delivery configuration from current generated scope and observed engineering registration/journal, exact repository and protected staging profile, without fabricating human requirement/integration/release decisions.",
-          "limits": "No installed mutation, paid provider or external deployment authorized by preparation. Existing registration merges require separate review."
+          "progress": "Fresh generated identities and current engineering registration/journal drive first delivery preparation and reviewed publication. Eight signed-OIDC PostgreSQL setup checks pass; real API accepts emitted configuration. Separate HTTPS preview hostname, generated technical verifier and minimal API/worker credentials are pinned.",
+          "limits": "Original Compose inventory and representative issue-tracker/static-staging profile only; existing delivery registrations are refused. No paid provider, installed configuration change or business acceptance. Actual TLS preview path has separate synthetic-account evidence.",
+          "completedCommit": "5fc6c8e"
         }
       ]
     },
@@ -295,7 +296,7 @@
           "title": "Health-checked release, supported recovery and exact customer review",
           "status": "in_progress",
           "owner": "root and real_engineering",
-          "progress": "Exact protected staging bytes, health/integrity receipts, lost-settlement observation and authority revocation pass the real physical delivery rehearsal at a287406. Scoped customer review decision and independent acceptance remain pending."
+          "progress": "Exact staging/health/integrity and lost-settlement recovery pass a287406. Fresh-team delivery and dedicated HTTPS staging proxy5fc6c8e pass setup, desktop/mobile, exact asset, cookie, accessibility, revocation and interrupted cleanup checks. Scoped customer decision and independent installed acceptance remain pending."
         }
       ]
     },
@@ -334,7 +335,7 @@
           "status": "in_progress",
           "owner": "installation_recovery",
           "implementationCommit": "74ca0b3",
-          "progress": "Reviewed exact old/new application image plan, stopped-source archive, maintenance candidate, immutable health/stop receipts, explicit review-only promotion overlays and complete unchanged-state restore proof are implemented at 74ca0b3. Actual PostgreSQL/Temporal pair rehearsal passes locally; a final 302.0-second working-tree-source report records all 300 measured file hashes unchanged during its run. Actual restored original-image successor startup and installed promotion/reopening remain in progress.",
+          "progress": "Reviewed exact old/new image checkpoints, maintenance candidate, explicit review-only promotion overlays and unchanged-state restore bridge are implemented at74ca0b3. The607.256-second d858b87 successor rehearsal additionally starts all four restored original-image core services and verifies a second archive. Installed promotion/reopening remains unverified.",
           "limits": "Schema4-to-schema4 only with byte-identical migrations and reviewed entity/configuration compatibility. Historical opaque authority/hold rows prove unchanged preservation, not budget-domain conformance. UID/GID1000 image fixture injects foreign /proc inspection. No full installed upgrade or independent operator acceptance yet."
         },
         {
@@ -360,10 +361,27 @@
         {
           "id": "M5.6",
           "title": "Verified container successor launch after recovery activation",
+          "status": "completed",
+          "owner": "installation_recovery",
+          "progress": "Reviewed exact-image initial launch of all four core services, explicit never-started continuation, original PostgreSQL identity continuity, current successor inventory, interrupted refresh repair and second verified archive passed together in607.256 seconds. All309 measured files remained unchanged and independently matched before commit.",
+          "limits": "Original4e04280 and candidate0ce20ca images; measured working-tree tooling explicitly mapped to baseline commit. Foreign-host process visibility injected; optional workers absent. Second archive verified/staged, not activated into another generation. Routine restart and full optional-worker rehearsal remain M5.7/M5.8; independent installed acceptance remains open.",
+          "completedCommit": "d858b87"
+        },
+        {
+          "id": "M5.7",
+          "title": "Reviewed routine service restart and lost-start-response observation",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "progress": "Same-release activation has a host-runtime launch contract. The actual original-image successor rehearsal exposed the need for a distinct reviewed image/runtime/configuration launch receipt; implement that without waiving host runtime attestation or old-generation fencing.",
-          "limits": "A raw Docker launch or healthy restored API alone is not the existing host activatedService contract. Installed operator acceptance remains separate."
+          "progress": "Design append-only restart epochs for exact owned containers and current activation. Observe ambiguous initial start without reissuing Docker start; readiness must belong to the new process epoch. Audit and rehearse runner/workflow journal, dispatcher and fixed-deadline behavior before enabling their restart roles.",
+          "limits": "Initial launch currently refuses restart. A service crash does not inherently require database restoration. Old runner attempts retain their unknown holds and deadlines rather than being silently reclaimed."
+        },
+        {
+          "id": "M5.8",
+          "title": "Complete recovered engineering and delivery supervisor inventory and second backup",
+          "status": "in_progress",
+          "owner": "onboarding_verification",
+          "progress": "Compiled JSON authority and actual process-identity checks pass for both roles. Prepare a positive recovery with real activated supervisors, exact dependency-installed host checkout, restored repository/journals/staging and empty execution queues; include current restored-configuration receipts and second archive.",
+          "limits": "Process observer fixtures alone do not certify complete optional-worker recovery. No provider dispatch or business acceptance in this infrastructure rehearsal."
         }
       ]
     },
@@ -439,7 +457,7 @@
           "title": "Representative engagement and full applicable failure matrix",
           "status": "in_progress",
           "owner": "real_engineering",
-          "progress": "Executable failure map now includes 16 groups: HTTPS revocation/startup, application upgrade checkpoint/restore refusal, complete SQL/archive state and reviewed retention/removal join the earlier delivery/scheduling/source failures. Exact-image successor startup, latest installed candidate and independent/live-account checks remain separate evidence gates."
+          "progress": "Executable failure map now includes18 groups, adding exact recovered core launch, PostgreSQL/container identity continuity, interrupted inventory refresh and second verified archive, plus private HTTPS staging and interruption cleanup. Optional-worker recovery, ordinary restart epochs, latest installed candidate and independent/live-account checks remain separate evidence gates."
         },
         {
           "id": "M7.3",
@@ -1160,6 +1178,77 @@
         "Unrelated installation/root identifiers remain unchanged"
       ],
       "limits": "Necessary schema correction for successor inventory; full recovered topology and repeat-backup rehearsal remain in progress."
+    },
+    {
+      "scope": "Fresh storage and provider tooling integrated checkpoint",
+      "commit": "db6cb85",
+      "result": "All four CI jobs passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37695001230",
+      "checks": [
+        "Strict types, tests and production builds",
+        "PostgreSQL integration including fresh provider setup and protocol checks",
+        "Critical, onboarding and HTTPS collaboration browser journeys",
+        "Exact committed image packaging"
+      ],
+      "limits": "No paid provider or installed operator acceptance. Subsequent compiled-host, delivery registration, successor launch/inventory and HTTPS staging slices require their next integrated checkpoint."
+    },
+    {
+      "scope": "All-core restored container launch and repeat backup",
+      "commit": "d858b87",
+      "result": "Actual old/new-image PostgreSQL/Temporal case passed in607.256s,zero skipped; independent root rehash matched all309 measured files",
+      "procedure": "docs/container-recovery-launch.md",
+      "artifact": "artifacts/container-successor-verification.json",
+      "checks": [
+        "Separate exact host checkout and immutable image correspondence",
+        "Current lifecycle, container/mount identities and first-start continuation",
+        "Valid unknown hold, original attempt/deadline and current revocation retained",
+        "All four core services verified and old credentials/generation rejected",
+        "Current original PostgreSQL identity and complete recovered topology",
+        "Interrupted refresh refusal/repair, stopped capture and second verified archive"
+      ],
+      "limits": "Foreign /proc injected and domain identities synthetic. Optional workers absent; second archive staged but no second full activation. Routine restarts, installed cutover and independent acceptance remain separate."
+    },
+    {
+      "scope": "Fresh-team delivery registration",
+      "commit": "5fc6c8e",
+      "result": "Eight actual-PostgreSQL signed-OIDC setup checks passed in9.6s; strict types passed",
+      "procedure": "docs/provider-delivery.md",
+      "artifact": "artifacts/delivery-setup-verification.json",
+      "checks": [
+        "Generated full team scope and current engineering installation/journal",
+        "Exact repository/ref/effect lock and private staging identities",
+        "Generated technical verifier and separate reviewed HTTPS preview origin",
+        "Current/global-registration/lifecycle/source drift refusal",
+        "Published minimal configuration consumed by real API and empty worker queue"
+      ],
+      "limits": "Synthetic identity/engineering and injected container observations. No provider calls, installed mutation or business decisions. Recorded source fingerprint is a dated working-tree checkpoint."
+    },
+    {
+      "scope": "Private HTTPS staging and interruption cleanup",
+      "commit": "5fc6c8e",
+      "result": "Desktop/mobile browser rehearsal passed28.676s; actual SIGTERM cleanup case passed26.354s; strict types and visual inspection passed",
+      "procedure": "docs/private-delivery-proxy.md",
+      "artifact": "artifacts/private-delivery-proxy-report.json",
+      "checks": [
+        "Actual PostgreSQL/API/Git/offline build/protected verification and private staging",
+        "API-issued separate HTTPS origin through pinned Nginx",
+        "Secure HttpOnly preview cookie with no workspace-cookie transmission",
+        "Keyboard persistence/completion, scoped accessibility and exact no-store staged assets",
+        "Public revocation denies existing cookies and ticket reopen",
+        "Signal cleanup independently removes exact owned container/schema/root",
+        "All330 measured browser-rehearsal source hashes unchanged"
+      ],
+      "limits": "Synthetic actors/deterministic engineering and self-signed loopback TLS. No installed proxy, trusted certificate/DNS, live coding provider, customer acceptance or independent operator. Interrupted fixture is a failed browser verification with successful cleanup."
+    },
+    {
+      "scope": "Temporal recovery duration compatibility",
+      "commit": "02eee05",
+      "result": "Two actual namespace cases passed18.9s; engineering/recovery/release types passed",
+      "checks": [
+        "SDK Long duration retains exactly86400 seconds",
+        "Old history isolation and immutable new namespace authority remain enforced"
+      ],
+      "limits": "Targeted equivalent-duration construction after the dated core successor report; not a repeated full installed recovery."
     }
   ]
 }

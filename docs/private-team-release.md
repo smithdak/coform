@@ -98,7 +98,11 @@ operator's issuer, trusted certificate, DNS or network perimeter.
    provider session and usage evidence. Fixture or injected SDK results cannot
    supply the live conformance record. Follow
    [first provider registration](provider-engineering.md)
-   and the [browser application profile](browser-application-profile.md).
+   and the [browser application profile](browser-application-profile.md). Then
+   prepare [first delivery registration](provider-delivery.md) from that installed
+   engineering worker and its exact candidate journal. Review the separate
+   [HTTPS staging origin](private-delivery-proxy.md) before remote teammates open
+   previews; the worker's loopback listener is not a remote browser URL.
 5. Explicitly start bounded engineering. Inspect the immutable context, provider
    attempt, retained checkpoint and Git candidate. Verify useful source changes
    against the selected conditions. Run independent build and protected browser
@@ -161,6 +165,13 @@ must validate before capture and activation. The checkout's `.env` can be captur
 private configuration file root, without traversing `node_modules` or sibling
 symlinks. Keep each effective service configuration and actual Compose mapping
 explicit in the private recovery inventory.
+
+For activated core containers, use the [reviewed image launcher](container-recovery-launch.md)
+and the distinct [successor inventory](recovery-successor-inventory.md). Record a
+second verified archive from the restored installation. All installed optional
+engineering/delivery supervisors must also be observed; an API-only health check
+does not establish repeatable recovery. Routine service restart has a separate
+reviewed continuation contract and remains an open implementation slice.
 
 Download a [readable engagement export](engagement-export.md) as an authorized
 member, verify its digest and contents, and repeat after a permission change.
