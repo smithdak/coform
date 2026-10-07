@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
-import { BudgetProjectionSchema, type ArtifactVersion, type BudgetProjection, type BudgetReservation, type WorkItem } from '@coform/contracts';
+import { BudgetProjectionSchema, BudgetReconciliationSchema, type ArtifactVersion, type BudgetProjection, type BudgetReservation, type ContextBundle, type WorkItem } from '@coform/contracts';
 import { createDatabase, getEntity, listEntities, putEntity, type Database } from '@coform/persistence';
 import { protectedStaticProfileDigest, requiredStaticChecks, type DeliveryConfiguration, type DeliveryJob } from '@coform/delivery';
 import { createApp, type AppOptions } from '../src/app.js';
 import { selectAcceptedRequirement } from './fixtures/requirements.js';
+import { githubFixture, sourceBinding, sourceCommit } from './fixtures/github-source.js';
 import { northstarScope as scope } from '../src/seed.js';
 
 const origin = 'http://localhost:5173';
@@ -197,6 +198,90 @@ test('provider receipts allocate once, preserve other unknown holds, and retain 
   const final = await json<BudgetProjection>(await request('/engagements/eng-northstar/budget/provider-receipts', 'POST', { ...payload, expectedRevision: result.budget.revision, reservationId: second.run.budgetReservationId, observedMinor: 20, receiptRef: 'provider-receipt:fixture:two' }));
   expect(final.budget).toMatchObject({ observedMinor: 620, reservedMinor: 0, unknownUsage: false });
   const next = await work(); expect((await internal('/runs', { workItemId: next.id, expectedRevision: next.revision })).status).toBe(409);
+});
+
+test('reconciliation lists authorized stopped holds and immutable receipts, with explicit unconfirmed execution', async () => {
+  const stopped = await start(); const uncertain = await start();
+  await dispatch(stopped.run); await dispatch(uncertain.run);
+  await json(await internal(`/runs/${stopped.run.id}/checkpoint`, blocked(stopped.run)));
+  const held = (await getEntity<BudgetReservation>(database, 'budget-reservation', uncertain.run.budgetReservationId))!;
+  await putEntity(database, 'budget-reservation', { ...held, status: 'uncertain', moneyStatus: 'unknown' });
+  const response = await request('/engagements/eng-northstar/budget/reconciliation');
+  expect(response.headers.get('cache-control')).toBe('private, no-store');
+  const view = BudgetReconciliationSchema.parse(await json(response));
+  expect(view.total).toBe(2); expect(view.rows.find(row => row.reservationId === stopped.run.budgetReservationId)).toMatchObject({ canRecord: true, heldMinor: 50, observedMinor: null });
+  expect(view.rows.find(row => row.reservationId === held.id)).toMatchObject({ canRecord: false, status: 'uncertain' });
+  const payload = { expectedRevision: view.budgetRevision, reservationId: stopped.run.budgetReservationId, observedMinor: 0, receiptRef: 'provider-confirmed-zero-fixture' };
+  expect((await request('/engagements/eng-northstar/budget/provider-receipts', 'POST', { ...payload, reservationId: held.id })).status).toBe(409);
+  await json(await request('/engagements/eng-northstar/budget/provider-receipts', 'POST', payload));
+  const history = BudgetReconciliationSchema.parse(await json(await request('/engagements/eng-northstar/budget/reconciliation?state=reported')));
+  expect(history.rows).toHaveLength(1); expect(history.rows[0]).toMatchObject({ observedMinor: 0, heldMinor: 0, canRecord: false, receipt: { receiptRef: payload.receiptRef, recordedBy: 'human-alex', observedMinor: 0 } });
+  expect((await projection()).budget).toMatchObject({ unknownUsage: true, reservedMinor: 50, consumedRuntimeSeconds: 240, consumedGenerations: 2 });
+  await login('budget-jordan-token'); expect((await request('/engagements/eng-northstar/budget/reconciliation')).status).toBe(403);
+  expect((await request('/engagements/eng-northstar/budget/provider-receipts', 'POST', payload)).status).toBe(403);
+  await login('budget-morgan-token'); expect((await request('/engagements/eng-northstar/budget/reconciliation')).status).toBe(403);
+});
+
+test('receipt reads and cached command replay retain original source authorization after current work changes', async () => {
+  const first = await start(); await dispatch(first.run);
+  await json(await internal(`/runs/${first.run.id}/checkpoint`, blocked(first.run)));
+  const bundle = (await listEntities<ContextBundle>(database, 'context-bundle')).find(entry => entry.runId === first.run.id)!;
+  const sourceId = bundle.sources.find(entry => entry.kind === 'artifact')!.id;
+  const view = await projection(); const key = randomUUID();
+  const payload = { expectedRevision: view.budget.revision, reservationId: first.run.budgetReservationId, observedMinor: 20, receiptRef: 'source-bound-fixture-charge' };
+  await json(await request('/engagements/eng-northstar/budget/provider-receipts', 'POST', payload, key));
+  const current = (await getEntity<WorkItem>(database, 'work', first.work.id))!;
+  await selectAcceptedRequirement((path, method, body) => request(path.slice(4), method, body), current);
+  const source = (await getEntity<ArtifactVersion>(database, 'artifact', sourceId))!;
+  await putEntity(database, 'artifact', { ...source, audience: source.audience.filter(id => id !== 'human-alex') });
+  const workspace = await json<{ workItems: WorkItem[] }>(await request('/engagements/eng-northstar'));
+  expect(workspace.workItems.some(work => work.id === current.id)).toBe(true);
+  const history = BudgetReconciliationSchema.parse(await json(await request('/engagements/eng-northstar/budget/reconciliation?state=reported')));
+  expect(history.total).toBe(0); expect(JSON.stringify(history)).not.toContain(first.run.id);
+  expect((await request('/engagements/eng-northstar/budget/provider-receipts', 'POST', payload, key)).status).toBe(403);
+  expect((await listEntities(database, 'budget-provider-receipt')).length).toBe(1);
+});
+
+test('receipt authority rejects private harness, inaccessible and mismatched attempts without releasing a hold', async () => {
+  const { run } = await start(); await dispatch(run); await json(await internal(`/runs/${run.id}/checkpoint`, blocked(run)));
+  const original = (await getEntity<BudgetReservation>(database, 'budget-reservation', run.budgetReservationId))!;
+  await putEntity(database, 'budget-reservation', { ...original, id: 'private-accounting-attempt', executionId: 'private-session', executionKind: 'harness' });
+  const { budget } = await projection();
+  const payload = { expectedRevision: budget.revision, observedMinor: 10, receiptRef: 'private-must-not-settle' };
+  expect((await request('/engagements/eng-northstar/budget/provider-receipts', 'POST', { ...payload, reservationId: 'private-accounting-attempt' })).status).toBe(403);
+  expect((await request('/engagements/eng-northstar/budget/provider-receipts', 'POST', { ...payload, reservationId: 'absent-attempt' })).status).toBe(404);
+  const view = BudgetReconciliationSchema.parse(await json(await request('/engagements/eng-northstar/budget/reconciliation')));
+  expect(view.total).toBe(1); expect(JSON.stringify(view)).not.toContain('private');
+  await putEntity(database, 'budget-reservation', { ...original, attemptId: 'substituted-attempt' });
+  expect((await request('/engagements/eng-northstar/budget/provider-receipts', 'POST', { ...payload, reservationId: original.id })).status).toBe(503);
+  expect((await listEntities(database, 'budget-provider-receipt')).length).toBe(0);
+  expect((await projection()).budget).toMatchObject({ reservedMinor: 50, unknownUsage: true });
+});
+
+test('receipt projection distinguishes a GitHub outage from revoked original source authority after input replacement', async () => {
+  const remote = githubFixture(); let sourceStatus = 200; let waitUntil = 0; let waitedForExpiry = false;
+  await setup({ githubSources: { bindings: [{ ...sourceBinding, audience: ['human-alex', 'human-jordan', 'agent-analyst'] }] }, githubCredentials: () => 'synthetic-receipt-source-credential', githubFetch: async (url, input) => {
+    if (waitUntil) { waitedForExpiry = true; await new Promise(resolve => setTimeout(resolve, Math.max(0, waitUntil - Date.now()))); }
+    return sourceStatus === 200 ? remote.fetch(url, input) : Response.json({}, { status: sourceStatus });
+  } });
+  const { artifact } = await json<{ artifact: ArtifactVersion }>(await request('/engagements/eng-northstar/sources/github', 'POST', { bindingId: sourceBinding.id, path: sourceBinding.paths[0], commit: sourceCommit }), 201);
+  let current = (await json<{ workItem: WorkItem }>(await request('/engagements/eng-northstar/work-items', 'POST', { title: 'Imported source accounting', assigneeId: 'agent-analyst', inputArtifactIds: [artifact.id] }), 201)).workItem;
+  current = (await selectAcceptedRequirement((path, method, body) => request(path.slice(4), method, body), current)).workItem;
+  current = (await json<{ workItem: WorkItem }>(await request(`/work-items/${current.id}`, 'PATCH', { expectedRevision: current.revision, status: 'ready' }))).workItem;
+  const { run } = await start(current); await dispatch(run); await json(await internal(`/runs/${run.id}/checkpoint`, blocked(run)));
+  const retained = (await getEntity<WorkItem>(database, 'work', current.id))!; await putEntity(database, 'work', { ...retained, inputArtifactIds: [] });
+  const view = BudgetReconciliationSchema.parse(await json(await request('/engagements/eng-northstar/budget/reconciliation'))); expect(view.rows).toHaveLength(1);
+  sourceStatus = 503;
+  expect(await json(await request('/engagements/eng-northstar/budget/reconciliation'), 503)).toMatchObject({ error: { code: 'GITHUB_UNAVAILABLE' } });
+  sourceStatus = 403;
+  const hidden = BudgetReconciliationSchema.parse(await json(await request('/engagements/eng-northstar/budget/reconciliation'))); expect(hidden.total).toBe(0); expect(JSON.stringify(hidden)).not.toContain(run.id);
+  expect((await request('/engagements/eng-northstar/budget/provider-receipts', 'POST', { expectedRevision: view.budgetRevision, reservationId: run.budgetReservationId, observedMinor: 10, receiptRef: 'revoked-github-source' })).status).toBe(403);
+  expect((await projection()).budget).toMatchObject({ reservedMinor: 50, unknownUsage: true });
+  sourceStatus = 200;
+  const expiry = await database.query<{ expires_ms: string }>("UPDATE sessions SET expires_at=clock_timestamp()+interval '2 seconds' RETURNING (extract(epoch FROM expires_at)*1000)::text AS expires_ms");
+  waitUntil = Number(expiry[0]!.expires_ms) + 50;
+  const expired = await request('/engagements/eng-northstar/budget/reconciliation');
+  expect(waitedForExpiry).toBe(true); expect(await json(expired, 401)).toMatchObject({ error: { code: 'SESSION_EXPIRED' } });
 });
 
 test('missing metered accounts fail closed even when reservation rows were also lost', async () => {

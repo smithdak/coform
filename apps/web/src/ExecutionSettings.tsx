@@ -8,6 +8,7 @@ import { CreationIntent } from './creation-intent';
 import { creationRecovery } from './creation-recovery';
 import { executeExecutionPolicy, executionPolicyInput, executionPolicyRecovery, executionSettingsAdministrator, type ExecutionLimitField } from './execution-settings';
 import './execution-settings.css';
+import { ProviderReceipts } from './ProviderReceipts';
 
 export function ExecutionSettings({ engagementId, actor }: { engagementId: string; actor: ActorRef }) {
   return <ScopedExecutionSettings key={`${actor.kind}:${actor.id}:${engagementId}`} engagementId={engagementId} actor={actor} />;
@@ -39,7 +40,7 @@ function ScopedExecutionSettings({ engagementId, actor }: { engagementId: string
     <BudgetSummary projection={query.data} compact onRefresh={() => { void query.refetch(); }} refreshing={query.isFetching} />
     {access.isPending ? <p role="status">Checking your settings access…</p>
       : accessError ? <ErrorNotice message={`Settings access could not be verified. ${accessError}`} retry={() => { void access.refetch(); }} />
-        : canEdit ? <ExecutionPolicyForm engagementId={engagementId} actor={actor} projection={query.data} budgetUnavailable={Boolean(query.error)} />
+        : canEdit ? <><ExecutionPolicyForm engagementId={engagementId} actor={actor} projection={query.data} budgetUnavailable={Boolean(query.error)} /><ProviderReceipts engagementId={engagementId} actor={actor} /></>
           : <p className="execution-settings-readonly">Only a human administrator of this engagement can change its execution limits. Your current allowance is shown above.</p>}
   </div>;
 }

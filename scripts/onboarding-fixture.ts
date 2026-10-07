@@ -130,6 +130,17 @@ server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
     app = await buildApp(); return Response.json({ configured: true });
   }
   if (path === '/__fixture__/sources/revoke-remote' && request.method === 'POST') { githubAccess = false; return Response.json({ remoteAccess: false }); }
+  if (path === '/__fixture__/receipt-channel-access' && request.method === 'POST') {
+    const { channelId, enabled } = await request.json() as { channelId: string; enabled: boolean };
+    assert.equal(typeof enabled, 'boolean');
+    const owner = (await listEntities<Membership>(database, 'membership')).find(member => member.role === 'admin' && !member.revokedAt);
+    const room = await getEntity<Channel>(database, 'channel', channelId);
+    assert.ok(owner && room && room.scope.engagementId === owner.scope.engagementId);
+    // Synthetic source revocation leaves engagement administration intact so
+    // the real read route must filter the attempt and the open form must hide it.
+    await putEntity(database, 'channel', { ...room, revision: (room.revision ?? 1) + 1, memberIds: enabled ? [...new Set([...room.memberIds, owner.actorId])] : room.memberIds.filter(id => id !== owner.actorId) });
+    return Response.json({ enabled });
+  }
   if (path === '/__fixture__/history' && request.method === 'POST') {
     const memberships = await listEntities<Membership>(database, 'membership');
     const owner = memberships.find(member => member.role === 'admin' && !member.revokedAt);

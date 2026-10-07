@@ -40,6 +40,8 @@ import { DeliveryError, DeliveryJobSchema, type DeliveryConfiguration } from '@c
 import { AuthenticationError, registerAuthentication, publicAuthenticationPath, onboardingState, type OidcConfiguration, type OidcFetch } from './auth.js';
 import { registerParticipation } from './participation.js';
 import { registerReporting, ReportingError } from './reporting.js';
+import { registerBudgetReconciliation, BudgetReconciliationError } from './budget-reconciliation.js';
+import { ProviderReceiptInputSchema } from '@coform/contracts';
 import { registerEngagementExport, EngagementExportError } from './engagement-export.js';
 import { entitySnapshotReader } from './snapshot.js';
 import { assertDisciplinePublication } from './discipline-artifacts.js';
@@ -574,6 +576,7 @@ export async function createApp(options: AppOptions) {
   }
 
   app.onError((error, context) => {
+    if (error instanceof BudgetReconciliationError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof EngagementExportError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof ReportingError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof SourceIngestionError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
@@ -670,6 +673,7 @@ export async function createApp(options: AppOptions) {
   async function budgetAdministrator(sql: SqlConnection, actor: Actor, scope: Scope) {
     if (actor.kind !== 'human' || (await membership(sql, actor, scope, true)).role !== 'admin') throw new HttpError(403, 'ADMIN_REQUIRED', 'An authorized human administrator must update execution policy or record a provider receipt.');
   }
+  const budgetReconciliation = registerBudgetReconciliation(app, { database, entity, membership, channel, authorizeContextSources, assertSession: assertPublicCommandSession });
   app.put('/api/engagements/:id/budget/policy', async (context) => {
     const original = await entity<Engagement>(database, 'engagement', context.req.param('id'), context.get('actor'), true);
     const input = await parse(context, z.strictObject({ expectedRevision: revisionSchema, limitMinor: z.number().int().nonnegative(), runtimeLimitSeconds: z.number().int().nonnegative(), generationLimit: z.number().int().nonnegative(), concurrencyLimit: z.number().int().nonnegative() }));
@@ -680,15 +684,17 @@ export async function createApp(options: AppOptions) {
     }, (sql) => budgetAdministrator(sql, context.get('actor'), original.scope)));
   });
   app.post('/api/engagements/:id/budget/provider-receipts', async (context) => {
+    context.header('Cache-Control', 'private, no-store');
     const original = await entity<Engagement>(database, 'engagement', context.req.param('id'), context.get('actor'), true);
-    const input = await parse(context, z.strictObject({ expectedRevision: revisionSchema, reservationId: idSchema, observedMinor: z.number().int().nonnegative(), receiptRef: z.string().trim().min(1).max(2000) }));
+    const input = await parse(context, ProviderReceiptInputSchema);
     return context.json(await command(context, original.scope, input, async (sql, actor) => {
       await budgets.settle(sql, original.scope, input.reservationId, input.expectedRevision, input.observedMinor, input.receiptRef, actor.id);
       return budgets.projection(sql, original.scope);
     }, async (sql) => {
       await budgetAdministrator(sql, context.get('actor'), original.scope);
-      const held = await entity<{ scope: Scope }>(sql, 'budget-reservation', input.reservationId, context.get('actor'));
-      assertScope(original.scope, held.scope);
+      // The precondition runs before idempotent command replay: a cached receipt
+      // cannot restore access to revoked original inputs or a private session.
+      await budgetReconciliation.authorize(sql, original.scope, input.reservationId, context.get('actor'));
     }));
   });
 

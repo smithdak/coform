@@ -1,0 +1,182 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "playwright.onboarding.config.ts",
+      "e2e/provider-receipts.spec.ts",
+      "--reporter=list,json",
+      "--output=test-results/provider-receipts"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.onboarding.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "database": "postgres",
+      "identity": "signed-synthetic-oidc",
+      "provider": "synthetic",
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results/provider-receipts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "database": "postgres",
+          "identity": "signed-synthetic-oidc",
+          "provider": "synthetic",
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "onboarding.spec.ts",
+          "shared-participation.spec.ts",
+          "design-prototype.spec.ts",
+          "sources.spec.ts",
+          "client-review.spec.ts",
+          "disciplines.spec.ts",
+          "reporting.spec.ts",
+          "delegation.spec.ts",
+          "project-history.spec.ts",
+          "engagement-export.spec.ts",
+          "provider-receipts.spec.ts"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node --import tsx scripts/onboarding-fixture.ts",
+      "env": {
+        "COFORM_ONBOARDING_WITH_PARTICIPATION": "true"
+      },
+      "url": "http://127.0.0.1:3116/api/health",
+      "timeout": 60000,
+      "reuseExistingServer": false,
+      "gracefulShutdown": {
+        "signal": "SIGTERM",
+        "timeout": 15000
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "provider-receipts.spec.ts",
+      "file": "provider-receipts.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "OIDC administrator records an exact provider receipt through response loss on desktop",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3208,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-07T23:36:06.536Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8ee297c070a760159b49-04b6abd9540a3301da15",
+          "file": "provider-receipts.spec.ts",
+          "line": 7,
+          "column": 3
+        },
+        {
+          "title": "OIDC administrator records an exact provider receipt through response loss on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2873,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-07T23:36:09.827Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8ee297c070a760159b49-776c7633f0ebce15a762",
+          "file": "provider-receipts.spec.ts",
+          "line": 7,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-07T23:36:04.302Z",
+    "duration": 8537.991,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

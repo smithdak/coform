@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import {
   ArtifactVersionSchema, EngineeringAdmissionRejectionSchema, EngineeringBrokerRequestSchema, EngineeringConfigurationSchema, EngineeringJobSchema,
-  RepositoryCandidateReceiptSchema, WorkspaceCheckpointSchema,
+  RepositoryCandidateReceiptSchema, WorkspaceCheckpointSchema, BudgetReconciliationSchema,
   engineeringCheckpointPayload, engineeringManifestPayload,
   type ArtifactVersion, type Budget, type BudgetReservation, type EngineeringAttempt,
   type EngineeringConfiguration, type EngineeringJob, type EngineeringObservation, type Membership, type SharedDocument, type WorkItem,
@@ -417,6 +417,8 @@ test('provider admission requires a monetary limit, preserves configured reserva
   expect(await getEntity(database, 'budget-reservation', job.budgetReservationId)).toMatchObject({ moneyStatus: 'unknown', status: 'uncertain', costMinor: 50 });
   const report = await json<{ provider: { attempts: number; inputTokens: number; outputTokens: number; unknownChargeAttempts: number } }>(await request('/engagements/eng-northstar/report'));
   expect(report.provider).toMatchObject({ attempts: 1, inputTokens: 123, outputTokens: 45, unknownChargeAttempts: 1 });
+  const charges = BudgetReconciliationSchema.parse(await json(await request('/engagements/eng-northstar/budget/reconciliation')));
+  expect(charges.rows).toHaveLength(1); expect(charges.rows[0]).toMatchObject({ reservationId: job.budgetReservationId, executionId: job.id, executionKind: 'engineering', canRecord: false, status: 'uncertain' });
   const budget = (await listEntities<Budget>(database, 'execution-budget', scope.engagementId))[0]!;
   expect(budget).toMatchObject({ reservedMinor: 50, unknownUsage: true });
   const other = await newWork();
@@ -428,6 +430,10 @@ test('a successful provider candidate retains unknown money until a separate pro
   await json(await internal(`/jobs/${run.job.id}/candidate`, { ...fence(run.job), receipt: run.receipt }));
   expect(await getEntity(database, 'budget-reservation', run.job.budgetReservationId)).toMatchObject({ moneyStatus: 'unknown', status: 'reconciled', costMinor: 50 });
   expect((await listEntities<Budget>(database, 'execution-budget', scope.engagementId))[0]).toMatchObject({ reservedMinor: 50, unknownUsage: true, activeReservations: 0 });
+  const charges = BudgetReconciliationSchema.parse(await json(await request('/engagements/eng-northstar/budget/reconciliation')));
+  expect(charges.rows[0]).toMatchObject({ reservationId: run.job.budgetReservationId, canRecord: true });
+  await json(await request('/engagements/eng-northstar/budget/provider-receipts', { expectedRevision: charges.budgetRevision, reservationId: run.job.budgetReservationId, observedMinor: 15, receiptRef: 'synthetic-engineering-final-charge' }));
+  expect(await getEntity(database, 'budget-reservation', run.job.budgetReservationId)).toMatchObject({ moneyStatus: 'reported', observedMinor: 15 });
 });
 test('fixture reports cannot authorize provider execution even with money configured', async () => {
   const provider = await configureProvider(); await fundProvider();
