@@ -10,7 +10,7 @@
     "dev": "tsx scripts/with-env.ts turbo run dev --filter=@coform/web --filter=@coform/api",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck && tsc --project scripts/tsconfig.engineering.json && tsc --project scripts/tsconfig.recovery.json && tsc --project scripts/tsconfig.release.json && tsc --project scripts/tsconfig.provider-setup.json && tsc --project scripts/tsconfig.delivery-setup.json",
-    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts && node --import tsx scripts/installation-setup.test.ts && node --import tsx scripts/setup-team.test.ts && node --import tsx scripts/team-storage.test.ts && pnpm test:recovery && pnpm test:release && pnpm test:provider-setup && pnpm test:delivery-setup",
+    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts && node --import tsx scripts/installation-setup.test.ts && node --import tsx scripts/setup-team.test.ts && node --import tsx scripts/team-storage.test.ts && pnpm test:recovery && pnpm test:release && pnpm test:provider-setup && pnpm test:delivery-setup && pnpm test:worker-restarts",
     "test:e2e": "playwright test",
     "test:browser:ci": "node --import tsx scripts/verify-browser.ts",
     "test:browser:onboarding": "playwright test --config playwright.onboarding.config.ts",
@@ -60,7 +60,8 @@
     "delivery:setup": "node --import tsx scripts/delivery-setup/cli.ts",
     "test:delivery-setup": "node --import tsx --test scripts/delivery-setup/delivery-setup.test.ts",
     "verify:delivery-proxy": "node --import tsx scripts/verify-delivery-proxy.ts",
-    "test:delivery-proxy-interruption": "node --import tsx --test scripts/delivery-proxy-interruption.test.ts"
+    "test:delivery-proxy-interruption": "node --import tsx --test scripts/delivery-proxy-interruption.test.ts",
+    "test:worker-restarts": "node --import tsx --test scripts/worker-restarts.test.ts"
   },
   "devDependencies": {
     "zod": "catalog:",

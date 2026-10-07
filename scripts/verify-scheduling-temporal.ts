@@ -22,7 +22,7 @@ export async function schedulingActivity<T>(action: (signal: AbortSignal) => Pro
   try { return await action(cancellationSignal()); } finally { clearInterval(timer); }
 }
 /** A fresh owned server and real production workflow definition; no installed Temporal state or configuration is read. */
-export async function createSchedulingTemporal(options: { directory: string; binding: DispatcherBinding; activities: DeliveryActivities }) {
+export async function createSchedulingTemporal(options: { directory: string; binding: DispatcherBinding; activities?: DeliveryActivities }) {
   assert.ok(options.directory.startsWith('/tmp/coform-scheduling-'));
   const disk = await statfs(options.directory); assert.ok(disk.bavail * disk.bsize > 500_000_000, 'At least 500MB free temporary space is required.');
   const directory = join(options.directory, 'temporal'); await mkdir(directory, { mode: 0o700 });
@@ -30,6 +30,7 @@ export async function createSchedulingTemporal(options: { directory: string; bin
   let containerId: string | undefined;
   let connection: Awaited<ReturnType<typeof Connection.connect>> | undefined;
   let native: Awaited<ReturnType<typeof NativeConnection.connect>> | undefined;
+  let runtimeInstalled = false;
   const workers: Awaited<ReturnType<typeof Worker.create>>[] = []; const running: Promise<void>[] = [];
   async function bound<T>(action: Promise<T>, milliseconds = 8000): Promise<T> {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -43,7 +44,7 @@ export async function createSchedulingTemporal(options: { directory: string; bin
       const settled = await bound(Promise.allSettled(running));
       for (const item of settled) if (item.status === 'rejected') errors.push(item.reason);
     } catch (error) { errors.push(error); }
-    for (const action of [() => native?.close(), () => connection?.close(), () => Runtime.instance().shutdown()]) {
+    for (const action of [() => native?.close(), () => connection?.close(), () => runtimeInstalled ? Runtime.instance().shutdown() : undefined]) {
       try { await bound(Promise.resolve(action())); } catch (error) { errors.push(error); }
     }
     // The unpredictable UUID name belongs exclusively to this invocation, including a lost docker-run response.
@@ -57,10 +58,13 @@ export async function createSchedulingTemporal(options: { directory: string; bin
     const deadline = Date.now() + 20_000;
     while (!connection) { try { connection = await Connection.connect({ address, connectTimeout: 1000 }); } catch (error) { if (Date.now() >= deadline) throw error; await pause(200); } }
     const client = new Client({ connection, namespace: options.binding.namespace });
-    Runtime.install({ logger: new DefaultLogger('ERROR') });
-    native = await NativeConnection.connect({ address });
-    const workflowBundle = await bundleWorkflowCode({ workflowsPath: require.resolve('@coform/workflows'), logger: new DefaultLogger('ERROR') });
-    {
+    // Omitting activities owns only the server; a real production worker process
+    // may then exercise crash/restart behavior without another in-process poller.
+    if (options.activities) {
+      Runtime.install({ logger: new DefaultLogger('ERROR') });
+      runtimeInstalled = true;
+      native = await NativeConnection.connect({ address });
+      const workflowBundle = await bundleWorkflowCode({ workflowsPath: require.resolve('@coform/workflows'), logger: new DefaultLogger('ERROR') });
       const activities = options.activities;
       const worker = await Worker.create({ connection: native, namespace: options.binding.namespace, taskQueue: options.binding.taskQueue, workflowBundle, activities: { ...activities }, maxConcurrentActivityTaskExecutions: 2, maxConcurrentWorkflowTaskExecutions: 2, shutdownGraceTime: '1s', shutdownForceTime: '5s' });
       workers.push(worker); const run = worker.run(); run.catch(() => {}); running.push(run);

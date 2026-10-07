@@ -47,6 +47,9 @@
     "team-storage.test.ts",
     "team-storage-compose.test.ts",
     "verify-delivery-proxy.ts",
-    "delivery-proxy-interruption.test.ts"
+    "delivery-proxy-interruption.test.ts",
+    "worker-restarts.test.ts",
+    "worker-restarts/fixture.ts",
+    "worker-restarts/preload.ts"
   ]
 }
