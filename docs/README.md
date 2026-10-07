@@ -56,6 +56,7 @@
 | [Reviewed application upgrades](application-upgrade.md) | Exact old/new image checkpoints, maintenance verification, explicit promotion and fenced restore eligibility |
 | [Recovery inventory](recovery-inventory.md) | Private snapshots of actual Compose and host-service settings, mounts and identities |
 | [Fresh private storage](private-team-storage.md) | Operator-owned application stores, exact retries and a complete install-to-removal rehearsal |
+| [Document and shared-response provider](document-provider.md) | Fresh scoped agent registration, runner-only credentials, immutable attempts and separate allowance decisions |
 | [First provider registration](provider-engineering.md) | Real team identities, disabled preparation, separate account conformance and reviewed engineering configuration |
 | [First delivery registration](provider-delivery.md) | Current engineering journal and repository, protected application checks, separate staging configuration and human delivery decisions |
 | [Private HTTPS staging](private-delivery-proxy.md) | Separate preview hostname, scoped secure cookies and desktop/mobile revocation checks |

@@ -167,10 +167,19 @@
         {
           "id": "M1.7",
           "title": "Fresh scoped document and shared-response provider registration",
+          "status": "completed",
+          "owner": "real_engineering",
+          "progress": "Reviewed first registration binds exact team/agent/model/reservation declarations to immutable admissions; API and runner independently fence configuration drift. Nine fresh-team PostgreSQL checks pass, including bounded large-history eligibility and final session expiry; 52 runner and 37 recovery checks pass.",
+          "limits": "Original Compose setup and synthetic account/container observations only. No paid call or installed registration claimed; M1.8 tracks exact-image installation. Legacy and old-attempt authority remains fenced.",
+          "completedCommit": "d07818e"
+        },
+        {
+          "id": "M1.8",
+          "title": "Installed document-provider first registration with exact image and fresh team",
           "status": "in_progress",
           "owner": "real_engineering",
-          "progress": "Fresh-operator audit found the engagement walkthrough requires document agents before any supported document-runtime setup. Implement reviewed first registration with a nonsecret API declaration, runner-only key, exact scope/model/reservation bindings and unchanged human budget/participation decisions.",
-          "limits": "No account access, paid conformance, installation mutation or budget increase is implied. Preserve legacy registrations and immutable old attempts."
+          "progress": "Rehearse original Compose inventory, generated scoped configuration and runner-only credential installation on an exact current image, using signed synthetic identity and zero monetary allowance.",
+          "limits": "No live provider calls or account conformance; human allowance and participation decisions remain separate."
         }
       ]
     },
@@ -459,10 +468,11 @@
         {
           "id": "M6.5",
           "title": "OIDC operator provider-charge reconciliation with current source authority",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "onboarding_verification",
-          "progress": "Fresh-team guide has no usable settlement workflow; old helper requires seed-token login. Add a bounded permission-filtered reservation projection, current-source checks on receipt submission and replay, and an explicit admin review form under Agents & execution.",
-          "limits": "Private harness and inaccessible original sources stay closed. Unknown holds remain reserved until a valid explicit receipt; no inferred free usage or automatic settlement."
+          "progress": "Settings now provides bounded current-source-filtered provider reservations and an explicit administrator receipt review. Exact retry survives a committed lost response; current source revocation hides the draft and session expiry denies the final read. PostgreSQL API, desktop/mobile browser, visual and accessibility checks pass.",
+          "limits": "Synthetic receipts only. Unknown or inaccessible/private-harness work remains closed; no inferred free usage, automatic settlement or real billing acceptance.",
+          "completedCommit": "0ac30e9"
         }
       ]
     },
@@ -1345,6 +1355,41 @@
       "result": "Eight focused actual Docker/history tests passed, zero skips, 47.788 seconds; strict release types and two independent reviews passed",
       "procedure": "docs/container-recovery-launch.md",
       "limits": "Earlier combined attempt failed after its Docker history was evicted during image verification. Isolated committed full repeat is running; no combined success claimed. CI recovery checks now use their own PostgreSQL job to retain timing headroom."
+    },
+    {
+      "scope": "Integrated guarded restart and recovery partition checkpoint",
+      "commit": "094c0d496b852134125915d94e021be45510b32f",
+      "result": "All five CI jobs passed: check, integration, recovery, packaging and browser",
+      "url": "https://github.com/smithdak/coform/actions/runs/37702526049",
+      "limits": "Image-dependent combined optional/restart rehearsal remains separately measured. Later provider setup, receipt UI and realtime shutdown changes require their next integrated checkpoint."
+    },
+    {
+      "scope": "Scoped document and shared-response provider registration",
+      "commit": "d07818e",
+      "result": "Nine actual PostgreSQL setup checks passed in4.548s with stable source fingerprint and successful cleanup; runner52/52 and recovery37/37 pass",
+      "procedure": "docs/document-provider.md",
+      "artifact": "artifacts/document-provider-setup-verification.json",
+      "checks": [
+        "Generated full scope and selected agent authority; runner-only credential",
+        "Immutable admission fences model/configuration drift and old attempts",
+        "Bounded large-history eligibility and final uncached session check",
+        "Legacy recovery remains supported without inferring new configuration"
+      ],
+      "limits": "Synthetic identity, SDK transport and injected container observations. No actual account call, installed registration or allowance decision."
+    },
+    {
+      "scope": "Current-authority provider receipt review",
+      "commit": "0ac30e9",
+      "result": "Actual PostgreSQL API checks and desktop/mobile browser journey pass; both browser cases completed in8.538s with zero scoped accessibility violations",
+      "procedure": "docs/execution-limits.md",
+      "artifact": "artifacts/provider-receipts-postgres-browser-report.json",
+      "checks": [
+        "Bounded source-authorized reservation list and explicit human receipt",
+        "Committed lost-response retry records exactly one charge",
+        "Revoked source hides open draft; restored access retains exact retry",
+        "Session expires during source walk:401 and no source projection"
+      ],
+      "limits": "Synthetic receipts and local identity fixtures; no real provider billing acceptance. Inaccessible and private harness executions remain closed."
     }
   ]
 }

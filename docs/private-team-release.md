@@ -86,7 +86,7 @@ operator's issuer, trusted certificate, DNS or network perimeter.
    commit. Verify that another member outside its audience cannot retrieve it.
    Capture the request and its measurable acceptance conditions; accept an exact
    condition version as a separate human decision.
-2. Create discovery, strategy and architecture work using the
+2. Before agent-assisted discovery, complete [document-provider registration](document-provider.md) for the generated engagement and selected agents. Review installation separately, then explicitly set the engagement allowance and any shared-participation policy. Create discovery, strategy and architecture work using the
    [discipline profiles](discipline-deliverables.md). Review exact citations,
    distinguish observations from assumptions/proposals, and have another eligible
    person record the profile's evidence. Preserve any accepted handoff versions.
@@ -120,7 +120,7 @@ operator's issuer, trusted certificate, DNS or network perimeter.
    internal human acceptance roles alone do not certify customer identity or
    business impact. Guest access currently supports scoped client conversations;
    a guest cannot accept an internal deliverable.
-9. Reconcile actual provider charges using the provider receipt. Keep missing
+9. In **Settings → Agents & execution → Provider receipts**, review the original authorized work and record its actual provider receipt using the [receipt workflow](execution-limits.md). Keep missing
    amounts unknown and their holds reserved. Record attempts, rework and operator
    effort separately from fixed charged runtime allowances.
 
