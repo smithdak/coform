@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { PrerequisiteAcceptanceBindingRefSchema } from './planning-refs.js';
 import { ActorRefSchema, DigestSchema, IdSchema, RevisionSchema, ScopeSchema, TimestampSchema } from './core.js';
+import { DocumentProfileSchema } from './disciplines.js';
 
 export const ContextSourceSchema = z.strictObject({
   kind: z.enum(['artifact', 'message']),
@@ -25,6 +26,7 @@ export const ContextManifestSchema = z.strictObject({
   actor: ActorRefSchema,
   issuedBy: ActorRefSchema,
   objective: z.string().min(1).max(20_000),
+  documentProfile: DocumentProfileSchema.optional(),
   sources: z.array(ContextSourceSchema).max(13),
   omissions: z.array(z.strictObject({ kind: z.enum(['artifact', 'message']), id: IdSchema, revision: RevisionSchema, reason: z.literal('character-budget') })).max(13),
   retrieval: z.strictObject({ version: z.literal('explicit-sources-v1'), maxCharacters: z.literal(60_000) }),

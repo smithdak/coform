@@ -39,6 +39,7 @@ import { DeliveryError, DeliveryJobSchema, type DeliveryConfiguration } from '@c
 import { AuthenticationError, registerAuthentication, publicAuthenticationPath, onboardingState, type OidcConfiguration, type OidcFetch } from './auth.js';
 import { registerParticipation } from './participation.js';
 import { entitySnapshotReader } from './snapshot.js';
+import { assertDisciplinePublication } from './discipline-artifacts.js';
 import { clientWorkspaceProjection } from './client-visibility.js';
 import { refreshSourcePublication, registerSourceIngestion, withSourceRequest } from './source-ingestion.js';
 import { SourceIngestionError, type GitHubFetch } from './github-source.js';
@@ -252,6 +253,11 @@ export async function createApp(options: AppOptions) {
         }
       }
       if (artifact.contextBundleId) await authorizeContextSources(sql, artifact.contextBundleId, artifact.scope, actor, trail, verified);
+      for (const retained of ArtifactVersionSchema.shape.publicationSources.parse(artifact.publicationSources) ?? []) {
+        const source = await entity<ArtifactVersion>(sql, 'artifact', retained.artifactVersionId, actor, false, false, trail, verified);
+        assertScope(artifact.scope, source.scope);
+        if (source.sourceRevision !== retained.revision || source.digest.replace(/^sha256:/, '') !== retained.digest.replace(/^sha256:/, '')) throw new HttpError(403, 'ACCESS_DENIED', 'The immutable publication source version changed.');
+      }
       if (artifact.mediaType === requirementMediaType) {
         const rows = await sql.query<{ body: unknown }>("SELECT body FROM entities WHERE kind = 'requirement-version' AND engagement_id = $1 AND body->>'artifactVersionId' = $2", [artifact.scope.engagementId, artifact.id]);
         if (rows.length !== 1) throw new HttpError(403, 'ACCESS_DENIED', 'The immutable condition provenance is unavailable.');
@@ -739,8 +745,9 @@ export async function createApp(options: AppOptions) {
 
   app.post('/api/engagements/:id/work-items', async (context) => {
     const engagement = await entity<Engagement>(database, 'engagement', context.req.param('id'), context.get('actor'), true);
-    const input = await parse(context, z.strictObject({ title: z.string().trim().min(1).max(240), objective: z.string().max(20_000).optional(), assigneeId: idSchema.optional(), sourceMessageId: idSchema.optional(), sourceMessageRevision: revisionSchema.optional(), inputArtifactIds: WorkItemSchema.shape.inputArtifactIds, executionKind: WorkItemSchema.shape.executionKind }));
+    const input = await parse(context, z.strictObject({ title: z.string().trim().min(1).max(240), objective: z.string().max(20_000).optional(), assigneeId: idSchema.optional(), sourceMessageId: idSchema.optional(), sourceMessageRevision: revisionSchema.optional(), inputArtifactIds: WorkItemSchema.shape.inputArtifactIds, executionKind: WorkItemSchema.shape.executionKind, documentProfile: WorkItemSchema.shape.documentProfile }));
     return context.json(await command(context, engagement.scope, input, async (sql, actor) => {
+      if (input.documentProfile && input.executionKind === 'engineering') throw new HttpError(422, 'INVALID_DISCIPLINE', 'Discipline profiles apply to document tasks.');
       const assignee = input.assigneeId ? await getEntity<Actor>(sql, 'actor', input.assigneeId) : actor;
       if (!assignee) throw new HttpError(422, 'INVALID_ASSIGNEE', 'This assignee does not exist.');
       await membership(sql, assignee, engagement.scope, true);
@@ -754,7 +761,7 @@ export async function createApp(options: AppOptions) {
         await channel(sql, message.channelId, assignee);
         origin = { channelId: message.channelId, threadId: message.threadId, messageId: message.id, messageRevision: message.revision };
       }
-      const workItem = WorkItemSchema.parse({ id: randomUUID(), scope: engagement.scope, revision: 1, title: input.title, objective: input.objective ?? input.title, status: 'proposed', executionKind: input.executionKind ?? 'document', customerAcceptance: 'pending', accountableOwner: ref(actor), assignee: ref(assignee), contributors: [], dependencyIds: [], acceptanceRequirementVersions: [], planRevision: 1, policyVersion: 'private-v1', inputArtifactIds: input.inputArtifactIds ?? [], ...(origin ? { origin } : {}), createdAt: now(), updatedAt: now() });
+      const workItem = WorkItemSchema.parse({ id: randomUUID(), scope: engagement.scope, revision: 1, title: input.title, objective: input.objective ?? input.title, status: 'proposed', executionKind: input.executionKind ?? 'document', ...(input.documentProfile ? { documentProfile: input.documentProfile } : {}), customerAcceptance: 'pending', accountableOwner: ref(actor), assignee: ref(assignee), contributors: [], dependencyIds: [], acceptanceRequirementVersions: [], planRevision: 1, policyVersion: 'private-v1', inputArtifactIds: input.inputArtifactIds ?? [], ...(origin ? { origin } : {}), createdAt: now(), updatedAt: now() });
       await authorizedInputs(sql, workItem);
       await putEntity(sql, 'work', workItem);
       await participation.workAssigned(sql, workItem, actor);
@@ -912,7 +919,7 @@ export async function createApp(options: AppOptions) {
     }
     for (const artifact of artifacts) sources.push({ kind: 'artifact', id: artifact.id, revision: artifact.sourceRevision, digest: artifact.digest, mediaType: artifact.mediaType, body: artifact.body });
     if (sources.length > 13) throw new HttpError(409, 'CONTEXT_LIMIT', 'The complete business conditions, their sources, and selected inputs exceed the supported context reference limit.');
-    const bundle = materializeContext({ id: randomUUID(), scope: work.scope, runId: run.id, workItemId: work.id, workRevision: work.revision, actor: run.actor, issuedBy: work.accountableOwner, objective: work.objective, sources, ...(work.prerequisiteBinding ? { prerequisiteBinding: work.prerequisiteBinding } : {}), createdAt: now() }, reservedCharacters);
+    const bundle = materializeContext({ id: randomUUID(), scope: work.scope, runId: run.id, workItemId: work.id, workRevision: work.revision, actor: run.actor, issuedBy: work.accountableOwner, objective: work.objective, ...(work.documentProfile ? { documentProfile: work.documentProfile } : {}), sources, ...(work.prerequisiteBinding ? { prerequisiteBinding: work.prerequisiteBinding } : {}), createdAt: now() }, reservedCharacters);
     assertRequirementContext(work, bundle, required);
     return bundle;
   }
@@ -983,9 +990,11 @@ export async function createApp(options: AppOptions) {
       const prerequisiteBinding = await prerequisites.capture(sql, work, actor, input.expectedPrerequisiteBindingDigest);
       work = { ...work, ...(prerequisiteBinding ? { prerequisiteBinding } : {}) };
       await prerequisites.current(sql, work, prerequisiteBinding, actor);
+      const publicationInputs = await authorizedInputs(sql, work);
+      assertDisciplinePublication(work, input, publicationInputs.map(artifact => ({ kind: 'artifact', id: artifact.id, revision: artifact.sourceRevision, digest: artifact.digest })));
       try { validateDesignArtifact(input.body, input.mediaType); }
       catch { throw new HttpError(400, 'INVALID_DESIGN_PROTOTYPE', 'The design prototype must match supported schema version 1 and its bounded local actions.'); }
-      const artifact = await persistArtifact(ArtifactVersionSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, revision: work.revision, digest: hash(input.body), body: input.body, mediaType: input.mediaType, createdBy: ref(actor), contributors: [ref(actor)], attributionComplete: true, createdAt: now(), audience: await artifactAudience(sql, work.scope, work), sourceRevision: work.revision, durable: true, ...(work.prerequisiteBinding ? { prerequisiteBinding: work.prerequisiteBinding } : {}) }));
+      const artifact = await persistArtifact(ArtifactVersionSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, revision: work.revision, digest: hash(input.body), body: input.body, mediaType: input.mediaType, publicationSources: publicationInputs.map(source => ({ artifactVersionId: source.id, revision: source.sourceRevision, digest: source.digest })), createdBy: ref(actor), contributors: [ref(actor)], attributionComplete: true, createdAt: now(), audience: await artifactAudience(sql, work.scope, work), sourceRevision: work.revision, durable: true, ...(work.prerequisiteBinding ? { prerequisiteBinding: work.prerequisiteBinding } : {}) }));
       await putEntity(sql, 'artifact', artifact, true);
       const workItem: WorkItem = { ...work, revision: work.revision + 1, artifactVersionId: artifact.id, customerAcceptance: 'pending', status: 'verifying', updatedAt: now() };
       await fenceRuns(sql, work, 'Candidate replaced by a human artifact.');
@@ -1009,6 +1018,7 @@ export async function createApp(options: AppOptions) {
       if (artifact.digest !== input.expectedArtifactDigest) throw new HttpError(409, 'STALE_ACCEPTANCE', 'The selected version differs from the one you reviewed.');
       if (artifact.id === work.artifactVersionId) throw new HttpError(409, 'CANDIDATE_ALREADY_SELECTED', 'This version is already selected for review.');
       await prerequisites.candidate(sql, work, artifact, actor);
+      assertDisciplinePublication(work, artifact);
       const workItem = WorkItemSchema.parse({ ...work, revision: work.revision + 1, artifactVersionId: artifact.id, customerAcceptance: 'pending', status: 'verifying', updatedAt: now() });
       await fenceRuns(sql, work, 'A human selected a different immutable deliverable for review.');
       await putEntity(sql, 'work', workItem);
@@ -1025,7 +1035,7 @@ export async function createApp(options: AppOptions) {
   });
   app.post('/api/work-items/:id/evidence', async (context) => {
     const original = await entity<WorkItem>(database, 'work', context.req.param('id'), context.get('actor'), true);
-    const input = await parse(context, z.strictObject({ artifactVersionId: idSchema, requirementVersion: z.string().min(1).max(200), environment: z.string().min(1).max(500), evaluatorVersion: z.string().min(1).max(200), result: z.enum(['passed', 'failed', 'inconclusive']), summary: z.string().min(1).max(20_000) }));
+    const input = await parse(context, z.strictObject({ artifactVersionId: idSchema, requirementVersion: z.string().min(1).max(200), environment: z.string().min(1).max(500), evaluatorVersion: z.string().min(1).max(200), result: z.enum(['passed', 'failed', 'inconclusive']), disciplineReview: EvidenceSchema.shape.disciplineReview, summary: z.string().min(1).max(20_000) }));
     return context.json(await command(context, original.scope, input, async (sql, actor) => {
       if (actor.kind !== 'human') throw new HttpError(403, 'HUMAN_DECISION_REQUIRED', 'Business evidence requires an actual human review.');
       const work = await entity<WorkItem>(sql, 'work', original.id, actor, true, true);
@@ -1214,7 +1224,7 @@ export async function createApp(options: AppOptions) {
   });
 
   app.post('/api/internal/runs/:id/checkpoint', async (context) => {
-    const input = await parse(context, z.strictObject({ fencingGeneration: z.number().int().positive(), workerId: idSchema.optional(), status: z.enum(['running', 'verifying', 'blocked']), summary: z.string().min(1).max(20_000), artifact: z.strictObject({ title: z.string().max(240).optional(), body: z.string().min(1).max(2_000_000) }).optional(), suggestion: DocumentSuggestionCheckpointSchema.optional(), executionStopped: z.literal(true).optional(), usage: z.strictObject({ inputTokens: z.number().int().nonnegative().optional(), outputTokens: z.number().int().nonnegative().optional(), costMinor: z.number().int().nonnegative().nullable().optional() }).optional(), runtime: z.string().max(200).optional() }));
+    const input = await parse(context, z.strictObject({ fencingGeneration: z.number().int().positive(), workerId: idSchema.optional(), status: z.enum(['running', 'verifying', 'blocked']), summary: z.string().min(1).max(20_000), artifact: z.strictObject({ title: z.string().max(240).optional(), body: z.string().min(1).max(2_000_000), mediaType: z.enum(['text/markdown', 'application/vnd.coform.discipline-deliverable+json']).optional() }).optional(), suggestion: DocumentSuggestionCheckpointSchema.optional(), executionStopped: z.literal(true).optional(), usage: z.strictObject({ inputTokens: z.number().int().nonnegative().optional(), outputTokens: z.number().int().nonnegative().optional(), costMinor: z.number().int().nonnegative().nullable().optional() }).optional(), runtime: z.string().max(200).optional() }));
     if (input.executionStopped && input.status !== 'blocked') throw new HttpError(422, 'INVALID_STOP_REPORT', 'A stopped-local-execution report is only valid with a blocked checkpoint.');
     const original = await getEntity<Run>(database, 'run', context.req.param('id'));
     if (!original) throw new HttpError(404, 'NOT_FOUND', 'Execution not found.');
@@ -1264,13 +1274,18 @@ export async function createApp(options: AppOptions) {
         proposal = await suggestions.publish(sql, current, target, bundle, input.suggestion);
       }
       if (input.artifact) {
+        const bundle = work.documentProfile ? await recordedContext(sql, current) : undefined;
+        if (bundle?.documentProfile !== work.documentProfile) throw new HttpError(409, 'STALE_DISCIPLINE', 'The execution profile differs from the recorded work specification.');
+        assertDisciplinePublication(work, { body: input.artifact.body, mediaType: input.artifact.mediaType ?? 'text/markdown' }, bundle?.sources ?? []);
         const audience = await artifactAudience(sql, work.scope, work);
         const contextReference = { ...(current.contextBundleId ? { contextBundleId: current.contextBundleId } : {}), ...(current.prerequisiteBinding ? { prerequisiteBinding: current.prerequisiteBinding } : {}) };
-        artifact = await persistArtifact(ArtifactVersionSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, revision: work.revision, digest: hash(input.artifact.body), body: input.artifact.body, mediaType: 'text/markdown', createdBy: current.actor, contributors: [current.actor], attributionComplete: true, createdAt: now(), audience, sourceRevision: work.revision, durable: true, ...contextReference }));
-        document = SharedDocumentSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, runId: current.id, title: input.artifact.title?.trim() || work.title, revision: 1, durableRevision: 1, content: draftHtml(input.artifact.body), updatedAt: now(), updatedBy: current.actor, contributors: [current.actor], attributionComplete: true, audience, ...contextReference });
+        artifact = await persistArtifact(ArtifactVersionSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, revision: work.revision, digest: hash(input.artifact.body), body: input.artifact.body, mediaType: input.artifact.mediaType ?? 'text/markdown', createdBy: current.actor, contributors: [current.actor], attributionComplete: true, createdAt: now(), audience, sourceRevision: work.revision, durable: true, ...contextReference }));
         await putEntity(sql, 'artifact', artifact, true);
-        await putEntity(sql, 'document', document);
-        await appendEvent(sql, { type: 'document.created', scope: work.scope, aggregateId: document.id, payload: { document } });
+        if (!work.documentProfile) {
+          document = SharedDocumentSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, runId: current.id, title: input.artifact.title?.trim() || work.title, revision: 1, durableRevision: 1, content: draftHtml(input.artifact.body), updatedAt: now(), updatedBy: current.actor, contributors: [current.actor], attributionComplete: true, audience, ...contextReference });
+          await putEntity(sql, 'document', document);
+          await appendEvent(sql, { type: 'document.created', scope: work.scope, aggregateId: document.id, payload: { document } });
+        }
       }
       const run: Run = { ...current, status: input.status, summary: input.summary, updatedAt: now(), leaseExpiresAt: new Date(Date.now() + 60_000).toISOString(), ...(document ? { outputDocumentId: document.id } : {}), ...(proposal ? { outputProposalId: proposal.id } : {}), ...(input.usage ? { usage: input.usage } : {}), ...(input.runtime ? { runtime: input.runtime } : {}) };
       const workItem = proposal ? completeDocumentSuggestionWork(work, work.revision, now()) : input.status === 'running' ? work : { ...work, revision: work.revision + 1, status: input.status, ...(artifact ? { artifactVersionId: artifact.id } : {}), updatedAt: now() };
@@ -1328,6 +1343,7 @@ export async function createApp(options: AppOptions) {
       work = { ...work, ...(prerequisiteBinding ? { prerequisiteBinding } : {}) };
       await prerequisites.current(sql, work, prerequisiteBinding, actor);
       const accepted = await entity<ArtifactVersion>(sql, 'artifact', document.acceptedArtifactId, actor);
+      assertDisciplinePublication(work, accepted);
       if (accepted.sourceRevision !== document.revision || accepted.digest !== hash(document.content) || document.durableRevision !== document.revision) throw new HttpError(409, 'STALE_ACCEPTANCE', 'The current draft needs a new accepted version.');
       await authorizedInputs(sql, work);
       const audience = await artifactAudience(sql, work.scope, work);

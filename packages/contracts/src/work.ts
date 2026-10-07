@@ -3,6 +3,7 @@ import { ActorRefSchema, DigestSchema, IdSchema, RevisionSchema, ScopeSchema, Ti
 import { ConversationOriginSchema } from './collaboration.js';
 import { BusinessBindingSchema } from './requirements.js';
 import { DependencyPlanBindingSchema, PrerequisiteAcceptanceBindingRefSchema } from './planning-refs.js';
+import { DocumentProfileSchema } from './disciplines.js';
 
 export const WorkStatusSchema = z.enum([
   'proposed', 'ready', 'running', 'verifying', 'waiting-for-decision',
@@ -25,6 +26,7 @@ export const WorkItemSchema = z.strictObject({
   objective: z.string().min(1).max(20_000),
   status: WorkStatusSchema,
   executionKind: z.enum(['document', 'engineering']).optional(),
+  documentProfile: DocumentProfileSchema.optional(),
   documentTask: DocumentTaskSchema.optional(),
   customerAcceptance: z.enum(['pending', 'accepted', 'rejected']),
   accountableOwner: ActorRefSchema,
@@ -55,6 +57,7 @@ export const WorkSpecSchema = z.strictObject({
   origin: ConversationOriginSchema.optional(),
   objective: z.string().min(1),
   capabilityVersion: z.string().min(1),
+  documentProfile: DocumentProfileSchema.optional(),
   inputArtifactDigests: z.array(DigestSchema),
   dependencyIds: z.array(IdSchema),
   acceptanceRequirementVersions: z.array(z.string().min(1)).min(1),

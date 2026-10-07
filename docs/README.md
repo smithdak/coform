@@ -60,6 +60,7 @@
 | [Linked discussion](local-document-discussion.md) | Keeping a document and its originating conversation visible together |
 | [Dependency plans](local-dependency-plans.md) | Proposing ordering, reviewing accepted prerequisites, and explicitly starting work |
 | [Interactive design review](design-review.md) | Authoring functional alternatives, comparing immutable versions, and binding implementation to the accepted design |
+| [Discipline deliverables](discipline-deliverables.md) | Discovery, strategy, architecture and delivery plans with exact source provenance and independent review criteria |
 
 ### Exercise local delivery
 

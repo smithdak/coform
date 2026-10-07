@@ -5,7 +5,7 @@ import { assertAcceptedRequirements, assertBusinessEvidence } from './requiremen
 import { assertCandidatePrerequisites } from './prerequisite-references.js';
 
 export type AcceptanceWork = Pick<WorkItem, 'id' | 'scope' | 'revision' | 'assignee' | 'artifactVersionId' | 'businessBinding' | 'acceptanceRequirementVersions' | 'planRevision' | 'policyVersion'> &
-  Partial<Pick<WorkItem, 'dependencyIds' | 'dependencyPlanBinding' | 'prerequisiteBinding'>>;
+  Partial<Pick<WorkItem, 'dependencyIds' | 'dependencyPlanBinding' | 'prerequisiteBinding' | 'documentProfile'>>;
 
 export interface AcceptanceInput {
   artifact: ArtifactVersion;

@@ -41,6 +41,7 @@ export async function prerequisiteAcceptance(records: PrerequisiteAcceptanceReco
     accepted = {
       id: work.id, completedWorkRevision: work.revision, decisionWorkRevision: decision.workRevision,
       assignee: work.assignee, businessBinding: work.businessBinding, dependencyIds: work.dependencyIds,
+      ...(work.documentProfile ? { documentProfile: work.documentProfile } : {}),
       ...(work.dependencyPlanBinding ? { dependencyPlanBinding: work.dependencyPlanBinding } : {}),
       ...(work.prerequisiteBinding ? { prerequisiteBinding: work.prerequisiteBinding } : {}),
     };
@@ -51,6 +52,7 @@ export async function prerequisiteAcceptance(records: PrerequisiteAcceptanceReco
     id: accepted.id, scope: artifact.scope, revision: accepted.decisionWorkRevision, assignee: accepted.assignee,
     artifactVersionId: artifact.id, businessBinding: binding, acceptanceRequirementVersions: binding.requirements.map((ref) => ref.versionId),
     planRevision: binding.planRevision, policyVersion: binding.policyVersion, dependencyIds: accepted.dependencyIds,
+    ...(accepted.documentProfile ? { documentProfile: accepted.documentProfile } : {}),
     ...(accepted.dependencyPlanBinding ? { dependencyPlanBinding: accepted.dependencyPlanBinding } : {}),
     ...(accepted.prerequisiteBinding ? { prerequisiteBinding: accepted.prerequisiteBinding } : {}),
   }, { artifact, decision, evidence, requirements });

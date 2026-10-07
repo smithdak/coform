@@ -211,7 +211,7 @@ test('cached business reviews and rejected decisions cannot bypass an original s
   expect((await request(`/api/work-items/${workItem.id}/requirements`, 'POST', { expectedRevision: changed.revision, requirements: [replacement.requirementRef] })).status).toBe(200);
   const priorSource = (await getEntity<ArtifactVersion>(database, 'artifact', selected.sourceArtifactId))!;
   await putEntity(database, 'artifact', { ...priorSource, audience: priorSource.audience.filter((actor) => !['human-alex', 'human-jordan'].includes(actor)) });
-  expect((await request(`/api/artifacts/${artifact.id}`, 'GET', undefined, jordan)).status).toBe(200);
+  expect((await request(`/api/artifacts/${artifact.id}`, 'GET', undefined, jordan)).status).toBe(403);
   expect((await request(`/api/work-items/${workItem.id}/evidence`, 'POST', review, jordan, evidenceKey)).status).toBe(403);
   expect((await request(`/api/work-items/${workItem.id}/decisions`, 'POST', decision, alex, decisionKey)).status).toBe(403);
   const snapshot = await request('/api/engagements/eng-northstar'); expect(snapshot.status).toBe(200);

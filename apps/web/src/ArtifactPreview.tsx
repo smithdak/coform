@@ -8,6 +8,7 @@ import { api, errorMessage, type EngagementData } from './api';
 import { dateTime, ErrorNotice, Modal } from './components';
 import { artifactContent, artifactExtension, verifiedArtifact } from './artifact-content';
 import { DesignPrototype } from './DesignPrototype';
+import { DisciplineContent } from './Discipline';
 import './artifact-preview.css';
 
 const markdownPlugins = [remarkGfm];
@@ -77,6 +78,7 @@ function MarkdownContent({ text, title }: { text: string; title?: string | undef
 export function ArtifactContent({ artifact, title }: { artifact: Pick<ArtifactVersion, 'body' | 'mediaType'> & Partial<Pick<ArtifactVersion, 'id' | 'digest'>>; title?: string }) {
   const content = useMemo(() => artifactContent(artifact), [artifact.body, artifact.mediaType]);
   switch (content.kind) {
+    case 'discipline': return <DisciplineContent report={content.report} />;
     case 'design-prototype': return <DesignPrototype key={`${artifact.id ?? ''}:${artifact.digest ?? ''}:${artifact.body}`} prototype={content.prototype} />;
     case 'markdown': return <MarkdownContent text={content.text} title={title} />;
     case 'html': return <ArtifactHtml text={content.text} title={title} />;

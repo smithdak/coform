@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
 import { createDatabase, getEntity, listEntities, putEntity, type Database, type Row } from '@coform/persistence';
+import { disciplineMediaType, disciplineTemplate, documentProfiles, type DocumentProfile } from '@coform/contracts';
 import type { ArtifactVersion, Channel, Decision, DependencyPlanDetail, DocumentRun, DocumentSuggestionRequestReceipt, Evidence, LiveDocumentProposal, PrerequisiteAcceptanceBinding, SharedDocument, WorkItem, WorkReadiness } from '@coform/contracts';
 import { createApp } from '../src/app.js';
 import { acceptRequirement, type RequirementFixtureRequest } from './fixtures/requirements.js';
@@ -225,4 +226,29 @@ test('removed predecessor IDs remain protected in historical plan detail and cac
   const before = await truth(); expect((await request(path, 'POST', input, jordan, key)).status).toBe(403); expect(await truth()).toEqual(before);
   const listed = await json<{ plans: DependencyPlanDetail[] }>(await request('/api/engagements/eng-northstar/dependency-plans', 'GET', undefined, jordan));
   expect(listed.plans.some((entry) => entry.revision.id === removal.revision.id)).toBe(false);
+});
+
+
+test.each(Object.keys(documentProfiles) as DocumentProfile[])('retains exact %s acceptance when its output becomes a reviewed prerequisite', async profile => {
+  const accepted = await acceptRequirement(publicRequest, 'eng-northstar');
+  const { workItem: proposed } = await json<{ workItem: WorkItem }>(await request('/api/engagements/eng-northstar/work-items', 'POST', { title: 'Discipline predecessor', documentProfile: profile, assigneeId: 'agent-analyst' }), 201);
+  const { workItem: parent } = await json<{ workItem: WorkItem }>(await request(`/api/work-items/${proposed.id}/requirements`, 'POST', { expectedRevision: proposed.revision, requirements: [accepted.requirementRef] }));
+  const report = disciplineTemplate(profile, 'Reviewed predecessor deliverable');
+  for (const section of report.sections) section.claims = [{ kind: 'observation', text: 'The attached accepted business condition states the outcome to verify.', citations: [{ kind: 'artifact', id: accepted.artifact.id, revision: accepted.artifact.sourceRevision, digest: accepted.artifact.digest }] }];
+  const published = await json<{ artifact: ArtifactVersion; workItem: WorkItem }>(await request('/api/engagements/eng-northstar/artifacts', 'POST', { workItemId: parent.id, expectedRevision: parent.revision, body: JSON.stringify(report), mediaType: disciplineMediaType }), 201);
+  const { evidence: review } = await json<{ evidence: Evidence }>(await request(`/api/work-items/${parent.id}/evidence`, 'POST', { artifactVersionId: published.artifact.id, requirementVersion: accepted.version.id, environment: 'independent-discipline-review', evaluatorVersion: 'human-review@1', result: 'passed', summary: 'The independent reviewer checked the exact discipline candidate and business condition.', disciplineReview: { profile, checks: documentProfiles[profile].checks.map(check => ({ id: check.id, result: 'passed', notes: 'Inspected the exact source-backed claim and its stated scope.' })) } }, jordan), 201);
+  const completed = await json<{ workItem: WorkItem; decision: Decision }>(await request(`/api/work-items/${parent.id}/decisions`, 'POST', { expectedRevision: published.workItem.revision, artifactVersionId: published.artifact.id, evidenceIds: [review.id], outcome: 'accepted', reason: 'The exact independently reviewed discipline outcome is accepted.' }), 201);
+  const next = await work('Next multidisciplinary task', undefined, accepted);
+  const planned = await plan(next.workItem, [parent.id]); const observation = await ready(next.workItem.id);
+  expect(observation.status).toBe('ready'); expect(observation.prerequisites[0]?.acceptance?.work.documentProfile).toBe(profile);
+  const downstream = await candidate(planned.workItem);
+  const receipt = await json<{ binding: PrerequisiteAcceptanceBinding }>(await request(`/api/prerequisite-bindings/${downstream.artifact.prerequisiteBinding!.id}`));
+  expect(receipt.binding.selection.prerequisites[0]?.work.documentProfile).toBe(profile);
+  // Later predecessor ownership cannot rewrite the originally independent discipline acceptance.
+  await putEntity(database, 'work', { ...completed.workItem, revision: completed.workItem.revision + 1, assignee: { id: 'human-jordan', kind: 'human' } });
+  expect((await request(`/api/artifacts/${downstream.artifact.id}`, 'GET', undefined, jordan)).status).toBe(200);
+  // Retained validation still needs its exact rubric, even though the parent is no longer consulted as current work.
+  await putEntity(database, 'evidence', { ...review, disciplineReview: undefined });
+  const denied = await request(`/api/artifacts/${downstream.artifact.id}`, 'GET', undefined, jordan);
+  expect(denied.status).toBe(409); expect(await denied.json()).toMatchObject({ error: { code: 'ACCEPTANCE_REQUIRED' } });
 });

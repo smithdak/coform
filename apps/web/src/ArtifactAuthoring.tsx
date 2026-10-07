@@ -1,8 +1,10 @@
-import { DesignPrototypeDraftSchema, designPrototypeMaxLength, designPrototypeMediaType, designPrototypeTemplate, parseDesignPrototype, type DesignBlock, type DesignPrototype } from '@coform/contracts';
+import { DesignPrototypeDraftSchema, designPrototypeMaxLength, designPrototypeMediaType, designPrototypeTemplate, parseDesignPrototype, disciplineMediaType, type DocumentProfile, type DesignBlock, type DesignPrototype } from '@coform/contracts';
 import { useMemo } from 'react';
 import './design-prototype.css';
+import { DisciplineEditor, disciplineAuthoringError, type DisciplineInput } from './Discipline';
 
 export function artifactAuthoringError(body: string, mediaType: string): string {
+  if (mediaType === disciplineMediaType) return disciplineAuthoringError(body);
   if (mediaType !== designPrototypeMediaType) return '';
   try { parseDesignPrototype(body); return ''; }
   catch (cause) {
@@ -15,11 +17,12 @@ export function artifactAuthoringError(body: string, mediaType: string): string 
 }
 
 /** Controlled by the actor-scoped work draft; every edit uses its existing recovery. */
-export function ArtifactAuthoring({ body, mediaType, title, disabled = false, onChange }: { body: string; mediaType: string; title: string; disabled?: boolean; onChange: (value: { body: string; mediaType: string }) => void }) {
+export function ArtifactAuthoring({ body, mediaType, title, disabled = false, onChange, profile, sources = [] }: { body: string; mediaType: string; title: string; disabled?: boolean; profile?: DocumentProfile; sources?: DisciplineInput[]; onChange: (value: { body: string; mediaType: string }) => void }) {
   const prototype = useMemo(() => {
     if (mediaType !== designPrototypeMediaType || body.length > designPrototypeMaxLength) return undefined;
     try { const parsed = DesignPrototypeDraftSchema.safeParse(JSON.parse(body) as unknown); return parsed.success ? parsed.data : undefined; } catch { return undefined; }
   }, [body, mediaType]);
+  if (profile) return <DisciplineEditor profile={profile} body={body} title={title} sources={sources} disabled={disabled} onChange={onChange} />;
   const error = artifactAuthoringError(body, mediaType);
   function write(value: DesignPrototype) { onChange({ body: JSON.stringify(value, null, 2), mediaType: designPrototypeMediaType }); }
   function changeBlock(screenIndex: number, blockIndex: number, block: DesignBlock) {

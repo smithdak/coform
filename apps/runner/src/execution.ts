@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { preparationSchema, SuggestionRuntimeResultSchema, type PreparationResult, type PreparationRuntime, type DocumentSuggestionRuntime, type SuggestionRuntimeResult } from '@coform/runtime-api';
-import { DocumentTaskSchema, PrerequisiteAcceptanceBindingRefSchema, samePrerequisiteBinding } from '@coform/contracts';
+import { DocumentTaskSchema, DocumentProfileSchema, PrerequisiteAcceptanceBindingRefSchema, samePrerequisiteBinding, disciplineMediaType, parseDisciplineDeliverable } from '@coform/contracts';
 import type { RunJournal } from './journal.js';
 import { suggestionExecutionInput, suggestionInvocationBinding, suggestionJournalResult, readSuggestionJournalResult, type SuggestionExecutionInput } from './suggestion-binding.js';
 
@@ -13,7 +13,7 @@ const runSchema = z.object({
   prerequisiteBinding: PrerequisiteAcceptanceBindingRefSchema.optional(),
 }).passthrough();
 export const preparationStateSchema = z.object({
-  run: runSchema, work: z.object({ id: z.string(), title: z.string(), objective: z.string() }), bundle: z.unknown().optional(), target: z.unknown().optional(),
+  run: runSchema, work: z.object({ id: z.string(), title: z.string(), objective: z.string(), documentProfile: DocumentProfileSchema.optional() }), bundle: z.unknown().optional(), target: z.unknown().optional(),
 });
 export type PreparationState = z.infer<typeof preparationStateSchema>;
 export interface PreparationApi {
@@ -75,7 +75,7 @@ export function createPreparationExecutor(config: {
         return { status: 'blocked' };
       }
     }
-    if (!isSuggestion && (!preparation?.success || preparation.data.contextBundle.runId !== input.id || preparation.data.contextBundle.workItemId !== current.work.id || preparation.data.contextBundle.id !== current.run.contextBundleId || preparation.data.contextBundle.digest !== current.run.contextBundleDigest || !samePrerequisiteBinding(preparation.data.contextBundle.prerequisiteBinding, current.run.prerequisiteBinding))) {
+    if (!isSuggestion && (!preparation?.success || preparation.data.contextBundle.documentProfile !== current.work.documentProfile || preparation.data.contextBundle.runId !== input.id || preparation.data.contextBundle.workItemId !== current.work.id || preparation.data.contextBundle.id !== current.run.contextBundleId || preparation.data.contextBundle.digest !== current.run.contextBundleDigest || !samePrerequisiteBinding(preparation.data.contextBundle.prerequisiteBinding, current.run.prerequisiteBinding))) {
       await checkpoint('blocked', 'The recorded execution context is missing or inconsistent. Reconcile the accepted sources before explicitly retrying.', 'context-failed');
       return { status: 'blocked' };
     }
@@ -108,7 +108,7 @@ export function createPreparationExecutor(config: {
           await checkpoint('blocked', 'The saved suggestion does not match this execution, selection, or context. Reconcile the retained result before explicitly retrying.', 'suggestion-journal-failed');
           return { status: 'blocked' };
         }
-      } else result = { kind: 'prepare', value: z.object({ title: z.string(), body: z.string(), runtime: z.string(), usage: z.object({ inputTokens: z.number().optional(), outputTokens: z.number().optional(), costMinor: z.null() }) }).parse(receipt.result) };
+      } else result = { kind: 'prepare', value: z.object({ title: z.string(), body: z.string(), mediaType: z.enum(['text/markdown', disciplineMediaType]).optional(), runtime: z.string(), usage: z.object({ inputTokens: z.number().optional(), outputTokens: z.number().optional(), costMinor: z.null() }) }).parse(receipt.result) };
     } else {
       const authority = new AbortController();
       const executionSignal = config.signal ? AbortSignal.any([authority.signal, config.signal]) : authority.signal;
@@ -145,6 +145,18 @@ export function createPreparationExecutor(config: {
       } finally { clearTimeout(deadline); clearInterval(timer); await heartbeat; }
     }
     config.signal?.throwIfAborted();
+    if (result.kind === 'prepare' && preparation?.success) {
+      try {
+        const profile = preparation.data.contextBundle.documentProfile;
+        if (profile) {
+          if (result.value.mediaType !== disciplineMediaType) throw new Error('The discipline result has the wrong format.');
+          parseDisciplineDeliverable(result.value.body, profile, preparation.data.contextBundle.sources);
+        } else if (result.value.mediaType && result.value.mediaType !== 'text/markdown') throw new Error('Unexpected document format.');
+      } catch {
+        await checkpoint('blocked', 'The retained deliverable does not match its discipline profile or captured source versions. Independent review is still required after a fresh authorized attempt.', 'discipline-result-failed', true);
+        return { status: 'blocked' };
+      }
+    }
     if (result.kind === 'suggest') {
       if (!suggestionBinding || !suggestion) throw new Error('The suggestion result has no captured execution binding.');
       if (result.value.replacement === suggestion.target.anchor.expectedText) {
@@ -154,7 +166,7 @@ export function createPreparationExecutor(config: {
         return { status: 'blocked' };
       }
       await config.api.checkpoint(input.id, { ...base, status: 'verifying', summary: 'Suggestion prepared. A human must review it before the draft changes.', suggestion: { replacement: result.value.replacement, reason: result.value.reason, targetDigest: suggestionBinding.targetDigest, contextBundleDigest: suggestionBinding.contextBundleDigest }, runtime: result.value.runtime, usage: result.value.usage }, `result:${runKey}`);
-    } else await config.api.checkpoint(input.id, { ...base, status: 'verifying', summary: 'Draft prepared. Independent review and stakeholder acceptance are required.', artifact: { title: result.value.title, body: result.value.body }, runtime: result.value.runtime, usage: result.value.usage }, `result:${runKey}`);
+    } else await config.api.checkpoint(input.id, { ...base, status: 'verifying', summary: 'Draft prepared. Independent review and stakeholder acceptance are required.', artifact: { title: result.value.title, body: result.value.body, ...(result.value.mediaType ? { mediaType: result.value.mediaType } : {}) }, runtime: result.value.runtime, usage: result.value.usage }, `result:${runKey}`);
     return { status: 'verifying' };
   }
   return {

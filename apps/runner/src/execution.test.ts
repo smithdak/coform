@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { afterEach, expect, test, vi } from 'vitest';
-import { ContextManifestSchema, type PrerequisiteAcceptanceBindingRef } from '@coform/contracts';
+import { disciplineMediaType, disciplineTemplate, ContextBundleSchema, ContextManifestSchema, type PrerequisiteAcceptanceBindingRef } from '@coform/contracts';
 import type { PreparationResult, PreparationRuntime } from '@coform/runtime-api';
 import { createPreparationExecutor, PreparationApiError, type PreparationApi, type PreparationState } from './execution.js';
 
@@ -141,4 +141,36 @@ test('same-process retries publish a durable result without new dispatch or mode
   f.journal.claim.mockResolvedValue({ result });
   expect(await createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).toEqual({ status: 'verifying' });
   expect(f.runtime.prepare).not.toHaveBeenCalled(); expect(f.dispatch).toHaveBeenCalledTimes(1);
+});
+
+function disciplineFixture() {
+  const f = fixture(); const { digest: _digest, ...contents } = ContextBundleSchema.parse(f.state.bundle);
+  const manifest = ContextManifestSchema.parse({ ...contents, documentProfile: 'architecture@1' });
+  const digest = createHash('sha256').update(JSON.stringify(manifest)).digest('hex');
+  f.state.bundle = { ...manifest, digest }; f.state.run.contextBundleDigest = digest; f.state.work.documentProfile = 'architecture@1';
+  const draft = disciplineTemplate('architecture@1', 'Reviewed architecture proposal');
+  for (const section of draft.sections) section.claims[0]!.text = 'Evidence is missing; confirm this point before acting on it.';
+  const output: PreparationResult = { ...result, body: JSON.stringify(draft), mediaType: disciplineMediaType };
+  f.runtime.prepare = vi.fn(async () => output);
+  return { ...f, output };
+}
+test('a substituted work profile blocks before provider dispatch even with an intact bundle digest', async () => {
+  const f = disciplineFixture(); f.state.work.documentProfile = 'strategy@1';
+  expect(await createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).toEqual({ status: 'blocked' });
+  expect(f.dispatch).not.toHaveBeenCalled(); expect(f.runtime.prepare).not.toHaveBeenCalled();
+});
+test('a complete retained discipline result is replayed without repeating its provider and preserves its format', async () => {
+  const f = disciplineFixture(); await f.dispatch(f.input.id, { ...f.input, workerId: 'worker-1' }, 'original');
+  f.journal.claim.mockResolvedValue({ result: f.output });
+  expect(await createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).toEqual({ status: 'verifying' });
+  expect(f.runtime.prepare).not.toHaveBeenCalled(); expect(f.journal.confirm).not.toHaveBeenCalled();
+  expect(f.checkpoint.mock.calls.at(-1)?.[1]).toMatchObject({ status: 'verifying', artifact: { body: f.output.body, mediaType: disciplineMediaType }, usage: { costMinor: null } });
+});
+test('a retained discipline result with unsupported source citations remains blocked without automatic reinvocation', async () => {
+  const f = disciplineFixture(); await f.dispatch(f.input.id, { ...f.input, workerId: 'worker-1' }, 'original');
+  const changed = JSON.parse(f.output.body); changed.sections[0].claims[0] = { kind: 'observation', text: 'Unsupported claim', citations: [{ kind: 'artifact', id: 'private-unsupplied', revision: 1, digest: 'f'.repeat(64) }] };
+  f.journal.claim.mockResolvedValue({ result: { ...f.output, body: JSON.stringify(changed) } });
+  expect(await createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).toEqual({ status: 'blocked' });
+  expect(f.runtime.prepare).not.toHaveBeenCalled(); expect(f.checkpoint.mock.calls.at(-1)?.[1]).toMatchObject({ status: 'blocked', executionStopped: true });
+  expect(f.checkpoint.mock.calls.at(-1)?.[1]).not.toHaveProperty('usage');
 });

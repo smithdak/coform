@@ -1,6 +1,6 @@
 import {
   AcceptedRequirementRecordsSchema, BusinessBindingSchema, ContextBundleSchema, EvidenceSchema,
-  businessBindingPayload, requirementBodyDigest, requirementMediaType, requirementPayload,
+  businessBindingPayload, requirementBodyDigest, requirementMediaType, requirementPayload, disciplineReviewValid, disciplineMediaType, parseDisciplineDeliverable,
   type AcceptedRequirementRecords, type ArtifactVersion, type BusinessBinding, type ContextBundle,
   type Evidence, type RequirementRef, type Scope, type WorkItem,
 } from '@coform/contracts';
@@ -107,7 +107,7 @@ export function assertRequirementContext(
 }
 
 export function assertBusinessEvidence(
-  work: BusinessWork & Pick<WorkItem, 'id' | 'assignee'> & Partial<Pick<WorkItem, 'dependencyIds' | 'dependencyPlanBinding' | 'prerequisiteBinding'>>,
+  work: BusinessWork & Pick<WorkItem, 'id' | 'assignee'> & Partial<Pick<WorkItem, 'dependencyIds' | 'dependencyPlanBinding' | 'prerequisiteBinding' | 'documentProfile'>>,
   artifact: ArtifactVersion,
   record: AcceptedRequirementRecords,
   raw: Evidence,
@@ -118,6 +118,12 @@ export function assertBusinessEvidence(
   invariant(bound && Object.entries(ref).every(([key, value]) => bound[key as keyof RequirementRef] === value) && work.businessBinding?.planRevision === work.planRevision &&
     work.businessBinding.policyVersion === work.policyVersion, 'STALE_ACCEPTANCE', 'Evidence requires the exact current accepted business binding');
   const evidence = EvidenceSchema.parse(raw);
+  if (work.documentProfile) {
+    let matching = false;
+    try { matching = artifact.mediaType.split(';')[0]!.trim().toLowerCase() === disciplineMediaType && parseDisciplineDeliverable(artifact.body, work.documentProfile).profile === work.documentProfile; } catch { /* An invalid profile cannot establish business evidence. */ }
+    invariant(matching, 'IMMUTABLE_VERSION', 'Discipline evidence requires the selected profile and exact structured deliverable.');
+    invariant(disciplineReviewValid(work.documentProfile, evidence.result, evidence.disciplineReview), 'ACCEPTANCE_REQUIRED', 'Record every discipline review check; passing evidence requires each check to pass.');
+  } else invariant(evidence.disciplineReview === undefined, 'IMMUTABLE_VERSION', 'This task has no selected discipline review profile.');
   assertScope(work.scope, artifact.scope); assertScope(work.scope, evidence.scope);
   assertPublishAudience(work.scope, artifact.audience, [record.artifact, record.sourceArtifact]);
   invariant(evidence.purpose === 'business-acceptance' && evidence.requirementDigest !== undefined &&

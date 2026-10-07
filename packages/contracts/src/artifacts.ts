@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { PrerequisiteAcceptanceBindingRefSchema } from './planning-refs.js';
 import { ActorRefSchema, DigestSchema, IdSchema, RevisionSchema, ScopeSchema, TimestampSchema } from './core.js';
+import { DisciplineReviewSchema } from './disciplines.js';
 
 export const MAX_APPLIED_DOCUMENT_PROPOSALS = 64;
 const appliedProposalIds = z.array(IdSchema).max(MAX_APPLIED_DOCUMENT_PROPOSALS)
@@ -59,6 +60,7 @@ export const ArtifactVersionSchema = z.strictObject({
   mediaType: z.string().min(1),
   body: z.string(),
   bodyRef: z.string().min(1).optional(),
+  publicationSources: z.array(z.strictObject({ artifactVersionId: IdSchema, revision: RevisionSchema, digest: DigestSchema })).max(24).refine(sources => new Set(sources.map(source => source.artifactVersionId)).size === sources.length, 'Publication source versions must be unique.').optional(),
   sourceImportId: IdSchema.optional(),
   sourceLabel: z.string().min(1).max(500).optional(),
   contextBundleId: IdSchema.optional(),
@@ -87,6 +89,7 @@ export const EvidenceSchema = z.strictObject({
   evaluatorVersion: z.string().min(1),
   createdBy: ActorRefSchema,
   result: z.enum(['passed', 'failed', 'inconclusive']),
+  disciplineReview: DisciplineReviewSchema.optional(),
   summary: z.string().min(1).max(20_000),
   createdAt: TimestampSchema,
 });

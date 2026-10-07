@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ActorRefSchema, DigestSchema, IdSchema, RevisionSchema, ScopeSchema, TimestampSchema } from './core.js';
+import { DocumentProfileSchema } from './disciplines.js';
 import { ConversationOriginSchema } from './collaboration.js';
 import { DecisionSchema } from './artifacts.js';
 import { BusinessBindingSchema, businessBindingPayload } from './requirements.js';
@@ -54,7 +55,7 @@ export type ReviewedDependencyPlanDecision = z.infer<typeof ReviewedDependencyPl
 /** Frozen acceptance facts; later ownership or selected candidates cannot redefine independence. */
 export const PrerequisiteAcceptedWorkSchema = z.strictObject({
   id: IdSchema, completedWorkRevision: RevisionSchema, decisionWorkRevision: RevisionSchema,
-  assignee: ActorRefSchema, businessBinding: BusinessBindingSchema,
+  assignee: ActorRefSchema, businessBinding: BusinessBindingSchema, documentProfile: DocumentProfileSchema.optional(),
   dependencyIds: dependencies, dependencyPlanBinding: DependencyPlanBindingSchema.optional(),
   prerequisiteBinding: PrerequisiteAcceptanceBindingRefSchema.optional(),
 }).refine((value) => value.completedWorkRevision === value.decisionWorkRevision + 1, 'Completion must immediately follow its exact acceptance decision revision.');

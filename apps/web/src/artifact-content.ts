@@ -3,6 +3,7 @@
 import { BuildRecordSchema } from '../../../packages/delivery/src/contracts';
 import { ArtifactVersionSchema, EngineeringCommitSchema, EngineeringEditsSchema, EngineeringModeSchema, DigestSchema, RequirementBodySchema, requirementMediaType, type ArtifactVersion, type Scope } from '@coform/contracts';
 import { designPrototypeMediaType, parseDesignPrototype } from '@coform/contracts';
+import { disciplineMediaType, parseDisciplineDeliverable } from '@coform/contracts';
 
 export const buildManifestMediaType = 'application/vnd.coform.build-manifest+json';
 export const engineeringPatchMediaType = 'application/vnd.coform.engineering-patch+json';
@@ -13,6 +14,10 @@ export function artifactContent(artifact: Pick<ArtifactVersion, 'body' | 'mediaT
   if (mediaType === 'text/markdown') return { kind: 'markdown' as const, text: artifact.body };
   if (mediaType === 'text/html') return { kind: 'html' as const, text: artifact.body };
   if (mediaType === 'text/plain') return { kind: 'text' as const, text: artifact.body };
+  if (mediaType === disciplineMediaType) {
+    try { return { kind: 'discipline' as const, report: parseDisciplineDeliverable(artifact.body) }; }
+    catch { return { kind: 'source' as const, reason: 'structured' as const }; }
+  }
   if (mediaType === designPrototypeMediaType) {
     try { return { kind: 'design-prototype' as const, prototype: parseDesignPrototype(artifact.body) }; }
     catch { return { kind: 'source' as const, reason: 'structured' as const }; }
