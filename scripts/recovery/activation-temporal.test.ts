@@ -19,6 +19,19 @@ const image = 'temporalio/temporal:1.6.1@sha256:0936c35553b2d8d13c368e44f2628d4d
 const docker = (...args: string[]) => execute('docker', [...LOCAL_RECOVERY_DOCKER, ...args], { timeout: 30_000, maxBuffer: 1_000_000 });
 const limits = () => ({ maxBytes: 1_000_000, maxEntities: 1000, deadline: Date.now() + 20_000 });
 
+test('Temporal starts for an operator numeric UID absent from the image account database', { skip: process.env['COFORM_TEMPORAL_RECOVERY_TEST'] !== '1', timeout: 45_000 }, async () => {
+  const name = `coform-recovery-user-${randomUUID()}`;
+  let connection: Awaited<ReturnType<typeof Connection.connect>> | undefined;
+  try {
+    await docker('run', '--detach', '--pull', 'never', '--name', name, '--user', '61234:61234', '--env', 'USER=coform-recovery', '--memory', '512m', '--cpus', '1', '--publish', '127.0.0.1::7233', image, '--disable-config-file', '--disable-config-env', 'server', 'start-dev', '--ip', '0.0.0.0', '--db-filename', '/tmp/recovery-user.db', '--headless');
+    const passwd = (await docker('exec', name, 'cat', '/etc/passwd')).stdout;
+    assert.ok(!passwd.split('\n').some(line => line.split(':')[2] === '61234'));
+    const address = (await docker('port', name, '7233/tcp')).stdout.trim(); assert.match(address, /^127\.0\.0\.1:\d+$/);
+    connection = await Connection.connect({ address, connectTimeout: 20_000 });
+    assert.equal((await connection.workflowService.describeNamespace({ namespace: 'default' })).namespaceInfo?.name, 'default');
+  } finally { await connection?.close(); await docker('rm', '--force', name).catch(() => {}); }
+});
+
 test('actual stopped Temporal SQLite copy retains old histories and requires an unused owned recovery namespace', { skip: process.env['COFORM_TEMPORAL_RECOVERY_TEST'] !== '1', timeout: 120_000 }, async () => {
   const base = await mkdtemp(join(tmpdir(), 'coform-temporal-recovery-'));
   const source = join(base, 'source'), restored = join(base, 'restored');
@@ -26,7 +39,7 @@ test('actual stopped Temporal SQLite copy retains old histories and requires an 
   const names: string[] = []; const connections: Awaited<ReturnType<typeof Connection.connect>>[] = [];
   async function start(path: string): Promise<{ address: string; connection: Awaited<ReturnType<typeof Connection.connect>> }> {
     const name = `coform-recovery-temporal-${randomUUID()}`; names.push(name);
-    await docker('run', '--detach', '--pull', 'never', '--name', name, '--user', `${process.getuid!()}:${process.getgid!()}`, '--memory', '512m', '--cpus', '1', '--publish', '127.0.0.1::7233', '--mount', `type=bind,src=${path},dst=/recovery`, image, '--disable-config-file', '--disable-config-env', 'server', 'start-dev', '--ip', '0.0.0.0', '--db-filename', '/recovery/temporal.db', '--headless');
+    await docker('run', '--detach', '--pull', 'never', '--name', name, '--user', `${process.getuid!()}:${process.getgid!()}`, '--env', 'USER=coform-recovery', '--memory', '512m', '--cpus', '1', '--publish', '127.0.0.1::7233', '--mount', `type=bind,src=${path},dst=/recovery`, image, '--disable-config-file', '--disable-config-env', 'server', 'start-dev', '--ip', '0.0.0.0', '--db-filename', '/recovery/temporal.db', '--headless');
     const address = (await docker('port', name, '7233/tcp')).stdout.trim(); assert.match(address, /^127\.0\.0\.1:\d+$/);
     const deadline = Date.now() + 20_000;
     while (true) {
@@ -50,6 +63,7 @@ test('actual stopped Temporal SQLite copy retains old histories and requires an 
     const containerBinding = { name: `coform-recovery-${generationId}`, generationId, operationId: randomUUID(), planDigest: 'a'.repeat(64), address: `127.0.0.1:${address.port}`, directory: restored, directoryIdentity: `${directory.dev}:${directory.ino}` };
     names.push(containerBinding.name);
     const container = await startRecoveryTemporalContainer(containerBinding, limits());
+    assert.ok(JSON.parse((await docker('inspect', '--format', '{{json .Config.Env}}', containerBinding.name)).stdout).includes('USER=coform-recovery'));
     assert.equal((await startRecoveryTemporalContainer(containerBinding, limits())).containerId, container.containerId);
     await assert.rejects(startRecoveryTemporalContainer({ ...containerBinding, planDigest: 'c'.repeat(64) }, limits()), /differs from its reviewed/);
     await assert.rejects(startRecoveryTemporalContainer({ ...containerBinding, directoryIdentity: '0:0' }, limits()), /identity or private ownership/);

@@ -35,7 +35,7 @@ async function docker(args: string[], limits: ActivationLimits): Promise<{ code:
 const InspectSchema = z.object({
   Id: z.string(), Image: z.string(),
   State: z.object({ Status: z.enum(['created', 'running', 'paused', 'restarting', 'removing', 'exited', 'dead']) }),
-  Config: z.object({ User: z.string(), Labels: z.record(z.string(), z.string()).nullable(), Cmd: z.array(z.string()), Entrypoint: z.array(z.string()) }),
+  Config: z.object({ User: z.string(), Env: z.array(z.string()), Labels: z.record(z.string(), z.string()).nullable(), Cmd: z.array(z.string()), Entrypoint: z.array(z.string()) }),
   Mounts: z.array(z.object({ Type: z.string(), Source: z.string(), Destination: z.string(), RW: z.boolean() })),
   HostConfig: z.object({ Privileged: z.boolean(), NetworkMode: z.string(), Memory: z.number(), NanoCpus: z.number(), PortBindings: z.record(z.string(), z.array(z.object({ HostIp: z.string(), HostPort: z.string() })).nullable()) }),
 });
@@ -52,6 +52,9 @@ async function inspect(binding: RecoveryTemporalContainer, limits: ActivationLim
   const mounts = inspected.Mounts;
   const ports = inspected.HostConfig.PortBindings;
   const expectedPort = binding.address.split(':')[1]!;
+  // Numeric operator IDs need not exist in the image's passwd database. Go's
+  // resource detection requires USER in that case; never inherit a host value.
+  if (inspected.Config.Env.filter(value => value.startsWith('USER=')).join() !== 'USER=coform-recovery') throw new Error('Temporal container differs from its reviewed process environment');
   if (inspected.Image !== image.output.trim() || JSON.stringify(inspected.Config.Cmd) !== JSON.stringify(command) || JSON.stringify(inspected.Config.Entrypoint) !== '["temporal"]' || inspected.HostConfig.Privileged || !['default', 'bridge'].includes(inspected.HostConfig.NetworkMode) || inspected.HostConfig.Memory !== 536870912 || inspected.HostConfig.NanoCpus !== 1_000_000_000 || inspected.Config.User !== `${process.getuid!()}:${process.getgid!()}` || labels?.['coform.recovery.plan'] !== binding.planDigest || labels?.['coform.recovery.operation'] !== binding.operationId || labels?.['coform.recovery.generation'] !== binding.generationId || mounts.length !== 1 || mounts[0]!.Type !== 'bind' || mounts[0]!.Source !== binding.directory || mounts[0]!.Destination !== '/recovery' || !mounts[0]!.RW || Object.keys(ports).length !== 1 || ports['7233/tcp']?.length !== 1 || ports['7233/tcp']![0]!.HostIp !== '127.0.0.1' || ports['7233/tcp']![0]!.HostPort !== expectedPort) throw new Error('Temporal container differs from its reviewed image, authority, private mount or loopback endpoint');
   return inspected;
 }
@@ -62,7 +65,7 @@ export async function startRecoveryTemporalContainer(input: RecoveryTemporalCont
   const binding = RecoveryTemporalContainerSchema.parse(input);
   let current = await inspect(binding, limits);
   if (!current) {
-    const result = await docker(['create', '--pull', 'never', '--name', binding.name, '--user', `${process.getuid!()}:${process.getgid!()}`, '--memory', '512m', '--cpus', '1', '--publish', `${binding.address}:7233`, '--mount', `type=bind,src=${binding.directory},dst=/recovery`, '--label', `coform.recovery.plan=${binding.planDigest}`, '--label', `coform.recovery.operation=${binding.operationId}`, '--label', `coform.recovery.generation=${binding.generationId}`, RECOVERY_TEMPORAL_IMAGE, ...command], limits);
+    const result = await docker(['create', '--pull', 'never', '--name', binding.name, '--user', `${process.getuid!()}:${process.getgid!()}`, '--env', 'USER=coform-recovery', '--memory', '512m', '--cpus', '1', '--publish', `${binding.address}:7233`, '--mount', `type=bind,src=${binding.directory},dst=/recovery`, '--label', `coform.recovery.plan=${binding.planDigest}`, '--label', `coform.recovery.operation=${binding.operationId}`, '--label', `coform.recovery.generation=${binding.generationId}`, RECOVERY_TEMPORAL_IMAGE, ...command], limits);
     current = await inspect(binding, limits);
     if (!current || result.code !== 0 && current.State.Status !== 'created') throw new Error('Recovery Temporal container was not created under its exact binding');
   }
