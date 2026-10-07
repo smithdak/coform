@@ -144,6 +144,51 @@ the database dump against the separately pinned checksum. Post-mutation retries
 must use the corresponding immutable phase receipts, since starting Temporal
 legitimately changes its restored database files.
 
+## Replacement configuration compiler implemented
+
+`scripts/recovery/activation-configuration.ts` reads the stopped installation's
+current private configuration files. The operator explicitly selects the files
+for each service: API, runner, workflow, realtime, and each installed optional
+worker. Conflicting or duplicate assignments are rejected. The API's inline
+engineering metadata and the engineering worker's configuration-file path must
+remain separate service selections. Ambient shell credentials are never a
+fallback.
+
+Compilation generates distinct service, harness, engineering and delivery
+credentials once. The API and each corresponding worker receive matching
+authority, while workers receive only the configuration they require. Current
+OIDC settings, GitHub repository/revision/path/audience restrictions and their
+selected credentials are retained. Archived source access restrictions never
+replace current settings. Seed-token sign-in and maintenance authority
+are refused. The outer activation plan must also prove that each restored
+engagement has a usable current administrator for the selected OIDC issuer.
+
+Declared mounts map durable paths into `staged/roots/<root-id>`. Engineering and
+delivery physical configuration, metadata and revisions must still match the
+archive. Changed bindings require a separate reviewed migration. Host endpoints
+are explicit loopback origins. The web distribution is an explicit canonical
+current build directory containing `index.html`; the outer plan pins the full
+application and asset inventory separately. The dispatcher must be the exact
+successor derived from the current workflow selection and new generation.
+
+The compiler returns bounded, serializable service environments and JSON files
+named `<service>.environment.json` and `<service>.configuration.json`, with a
+digest covering the result. These are private plan contents, not shell scripts
+or dotenv files. The coordinator writes them only under the new
+`staged/activation-configuration/` directory and starts processes using the exact
+environment records. Compilation itself writes nothing and starts no services
+or providers. Retries reuse the immutable compiled plan instead of generating
+another set of credentials. Reads obey the caller's deadline and cancellation
+signal.
+
+The initial recovery profile supports the API coding provider and an absent or
+empty initialized native harness. Any retained native session, partial creation,
+worktree or account-profile entry in either source or staged harness state is
+refused. Native records contain source-absolute paths and saved provider account
+state; changing the harness directory alone cannot safely migrate them. Their
+bytes remain in the archive and source for a dedicated migration. They are never
+cleared, rewritten or replayed to make activation pass.
+
 ## Remaining activation orchestration
 
 1. Verify all private plan inputs and stopped-service/process/database checks,
@@ -182,6 +227,7 @@ unique databases. It never points at installed Coform data.
 ```sh
 node --import tsx scripts/recovery/activation-state.test.ts
 node --import tsx scripts/recovery/authorize-targets.test.ts
+node --import tsx scripts/recovery/activation-configuration.test.ts
 COFORM_TEMPORAL_RECOVERY_TEST=1 node --import tsx scripts/recovery/activation-temporal.test.ts
 pnpm exec tsc -p scripts/tsconfig.recovery.json --noEmit
 ```
