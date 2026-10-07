@@ -174,6 +174,18 @@ describe('workspace snapshot and live event coordination', () => {
     expect(f.streams).toHaveLength(1);
   });
 
+  it('refreshes shared response completion from live events before the fallback polling interval', async () => {
+    const f = fixture(); const key = ['participation', 'shared'];
+    f.client.setQueryData(key, { jobs: [{ id: 'first', status: 'queued' }] });
+    const query = vi.fn(async () => ({ jobs: [{ id: 'first', status: 'replied' }, { id: 'second', status: 'queued' }] }));
+    const observer = new QueryObserver(f.client, { queryKey: key, queryFn: query });
+    const stop = observer.subscribe(() => undefined); cleanups.push(() => { stop(); observer.destroy(); });
+    f.streams[0]!.stream.message(); await advance(100);
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(f.client.getQueryData(key)).toEqual({ jobs: [{ id: 'first', status: 'replied' }, { id: 'second', status: 'queued' }] });
+    f.requests[0]!.resolve(snapshot('11', 'response posted')); await advance();
+  });
+
   it('does not report cached success as a completed mutation refresh while the query is paused offline', async () => {
     const f = fixture(); onlineManager.setOnline(false);
     const outcome = f.controller.refresh().catch((error: unknown) => error);

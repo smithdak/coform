@@ -39,7 +39,9 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
       await page.getByRole('menuitem', { name: /Design Specialist/ }).click();
       await page.getByRole('textbox', { name: 'Message general', exact: true }).press('End');
       await page.getByRole('textbox', { name: 'Message general', exact: true }).pressSequentially(' Please compare navigation approaches.');
+      const saved = page.waitForResponse(response => new URL(response.url()).pathname === `/api/channels/${channelId}/messages` && response.request().method() === 'POST');
       await page.getByRole('button', { name: 'Send message', exact: true }).last().click();
+      const response = await saved; expect(response.status()).toBe(201); return (await response.json()).message as { id: string };
     }
     await mention(); await page.getByRole('button', { name: '1 reply', exact: true }).click();
     await expect(page.locator('.thread-message')).toContainText('compare discoverability, keyboard navigation, and narrow-screen behavior');
@@ -49,9 +51,13 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     const state = await (await context.request.get('/__fixture__/state', { headers: fixtureHeaders })).json(); expect(state.providerInvocations).toBe(1);
     await page.screenshot({ path: `artifacts/screenshots/shared-participation-reply-${viewport.label}.png`, fullPage: true });
     await page.getByRole('button', { name: 'Close thread', exact: true }).click();
-    await mention();
+    const secondSource = await mention();
     const cancel = page.getByRole('button', { name: 'Cancel response from Design Specialist', exact: true });
-    await expect(cancel).toBeVisible(); await cancel.click();
+    await expect(cancel).toBeVisible();
+    const cancelled = page.waitForResponse(response => /\/api\/participation\/[^/]+\/cancel$/.test(new URL(response.url()).pathname) && response.request().method() === 'POST');
+    await cancel.click();
+    const cancelResponse = await cancelled; expect(cancelResponse.status()).toBe(200);
+    expect((await cancelResponse.json()).job).toMatchObject({ status: 'cancelled', source: { messageId: secondSource.id } });
     await expect(page.getByRole('complementary', { name: 'Shared agent replies' })).toContainText('Cancelled');
     const after = await (await context.request.get('/__fixture__/state', { headers: fixtureHeaders })).json(); expect(after.providerInvocations).toBe(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

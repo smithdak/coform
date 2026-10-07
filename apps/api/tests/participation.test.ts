@@ -79,6 +79,20 @@ test('human cancellation fences a dispatched response and never gives the same t
   expect(await listEntities(database, 'participation-job')).toHaveLength(1); expect((await dispatch(job)).status).toBe(409);
   expect((await listEntities<BudgetReservation>(database, 'budget-reservation'))[0]).toMatchObject({ status: 'uncertain', moneyStatus: 'unknown' });
 });
+test('cancelling an already posted response reports its terminal state and never redirects to another queued human request', async () => {
+  await json(await settings()); await mention(); const first = await queued(); await json(await dispatch(first)); await json(await publish(first));
+  const secondSource = await mention();
+  const second = (await listEntities<ParticipationJob>(database, 'participation-job')).find(job => job.source.messageId === secondSource.id)!;
+  const stale = await json<{ job: ParticipationJob }>(await request(`/participation/${first.id}/cancel`, 'POST', {}));
+  expect(stale.job).toMatchObject({ id: first.id, status: 'replied' }); expect(await getEntity(database, 'participation-job', second.id)).toMatchObject({ status: 'queued' });
+  await json(await request('/internal/participation/poll', 'POST', { workerId: 'worker-one' }));
+  expect((await dispatch(second)).status).toBe(409);
+  const cancelled = await json<{ job: ParticipationJob }>(await request(`/participation/${second.id}/cancel`, 'POST', {}));
+  expect(cancelled.job).toMatchObject({ id: second.id, status: 'cancelled' });
+  await json(await request('/internal/participation/poll', 'POST', { workerId: 'worker-one' }));
+  expect(await getEntity(database, 'participation-job', second.id)).toMatchObject({ status: 'cancelled' });
+  expect(await listEntities(database, 'budget-reservation')).toHaveLength(1);
+});
 test('assignment responses use the human-assigned source thread and stop after a task handoff or source access change', async () => {
   await json(await settings({ respondToMentions: false })); const source = await mention();
   const work = (await json<{ workItem: WorkItem }>(await request(`/engagements/${scope.engagementId}/work-items`, 'POST', { title: 'Compare navigation options', objective: 'Explain a recommended direction and accessibility tradeoffs.', assigneeId: agent.id, sourceMessageId: source.id, sourceMessageRevision: source.revision }), 201)).workItem;
