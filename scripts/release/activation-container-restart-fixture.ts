@@ -22,8 +22,19 @@ export async function verifyContainerRestartFixture(input: { launchDirectories: 
   await assert.rejects(prepareContainerRestart({ directory: input.launchDirectories.runner, reviewer: 'fixture operator' }, options()), /separate verified/);
   await assert.rejects(prepareContainerRestart({ directory: input.launchDirectories.workflow, reviewer: 'fixture operator' }, options()), /separate verified/);
   await stopContainerActivation(directory, options().limits);
-  const [review, same] = await Promise.all([prepareContainerRestart({ directory, reviewer: 'fixture operator' }, options()), prepareContainerRestart({ directory, reviewer: 'fixture operator' }, options())]);
-  assert.equal(review.digest, same.digest, 'Concurrent planning selects one immutable next epoch');
+  const attempts = await Promise.allSettled([prepareContainerRestart({ directory, reviewer: 'fixture operator' }, options()), prepareContainerRestart({ directory, reviewer: 'fixture operator' }, options())]);
+  const accepted = attempts.filter((result): result is PromiseFulfilledResult<Awaited<ReturnType<typeof prepareContainerRestart>>> => result.status === 'fulfilled');
+  assert.ok(accepted.length > 0, 'At least one simultaneous planner must select the next immutable epoch');
+  for (const result of attempts) if (result.status === 'rejected') {
+    // Full image/source validation may outlast the existing 30-second kernel
+    // lock acquisition bound. Await both callers before any fixture cleanup;
+    // contention is a refusal, never permission to weaken the held fence.
+    assert.match(result.reason instanceof Error ? result.reason.message : String(result.reason), /^Source effect lock (ended before acquisition|acquisition timed out)$/);
+  }
+  const review = accepted[0]!.value;
+  for (const result of accepted) assert.equal(result.value.digest, review.digest, 'Concurrent accepted plans must converge');
+  const same = await prepareContainerRestart({ directory, reviewer: 'fixture operator' }, options());
+  assert.equal(review.digest, same.digest, 'An explicit later planning retry selects the same immutable epoch');
   await stopContainerActivation(directory, options().limits); // A pending unstarted epoch cannot fabricate a new execution receipt.
   await assert.rejects(readContainerActivationVerification(directory, options().limits), /fully verified/);
   await assert.rejects(restartContainerActivation({ directory, acceptedRestartDigest: '0'.repeat(64) }, options()), /Explicit acceptance/);
