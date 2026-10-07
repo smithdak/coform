@@ -224,9 +224,10 @@ describe('actual fake-provider execution lifetime', () => {
     const entered = deferred();
     const f = await fixture({ run: async turn => { entered.resolve(); await stoppedBy(turn.signal); throw new Error('Original fixture stopped during teardown'); } });
     const session = await f.create(); await f.start(session.id, session.revision); await entered.promise;
-    // Clone only the committed bytes to model an abrupt owner-process loss. The
-    // original fake can then be stopped without rewriting that crash snapshot.
-    const restartDirectory = `${f.configuration.directory}-restart`; await cp(f.configuration.directory, restartDirectory, { recursive: true });
+    // Hold the session lock so background writes cannot change the crash
+    // snapshot. Stop the original fake only after its active state is copied.
+    const restartDirectory = `${f.configuration.directory}-restart`;
+    await f.store.exclusive(session.id, () => cp(f.configuration.directory, restartDirectory, { recursive: true }));
     await f.close(); const before = vi.mocked(f.provider.run).mock.calls.length;
     const restarted = await createHarness({ ...f.configuration, directory: restartDirectory }, f.dependencies); fixtures.push({ close: () => restarted.close(), directory: restartDirectory, release: [] });
     const record = await restarted.store.load(session.id, 'fixture-human', scope);
@@ -426,7 +427,9 @@ describe('task updates from explicitly linked native turns', () => {
     const session = await f.create();
     await f.start(session.id, session.revision, 'crash-shared-turn', { attemptId: 'crash-shared-attempt', deadlineAt: new Date(Date.now() + 60_000).toISOString(), workSharing: { shareResults: true } } as Parameters<typeof f.start>[3]);
     await entered.promise;
-    const copy = `${f.configuration.directory}-shared-crash`; await cp(f.configuration.directory, copy, { recursive: true });
+    const copy = `${f.configuration.directory}-shared-crash`;
+    // Provider entry can precede the background sharing acknowledgement's save.
+    await f.store.exclusive(session.id, () => cp(f.configuration.directory, copy, { recursive: true }));
     await f.close(); received.length = 0;
     const restarted = await createHarness({ ...f.configuration, directory: copy }, f.dependencies);
     fixtures.push({ close: () => restarted.close(), directory: copy, release: [] });
@@ -504,7 +507,8 @@ describe('task updates from explicitly linked native turns', () => {
     const session = await f.create();
     await f.start(session.id, session.revision, 'restart-append', { attemptId: 'restart-append-attempt', deadlineAt: new Date(Date.now() + 60_000).toISOString(), workSharing: { shareResults: true } } as Parameters<typeof f.start>[3]);
     await entered.promise;
-    const copy = `${f.configuration.directory}-restart-append`; await cp(f.configuration.directory, copy, { recursive: true });
+    const copy = `${f.configuration.directory}-restart-append`;
+    await f.store.exclusive(session.id, () => cp(f.configuration.directory, copy, { recursive: true }));
     const interruptedStore = new HarnessStore(copy);
     vi.spyOn(interruptedStore, 'save').mockRejectedValueOnce(new Error('Synthetic second crash after interruption append'));
     await expect(interruptedStore.initialize()).rejects.toThrow('Synthetic second crash');
