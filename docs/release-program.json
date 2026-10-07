@@ -361,9 +361,11 @@
         {
           "id": "M6.3",
           "title": "Realistic history, concurrent load, scheduling fairness and latency targets",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "real_engineering",
-          "progress": "12-user PostgreSQL/HTTP history profile passes declared operation limits. Real concurrent coordinator/Temporal/two-runner scheduling, parent-budget and interruption rehearsal is in progress; provider responses and costs will remain explicitly synthetic."
+          "progress": "Real PostgreSQL/API, two coordinator replicas, one Temporal worker and two single-slot runner processes complete the declared 32-child workload within bounds. All 21 consideration, progress, accounting and failure checks pass; 28 eligible children finish and one interrupted invocation retains its unknown hold.",
+          "completedCommit": "ca6ccab",
+          "limits": "Development-host profile with injected model transport and explicit synthetic billing. Source hashes and cleanup are retained. Deployment-host capacity, live provider latency/billing and production service objectives remain R6 gates."
         },
         {
           "id": "M6.4",
@@ -817,6 +819,34 @@
         "Optional missing native bridge is clear; real failures retry; stale private titles stay hidden"
       ],
       "limits": "PostgreSQL signed-identity suite19 and separate isolated PGlite collaboration suite32. No provider account, production capacity or complete assistive-technology certification."
+    },
+    {
+      "scope": "Concurrent delegation and interrupted runners",
+      "commit": "ca6ccab",
+      "result": "All 21 declared checks passed in 72.3 seconds with successful owned-resource cleanup",
+      "procedure": "docs/scheduling-performance.md",
+      "artifact": "artifacts/release-scheduling-report.json",
+      "checks": [
+        "All 32 children first considered within 1.17 seconds across the 25-row polling boundary",
+        "24 initially eligible children finish within 43.5 seconds; four source-dependent children finish within 28.7 seconds after recovery",
+        "Two actual simultaneous healthy invocations; parent peak 1 and healthy engagement peak 2",
+        "All 123 accounting transitions remain within money, runtime, generation and concurrency caps",
+        "29 synthetic invocations total: 28 completed and one interrupted with an unknown 50-minor-unit hold",
+        "Lost committed checkpoint and interrupted provider process recover without repeat invocation; no explicit operator retry in the recorded run"
+      ],
+      "limits": "Model and billing receipts are injected; no live provider, external GitHub webhook or production SLA claim. This workload restarts runner processes; existing dispatcher restart checks remain separate evidence."
+    },
+    {
+      "scope": "Effective inventory and realistic browser history integrated checkpoint",
+      "commit": "4cd4f93",
+      "result": "All three CI jobs passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37681924311",
+      "checks": [
+        "Strict types, tests and production builds",
+        "PostgreSQL, Docker, Temporal and effective recovery inventory",
+        "Critical collaboration and signed-identity PostgreSQL browser suites"
+      ],
+      "limits": "Synthetic identity/provider and isolated fixtures. Scheduling and later additions require the next integrated checkpoint."
     }
   ]
 }
