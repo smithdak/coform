@@ -19,6 +19,7 @@ const rootSchema = z.strictObject({ id: identifier, path: absolute, components: 
 export const RecoveryConfigurationSchema = z.strictObject({
   version: z.literal(1), installationId: identifier,
   lifecycle: z.strictObject({ bindingFile: absolute, binding: InstallationBindingSchema }).optional(),
+  inspection: z.strictObject({ manifestFile: absolute }).optional(),
   database: z.strictObject({ host: z.literal('127.0.0.1'), port: z.number().int().min(1).max(65535), name: identifier, user: z.string().regex(/^[a-z_][a-z0-9_]{0,62}$/), passwordEnvironment: z.string().regex(/^[A-Z][A-Z0-9_]+$/) }),
   roots: z.array(rootSchema).min(1).max(100),
   mounts: z.array(z.strictObject({ runtimePath: absolute, hostPath: absolute })).max(100),
@@ -191,6 +192,7 @@ export async function captureActivationFileInventory(configuration: RecoveryConf
 
 /** Check actual worker configs so a repository or journal outside declared roots cannot disappear. */
 export async function validateBindings(config: RecoveryConfiguration): Promise<void> {
+  if (config.inspection) await import('./inventory.js').then(module => module.validateRecoveryInspection(config));
   const configured = new Set<string>();
   const requirePath = async (path: string, kind?: z.infer<typeof component>) => {
     absolute.parse(path);
@@ -295,6 +297,7 @@ export async function captureArchive(input: { configuration: unknown; destinatio
   await destinationAbsent(input.destination);
   if (config.roots.some(root => within(root.path, input.destination) || within(input.destination, root.path))) failure('Archive destination overlaps installed data');
   await validateBindings(config);
+  if (config.inspection) await import('./inventory.js').then(module => module.validateRecoveryInspection(config, {}, { sourceRevision: input.sourceRevision }));
   const deadline = Date.now() + config.limits.timeoutMs;
   await input.adapter.checkQuiescence(config);
   const before = await inventory(config, deadline);

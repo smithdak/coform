@@ -64,6 +64,7 @@ export function postgresAdapter(options: { configuration: RecoveryConfiguration;
   const connection = ['--host=127.0.0.1', `--port=${options.container ? 5432 : config.database.port}`, `--username=${config.database.user}`, `--dbname=${config.database.name}`, '--no-password'];
   return {
     async checkQuiescence() {
+      if (config.inspection) await import('./inventory.js').then(module => module.validateRecoveryInspection(config, options.limits, { requireStopped: true }));
       if (options.container) {
         const published = (await execute('docker', ['port', options.container, '5432/tcp'], { ...(options.limits ? { limits: options.limits } : {}) })).trim().split('\n');
         if (!published.includes(`127.0.0.1:${config.database.port}`)) throw new Error('PostgreSQL container does not match the configured loopback database endpoint');

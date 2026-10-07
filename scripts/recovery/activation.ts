@@ -29,7 +29,8 @@ function sourceReview(plan: InstallationActivationPlan, planDigest: string): Sou
   return { version: 1, operationId: plan.operationId, activationPlanDigest: planDigest, archiveDigest: plan.request.checksum, binding: plan.previous, inventory: plan.sourceInventory, inventoryDigest: digest(JSON.stringify(plan.sourceInventory)) };
 }
 function targetConfiguration(plan: InstallationActivationPlan): RecoveryConfiguration {
-  return { ...plan.sourceConfiguration, mounts: [], roots: plan.sourceConfiguration.roots.map(root => ({ ...root, path: restoredPath(plan.sourceConfiguration, plan.request.staged, root.path) })), temporal: { ...plan.sourceConfiguration.temporal, directory: plan.temporalDirectory }, configuration: Object.fromEntries(Object.entries(plan.sourceConfiguration.configuration).map(([key, paths]) => [key, paths.map(path => restoredPath(plan.sourceConfiguration, plan.request.staged, path))])) as RecoveryConfiguration['configuration'] };
+  const { inspection: _sourceInspection, ...source } = plan.sourceConfiguration;
+  return { ...source, mounts: [], roots: plan.sourceConfiguration.roots.map(root => ({ ...root, path: restoredPath(plan.sourceConfiguration, plan.request.staged, root.path) })), temporal: { ...plan.sourceConfiguration.temporal, directory: plan.temporalDirectory }, configuration: Object.fromEntries(Object.entries(plan.sourceConfiguration.configuration).map(([key, paths]) => [key, paths.map(path => restoredPath(plan.sourceConfiguration, plan.request.staged, path))])) as RecoveryConfiguration['configuration'] };
 }
 export function temporalContainerBinding(plan: InstallationActivationPlan, planDigest: string): RecoveryTemporalContainer {
   return { name: `coform-recovery-${plan.replacement.generationId}`, directory: plan.temporalDirectory, directoryIdentity: plan.temporalDirectoryIdentity, address: plan.request.temporalAddress, generationId: plan.replacement.generationId, operationId: plan.operationId, planDigest };
