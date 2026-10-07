@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
-import { createDatabase, getEntity, listEntities, putEntity, type Database, type Row } from '../../packages/persistence/src/index.js';
+import { appendEvent, createDatabase, getEntity, listEntities, putEntity, type Database, type Row } from '../../packages/persistence/src/index.js';
 import { createApp } from '../../apps/api/src/app.js';
 import { createExecutionBudgets } from '../../apps/api/src/budgets.js';
-import { type Actor, type Budget, type BudgetReservation, type Membership, type WorkItem } from '../../packages/contracts/src/index.js';
+import { type Actor, type Budget, type BudgetReservation, type DispatcherBinding, type Membership, type WorkItem } from '../../packages/contracts/src/index.js';
 import { activationDigest, applyDatabaseActivation, captureActivationSnapshot, planDatabaseActivation, type ActivationSnapshot } from './activation-state.js';
+import { prepareRecoveryDispatcher } from './activation-dispatcher.js';
+import { createDispatcherStore } from '../../apps/api/src/dispatcher.js';
 
 const require = createRequire(new URL('../../packages/persistence/package.json', import.meta.url));
 const postgres = require('postgres') as typeof import('../../packages/persistence/node_modules/postgres');
@@ -56,6 +58,7 @@ test('actual PostgreSQL activation keeps current security and post-backup cost h
     });
     const backup = await captureActivationSnapshot(value.source, limits());
     await copyEntities(backup, value.target);
+    await appendEvent(value.target, { type: 'work.ready', scope: work.scope, aggregateId: work.id, payload: { workItem: { ...work, status: 'ready' } } });
     // Represent real post-backup authority and execution changes on the source.
     const jordan = (await getEntity<Membership>(value.source, 'membership', 'membership-jordan'))!;
     await putEntity(value.source, 'membership', { ...jordan, revision: jordan.revision + 1, revokedAt: new Date().toISOString() });
@@ -79,6 +82,9 @@ test('actual PostgreSQL activation keeps current security and post-backup cost h
     const restored = await captureActivationSnapshot(value.target, limits());
     const plan = planDatabaseActivation({ source, restored, operationId: randomUUID(), createdAt: new Date().toISOString(), archiveDigest: 'a'.repeat(64) });
     const approved = activationDigest(plan);
+    const previousBinding: DispatcherBinding = { schemaVersion: 1, consumerId: 'dispatcher-source', installationId: 'fixture', logicalTemporalTargetId: 'source-temporal', namespace: 'default', taskQueue: 'coform-delivery-v1', workflowType: 'prepareDeliverable', workflowIdentityVersion: 'prepare-v1', profileVersion: 'document-ready-v1' };
+    const dispatcherInput = { database: value.target, databasePlan: plan, previousBinding, generationId: randomUUID(), limits: limits() };
+    await assert.rejects(prepareRecoveryDispatcher(dispatcherInput), /reconciliation must commit/);
     assert.ok(plan.lostSourceEntities.some(row => row.id === postBackup.id));
     for (const change of ['cost', 'currency', 'held-total', 'missing-revocation'] as const) {
       const corrupted = structuredClone(source);
@@ -132,5 +138,19 @@ test('actual PostgreSQL activation keeps current security and post-backup cost h
     assert.throws(() => planDatabaseActivation({ source: noAdmin, restored, operationId: randomUUID(), createdAt: new Date().toISOString(), archiveDigest: 'a'.repeat(64) }), /current source administrator/);
     const conflicting = structuredClone(source); conflicting.identities.find(identity => restored.identities.some(previous => previous.subject === identity.subject))!.actorId = 'different-actor';
     assert.throws(() => planDatabaseActivation({ source: conflicting, restored, operationId: randomUUID(), createdAt: new Date().toISOString(), archiveDigest: 'a'.repeat(64) }));
+    const dispatcher = await prepareRecoveryDispatcher(dispatcherInput);
+    assert.deepEqual(await prepareRecoveryDispatcher(dispatcherInput), dispatcher);
+    await assert.rejects(prepareRecoveryDispatcher({ ...dispatcherInput, generationId: randomUUID() }), /receipt or retained progress differs/);
+    const store = await createDispatcherStore(value.target, [dispatcher.binding]);
+    await assert.rejects(store.state(previousBinding.consumerId), /not configured/);
+    const ingested = await store.ingest(dispatcher.binding.consumerId, { bindingDigest: dispatcher.bindingDigest, expectedCursor: dispatcher.initialCursor });
+    assert.equal(ingested.scanned, 0, 'Restored ready events cannot run in the new workflow generation');
+    const stopped = (await getEntity<WorkItem>(value.target, 'work', work.id))!;
+    const next = { ...stopped, revision: stopped.revision + 1, status: 'ready' as const };
+    await putEntity(value.target, 'work', next);
+    await appendEvent(value.target, { type: 'work.ready', scope: work.scope, aggregateId: work.id, payload: { workItem: next } });
+    const fresh = await store.ingest(dispatcher.binding.consumerId, { bindingDigest: dispatcher.bindingDigest, expectedCursor: dispatcher.initialCursor });
+    assert.equal(fresh.readyEvents, 1, 'A new explicit readiness decision enters the new namespace normally');
+    assert.ok(BigInt(fresh.cursor) > BigInt(dispatcher.initialCursor));
   } finally { await value.cleanup(); }
 });

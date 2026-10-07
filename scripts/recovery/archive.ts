@@ -65,7 +65,8 @@ export interface RecoveryAdapter {
 function within(parent: string, child: string): boolean { return child === parent || child.startsWith(parent + sep); }
 function digest(bytes: Buffer | string): string { return createHash('sha256').update(bytes).digest('hex'); }
 function failure(message: string): never { throw new Error(message); }
-function checkTime(deadline: number) { if (Date.now() > deadline) failure('Recovery operation exceeded its time limit'); }
+function checkTime(deadline: number, signal?: AbortSignal) { signal?.throwIfAborted(); if (Date.now() >= deadline) failure('Recovery operation exceeded its time limit'); }
+export type RecoveryInspectionLimits = { deadline?: number; signal?: AbortSignal };
 
 /** Never follow an ancestor symlink, including a symlink to an otherwise safe directory. */
 export async function canonical(path: string, directory?: boolean): Promise<void> {
@@ -107,7 +108,8 @@ async function writePrivate(path: string, bytes: Buffer | string, mode = 0o600):
   const file = await open(path, 'wx', mode);
   try { await file.writeFile(bytes); await file.sync(); } finally { await file.close(); }
 }
-async function fileSnapshot(path: string, limit: number, deadline: number, destination?: string, mode = 0o600): Promise<{ size: number; sha256: string }> {
+async function fileSnapshot(path: string, limit: number, deadline: number, destination?: string, mode = 0o600, signal?: AbortSignal): Promise<{ size: number; sha256: string }> {
+  checkTime(deadline, signal);
   await canonical(path, false);
   const source = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
   let output: Awaited<ReturnType<typeof open>> | undefined;
@@ -116,10 +118,18 @@ async function fileSnapshot(path: string, limit: number, deadline: number, desti
     if (!before.isFile() || before.nlink !== 1 || before.size > limit) failure('Recovery file exceeds its limit or changed type');
     if (destination) output = await open(destination, 'wx', mode);
     const hash = createHash('sha256'); let size = 0;
-    for await (const chunk of source.createReadStream({ autoClose: false })) {
-      checkTime(deadline); const bytes = chunk as Buffer; size += bytes.length;
+    // Explicit bounded reads preserve the descriptor for the final identity
+    // check and observe cancellation between every local filesystem operation.
+    const buffer = Buffer.alloc(Math.min(256 * 1024, Math.max(before.size, 1)));
+    for (;;) {
+      checkTime(deadline, signal);
+      const { bytesRead } = await source.read(buffer, 0, buffer.length, size);
+      checkTime(deadline, signal);
+      if (!bytesRead) break;
+      size += bytesRead;
       if (size > limit) failure('Recovery file exceeded its byte limit while reading');
-      hash.update(bytes); if (output) await output.writeFile(bytes);
+      const bytes = buffer.subarray(0, bytesRead); hash.update(bytes);
+      if (output) await output.writeFile(bytes);
     }
     const after = await source.stat();
     if (before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.ctimeMs !== after.ctimeMs || size !== before.size) failure('A source file changed while being read');
@@ -130,10 +140,10 @@ async function fileSnapshot(path: string, limit: number, deadline: number, desti
 async function syncDirectory(path: string): Promise<void> { const handle = await open(path, 'r'); try { await handle.sync(); } finally { await handle.close(); } }
 
 /** Capture every byte and empty directory; no filters silently omit journals, secrets or Git objects. */
-async function inventory(config: RecoveryConfiguration, deadline: number, copyRoot?: string): Promise<Entry[]> {
+async function inventory(config: RecoveryConfiguration, deadline: number, copyRoot?: string, signal?: AbortSignal): Promise<Entry[]> {
   const entries: Entry[] = []; let size = 0;
   async function walk(source: string, archivePath: string): Promise<void> {
-    checkTime(deadline);
+    checkTime(deadline, signal);
     if (entries.length >= config.limits.maxEntries) failure('Recovery inventory exceeded its entry limit');
     await canonical(source);
     const info = await lstat(source);
@@ -150,7 +160,7 @@ async function inventory(config: RecoveryConfiguration, deadline: number, copyRo
     } else {
       // External Git stores would otherwise make apparently complete archives irrecoverable.
       if (archivePath.endsWith('/.git') || archivePath.endsWith('/objects/info/alternates')) failure('Git worktrees and alternate object stores need a dedicated recovery profile');
-      const snapshot = await fileSnapshot(source, config.limits.maxBytes - size, deadline, copyRoot ? join(copyRoot, archivePath) : undefined); size += snapshot.size;
+      const snapshot = await fileSnapshot(source, config.limits.maxBytes - size, deadline, copyRoot ? join(copyRoot, archivePath) : undefined, 0o600, signal); size += snapshot.size;
       entries.push({ path: archivePath, type: 'file', mode, ...snapshot });
     }
   }
@@ -160,9 +170,9 @@ async function inventory(config: RecoveryConfiguration, deadline: number, copyRo
 
 /** Read-only complete inventory for a separately reviewed source-progression plan.
  * Call only after stopped-writer checks; lifecycle retirement is proved later. */
-export async function captureSourceInventory(configuration: RecoveryConfiguration): Promise<Entry[]> {
+export async function captureSourceInventory(configuration: RecoveryConfiguration, limits: RecoveryInspectionLimits = {}): Promise<Entry[]> {
   const config = RecoveryConfigurationSchema.parse(configuration);
-  return inventory(config, Date.now() + config.limits.timeoutMs);
+  return inventory(config, Math.min(Date.now() + config.limits.timeoutMs, limits.deadline ?? Infinity), undefined, limits.signal);
 }
 
 /** Check actual worker configs so a repository or journal outside declared roots cannot disappear. */
@@ -302,16 +312,17 @@ export async function captureArchive(input: { configuration: unknown; destinatio
   } catch (error) { await rm(temporary, { recursive: true, force: true }); throw error; }
 }
 
-export async function verifyArchive(path: string, expectedManifestSha256: string): Promise<Manifest> {
+export async function verifyArchive(path: string, expectedManifestSha256: string, limits: RecoveryInspectionLimits = {}): Promise<Manifest> {
+  checkTime(limits.deadline ?? Infinity, limits.signal);
   if (!/^[a-f0-9]{64}$/.test(expectedManifestSha256)) failure('Supply the manifest checksum retained separately from the archive');
   await privateDirectory(path);
   const bytes = await readRegular(join(path, 'manifest.json'), 64_000_000);
   if (digest(bytes) !== expectedManifestSha256 || (await readRegular(join(path, 'manifest.sha256'), 65)).toString('utf8').trim() !== expectedManifestSha256) failure('Archive manifest checksum differs');
   const manifest = manifestSchema.parse(JSON.parse(bytes.toString('utf8')));
-  const deadline = Date.now() + manifest.configuration.limits.timeoutMs;
+  const deadline = Math.min(Date.now() + manifest.configuration.limits.timeoutMs, limits.deadline ?? Infinity);
   const seen = new Set(['manifest.json', 'manifest.sha256', 'roots']); let total = 0;
   for (const entry of manifest.entries) {
-    checkTime(deadline);
+    checkTime(deadline, limits.signal);
     if (seen.has(entry.path)) failure('Duplicate archive entry');
     if (entry.path !== 'postgres.dump' && !manifest.configuration.roots.some(root => within(`roots/${root.id}`, entry.path))) failure('Archive entry has no registered root');
     seen.add(entry.path);
@@ -321,7 +332,7 @@ export async function verifyArchive(path: string, expectedManifestSha256: string
     if (entry.type === 'file') {
       total += entry.size;
       if (total > manifest.configuration.limits.maxBytes || entry.sha256 === null) failure('Archive inventory exceeds its bound');
-      const actual = await fileSnapshot(source, entry.size, deadline);
+      const actual = await fileSnapshot(source, entry.size, deadline, undefined, 0o600, limits.signal);
       if (actual.size !== entry.size || actual.sha256 !== entry.sha256) failure('Archive data checksum differs');
     } else if (entry.size !== 0 || entry.sha256 !== null) failure('Malformed directory inventory');
   }
@@ -329,7 +340,7 @@ export async function verifyArchive(path: string, expectedManifestSha256: string
   let count = 0;
   async function extras(directory: string, prefix = ''): Promise<void> {
     for (const name of await readdir(directory)) {
-      checkTime(deadline); if (++count > manifest.configuration.limits.maxEntries + 4) failure('Archive has too many entries');
+      checkTime(deadline, limits.signal); if (++count > manifest.configuration.limits.maxEntries + 4) failure('Archive has too many entries');
       const entry = prefix ? `${prefix}/${name}` : name;
       if (!seen.has(entry)) failure('Archive contains unrecorded data');
       const full = join(directory, name); await canonical(full);

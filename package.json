@@ -16,7 +16,7 @@
     "test:browser:onboarding": "playwright test --config playwright.onboarding.config.ts",
     "verify:load": "node --import tsx scripts/verify-load.ts",
     "recovery": "node --import tsx scripts/recovery/cli.ts",
-    "test:recovery": "node --import tsx --test scripts/recovery/archive.test.ts scripts/recovery/postgres.test.ts scripts/recovery/authorize-targets.test.ts",
+    "test:recovery": "node --import tsx --test scripts/recovery/archive.test.ts scripts/recovery/postgres.test.ts scripts/recovery/authorize-targets.test.ts scripts/recovery/activation-state.test.ts scripts/recovery/activation-database.test.ts scripts/recovery/activation-temporal.test.ts scripts/recovery/activation-inventory.test.ts",
     "check": "pnpm typecheck && pnpm test && pnpm build",
     "dev:full": "tsx scripts/with-env.ts turbo run dev --filter=!@coform/delivery-worker --filter=!@coform/engineering-worker --filter=!@coform/harness",
     "preflight": "tsx scripts/preflight.ts",

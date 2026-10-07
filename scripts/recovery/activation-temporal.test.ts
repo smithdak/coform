@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { cp, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { cp, lstat, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { prepareRestoredTemporalNamespace } from './activation-temporal.js';
+import { startRecoveryTemporalContainer, stopRecoveryTemporalContainer } from './activation-temporal-container.js';
 
 const require = createRequire(new URL('../../apps/workflow-worker/package.json', import.meta.url));
 const { Connection, Client } = require('@temporalio/client') as typeof import('../../apps/workflow-worker/node_modules/@temporalio/client');
@@ -39,13 +41,23 @@ test('actual stopped Temporal SQLite copy retains old histories and requires an 
     await original.connection.close(); connections.splice(connections.indexOf(original.connection), 1);
     await docker('stop', '--time', '10', names[0]!);
     await cp(source, restored, { recursive: true, errorOnExist: true, force: false });
-    const replacement = await start(restored);
+    const generationId = randomUUID();
+    const reservation = createServer(); await new Promise<void>(resolve => reservation.listen(0, '127.0.0.1', resolve));
+    const address = reservation.address(); assert.ok(address && typeof address !== 'string');
+    await new Promise<void>((resolve, reject) => reservation.close(error => error ? reject(error) : resolve()));
+    const directory = await lstat(restored);
+    const containerBinding = { name: `coform-recovery-${generationId}`, generationId, operationId: randomUUID(), planDigest: 'a'.repeat(64), address: `127.0.0.1:${address.port}`, directory: restored, directoryIdentity: `${directory.dev}:${directory.ino}` };
+    names.push(containerBinding.name);
+    const container = await startRecoveryTemporalContainer(containerBinding, limits());
+    assert.equal((await startRecoveryTemporalContainer(containerBinding, limits())).containerId, container.containerId);
+    await assert.rejects(startRecoveryTemporalContainer({ ...containerBinding, planDigest: 'c'.repeat(64) }, limits()), /differs from its reviewed/);
+    await assert.rejects(startRecoveryTemporalContainer({ ...containerBinding, directoryIdentity: '0:0' }, limits()), /identity or private ownership/);
+    const replacement = { address: containerBinding.address, connection: await Connection.connect({ address: containerBinding.address, connectTimeout: 15_000 }) }; connections.push(replacement.connection);
     const retained = new Client({ connection: replacement.connection, namespace: 'default' }).workflow.getHandle('original-uncertain-execution', sourceRun);
     assert.equal((await retained.describe()).runId, sourceRun);
     const history = await retained.fetchHistory();
     assert.equal(history.events?.filter((event: { activityTaskScheduledEventAttributes?: unknown }) => event.activityTaskScheduledEventAttributes).length, 0, 'No worker executes restored history');
-    const generationId = randomUUID();
-    const binding = { address: replacement.address, previousNamespace: 'default', namespace: `coform-recovery-${generationId}`, generationId, operationId: randomUUID(), planDigest: 'a'.repeat(64) };
+    const binding = { address: replacement.address, previousNamespace: 'default', namespace: `coform-recovery-${generationId}`, generationId, operationId: containerBinding.operationId, planDigest: containerBinding.planDigest };
     await assert.rejects(prepareRestoredTemporalNamespace(binding, limits(), { inspectOnly: true }));
     const prepared = await prepareRestoredTemporalNamespace(binding, limits());
     assert.deepEqual(await prepareRestoredTemporalNamespace(binding, limits(), { inspectOnly: true }), prepared);
@@ -60,6 +72,10 @@ test('actual stopped Temporal SQLite copy retains old histories and requires an 
     while ((await replacement.connection.workflowService.countWorkflowExecutions({ namespace: binding.namespace })).count?.toString() === '0' && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 50));
     await assert.rejects(prepareRestoredTemporalNamespace(binding, limits()), /already contains execution/);
     assert.equal((await retained.describe()).runId, sourceRun, 'No old workflow is reset or rewritten');
+    await replacement.connection.close(); connections.splice(connections.indexOf(replacement.connection), 1);
+    await stopRecoveryTemporalContainer(containerBinding, limits());
+    assert.equal((await docker('inspect', '--format', '{{.State.Status}}', containerBinding.name)).stdout.trim(), 'exited');
+    assert.equal((await startRecoveryTemporalContainer(containerBinding, limits())).containerId, container.containerId, 'A stopped owned server resumes the same physical binding');
   } finally {
     for (const connection of connections) await connection.close();
     for (const name of names) await docker('rm', '--force', name).catch(() => {});

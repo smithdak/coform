@@ -38,6 +38,7 @@ jobs:
       TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
       COFORM_DELIVERY_DOCKER_IMAGE: node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e
       COFORM_BROWSER_DOCKER_IMAGE: mcr.microsoft.com/playwright@sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7
+      COFORM_TEMPORAL_RECOVERY_IMAGE: temporalio/temporal:1.6.1@sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -65,10 +66,13 @@ jobs:
           path: artifacts/browser-application-verification.json
           if-no-files-found: ignore
           retention-days: 7
+      - run: docker pull "$COFORM_TEMPORAL_RECOVERY_IMAGE"
       - run: pnpm test:recovery
         env:
           COFORM_RECOVERY_TEST_CONTAINER: ${{ job.services.postgres.id }}
           COFORM_RECOVERY_TEST_PASSWORD: isolated-ci-only
+          COFORM_ACTIVATION_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
+          COFORM_TEMPORAL_RECOVERY_TEST: '1'
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 20

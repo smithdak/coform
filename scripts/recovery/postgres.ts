@@ -3,6 +3,7 @@ import { constants } from 'node:fs';
 import { lstat, open, readdir, readlink } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import type { RecoveryAdapter, RecoveryConfiguration } from './archive.js';
+import { LOCAL_RECOVERY_DOCKER } from './docker-transport.js';
 
 /** All subprocess errors are deliberately generic: stderr can contain connection secrets. */
 async function execute(binary: string, args: string[], options: { environment?: NodeJS.ProcessEnv; input?: string; output?: string; timeoutMs?: number } = {}): Promise<string> {
@@ -10,7 +11,7 @@ async function execute(binary: string, args: string[], options: { environment?: 
   const output = options.output ? await open(options.output, 'wx', 0o600) : undefined;
   try {
     return await new Promise<string>((resolve, reject) => {
-      const child = spawn(binary, args, { shell: false, env: options.environment ?? { PATH: process.env['PATH'], LANG: 'C' }, stdio: [input?.fd ?? 'ignore', output?.fd ?? 'pipe', 'ignore'] });
+      const child = spawn(binary, binary === 'docker' ? [...LOCAL_RECOVERY_DOCKER, ...args] : args, { shell: false, env: options.environment ?? { PATH: process.env['PATH'], LANG: 'C' }, stdio: [input?.fd ?? 'ignore', output?.fd ?? 'pipe', 'ignore'] });
       let result = ''; let failed = false;
       const timer = setTimeout(() => { failed = true; child.kill('SIGKILL'); }, options.timeoutMs ?? 30_000);
       child.stdout?.on('data', (chunk: Buffer) => { result += chunk.toString('utf8'); if (result.length > 16_000_000) { failed = true; child.kill('SIGKILL'); } });

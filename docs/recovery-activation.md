@@ -78,6 +78,20 @@ source lineage, stopped processes, configurations and replacement lifecycle. It
 must not use the general application database constructor for source inspection,
 because that constructor applies migrations.
 
+`activation-database.ts` provides that migration-free operator connection. It
+permits only explicit private loopback bindings, requires a distinct
+`coform_restore_<suffix>` replacement database, sets source sessions read-only,
+and bounds connections and queries. Cancellation closes an outstanding request
+and rolls back its transaction; the overall deadline also closes the connection.
+
+`activation-dispatcher.ts` then creates the generation's new consumer only after
+the exact database reconciliation receipt exists. Its initial cursor is above
+both histories and all reconciliation events. A conflicting existing consumer
+cannot be adopted, and retries never rewind progress. The API's new allowlist
+contains only this generation binding. The PostgreSQL rehearsal verifies that
+archived ready events yield no dispatch, while a later explicit readiness decision
+enters the new workflow generation normally.
+
 ## Source progression and physical targets implemented
 
 The default `authorizeOfflineTargets` behavior still requires original source
@@ -109,6 +123,26 @@ ownership and empty visibility counts are observations, not a process fence;
 the replacement workers remain stopped and unconfigured throughout preparation.
 The pinned Temporal CLI `start-dev` server is the existing single-host profile,
 not certification of a separately operated production Temporal cluster.
+
+`activation-temporal-container.ts` binds the RPC endpoint to a new owned Docker
+container. It verifies the pinned image identity, exact command, user, private
+filesystem identity and mount, loopback port, plan labels, and one-CPU/512-MiB
+limits. It never pulls images or adopts installed containers. Safe abort can stop
+only this exact owned server; persistent files and the retired generation remain
+intact. The real rehearsal also checks stop/restart without changing its physical
+binding or losing the archived run.
+
+Recovery commands explicitly use the local Linux Docker Unix socket at
+`/var/run/docker.sock`; remote Docker contexts and rootless socket layouts are
+outside this initial profile. Archive verification and source inventories share
+the caller's overall deadline and cancellation signal, including each bounded
+file read, instead of receiving a new independent timeout for every pass.
+
+Before any of these mutations, `activation-inventory.ts` verifies every staged
+byte, executable mode, private ownership and directory, the archive marker, and
+the database dump against the separately pinned checksum. Post-mutation retries
+must use the corresponding immutable phase receipts, since starting Temporal
+legitimately changes its restored database files.
 
 ## Remaining activation orchestration
 
