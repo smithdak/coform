@@ -138,7 +138,9 @@ and their current implementation limits. The complete same-release activation
 plan and interruption checks pass against isolated PostgreSQL and Temporal.
 Full installed-service recovery, application upgrade/rollback, source-image
 correspondence and independent operator acceptance still require evidence.
-Fresh-install inventory generation is in progress. The checkout's `.env` can be captured as an explicit
+[Effective inventory capture](recovery-inventory.md) is implemented for the supported
+Compose core and optional observed host supervisors. Its current-authority proof
+must validate before capture and activation. The checkout's `.env` can be captured as an explicit
 private configuration file root, without traversing `node_modules` or sibling
 symlinks. Keep each effective service configuration and actual Compose mapping
 explicit in the private recovery inventory.

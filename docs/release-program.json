@@ -317,16 +317,19 @@
         {
           "id": "M5.4",
           "title": "Complete export, deletion and retention procedures",
-          "status": "pending"
+          "status": "in_progress",
+          "owner": "onboarding_verification",
+          "progress": "Permission-checked bounded per-engagement readable export and reviewed whole-installation disposal/retention planning are in progress. No automatic expiration, deletion of unresolved intent or installed data changes."
         },
         {
           "id": "M5.5",
           "title": "Generate a complete fresh-install recovery inventory without capturing checkout dependencies",
-          "status": "in_progress",
-          "limits": "Standalone private configuration roots now capture .env without traversing checkout dependencies. Automatic discovery of complete effective per-service settings and actual Compose mounts remains pending.",
-          "implementationCommit": "5f8f21a",
+          "status": "completed",
+          "limits": "Full recovery65/65 passed with actual PostgreSQL/Temporal/Compose/process checks; final focused8/8 adds real delivery launcher isolation and exact release entrypoint compatibility. Image/source equivalence remains explicit operator attestation until release packaging evidence. Native retained state and other deployment topologies remain unsupported.",
+          "implementationCommit": "b43e717",
           "owner": "onboarding_verification",
-          "progress": "Actual per-service Compose mount/environment inspection, complete optional worker inventory, and interruption-safe private snapshot refresh are being implemented. Current inspection proof must be revalidated before capture/activation."
+          "progress": "Explicit six-container effective inventory, per-service mount resolution, actual optional host supervisor observation, private credential snapshots and interrupted-refresh refusal are implemented. Current inspection revalidates before archive/quiescence/activation.",
+          "completedCommit": "b43e717"
         }
       ]
     },
@@ -349,9 +352,11 @@
         {
           "id": "M6.2",
           "title": "Final-source desktop/mobile, accessibility and recovery journey review",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "root",
-          "progress": "Critical identity-backed journeys now use PostgreSQL. New reporting and delegation desktop/mobile cases pass with scoped accessibility and stale-authority recovery checks. Final integrated source and realistic-history review remain pending."
+          "progress": "51 distinct browser journeys passed on this frontend checkpoint:19 signed-identity PostgreSQL and32 isolated collaboration/delivery cases. Three history cases repeated with additional narrow task-detail axe checks; selected desktop/mobile/320px captures visually reviewed.",
+          "completedCommit": "6f16bb2",
+          "limits": "Synthetic identity/provider fixtures. This is a dated source checkpoint, not live deployment or independent operator acceptance; subsequent frontend changes require rerun before R4 certification."
         },
         {
           "id": "M6.3",
@@ -374,7 +379,7 @@
     {
       "id": "M7",
       "name": "Independent release verification",
-      "status": "pending",
+      "status": "in_progress",
       "criteria": [
         "R1",
         "R2",
@@ -395,7 +400,9 @@
         {
           "id": "M7.2",
           "title": "Representative engagement and full applicable failure matrix",
-          "status": "pending"
+          "status": "in_progress",
+          "owner": "real_engineering",
+          "progress": "Applicable initial-profile failure scenarios are being mapped to reproducible existing checks and identified gaps. Concurrent scheduling rehearsal remains distinct from API/dispatcher process restart and live-provider conformance."
         },
         {
           "id": "M7.3",
@@ -771,6 +778,45 @@
         "Registered repository, effect-lock and staging identities are not recreated"
       ],
       "limits": "Disposable fixtures only. Live identity account and full installed inventory/independent acceptance remain separate."
+    },
+    {
+      "scope": "Reviewed delegation, reporting, activation and fresh-store integrated checkpoint",
+      "commit": "46c24c7",
+      "result": "All three CI jobs passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37678742247",
+      "checks": [
+        "Strict types, unit tests and production builds",
+        "Actual PostgreSQL, Docker, Temporal and recovery suite",
+        "Critical collaboration browser and signed-identity PostgreSQL journeys"
+      ],
+      "limits": "Isolated synthetic accounts/provider responses. Later inventory/polish additions await next integrated CI."
+    },
+    {
+      "scope": "Complete effective recovery inventory",
+      "commit": "b43e717",
+      "result": "65/65 full actual recovery checks, zero skips; final focused8/8 and strict types passed",
+      "procedure": "docs/recovery-inventory.md",
+      "checks": [
+        "Exact per-service container image/process/environment/mount fingerprints",
+        "Actual Linux host PID/boot/start/executable and credential-source observation",
+        "Dedicated private snapshots and current-manifest validation after older backup",
+        "Interrupted refresh stays blocked; changed stopped-host credentials need new observation",
+        "Actual isolated Compose replacement refused; real delivery launcher strips ambient authority"
+      ],
+      "limits": "Read-only inspection does not certify quiescence or image/source equivalence. Same operator private ownership and full Linux process visibility remain required."
+    },
+    {
+      "scope": "Realistic history and current frontend browser checkpoint",
+      "commit": "6f16bb2",
+      "result": "51 distinct cases passed; three history follow-up cases also passed;20 UI/parser checks and strict build/typechecks passed",
+      "procedure": "docs/browser-release-checkpoint.md",
+      "artifact": "artifacts/private-team-browser-checkpoint.json",
+      "checks": [
+        "1000 messages/200 tasks with1440,390,320px viewports",
+        "Scoped axe, keyboard jump/selection/clear/retry and rendered capture review",
+        "Optional missing native bridge is clear; real failures retry; stale private titles stay hidden"
+      ],
+      "limits": "PostgreSQL signed-identity suite19 and separate isolated PGlite collaboration suite32. No provider account, production capacity or complete assistive-technology certification."
     }
   ]
 }

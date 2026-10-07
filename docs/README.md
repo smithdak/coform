@@ -52,7 +52,10 @@
 | [Execution allowance](execution-limits.md) | Inspecting shared runtime, attempt, and monetary limits without resetting usage |
 | [Durable dispatcher](local-dispatcher.md) | Stable consumer identities, coordinated upgrades, and isolated recovery checks |
 | [Supported schema upgrades](supported-upgrade.md) | Forward migration, rollback on failure, interrupted startup rehearsal, and installed-upgrade limits |
+| [Recovery inventory](recovery-inventory.md) | Private snapshots of actual Compose and host-service settings, mounts and identities |
+| [Coordinated backup](local-recovery.md) and [activation](recovery-activation.md) | Quiesced archives, exact same-release restoration, current authority and interrupted recovery |
 | [Private-team release rehearsal](private-team-release.md) | The complete operator/engagement walkthrough, evidence record, supported profile, and open release gates |
+| [Private-team browser checkpoint](browser-release-checkpoint.md) | Realistic history, narrow layouts, keyboard use and failed-request recovery |
 
 ### Collaborate and review work
 
