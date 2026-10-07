@@ -59,11 +59,14 @@ jobs:
         env:
           COFORM_TEST_BROWSER: '1'
           COFORM_BROWSER_VERIFICATION_REPORT: ${{ github.workspace }}/artifacts/browser-application-verification.json
+      - run: pnpm verify:delivery-effects
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: browser-application-verification
-          path: artifacts/browser-application-verification.json
+          path: |
+            artifacts/browser-application-verification.json
+            artifacts/release-delivery-effects-report.json
           if-no-files-found: ignore
           retention-days: 7
       - run: docker pull "$COFORM_TEMPORAL_RECOVERY_IMAGE"

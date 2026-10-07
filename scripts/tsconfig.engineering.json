@@ -38,6 +38,8 @@
     "verify-scheduling.ts",
     "verify-scheduling-provider.ts",
     "verify-scheduling-runner.ts",
-    "verify-scheduling-temporal.ts"
+    "verify-scheduling-temporal.ts",
+    "verify-delivery-effects.ts",
+    "verify-delivery-effects-fixture.ts"
   ]
 }

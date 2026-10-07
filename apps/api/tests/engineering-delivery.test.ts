@@ -319,6 +319,19 @@ test('reconciliation restores historical intent for observation and cannot dispa
   const observer = await claim(requested.job);
   expect((await internal(`/jobs/${observer.id}/dispatch`, { ...fence(observer), integrationIntent: intent })).status).toBe(409);
   expect(await fixture.json(await internal(`/jobs/${observer.id}/integration-intent?${query(observer)}`))).toEqual({ intent });
+  // The real delivery supervisor always supplies its retained journal before
+  // observation, even when the original API intent is already present.
+  const retained = (await getEntity<{ id: string; scope: typeof scope; workItemId: string; record: typeof intent }>(database, 'delivery-integration-intent', original.operationId!))!;
+  await fixture.json(await internal(`/jobs/${observer.id}/integration-intent`, { ...fence(observer), intent }));
+  await fixture.json(await internal(`/jobs/${observer.id}/integration-intent`, { ...fence(observer), intent }));
+  expect(await getEntity(database, 'delivery-integration-intent', original.operationId!)).toEqual(retained);
+  const changed = DevelopmentIntegrationIntentSchema.parse({ ...intent, location: { ...intent.location, rootPath: '/tmp/different-original-repository' } });
+  const { fingerprint: _changedFingerprint, ...changedPayload } = changed; changed.fingerprint = digest(JSON.stringify(changedPayload));
+  expect((await internal(`/jobs/${observer.id}/integration-intent`, { ...fence(observer), intent: changed })).status).toBe(409);
+  expect(await getEntity(database, 'delivery-integration-intent', original.operationId!)).toEqual(retained);
+  await putEntity(database, 'delivery-integration-intent', { ...retained, workItemId: 'unrelated-work' });
+  expect((await internal(`/jobs/${observer.id}/integration-intent`, { ...fence(observer), intent })).status).toBe(409);
+  await putEntity(database, 'delivery-integration-intent', retained);
   await database.query("DELETE FROM entities WHERE kind = 'delivery-integration-intent' AND id = $1", [original.operationId!]);
   expect(await fixture.json(await internal(`/jobs/${observer.id}/integration-intent?${query(observer)}`))).toEqual({ intent: null });
   expect((await internal(`/jobs/${observer.id}/checkpoint`, { ...fence(observer), status: 'succeeded', summary: 'Missing intent cannot prove this effect.', reconciliation: 'confirmed', integrationReceipt: receipt })).status).toBe(409);

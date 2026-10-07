@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "profile": "linux-postgresql-github-markdown-issue-tracker-static-staging@1",
+  "semantics": "Executable coverage map. Commands are not executed by reading this file; a mapping alone is not a passing verification or live-account certification.",
+  "execution": {
+    "workingDirectory": "repository root",
+    "database": "Set TEST_DATABASE_URL to a disposable local PostgreSQL database for PostgreSQL API/persistence tests and both rehearsals.",
+    "packageDiscovery": "Run Vitest through the named package; root discovery can include retained installed source worktrees.",
+    "recovery": "Set COFORM_RECOVERY_TEST_CONTAINER, COFORM_RECOVERY_TEST_PASSWORD, COFORM_ACTIVATION_TEST_DATABASE_URL and COFORM_TEMPORAL_RECOVERY_TEST=1 for complete isolated actual-PostgreSQL/Temporal checks; otherwise relevant cases are skipped.",
+    "images": "Docker-dependent commands require the pinned build/browser/Temporal images already present; consult the linked profile docs. No paid provider calls are made."
+  },
+  "cases": [
+    {
+      "id": "internal-events-and-consideration",
+      "faults": [
+        "duplicate event",
+        "obsolete event payload",
+        "lost cursor response",
+        "stale pending observation",
+        "unavailable source first in queue"
+      ],
+      "commands": [
+        "pnpm --filter @coform/api exec vitest run tests/dispatcher.test.ts --fileParallelism=false --testTimeout=15000",
+        "pnpm verify:scheduling"
+      ],
+      "expect": [
+        "exact cursor/generation CAS",
+        "bounded persisted rotation",
+        "unrelated eligible scopes progress",
+        "duplicate dispatch does not repeat provider invocation"
+      ],
+      "boundary": "The scheduling rehearsal uses actual coordinators and Temporal but restarts runner processes only; it does not prove coordinator/API process restart.",
+      "recordedReports": [
+        "artifacts/release-scheduling-report.json"
+      ]
+    },
+    {
+      "id": "parent-and-global-accounting",
+      "faults": [
+        "concurrent parent admissions",
+        "occupied global concurrency",
+        "unknown provider charge"
+      ],
+      "commands": [
+        "pnpm --filter @coform/api exec vitest run tests/delegation.test.ts tests/budget.test.ts --fileParallelism=false --testTimeout=15000",
+        "pnpm verify:scheduling"
+      ],
+      "expect": [
+        "ordinary leaf holds enforce parent and engagement caps",
+        "observed concurrent healthy provider high-water reaches two",
+        "unknown charge remains a hold",
+        "unrelated engagement remains eligible"
+      ],
+      "boundary": "Synthetic injected provider transport and explicit synthetic billing receipts; no live billing or deployment-host capacity certification.",
+      "recordedReports": [
+        "artifacts/release-scheduling-report.json"
+      ]
+    },
+    {
+      "id": "runner-interruption-and-ambiguous-dispatch",
+      "faults": [
+        "runner killed after provider invocation",
+        "runner killed after checkpoint commit before response",
+        "lost dispatch response",
+        "lost response after proven unused rejection"
+      ],
+      "commands": [
+        "pnpm verify:scheduling",
+        "pnpm --filter @coform/engineering-worker exec vitest run test/worker.test.ts --fileParallelism=false"
+      ],
+      "expect": [
+        "no second provider invocation",
+        "uncertain attempt remains fenced",
+        "consumed runtime and unknown monetary hold survive",
+        "definite unused receipt cannot authorize a changed attempt"
+      ],
+      "boundary": "Scheduling kills real runner subprocesses. Engineering supervisor tests use a protocol adapter with actual file/Git effects.",
+      "recordedReports": [
+        "artifacts/release-scheduling-report.json"
+      ]
+    },
+    {
+      "id": "github-source-authority",
+      "faults": [
+        "outage",
+        "redirect",
+        "oversized response",
+        "permission revoked during fetch",
+        "permission revoked during open SSE",
+        "changed provenance"
+      ],
+      "commands": [
+        "pnpm --filter @coform/api exec vitest run tests/github-source.test.ts tests/source-ingestion.test.ts tests/engineering.test.ts --fileParallelism=false --testTimeout=15000",
+        "pnpm verify:scheduling"
+      ],
+      "expect": [
+        "only operator-bound repository/path/credential",
+        "exact immutable commit/blob/body identity",
+        "current authorization at final publication and later reads",
+        "temporary outage never becomes permanent revocation",
+        "unrelated eligible work progresses"
+      ],
+      "boundary": "GitHub HTTP transport is injected. External read-only account verification remains a separate authorized gate.",
+      "recordedReports": [
+        "artifacts/release-scheduling-report.json"
+      ]
+    },
+    {
+      "id": "broker-and-candidate-git-boundary",
+      "faults": [
+        "protected path escape",
+        "changed checkpoint",
+        "private ref race",
+        "supervisor SIGKILL with orphan Git CAS",
+        "missing/changed original intent"
+      ],
+      "commands": [
+        "pnpm --filter @coform/runtime-engineering exec vitest run test/workspace.test.ts --fileParallelism=false",
+        "pnpm --filter @coform/engineering-worker exec vitest run test/worker.test.ts --fileParallelism=false",
+        "pnpm --filter @coform/delivery exec vitest run test/engineering-candidates.test.ts --fileParallelism=false"
+      ],
+      "expect": [
+        "file/path/checkpoint boundaries reject before publication",
+        "original branch preserved before reviewed integration",
+        "uncertain effects observed without repeating CAS",
+        "changed provenance fails closed"
+      ],
+      "boundary": "Actual local Git and filesystem effects; adapter authorization callbacks are injected in package tests."
+    },
+    {
+      "id": "independent-browser-and-build-verification",
+      "faults": [
+        "plausible HTML with broken JavaScript",
+        "lost persistence",
+        "unexpected network attempt",
+        "inaccessible controls",
+        "changed artifact/profile",
+        "cancellation"
+      ],
+      "commands": [
+        "COFORM_TEST_BROWSER=1 pnpm --filter @coform/delivery exec vitest run test/browser-verification.test.ts --fileParallelism=false",
+        "pnpm --filter @coform/api exec vitest run tests/delivery.test.ts --fileParallelism=false --testTimeout=15000"
+      ],
+      "expect": [
+        "offline pinned-image protected browser rejects each observed defect",
+        "profile and artifact bytes match retained evidence",
+        "cancellation removes owned container",
+        "technical verification never grants customer acceptance"
+      ],
+      "boundary": "COFORM_TEST_BROWSER=1 is required for actual browser cases; otherwise they are explicitly skipped."
+    },
+    {
+      "id": "reviewed-integration-conflict-and-rework",
+      "faults": [
+        "concurrent integration decisions",
+        "overlapping candidate changes",
+        "stale/expired human approval",
+        "changed operator revision",
+        "unconfirmed adopted base"
+      ],
+      "commands": [
+        "pnpm --filter @coform/api exec vitest run tests/engineering-delivery.test.ts --fileParallelism=false --testTimeout=15000",
+        "pnpm --filter @coform/delivery exec vitest run test/engineering-candidates.test.ts --fileParallelism=false"
+      ],
+      "expect": [
+        "persistent integration order and uncertain-effect blocking",
+        "waiting never renews human authority",
+        "winning actual Git head preserved",
+        "reviewed rework creates fresh immutable lineage",
+        "base adoption requires confirmed original integration proof"
+      ],
+      "boundary": "API protocol and actual competing Git candidates are separate tests; no automatic merge or autonomous human decision is claimed."
+    },
+    {
+      "id": "lost-integration-and-release-settlement",
+      "faults": [
+        "successful Git checkpoint transport lost before API settlement",
+        "successful staging checkpoint transport lost before API settlement"
+      ],
+      "commands": [
+        "pnpm verify:delivery-effects",
+        "pnpm --filter @coform/api exec vitest run tests/engineering-delivery.test.ts --fileParallelism=false --testTimeout=15000"
+      ],
+      "expect": [
+        "actual effects retained as uncertain then confirmed",
+        "fresh 30-second zero-generation observation reservation",
+        "zero observer physical-effect dispatches",
+        "unchanged Git reflog and staging pointer",
+        "exact retained intent accepted without replacement",
+        "changed location/work provenance refused"
+      ],
+      "boundary": "Actual PostgreSQL/API/worker/Git/staging, injected checkpoint transport loss and fresh worker instances. This is not a supervisor process-kill rehearsal.",
+      "recordedReports": [
+        "artifacts/release-delivery-effects-report.json"
+      ]
+    },
+    {
+      "id": "revocation-at-physical-effect-and-preview",
+      "faults": [
+        "human work handoff after integration dispatch",
+        "human work handoff after release dispatch",
+        "membership revoked after preview ticket opened"
+      ],
+      "commands": [
+        "pnpm verify:delivery-effects"
+      ],
+      "expect": [
+        "current API authority prevents physical Git/staging effect",
+        "new observer records not-integrated/not-promoted",
+        "old preview cookie denied",
+        "customer acceptance stays pending"
+      ],
+      "boundary": "Public API actions from synthetic local actors. No real-human acceptance, OIDC onboarding or external deployment is certified.",
+      "recordedReports": [
+        "artifacts/release-delivery-effects-report.json"
+      ]
+    },
+    {
+      "id": "staging-integrity-and-deadline",
+      "faults": [
+        "changed staged bytes",
+        "stale pointer",
+        "uncertain promotion",
+        "build supervisor killed before reserved deadline"
+      ],
+      "commands": [
+        "COFORM_DELIVERY_DOCKER_IMAGE=node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e pnpm --filter @coform/delivery exec vitest run test/delivery.test.ts --fileParallelism=false",
+        "pnpm --filter @coform/api exec vitest run tests/delivery.test.ts --fileParallelism=false --testTimeout=15000",
+        "pnpm verify:delivery-effects"
+      ],
+      "expect": [
+        "filesystem integrity and pointer CAS",
+        "exact original-operation observation",
+        "reserved container deadline survives supervisor loss",
+        "verified artifacts served without persistent browser caching"
+      ],
+      "boundary": "Private local static staging only; Docker-dependent deadline cases require the explicit pinned image environment variable.",
+      "recordedReports": [
+        "artifacts/release-delivery-effects-report.json"
+      ]
+    },
+    {
+      "id": "postgres-upgrade",
+      "faults": [
+        "process killed mid-migration",
+        "SQL migration failure",
+        "future/corrupt schema history",
+        "concurrent startup"
+      ],
+      "commands": [
+        "pnpm --filter @coform/persistence exec vitest run test/upgrade.test.ts --fileParallelism=false --testTimeout=15000"
+      ],
+      "expect": [
+        "transaction rollback and clean retry",
+        "supported historical records preserved",
+        "unsupported history refused without mutation",
+        "one serialized upgrade"
+      ],
+      "boundary": "Requires TEST_DATABASE_URL for real PostgreSQL cases. Historical reservation samples establish preservation, not complete accounting-domain conformance."
+    },
+    {
+      "id": "installation-recovery-and-fencing",
+      "faults": [
+        "archive corruption",
+        "interrupted restore/activation phases",
+        "old generation resumes",
+        "revocation after backup",
+        "unknown charge after backup",
+        "changed executable/dependencies/configuration"
+      ],
+      "commands": [
+        "pnpm test:recovery"
+      ],
+      "expect": [
+        "archive and original intent integrity",
+        "current revocations and accounting carried forward",
+        "old process generation denied",
+        "no old-work restart",
+        "exact source/dependency/web-byte attestation"
+      ],
+      "boundary": "Complete actual-PostgreSQL/Temporal cases require the explicit recovery variables; foreign-process inspection is injected in activation fixtures. Independent operator rehearsal remains open."
+    }
+  ],
+  "externalGates": [
+    "Authorized live GitHub repository and actual account/credential revocation.",
+    "Real coding-provider useful-work and billing receipt rehearsal within an explicit human spending limit.",
+    "Independent operator installs/onboards and completes engagement plus recovery on the supported deployment.",
+    "Final deployment-host capacity and explicit human/customer acceptance."
+  ],
+  "outsideInitialScope": [
+    "GitHub webhook ingestion",
+    "external GitHub repository writes",
+    "Azure DevOps",
+    "Windows",
+    "additional coding providers",
+    "CMS certification"
+  ]
+}

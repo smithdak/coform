@@ -136,7 +136,15 @@ export function registerDevelopmentIntegrationRoutes(app: Hono<{ Variables: { ac
       const job = await getJob(sql, original.id); await authority(sql, job, input);
       if (job.kind !== 'reconcile' || !job.sourceIntegrationJobId) return fail('INVALID_OPERATION', 'Only the authorized observer can restore a historical integration intent.');
       const record = assertIntent(job, input.intent);
-      await putEntity(sql, 'delivery-integration-intent', { id: job.operationId!, scope: job.scope, workItemId: job.workItemId, record }, true);
+      const retained = await getEntity<IntentRecord>(sql, 'delivery-integration-intent', job.operationId!, true);
+      if (retained) {
+        assertScope(job.scope, retained.scope);
+        if (retained.id !== job.operationId || retained.workItemId !== job.workItemId || JSON.stringify(assertIntent(job, retained.record)) !== JSON.stringify(record)) {
+          return fail('INTEGRITY_FAILURE', 'The observer cannot replace the original immutable Git integration intent.');
+        }
+      } else {
+        await putEntity(sql, 'delivery-integration-intent', { id: job.operationId!, scope: job.scope, workItemId: job.workItemId, record }, true);
+      }
       return { recorded: true };
     }, async (sql) => { await authority(sql, await getJob(sql, original.id), input); }));
   });
