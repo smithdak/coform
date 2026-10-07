@@ -1,0 +1,24 @@
+.work-delegation { border-top: 1px solid var(--line); padding-block: 16px; }
+.work-delegation > summary { cursor: pointer; font-weight: 600; }
+.delegation-content, .delegation-create form, .delegation-card form { display: grid; gap: 12px; min-width: 0; }
+.delegation-content { margin-top: 12px; }
+.delegation-content p { margin: 0; line-height: 1.55; }
+.delegation-content fieldset { min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.delegation-content legend { padding-inline: 4px; font-weight: 600; }
+.delegation-content label { display: grid; gap: 6px; min-width: 0; font-size: 13px; }
+.delegation-content input, .delegation-content select, .delegation-content textarea { min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
+.delegation-content textarea { min-height: 76px; resize: vertical; }
+.delegation-content .release-confirmation { display: flex; align-items: flex-start; }
+.delegation-content .release-confirmation input { flex: 0 0 auto; width: auto; }
+.delegation-child { display: grid; gap: 10px; margin-bottom: 12px !important; }
+.delegation-limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.delegation-card { display: grid; gap: 12px; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 8px; }
+.delegation-card h3 { margin: 0; font-size: 14px; }
+.delegation-card code { display: block; overflow-wrap: anywhere; font-size: 11px; }
+.delegation-nodes { display: grid; gap: 14px; padding-left: 20px; margin: 0; }
+.delegation-nodes li { overflow-wrap: anywhere; }
+.delegation-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.delegation-totals dt { font-size: 12px; color: var(--muted); }
+.delegation-totals dd { margin: 4px 0 0; font-size: 13px; font-weight: 600; }
+.delegation-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 520px) { .delegation-limits, .delegation-totals { grid-template-columns: minmax(0, 1fr); } .delegation-card { padding: 10px; } }
