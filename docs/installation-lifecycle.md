@@ -13,6 +13,21 @@ starting a replacement installation.
 
 ## Fresh installation
 
+`pnpm setup:local` provisions and retains this authority for the development
+profile. Its default location is `~/.local/state/coform/<checkout-path-hash>/control`,
+outside the checkout and application data. Set
+`COFORM_INSTALLATION_CONTROL_DIRECTORY` when running setup to select another
+canonical absolute location. Existing credentials, dispatcher identity, and
+configured lifecycle identities are preserved on repeat setup. A seed-free
+private-team setup command using this helper and OIDC remains a separate release task.
+
+Compose mounts the control directory read-only at the same absolute path in the
+API, realtime, runner, and workflow containers. It refuses to create a missing
+host path. Host supervisor launchers read only the three lifecycle settings from
+the shared environment alongside their separate worker credentials. The standard
+image runs as UID 1000; the lifecycle operator and host supervisors must use that
+same UID when sharing the standard container profile.
+
 Use the same Linux account and canonical filesystem namespace for the services
 and the lifecycle operator. The control directory must not already exist. Its
 parent must exist; mount the directory at the **same absolute path** in every
@@ -120,6 +135,8 @@ database, never the installed source.
 
 The runtime library supports bounded lineage validation across generations, but
 end-to-end repeated restore generations and hard-loss recovery are not certified.
+The current lineage limit is 64 generations including the initial installation;
+operators must extend and verify the protocol before preparing a 65th generation.
 Missing old control authority needs a separate operator fencing procedure; making
 a new control directory is not evidence that the old installation is retired.
 
@@ -138,3 +155,9 @@ restored-authority review, dispatch fencing, credential rotation, an actual
 PostgreSQL/Temporal replacement rehearsal, interrupted activation, and independent
 operator acceptance. No installed service or application data was restored by
 these tests.
+
+After upgrading an existing configuration, restart every old service with the
+new binding before relying on lifecycle fencing. Editing environment files does
+not retroactively guard already-running processes. Setup never stops or restarts
+services. The recovery preflight still requires the complete stopped-service
+topology and refuses observable active writers.

@@ -1,5 +1,13 @@
 name: coform
 
+x-installation-control: &installation-control
+  type: bind
+  source: ${COFORM_INSTALLATION_CONTROL_DIRECTORY:?Run installation setup to provision generation fencing}
+  target: ${COFORM_INSTALLATION_CONTROL_DIRECTORY:?Run installation setup to provision generation fencing}
+  read_only: true
+  bind:
+    create_host_path: false
+
 services:
   postgres:
     image: postgres:18.3-alpine@sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7
@@ -35,7 +43,9 @@ services:
     ports: ['127.0.0.1:3001:3001']
     depends_on:
       postgres: { condition: service_healthy }
-    volumes: [artifact-data:/app/data]
+    volumes:
+      - artifact-data:/app/data
+      - *installation-control
     init: true
 
   realtime:
@@ -48,6 +58,7 @@ services:
       COFORM_API_URL: http://api:3001
     ports: ['127.0.0.1:3002:3002']
     depends_on: [api]
+    volumes: [*installation-control]
     init: true
 
   runner:
@@ -59,7 +70,9 @@ services:
       COFORM_RUNNER_HOST: 0.0.0.0
       COFORM_API_URL: http://api:3001
       COFORM_RUNNER_DATA_DIR: /app/data/runner
-    volumes: [runner-data:/app/data]
+    volumes:
+      - runner-data:/app/data
+      - *installation-control
     depends_on: [api]
     init: true
 
@@ -73,6 +86,7 @@ services:
       COFORM_RUNNER_URL: http://runner:3003
       TEMPORAL_ADDRESS: temporal:7233
     depends_on: [api, temporal, runner]
+    volumes: [*installation-control]
     restart: on-failure
     init: true
 

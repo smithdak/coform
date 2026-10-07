@@ -29,6 +29,9 @@
     "verify-dispatcher-authority.ts",
     "setup-harness.ts",
     "start-harness.ts",
-    "client-work-fixture.ts"
+    "client-work-fixture.ts",
+    "installation-setup.ts",
+    "installation-setup.test.ts",
+    "start-delivery-worker.ts"
   ]
 }

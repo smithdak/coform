@@ -47,6 +47,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:postgres
       - run: docker pull "$COFORM_DELIVERY_DOCKER_IMAGE"
+      - run: node --import tsx scripts/installation-setup.test.ts
+        env:
+          COFORM_INSTALLATION_TEST_DOCKER: 'true'
       - run: docker pull --platform linux/amd64 "$COFORM_BROWSER_DOCKER_IMAGE"
       - run: pnpm --filter @coform/delivery test
         env:
