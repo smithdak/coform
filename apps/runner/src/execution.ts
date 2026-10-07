@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { preparationSchema, SuggestionRuntimeResultSchema, type PreparationResult, type PreparationRuntime, type DocumentSuggestionRuntime, type SuggestionRuntimeResult } from '@coform/runtime-api';
-import { DocumentTaskSchema, DocumentProfileSchema, PrerequisiteAcceptanceBindingRefSchema, samePrerequisiteBinding, disciplineMediaType, parseDisciplineDeliverable } from '@coform/contracts';
+import { ActorRefSchema, ScopeSchema, DocumentProviderBindingSchema, DocumentTaskSchema, DocumentProfileSchema, PrerequisiteAcceptanceBindingRefSchema, samePrerequisiteBinding, disciplineMediaType, parseDisciplineDeliverable, type DocumentProviderConfiguration } from '@coform/contracts';
+import { assertRunnerDocumentProvider } from './document-provider.js';
 import type { RunJournal } from './journal.js';
 import { suggestionExecutionInput, suggestionInvocationBinding, suggestionJournalResult, readSuggestionJournalResult, type SuggestionExecutionInput } from './suggestion-binding.js';
 
 const runSchema = z.object({
+  documentProvider: DocumentProviderBindingSchema.optional(), scope: ScopeSchema.optional(), actor: ActorRefSchema.optional(),
   id: z.string(), status: z.string(), fencingGeneration: z.number().int().positive(),
   contextBundleId: z.string().optional(), contextBundleDigest: z.string().optional(),
   budgetReservationId: z.string().optional(), workerId: z.string().optional(), executionDeadlineAt: z.iso.datetime().optional(),
@@ -48,6 +50,7 @@ export function createPreparationApi(config: { url: string; token: string }): Pr
 export function createPreparationExecutor(config: {
   api: PreparationApi; journal: Pick<RunJournal, 'claim' | 'confirm'>; runtime?: PreparationRuntime; suggestionRuntime?: DocumentSuggestionRuntime;
   workerId: string; signal?: AbortSignal;
+  documentProvider?: DocumentProviderConfiguration;
 }) {
   const active = new Map<string, Promise<{ status: string }>>();
   async function perform(input: { id: string; fencingGeneration: number }): Promise<{ status: string }> {
@@ -61,9 +64,10 @@ export function createPreparationExecutor(config: {
     if (current.run.status !== 'running') return { status: current.run.status };
     // Another process may still be running. Its fixed deadline and API reconciler own cleanup.
     if (current.run.workerId && current.run.workerId !== config.workerId) return { status: 'blocked' };
+    assertRunnerDocumentProvider(config.documentProvider, current.run.documentProvider, current.run.scope, current.run.actor);
     const isSuggestion = current.run.documentTask?.kind === 'suggest-document';
     if (isSuggestion ? !config.suggestionRuntime : !config.runtime) {
-      await checkpoint('blocked', isSuggestion ? 'Model execution is not configured. Set OPENAI_API_KEY and OPENAI_MODEL on the runner, then make a new authorized suggestion request.' : 'Model execution is not configured. Set OPENAI_API_KEY and OPENAI_MODEL on the runner, then create an explicit retry.', 'blocked');
+      await checkpoint('blocked', isSuggestion ? 'Model execution is not configured. Ask the administrator to check the selected document provider configuration and runner credential, then make a new authorized suggestion request.' : 'Model execution is not configured. Ask the administrator to check the selected document provider configuration and runner credential, then create an explicit retry.', 'blocked');
       return { status: 'blocked' };
     }
     const preparation = isSuggestion ? undefined : preparationSchema.safeParse({ title: current.work.title, objective: current.work.objective, contextBundle: current.bundle });
@@ -92,6 +96,8 @@ export function createPreparationExecutor(config: {
     }
     if (dispatched.id !== input.id || dispatched.status !== 'running' || dispatched.fencingGeneration !== input.fencingGeneration || dispatched.workerId !== config.workerId || !dispatched.budgetReservationId || !dispatched.executionDeadlineAt) throw new Error('The dispatch did not provide this process a bounded execution reservation');
     if (dispatched.prerequisiteBinding?.id !== prerequisiteId || dispatched.prerequisiteBinding?.digest !== prerequisiteDigest) throw new Error('The dispatch changed the admitted prerequisite acceptance proof');
+    assertRunnerDocumentProvider(config.documentProvider, dispatched.documentProvider, dispatched.scope, dispatched.actor);
+    if (JSON.stringify(dispatched.documentProvider) !== JSON.stringify(current.run.documentProvider)) throw new Error('The dispatch changed the admitted provider identity');
     const suggestionBinding = suggestion ? suggestionInvocationBinding(suggestion, dispatched, config.workerId) : undefined;
     const remainingMs = Math.min(120_000, Date.parse(dispatched.executionDeadlineAt) - Date.now());
     if (remainingMs <= 0) throw new Error('The fixed execution deadline expired before invocation');
@@ -145,6 +151,7 @@ export function createPreparationExecutor(config: {
       } finally { clearTimeout(deadline); clearInterval(timer); await heartbeat; }
     }
     config.signal?.throwIfAborted();
+    if (dispatched.documentProvider && result.value.runtime !== `${dispatched.documentProvider.provider}:${dispatched.documentProvider.model}`) throw new Error('The provider result differs from its admitted model');
     if (result.kind === 'prepare' && preparation?.success) {
       try {
         const profile = preparation.data.contextBundle.documentProfile;

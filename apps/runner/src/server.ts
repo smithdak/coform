@@ -7,13 +7,13 @@ import { createPreparationRuntime, createDocumentSuggestionRuntime, createPartic
 import { RunJournal } from './journal.js';
 import { createPreparationApi, createPreparationExecutor } from './execution.js';
 import { createParticipationApi, createParticipationExecutor, runParticipationLoop } from './participation.js';
+import { documentRunnerEnvironment } from './document-provider.js';
 
 const installation = await installationFromEnvironment(process.env);
 const token = process.env['COFORM_SERVICE_TOKEN'];
 if (!token) throw new Error('COFORM_SERVICE_TOKEN is required');
 const api = process.env['COFORM_API_URL'] ?? 'http://127.0.0.1:3001';
-const key = process.env['OPENAI_API_KEY'];
-const model = process.env['OPENAI_MODEL'];
+const { configuration: documentProvider, key, model } = documentRunnerEnvironment(process.env);
 const runtime = key && model ? guardAsyncMethods(installation, createPreparationRuntime({ apiKey: key, model })) : undefined;
 const suggestionRuntime = key && model ? guardAsyncMethods(installation, createDocumentSuggestionRuntime({ apiKey: key, model })) : undefined;
 const participationRuntime = key && model ? guardAsyncMethods(installation, createParticipationRuntime({ apiKey: key, model })) : undefined;
@@ -23,12 +23,12 @@ const app = new Hono();
 const inputSchema = z.object({ run: z.object({ id: z.string().min(1).max(200), fencingGeneration: z.number().int().positive() }), work: z.object({ id: z.string(), title: z.string(), objective: z.string() }) });
 const shutdown = new AbortController();
 const workerId = randomUUID();
-const executor = createPreparationExecutor({ api: guardAsyncMethods(installation, createPreparationApi({ url: api, token })), journal, ...(runtime ? { runtime } : {}), ...(suggestionRuntime ? { suggestionRuntime } : {}), workerId, signal: shutdown.signal });
+const executor = createPreparationExecutor({ api: guardAsyncMethods(installation, createPreparationApi({ url: api, token })), journal, ...(runtime ? { runtime } : {}), ...(suggestionRuntime ? { suggestionRuntime } : {}), ...(documentProvider ? { documentProvider } : {}), workerId, signal: shutdown.signal });
 const participationApi = guardAsyncMethods(installation, createParticipationApi({ url: api, token }));
-const participation = createParticipationExecutor({ api: participationApi, journal, ...(participationRuntime ? { runtime: participationRuntime } : {}), workerId, signal: shutdown.signal });
+const participation = createParticipationExecutor({ api: participationApi, journal, ...(participationRuntime ? { runtime: participationRuntime } : {}), ...(documentProvider ? { documentProvider } : {}), workerId, signal: shutdown.signal });
 
 app.get('/health', (c) => c.json({ status: 'healthy' }));
-app.get('/ready', (c) => c.json({ status: runtime && suggestionRuntime ? 'configured' : 'blocked', capabilities: ['prepare-document', 'suggest-document', 'shared-response'], model: model ?? null, reason: runtime && suggestionRuntime ? null : 'Set OPENAI_API_KEY and OPENAI_MODEL to enable document preparation, suggestions, and opted-in shared responses.' }, runtime && suggestionRuntime ? 200 : 503));
+app.get('/ready', (c) => c.json({ status: runtime && suggestionRuntime ? 'configured' : 'blocked', capabilities: ['prepare-document', 'suggest-document', 'shared-response'], model: model ?? null, reason: runtime && suggestionRuntime ? null : 'Configure the reviewed document provider declaration and runner credential, or the separate legacy key and model settings.' }, runtime && suggestionRuntime ? 200 : 503));
 app.use('/execute', async (c, next) => {
   await installation?.assertActive();
   const supplied = Buffer.from(c.req.header('authorization') ?? '');

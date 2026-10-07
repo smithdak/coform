@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { DeliveryWorkerConfigSchema } from '../../apps/delivery-worker/src/config.js';
 import { EngineeringWorkerConfigSchema } from '../../apps/engineering-worker/src/config.js';
 import { HarnessConfigurationSchema } from '../../apps/harness/src/config.js';
-import { type DispatcherBinding, GitHubSourceConfigurationSchema } from '../../packages/contracts/src/index.js';
+import { DocumentProviderConfigurationSchema, type DispatcherBinding, GitHubSourceConfigurationSchema } from '../../packages/contracts/src/index.js';
 import { RecoveryConfigurationSchema } from './archive.js';
 import { CompiledRecoveryConfigurationSchema, compileRecoveryConfiguration, readRecoveryDispatcher, recoveryConfigurationDigest, type RecoveryConfigurationInput } from './activation-configuration.js';
 import { replacementDispatcher } from './activation-dispatcher.js';
@@ -76,6 +76,31 @@ test('compiles current security and credentials with remapped storage, distinct 
     assert.equal(engineering.installationId, value.engineering.installationId); assert.equal(engineering.repositories[0]!.revision, 1); assert.equal(engineering.repositories[0]!.rootPath, join(value.input.staged, 'roots/state/repository'));
     assert.equal(services['workflow']!['COFORM_DISPATCHER_CONSUMER_ID'], value.input.dispatcher.consumerId); assert.equal(services['workflow']!['TEMPORAL_NAMESPACE'], value.input.dispatcher.namespace);
     assert.ok(!JSON.stringify(compiled).includes('old-')); assert.ok(!JSON.stringify(compiled).includes('human-former-member'));
+  } finally { await value.cleanup(); }
+});
+
+test('recovery compiles scoped declaration unchanged and keeps its provider credential exclusively on the runner', async () => {
+  const value = await configurationFixture();
+  try {
+    const declaration = DocumentProviderConfigurationSchema.parse({ version: 1, id: 'document-provider-reviewed', revision: 1, enabled: true, provider: 'openai', model: 'operator-model', currency: 'USD', reservationMinor: 50, bindings: [{ scope: value.engineering.repositories[0]!.scope, agentIds: ['agent-specialist'] }] });
+    const base = { ...value.apiValues }; delete base['OPENAI_API_KEY']; delete base['OPENAI_MODEL'];
+    const files = Object.fromEntries(['api', 'runner', 'workflow', 'realtime'].map(name => [name, join(value.state, 'configuration', `scoped-${name}.env`)]));
+    for (const [name, path] of Object.entries(files)) {
+      const environment = { ...base, ...(['api', 'runner'].includes(name) ? { COFORM_DOCUMENT_PROVIDER_CONFIG: JSON.stringify(declaration) } : {}), ...(name === 'runner' ? { COFORM_DOCUMENT_OPENAI_API_KEY: 'private-runner-only-synthetic-key' } : {}) };
+      await writeFile(path, env(environment), { mode: 0o600 });
+      await writeFile(join(value.input.staged, 'roots/state/configuration', `scoped-${name}.env`), env(environment), { mode: 0o600 });
+      value.input.sourceConfiguration.configuration.environment.push(path);
+      value.input.environmentFiles[name as 'api' | 'runner' | 'workflow' | 'realtime'] = [path];
+    }
+    const compiled = await compileRecoveryConfiguration(value.input);
+    for (const service of compiled.services) {
+      const environment = service.environment;
+      assert.equal(environment['OPENAI_API_KEY'], undefined); assert.equal(environment['OPENAI_MODEL'], undefined);
+      assert.equal(environment['COFORM_DOCUMENT_OPENAI_API_KEY'], service.name === 'runner' ? 'private-runner-only-synthetic-key' : undefined);
+      assert.equal(environment['COFORM_DOCUMENT_PROVIDER_CONFIG'], ['api', 'runner'].includes(service.name) ? JSON.stringify(declaration) : undefined);
+    }
+    await writeFile(files['api']!, env({ ...base, COFORM_DOCUMENT_PROVIDER_CONFIG: JSON.stringify({ ...declaration, revision: 2 }) }));
+    await assert.rejects(compileRecoveryConfiguration(value.input), /must agree/);
   } finally { await value.cleanup(); }
 });
 

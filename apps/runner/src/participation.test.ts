@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, test, vi } from 'vitest';
-import { ParticipationJobSchema, type ParticipationJob } from '@coform/contracts';
+import { DocumentProviderConfigurationSchema, ParticipationJobSchema, type ParticipationJob } from '@coform/contracts';
 import { createParticipationExecutor, type ParticipationApi } from './participation.js';
 const result = { body: 'Compare keyboard navigation and discoverability.', runtime: 'openai:synthetic', usage: { costMinor: null } };
 function fixture() {
@@ -16,6 +16,16 @@ function fixture() {
   const runtime = { respond: vi.fn(async () => structuredClone(result)) };
   return { api, journal, runtime, workerId: 'worker', dispatch, publish, authorize, stopped, setJob: (changes: Partial<ParticipationJob>) => { job = { ...job, ...changes }; }, getJob: () => job, setReceipt: (value: typeof receipt) => { receipt = value; } };
 }
+test('scoped shared response refuses changed model and legacy attempt before dispatch or local journal', async () => {
+  for (const legacy of [false, true]) {
+    const f = fixture(), scope = f.getJob().scope;
+    const configuration = DocumentProviderConfigurationSchema.parse({ version: 1, id: 'document-provider', revision: 1, enabled: true, provider: 'openai', model: 'synthetic', reservationMinor: 50, currency: 'USD', bindings: [{ scope, agentIds: ['agent'] }] });
+    if (!legacy) f.setJob({ documentProvider: { configurationId: configuration.id, configurationRevision: configuration.revision, configurationDigest: createHash('sha256').update(JSON.stringify(configuration)).digest('hex'), provider: 'openai', model: 'synthetic', reservationMinor: 50, currency: 'USD', scope, agentId: 'agent' } });
+    configuration.model = 'different';
+    await expect(createParticipationExecutor({ ...f, documentProvider: configuration }).execute('job')).rejects.toThrow(/provider|declaration/);
+    expect(f.dispatch).not.toHaveBeenCalled(); expect(f.journal.claim).not.toHaveBeenCalled(); expect(f.runtime.respond).not.toHaveBeenCalled();
+  }
+});
 test('durably dispatches once, obtains current authority, journals the bounded answer, and publishes', async () => {
   const f = fixture(); const executor = createParticipationExecutor(f);
   await Promise.all([executor.execute('job'), executor.execute('job')]);

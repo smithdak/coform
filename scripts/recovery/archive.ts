@@ -250,7 +250,7 @@ export async function validateBindings(config: RecoveryConfiguration, limits: Re
   if (!environment['TEMPORAL_ADDRESS'] || !environment['TEMPORAL_NAMESPACE']) failure('Recovery requires explicit Temporal target and namespace bindings');
   if (environment['TEMPORAL_ADDRESS'] !== config.temporal.address || environment['TEMPORAL_NAMESPACE'] !== config.temporal.namespace) failure('Temporal storage identity differs from the installed workflow binding');
   // Unknown durable-path variables must be made explicit before expanding this recovery profile.
-  const known = new Set(['COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_DATA_DIR', 'COFORM_HARNESS_CONFIG', 'COFORM_DELIVERY_CONFIG', 'COFORM_ENGINEERING_CONFIG', 'COFORM_OIDC_CONFIG']);
+  const known = new Set(['COFORM_DOCUMENT_PROVIDER_CONFIG', 'COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_DATA_DIR', 'COFORM_HARNESS_CONFIG', 'COFORM_DELIVERY_CONFIG', 'COFORM_ENGINEERING_CONFIG', 'COFORM_OIDC_CONFIG']);
   for (const key of Object.keys(environment)) if ((/^COFORM_.*_(DIR|ROOT|PATH|CONFIG)$/.test(key) || key === 'PGLITE_DATA_DIR') && !known.has(key)) failure('An unrecognized durable-path setting requires an updated recovery profile');
   for (const file of config.configuration.harness) {
     const value = HarnessConfigurationSchema.parse(JSON.parse((await readRegular(file, 5_000_000)).toString('utf8')));

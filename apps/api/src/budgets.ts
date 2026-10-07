@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { BudgetReservationSchema, BudgetSchema, type Budget, type BudgetReservation, type Scope } from '@coform/contracts';
-import { assertReservationAuthority, assertRevision, assertScope, dispatchBudget, DomainError, markBudgetUncertain, projectBudget, reconcileBudget, releaseBudget, reserveBudget, settleUnknownUsage } from '@coform/domain';
+import { BudgetReservationSchema, BudgetSchema, type Budget, type BudgetReservation, type Scope, type DocumentProviderBinding, type DocumentProviderConfiguration } from '@coform/contracts';
+import { assertDocumentProviderBinding, assertReservationAuthority, assertRevision, assertScope, dispatchBudget, DomainError, markBudgetUncertain, projectBudget, reconcileBudget, releaseBudget, reserveBudget, settleUnknownUsage } from '@coform/domain';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 
 export const ExecutionLimitsSchema = z.strictObject({
@@ -17,15 +17,21 @@ type ExecutionKind = 'document' | 'participation' | 'engineering' | 'engineering
 export type BudgetExecution = {
   id: string; scope: Scope; budgetReservationId?: string | undefined; attemptId?: string | undefined;
   fencingGeneration: number; workerId?: string | undefined;
+  documentProvider?: DocumentProviderBinding | undefined;
 };
 const fail = (message: string): never => { throw new DomainError('BUDGET_EXHAUSTED', message); };
 export const executionBudgetId = (scope: Scope) => `budget-${createHash('sha256').update(JSON.stringify([scope.organizationId, scope.workspaceId, scope.clientId, scope.clientSpaceId, scope.engagementId])).digest('hex')}`;
 const allowance: Record<ExecutionKind, number> = { document: 120, participation: 60, engineering: 120, 'engineering-reconcile': 30, 'delivery-build': 120, 'delivery-integrate': 30, 'delivery-release': 30, 'delivery-reconcile': 30, harness: 300 };
 
 /** Every mutation is called with the engagement advisory lock held by the command transaction. */
-export function createExecutionBudgets(database: Database, options: { limits?: ExecutionLimits; providersConfigured?: boolean } = {}) {
+export function createExecutionBudgets(database: Database, options: { limits?: ExecutionLimits; providersConfigured?: boolean; documentProvider?: DocumentProviderConfiguration } = {}) {
   const limits = ExecutionLimitsSchema.parse(options.limits ?? {});
   const now = () => new Date().toISOString();
+  const documentConfigured = options.documentProvider?.enabled ?? options.providersConfigured;
+  async function documentAuthority(scope: Scope, binding: DocumentProviderBinding | undefined, budget: Budget) {
+    await assertDocumentProviderBinding(options.documentProvider, binding, scope, { kind: 'agent', id: binding?.agentId ?? '' });
+    if (binding && binding.currency !== budget.currency) return fail('The provider declaration and engagement allowance currencies differ.');
+  }
   async function save(sql: SqlConnection, budget: Budget, reservation: BudgetReservation | undefined, event: string, notify = true) {
     await putEntity(sql, 'execution-budget', BudgetSchema.parse(budget));
     if (reservation) await putEntity(sql, 'budget-reservation', BudgetReservationSchema.parse(reservation));
@@ -82,22 +88,31 @@ export function createExecutionBudgets(database: Database, options: { limits?: E
         await account(sql, engagement.scope);
       });
     },
-    async admit(sql: SqlConnection, input: { scope: Scope; workItemId: string; executionId: string; executionKind: ExecutionKind; fencingGeneration: number; runtimeSeconds?: number; providerReservationMinor?: number; parentAllocationId?: string }) {
+    async admit(sql: SqlConnection, input: { scope: Scope; workItemId: string; executionId: string; executionKind: ExecutionKind; fencingGeneration: number; runtimeSeconds?: number; providerReservationMinor?: number; parentAllocationId?: string; documentProvider?: DocumentProviderBinding }) {
       await reap(sql, input.scope);
       const budget = await account(sql, input.scope);
-      if (input.executionKind === 'participation' && (!options.providersConfigured || !limits.providerReservationMinor || budget.limitMinor <= 0)) return fail('Shared responses require configured provider access and an explicit positive monetary limit and reservation.');
+      const documentKind = ['document', 'participation'].includes(input.executionKind);
+      if (documentKind) await documentAuthority(input.scope, input.documentProvider, budget);
+      else if (input.documentProvider) return fail('Document provider authority cannot fund another execution kind.');
+      const documentReservation = input.documentProvider?.reservationMinor ?? limits.providerReservationMinor;
+      if (input.documentProvider && budget.limitMinor <= 0) return fail('Scoped provider admission requires a separately reviewed positive engagement monetary allowance.');
+      if (input.executionKind === 'participation' && (!documentConfigured || !documentReservation || budget.limitMinor <= 0)) return fail('Shared responses require configured provider access and an explicit positive monetary limit and reservation.');
       if ((await listEntities<{ releaseAt: string }>(sql, 'budget-legacy-hold', input.scope.engagementId)).some((hold) => Date.parse(hold.releaseAt) > Date.now())) return fail('A historical unmetered execution may still be running. New admission is held until its last possible bounded lifetime ends.');
       const engineeringProvider = input.providerReservationMinor !== undefined;
       if (engineeringProvider && (input.executionKind !== 'engineering' || !Number.isSafeInteger(input.providerReservationMinor) || input.providerReservationMinor! <= 0 || budget.limitMinor <= 0)) return fail('Provider engineering requires a positive configured reservation and engagement monetary limit.');
-      const moneyApplies = engineeringProvider || ['document', 'participation'].includes(input.executionKind) && options.providersConfigured === true && (limits.providerReservationMinor ?? 0) > 0 && budget.limitMinor > 0;
+      const moneyApplies = engineeringProvider || documentKind && documentConfigured === true && (documentReservation ?? 0) > 0 && budget.limitMinor > 0;
       if (input.parentAllocationId && input.executionKind !== 'document') return fail('This delegation profile only allocates document specialist execution.');
-      const result = reserveBudget(budget, { ...(input.parentAllocationId ? { parentAllocationId: input.parentAllocationId } : {}), id: randomUUID(), workItemId: input.workItemId, executionKind: input.executionKind, executionId: input.executionId, attemptId: randomUUID(), fencingGeneration: input.fencingGeneration, runtimeSeconds: input.executionKind === 'harness' ? input.runtimeSeconds ?? allowance.harness : allowance[input.executionKind], costMinor: moneyApplies ? input.providerReservationMinor ?? limits.providerReservationMinor! : 0, moneyApplies, now: now() });
+      const result = reserveBudget(budget, { ...(input.parentAllocationId ? { parentAllocationId: input.parentAllocationId } : {}), id: randomUUID(), workItemId: input.workItemId, executionKind: input.executionKind, executionId: input.executionId, attemptId: randomUUID(), fencingGeneration: input.fencingGeneration, runtimeSeconds: input.executionKind === 'harness' ? input.runtimeSeconds ?? allowance.harness : allowance[input.executionKind], costMinor: moneyApplies ? input.providerReservationMinor ?? documentReservation! : 0, moneyApplies, now: now() });
       await save(sql, result.budget, result.reservation, 'reserved'); return result.reservation;
     },
     async get(sql: SqlConnection, execution: BudgetExecution) { return reservation(sql, execution); },
     async dispatch(sql: SqlConnection, execution: BudgetExecution, workerId: string) {
       const current = await reservation(sql, execution); const budget = await account(sql, execution.scope);
-      if (['document', 'participation'].includes(current.executionKind) && (!options.providersConfigured || !limits.providerReservationMinor || budget.limitMinor <= 0 || current.moneyStatus === 'not-applicable')) return fail('Provider dispatch requires configured provider access and an explicit positive monetary limit and reservation. No provider invocation was authorized.');
+      if (['document', 'participation'].includes(current.executionKind)) {
+        await documentAuthority(execution.scope, execution.documentProvider, budget);
+        const required = execution.documentProvider?.reservationMinor ?? limits.providerReservationMinor;
+        if (!documentConfigured || !required || budget.limitMinor <= 0 || current.moneyStatus === 'not-applicable' || execution.documentProvider && current.costMinor !== required) return fail('Provider dispatch requires the exact admitted declaration, positive limit and reservation. No provider invocation was authorized.');
+      }
       if (current.moneyStatus !== 'not-applicable' && (budget.unknownUsage || budget.observedMinor + budget.reservedMinor > budget.limitMinor)) return fail('Unreported or excess provider usage must be reconciled before dispatch.');
       if (budget.consumedRuntimeSeconds + budget.reservedRuntimeSeconds > budget.runtimeLimitSeconds || budget.consumedGenerations + budget.reservedGenerations > budget.generationLimit || budget.activeReservations > budget.concurrencyLimit) return fail('Current execution limits do not cover the outstanding reservations.');
       const result = dispatchBudget(budget, current, { workerId, fencingGeneration: execution.fencingGeneration, now: now() });
@@ -105,6 +120,7 @@ export function createExecutionBudgets(database: Database, options: { limits?: E
     },
     async authorize(sql: SqlConnection, execution: BudgetExecution, workerId?: string, allowReserved = false) {
       const current = await reservation(sql, execution); const budget = await account(sql, execution.scope);
+      if (['document', 'participation'].includes(current.executionKind)) await documentAuthority(execution.scope, execution.documentProvider, budget);
       if (allowReserved && current.status === 'reserved') {
         if (execution.fencingGeneration !== current.fencingGeneration) throw new DomainError('GRANT_DENIED', 'This budget reservation has an obsolete fencing generation');
         return current;

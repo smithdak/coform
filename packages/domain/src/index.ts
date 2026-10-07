@@ -14,3 +14,4 @@ export * from './reviewed-plans.js';
 export * from './prerequisite-references.js';
 export * from './dispatcher.js';
 export * from './delegation.js';
+export * from './document-provider.js';

@@ -4,12 +4,14 @@ import { createDatabase, createFileBlobStore } from '@coform/persistence';
 import { ExecutionLimitsSchema } from './budgets.js';
 import { createApp } from './app.js';
 import { resolve } from 'node:path';
-import { EngineeringConfigurationSchema, DispatcherBindingsSchema, GitHubSourceConfigurationSchema } from '@coform/contracts';
+import { DocumentProviderConfigurationSchema, EngineeringConfigurationSchema, DispatcherBindingsSchema, GitHubSourceConfigurationSchema } from '@coform/contracts';
 import { DeliveryConfigurationSchema } from '@coform/delivery';
 import { OidcConfigurationSchema } from './auth.js';
 import { parseMaintenanceSetting } from './maintenance.js';
 
 const maintenance = parseMaintenanceSetting(process.env['COFORM_INSTALLATION_MAINTENANCE']);
+const documentProvider = process.env['COFORM_DOCUMENT_PROVIDER_CONFIG'] ? DocumentProviderConfigurationSchema.parse(JSON.parse(process.env['COFORM_DOCUMENT_PROVIDER_CONFIG'])) : undefined;
+if (process.env['COFORM_DOCUMENT_OPENAI_API_KEY'] || documentProvider && (process.env['OPENAI_API_KEY'] || process.env['OPENAI_MODEL'])) throw new Error('Scoped document credentials belong only to the runner; scoped and legacy configurations cannot be combined.');
 const installation = await installationFromEnvironment(process.env, { allowMaintenance: maintenance });
 const artifactStore = createFileBlobStore(resolve(process.env['COFORM_ARTIFACT_DIR'] ?? '../../data/artifacts'));
 await artifactStore.initialize();
@@ -44,6 +46,7 @@ const app = await createApp({
   workflowConfigured: Boolean(process.env['TEMPORAL_ADDRESS']),
   runnerConfigured: Boolean(process.env['COFORM_RUNNER_URL']),
   providersConfigured: Boolean(process.env['OPENAI_API_KEY'] && process.env['OPENAI_MODEL']),
+  ...(documentProvider ? { documentProvider } : {}),
   ...(process.env['WEB_DIST_DIR'] ? { webDistDir: process.env['WEB_DIST_DIR'] } : {}),
 });
 const server = serve({ fetch: app.fetch, port: Number(process.env['API_PORT'] ?? 3001), hostname: process.env['API_HOST'] ?? '127.0.0.1' });

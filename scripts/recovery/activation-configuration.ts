@@ -14,6 +14,7 @@ import { DeliveryConfigurationSchema } from '../../packages/delivery/src/index.j
 import { InstallationBindingSchema } from '../../packages/installation/src/index.js';
 import { canonical, RecoveryConfigurationSchema, type RecoveryConfiguration } from './archive.js';
 import { replacementDispatcher } from './activation-dispatcher.js';
+import { validateDocumentProviderEnvironments } from './document-provider.js';
 
 const absolute = z.string().max(4096).refine(path => isAbsolute(path) && resolve(path) === path && path !== '/' && !/[\x00-\x1f]/.test(path), 'Use a canonical absolute path');
 const endpoint = z.string().refine(value => {
@@ -136,7 +137,7 @@ export async function compileRecoveryConfiguration(input: RecoveryConfigurationI
     reads.set(path, pending); return pending;
   }
   const selected = new Map<ServiceName, Record<string, string>>(); const archived = new Map<ServiceName, Record<string, string>>();
-  const knownPaths = new Set(['COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_DATA_DIR', 'COFORM_HARNESS_CONFIG', 'COFORM_ENGINEERING_CONFIG', 'COFORM_DELIVERY_CONFIG', 'COFORM_OIDC_CONFIG', 'COFORM_INSTALLATION_CONTROL_DIRECTORY']);
+  const knownPaths = new Set(["COFORM_DOCUMENT_PROVIDER_CONFIG", 'COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_DATA_DIR', 'COFORM_HARNESS_CONFIG', 'COFORM_ENGINEERING_CONFIG', 'COFORM_DELIVERY_CONFIG', 'COFORM_OIDC_CONFIG', 'COFORM_INSTALLATION_CONTROL_DIRECTORY']);
   for (const name of serviceName.options) {
     const files = options.environmentFiles[name]; if (!files) continue;
     const current: Record<string, string> = {}; const prior: Record<string, string> = {};
@@ -167,8 +168,8 @@ export async function compileRecoveryConfiguration(input: RecoveryConfigurationI
   const origin = new URL(api['WEB_ORIGIN'] ?? 'invalid:'); const redirect = new URL(oidc.redirectUri);
   requireCondition(origin.origin === api['WEB_ORIGIN'] && redirect.origin === origin.origin && redirect.pathname === '/api/auth/oidc/callback' && !redirect.search && !redirect.hash && !redirect.username && !redirect.password && new URL(oidc.issuer).protocol === 'https:', 'Current OIDC and web origin must retain their exact supported callback binding');
   requireCondition(origin.protocol === 'https:' ? api['COFORM_SECURE_COOKIES'] === 'true' : origin.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname), 'Private-team origin requires HTTPS and secure cookies outside loopback');
-  for (const key of ['OPENAI_API_KEY', 'OPENAI_MODEL'] as const) requireCondition(api[key] === runner[key], 'API and runner provider configuration must agree explicitly');
-  requireCondition(Boolean(runner['OPENAI_API_KEY']) === Boolean(runner['OPENAI_MODEL']), 'Provider key and model must be configured together');
+  validateDocumentProviderEnvironments(api, runner);
+  requireCondition([...selected].every(([name, values]) => ['api', 'runner'].includes(name) || !values['COFORM_DOCUMENT_PROVIDER_CONFIG'] && !values['COFORM_DOCUMENT_OPENAI_API_KEY']), 'Scoped document provider authority belongs only to API and runner');
   const previous = selectedDispatcher(workflow, source); const dispatchers = [previous];
   requireCondition(equal(options.dispatcher, replacementDispatcher(previous, options.binding.generationId)), 'Replacement dispatcher differs from the exact successor generation');
   requireCondition(equal(parse(DispatcherBindingsSchema, json(api['COFORM_DISPATCHER_BINDINGS'], 'API dispatcher bindings'), 'API dispatcher bindings'), dispatchers), 'API and workflow dispatcher bindings differ');
@@ -184,7 +185,7 @@ export async function compileRecoveryConfiguration(input: RecoveryConfigurationI
   const configurationFile = (name: ServiceName, value: unknown) => {
     const relativePath = `${name}.configuration.json`; files.push({ relativePath, content: JSON.stringify(value, null, 2) + '\n' }); return join(options.staged, 'activation-configuration', relativePath);
   };
-  const apiEnvironment: Record<string, string> = { ...copy(api, ['WEB_ORIGIN', 'COFORM_OIDC_CONFIG', 'COFORM_SECURE_COOKIES', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'COFORM_EXECUTION_LIMITS']), WEB_DIST_DIR: options.webDistDirectory, DATABASE_URL: options.replacementDatabaseUrl, COFORM_ARTIFACT_DIR: remap(api['COFORM_ARTIFACT_DIR'] ?? '', 'artifacts'), COFORM_SERVICE_TOKEN: tokens['service']!, API_HOST: '127.0.0.1', API_PORT: new URL(options.endpoints.api).port, COFORM_RUNNER_URL: options.endpoints.runner, TEMPORAL_ADDRESS: options.temporalAddress, TEMPORAL_NAMESPACE: options.dispatcher.namespace, COFORM_DISPATCHER_BINDINGS: JSON.stringify([options.dispatcher]) };
+  const apiEnvironment: Record<string, string> = { ...copy(api, ['COFORM_DOCUMENT_PROVIDER_CONFIG', 'WEB_ORIGIN', 'COFORM_OIDC_CONFIG', 'COFORM_SECURE_COOKIES', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'COFORM_EXECUTION_LIMITS']), WEB_DIST_DIR: options.webDistDirectory, DATABASE_URL: options.replacementDatabaseUrl, COFORM_ARTIFACT_DIR: remap(api['COFORM_ARTIFACT_DIR'] ?? '', 'artifacts'), COFORM_SERVICE_TOKEN: tokens['service']!, API_HOST: '127.0.0.1', API_PORT: new URL(options.endpoints.api).port, COFORM_RUNNER_URL: options.endpoints.runner, TEMPORAL_ADDRESS: options.temporalAddress, TEMPORAL_NAMESPACE: options.dispatcher.namespace, COFORM_DISPATCHER_BINDINGS: JSON.stringify([options.dispatcher]) };
   if (api['COFORM_EXECUTION_LIMITS']) parse(ExecutionLimitsSchema, json(api['COFORM_EXECUTION_LIMITS'], 'execution limits'), 'execution limits');
   if (api['COFORM_GITHUB_SOURCES']) {
     const sources = parse(GitHubSourceConfigurationSchema, json(api['COFORM_GITHUB_SOURCES'], 'current GitHub sources'), 'current GitHub sources');
@@ -228,7 +229,7 @@ export async function compileRecoveryConfiguration(input: RecoveryConfigurationI
     }
   }
   add('api', apiEnvironment);
-  add('runner', { ...copy(runner, ['OPENAI_API_KEY', 'OPENAI_MODEL']), COFORM_API_URL: options.endpoints.api, COFORM_SERVICE_TOKEN: tokens['service']!, COFORM_RUNNER_DATA_DIR: remap(runner['COFORM_RUNNER_DATA_DIR'] ?? '', 'runner'), COFORM_RUNNER_HOST: '127.0.0.1', COFORM_RUNNER_PORT: new URL(options.endpoints.runner).port });
+  add('runner', { ...copy(runner, ['COFORM_DOCUMENT_PROVIDER_CONFIG', 'COFORM_DOCUMENT_OPENAI_API_KEY', 'OPENAI_API_KEY', 'OPENAI_MODEL']), COFORM_API_URL: options.endpoints.api, COFORM_SERVICE_TOKEN: tokens['service']!, COFORM_RUNNER_DATA_DIR: remap(runner['COFORM_RUNNER_DATA_DIR'] ?? '', 'runner'), COFORM_RUNNER_HOST: '127.0.0.1', COFORM_RUNNER_PORT: new URL(options.endpoints.runner).port });
   add('workflow', { COFORM_API_URL: options.endpoints.api, COFORM_RUNNER_URL: options.endpoints.runner, COFORM_SERVICE_TOKEN: tokens['service']!, TEMPORAL_ADDRESS: options.temporalAddress, TEMPORAL_NAMESPACE: options.dispatcher.namespace, COFORM_DISPATCHER_BINDINGS: JSON.stringify([options.dispatcher]), COFORM_DISPATCHER_CONSUMER_ID: options.dispatcher.consumerId });
   add('realtime', { COFORM_API_URL: options.endpoints.api, COFORM_SERVICE_TOKEN: tokens['service']!, WEB_ORIGIN: api['WEB_ORIGIN']!, REALTIME_HOST: '127.0.0.1', REALTIME_PORT: new URL(options.endpoints.realtime).port });
   const payload = payloadSchema.parse({ files, services, dispatcher: options.dispatcher });

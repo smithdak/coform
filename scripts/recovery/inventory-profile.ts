@@ -11,6 +11,7 @@ import { canonical, RecoveryConfigurationSchema, type RecoveryConfiguration } fr
 import { assertComposeService, composeContainerDigest, containerEnvironment, inspectComposeContainer, loopbackContainerPort, resolveContainerStore, type ComposeContainer, type InspectionLimits } from './inventory-compose.js';
 import { HostSupervisorSelectionSchema, inspectHostSupervisor, type HostProcessEvidence } from './inventory-host.js';
 import { InventoryPathSchema, encodeInventoryEnvironment, inventoryDigest, inventoryObjectDigest, inventoryParse, readInventoryFile } from './inventory-common.js';
+import { validateDocumentProviderEnvironments } from './document-provider.js';
 
 const identity = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/);
 export const ComposeInventorySelectionSchema = z.strictObject({
@@ -28,8 +29,8 @@ const inside = (root: string, path: string) => root === path || path.startsWith(
 const core = ['api', 'runner', 'realtime', 'workflow'] as const;
 const lifecycleKeys = ['COFORM_INSTALLATION_PROFILE', 'COFORM_INSTALLATION_BINDING', 'COFORM_INSTALLATION_CONTROL_DIRECTORY'];
 const serviceKeys = {
-  api: ['DATABASE_URL', 'WEB_ORIGIN', 'WEB_DIST_DIR', 'API_HOST', 'API_PORT', 'COFORM_SERVICE_TOKEN', 'COFORM_OIDC_CONFIG', 'COFORM_SECURE_COOKIES', 'COFORM_SESSION_TOKENS', 'COFORM_EXECUTION_LIMITS', 'COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_URL', 'COFORM_HARNESS_URL', 'COFORM_HARNESS_TOKEN', 'COFORM_ENGINEERING_CONFIG', 'COFORM_ENGINEERING_SERVICE_TOKEN', 'COFORM_DELIVERY_BINDINGS', 'COFORM_DELIVERY_SERVICE_TOKEN', 'COFORM_GITHUB_SOURCES', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'TEMPORAL_ADDRESS', 'TEMPORAL_NAMESPACE', 'COFORM_DISPATCHER_BINDINGS'],
-  runner: ['COFORM_API_URL', 'COFORM_SERVICE_TOKEN', 'COFORM_RUNNER_HOST', 'COFORM_RUNNER_PORT', 'COFORM_RUNNER_DATA_DIR', 'OPENAI_API_KEY', 'OPENAI_MODEL'],
+  api: ['COFORM_DOCUMENT_PROVIDER_CONFIG', 'DATABASE_URL', 'WEB_ORIGIN', 'WEB_DIST_DIR', 'API_HOST', 'API_PORT', 'COFORM_SERVICE_TOKEN', 'COFORM_OIDC_CONFIG', 'COFORM_SECURE_COOKIES', 'COFORM_SESSION_TOKENS', 'COFORM_EXECUTION_LIMITS', 'COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_URL', 'COFORM_HARNESS_URL', 'COFORM_HARNESS_TOKEN', 'COFORM_ENGINEERING_CONFIG', 'COFORM_ENGINEERING_SERVICE_TOKEN', 'COFORM_DELIVERY_BINDINGS', 'COFORM_DELIVERY_SERVICE_TOKEN', 'COFORM_GITHUB_SOURCES', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'TEMPORAL_ADDRESS', 'TEMPORAL_NAMESPACE', 'COFORM_DISPATCHER_BINDINGS'],
+  runner: ['COFORM_DOCUMENT_PROVIDER_CONFIG', 'COFORM_DOCUMENT_OPENAI_API_KEY', 'COFORM_API_URL', 'COFORM_SERVICE_TOKEN', 'COFORM_RUNNER_HOST', 'COFORM_RUNNER_PORT', 'COFORM_RUNNER_DATA_DIR', 'OPENAI_API_KEY', 'OPENAI_MODEL'],
   workflow: ['COFORM_API_URL', 'COFORM_RUNNER_URL', 'COFORM_SERVICE_TOKEN', 'TEMPORAL_ADDRESS', 'TEMPORAL_NAMESPACE', 'COFORM_DISPATCHER_BINDINGS', 'COFORM_DISPATCHER_CONSUMER_ID'],
   realtime: ['COFORM_API_URL', 'COFORM_SERVICE_TOKEN', 'WEB_ORIGIN', 'REALTIME_HOST', 'REALTIME_PORT'],
 };
@@ -62,6 +63,10 @@ export async function prepareComposeInventory(raw: ComposeInventorySelection, li
     if (environments[service]['COFORM_INSTALLATION_PROFILE'] !== 'private-team') throw new Error('Compose service is not configured as a private team');
   }
   const api = environments.api, workflow = environments.workflow;
+  // Legacy capture retains effective bytes, including partial configurations;
+  // the activation compiler still validates its exact legacy key/model pair.
+  if (['COFORM_DOCUMENT_PROVIDER_CONFIG', 'COFORM_DOCUMENT_OPENAI_API_KEY'].some(key => api[key] || environments.runner[key])) validateDocumentProviderEnvironments(api, environments.runner);
+  if ([environments.realtime, workflow].some(values => values['COFORM_DOCUMENT_PROVIDER_CONFIG'] || values['COFORM_DOCUMENT_OPENAI_API_KEY'])) throw new Error('Document provider settings cannot reach unrelated core services');
   if (Object.values(observed).some(container => container.HostConfig.NetworkMode !== `${input.project}_default` || Object.keys(container.NetworkSettings.Networks).join(',') !== `${input.project}_default`)) throw new Error('The supported Compose services must share only their dedicated default project network');
   const apiPort = Number(api['API_PORT'] ?? '3001'), runnerPort = Number(environments.runner['COFORM_RUNNER_PORT'] ?? '3003');
   if (![apiPort, runnerPort].every(port => Number.isInteger(port) && port > 0 && port <= 65535) || [environments.runner, environments.realtime, workflow].some(environment => environment['COFORM_API_URL'] !== `http://api:${apiPort}`) || workflow['COFORM_RUNNER_URL'] !== `http://runner:${runnerPort}` || api['COFORM_RUNNER_URL'] !== `http://runner:${runnerPort}`) throw new Error('Compose service endpoints do not select their inspected API and runner');

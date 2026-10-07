@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "evidence": "fresh-document-provider-registration",
+  "startedAt": "2026-10-07T23:47:15.904Z",
+  "sourceFingerprint": "0964cd54fb9f6ebb603df1f74d5d4691216aa10be5e1e742202b848b8d0401ca",
+  "sourcesUnchanged": true,
+  "configurationDigest": "0b2c8fef2f359c036dc2e64b6f32573fe81320034bb2cc3f72e550f00acb7289",
+  "observation": "injected-containers",
+  "identity": "synthetic-signed-oidc-fresh-team",
+  "transport": "in-memory-exact-responses-url-no-network",
+  "syntheticProviderRequests": 2,
+  "actualProviderRequests": 0,
+  "installedChanges": 0,
+  "declarationCreatesDecisions": false,
+  "retainedUnknownMinor": 100,
+  "consumedGenerations": 2,
+  "reproduction": "COFORM_DOCUMENT_PROVIDER_SETUP_TEST_DATABASE_URL=DISPOSABLE_POSTGRES_URL node --import tsx --test scripts/document-provider-setup/boundaries.test.ts scripts/document-provider-setup/document-provider-setup.test.ts",
+  "limits": [
+    "No live account conformance",
+    "Container observations are injected",
+    "No installed service mutation",
+    "Synthetic requirements and decisions do not establish human acceptance"
+  ],
+  "cleanup": "passed",
+  "passed": true,
+  "durationMs": 3162
+}

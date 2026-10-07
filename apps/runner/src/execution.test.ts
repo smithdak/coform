@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { afterEach, expect, test, vi } from 'vitest';
-import { disciplineMediaType, disciplineTemplate, ContextBundleSchema, ContextManifestSchema, type PrerequisiteAcceptanceBindingRef } from '@coform/contracts';
+import { DocumentProviderConfigurationSchema, disciplineMediaType, disciplineTemplate, ContextBundleSchema, ContextManifestSchema, type PrerequisiteAcceptanceBindingRef } from '@coform/contracts';
 import type { PreparationResult, PreparationRuntime } from '@coform/runtime-api';
 import { createPreparationExecutor, PreparationApiError, type PreparationApi, type PreparationState } from './execution.js';
 
@@ -26,6 +26,28 @@ function fixture(duration = 120_000, prerequisiteBinding?: PrerequisiteAcceptanc
   return { state, api, dispatch, checkpoint, journal, runtime, input };
 }
 afterEach(() => vi.useRealTimers());
+
+function scopedFixture() {
+  const f = fixture(), bundle = ContextBundleSchema.parse(f.state.bundle);
+  const configuration = DocumentProviderConfigurationSchema.parse({ version: 1, id: 'document-provider', revision: 1, enabled: true, provider: 'openai', model: 'synthetic', reservationMinor: 50, currency: 'USD', bindings: [{ scope: bundle.scope, agentIds: ['agent'] }] });
+  f.state.run.scope = bundle.scope; f.state.run.actor = bundle.actor;
+  f.state.run.documentProvider = { configurationId: configuration.id, configurationRevision: configuration.revision, configurationDigest: createHash('sha256').update(JSON.stringify(configuration)).digest('hex'), provider: configuration.provider, model: configuration.model, reservationMinor: configuration.reservationMinor, currency: configuration.currency, scope: bundle.scope, agentId: 'agent' };
+  return { ...f, documentProvider: configuration };
+}
+test.each(['model', 'legacy-attempt', 'legacy-runner'] as const)('scoped preparation refuses %s before dispatch, journal or model', async change => {
+  const f = scopedFixture();
+  if (change === 'model') f.documentProvider.model = 'different';
+  if (change === 'legacy-attempt') delete f.state.run.documentProvider;
+  const { documentProvider, ...rest } = f;
+  await expect(createPreparationExecutor({ ...rest, workerId: 'worker-1', ...(change === 'legacy-runner' ? {} : { documentProvider }) }).execute(f.input)).rejects.toThrow(/provider|declaration/);
+  expect(f.dispatch).not.toHaveBeenCalled(); expect(f.journal.claim).not.toHaveBeenCalled(); expect(f.runtime.prepare).not.toHaveBeenCalled();
+});
+test('changed provider binding in dispatch is refused before local invocation', async () => {
+  const f = scopedFixture(), dispatch = f.api.dispatch;
+  f.api.dispatch = async (...args) => { const reply = await dispatch(...args); reply.run.documentProvider!.reservationMinor++; return reply; };
+  await expect(createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).rejects.toThrow(/provider|reservation|declaration/);
+  expect(f.journal.claim).not.toHaveBeenCalled(); expect(f.runtime.prepare).not.toHaveBeenCalled();
+});
 
 test('missing provider blocks before dispatch and leaves provider usage unreported', async () => {
   const f = fixture();

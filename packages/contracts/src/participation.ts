@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ActorRefSchema, IdSchema, RevisionSchema, ScopeSchema, TimestampSchema } from './core.js';
 import { ParticipationPolicySchema } from './collaboration.js';
+import { DocumentProviderBindingSchema } from './document-provider.js';
 
 /** First supported shared-response profile has no agent-to-agent or ambient triggers. */
 export const SharedParticipationPolicySchema = ParticipationPolicySchema.extend({
@@ -18,6 +19,7 @@ export const ParticipationContextSchema = z.strictObject({
 }).refine(value => JSON.stringify(value).length <= 48_000, 'Shared response context exceeds its fixed allowance');
 export type ParticipationContext = z.infer<typeof ParticipationContextSchema>;
 export const ParticipationJobSchema = z.strictObject({
+  documentProvider: DocumentProviderBindingSchema.optional(),
   id: IdSchema, scope: ScopeSchema, channelId: IdSchema, threadId: IdSchema,
   agentId: IdSchema, requestedBy: ActorRefSchema,
   policyId: IdSchema, policyRevision: RevisionSchema,
