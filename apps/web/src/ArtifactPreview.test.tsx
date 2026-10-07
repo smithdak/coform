@@ -37,12 +37,12 @@ describe('deliverable reading formats', () => {
     expect(artifactExtension(source.mediaType)).toBe('.json');
   });
 
-  it('renders only a valid versioned engineering patch and keeps the exact source change', () => {
+  it.each([['fixture', 'Fixture execution'], ['provider', 'Provider execution'], ['native', 'Native execution']])('renders a valid %s engineering patch and keeps the exact source change', (mode, label) => {
     const change = { path: 'index.html', expectedDigest: null, content: '<h1>Campaign</h1>\n<script>neverExecute()</script>' };
-    const body = JSON.stringify({ version: 1, mode: 'fixture', baseCommit: 'b'.repeat(40), sourceDigest: digest, changes: [change] });
+    const body = JSON.stringify({ version: 1, mode, baseCommit: 'b'.repeat(40), sourceDigest: digest, changes: [change] });
     const html = htmlFor(body, engineeringPatchMediaType);
     const document = new DOMParser().parseFromString(html, 'text/html');
-    expect(document.body.textContent).toContain('Fixture execution');
+    expect(document.body.textContent).toContain(label);
     expect(document.body.textContent).toContain('Added file');
     expect(document.querySelector('.deliverable-code code')?.textContent).toBe(change.content);
     expect(document.querySelector('script')).toBeNull();

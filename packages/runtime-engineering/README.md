@@ -15,6 +15,8 @@
 
 This package implements `brokered-files@1`: a trusted supervisor offers three bounded operations to an explicitly registered engineering attempt. `repository.readFiles` returns only exact allowed paths, `workspace.applyChanges` validates prior file digests, and `workspace.checkpoint` records an attributed immutable manifest and patch. It launches no model, shell, native harness, or provider process. `runDeterministicEngineeringFixture` applies an operator-specified change to actual source to exercise this protocol; its outputs remain labeled `fixture`.
 
+`runProviderEngineering` also accepts a supervisor-supplied provider callback. It binds every callback file operation to the admitted provider attempt, requires the previous read digest before editing, and creates the final checkpoint only after successful completion with changed source. Provider networking lives in `runtime-api`; checkpoint/Git authority remains in the engineering supervisor. The fixture and provider modes have separate conformance records and monetary semantics.
+
 ## Integrate the broker
 
 Construct `createEngineeringWorkspaceStore` in the supervisor with a private absolute storage root, a cross-process workspace lock, a fresh authoritative API loader, and a trusted repository adapter that reads the exact pinned base commit. Every tool call validates the full current work/context/runtime/conformance/grant/reservation/worker/fence/deadline record through the domain rules. The runtime receives only the store's `execute` method. `exportCheckpoint` is a separate supervisor method for supplying complete validated source to Git publication.

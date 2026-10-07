@@ -6,8 +6,15 @@ import { WorkSpecSchema } from './work.js';
 import { ArtifactVersionSchema } from './artifacts.js';
 import { BusinessBindingSchema } from './requirements.js';
 
-export const EngineeringModeSchema = z.enum(['fixture', 'native']);
+export const EngineeringModeSchema = z.enum(['fixture', 'provider', 'native']);
 export const EngineeringProfileSchema = z.literal('brokered-files@1');
+/** Operator-pinned provider settings. Pricing is not inferred from token counts. */
+export const EngineeringProviderSchema = z.strictObject({
+  provider: z.literal('openai'), model: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/),
+  maxSteps: z.number().int().min(1).max(12), maxOutputTokens: z.number().int().min(128).max(8192),
+  reservationMinor: z.number().int().positive().max(1_000_000),
+});
+export type EngineeringProvider = z.infer<typeof EngineeringProviderSchema>;
 export const EngineeringOpaqueRefSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/);
 export const EngineeringCommitSchema = z.string().regex(/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/);
 export const EngineeringPathSchema = z.string().min(1).max(240).refine((path) => {
@@ -38,30 +45,34 @@ export const RuntimeRegistrationSchema = z.strictObject({
   adapterId: EngineeringOpaqueRefSchema, adapterVersion: z.string().min(1).max(128),
   mode: EngineeringModeSchema, enabled: z.boolean(), capabilities: RuntimeCapabilitiesSchema,
   conformanceId: EngineeringOpaqueRefSchema, profileVersion: EngineeringProfileSchema,
-});
+  provider: EngineeringProviderSchema.optional(),
+}).refine((runtime) => (runtime.mode === 'provider') === Boolean(runtime.provider), 'Only provider runtimes require pinned provider settings');
 export type RuntimeRegistration = z.infer<typeof RuntimeRegistrationSchema>;
 /** Loaded from operator-controlled records; a runtime's own assertion is not certification. */
 export const RuntimeConformanceSchema = z.strictObject({
   id: EngineeringOpaqueRefSchema, scope: ScopeSchema, runtimeId: EngineeringOpaqueRefSchema,
   adapterVersion: z.string().min(1).max(128), mode: EngineeringModeSchema,
-  evidenceKind: z.enum(['fixture-protocol', 'native-account']), profileVersion: EngineeringProfileSchema,
+  evidenceKind: z.enum(['fixture-protocol', 'provider-account', 'native-account']), profileVersion: EngineeringProfileSchema,
+  provider: EngineeringProviderSchema.optional(),
   testedCapabilities: RuntimeCapabilitiesSchema,
   checks: z.array(z.strictObject({ id: z.enum(runtimeConformanceCheckIds), result: z.enum(['passed', 'failed', 'unavailable']) })).max(6),
   evidenceArtifactIds: z.array(IdSchema).min(1).max(32),
   observedAt: TimestampSchema, expiresAt: TimestampSchema,
   recordedBy: ActorRefSchema.refine((actor) => actor.kind !== 'agent', 'Conformance evidence requires an operator or trusted service'),
-}).refine((record) => record.mode === 'fixture' ? record.evidenceKind === 'fixture-protocol' : record.evidenceKind === 'native-account', 'Fixture protocol evidence cannot certify a native account')
+}).refine((record) => record.evidenceKind === ({ fixture: 'fixture-protocol', provider: 'provider-account', native: 'native-account' } as const)[record.mode] && (record.mode === 'provider') === Boolean(record.provider), 'Conformance must identify the exact execution mode and provider settings')
   .refine((record) => new Set(record.checks.map((check) => check.id)).size === record.checks.length && new Set(record.evidenceArtifactIds).size === record.evidenceArtifactIds.length, 'Conformance checks and evidence references must be unique')
   .refine((record) => Date.parse(record.expiresAt) > Date.parse(record.observedAt), 'Conformance expiry must follow observation');
 export type RuntimeConformance = z.infer<typeof RuntimeConformanceSchema>;
 export const RuntimeConformanceEvidenceSchema = z.strictObject({
   runtimeId: EngineeringOpaqueRefSchema, adapterVersion: z.string().min(1).max(128),
-  mode: EngineeringModeSchema, evidenceKind: z.enum(['fixture-protocol', 'native-account']), profileVersion: EngineeringProfileSchema,
-  executionSource: z.enum(['deterministic-fixture', 'actual-native-session']), sessionRef: EngineeringOpaqueRefSchema.optional(),
+  mode: EngineeringModeSchema, evidenceKind: z.enum(['fixture-protocol', 'provider-account', 'native-account']), profileVersion: EngineeringProfileSchema,
+  provider: EngineeringProviderSchema.optional(),
+  executionSource: z.enum(['deterministic-fixture', 'actual-provider-session', 'actual-native-session']), sessionRef: EngineeringOpaqueRefSchema.optional(),
   checks: z.array(z.strictObject({ id: z.enum(runtimeConformanceCheckIds), result: z.enum(['passed', 'failed', 'unavailable']) })).max(6),
 }).refine((evidence) => evidence.mode === 'fixture'
-  ? evidence.evidenceKind === 'fixture-protocol' && evidence.executionSource === 'deterministic-fixture' && evidence.sessionRef === undefined
-  : evidence.evidenceKind === 'native-account' && evidence.executionSource === 'actual-native-session' && Boolean(evidence.sessionRef),
+  ? evidence.evidenceKind === 'fixture-protocol' && evidence.executionSource === 'deterministic-fixture' && evidence.sessionRef === undefined && !evidence.provider
+  : evidence.mode === 'provider' ? evidence.evidenceKind === 'provider-account' && evidence.executionSource === 'actual-provider-session' && Boolean(evidence.sessionRef) && Boolean(evidence.provider)
+  : evidence.evidenceKind === 'native-account' && evidence.executionSource === 'actual-native-session' && Boolean(evidence.sessionRef) && !evidence.provider,
 'A native conformance report must identify its actual session; fixture reports remain fixture evidence');
 export type RuntimeConformanceEvidence = z.infer<typeof RuntimeConformanceEvidenceSchema>;
 
@@ -150,18 +161,26 @@ export const EngineeringRepositoryConfigurationSchema = z.strictObject({
 });
 export const EngineeringConfigurationSchema = z.strictObject({
   repositories: z.array(EngineeringRepositoryConfigurationSchema).max(100),
-  runtimes: z.array(RuntimeRegistrationSchema.refine((runtime) => runtime.mode === 'fixture', 'Native execution is unavailable in this API profile')).max(100),
+  runtimes: z.array(RuntimeRegistrationSchema.refine((runtime) => runtime.mode !== 'native', 'Native execution is unavailable in this API profile')).max(100),
   conformance: z.array(z.strictObject({ record: RuntimeConformanceSchema, evidence: z.array(ArtifactVersionSchema).min(1).max(32) })).max(100),
 });
 export type EngineeringConfiguration = z.infer<typeof EngineeringConfigurationSchema>;
+export const EngineeringProviderUsageSchema = z.strictObject({
+  provider: EngineeringProviderSchema, steps: z.number().int().min(1).max(12),
+  inputTokens: z.number().int().nonnegative().optional(), outputTokens: z.number().int().nonnegative().optional(),
+  costMinor: z.null(),
+});
+export type EngineeringProviderUsage = z.infer<typeof EngineeringProviderUsageSchema>;
 export const EngineeringJobSchema = z.strictObject({
   prerequisiteBinding: PrerequisiteAcceptanceBindingRefSchema.optional(),
   id: IdSchema, scope: ScopeSchema, revision: RevisionSchema,
   workItemId: IdSchema, workRevision: RevisionSchema, requestedBy: ActorRefSchema,
   specId: EngineeringOpaqueRefSchema, runtimeId: EngineeringOpaqueRefSchema, repositoryId: EngineeringOpaqueRefSchema,
+  mode: EngineeringModeSchema.optional(), provider: EngineeringProviderSchema.optional(),
   requirementsArtifactId: IdSchema, requirementsDigest: DigestSchema,
   businessBinding: BusinessBindingSchema.optional(),
   status: z.enum(['queued', 'running', 'verifying', 'blocked', 'cancelled']), summary: z.string().min(1).max(20_000),
+  providerUsage: EngineeringProviderUsageSchema.optional(),
   budgetReservationId: IdSchema, attemptId: IdSchema, grantId: IdSchema, workspaceId: EngineeringOpaqueRefSchema,
   fencingGeneration: z.number().int().positive(), workerId: EngineeringOpaqueRefSchema.optional(),
   leaseExpiresAt: TimestampSchema.optional(), executionDeadlineAt: TimestampSchema.optional(),

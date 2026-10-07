@@ -86,7 +86,7 @@ test('engineering fixture reaches a verified candidate, separate human integrati
     await page.getByRole('button', { name: 'Prepare a candidate', exact: true }).click();
     await page.getByRole('combobox', { name: 'Engineering work', exact: true }).selectOption(work.id);
     await page.getByRole('combobox', { name: 'Engineering repository', exact: true }).selectOption(`${fixture.repositoryId}:${fixture.repositoryRevision}:${fixture.baseCommit}:${fixture.pathPolicy.version}`);
-    await page.getByRole('combobox', { name: 'Configured fixture runtime', exact: true }).selectOption(`${fixture.runtimeId}:${fixture.runtimeRevision}`);
+    await page.getByRole('combobox', { name: 'Configured engineering runtime', exact: true }).selectOption(`${fixture.runtimeId}:${fixture.runtimeRevision}`);
     await page.getByRole('combobox', { name: 'Engineering accepted requirements', exact: true }).selectOption(requirements.id);
     await expect(page.locator('.engineering-bindings')).toContainText(fixture.baseCommit);
     const requested = page.waitForResponse((response) => response.url().endsWith(`/api/work-items/${work.id}/engineering`) && response.request().method() === 'POST');

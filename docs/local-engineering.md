@@ -6,6 +6,7 @@
 <summary><strong>On this page</strong></summary>
 
 - [Configure and start](#configure-and-start)
+- [Provider engineering configuration](#provider-engineering-configuration)
 - [Exercise the product flow](#exercise-the-product-flow)
 - [Allowance and recovery](#allowance-and-recovery)
 - [Verification status and limits](#verification-status-and-limits)
@@ -48,9 +49,27 @@ Stop the earlier `pnpm delivery:worker` supervisor before starting the combined 
 
 ### Credentials and retained configuration
 
-The engineering supervisor holds its own service credential. The Docker-capable delivery supervisor uses the separate delivery credential. The launcher supplies only its selected API URL, configuration, credential, process path, and production mode; it does not pass provider keys into either process. The Compose override supplies the public registrations and service credentials to the API. Private configuration, access tokens, local journals, and repository paths remain under ignored `data/` files.
+The engineering supervisor holds its own service credential. The Docker-capable delivery supervisor uses the separate delivery credential. The launcher supplies only its selected API URL, configuration, service credential, process path, and production mode. If explicitly configured, only the engineering process also receives `COFORM_ENGINEERING_OPENAI_API_KEY`; the delivery process never receives it. The Compose override supplies the public registrations and service credentials to the API. Private configuration, access tokens, local journals, and repository paths remain under ignored `data/` files.
 
 `setup:engineering` preserves an existing installation. It does not reset its repositories, staging pointers, conformance records, or completed operations. Rerunning the boundary proof does not itself renew an existing registration. Changed or expired runtime/repository policy needs an explicit operator configuration update with appropriate versions and newly observed evidence.
+
+## Provider engineering configuration
+
+The fixture remains available, and `setup:engineering` still registers only the fixture. A separate `provider` mode now implements a real OpenAI request/tool loop with the same protected file broker and reviewed delivery pipeline. The API continues to reject `native` account runtimes.
+
+Provider registration requires matching trusted API and worker records:
+
+- The API runtime uses `mode: "provider"`, its explicit adapter ID/version and revision, and `provider: { provider: "openai", model, maxSteps, maxOutputTokens, reservationMinor }`. Select the model ID explicitly; no default model or default paid account is selected.
+- The worker's `providers` array contains the matching `runtimeId`, `runtimeRevision`, `adapterVersion`, `repositoryId`, and exact `provider` settings. A repository/runtime pair can select either fixture or provider execution. Existing repository, path policy, checkpoint, and candidate bindings still apply.
+- Operator conformance uses `evidenceKind: "provider-account"`, the same `provider` settings, and all six existing checks. Its immutable evidence identifies `executionSource: "actual-provider-session"` and the actual session reference. Neither fixture proof nor injected test results constitute this live evidence. Reusing a conformance record after changing model or limits is denied.
+- Configure a positive engagement monetary limit and `reservationMinor` before admission. The human selects the registered runtime; browser payloads cannot override its reservation or model settings.
+- Set `COFORM_ENGINEERING_OPENAI_API_KEY` in the private engineering worker environment or its private `worker.env`. The API and delivery process do not receive this key. `pnpm engineering:worker` forwards this key only to the engineering supervisor. Start the worker directly with its explicit configuration when using a separate installation layout.
+
+The worker checks current source membership, accepted context, grant, lease, configuration, and fixed deadline before each provider request and broker operation. The model sees only read/apply tools for its exact source allowlist. It must read before editing; no shell, network tool, Git, integration, release, or approval tool exists. Requests are bounded by the configured step/output limits, at most 31 model tool calls, a 500 KB serialized message limit per model request, and the original 120-second execution deadline. Truncation, no changed source, cancellation, and stale authority block completion. Successful generation is followed by the supervisor's final checkpoint and the existing private candidate path.
+
+Provider token usage is recorded without inventing a price. The monetary reservation is an accounting allowance, not a provider-enforced billing cap. Success, interruption, and uncertain provider outcomes retain unknown cost until an operator supplies an actual provider receipt through the existing budget reconciliation flow. Additional provider admission stops while unknown usage remains.
+
+Current automated evidence uses an injected model adapter, real broker/filesystem/Git, and API accounting tests. Live account conformance and a paid representative engagement remain unverified until authorized credentials, a bounded evaluation budget, and the test repository are available. These implementation tests do not establish that a real model has produced a verified deliverable.
 
 ## Exercise the product flow
 

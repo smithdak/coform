@@ -303,3 +303,64 @@ test('original candidate observation remains available to its requester after th
   expect((await internal(`/jobs/${run.job.id}/candidate-authority?${query(run.job)}&operationId=${run.intent.operationId}&effect=true`)).status).toBe(409);
   expect((await getEntity<WorkItem>(database, 'work', run.job.workItemId))?.customerAcceptance).toBe('pending');
 });
+
+// These synthetic authority records establish admission/accounting behavior, not live provider certification.
+async function configureProvider() {
+  const provider = { provider: 'openai' as const, model: 'synthetic-protocol-model', maxSteps: 4, maxOutputTokens: 1024, reservationMinor: 50 };
+  configuration.runtimes[0] = { ...configuration.runtimes[0]!, mode: 'provider', provider };
+  const entry = configuration.conformance[0]!;
+  entry.record = { ...entry.record, mode: 'provider', evidenceKind: 'provider-account', provider };
+  for (const artifact of entry.evidence) {
+    artifact.body = JSON.stringify({ ...JSON.parse(artifact.body), mode: 'provider', evidenceKind: 'provider-account', executionSource: 'actual-provider-session', sessionRef: 'synthetic-protocol-not-live', provider });
+    artifact.digest = await engineeringDigest(artifact.body);
+  }
+  app = await createApp({ database, webOrigin: origin, engineeringServiceToken: serviceToken, engineering: configuration, sessionTokens: { 'engineering-alex-token': 'human-alex' } });
+  await login(); return provider;
+}
+async function fundProvider(limitMinor = 100) {
+  const budget = (await listEntities<Budget>(database, 'execution-budget', scope.engagementId))[0]!;
+  await json(await request(`/engagements/${scope.engagementId}/budget/policy`, { expectedRevision: budget.revision, limitMinor, runtimeLimitSeconds: budget.runtimeLimitSeconds, generationLimit: budget.generationLimit, concurrencyLimit: budget.concurrencyLimit }, 'PUT'));
+}
+test('provider admission requires a monetary limit, preserves configured reservation, and rejects browser overrides', async () => {
+  const provider = await configureProvider(); const accepted = await requirements(); const work = await newWork();
+  const input = admission(work, accepted.artifact);
+  expect((await request(`/work-items/${work.id}/engineering`, input)).status).toBe(409);
+  expect(await listEntities(database, 'budget-reservation')).toHaveLength(0);
+  await fundProvider();
+  expect((await request(`/work-items/${work.id}/engineering`, { ...input, providerReservationMinor: 1 })).status).toBe(400);
+  const { job } = await json<{ job: EngineeringJob }>(await request(`/work-items/${work.id}/engineering`, input), 201);
+  expect(job).toMatchObject({ mode: 'provider', provider });
+  const reservation = (await getEntity<BudgetReservation>(database, 'budget-reservation', job.budgetReservationId))!;
+  expect(reservation).toMatchObject({ costMinor: 50, moneyStatus: 'reserved' });
+  const dispatched = await json<{ job: EngineeringJob; attempt: EngineeringAttempt }>(await internal(`/jobs/${job.id}/dispatch`, fence(job)));
+  expect(dispatched.attempt.mode).toBe('provider');
+  const usage = { provider, steps: 3, inputTokens: 123, outputTokens: 45, costMinor: null };
+  const reported = await json<{ job: EngineeringJob }>(await internal(`/jobs/${job.id}/provider-usage`, { ...fence(job), usage }));
+  expect(reported.job.providerUsage).toEqual(usage);
+  expect((await internal(`/jobs/${job.id}/provider-usage`, { ...fence(job), usage: { ...usage, costMinor: 0 } })).status).toBe(400);
+  expect((await internal(`/jobs/${job.id}/provider-usage`, { ...fence(job), usage: { ...usage, outputTokens: 46 } })).status).toBe(409);
+  await json(await internal(`/jobs/${job.id}/blocked`, { ...fence(job), summary: 'Synthetic provider response was interrupted; actual cost is unknown.' }));
+  expect(await getEntity(database, 'budget-reservation', job.budgetReservationId)).toMatchObject({ moneyStatus: 'unknown', status: 'uncertain', costMinor: 50 });
+  const budget = (await listEntities<Budget>(database, 'execution-budget', scope.engagementId))[0]!;
+  expect(budget).toMatchObject({ reservedMinor: 50, unknownUsage: true });
+  const other = await newWork();
+  expect((await request(`/work-items/${other.id}/engineering`, admission(other, accepted.artifact))).status).toBe(409);
+});
+test('a successful provider candidate retains unknown money until a separate provider receipt settles it', async () => {
+  await configureProvider(); await fundProvider();
+  const run = await preparedCandidate(); await dispatchCandidate(run);
+  await json(await internal(`/jobs/${run.job.id}/candidate`, { ...fence(run.job), receipt: run.receipt }));
+  expect(await getEntity(database, 'budget-reservation', run.job.budgetReservationId)).toMatchObject({ moneyStatus: 'unknown', status: 'reconciled', costMinor: 50 });
+  expect((await listEntities<Budget>(database, 'execution-budget', scope.engagementId))[0]).toMatchObject({ reservedMinor: 50, unknownUsage: true, activeReservations: 0 });
+});
+test('fixture reports cannot authorize provider execution even with money configured', async () => {
+  const provider = await configureProvider(); await fundProvider();
+  const artifact = configuration.conformance[0]!.evidence[0]!;
+  artifact.body = JSON.stringify({ ...JSON.parse(artifact.body), mode: 'fixture', evidenceKind: 'fixture-protocol', executionSource: 'deterministic-fixture', sessionRef: undefined, provider: undefined });
+  artifact.digest = await engineeringDigest(artifact.body);
+  app = await createApp({ database, webOrigin: origin, engineeringServiceToken: serviceToken, engineering: configuration, sessionTokens: { 'engineering-alex-token': 'human-alex' } }); await login();
+  const accepted = await requirements(); const work = await newWork();
+  expect((await request(`/work-items/${work.id}/engineering`, admission(work, accepted.artifact))).status).toBe(403);
+  expect(await listEntities(database, 'budget-reservation')).toHaveLength(0);
+  expect(provider.reservationMinor).toBe(50);
+});

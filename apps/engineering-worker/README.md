@@ -1,12 +1,18 @@
-# Deterministic engineering supervisor
+# Engineering supervisor
 
 [Documentation](../../docs/README.md) · [Operator guide](../../docs/local-engineering.md) · [Architecture decisions](../../docs/adr/README.md)
 
-This separate trusted process runs only operator-configured fixture replacements through `@coform/runtime-engineering`. It loads the exact registered Git base, requests fresh API authority for every broker operation and replay, publishes a durable checkpoint, and records the exact candidate intent before the Git adapter creates a private candidate. It never starts a model/native session, accepts runtime host paths, installs packages, or calls a shell on behalf of a runtime.
+This separate trusted process runs operator-configured fixture replacements or an explicitly registered OpenAI provider through `@coform/runtime-engineering`. It loads the exact registered Git base, requests fresh API authority for every broker operation and replay, publishes a durable checkpoint, and records the exact candidate intent before the Git adapter creates a private candidate. Provider execution uses `@coform/runtime-api`'s bounded AI SDK tool loop. It exposes no native session, host paths, shell, package installation, Git, deployment, or approval tool to the model.
 
 ## Configuration
 
 `COFORM_ENGINEERING_CONFIG` selects private operator JSON validated by `EngineeringWorkerConfigSchema`; `COFORM_ENGINEERING_SERVICE_TOKEN` is required and must differ from the runner and delivery credentials. `COFORM_API_URL` defaults to `http://127.0.0.1:3001`. Configuration supplies `installationId`, private `dataRoot`, shared `candidateJournalRoot`, trusted committer identity, repository IDs/full scopes/revisions/base commits/direct refs/private effect lock paths, and fixture replacements bound to a runtime ID, revision, adapter version, and repository. Host paths and replacement contents are not read from queued job input. A new process creates a unique worker ID.
+
+An optional `providers` array registers `{runtimeId,runtimeRevision,adapterVersion,repositoryId,provider}` entries. `provider` is `{provider:"openai",model,maxSteps,maxOutputTokens,reservationMinor}` and must exactly match the API runtime and conformance settings. Model IDs are operator selected. Providers require a dedicated `COFORM_ENGINEERING_OPENAI_API_KEY`; the key remains in the supervisor environment, outside queued jobs, context, and model tools. At least one fixture or provider binding is required, with no duplicate repository/runtime pairs. Native account runtimes remain disabled.
+
+Provider execution permits at most 12 model steps, 8,192 output tokens per step, 31 serialized model tool calls plus the final supervisor checkpoint, and 500,000 UTF-8 bytes of model messages per request. The API's original 120-second deadline, abort signal, and current authority apply throughout; automatic model retries are disabled. Read-before-edit digests prevent blind overwrite. A truncated loop, no change, missing credential, or denied tool blocks the attempt; the supervisor alone creates its final checkpoint.
+
+API admission requires an explicit positive engagement monetary limit and reserves the configured `reservationMinor`. Reported tokens are informational: no price is inferred, and provider cost remains `null`. Even a successful candidate retains the monetary reservation as unknown usage until an operator records the actual provider receipt. This reservation is an admission/accounting allowance, not a claim of a provider-enforced billing cap.
 
 ## Dispatch and checkpoints
 
@@ -20,4 +26,4 @@ It never republishes a candidate or retries fixture edits. Missing both intent c
 
 ## Verification scope
 
-The worker tests use a synthetic control-plane client with real shared authority checks, the real filesystem broker, and fresh real Git repositories. They cover denial, deadline/heartbeat cancellation, missing journals, queue starvation, durable dispatch ordering, lost receipts, historical-intent restoration, and automatic separate observation. They do not certify a native account or replace the real API/PostgreSQL and configured service smoke tests.
+The worker tests use a synthetic control-plane client with real shared authority checks, the real filesystem broker, and fresh real Git repositories. They cover denial, deadline/heartbeat cancellation, missing journals, queue starvation, durable dispatch ordering, lost receipts, historical-intent restoration, automatic separate observation, provider edits, and provider configuration mismatch. SDK tests inject a language-model adapter to exercise real tool-loop sequencing without network calls. These tests do not certify a live provider account or replace the real API/PostgreSQL and configured service smoke tests.

@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { z } from 'zod';
-import { EngineeringCommitSchema, EngineeringOpaqueRefSchema, EngineeringPathSchema, EngineeringTextSchema, ScopeSchema } from '@coform/contracts';
+import { EngineeringCommitSchema, EngineeringOpaqueRefSchema, EngineeringPathSchema, EngineeringTextSchema, EngineeringProviderSchema, ScopeSchema } from '@coform/contracts';
 import { EngineeringCommitMetadataSchema } from '@coform/delivery';
 
 const path = z.string().min(1).refine((value) => resolve(value) === value, 'A canonical absolute operator path is required');
@@ -10,8 +10,12 @@ export const EngineeringWorkerConfigSchema = z.strictObject({
   repositories: z.array(z.strictObject({ id: EngineeringOpaqueRefSchema, scope: ScopeSchema, rootPath: path, ref: z.string().regex(/^refs\/heads\//), revision: z.number().int().positive(), baseCommit: EngineeringCommitSchema, effectLockPath: path })).min(1).max(100),
   fixtures: z.array(z.strictObject({ runtimeId: EngineeringOpaqueRefSchema, runtimeRevision: z.number().int().positive(), adapterVersion: z.string().min(1).max(128), repositoryId: EngineeringOpaqueRefSchema,
     replacements: z.array(z.strictObject({ path: EngineeringPathSchema, content: EngineeringTextSchema })).min(1).max(256),
-  })).min(1).max(100),
+  })).max(100),
+  providers: z.array(z.strictObject({ runtimeId: EngineeringOpaqueRefSchema, runtimeRevision: z.number().int().positive(), adapterVersion: z.string().min(1).max(128), repositoryId: EngineeringOpaqueRefSchema, provider: EngineeringProviderSchema })).max(100).optional(),
 }).superRefine((config, context) => {
+  const runtimes = [...config.fixtures, ...(config.providers ?? [])];
+  if (!runtimes.length || new Set(runtimes.map((entry) => `${entry.repositoryId}:${entry.runtimeId}`)).size !== runtimes.length) context.addIssue({ code: 'custom', message: 'At least one distinct fixture or provider runtime binding is required' });
+  for (const provider of config.providers ?? []) if (!config.repositories.some((repository) => repository.id === provider.repositoryId)) context.addIssue({ code: 'custom', message: 'Each provider requires a registered repository' });
   if (new Set(config.repositories.map((entry) => entry.id)).size !== config.repositories.length || new Set(config.repositories.map((entry) => entry.rootPath)).size !== config.repositories.length || new Set(config.repositories.map((entry) => entry.effectLockPath)).size !== config.repositories.length) context.addIssue({ code: 'custom', message: 'Repository identities, physical roots and effect locks must be distinct' });
   if (new Set(config.fixtures.map((entry) => `${entry.repositoryId}:${entry.runtimeId}`)).size !== config.fixtures.length) context.addIssue({ code: 'custom', message: 'Fixture registrations must be unique per repository and runtime' });
   for (const fixture of config.fixtures) {

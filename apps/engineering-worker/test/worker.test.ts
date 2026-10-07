@@ -37,6 +37,7 @@ async function fixture() {
     dispatch: async () => { events.push('dispatch'); job = { ...job, status: 'running', workerId: f.attempt.workerId, executionDeadlineAt: f.attempt.deadlineAt, leaseExpiresAt: f.attempt.deadlineAt }; return { job: structuredClone(job), attempt: structuredClone(f.attempt) }; },
     authority: async () => { events.push('current-authority'); return structuredClone({ ...f, toolEffectsAllowed: !job.candidateOperationId }); },
     brokerAuthority: async (_job, request, action) => { events.push(action.operation); await assertEngineeringAttemptAuthority({ ...f, request, action, now: currentTime.toISOString() }); return structuredClone({ ...f, toolEffectsAllowed: !job.candidateOperationId }); },
+    providerUsage: async (_job, usage) => { events.push('provider-usage'); job = { ...job, providerUsage: usage }; return structuredClone(job); },
     heartbeat: async () => { events.push('heartbeat'); await assertEngineeringEligibility({ ...f, now: currentTime.toISOString() }); return structuredClone(job); },
     checkpoint: async (_job, input) => {
       events.push('checkpoint-api'); expect(input.complete).toBe(false);
@@ -199,4 +200,51 @@ test('polling discovers an unresolved candidate only after its original deadline
   f.expire(); const result = await f.worker.runNext();
   expect(result?.candidateOutcome).toBe('confirmed'); expect(claim).toHaveBeenCalledTimes(1);
   expect(f.events.filter((event) => event === 'dispatch')).toHaveLength(1); expect(await git(f.repo, 'rev-list', '--all', '--count')).toBe('2');
+});
+
+// Synthetic provider protocol records exercise the broker/Git path only; no account certification or paid call.
+async function providerFixture() {
+  const state = await fixture(); const f = state.f;
+  const provider = { provider: 'openai' as const, model: 'injected-engineering-model', maxSteps: 4, maxOutputTokens: 1024, reservationMinor: 50 };
+  f.runtime = { ...f.runtime, mode: 'provider', provider };
+  f.conformance = { ...f.conformance, mode: 'provider', evidenceKind: 'provider-account', provider };
+  f.attempt.mode = 'provider';
+  for (const artifact of f.conformanceEvidence) {
+    artifact.body = JSON.stringify({ ...JSON.parse(artifact.body), mode: 'provider', evidenceKind: 'provider-account', executionSource: 'actual-provider-session', sessionRef: 'synthetic-test-not-live', provider });
+    artifact.digest = await engineeringDigest(artifact.body);
+  }
+  f.reservation = { ...f.reservation, moneyStatus: 'reserved', costMinor: 50 }; f.budget.reservedMinor = 50;
+  state.config.providers = [{ runtimeId: f.runtime.id, runtimeRevision: f.runtime.revision, adapterVersion: f.runtime.adapterVersion, repositoryId: f.repository.id, provider }];
+  state.config.fixtures = [];
+  return { ...state, provider };
+}
+test('provider work creates a real broker checkpoint and private Git candidate without advancing development', async () => {
+  const f = await providerFixture(); const generate = vi.fn(async (input: Parameters<import('@coform/runtime-api').EngineeringProviderRuntime['generate']>[0]) => {
+    await input.authorize();
+    const read = await input.execute({ operation: 'repository.readFiles', paths: ['src/client.js'] }) as { files: { digest: string }[] };
+    await input.execute({ operation: 'workspace.applyChanges', edits: [{ path: 'src/client.js', expectedDigest: read.files[0]!.digest, content: 'export const label = "Provider change";' }] });
+    return { summary: 'Changed source; checks pending.', steps: 3, usage: { inputTokens: 20, outputTokens: 30, costMinor: null } };
+  });
+  const worker = createEngineeringWorker(f.config, f.api, f.f.attempt.workerId, { providerRuntime: { generate } });
+  const job = await worker.runNext(); expect(job?.status, job?.summary).toBe('verifying'); expect(job?.providerUsage).toMatchObject({ provider: f.provider, steps: 3, costMinor: null });
+  expect(f.getReceipt()?.mode).toBe('provider');
+  expect(await git(f.repo, 'show', `${f.getReceipt()!.candidateCommit}:src/client.js`)).toContain('Provider change');
+  expect(await git(f.repo, 'rev-parse', 'HEAD')).toBe(f.f.attempt.baseCommit);
+  await expect(worker.run(f.initialJob)).rejects.toThrow('durable attempt marker'); expect(generate).toHaveBeenCalledTimes(1);
+});
+test('provider configuration or missing credentials denies dispatch or model execution', async () => {
+  const f = await providerFixture(); const dispatch = vi.spyOn(f.api, 'dispatch');
+  await expect(createEngineeringWorker(f.config, f.api, f.f.attempt.workerId).runNext()).rejects.toThrow('credential'); expect(dispatch).not.toHaveBeenCalled();
+  f.config.providers![0]!.provider = { ...f.provider, model: 'changed-after-certification' };
+  const generate = vi.fn();
+  const result = await createEngineeringWorker(f.config, f.api, f.f.attempt.workerId, { providerRuntime: { generate } }).runNext();
+  expect(result?.status).toBe('blocked'); expect(result?.summary).toContain('provider configuration changed'); expect(generate).not.toHaveBeenCalled();
+});
+test('provider edits without a preceding read are denied before checkpoint or Git publication', async () => {
+  const f = await providerFixture(); const generate = async (input: Parameters<import('@coform/runtime-api').EngineeringProviderRuntime['generate']>[0]) => {
+    await input.execute({ operation: 'workspace.applyChanges', edits: [{ path: 'src/new.js', expectedDigest: null, content: 'not read' }] });
+    return { summary: 'No authority', steps: 1, usage: { costMinor: null } };
+  };
+  const result = await createEngineeringWorker(f.config, f.api, f.f.attempt.workerId, { providerRuntime: { generate } }).runNext();
+  expect(result?.status).toBe('blocked'); expect(result?.summary).toContain('preceding file read'); expect(f.events).not.toContain('checkpoint-api'); expect(f.getIntent()).toBeUndefined();
 });

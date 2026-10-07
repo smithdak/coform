@@ -12,10 +12,12 @@ if (token === process.env['COFORM_SERVICE_TOKEN'] || token === process.env['COFO
 const config = EngineeringWorkerConfigSchema.parse(JSON.parse(await readFile(configPath, 'utf8')));
 const workerId = `${config.installationId.slice(0, 80)}:${randomUUID()}`;
 const api = createEngineeringApi({ apiUrl: process.env['COFORM_API_URL'] ?? 'http://127.0.0.1:3001', token, workerId });
-const worker = createEngineeringWorker(config, api, workerId);
+const providerApiKey = process.env['COFORM_ENGINEERING_OPENAI_API_KEY'];
+if (config.providers?.length && !providerApiKey?.trim()) throw new Error('Configured engineering providers require COFORM_ENGINEERING_OPENAI_API_KEY');
+const worker = createEngineeringWorker(config, api, workerId, { ...(providerApiKey ? { providerApiKey } : {}) });
 const shutdown = new AbortController();
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => shutdown.abort(new Error('Engineering supervisor is stopping')));
-console.log(JSON.stringify({ event: 'engineering.supervisor.ready', workerId, mode: 'fixture' }));
+console.log(JSON.stringify({ event: 'engineering.supervisor.ready', workerId, modes: [...new Set([...(config.fixtures.length ? ['fixture'] : []), ...(config.providers?.length ? ['provider'] : [])])] }));
 while (!shutdown.signal.aborted) {
   try { const job = await worker.runNext(shutdown.signal); if (job) console.log(JSON.stringify({ event: 'engineering.job.checkpoint', jobId: job.id, status: job.status })); }
   catch (error) { console.error(JSON.stringify({ event: 'engineering.supervisor.retry', message: error instanceof Error ? error.message : 'Engineering API is unavailable' })); }

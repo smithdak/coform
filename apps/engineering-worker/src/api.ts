@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { EngineeringAttemptSchema, EngineeringJobSchema, EngineeringObservationSchema, RepositoryCandidateReceiptSchema, WorkspaceCheckpointSchema, type EngineeringObservation, type EngineeringAttempt, type EngineeringBrokerAction, type EngineeringBrokerRequest, type EngineeringFile, type EngineeringJob, type ArtifactVersion, type WorkspaceCheckpoint, type RepositoryCandidateReceipt } from '@coform/contracts';
 import { CandidatePublicationIntentSchema, type CandidatePublicationIntent } from '@coform/delivery';
+import { EngineeringProviderUsageSchema, type EngineeringProviderUsage } from '@coform/contracts';
 import type { EngineeringAuthoritySnapshot } from '@coform/runtime-engineering';
 
 export type CheckpointInput = { checkpoint: WorkspaceCheckpoint; patchArtifact: ArtifactVersion; files: EngineeringFile[]; complete: false };
@@ -13,6 +14,7 @@ export interface EngineeringApi {
   authority(job: EngineeringJob): Promise<EngineeringAuthoritySnapshot>;
   brokerAuthority(job: EngineeringJob, request: EngineeringBrokerRequest, action: EngineeringBrokerAction): Promise<EngineeringAuthoritySnapshot>;
   heartbeat(job: EngineeringJob): Promise<EngineeringJob>;
+  providerUsage(job: EngineeringJob, usage: EngineeringProviderUsage): Promise<EngineeringJob>;
   checkpoint(job: EngineeringJob, input: CheckpointInput): Promise<EngineeringJob>;
   candidateIntent(job: EngineeringJob, checkpointDigest: string): Promise<{ job: EngineeringJob; operationId: string; checkpoint: WorkspaceCheckpoint }>;
   candidateAuthority(job: EngineeringJob, operationId: string, effect: boolean): Promise<void>;
@@ -53,6 +55,7 @@ export function createEngineeringApi(config: { apiUrl: string; token: string; wo
     authority: async (job) => authorityReply(await request(`${endpoint(job.id)}/authority?${new URLSearchParams({ workerId: config.workerId, fencingGeneration: String(job.fencingGeneration) })}`)),
     brokerAuthority: async (job, requestValue, action) => authorityReply(await request(`${endpoint(job.id)}/authority`, 'POST', { request: requestValue, action })),
     heartbeat: async (job) => jobReply(await request(`${endpoint(job.id)}/heartbeat`, 'POST', fence(job))),
+    providerUsage: async (job, usage) => jobReply(await request(`${endpoint(job.id)}/provider-usage`, 'POST', { ...fence(job), usage: EngineeringProviderUsageSchema.parse(usage) }, `engineering-usage:${job.id}:${job.attemptId}`)),
     checkpoint: async (job, input) => jobReply(await request(`${endpoint(job.id)}/checkpoint`, 'POST', { ...fence(job), ...input }, `engineering-checkpoint:${job.id}:${input.checkpoint.digest}`)),
     candidateIntent: async (job, checkpointDigest) => z.object({ job: EngineeringJobSchema, operationId: z.string(), checkpoint: WorkspaceCheckpointSchema }).parse(await request(`${endpoint(job.id)}/candidate-intent`, 'POST', { ...fence(job), checkpointDigest }, `engineering-intent:${job.id}:${checkpointDigest}`)),
     candidateAuthority: async (job, operationId, effect) => { await request(`${endpoint(job.id)}/candidate-authority?${new URLSearchParams({ ...Object.fromEntries(Object.entries(fence(job)).map(([key, value]) => [key, String(value)])), operationId, ...(effect ? { effect: 'true' } : {}) })}`); },

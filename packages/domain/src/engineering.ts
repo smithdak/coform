@@ -89,7 +89,8 @@ export async function assertEngineeringEligibility(input: EngineeringEligibility
   invariant(runtime.enabled && runtime.id === spec.runtimeId && runtime.revision === spec.runtimeRevision &&
     spec.work.capabilityVersion === runtime.profileVersion &&
     runtime.conformanceId === conformance.id && conformance.runtimeId === runtime.id && conformance.adapterVersion === runtime.adapterVersion &&
-    conformance.mode === runtime.mode && conformance.profileVersion === runtime.profileVersion && sameCapabilities(runtime.capabilities, conformance.testedCapabilities),
+    conformance.mode === runtime.mode && conformance.profileVersion === runtime.profileVersion && sameCapabilities(runtime.capabilities, conformance.testedCapabilities) &&
+    JSON.stringify(conformance.provider) === JSON.stringify(runtime.provider),
   'GRANT_DENIED', 'The runtime lacks current operator-approved conformance for its declared profile');
   invariant(instant(conformance.observedAt) <= instant(input.now) && instant(conformance.expiresAt) > instant(input.now) &&
     runtimeConformanceCheckIds.every((id) => conformance.checks.some((check) => check.id === id && check.result === 'passed')),
@@ -101,13 +102,15 @@ export async function assertEngineeringEligibility(input: EngineeringEligibility
     invariant(artifact.createdBy.kind !== 'agent' && sameDigest(artifact.digest, await engineeringDigest(artifact.body)), 'GRANT_DENIED', 'Runtime self-reporting or changed evidence cannot establish conformance');
     const report = RuntimeConformanceEvidenceSchema.parse(JSON.parse(artifact.body));
     invariant(report.runtimeId === runtime.id && report.adapterVersion === runtime.adapterVersion && report.mode === runtime.mode &&
-      report.evidenceKind === conformance.evidenceKind && report.profileVersion === runtime.profileVersion &&
+      report.evidenceKind === conformance.evidenceKind && report.profileVersion === runtime.profileVersion && JSON.stringify(report.provider) === JSON.stringify(runtime.provider) &&
       runtimeConformanceCheckIds.every((id) => report.checks.filter((check) => check.id === id && check.result === 'passed').length === 1),
     'GRANT_DENIED', 'The durable conformance report does not establish these exact runtime claims');
   }
   const required = spec.requiredCapabilities; const actual = runtime.capabilities;
   invariant(runtime.mode === 'fixture' ? reservation.moneyStatus === 'not-applicable' && reservation.costMinor === 0 : reservation.moneyStatus !== 'not-applicable',
-    'BUDGET_EXHAUSTED', 'Fixture and native account execution require distinct explicit monetary accounting');
+    'BUDGET_EXHAUSTED', 'Fixture and provider execution require distinct explicit monetary accounting');
+  invariant(runtime.mode !== 'provider' || reservation.costMinor === runtime.provider?.reservationMinor && reservation.costMinor > 0,
+    'BUDGET_EXHAUSTED', 'Provider execution requires its exact positive operator-configured monetary reservation');
   invariant((!required.structuredOutput || actual.structuredOutput) && actual.interrupt && (!required.interrupt || actual.interrupt) &&
     actual.toolAuthorization !== 'none' && (required.toolAuthorization === 'none' || actual.toolAuthorization === required.toolAuthorization) &&
     (required.resume === 'none' || actual.resume === required.resume) && (required.usage === 'unavailable' || actual.usage === required.usage) &&

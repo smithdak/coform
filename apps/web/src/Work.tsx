@@ -7,7 +7,7 @@ import type { Actor, ArtifactVersion, ContextBundle, RequirementRef, WorkItem, W
 import { DocumentProposalDetailSchema } from '@coform/contracts';
 import { api, errorMessage, type EngagementData, type ExecutionRun } from './api';
 import { Avatar, dateTime, EmptyState, ErrorNotice, Modal, StatusBadge, statusLabels } from './components';
-import { configuredFixture, useEngineering } from './engineering-api';
+import { configuredEngineering, useEngineering } from './engineering-api';
 import { acceptedConditions, ConditionSelector, ConditionText, currentConditions, passingBusinessEvidence, WorkConditions, type WorkConditionsHandle } from './Conditions';
 import { PrerequisiteReview, prerequisiteCommand, requiresPrerequisiteReview, RetainedPrerequisite, usePrerequisiteReview, WorkPrerequisites, WorkStartReview } from './WorkPrerequisites';
 import { focusProposalCard } from './proposal-navigation';
@@ -73,7 +73,7 @@ function CreateWorkForm({ data, actorId, sourceMessage, onClose, onCreated }: Wo
   const [assigneeId, setAssigneeId] = useState(recovery.draft.assigneeId);
   const [executionKind, setExecutionKind] = useState<'document' | 'engineering'>(recovery.draft.executionKind);
   const engineering = useEngineering(data.engagement.id);
-  const engineeringConfigured = !engineering.error && configuredFixture(engineering.data);
+  const engineeringConfigured = !engineering.error && configuredEngineering(engineering.data);
   const validExecution = executionKind === 'document' || (engineeringConfigured && data.members.some((member) => member.id === assigneeId && member.kind === 'agent'));
   const [inputArtifactIds, setInputArtifactIds] = useState<string[]>(recovery.draft.inputArtifactIds);
   const [requirements, setRequirements] = useState<RequirementRef[]>(recovery.draft.requirements);

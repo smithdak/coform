@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ContextBundleSchema, EngineeringJobSchema, EngineeringSpecSchema, RepositoryCandidateReceiptSchema, type EngineeringJob } from '@coform/contracts';
 import { EngineeringJobDetail, engineeringNextStep } from './Engineering';
-import { configuredFixture, engineeringStatus, readEngineeringCandidate, readEngineeringContext, readEngineeringSnapshot } from './engineering-api';
+import { configuredEngineering, engineeringStatus, readEngineeringCandidate, readEngineeringContext, readEngineeringSnapshot } from './engineering-api';
 import type { EngagementData } from './api';
 
 const scope = { organizationId: 'org-fixture', workspaceId: 'workspace-fixture', clientId: 'client-fixture', clientSpaceId: 'space-fixture', engagementId: 'eng-fixture' };
@@ -26,12 +26,26 @@ const data: EngagementData = { scope, engagement: { id: scope.engagementId, name
 const render = (value: EngineeringJob) => renderToStaticMarkup(<EngineeringJobDetail job={value} data={data} onSelectWork={() => undefined} />);
 
 // Static display/projection fixtures do not execute tools, publish Git objects, or invoke a provider.
-describe('engineering fixture UI boundaries', () => {
-  it('offers engineering only for scoped enabled fixture configuration and rejects native profiles', () => {
-    expect(configuredFixture(readEngineeringSnapshot(configuration(), scope.engagementId))).toBe(true);
-    expect(configuredFixture(readEngineeringSnapshot({ ...configuration(), repositories: [] }, scope.engagementId))).toBe(false);
-    expect(configuredFixture(readEngineeringSnapshot({ ...configuration(), runtimes: configuration().runtimes.map((runtime) => ({ ...runtime, enabled: false })) }, scope.engagementId))).toBe(false);
+describe('engineering UI boundaries', () => {
+  it('offers scoped enabled fixture and provider configuration while rejecting native profiles', () => {
+    expect(configuredEngineering(readEngineeringSnapshot(configuration(), scope.engagementId))).toBe(true);
+    expect(configuredEngineering(readEngineeringSnapshot({ ...configuration(), repositories: [] }, scope.engagementId))).toBe(false);
+    expect(configuredEngineering(readEngineeringSnapshot({ ...configuration(), runtimes: configuration().runtimes.map((runtime) => ({ ...runtime, enabled: false })) }, scope.engagementId))).toBe(false);
     expect(() => readEngineeringSnapshot({ ...configuration(), runtimes: configuration().runtimes.map((runtime) => ({ ...runtime, mode: 'native' })) }, scope.engagementId)).toThrow('incomplete engineering configuration');
+    const provider = { provider: 'openai', model: 'operator-selected-model', maxSteps: 4, maxOutputTokens: 1024, reservationMinor: 100 };
+    const configured = { ...configuration(), runtimes: configuration().runtimes.map(runtime => ({ ...runtime, mode: 'provider', provider })) };
+    expect(configuredEngineering(readEngineeringSnapshot(configured, scope.engagementId))).toBe(true);
+    expect(() => readEngineeringSnapshot({ ...configured, runtimes: configured.runtimes.map(({ provider: _provider, ...runtime }) => runtime) }, scope.engagementId)).toThrow('incomplete engineering configuration');
+  });
+
+  it('identifies queued provider work without claiming a model has completed or its cost is known', () => {
+    const provider = { provider: 'openai' as const, model: 'operator-selected-model', maxSteps: 4, maxOutputTokens: 1024, reservationMinor: 100 };
+    const html = render(job({ mode: 'provider', provider, summary: 'Reserved for provider-backed engineering.' }));
+    expect(html).toContain('Provider execution · operator-selected-model');
+    expect(html).toContain('Queued');
+    expect(html).not.toContain('no model call');
+    expect(html).not.toContain('Provider reported');
+    expect(html).not.toContain('Native execution');
   });
 
   it('rejects incomplete or foreign engagement projections instead of treating them as configured', () => {

@@ -1,9 +1,11 @@
 import { join } from 'node:path';
 import { z } from 'zod';
 import { EngineeringAttemptSchema, EngineeringBrokerActionSchema, EngineeringBrokerRequestSchema, EngineeringJobSchema, RepositoryCandidateReceiptSchema, ScopeSchema, type EngineeringAttempt, type EngineeringJob, type RepositoryCandidateReceipt } from '@coform/contracts';
+import { EngineeringProviderSchema } from '@coform/contracts';
 import { assertEngineeringEligibility } from '@coform/domain';
 import { createEngineeringCandidateStore, createLocalEnvironmentLock, digest, loadEngineeringRepositoryBase, scopeDigest, type CandidatePublicationIntent } from '@coform/delivery';
-import { createEngineeringWorkspaceStore, runDeterministicEngineeringFixture } from '@coform/runtime-engineering';
+import { createEngineeringWorkspaceStore, runDeterministicEngineeringFixture, runProviderEngineering } from '@coform/runtime-engineering';
+import { createEngineeringProviderRuntime, type EngineeringProviderRuntime } from '@coform/runtime-api';
 import type { EngineeringApi } from './api.js';
 import { EngineeringApiError } from './api.js';
 import { EngineeringWorkerConfigSchema, type EngineeringWorkerConfig } from './config.js';
@@ -16,7 +18,7 @@ const JournalSchema = z.strictObject({ version: z.literal(1), jobId: z.string(),
 });
 type Journal = z.infer<typeof JournalSchema>;
 class AttemptAlreadyRecorded extends Error {}
-export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api: EngineeringApi, workerId: string, options: { clock?: () => Date; heartbeatMs?: number } = {}) {
+export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api: EngineeringApi, workerId: string, options: { clock?: () => Date; heartbeatMs?: number; providerApiKey?: string; providerRuntime?: EngineeringProviderRuntime } = {}) {
   const config = EngineeringWorkerConfigSchema.parse(structuredClone(rawConfig));
   const clock = options.clock ?? (() => new Date());
   const repositoryLock = (signal?: AbortSignal) => createLocalEnvironmentLock(join(config.candidateJournalRoot, '.repository-locks'), signal);
@@ -30,9 +32,11 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
   function compareAttempt(job: EngineeringJob, attempt: EngineeringAttempt) {
     const target = repository(job);
     const fixture = config.fixtures.find((entry) => entry.runtimeId === attempt.runtimeId && entry.repositoryId === target.id);
+    const provider = config.providers?.find((entry) => entry.runtimeId === attempt.runtimeId && entry.repositoryId === target.id);
+    const runtime = attempt.mode === 'fixture' ? fixture : attempt.mode === 'provider' ? provider : undefined;
     if (attempt.workerId !== workerId || attempt.runId !== job.id || attempt.attemptId !== job.attemptId || attempt.fencingGeneration !== job.fencingGeneration || attempt.deadlineAt !== job.executionDeadlineAt || scopeDigest(attempt.scope) !== scopeDigest(job.scope)) throw new Error('The API returned a different engineering execution binding');
-    if (!fixture || attempt.mode !== 'fixture' || attempt.status !== 'dispatched' || attempt.runtimeRevision !== fixture.runtimeRevision || attempt.adapterVersion !== fixture.adapterVersion || attempt.repositoryRevision !== target.revision || attempt.baseCommit !== target.baseCommit) throw new Error('Only the exact configured deterministic fixture and pinned repository base may execute');
-    return { target, fixture };
+    if (!runtime || attempt.status !== 'dispatched' || attempt.runtimeRevision !== runtime.runtimeRevision || attempt.adapterVersion !== runtime.adapterVersion || attempt.repositoryRevision !== target.revision || attempt.baseCommit !== target.baseCommit) throw new Error('Only the exact configured engineering runtime and pinned repository base may execute');
+    return { target, fixture, provider };
   }
   async function run(jobValue: EngineeringJob, parentSignal?: AbortSignal): Promise<EngineeringJob> {
     let job = EngineeringJobSchema.parse(jobValue);
@@ -51,7 +55,10 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
     // A server-dispatched attempt is never permission to invoke a missing local session again.
     if (job.status !== 'queued' || job.workerId || job.executionDeadlineAt) throw new Error('Existing engineering attempts require observation; they cannot be executed again');
     const target = repository(job);
-    if (!config.fixtures.some((fixture) => fixture.repositoryId === target.id && fixture.runtimeId === job.runtimeId)) throw new Error('No operator-configured deterministic fixture matches this job');
+    const providerBinding = config.providers?.find((entry) => entry.repositoryId === target.id && entry.runtimeId === job.runtimeId);
+    if (!providerBinding && !config.fixtures.some((fixture) => fixture.repositoryId === target.id && fixture.runtimeId === job.runtimeId)) throw new Error('No operator-configured engineering runtime matches this job');
+    // Do not dispatch and consume an attempt when this supervisor has no provider credential.
+    const providerRuntime = providerBinding ? options.providerRuntime ?? createEngineeringProviderRuntime({ ...providerBinding.provider, apiKey: options.providerApiKey ?? '' }) : undefined;
     await privateDirectory(config.dataRoot);
     await privateDirectory(config.candidateJournalRoot);
     const journalRoot = join(config.dataRoot, 'attempts'); await privateDirectory(journalRoot);
@@ -72,23 +79,35 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
         const reply = await api.dispatch(job); const attempt = EngineeringAttemptSchema.parse(reply.attempt);
         dispatched = true;
         job = acceptJob(reply.job);
-        const { fixture } = compareCurrentAttempt(job, attempt);
+        const { fixture, provider } = compareCurrentAttempt(job, attempt);
         const remaining = Date.parse(attempt.deadlineAt) - clock().getTime();
         if (remaining <= 0 || remaining > 120_000) throw new Error('The engineering execution deadline is absent, expired or exceeds this profile');
         const current = () => { controller.signal.throwIfAborted(); if (clock().getTime() >= Date.parse(attempt.deadlineAt)) throw new Error('The fixed engineering execution allowance expired'); };
         deadlineTimer = setTimeout(() => controller.abort(new Error('The fixed engineering execution allowance expired')), remaining);
         journal = { ...journal, stage: 'dispatched', attempt }; await writeJournal(path, journal);
-        const authority = await api.authority(job); await assertEngineeringEligibility({ ...authority, now: clock().toISOString() }); current();
+        const authorize = async () => {
+          current(); const snapshot = await api.authority(job); compareCurrentAttempt(job, snapshot.attempt);
+          await assertEngineeringEligibility({ ...snapshot, now: clock().toISOString() });
+          if (JSON.stringify(snapshot.runtime.provider ? EngineeringProviderSchema.parse(snapshot.runtime.provider) : undefined) !== JSON.stringify(provider?.provider)) throw new Error('The operator provider configuration changed');
+          current(); return snapshot;
+        };
+        const authority = await authorize();
         heartbeatTimer = setInterval(() => {
           if (heartbeatBusy || controller.signal.aborted) return;
           heartbeatBusy = true;
           heartbeat = api.heartbeat(job).then((fresh) => { compareCurrentAttempt(fresh, attempt); current(); }).catch((error: unknown) => { controller.abort(error); }).finally(() => { heartbeatBusy = false; });
         }, options.heartbeatMs ?? 10_000);
         const workspace = await createEngineeringWorkspaceStore({ root: join(config.dataRoot, 'workspaces'), withWorkspaceLock: createLocalEnvironmentLock(join(config.dataRoot, 'workspace-locks'), controller.signal), now: () => clock().toISOString(),
-          loadAuthority: async () => { current(); const snapshot = await api.authority(job); current(); return snapshot; },
+          loadAuthority: async () => authorize(),
           loadBase: async (binding, signal) => { current(); compareCurrentAttempt(job, binding); return repositoryLock(signal)(`${scopeDigest(job.scope)}:${target.id}`, () => loadEngineeringRepositoryBase({ ...target, executionDeadlineAt: attempt.deadlineAt }, binding.baseCommit, signal)); },
         });
-        const result = await runDeterministicEngineeringFixture({ attempt, tools: workspace, replacements: fixture.replacements, signal: controller.signal }); current();
+        const result = attempt.mode === 'provider' && provider && providerRuntime
+          ? await runProviderEngineering({ attempt, tools: workspace, signal: controller.signal, generate: (execute) => providerRuntime.generate({ contextBundle: authority.contextBundle, allowedPaths: authority.spec.pathPolicy.allowedPaths, execute, authorize: async () => { await authorize(); } }, controller.signal) })
+          : await runDeterministicEngineeringFixture({ attempt, tools: workspace, replacements: fixture!.replacements, signal: controller.signal });
+        current();
+        if (result.mode === 'provider' && provider) {
+          job = acceptJob(await api.providerUsage(job, { provider: provider.provider, steps: result.output.steps, ...result.output.usage })); current();
+        }
         journal = { ...journal, stage: 'checkpoint', request: result.request, action: result.action }; await writeJournal(path, journal);
         const exported = await workspace.exportCheckpoint(result.request, result.action, controller.signal); current();
         job = acceptJob(await api.checkpoint(job, { checkpoint: result.checkpoint, patchArtifact: result.patchArtifact, files: exported.files, complete: false })); current();
@@ -109,7 +128,7 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
             await api.candidateAuthority(job, prepared.operationId, true); current();
           },
         });
-        const receipt = await candidates.publish({ operationId: prepared.operationId, checkpoint: result.checkpoint, files: source.files, commit: { ...config.committer, authorName: `Coform fixture ${attempt.actor.id}`, authorEmail: `${digest(attempt.actor.id)}@fixture.coform.invalid`, timestamp: result.checkpoint.createdAt, message: `Coform deterministic fixture candidate\n\nAttempt: ${attempt.attemptId}\nCheckpoint: ${result.checkpoint.digest}` } }); current();
+        const receipt = await candidates.publish({ operationId: prepared.operationId, checkpoint: result.checkpoint, files: source.files, commit: { ...config.committer, authorName: `Coform ${attempt.mode} ${attempt.actor.id}`, authorEmail: `${digest(attempt.actor.id)}@${attempt.mode}.coform.invalid`, timestamp: result.checkpoint.createdAt, message: `Coform ${attempt.mode} engineering candidate\n\nAttempt: ${attempt.attemptId}\nCheckpoint: ${result.checkpoint.digest}` } }); current();
         journal = { ...journal, stage: 'candidate', receipt }; await writeJournal(path, journal);
         await stopHeartbeat(); current();
         // All broker/Git work has completed. This API receipt alone may free the execution slot.
@@ -133,7 +152,7 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
     run,
     async runNext(signal?: AbortSignal) {
       signal?.throwIfAborted();
-      const matches = (entry: EngineeringJob) => config.repositories.some((repository) => repository.id === entry.repositoryId && scopeDigest(repository.scope) === scopeDigest(entry.scope)) && config.fixtures.some((fixture) => fixture.repositoryId === entry.repositoryId && fixture.runtimeId === entry.runtimeId);
+      const matches = (entry: EngineeringJob) => config.repositories.some((repository) => repository.id === entry.repositoryId && scopeDigest(repository.scope) === scopeDigest(entry.scope)) && [...config.fixtures, ...(config.providers ?? [])].some((runtime) => runtime.repositoryId === entry.repositoryId && runtime.runtimeId === entry.runtimeId);
       const observe = async (): Promise<EngineeringJob | undefined> => {
         for (const job of (await api.recoverable()).filter(matches)) {
           const now = clock().getTime();

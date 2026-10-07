@@ -81,12 +81,14 @@ export function createExecutionBudgets(database: Database, options: { limits?: E
         await account(sql, engagement.scope);
       });
     },
-    async admit(sql: SqlConnection, input: { scope: Scope; workItemId: string; executionId: string; executionKind: ExecutionKind; fencingGeneration: number; runtimeSeconds?: number }) {
+    async admit(sql: SqlConnection, input: { scope: Scope; workItemId: string; executionId: string; executionKind: ExecutionKind; fencingGeneration: number; runtimeSeconds?: number; providerReservationMinor?: number }) {
       await reap(sql, input.scope);
       const budget = await account(sql, input.scope);
       if ((await listEntities<{ releaseAt: string }>(sql, 'budget-legacy-hold', input.scope.engagementId)).some((hold) => Date.parse(hold.releaseAt) > Date.now())) return fail('A historical unmetered execution may still be running. New admission is held until its last possible bounded lifetime ends.');
-      const moneyApplies = input.executionKind === 'document' && options.providersConfigured === true && (limits.providerReservationMinor ?? 0) > 0 && budget.limitMinor > 0;
-      const result = reserveBudget(budget, { id: randomUUID(), workItemId: input.workItemId, executionKind: input.executionKind, executionId: input.executionId, attemptId: randomUUID(), fencingGeneration: input.fencingGeneration, runtimeSeconds: input.executionKind === 'harness' ? input.runtimeSeconds ?? allowance.harness : allowance[input.executionKind], costMinor: moneyApplies ? limits.providerReservationMinor! : 0, moneyApplies, now: now() });
+      const engineeringProvider = input.providerReservationMinor !== undefined;
+      if (engineeringProvider && (input.executionKind !== 'engineering' || !Number.isSafeInteger(input.providerReservationMinor) || input.providerReservationMinor! <= 0 || budget.limitMinor <= 0)) return fail('Provider engineering requires a positive configured reservation and engagement monetary limit.');
+      const moneyApplies = engineeringProvider || input.executionKind === 'document' && options.providersConfigured === true && (limits.providerReservationMinor ?? 0) > 0 && budget.limitMinor > 0;
+      const result = reserveBudget(budget, { id: randomUUID(), workItemId: input.workItemId, executionKind: input.executionKind, executionId: input.executionId, attemptId: randomUUID(), fencingGeneration: input.fencingGeneration, runtimeSeconds: input.executionKind === 'harness' ? input.runtimeSeconds ?? allowance.harness : allowance[input.executionKind], costMinor: moneyApplies ? input.providerReservationMinor ?? limits.providerReservationMinor! : 0, moneyApplies, now: now() });
       await save(sql, result.budget, result.reservation, 'reserved'); return result.reservation;
     },
     async get(sql: SqlConnection, execution: BudgetExecution) { return reservation(sql, execution); },

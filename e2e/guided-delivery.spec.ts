@@ -156,9 +156,9 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
       const sourceRepository = engineeringForm.getByRole('combobox', { name: 'Engineering repository', exact: true });
       await expect(sourceRepository).toBeFocused();
       await sourceRepository.selectOption(`${repository.id}:1:${baseCommit}:read-only@1`);
-      await expect(engineeringGuide).toContainText('Choose the configured fixture');
-      await engineeringGuide.getByRole('button', { name: 'Choose fixture', exact: true }).click();
-      const fixture = engineeringForm.getByRole('combobox', { name: 'Configured fixture runtime', exact: true });
+      await expect(engineeringGuide).toContainText('Choose the engineering runtime');
+      await engineeringGuide.getByRole('button', { name: 'Choose runtime', exact: true }).click();
+      const fixture = engineeringForm.getByRole('combobox', { name: 'Configured engineering runtime', exact: true });
       await expect(fixture).toBeFocused(); await fixture.selectOption(`${runtime.id}:1`);
       await expect(engineeringGuide).toContainText('Choose accepted requirements');
       await engineeringGuide.scrollIntoViewIfNeeded(); await page.screenshot({ path: `artifacts/screenshots/ux-guided-work-engineering-requirements-${viewport.width}.png` });

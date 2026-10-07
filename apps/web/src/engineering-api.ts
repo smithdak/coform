@@ -16,8 +16,8 @@ export function readEngineeringSnapshot(value: unknown, engagementId: string): E
   return parsed.data;
 }
 
-export function configuredFixture(snapshot?: EngineeringSnapshot): boolean {
-  return Boolean(snapshot?.repositories.length && snapshot.runtimes.some((runtime) => runtime.enabled && runtime.mode === 'fixture'));
+export function configuredEngineering(snapshot?: EngineeringSnapshot): boolean {
+  return Boolean(snapshot?.repositories.length && snapshot.runtimes.some((runtime) => runtime.enabled && ['fixture', 'provider'].includes(runtime.mode)));
 }
 
 export function readEngineeringCandidate(value: unknown, job: EngineeringJob) {
