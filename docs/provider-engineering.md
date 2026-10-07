@@ -18,6 +18,16 @@ Node, pnpm, Git, Linux `flock`, and local Docker inspection available. The CLI i
 node --import tsx scripts/provider-setup/cli.ts ACTION OPTIONS
 ```
 
+Use a separate host Git checkout at the exact reviewed release commit, with
+`pnpm install --frozen-lockfile` completed. Set the inventory selection's
+`sourceCheckoutDirectory` to that checkout and `sourceRevision` to its full
+`git rev-parse HEAD`. The CLI verifies both its current working directory and
+HEAD against that observation. A release package's immutable `source/` directory
+is preserved packaging evidence; it is not an ordinary Git/dependency workspace
+for these commands. Do not install dependencies into or edit the retained
+release package. Review the image/source correspondence when generating the
+inventory, and start the host engineering supervisor from the same exact checkout.
+
 ## Observe the team and installation
 
 1. Sign in as the installation administrator, finish onboarding, and create an
