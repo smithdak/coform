@@ -11,6 +11,7 @@ import { engineeringCheckpoint, engineeringFixture } from '../../../packages/dom
 import { createEngineeringWorker } from '../src/worker.js';
 import { EngineeringWorkerConfigSchema } from '../src/config.js';
 import type { EngineeringApi } from '../src/api.js';
+import { EngineeringApiError } from '../src/api.js';
 
 const execute = promisify(execFile); let root: string;
 beforeEach(async () => { root = await mkdtemp(join(tmpdir(), 'coform-engineering-worker-')); });
@@ -83,6 +84,61 @@ test('a lost dispatch response leaves a durable non-reinvocable attempt marker',
   const f = await fixture(); const dispatch = vi.spyOn(f.api, 'dispatch').mockRejectedValue(new Error('Dispatch response lost'));
   await expect(f.worker.run(f.initialJob)).rejects.toThrow('Dispatch response lost');
   await expect(f.worker.run(f.initialJob)).rejects.toThrow('durable attempt marker'); expect(dispatch).toHaveBeenCalledTimes(1);
+});
+
+const sourceAdmissionRejection = (job: EngineeringJob, workerId: string) => new EngineeringApiError(503, 'ENGINEERING_ADMISSION_SOURCE_UNAVAILABLE', 'Current source unavailable; no dispatch occurred', {
+  version: 1, status: 'not-dispatched', jobId: job.id, attemptId: job.attemptId, workerId,
+  fencingGeneration: job.fencingGeneration, queuedJobDigest: digest(JSON.stringify(EngineeringJobSchema.parse(job))), sourceCode: 'GITHUB_UNAVAILABLE',
+});
+test('definitely unused source admission permits later jobs and resumes the same attempt only when access returns', async () => {
+  const f = await fixture(); const actualDispatch = f.api.dispatch;
+  const later = { ...f.initialJob, id: 'later-job', attemptId: 'later-attempt', workspaceId: 'later-workspace' };
+  f.api.queued = async () => [f.initialJob, later];
+  const dispatch = vi.spyOn(f.api, 'dispatch').mockImplementation(async job => {
+    if (job.id === later.id) throw new Error('Unrelated queued job selected');
+    throw sourceAdmissionRejection(job, f.f.attempt.workerId);
+  });
+  await expect(f.worker.runNext()).rejects.toThrow('Unrelated queued job selected');
+  expect(dispatch.mock.calls.map(([job]) => job.id)).toEqual([f.initialJob.id, later.id]);
+  f.api.queued = async () => [f.initialJob];
+  expect(await f.worker.runNext()).toBeUndefined();
+  expect(f.events).not.toContain('dispatch'); expect(f.getIntent()).toBeUndefined();
+  expect(await git(f.repo, 'for-each-ref', '--format=%(refname)', 'refs/coform')).toBe('');
+  dispatch.mockImplementation(actualDispatch);
+  // A new process reads the retained, exact rejection receipt; it cannot use an
+  // in-memory exception to bypass durable uncertainty from a previous process.
+  f.f.attempt.workerId = 'restarted-supervisor'; f.f.reservation.workerId = 'restarted-supervisor';
+  const restarted = createEngineeringWorker(f.config, f.api, f.f.attempt.workerId);
+  expect((await restarted.runNext())?.status).toBe('verifying');
+  expect(f.events.filter(event => event === 'dispatch')).toHaveLength(1);
+  await expect(restarted.run(f.initialJob)).rejects.toThrow('durable attempt marker');
+});
+test.each(['unclassified', 'missing-proof', 'wrong-worker', 'wrong-digest', 'wrong-fence', 'wrong-status'] as const)('a %s source response preserves dispatch uncertainty', async variant => {
+  const f = await fixture(); const error = sourceAdmissionRejection(f.initialJob, f.f.attempt.workerId);
+  if (variant === 'wrong-worker') error.admission!.workerId = 'another-worker';
+  if (variant === 'wrong-digest') error.admission!.queuedJobDigest = digest('another queued job');
+  if (variant === 'wrong-fence') error.admission!.fencingGeneration += 1;
+  const failure = variant === 'unclassified' ? new EngineeringApiError(503, 'GITHUB_UNAVAILABLE', 'Unknown dispatch outcome')
+    : variant === 'missing-proof' ? new EngineeringApiError(503, error.code, error.message)
+      : variant === 'wrong-status' ? new EngineeringApiError(409, error.code, error.message, error.admission) : error;
+  const dispatch = vi.spyOn(f.api, 'dispatch').mockRejectedValue(failure);
+  await expect(f.worker.run(f.initialJob)).rejects.toBe(failure);
+  await expect(f.worker.run(f.initialJob)).rejects.toThrow('durable attempt marker'); expect(dispatch).toHaveBeenCalledTimes(1);
+});
+test('a retained admission rejection cannot authorize a changed queued job or fence', async () => {
+  const f = await fixture(); const dispatch = vi.spyOn(f.api, 'dispatch').mockRejectedValue(sourceAdmissionRejection(f.initialJob, f.f.attempt.workerId));
+  expect(await f.worker.runNext()).toBeUndefined();
+  await expect(f.worker.run({ ...f.initialJob, fencingGeneration: f.initialJob.fencingGeneration + 1 })).rejects.toThrow('durable attempt marker');
+  await expect(f.worker.run({ ...f.initialJob, specId: 'replaced-specification' })).rejects.toThrow('durable attempt marker');
+  expect(dispatch).toHaveBeenCalledTimes(1);
+});
+test('a lost response after a proven unused rejection restores permanent dispatch uncertainty', async () => {
+  const f = await fixture(); const dispatch = vi.spyOn(f.api, 'dispatch').mockRejectedValueOnce(sourceAdmissionRejection(f.initialJob, f.f.attempt.workerId)).mockRejectedValue(new Error('Retry dispatch response lost'));
+  expect(await f.worker.runNext()).toBeUndefined();
+  await expect(f.worker.runNext()).rejects.toThrow('Retry dispatch response lost');
+  const restarted = createEngineeringWorker(f.config, f.api, f.f.attempt.workerId);
+  await expect(restarted.run(f.initialJob)).rejects.toThrow('durable attempt marker');
+  expect(dispatch).toHaveBeenCalledTimes(2);
 });
 
 test('a server-dispatched attempt with no local journal is never adopted or executed by a new worker', async () => {

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { EngineeringAttemptSchema, EngineeringJobSchema, EngineeringObservationSchema, RepositoryCandidateReceiptSchema, WorkspaceCheckpointSchema, type EngineeringObservation, type EngineeringAttempt, type EngineeringBrokerAction, type EngineeringBrokerRequest, type EngineeringFile, type EngineeringJob, type ArtifactVersion, type WorkspaceCheckpoint, type RepositoryCandidateReceipt } from '@coform/contracts';
+import { EngineeringAdmissionRejectionSchema, EngineeringAttemptSchema, EngineeringJobSchema, EngineeringObservationSchema, RepositoryCandidateReceiptSchema, WorkspaceCheckpointSchema, type EngineeringAdmissionRejection, type EngineeringObservation, type EngineeringAttempt, type EngineeringBrokerAction, type EngineeringBrokerRequest, type EngineeringFile, type EngineeringJob, type ArtifactVersion, type WorkspaceCheckpoint, type RepositoryCandidateReceipt } from '@coform/contracts';
 import { CandidatePublicationIntentSchema, type CandidatePublicationIntent } from '@coform/delivery';
 import { EngineeringProviderUsageSchema, type EngineeringProviderUsage } from '@coform/contracts';
 import type { EngineeringAuthoritySnapshot } from '@coform/runtime-engineering';
@@ -27,15 +27,16 @@ export interface EngineeringApi {
   observed(observation: EngineeringObservation, result: { status: 'confirmed'; receipt: RepositoryCandidateReceipt } | { status: 'not-published' }): Promise<EngineeringJob>;
 }
 export class EngineeringApiError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) { super(message); }
+  constructor(readonly status: number, readonly code: string, message: string, readonly admission?: EngineeringAdmissionRejection) { super(message); }
 }
 export function createEngineeringApi(config: { apiUrl: string; token: string; workerId: string }): EngineeringApi {
   const endpoint = (id: string) => `/api/internal/engineering/jobs/${encodeURIComponent(id)}`;
   async function request(path: string, method = 'GET', body?: unknown, key: string = randomUUID()): Promise<unknown> {
     const response = await fetch(`${config.apiUrl}${path}`, { method, headers: { Authorization: `Bearer ${config.token}`, 'Content-Type': 'application/json', 'Idempotency-Key': key, 'Cache-Control': 'no-store' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(10_000) });
     if (!response.ok) {
-      const error = z.object({ error: z.object({ code: z.string(), message: z.string() }) }).safeParse(await response.json().catch(() => ({})));
-      throw new EngineeringApiError(response.status, error.success ? error.data.error.code : 'ENGINEERING_API_REJECTED', error.success ? error.data.error.message : `Engineering authority rejected (${response.status})`);
+      const error = z.object({ error: z.object({ code: z.string(), message: z.string(), admission: z.unknown().optional() }) }).safeParse(await response.json().catch(() => ({})));
+      const admission = EngineeringAdmissionRejectionSchema.safeParse(error.success ? error.data.error.admission : undefined);
+      throw new EngineeringApiError(response.status, error.success ? error.data.error.code : 'ENGINEERING_API_REJECTED', error.success ? error.data.error.message : `Engineering authority rejected (${response.status})`, admission.success ? admission.data : undefined);
     }
     return response.json();
   }

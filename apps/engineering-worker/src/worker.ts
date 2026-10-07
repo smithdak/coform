@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { z } from 'zod';
-import { EngineeringAttemptSchema, EngineeringBrokerActionSchema, EngineeringBrokerRequestSchema, EngineeringJobSchema, RepositoryCandidateReceiptSchema, ScopeSchema, type EngineeringAttempt, type EngineeringJob, type RepositoryCandidateReceipt } from '@coform/contracts';
+import { EngineeringAdmissionRejectionSchema, EngineeringAttemptSchema, EngineeringBrokerActionSchema, EngineeringBrokerRequestSchema, EngineeringJobSchema, RepositoryCandidateReceiptSchema, ScopeSchema, type EngineeringAttempt, type EngineeringJob, type RepositoryCandidateReceipt } from '@coform/contracts';
 import { EngineeringProviderSchema } from '@coform/contracts';
 import { assertEngineeringEligibility } from '@coform/domain';
 import { assertEngineeringBaseProof, createEngineeringCandidateStore, createLocalEnvironmentLock, digest, loadEngineeringRepositoryBase, scopeDigest, type CandidatePublicationIntent } from '@coform/delivery';
@@ -12,12 +12,14 @@ import { EngineeringWorkerConfigSchema, type EngineeringWorkerConfig } from './c
 import { privateDirectory, readJournal, writeJournal } from './storage.js';
 
 const JournalSchema = z.strictObject({ version: z.literal(1), jobId: z.string(), attemptId: z.string(), workerId: z.string(), scope: ScopeSchema,
-  stage: z.enum(['admitting', 'dispatched', 'checkpoint', 'publishing', 'candidate', 'settled', 'uncertain']),
+  stage: z.enum(['admitting', 'admission-rejected', 'dispatched', 'checkpoint', 'publishing', 'candidate', 'settled', 'uncertain']),
+  admission: EngineeringAdmissionRejectionSchema.optional(),
   attempt: EngineeringAttemptSchema.optional(), request: EngineeringBrokerRequestSchema.optional(), action: EngineeringBrokerActionSchema.optional(),
   candidateOperationId: z.string().optional(), receipt: RepositoryCandidateReceiptSchema.optional(), summary: z.string().optional(),
 });
 type Journal = z.infer<typeof JournalSchema>;
 class AttemptAlreadyRecorded extends Error {}
+class AdmissionUnavailable extends Error {}
 export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api: EngineeringApi, workerId: string, options: { clock?: () => Date; heartbeatMs?: number; providerApiKey?: string; providerRuntime?: EngineeringProviderRuntime } = {}) {
   const config = EngineeringWorkerConfigSchema.parse(structuredClone(rawConfig));
   const clock = options.clock ?? (() => new Date());
@@ -63,10 +65,17 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
     await privateDirectory(config.candidateJournalRoot);
     const journalRoot = join(config.dataRoot, 'attempts'); await privateDirectory(journalRoot);
     const path = join(journalRoot, `${digest(JSON.stringify([scopeDigest(job.scope), job.id, job.attemptId]))}.json`);
+    const queuedJobDigest = digest(JSON.stringify(job));
+    const matchesRejection = (value: unknown, expectedWorker = workerId) => {
+      const parsed = EngineeringAdmissionRejectionSchema.safeParse(value);
+      return parsed.success && parsed.data.jobId === job.id && parsed.data.attemptId === job.attemptId && parsed.data.workerId === expectedWorker && parsed.data.fencingGeneration === job.fencingGeneration && parsed.data.queuedJobDigest === queuedJobDigest;
+    };
     return createLocalEnvironmentLock(join(config.dataRoot, 'attempt-locks'), parentSignal)(job.attemptId, async () => {
-      if (await readJournal(path) !== undefined) throw new AttemptAlreadyRecorded('The durable attempt marker already exists; reconcile instead of repeating fixture execution');
+      const stored = await readJournal(path);
+      const previous = stored === undefined ? undefined : JournalSchema.parse(stored);
+      if (previous && (previous.stage !== 'admission-rejected' || previous.jobId !== job.id || previous.attemptId !== job.attemptId || scopeDigest(previous.scope) !== scopeDigest(job.scope) || !matchesRejection(previous.admission, previous.workerId) || previous.attempt || previous.request || previous.action || previous.candidateOperationId || previous.receipt)) throw new AttemptAlreadyRecorded('The durable attempt marker already exists; reconcile instead of repeating fixture execution');
       parentSignal?.throwIfAborted();
-      let journal: Journal = { version: 1, jobId: job.id, attemptId: job.attemptId, workerId, scope: job.scope, stage: 'admitting' };
+      let journal: Journal = { ...previous, version: 1, jobId: job.id, attemptId: job.attemptId, workerId, scope: job.scope, stage: 'admitting' };
       await writeJournal(path, journal);
       const controller = new AbortController();
       const cancel = () => controller.abort(parentSignal?.reason ?? new Error('Engineering supervisor stopped'));
@@ -153,6 +162,10 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
       } catch (error) {
         controller.abort(error); await stopHeartbeat();
         const summary = error instanceof Error ? error.message : 'Engineering execution outcome requires reconciliation';
+        if (!dispatched && error instanceof EngineeringApiError && error.status === 503 && error.code === 'ENGINEERING_ADMISSION_SOURCE_UNAVAILABLE' && matchesRejection(error.admission)) {
+          journal = { ...journal, stage: 'admission-rejected', admission: error.admission!, summary }; await writeJournal(path, journal);
+          throw new AdmissionUnavailable(summary);
+        }
         journal = { ...journal, stage: 'uncertain', summary }; await writeJournal(path, journal);
         if (dispatched) {
           try { return acceptJob(await api.blocked(job, summary)); }
@@ -182,7 +195,7 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
       if (preferObservation) { const result = await observe(); if (result) return result; }
       for (const job of (await api.queued()).filter(matches)) {
         try { const result = await run(job, signal); preferObservation = true; return result; }
-        catch (error) { if (!(error instanceof AttemptAlreadyRecorded)) throw error; }
+        catch (error) { if (!(error instanceof AttemptAlreadyRecorded) && !(error instanceof AdmissionUnavailable)) throw error; }
       }
       return observe();
     },

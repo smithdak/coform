@@ -192,6 +192,14 @@ export const EngineeringJobSchema = z.strictObject({
   resultWorkRevision: RevisionSchema.optional(), createdAt: TimestampSchema, updatedAt: TimestampSchema,
 });
 export type EngineeringJob = z.infer<typeof EngineeringJobSchema>;
+/** A dispatch transaction rolled back and the exact reservation remains unused. */
+export const EngineeringAdmissionRejectionSchema = z.strictObject({
+  version: z.literal(1), status: z.literal('not-dispatched'),
+  jobId: IdSchema, attemptId: IdSchema, workerId: EngineeringOpaqueRefSchema,
+  fencingGeneration: z.number().int().positive(), queuedJobDigest: DigestSchema,
+  sourceCode: z.string().min(1).max(100),
+});
+export type EngineeringAdmissionRejection = z.infer<typeof EngineeringAdmissionRejectionSchema>;
 export const EngineeringObservationSchema = z.strictObject({
   id: IdSchema, scope: ScopeSchema, revision: RevisionSchema, jobId: IdSchema, workItemId: IdSchema,
   operationId: EngineeringOpaqueRefSchema, status: z.enum(['running', 'succeeded', 'blocked']),

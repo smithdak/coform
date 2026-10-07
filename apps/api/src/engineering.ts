@@ -5,7 +5,7 @@ import { assertInternalTeamAccess } from './client-visibility.js';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
 import {
-  ArtifactVersionSchema, ContextBundleSchema, EngineeringAttemptSchema, EngineeringBrokerActionSchema,
+  ArtifactVersionSchema, ContextBundleSchema, EngineeringAdmissionRejectionSchema, EngineeringAttemptSchema, EngineeringBrokerActionSchema,
   EngineeringBrokerRequestSchema, EngineeringConfigurationSchema, EngineeringFileSchema, EngineeringJobSchema,
   EngineeringOpaqueRefSchema, EngineeringObservationSchema, EngineeringProviderUsageSchema, EngineeringSpecSchema, ExecutionGrantSchema, WorkspaceCheckpointSchema,
   WorkItemSchema, RepositoryCandidateReceiptSchema, engineeringSpecPayload,
@@ -155,14 +155,16 @@ export function registerEngineeringRoutes(app: Hono<{ Variables: { actor: Actor 
     await publish(sql, changed);
   }
   async function reconcileExpired() {
+    const unavailable = new Set<string>();
     await budgets.reapAll();
     for (const original of (await listEntities<EngineeringJob>(database, 'engineering-job')).filter(active)) await database.transaction(async (sql) => {
       await sql.query('SELECT pg_advisory_xact_lock(hashtext($1))', [original.scope.engagementId]);
       const job = await getJob(sql, original.id);
       if (!active(job)) return;
       try { await load(sql, job); }
-      catch (error) { if (error instanceof SourceIngestionError && [429, 503].includes(error.status)) return; if (!denied(error)) throw error; await stop(sql, job, 'Engineering authority expired or changed. The prior attempt cannot execute again.'); }
+      catch (error) { if (error instanceof SourceIngestionError && [429, 503].includes(error.status)) { unavailable.add(job.id); return; } if (!denied(error)) throw error; await stop(sql, job, 'Engineering authority expired or changed. The prior attempt cannot execute again.'); }
     });
+    return unavailable;
   }
   app.get('/api/engagements/:id/engineering', async (context) => {
     const engagement = await entity<{ scope: Scope }>(database, 'engagement', context.req.param('id'), context.get('actor'));
@@ -233,13 +235,13 @@ export function registerEngineeringRoutes(app: Hono<{ Variables: { actor: Actor 
     }, async (sql) => { await entity(sql, 'artifact', input.requirementsArtifactId, context.get('actor')); }), 201);
   });
   app.get('/api/internal/engineering/jobs', async (context) => {
-    await reconcileExpired();
+    const unavailable = await reconcileExpired();
     const status = z.enum(['queued', 'running', 'blocked']).parse(context.req.query('status') ?? 'queued');
-    return context.json({ jobs: (await listEntities<EngineeringJob>(database, 'engineering-job')).filter((job) => job.status === status && (status !== 'blocked' || job.candidateOperationId && !job.candidateOutcome && job.executionDeadlineAt && Date.parse(job.executionDeadlineAt) <= Date.now())) });
+    return context.json({ jobs: (await listEntities<EngineeringJob>(database, 'engineering-job')).filter((job) => !unavailable.has(job.id) && job.status === status && (status !== 'blocked' || job.candidateOperationId && !job.candidateOutcome && job.executionDeadlineAt && Date.parse(job.executionDeadlineAt) <= Date.now())) });
   });
   app.post('/api/internal/engineering/jobs/:id/dispatch', async (context) => {
     const original = await getJob(database, context.req.param('id')); const input = await parse(context, fenceSchema);
-    return context.json(await command(context, original.scope, input, async (sql) => {
+    try { return context.json(await command(context, original.scope, input, async (sql) => {
       let job = await getJob(sql, original.id); const authority = await load(sql, job, input);
       if (job.status === 'running') return { job, attempt: EngineeringAttemptSchema.parse(await getEntity(sql, 'engineering-attempt', job.attemptId)), reservation: authority.reservation };
       const reservation = await budgets.dispatch(sql, job, input.workerId);
@@ -248,7 +250,21 @@ export function registerEngineeringRoutes(app: Hono<{ Variables: { actor: Actor 
       const attempt = EngineeringAttemptSchema.parse({ id: job.attemptId, scope: job.scope, specId: spec.id, specDigest: spec.digest, workItemId: job.workItemId, workRevision: job.workRevision, runId: job.id, attemptId: job.attemptId, actor: spec.work.assignee, runtimeId: runtime.id, runtimeRevision: runtime.revision, adapterVersion: runtime.adapterVersion, mode: runtime.mode, conformanceId: conformance.id, repositoryId: spec.repositoryId, repositoryRevision: spec.repositoryRevision, baseCommit: spec.baseCommit, ...(spec.baseAdoption ? { baseAdoption: spec.baseAdoption } : {}), contextBundleId: spec.contextBundleId, contextBundleDigest: spec.contextBundleDigest, budgetReservationId: job.budgetReservationId, grantId: grant.id, grantGeneration: grant.revocationGeneration, workspaceId: job.workspaceId, workerId: input.workerId, fencingGeneration: job.fencingGeneration, deadlineAt: reservation.deadlineAt, status: 'dispatched' });
       await putEntity(sql, 'engineering-attempt', attempt); await publish(sql, job);
       return { job, attempt, reservation };
-    }, async (sql) => { await load(sql, await getJob(sql, original.id), input); }));
+    }, async (sql) => { await load(sql, await getJob(sql, original.id), input); })); }
+    catch (error) {
+      if (!(error instanceof SourceIngestionError) || ![429, 503].includes(error.status)) throw error;
+      // The command promise has rejected after rollback, including a failed
+      // final source-publication check. Reacquire the engagement lock and prove
+      // no dispatch committed before allowing an unchanged local marker retry.
+      const admission = await database.transaction(async sql => {
+        await sql.query('SELECT pg_advisory_xact_lock(hashtext($1))', [original.scope.engagementId]);
+        const job = await getJob(sql, original.id); const reservation = await budgets.get(sql, job);
+        if (job.status !== 'queued' || job.workerId || job.executionDeadlineAt || job.fencingGeneration !== input.fencingGeneration || reservation.status !== 'reserved' || reservation.dispatchedAt || reservation.deadlineAt || reservation.workerId || reservation.fencingGeneration !== job.fencingGeneration || await getEntity(sql, 'engineering-attempt', job.attemptId)) return undefined;
+        return EngineeringAdmissionRejectionSchema.parse({ version: 1, status: 'not-dispatched', jobId: job.id, attemptId: job.attemptId, workerId: input.workerId, fencingGeneration: job.fencingGeneration, queuedJobDigest: await engineeringDigest(JSON.stringify(job)), sourceCode: error.code });
+      });
+      if (!admission) throw error;
+      return context.json({ error: { code: 'ENGINEERING_ADMISSION_SOURCE_UNAVAILABLE', message: 'Current source access is unavailable. This exact attempt has not dispatched; retry only after its current authority returns.', admission } }, 503);
+    }
   });
   app.post('/api/internal/engineering/jobs/:id/provider-usage', async (context) => {
     const original = await getJob(database, context.req.param('id'));

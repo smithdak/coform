@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import {
-  ArtifactVersionSchema, EngineeringBrokerRequestSchema, EngineeringConfigurationSchema,
+  ArtifactVersionSchema, EngineeringAdmissionRejectionSchema, EngineeringBrokerRequestSchema, EngineeringConfigurationSchema, EngineeringJobSchema,
   RepositoryCandidateReceiptSchema, WorkspaceCheckpointSchema,
   engineeringCheckpointPayload, engineeringManifestPayload,
   type ArtifactVersion, type Budget, type BudgetReservation, type EngineeringAttempt,
@@ -14,6 +14,7 @@ import { createDatabase, getEntity, listEntities, putEntity, type Database } fro
 import { selectAcceptedRequirement } from './fixtures/requirements.js';
 import { createApp } from '../src/app.js';
 import { cedarScope, northstarScope as scope } from '../src/seed.js';
+import { githubFixture, json as remoteJson, sourceBinding, sourceCommit } from './fixtures/github-source.js';
 
 const origin = 'http://localhost:5173';
 const serviceToken = 'engineering-api-fixture-service-token';
@@ -125,6 +126,79 @@ test('reserves once, charges once at dispatch, and preserves the worker and abso
   account = (await listEntities<Budget>(database, 'execution-budget', scope.engagementId))[0]!;
   expect(account).toMatchObject({ reservedRuntimeSeconds: 0, consumedRuntimeSeconds: 120, consumedGenerations: 1, activeReservations: 1 });
   expect(first.reservation.moneyStatus).toBe('not-applicable');
+});
+
+async function sourceQueued() {
+  const remote = githubFixture(); let status = 200; let repositoryReads = 0; let failOnRepositoryRead = Infinity;
+  const audience = (await listEntities<Membership>(database, 'membership', scope.engagementId)).filter(member => !member.revokedAt && member.role !== 'guest').map(member => member.actorId);
+  app = await createApp({ database, webOrigin: origin, serviceToken: 'general-service-test-token', engineeringServiceToken: serviceToken, engineering: configuration, sessionTokens: { 'engineering-alex-token': 'human-alex' }, githubSources: { bindings: [{ ...sourceBinding, audience }] }, githubCredentials: () => 'synthetic-source-test-credential-no-account', githubFetch: async (url, options) => {
+    if (String(url) === `https://api.github.com/repos/${sourceBinding.owner}/${sourceBinding.repository}` && ++repositoryReads >= failOnRepositoryRead) return remoteJson({}, 503);
+    return status === 200 ? remote.fetch(url, options) : remoteJson({}, status);
+  } });
+  await login();
+  const source = await json<{ artifact: ArtifactVersion }>(await request(`/engagements/${scope.engagementId}/sources/github`, { bindingId: sourceBinding.id, path: sourceBinding.paths[0], commit: sourceCommit }), 201);
+  const accepted = await requirements(); const work = await newWork('engineering', { inputArtifactIds: [source.artifact.id] });
+  const { job } = await json<{ job: EngineeringJob }>(await request(`/work-items/${work.id}/engineering`, admission(work, accepted.artifact)), 201);
+  return { job, setStatus: (value: number) => { status = value; }, failAfterReads: (value: number) => { repositoryReads = 0; failOnRepositoryRead = value; }, reads: () => repositoryReads };
+}
+
+test('source outage omits the queued job without fencing or charging it, permits unrelated dispatch, and resumes only with current access', async () => {
+  const source = await sourceQueued(); const later = await queued();
+  const reservation = await getEntity<BudgetReservation>(database, 'budget-reservation', source.job.budgetReservationId);
+  source.setStatus(503);
+  const listed = await json<{ jobs: EngineeringJob[] }>(await internal('/jobs?status=queued'));
+  expect(listed.jobs.map(job => job.id)).toEqual([later.job.id]);
+  expect(await getEntity(database, 'engineering-job', source.job.id)).toEqual(source.job);
+  expect(await getEntity(database, 'budget-reservation', source.job.budgetReservationId)).toEqual(reservation);
+  const key = randomUUID();
+  const rejected = await json<{ error: { code: string; admission: unknown } }>(await internal(`/jobs/${source.job.id}/dispatch`, fence(source.job), key), 503);
+  expect(rejected.error.code).toBe('ENGINEERING_ADMISSION_SOURCE_UNAVAILABLE');
+  expect(EngineeringAdmissionRejectionSchema.parse(rejected.error.admission)).toEqual({ version: 1, status: 'not-dispatched', jobId: source.job.id, attemptId: source.job.attemptId, workerId, fencingGeneration: source.job.fencingGeneration, queuedJobDigest: await engineeringDigest(JSON.stringify(EngineeringJobSchema.parse(source.job))), sourceCode: 'GITHUB_UNAVAILABLE' });
+  const stale = await json<{ error: { admission?: unknown } }>(await internal(`/jobs/${source.job.id}/dispatch`, { ...fence(source.job), fencingGeneration: source.job.fencingGeneration + 1 }), 503);
+  expect(stale.error.admission).toBeUndefined();
+  source.setStatus(429);
+  const limited = await json<{ error: { admission: unknown } }>(await internal(`/jobs/${source.job.id}/dispatch`, fence(source.job)), 503);
+  expect(EngineeringAdmissionRejectionSchema.parse(limited.error.admission).sourceCode).toBe('GITHUB_RATE_LIMIT');
+  source.setStatus(503);
+  expect(await getEntity(database, 'engineering-attempt', source.job.attemptId)).toBeUndefined();
+  expect((await json<{ job: EngineeringJob }>(await internal(`/jobs/${later.job.id}/dispatch`, fence(later.job)))).job.status).toBe('running');
+  expect(await getEntity(database, 'budget-reservation', source.job.budgetReservationId)).toEqual(reservation);
+  source.setStatus(200);
+  expect((await json<{ jobs: EngineeringJob[] }>(await internal('/jobs?status=queued'))).jobs.map(job => job.id)).toEqual([source.job.id]);
+  const dispatched = await json<{ job: EngineeringJob }>(await internal(`/jobs/${source.job.id}/dispatch`, fence(source.job), key));
+  expect(dispatched.job.status).toBe('running'); expect(dispatched.job.attemptId).toBe(source.job.attemptId);
+  // A cached dispatch response whose authority is now unavailable can never
+  // masquerade as proof of no dispatch, even under the same idempotency key.
+  source.setStatus(503);
+  const replay = await json<{ error: { code: string; admission?: unknown } }>(await internal(`/jobs/${source.job.id}/dispatch`, fence(source.job), key), 503);
+  expect(replay.error.code).toBe('GITHUB_UNAVAILABLE'); expect(replay.error.admission).toBeUndefined();
+  expect(await getEntity(database, 'engineering-job', source.job.id)).toEqual(dispatched.job);
+}, 20_000);
+
+test('a final source-publication outage rolls back dispatch before issuing proof of an unused reservation', async () => {
+  const source = await sourceQueued();
+  const reservation = await getEntity(database, 'budget-reservation', source.job.budgetReservationId);
+  // Owner and agent checks succeed. The fresh publication check fails after
+  // the command action, so its attempt, budget dispatch, and receipt roll back.
+  source.failAfterReads(3);
+  const rejected = await json<{ error: { code: string; admission: unknown } }>(await internal(`/jobs/${source.job.id}/dispatch`, fence(source.job)), 503);
+  expect(source.reads()).toBe(3); expect(rejected.error.code).toBe('ENGINEERING_ADMISSION_SOURCE_UNAVAILABLE');
+  expect(EngineeringAdmissionRejectionSchema.parse(rejected.error.admission).queuedJobDigest).toBe(await engineeringDigest(JSON.stringify(EngineeringJobSchema.parse(source.job))));
+  expect(await getEntity(database, 'engineering-job', source.job.id)).toEqual(source.job);
+  expect(await getEntity(database, 'engineering-attempt', source.job.attemptId)).toBeUndefined();
+  expect(await getEntity(database, 'budget-reservation', source.job.budgetReservationId)).toEqual(reservation);
+  source.failAfterReads(Infinity);
+  expect((await json<{ job: EngineeringJob }>(await internal(`/jobs/${source.job.id}/dispatch`, fence(source.job)))).job.status).toBe('running');
+});
+
+test('revoked source access remains terminal and never produces a retryable dispatch rejection', async () => {
+  const source = await sourceQueued(); source.setStatus(404);
+  const rejection = await json<{ error: { code: string; admission?: unknown } }>(await internal(`/jobs/${source.job.id}/dispatch`, fence(source.job)), 403);
+  expect(rejection.error.code).toBe('GITHUB_ACCESS_UNAVAILABLE'); expect(rejection.error.admission).toBeUndefined();
+  expect((await json<{ jobs: EngineeringJob[] }>(await internal('/jobs?status=queued'))).jobs).toEqual([]);
+  expect((await getEntity<EngineeringJob>(database, 'engineering-job', source.job.id))?.status).toBe('blocked');
+  source.setStatus(200);
+  expect((await json<{ jobs: EngineeringJob[] }>(await internal('/jobs?status=queued'))).jobs).toEqual([]);
 });
 
 test('serves the exact recorded engineering condition context under current original source access', async () => {

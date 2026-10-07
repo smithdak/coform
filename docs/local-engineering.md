@@ -103,13 +103,15 @@ A successful path therefore charges 300 seconds of allowance and two attempts, e
 
 The worker writes a durable marker before dispatch. A missing local runtime journal or repeated queued snapshot does not authorize another execution. Polling skips marked queued attempts so independent work can progress. After the original fixed deadline, the worker can acquire a separate bounded observer reservation for an unresolved candidate. It checks the exact original Git intent and physical repository under the effect lock; it never repeats the old source edits or ref publication. Missing both durable intent copies remains a blocker.
 
+Temporary GitHub outages and rate limits hide affected queued jobs from the engineering poll without revoking their grant or charging execution. If access fails between polling and dispatch, the API can issue a specific unused-admission receipt only after the transaction rolls back and a locked check confirms the exact queued job, fence and untouched reservation, with no execution attempt. The worker retains that receipt in its private journal and may retry only the unchanged queued identity under fresh authority. Unrelated queued jobs can progress. The original grant and reservation expiry still apply; restoration of source access does not renew them. A revoked source remains denied. Generic HTTP failures, lost responses, mismatched receipts and any failure after dispatch remain uncertain and cannot enable another execution.
+
 ### Reconcile integration and staging
 
 An uncertain development integration has a separate **Reconcile development integration** action in **Engineering & builds**. An uncertain staging operation uses its existing reconciliation action in Releases. Resolve the original operation before starting another effect or changing a binding. A changed base, missing historical repository, revoked source access, or changed configuration stays blocked rather than silently merging, republishing, or inspecting an unrelated empty location.
 
 ### Resume an existing fixture
 
-Each supplied repository has one pinned base. Successful development integration advances that branch, so a fresh engineering attempt against the old base is expected to fail. Do not reset the branch or delete operation journals to rerun acceptance. Resume the recorded work where possible; a new independent scenario needs a newly registered repository/base and its exact revisions.
+Each supplied repository starts with one operator-pinned base. Successful development integration advances that branch. A human can now [adopt that exact confirmed integration as the next base](integration-queue.md), with a recorded reason and unchanged historical receipts. New attempts retain the adopted base and its complete proof chain; old attempts keep their original base. A recorded integration conflict can enter a separately reviewed rework revision, which still needs a new explicit execution decision. Arbitrary branch heads and unconfirmed effects cannot become a base. Do not reset the branch or delete operation journals to rerun acceptance.
 
 ## Verification status and limits
 
