@@ -230,9 +230,11 @@
         {
           "id": "M3.4",
           "title": "Duplicate/out-of-order webhook, outbound effect and revocation recovery",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "real_engineering",
-          "progress": "Applicable internal duplicate/out-of-order dispatch, durable cursor restart, source outage and interrupted provider/checkpoint scenarios are being exercised with real PostgreSQL, Temporal and runner processes. The initial GitHub connector is read-only and has no inbound webhook contract."
+          "progress": "Initial-profile dispatch ordering, source outage/revocation and uncertain Git/staging effects have executable coverage. The real PostgreSQL/API/worker/Git/staging rehearsal passes three scenarios; retained integration-intent observation is repaired.",
+          "completedCommit": "a287406",
+          "limits": "Synthetic identities/provider/source transport. GitHub connector has no inbound webhook contract. Live-account conformance and independent engagement remain external release gates."
         }
       ]
     },
@@ -272,7 +274,9 @@
         {
           "id": "M4.4",
           "title": "Health-checked release, supported recovery and exact customer review",
-          "status": "pending"
+          "status": "in_progress",
+          "owner": "root and real_engineering",
+          "progress": "Exact protected staging bytes, health/integrity receipts, lost-settlement observation and authority revocation pass the real physical delivery rehearsal at a287406. Scoped customer review decision and independent acceptance remain pending."
         }
       ]
     },
@@ -311,7 +315,7 @@
           "status": "in_progress",
           "owner": "installation_recovery",
           "implementationCommit": "7b7e711",
-          "progress": "Forward schema history validation, transactional pending migrations, future/gapped-history refusal, failure cleanup, concurrent startup and killed-process rollback/retry verified on PostgreSQL.",
+          "progress": "Forward schema history and interruption checks remain verified. Explicit API maintenance gate 4ae6a08 passes both databases. Exact old/new image upgrade plan, unchanged-state early-failure recovery and actual candidate rehearsal are in progress.",
           "limits": "18 persistence and 335 PostgreSQL API cases passed locally. Installed application upgrade/rollback and independent operator acceptance remain unverified."
         },
         {
@@ -319,7 +323,7 @@
           "title": "Complete export, deletion and retention procedures",
           "status": "in_progress",
           "owner": "onboarding_verification",
-          "progress": "Permission-checked bounded per-engagement readable export and reviewed whole-installation disposal/retention planning are in progress. No automatic expiration, deletion of unresolved intent or installed data changes."
+          "progress": "Bounded permission-checked readable engagement export committed at 028f5a0; API9, UI3 and real-PostgreSQL desktop/mobile2 checks pass. Reviewed whole-installation retention/decommissioning implementation is in progress; no installed data changes."
         },
         {
           "id": "M5.5",
@@ -397,14 +401,15 @@
           "title": "Supported release packaging and complete operator documentation",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "progress": "Operator walkthrough and same-release activation commands are implemented. Exact committed-source release staging, immutable image verification and review-only Compose upgrade overlay are in progress; installed upgrade and independent acceptance remain pending."
+          "progress": "Exact committed-source staging, pinned Linux image build, trusted-host image verification and immutable Compose overlay are implemented. Twelve release cases pass locally including seven malicious derivative images; dedicated packaging CI is registered. Full operator upgrade/recovery documentation and acceptance remain pending.",
+          "implementationCommit": "4cc3099"
         },
         {
           "id": "M7.2",
           "title": "Representative engagement and full applicable failure matrix",
           "status": "in_progress",
           "owner": "real_engineering",
-          "progress": "Applicable initial-profile failure scenarios are being mapped to reproducible existing checks and identified gaps. Concurrent scheduling rehearsal remains distinct from API/dispatcher process restart and live-provider conformance."
+          "progress": "Twelve-group executable failure map and three real PostgreSQL/API/Git/staging delivery scenarios committed at a287406. Latest candidate, installed upgrade/recovery and independent/live-account checks remain separate evidence gates."
         },
         {
           "id": "M7.3",
@@ -847,6 +852,72 @@
         "Critical collaboration and signed-identity PostgreSQL browser suites"
       ],
       "limits": "Synthetic identity/provider and isolated fixtures. Scheduling and later additions require the next integrated checkpoint."
+    },
+    {
+      "scope": "Readable engagement portability",
+      "commit": "028f5a0",
+      "result": "9 API cases pass on both PGlite and PostgreSQL; 3 UI and 2 actual-PostgreSQL browser cases pass",
+      "procedure": "docs/engagement-export.md",
+      "checks": [
+        "Full current authorization graph rechecked in a fresh snapshot before download",
+        "Mid-request channel/source revocation and changed work provenance abort old bytes",
+        "Private operational state omitted; exact schema, digest and bounded complete file validated",
+        "Desktop/mobile download, failed-response retry and scoped accessibility"
+      ],
+      "limits": "Signed synthetic identities; JSON is a readable copy, not restore/import or external-sharing authority. Decommissioning remains a separate implementation slice."
+    },
+    {
+      "scope": "Physical delivery effect recovery",
+      "commit": "a287406",
+      "result": "All three real delivery scenarios passed; 27 PostgreSQL and 27 PGlite API regressions passed",
+      "procedure": "docs/failure-matrix.md",
+      "artifact": "artifacts/release-delivery-effects-report.json",
+      "checks": [
+        "Exact retained integration intent accepted without duplicate insertion or provenance replacement",
+        "Lost Git/staging settlement recovered by bounded observation with unchanged physical effects",
+        "Public human handoff after dispatch prevents Git/staging effects",
+        "Protected preview serves verified bytes and denies old cookie after membership revocation"
+      ],
+      "limits": "Synthetic actors and deterministic broker implementation; no live coding provider. Fresh worker instances, not supervisor process kills, perform these observations. Integration CI now repeats this rehearsal."
+    },
+    {
+      "scope": "Scheduling and fixture integrated checkpoint",
+      "commit": "cf0d0bf",
+      "result": "All three CI jobs passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37683531389",
+      "checks": [
+        "Types, unit regressions and production builds",
+        "PostgreSQL/Docker/Temporal recovery",
+        "Both browser suites"
+      ],
+      "limits": "The dedicated scheduling rehearsal is separately recorded local evidence; this CI checkpoint compiles it but does not rerun that workload. Later export/delivery/packaging additions await new integrated CI."
+    },
+    {
+      "scope": "Exact committed Linux release packaging",
+      "commit": "4cc3099",
+      "result": "12 cases passed across full and final focused runs, including seven actual malicious image derivatives; independent root image verification and strict types passed",
+      "procedure": "docs/release-packaging.md",
+      "artifact": "artifacts/release-packaging-checkpoint.json",
+      "checks": [
+        "Source staging reads exact Git objects and excludes mutable checkout/private configuration",
+        "Trusted host reads never-started image files and rejects altered source/runtime/parents/startup environment/hooks",
+        "Fresh UID1000 image runs seed-free configuration setup and renders immutable Compose selection",
+        "New packaging CI stages exact GITHUB_SHA and retains public evidence"
+      ],
+      "limits": "The locally tested application image is older commit4e04280, not final candidate. Clean frozen dependency installation remains the trust boundary. UID1001 CI skips fresh UID1000 setup. No installed deployment or independent acceptance."
+    },
+    {
+      "scope": "Explicit active-generation API maintenance gate",
+      "commit": "4ae6a08",
+      "result": "4 maintenance/lifecycle checks passed on both PGlite and PostgreSQL; API types passed",
+      "procedure": "docs/installation-lifecycle.md",
+      "checks": [
+        "Only GET health is admitted while explicit maintenance is active",
+        "Human, auth, stream, worker and static requests fail before handlers",
+        "Invalid boolean settings refuse startup; activation does not silently reopen API",
+        "Retired health remains denied"
+      ],
+      "limits": "Maintenance startup can initialize schema/service metadata. It is not a read-only command or standalone upgrade authorization."
     }
   ]
 }

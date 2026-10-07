@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-07T20:55:16.106109+00:00",
+  "implementationCommit": "4cc3099",
+  "packagedRevision": "4e04280c1ae845ca0eeec3fffcb2cc095b1a843e",
+  "sourceDigest": "91b3442bc839d5283bb853e9b882268aeca4d3c7c5ff4e9e003989868d3464e6",
+  "sourceFiles": 1153,
+  "sourceBytes": 13638754,
+  "imageReceipt": {
+    "version": 1,
+    "operationId": "77ecdab3-292d-450f-bdee-9eee51a78cb5",
+    "sourceDigest": "91b3442bc839d5283bb853e9b882268aeca4d3c7c5ff4e9e003989868d3464e6",
+    "imageId": "sha256:f38fa6aaa73f153b28d2b9ad72ec653c92a9b45a5ee17f088590a46c3e89db86",
+    "tag": "coform-release:4e04280c1ae8-91b3442bc839-77ecdab3292d450fbdee9eee51a78cb5",
+    "baseImage": "node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e",
+    "baseImageId": "sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e",
+    "verification": {
+      "sourceDigest": "91b3442bc839d5283bb853e9b882268aeca4d3c7c5ff4e9e003989868d3464e6",
+      "revision": "4e04280c1ae845ca0eeec3fffcb2cc095b1a843e",
+      "sourceFiles": 1153,
+      "sourceBytes": 13638754,
+      "webFiles": 29,
+      "webBytes": 2021710,
+      "webDigest": "d59530e4d750962f2bb4426991baaadf22a20fbb3c2ba6906333d0092565a073",
+      "runtime": {
+        "path": "/usr/local/bin/node",
+        "version": "24.20.0",
+        "sha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+        "bytes": 126458664
+      },
+      "pnpmManifestVersion": "11.22.0",
+      "pnpmManifestDigest": "6feb126202ee709ca6ccae86d62071ef6a031e068b775deca5df38bd143d40ee",
+      "verificationAuthority": "trusted-host-docker-archive"
+    },
+    "overlayDigest": "bf75133b3724aca7fe803ecae4b9f8cf71010ea206040b38126cb38b41800c4d",
+    "dependencyVerification": "clean-frozen-install; no independent dependency attestation",
+    "digest": "cdb8bb8999100712587eb10efcf54b8a48e422c63043cdbe84084deb07442053"
+  },
+  "verificationSourceHashes": {
+    "scripts/release/common.ts": "8f3d72cf263ac08e4d099adbcf90b056f3d3011c2132a8f9ba175bc05dd6d7b4",
+    "scripts/release/package.ts": "8d0d101490a327b92591c733963869830b6c9330079f71eadf0e35eaaf70f056",
+    "scripts/release/filesystem.ts": "9f83f0dcb6d359346c7c216e35e37c54d7b945c01a967ad1ba1ea553186424a3",
+    "scripts/release/verifier.ts": "1f52f8524f7667e0d72537514030b18fab62e2e3787456a0bff2462e9da150e0",
+    "scripts/release/image.ts": "c42939b423ab32b2378cc5dacb1420796778b0e1e145d4e926f59b38cf58239e",
+    "scripts/release/cli.ts": "72eff8c4ecf8ed3b79ffa2f6deefa0ba070dfe19ab04cf04749a590a0b075807",
+    "scripts/release/package.test.ts": "cfa8111c80c9917828df7e363c60b4ac56d92173cf0dedf296fb331e14a55d7d",
+    "scripts/release/filesystem.test.ts": "c43ea5513946dedfbe3a142688c59fafedc178b3f215f85426f7a067642a1e83",
+    "scripts/release/image.test.ts": "d5f000a2c8eb4f980dc16259411c56b3acff340fa85214489f34ac13f2353354"
+  },
+  "evidence": {
+    "releaseCases": 12,
+    "execution": "All cases passed across full and final focused runs; root independently repeated final actual-image verification.",
+    "maliciousImageDerivatives": 7,
+    "freshSetupUid": 1000,
+    "strictReleaseTypes": "passed"
+  },
+  "limits": [
+    "The packaged application is the exact older committed 4e04280 revision, not the final release candidate.",
+    "Actual image source/runtime verification never executes candidate binaries. Dependencies retain clean frozen-install trust, not independent supply-chain attestation.",
+    "GitHub packaging CI is newly registered; its UID1001 runner skips the UID1000 fresh setup case.",
+    "No installed service change, registry publication, live identity/provider account or independent operator acceptance."
+  ]
+}

@@ -276,9 +276,9 @@
         "current revocations and accounting carried forward",
         "old process generation denied",
         "no old-work restart",
-        "exact source/dependency/web-byte attestation"
+        "exact committed source, physical Node runtime and built web-byte attestation"
       ],
-      "boundary": "Complete actual-PostgreSQL/Temporal cases require the explicit recovery variables; foreign-process inspection is injected in activation fixtures. Independent operator rehearsal remains open."
+      "boundary": "Complete actual-PostgreSQL/Temporal cases require the explicit recovery variables; foreign-process inspection is injected in activation fixtures. Dependencies rely on a clean frozen-lockfile installation, not independent node_modules byte or supply-chain attestation. Independent operator rehearsal remains open."
     }
   ],
   "externalGates": [
