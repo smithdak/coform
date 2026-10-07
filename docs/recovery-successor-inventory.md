@@ -127,9 +127,9 @@ read-only source validation also works after retirement so an interrupted recove
 can recheck its original evidence without reactivating old credentials.
 Immediately before publication, the generator rechecks every selected source
 file and generated snapshot and confirms that its generation is still active.
-Selected source records are bounded by the smaller of `maxEntries` and 10,000,
+Selected source records are bounded by the smaller of `maxEntries` and 20,000,
 with a 100 MB aggregate inspection bound and a 20 MB manifest bound. A reviewed
-API or realtime restart keeps its original records and every execution epoch;
+core-service restart keeps its original records and every execution epoch;
 the inventory also retains each exact, hash-linked pre-start guard. An unfinished
 or unverified epoch blocks current inventory.
 
@@ -165,3 +165,5 @@ fixture results do not establish a production operator's `/proc` visibility.
 The restart flag additionally exercises a lost initial start response, two
 reviewed API restart epochs and a realtime restart before the next inventory.
 Execution-worker restart protocols remain separate from this API/realtime check.
+
+Host-observed configuration files share the same actual read-byte and record-count limits as container execution receipts. Generation and retained-manifest validation both honor a lower selected `maxEntries` or `maxBytes`; the absolute authority ceiling is 20,000 records and 100 MB, with a 20 MB manifest bound. Repeated reads are counted conservatively and cannot change digest during one observation.

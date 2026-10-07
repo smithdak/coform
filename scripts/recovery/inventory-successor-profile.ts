@@ -12,11 +12,12 @@ import { temporalContainerBinding } from './activation.js';
 import { inspectRecoveryTemporalContainer } from './activation-temporal-container.js';
 import { canonical, RecoveryConfigurationSchema } from './archive.js';
 import { composeContainerDigest, containerEnvironment, inspectComposeContainer, loopbackContainerPort, resolveContainerStore, type InspectionLimits } from './inventory-compose.js';
-import { encodeInventoryEnvironment, InventoryDigestSchema, InventoryPathSchema, inventoryBounded, inventoryDigest, inventoryObjectDigest, inventoryParse, readInventoryFile } from './inventory-common.js';
+import { encodeInventoryEnvironment, InventoryDigestSchema, InventoryPathSchema, inventoryBounded, inventoryObjectDigest, inventoryParse, readInventoryFile } from './inventory-common.js';
 import { HostProcessEvidenceSchema, HostSupervisorSelectionSchema, inspectCompiledHostSupervisor } from './inventory-host.js';
 import type { InspectedRecoveryConfiguration } from './inventory-profile.js';
 import { assertSuccessorPostgresContinuity } from './inventory-successor-postgres.js';
 import { inspectSuccessorTargetConfigurations } from './inventory-successor-targets.js';
+import { maximumSuccessorAuthorityFiles, successorAuthorityCollector } from './inventory-successor-bounds.js';
 
 export const successorCore = ['api', 'runner', 'realtime', 'workflow'] as const;
 export const RecoveryContainerInventorySelectionSchema = z.strictObject({
@@ -41,7 +42,7 @@ export const SuccessorAuthoritySchema = z.strictObject({
   activationPlanDigest: InventoryDigestSchema, generationId: z.uuid(), sourceRevision: z.string().regex(/^[a-f0-9]{40,64}$/),
   database: SuccessorDatabaseIdentitySchema,
   containers: z.array(z.strictObject({ service: z.enum([...successorCore, 'postgres', 'temporal']), identity: z.string(), id: z.string().regex(/^[a-f0-9]{64}$/), authorityDigest: InventoryDigestSchema })).length(6),
-  roots: z.array(SuccessorPhysicalRootSchema).min(1).max(100), sourceFiles: z.array(file).max(10_000), hosts: z.array(SuccessorHostEvidenceSchema).max(2),
+  roots: z.array(SuccessorPhysicalRootSchema).min(1).max(100), sourceFiles: z.array(file).max(maximumSuccessorAuthorityFiles), hosts: z.array(SuccessorHostEvidenceSchema).max(2),
 });
 export type SuccessorAuthority = z.infer<typeof SuccessorAuthoritySchema>;
 
@@ -71,7 +72,8 @@ export async function prepareSuccessorInventory(raw: RecoveryContainerInventoryS
   if (plan.configuration.services.some(service => service.name === 'harness')) throw new Error('Native harness successor inventory requires a dedicated supported profile');
   const optional = plan.configuration.services.filter(service => service.name === 'engineering' || service.name === 'delivery');
   if (optional.length !== input.hostSupervisors.length || optional.some(service => !input.hostSupervisors.some(host => host.service === service.name))) throw new Error('Every installed successor supervisor requires its exact current process observation');
-  const sourceFiles: { path: string; digest: string }[] = [], files: Record<string, string> = {}, containers: SuccessorAuthority['containers'] = [], hosts: SuccessorHostEvidence[] = [];
+  const { sourceFiles, read: sourceFile, observe: observeSourceFiles } = successorAuthorityCollector(input.limits, limits);
+  const files: Record<string, string> = {}, containers: SuccessorAuthority['containers'] = [], hosts: SuccessorHostEvidence[] = [];
   const roots: InspectedRecoveryConfiguration['roots'] = [];
   async function addRoot(path: string, components: InspectedRecoveryConfiguration['roots'][number]['components']) {
     await canonical(path);
@@ -80,13 +82,6 @@ export async function prepareSuccessorInventory(raw: RecoveryContainerInventoryS
     if (existing) { existing.components = [...new Set([...existing.components, ...components])]; return; }
     const children = roots.filter(root => inside(path, root.path)); for (const child of children) roots.splice(roots.indexOf(child), 1);
     roots.push({ id: 'temporary', path, components: [...new Set([...components, ...children.flatMap(child => child.components)])] });
-  }
-  let sourceBytes = 0;
-  async function sourceFile(path: string) {
-    if (sourceFiles.length >= Math.min(input.limits.maxEntries, 10_000)) throw new Error('Successor current authority exceeds its bounded record limit');
-    const content = await readInventoryFile(path, limits, 20_000_000); sourceBytes += Buffer.byteLength(content);
-    if (sourceBytes > Math.min(input.limits.maxBytes, 100_000_000)) throw new Error('Successor current authority exceeds its bounded inspection limit');
-    sourceFiles.push({ path, digest: inventoryDigest(content) }); return content;
   }
   await sourceFile(join(input.staged, 'ACTIVATION-PLAN.json')); await sourceFile(join(input.staged, 'ACTIVATION-VERIFIED.json'));
   const targetConfigurations = await inspectSuccessorTargetConfigurations(plan, sourceFile);
@@ -139,7 +134,8 @@ export async function prepareSuccessorInventory(raw: RecoveryContainerInventoryS
     if (host.checkoutDirectory !== plan.application.directory || inventoryObjectDigest(host.environmentFiles) !== inventoryObjectDigest([environmentFile])) throw new Error('Restored host must select the exact reviewed runtime and compiled JSON environment');
     const observed = await (dependencies.inspectCompiledHost ?? inspectCompiledHostSupervisor)(host, selected.environment, limits);
     if (observed.evidence.executable.path !== plan.application.runtime.path || observed.evidence.executable.identity !== plan.application.runtime.identity || observed.evidence.executable.sha256 !== plan.application.runtime.sha256) throw new Error('Restored host runtime differs from the reviewed activation');
-    hosts.push({ selection: host, evidence: observed.evidence, environment: selected.environment }); sourceFiles.push(...observed.sourceFiles);
+    await observeSourceFiles(observed.sourceFiles);
+    hosts.push({ selection: host, evidence: observed.evidence, environment: selected.environment });
     files[`${selected.name}.env`] = encodeInventoryEnvironment(selected.environment); configuration.environment.push(join(input.directory, `${selected.name}.env`));
     const role = selected.name as 'engineering' | 'delivery', path = selected.environment[`COFORM_${role.toUpperCase()}_CONFIG`];
     if (path !== join(input.staged, 'activation-configuration', `${role}.configuration.json`)) throw new Error('Restored worker physical configuration differs from the compiled binding');

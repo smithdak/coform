@@ -227,7 +227,7 @@ export async function stopContainerActivation(directory: string, limits: Limits)
     const history = await exists(join(directory, 'CONTAINER-LAUNCHED.json')) ? await readContainerExecutionHistory(directory, plan.digest, limits) : undefined;
     const uncertain = Boolean(history?.pending?.intent && !history.pending.launched);
     let actual = await ownedContainer(plan, limits, uncertain);
-    if (!['created', 'exited', 'dead'].includes(actual.State.Status)) { held(); await docker(directory, ['stop', '--time', '10', actual.Id], limits); actual = await ownedContainer(plan, limits, uncertain); }
+    if (!['created', 'exited', 'dead'].includes(actual.State.Status)) { held(); await docker(directory, ['stop', '--time', plan.service === 'realtime' ? '20' : '10', actual.Id], limits); actual = await ownedContainer(plan, limits, uncertain); }
     if (!['created', 'exited', 'dead'].includes(actual.State.Status)) throw new Error('Successor service did not stop');
     const observed = await observedStart(plan, actual.Id, limits);
     const epoch = history?.epochs.findLast(item => item.launched || item.intent && observed !== item.plan.previousStartedAt);
@@ -328,11 +328,11 @@ async function restartPreflight(plan: ContainerActivationPlan, options: Options)
   if (plan.endpoint) await listenerUnused(plan.endpoint);
 }
 
-/** Planning never starts a process. Only API and realtime have this restart
- * contract; execution workers await their separate interruption rehearsals. */
+/** Planning never starts a process. Workers retain the original journal,
+ * dispatcher and attempt authority; restarting cannot adopt old worker identity
+ * or grant permission to replay an uncertain invocation. */
 export async function prepareContainerRestart(input: { directory: string; reviewer: string }, options: Options) {
   const plan = await readContainerActivationPlan(input.directory, options.limits);
-  if (plan.service !== 'api' && plan.service !== 'realtime') throw new Error('Runner and workflow restart epochs require separate verified execution-recovery support');
   return withRecoveryLocks([join(input.directory, 'container.lock')], async held => {
     await assertContainerActivationPlan(plan, options.limits);
     const actual = await ownedContainer(plan, options.limits), history = await readContainerExecutionHistory(input.directory, plan.digest, options.limits);

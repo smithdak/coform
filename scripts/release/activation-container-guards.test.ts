@@ -13,6 +13,10 @@ function guard(overrides = {}) { const payload = { version: 1, sequence: 1, plan
 test('guarded proof requires the exact retained global cursor and one target start, with immutable zero-effect continuation', async () => {
   const first = guard(), start = { id, action: 'start', timeNano: (eventNanoseconds(after) + 1n).toString() }, other = { id: 'e'.repeat(64), action: 'start', timeNano: eventNanoseconds(after).toString() };
   const proof = proveGuardedContainerStart(first, after, [first.cursor, other, start], 1); assert.equal(proof.targetStarts.length, 1);
+  assert.equal(eventNanoseconds(after) % 1_000_000_000n, 123456789n);
+  assert.equal(eventSince(start.timeNano), '1791334921.123456790');
+  assert.equal(proof.targetStarts[0], start.timeNano);
+  assert.deepEqual(proveGuardedContainerStart(first, after, [first.cursor, other, start, { id, action: 'die', timeNano: (BigInt(start.timeNano) + 1n).toString() }], 1), proof, 'A later exit preserves the exact observation of the same start');
   assert.throws(() => proveGuardedContainerStart(first, after, [other, start], 1), /cursor is no longer retained/);
   assert.throws(() => proveGuardedContainerStart(first, after, [first.cursor, start, other], 1), /unordered/);
   assert.throws(() => proveGuardedContainerStart(first, after, Array(257).fill(first.cursor), 1), /malformed/);
@@ -30,6 +34,32 @@ test('guarded proof requires the exact retained global cursor and one target sta
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
+test('actual guarded Docker history refuses an intervening manual start without adopting a later stop event', { skip: process.env['COFORM_CONTAINER_EPOCH_TEST'] !== '1', timeout: 45_000 }, async () => {
+  const directory = await mkdtemp('/tmp/coform-container-guard-events-'), limits = { deadline: Date.now() + 35_000 };
+  const docker = (args: string[]) => command('docker', ['--host', 'unix:///var/run/docker.sock', '--config', directory, ...args], limits);
+  let containerId: string | undefined;
+  const state = async () => JSON.parse((await docker(['inspect', containerId!])).toString())[0] as { Created: string; State: { StartedAt: string; FinishedAt: string } };
+  try {
+    containerId = (await docker(['create', '--pull', 'never', 'node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e', 'node', '-e', 'setInterval(()=>{},1000)'])).toString().trim();
+    await docker(['start', containerId]); await docker(['stop', '--time', '1', containerId]);
+    const stopped = await state(), cursor = (await readContainerEventInterval(docker, stopped.Created)).at(-1)!;
+    const restart = guard({ containerId, stateDigest: digest(stopped.State), createdAt: stopped.Created, previousStartedAt: stopped.State.StartedAt, previousFinishedAt: stopped.State.FinishedAt, cursor, observedAt: new Date().toISOString() });
+    await docker(['start', containerId]); const accepted = await state();
+    const proof = proveGuardedContainerStart(restart, accepted.State.StartedAt, await readContainerEventInterval(docker, eventSince(cursor.timeNano)), 1);
+    assert.equal(proof.startedAt, accepted.State.StartedAt);
+    const fraction = /\.(\d+)Z$/.exec(accepted.State.StartedAt)![1]!;
+    assert.equal(eventNanoseconds(accepted.State.StartedAt) % 1_000_000_000n, BigInt(fraction.padEnd(9, '0')), 'Actual Docker timestamp retains its full fractional precision');
+    await docker(['stop', '--time', '1', containerId]); await docker(['start', containerId]);
+    const unexpected = await state(), interval = await readContainerEventInterval(docker, eventSince(cursor.timeNano));
+    assert.notEqual(unexpected.State.StartedAt, accepted.State.StartedAt);
+    // Other local Docker work can evict the cursor at any point. Both complete
+    // extra-start history and missing history must refuse this same execution.
+    const retained = interval.some(event => digest(event) === digest(cursor));
+    if (retained) assert.equal(interval.filter(event => event.id === containerId && event.action === 'start').length, 2);
+    assert.throws(() => proveGuardedContainerStart(restart, unexpected.State.StartedAt, interval, 1), retained ? /extra target/ : /cursor is no longer retained/);
+  } finally { if (containerId) await command('docker', ['--host', 'unix:///var/run/docker.sock', '--config', directory, 'rm', '--force', containerId], { deadline: Date.now() + 15_000 }); await rm(directory, { recursive: true, force: true }); }
+});
+
 test('actual release verification evicts old engine history but guarded capture survives, including an explicit no-effect continuation', { skip: !process.env['COFORM_CONTAINER_GUARD_PACKAGE'], timeout: 120_000 }, async () => {
   const directory = await mkdtemp('/tmp/coform-container-guard-'), limits = { deadline: Date.now() + 110_000 };
   const docker = (args: string[]) => command('docker', ['--host', 'unix:///var/run/docker.sock', '--config', directory, ...args], limits);
@@ -44,7 +74,8 @@ test('actual release verification evicts old engine history but guarded capture 
     const noEffect = proveGuardedContainerStart(first, original.State.StartedAt, await readContainerEventInterval(docker, eventSince(first.cursor.timeNano)), 0);
     await verifyBuiltRelease(process.env['COFORM_CONTAINER_GUARD_PACKAGE']!, limits);
     assert.deepEqual(await state(), original);
-    assert.throws(() => proveGuardedContainerStart(first, original.State.StartedAt, [], 0), /cursor/);
+    const firstLost = await readContainerEventInterval(docker, eventSince(first.cursor.timeNano));
+    assert.throws(() => proveGuardedContainerStart(first, original.State.StartedAt, firstLost, 0), /cursor is no longer retained/);
     const second = guard({ containerId, sequence: 2, previousGuardDigest: first.digest, previousNoEffectProof: noEffect, stateDigest: first.stateDigest, createdAt: first.createdAt, previousStartedAt: first.previousStartedAt, previousFinishedAt: first.previousFinishedAt, cursor: await cursor(), observedAt: new Date().toISOString() });
     await writeUpgradeRecord(guardPath(directory, 1), first); await writeUpgradeRecord(guardPath(directory, 2), second);
     assert.equal((await readContainerStartGuards(directory, { planDigest, containerId, epochPlanDigest: null }, limits)).length, 2);
@@ -60,8 +91,11 @@ test('actual release verification evicts old engine history but guarded capture 
     const restart = guard({ containerId, stateDigest: digest(stopped.State), createdAt: stopped.Created, previousStartedAt: stopped.State.StartedAt, previousFinishedAt: stopped.State.FinishedAt, cursor: anchor, observedAt: new Date().toISOString() });
     await docker(['start', containerId]); await docker(['stop', '--time', '1', containerId]); await docker(['start', containerId]);
     const unexpected = await state();
-    assert.throws(() => proveGuardedContainerStart(restart, unexpected.State.StartedAt, [], 1), /cursor/);
     const extra = await readContainerEventInterval(docker, eventSince(anchor.timeNano));
-    assert.throws(() => proveGuardedContainerStart(restart, unexpected.State.StartedAt, extra, 1), /extra target/);
+    const retained = extra.some(event => digest(event) === digest(anchor));
+    assert.throws(() => proveGuardedContainerStart(restart, unexpected.State.StartedAt, extra, 1), retained ? /extra target/ : /cursor is no longer retained/);
+    await verifyBuiltRelease(process.env['COFORM_CONTAINER_GUARD_PACKAGE']!, limits);
+    const extraLost = await readContainerEventInterval(docker, eventSince(anchor.timeNano));
+    assert.throws(() => proveGuardedContainerStart(restart, unexpected.State.StartedAt, extraLost, 1), /cursor is no longer retained/);
   } finally { if (containerId) await command('docker', ['--host', 'unix:///var/run/docker.sock', '--config', directory, 'rm', '--force', containerId], { deadline: Date.now() + 15_000 }); await rm(directory, { recursive: true, force: true }); }
 });

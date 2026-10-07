@@ -10,6 +10,7 @@ import { composeContainerDigest, inspectComposeContainer, type InspectionLimits 
 import { InventoryDigestSchema, InventoryPathSchema, inventoryBounded, inventoryDigest, inventoryObjectDigest, inventoryParse, parseInventoryEnvironment, privateInventoryDirectory, readInventoryFile, replaceInventoryFile, syncInventoryDirectory } from './inventory-common.js';
 import { inspectCompiledHostSupervisor, validateCompiledHostProcessEvidence } from './inventory-host.js';
 import { prepareSuccessorInventory, RecoveryContainerInventorySelectionSchema, SuccessorAuthoritySchema, successorCore, successorPhysicalRoot, inspectSuccessorDatabase, type RecoveryContainerInventorySelection, type SuccessorInventoryDependencies } from './inventory-successor-profile.js';
+import { assertSuccessorAuthorityCount } from './inventory-successor-bounds.js';
 
 const namedFile = z.strictObject({ path: InventoryPathSchema, digest: InventoryDigestSchema });
 export const SuccessorInspectionManifestSchema = z.strictObject({
@@ -21,15 +22,17 @@ type Manifest = z.infer<typeof SuccessorInspectionManifestSchema>;
 const manifestName = 'inspection.json', pendingName = 'refresh.pending.json';
 async function absent(path: string) { try { await lstat(path); return false; } catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return true; throw error; } }
 async function noPending(directory: string) { if (!await absent(join(directory, pendingName))) throw new Error('Successor inspection refresh is incomplete; explicitly refresh without deleting its pending marker'); }
-async function readManifest(directory: string, limits: InspectionLimits): Promise<Manifest> {
+async function readManifest(directory: string, limits: InspectionLimits, settings: RecoveryConfiguration['limits']): Promise<Manifest> {
   await privateInventoryDirectory(directory);
-  return inventoryParse(SuccessorInspectionManifestSchema, JSON.parse(await readInventoryFile(join(directory, manifestName), limits, 20_000_000)), 'successor inspection manifest');
+  const manifest = inventoryParse(SuccessorInspectionManifestSchema, JSON.parse(await readInventoryFile(join(directory, manifestName), limits, Math.min(settings.maxBytes, 20_000_000))), 'successor inspection manifest');
+  assertSuccessorAuthorityCount(manifest.authority.sourceFiles.length, settings); return manifest;
 }
-async function filesUnchanged(files: { path: string; digest: string }[], limits: InspectionLimits) {
+async function filesUnchanged(files: { path: string; digest: string }[], limits: InspectionLimits, settings: RecoveryConfiguration['limits']) {
   let bytes = 0;
+  const maximum = Math.min(settings.maxBytes, 100_000_000);
   for (const file of files) {
-    const content = await readInventoryFile(file.path, limits, 20_000_000); bytes += Buffer.byteLength(content);
-    if (bytes > 100_000_000 || inventoryDigest(content) !== file.digest) throw new Error('Successor current authority or snapshot changed; explicitly refresh its complete inventory');
+    const content = await readInventoryFile(file.path, limits, Math.min(20_000_000, maximum - bytes)); bytes += Buffer.byteLength(content);
+    if (bytes > maximum || inventoryDigest(content) !== file.digest) throw new Error('Successor current authority or snapshot changed; explicitly refresh its complete inventory');
   }
 }
 async function currentAuthority(manifest: Manifest, limits: InspectionLimits, stopped: boolean) {
@@ -63,15 +66,15 @@ export async function validateSuccessorInspection(configuration: RecoveryConfigu
   const directory = dirname(pointer.manifestFile), limits: InspectionLimits = { deadline: Math.min(operation.deadline ?? Infinity, Date.now() + configuration.limits.timeoutMs), ...(operation.signal ? { signal: operation.signal } : {}) };
   inventoryBounded(limits); await noPending(directory);
   if (pointer.manifestFile !== join(directory, manifestName) || !configuration.roots.some(root => root.path === directory && root.components.join(',') === 'configuration')) throw new Error('Successor inspection must use its dedicated private captured root');
-  const manifest = await readManifest(directory, limits);
+  const manifest = await readManifest(directory, limits, configuration.limits);
   if (manifest.selection.directory !== directory || manifest.configurationDigest !== inventoryObjectDigest(configuration) || options.sourceRevision && options.sourceRevision !== manifest.authority.sourceRevision) throw new Error('Successor inspection differs from its current configuration or source release');
   const names = ['recovery.json', ...successorCore.map(service => `${service}.env`), ...manifest.authority.hosts.map(host => `${host.selection.service}.env`), ...manifest.authority.containers.map(container => `container-${container.service}.json`)];
   if (inventoryObjectDigest(names.map(name => join(directory, name)).sort()) !== inventoryObjectDigest(manifest.snapshots.map(file => file.path).sort()) || manifest.authority.hosts.length !== manifest.selection.hostSupervisors.length || inventoryObjectDigest(manifest.authority.roots.map(root => root.path).sort()) !== inventoryObjectDigest(configuration.roots.map(root => root.path).sort())) throw new Error('Successor inspection omits configured authority or durable roots');
-  await filesUnchanged([...manifest.snapshots, ...manifest.authority.sourceFiles], limits);
+  await filesUnchanged([...manifest.snapshots, ...manifest.authority.sourceFiles], limits, configuration.limits);
   await currentAuthority(manifest, limits, options.requireStopped === true);
-  await filesUnchanged([...manifest.snapshots, ...manifest.authority.sourceFiles], limits);
+  await filesUnchanged([...manifest.snapshots, ...manifest.authority.sourceFiles], limits, configuration.limits);
   await noPending(directory);
-  if (inventoryObjectDigest(await readManifest(directory, limits)) !== inventoryObjectDigest(manifest)) throw new Error('Successor inspection changed during validation');
+  if (inventoryObjectDigest(await readManifest(directory, limits, configuration.limits)) !== inventoryObjectDigest(manifest)) throw new Error('Successor inspection changed during validation');
 }
 
 export async function writeSuccessorInventory(raw: RecoveryContainerInventorySelection, mode: 'generate' | 'refresh', dependencies: SuccessorInventoryDependencies & { afterSnapshot?: (name: string) => Promise<void>; beforePublication?: () => Promise<void> } = {}, operation: RecoveryInspectionLimits = {}) {
@@ -79,7 +82,7 @@ export async function writeSuccessorInventory(raw: RecoveryContainerInventorySel
   const limits: InspectionLimits = { deadline: Math.min(operation.deadline ?? Infinity, Date.now() + input.limits.timeoutMs), ...(operation.signal ? { signal: operation.signal } : {}) }; inventoryBounded(limits);
   await privateInventoryDirectory(dirname(input.directory)); if (mode === 'generate') await mkdir(input.directory, { mode: 0o700 }); await privateInventoryDirectory(input.directory);
   return withRecoveryLocks([join(input.directory, 'inventory.lock')], async held => {
-    const prior = await absent(join(input.directory, manifestName)) ? undefined : await readManifest(input.directory, limits);
+    const prior = await absent(join(input.directory, manifestName)) ? undefined : await readManifest(input.directory, limits, input.limits);
     if (mode === 'generate' && prior) throw new Error('Successor inspection exists; use explicit refresh');
     const permitted = /^(?:inventory\.lock|refresh\.pending\.json|inspection\.json|recovery\.json|(?:api|runner|workflow|realtime|engineering|delivery)\.env|container-(?:api|runner|workflow|realtime|postgres|temporal)\.json)(?:\.pending-[a-f0-9-]{36})?$/;
     if ((await readdir(input.directory)).some(name => !permitted.test(name))) throw new Error('Successor inspection directory contains unrelated data');
@@ -90,8 +93,8 @@ export async function writeSuccessorInventory(raw: RecoveryContainerInventorySel
         if (!['ENOENT', 'ESRCH'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error;
         const retained = prior?.authority.hosts.find(host => inventoryObjectDigest(host.selection) === inventoryObjectDigest(selection) && inventoryObjectDigest(host.environment) === inventoryObjectDigest(environment));
         if (!retained || !prior) throw new Error('Stopped successor host has no prior exact process observation');
-        await filesUnchanged(prior.authority.sourceFiles, bounds);
-        const snapshot = prior.snapshots.find(file => file.path === join(input.directory, `${selection.service}.env`)); if (!snapshot) throw new Error('Retained successor host snapshot is missing'); await filesUnchanged([snapshot], bounds);
+        await filesUnchanged(prior.authority.sourceFiles, bounds, input.limits);
+        const snapshot = prior.snapshots.find(file => file.path === join(input.directory, `${selection.service}.env`)); if (!snapshot) throw new Error('Retained successor host snapshot is missing'); await filesUnchanged([snapshot], bounds, input.limits);
         const observed = parseInventoryEnvironment(await readInventoryFile(snapshot.path, bounds));
         if (inventoryObjectDigest(observed) !== inventoryObjectDigest(environment)) throw new Error('Stopped successor host environment differs from its actual prior observation');
         return { evidence: retained.evidence, environment: observed, sourceFiles: prior.authority.sourceFiles.filter(file => selection.environmentFiles.includes(file.path)) };
@@ -102,9 +105,9 @@ export async function writeSuccessorInventory(raw: RecoveryContainerInventorySel
     for (const [name, content] of Object.entries(prepared.files)) { held(); await replaceInventoryFile(join(input.directory, name), content); await dependencies.afterSnapshot?.(name); }
     const { inspection: _pointer, ...withoutPointer } = prepared.configuration; await validateBindings(RecoveryConfigurationSchema.parse(withoutPointer), limits);
     const manifest = inventoryParse(SuccessorInspectionManifestSchema, { version: 1, profile: 'linux-recovery-containers@1', inspectionId, observedAt: new Date().toISOString(), selection: input, configurationDigest: inventoryObjectDigest(prepared.configuration), snapshots: Object.entries(prepared.files).map(([name, content]) => ({ path: join(input.directory, name), digest: inventoryDigest(content) })), authority: prepared.authority }, 'successor inspection publication');
-    await filesUnchanged(manifest.authority.sourceFiles, limits); await currentAuthority(manifest, limits, false);
+    await filesUnchanged(manifest.authority.sourceFiles, limits, input.limits); await currentAuthority(manifest, limits, false);
     await dependencies.beforePublication?.(); // Deterministic fixture race boundary; never supplied by the CLI.
-    await filesUnchanged([...manifest.snapshots, ...manifest.authority.sourceFiles], limits);
+    await filesUnchanged([...manifest.snapshots, ...manifest.authority.sourceFiles], limits, input.limits);
     await createInstallationGuard(prepared.configuration.lifecycle!.binding).assertActive();
     const publication = JSON.stringify(manifest, null, 2) + '\n';
     if (Buffer.byteLength(publication) > Math.min(input.limits.maxBytes, 20_000_000)) throw new Error('Successor inspection manifest exceeds its bounded publication limit');

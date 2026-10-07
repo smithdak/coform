@@ -3,12 +3,13 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { inspectContainerActivation, observeContainerStart, prepareContainerRestart, readContainerActivationVerification, restartContainerActivation, stopContainerActivation, verifyContainerActivation } from './activation-container.js';
 import { readContainerExecutionHistory } from './activation-container-epochs.js';
+import { rehearseRealtimeRestart } from '../verification/realtime-restart-fixture.js';
 import type { assertNoOpenSourceFiles } from '../recovery/postgres.js';
 
 /** Composes with the actual restored topology fixture. No process/database
  * authority is replaced here; only the caller's documented /proc fixture
  * boundary is passed through. Domain assertions run after these restarts. */
-export async function verifyContainerRestartFixture(input: { launchDirectories: { api: string; runner: string; realtime: string; workflow: string }; inspectProcesses: typeof assertNoOpenSourceFiles }) {
+export async function verifyContainerRestartFixture(input: { launchDirectories: { api: string; runner: string; realtime: string; workflow: string }; inspectProcesses: typeof assertNoOpenSourceFiles; includeWorkers?: boolean; realtime?: Omit<Parameters<typeof rehearseRealtimeRestart>[0], 'restart'> }) {
   const options = () => ({ limits: { deadline: Date.now() + 120_000 }, inspectProcesses: input.inspectProcesses });
   async function ready(directory: string) {
     const deadline = Date.now() + 120_000;
@@ -19,8 +20,6 @@ export async function verifyContainerRestartFixture(input: { launchDirectories: 
   }
   const directory = input.launchDirectories.api, first = await readContainerActivationVerification(directory, options().limits);
   const initialBytes = await readFile(join(directory, 'CONTAINER-LAUNCHED.json'));
-  await assert.rejects(prepareContainerRestart({ directory: input.launchDirectories.runner, reviewer: 'fixture operator' }, options()), /separate verified/);
-  await assert.rejects(prepareContainerRestart({ directory: input.launchDirectories.workflow, reviewer: 'fixture operator' }, options()), /separate verified/);
   await stopContainerActivation(directory, options().limits);
   const attempts = await Promise.allSettled([prepareContainerRestart({ directory, reviewer: 'fixture operator' }, options()), prepareContainerRestart({ directory, reviewer: 'fixture operator' }, options())]);
   const accepted = attempts.filter((result): result is PromiseFulfilledResult<Awaited<ReturnType<typeof prepareContainerRestart>>> => result.status === 'fulfilled');
@@ -56,11 +55,22 @@ export async function verifyContainerRestartFixture(input: { launchDirectories: 
   await assert.rejects(restartContainerActivation({ directory, acceptedRestartDigest: review.digest }, options()), /Explicit acceptance/);
   assert.deepEqual(await readFile(join(directory, 'CONTAINER-LAUNCHED.json')), initialBytes, 'Original first-start truth is immutable');
   const history = await readContainerExecutionHistory(directory, first.planDigest, options().limits); assert.equal(history.epochs.length, 2); assert.equal(history.pending, undefined);
-  const realtime = input.launchDirectories.realtime, originalRealtime = await readContainerActivationVerification(realtime, options().limits);
-  await stopContainerActivation(realtime, options().limits);
-  const realtimePlan = await prepareContainerRestart({ directory: realtime, reviewer: 'fixture operator' }, options());
-  await restartContainerActivation({ directory: realtime, acceptedRestartDigest: realtimePlan.digest }, options());
-  const realtimeRestarted = await ready(realtime);
-  assert.equal(realtimeRestarted.containerId, originalRealtime.containerId); assert.notEqual(realtimeRestarted.startedAt, originalRealtime.startedAt);
+  async function ordinaryRestart(service: 'runner' | 'workflow' | 'realtime') {
+    const directory = input.launchDirectories[service], original = await readContainerActivationVerification(directory, options().limits);
+    const initial = await readFile(join(directory, 'CONTAINER-LAUNCHED.json'));
+    await stopContainerActivation(directory, options().limits);
+    const review = await prepareContainerRestart({ directory, reviewer: 'fixture operator' }, options());
+    assert.equal(review.service, service);
+    await restartContainerActivation({ directory, acceptedRestartDigest: review.digest }, options());
+    const restarted = await ready(directory);
+    assert.equal(restarted.containerId, original.containerId); assert.notEqual(restarted.startedAt, original.startedAt);
+    assert.equal(restarted.activeGenerationId, original.activeGenerationId); assert.equal(restarted.imageId, original.imageId);
+    assert.deepEqual(await readFile(join(directory, 'CONTAINER-LAUNCHED.json')), initial);
+    const current = await readContainerExecutionHistory(directory, original.planDigest, options().limits);
+    assert.equal(current.epochs.length, 1); assert.equal(current.pending, undefined); assert.equal(current.verification?.startedAt, restarted.startedAt);
+  }
+  if (input.includeWorkers) for (const service of ['runner', 'workflow'] as const) await ordinaryRestart(service);
+  if (input.realtime) await rehearseRealtimeRestart({ ...input.realtime, restart: () => ordinaryRestart('realtime') });
+  else await ordinaryRestart('realtime');
   assert.equal((await inspectContainerActivation(directory, options().limits)).state, 'running');
 }

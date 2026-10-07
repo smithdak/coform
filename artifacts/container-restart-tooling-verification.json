@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "recordedAt": "2026-10-07T23:59:52.397045+00:00",
+  "status": "passed-focused-checks",
+  "sourceEvidence": {
+    "kind": "post-run-frozen-file-manifest",
+    "fullImportedClosureCertified": false,
+    "files": [
+      {
+        "path": "scripts/release/activation-container-epochs.ts",
+        "sha256": "ab43a7a346c115c41906a15339047f4bf47fd0559b5cb1629d14941d82787238"
+      },
+      {
+        "path": "scripts/release/activation-container-epochs.test.ts",
+        "sha256": "aeb2c2b8e03320356f0e4bb40a0780233a8f28f4e1f78106523c3c8159d132b2"
+      },
+      {
+        "path": "scripts/release/activation-container-guards.test.ts",
+        "sha256": "fbce16145ad8c02702f1b50a65b2c5a3133798991a74abe932262964c7fabb1d"
+      },
+      {
+        "path": "scripts/recovery/inventory-successor-bounds.ts",
+        "sha256": "f63de2ad6818a1752d3fbf251d9aa15a5dd18f643d2ccd8e7cf1cba8458a2fb2"
+      },
+      {
+        "path": "scripts/recovery/inventory-successor-bounds.test.ts",
+        "sha256": "bae1065aaed202e2816275fa84b9113d87cdfa12e44bb111f767ca72b004d617"
+      },
+      {
+        "path": "scripts/recovery/inventory-successor-profile.ts",
+        "sha256": "a5e1ecc17e647c2ecf8bc91c0caaed2bbf9e89346b10667eaecf4b07f59a9aa5"
+      },
+      {
+        "path": "scripts/recovery/inventory-successor.ts",
+        "sha256": "d63d8cc3a2c94dd589107009dfa0c35e387efd15aa9cf609ccf07c67bf48bf89"
+      },
+      {
+        "path": "scripts/verification/installed-runtime-source.ts",
+        "sha256": "995bda7d91db80da592a50bedc4e376e93c9ea081e957c30b61792f8d7f97c6f"
+      },
+      {
+        "path": "scripts/verification/installed-runtime-source.test.ts",
+        "sha256": "f24e27360ab146a5175456e72620d5ae0247cbdfa1ef0e1b2d2c95f632770faa"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "profile": "actual Docker guarded history and immutable restart epochs",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 75752,
+      "command": "COFORM_CONTAINER_EPOCH_TEST=1 COFORM_CONTAINER_GUARD_PACKAGE=<verified-release> node --import tsx --test --test-concurrency=1 scripts/release/activation-container-epochs.test.ts scripts/release/activation-container-guards.test.ts"
+    },
+    {
+      "profile": "successor authority configured and absolute count/byte bounds",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 1280,
+      "command": "node --import tsx --test scripts/recovery/inventory-successor-bounds.test.ts"
+    },
+    {
+      "profile": "installed image runtime correspondence rejects source/dependency drift",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 211.24434,
+      "command": "node --import tsx --test scripts/verification/installed-runtime-source.test.ts"
+    }
+  ],
+  "typechecks": [
+    "scripts/tsconfig.release.json",
+    "scripts/tsconfig.recovery.json"
+  ],
+  "limits": [
+    "Focused checks only; final all-role installed-image restart/recovery remains pending.",
+    "Obsolete unused lifecycle proofs were removed after a Docker-history eviction exposed their inadequate stop-time anchor. Production exact-cursor proof remains unchanged.",
+    "Third historical combined rehearsal safely refused missing history while a concurrent fault suite deliberately evicted daemon events. Failed evidence and independent cleanup are retained separately.",
+    "No live provider, installed data or independent operator acceptance."
+  ]
+}

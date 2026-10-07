@@ -10,7 +10,7 @@ export const ContainerStartTimestampSchema = z.string().regex(/^\d{4}-\d{2}-\d{2
 export const ContainerExecutionSchema = z.strictObject({ version: z.literal(1), planDigest: hash, containerId: hash, startedAt: ContainerStartTimestampSchema, guardDigest: hash.optional() });
 export const ContainerVerificationSchema = z.strictObject({ version: z.literal(1), planDigest: hash, containerId: hash, imageId: z.string().regex(/^sha256:[a-f0-9]{64}$/), activationPlanDigest: hash, activeGenerationId: z.uuid(), service: z.enum(['api', 'runner', 'realtime', 'workflow']), startedAt: ContainerStartTimestampSchema, health: z.enum(['active-health-and-new-service-authority', 'bound-ready-event-and-new-service-authority']), scope: z.literal('core-container-launch; current-inventory-required-for-repeat-recovery') });
 const epochPayload = z.strictObject({
-  version: z.literal(1), epoch: z.number().int().min(1).max(64), planDigest: hash, containerId: hash, service: z.enum(['api', 'realtime']),
+  version: z.literal(1), epoch: z.number().int().min(1).max(64), planDigest: hash, containerId: hash, service: z.enum(['api', 'runner', 'realtime', 'workflow']),
   previousExecutionDigest: hash, previousVerificationDigest: hash, previousStartedAt: ContainerStartTimestampSchema, previousFinishedAt: ContainerStartTimestampSchema,
   stoppedStateDigest: hash, reviewer: z.string().trim().min(1).max(300),
   decision: z.literal('restart-exact-stopped-service; preserve-data-and-authority; no-worker-replay'),
@@ -102,41 +102,4 @@ export async function readContainerExecutionHistory(directory: string, planDiges
     }
   }
   return { initial, current, epochs, ...(verification ? { verification } : {}) };
-}
-
-export type ContainerLifecycleObservation = { createdAt: string; startedAt: string; events: { action: string; id: string; timeNano: string }[] };
-/** Docker retains only bounded history. Creation must still be present; missing
- * history is uncertainty, never evidence that another start did not happen. */
-export function proveContainerStartHistory(id: string, executions: string[], observation: ContainerLifecycleObservation) {
-  const events = observation.events;
-  if (events.length > 256 || !events.length || events.some(event => event.id !== id || !/^\d+$/.test(event.timeNano))) throw new Error('Container lifecycle observation is malformed or incomplete');
-  const lifecycle = events.filter(event => ['create', 'start', 'restart', 'destroy', 'pause', 'unpause'].includes(event.action));
-  if (lifecycle[0]?.action !== 'create' || lifecycle.filter(event => event.action === 'create').length !== 1 || lifecycle.some(event => !['create', 'start'].includes(event.action))) throw new Error('Container creation history is missing or contains an ambiguous external lifecycle effect');
-  if (events.some((event, index) => index > 0 && BigInt(event.timeNano) < BigInt(events[index - 1]!.timeNano))) throw new Error('Container lifecycle history is out of order');
-  const created = lifecycle[0], starts = lifecycle.filter(event => event.action === 'start');
-  if (starts.length !== executions.length || executions.at(-1) !== observation.startedAt || BigInt(created.timeNano) < timestampNanoseconds(observation.createdAt) || BigInt(created.timeNano) - timestampNanoseconds(observation.createdAt) > 30_000_000_000n) throw new Error('Container start history does not prove the exact accepted execution count');
-  for (let i = 0; i < starts.length; i++) {
-    const time = timestampNanoseconds(executions[i]!); const event = BigInt(starts[i]!.timeNano);
-    if (time < BigInt(created.timeNano) || event < time || event - time > 30_000_000_000n || i > 0 && time <= timestampNanoseconds(executions[i - 1]!)) throw new Error('Container start timestamps differ from retained engine history');
-  }
-  return { createdAt: observation.createdAt, createTimeNano: created.timeNano, startTimesNano: starts.map(event => event.timeNano), startedAt: observation.startedAt };
-}
-
-/** Later epochs already have a durable reviewed stopped state. Its die event
- * anchors a complete interval; the engine need not retain the original create
- * event forever. An omitted anchor or extra manual start remains ambiguous. */
-export function proveContainerRestartHistory(id: string, previous: { startedAt: string; finishedAt: string }, observation: ContainerLifecycleObservation, acceptedAt: string) {
-  const stopped = timestampNanoseconds(previous.finishedAt), events = observation.events;
-  if (!events.length || events.length > 256 || events.some(event => event.id !== id || !/^\d+$/.test(event.timeNano)) || events.some((event, index) => index > 0 && BigInt(event.timeNano) < BigInt(events[index - 1]!.timeNano))) throw new Error('Container restart history is malformed or incomplete');
-  const lifecycle = events.filter(event => ['create', 'start', 'die', 'restart', 'destroy', 'pause', 'unpause'].includes(event.action));
-  const changed = observation.startedAt !== previous.startedAt;
-  const actions = lifecycle.map(event => event.action).join(',');
-  if (changed ? actions !== 'die,start' && actions !== 'die,start,die' : actions !== 'die') throw new Error('Container restart interval has missing or extra lifecycle effects');
-  const anchor = BigInt(lifecycle[0]!.timeNano);
-  if (stopped <= timestampNanoseconds(previous.startedAt) || stopped > timestampNanoseconds(acceptedAt) || anchor < stopped || anchor - stopped > 30_000_000_000n) throw new Error('Container prior stopped-state anchor is no longer retained');
-  if (changed) {
-    const current = timestampNanoseconds(observation.startedAt), observed = BigInt(lifecycle[1]!.timeNano);
-    if (current <= stopped || observed < current || observed - current > 30_000_000_000n || current < timestampNanoseconds(acceptedAt)) throw new Error('Container restart differs from the accepted execution window');
-  }
-  return { anchorFinishedAt: previous.finishedAt, lifecycleTimesNano: lifecycle.slice(0, 2).map(event => event.timeNano), startedAt: observation.startedAt };
 }

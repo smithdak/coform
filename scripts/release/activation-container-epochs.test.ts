@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { promisify } from 'node:util';
-import { ContainerRestartPlanSchema, containerEpochPath, proveContainerStartHistory, proveContainerRestartHistory, readContainerExecutionHistory, timestampNanoseconds } from './activation-container-epochs.js';
+import { ContainerRestartPlanSchema, containerEpochPath, readContainerExecutionHistory, timestampNanoseconds } from './activation-container-epochs.js';
 import { digest } from './common.js';
 import { writeUpgradeRecord } from './upgrade-record.js';
 import { ContainerStartGuardSchema, guardPath, proveGuardedContainerStart } from './activation-container-guards.js';
@@ -49,8 +46,27 @@ test('pending and observed restart epochs cannot reuse prior readiness, and veri
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
-test('restart chain refuses gaps, unsupported workers, stale readiness and mismatched accepted windows', async () => {
-  assert.throws(() => plan({ service: 'runner' })); assert.throws(() => plan({ epoch: 65 }));
+test('runner and workflow epochs preserve their service and cannot borrow another role readiness', async () => {
+  for (const service of ['runner', 'workflow'] as const) {
+    const directory = await mkdtemp(join(tmpdir(), `coform-${service}-epochs-`));
+    try {
+      const original = { ...verification, service, health: service === 'runner' ? 'active-health-and-new-service-authority' : 'bound-ready-event-and-new-service-authority' };
+      await writeUpgradeRecord(join(directory, 'CONTAINER-LAUNCHED.json'), execution);
+      await writeUpgradeRecord(join(directory, 'CONTAINER-VERIFIED.json'), original);
+      const epoch = plan({ service, previousVerificationDigest: digest(original) });
+      await writeUpgradeRecord(containerEpochPath(directory, 1, 'PLAN'), epoch);
+      const pending = await readContainerExecutionHistory(directory, planDigest, limits());
+      assert.equal(pending.pending?.plan.service, service); assert.equal(pending.verification, undefined);
+      await rm(containerEpochPath(directory, 1, 'PLAN'));
+      const other = service === 'runner' ? 'workflow' : 'runner';
+      await writeUpgradeRecord(containerEpochPath(directory, 1, 'PLAN'), plan({ service: other, previousVerificationDigest: digest(original) }));
+      await assert.rejects(readContainerExecutionHistory(directory, planDigest, limits()), /forks or changes/);
+    } finally { await rm(directory, { recursive: true, force: true }); }
+  }
+});
+
+test('restart chain refuses gaps, unsupported services, stale readiness and mismatched accepted windows', async () => {
+  assert.throws(() => plan({ service: 'harness' })); assert.throws(() => plan({ epoch: 65 }));
   const directory = await mkdtemp(join(tmpdir(), 'coform-container-epochs-'));
   try {
     await writeUpgradeRecord(join(directory, 'CONTAINER-LAUNCHED.json'), execution); await writeUpgradeRecord(join(directory, 'CONTAINER-VERIFIED.json'), verification);
@@ -71,21 +87,10 @@ test('restart chain refuses gaps, unsupported workers, stale readiness and misma
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
-test('complete lifecycle proof preserves nanoseconds and refuses missing creation, extra starts and unrelated events', () => {
-  const createdAt = '2026-10-07T01:00:00.123456789Z', create = timestampNanoseconds(createdAt) + 1_000_000n;
-  const event = (action: string, timeNano: bigint) => ({ action, id, timeNano: timeNano.toString() });
-  const events = [event('create', create), event('start', timestampNanoseconds(first) + 1_000_000n), event('die', timestampNanoseconds(first) + 2_000_000n), event('start', timestampNanoseconds(next) + 1_000_000n)];
+test('execution timestamps preserve nanoseconds without millisecond rounding', () => {
   assert.equal(timestampNanoseconds(first) % 1_000_000_000n, 123456789n);
-  assert.equal(proveContainerStartHistory(id, [first, next], { createdAt, startedAt: next, events }).startTimesNano.length, 2);
-  assert.throws(() => proveContainerStartHistory(id, [first, next], { createdAt, startedAt: next, events: events.slice(1) }), /creation history/);
-  assert.throws(() => proveContainerStartHistory(id, [next], { createdAt, startedAt: next, events }), /execution count/);
-  assert.throws(() => proveContainerStartHistory(id, [first, next], { createdAt, startedAt: next, events: [...events, event('restart', timestampNanoseconds(next) + 2_000_000n)] }), /ambiguous/);
-  assert.throws(() => proveContainerStartHistory(id, [first, next], { createdAt, startedAt: next, events: events.map(value => ({ ...value, id: 'f'.repeat(64) })) }), /malformed/);
-  const finishedAt = '2026-10-07T01:02:30Z', acceptedAt = '2026-10-07T01:03:00Z';
-  const stoppedEvents = [event('die', timestampNanoseconds(finishedAt) + 1n), event('start', timestampNanoseconds(next) + 1n)];
-  const proof = proveContainerRestartHistory(id, { startedAt: first, finishedAt }, { createdAt, startedAt: next, events: stoppedEvents }, acceptedAt);
-  const later = proveContainerRestartHistory(id, { startedAt: first, finishedAt }, { createdAt, startedAt: next, events: [...stoppedEvents, event('die', timestampNanoseconds(next) + 100n)] }, acceptedAt);
-  assert.deepEqual(later, proof, 'Later process exit cannot change an already published observation of the same start');
+  assert.equal(timestampNanoseconds('2026-10-07T01:02:03.123456790Z') - timestampNanoseconds(first), 1n);
+  assert.throws(() => timestampNanoseconds('0001-01-01T00:00:00Z'));
 });
 
 test('legacy first-launch receipts cannot adopt a later unguarded observation', async () => {
@@ -112,34 +117,4 @@ test('guard-backed first-launch receipts require their exact immutable observati
     await writeUpgradeRecord(join(directory, 'CONTAINER-OBSERVED.json'), { version: 1, planDigest, containerId: id, proof });
     assert.equal((await readContainerExecutionHistory(directory, planDigest, limits())).initial.startedAt, next);
   } finally { await rm(directory, { recursive: true, force: true }); }
-});
-
-test('actual Docker event history distinguishes one lost response from an intervening manual restart', { skip: process.env['COFORM_CONTAINER_EPOCH_TEST'] !== '1', timeout: 45_000 }, async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'coform-container-events-')), name = 'coform-container-events-' + randomUUID();
-  const execute = promisify(execFile), docker = (...args: string[]) => execute('docker', ['--host', 'unix:///var/run/docker.sock', '--config', directory, ...args], { timeout: 20_000, maxBuffer: 1_000_000 });
-  let containerId: string | undefined;
-  try {
-    containerId = (await docker('create', '--pull', 'never', '--name', name, 'node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e', 'node', '-e', 'setInterval(() => {}, 1000)')).stdout.trim();
-    await docker('start', containerId);
-    async function observe() {
-      const actual = JSON.parse((await docker('inspect', containerId!)).stdout)[0] as { Created: string; State: { StartedAt: string } };
-      const text = (await docker('events', '--since', actual.Created, '--until', new Date().toISOString(), '--filter', 'type=container', `--filter`, `container=${containerId}`, '--format', '{{.Action}}\t{{.Actor.ID}}\t{{.TimeNano}}')).stdout;
-      const events = text.trim().split('\n').map(line => { const [action, id, timeNano] = line.split('\t'); return { action: action!, id: id!, timeNano: timeNano! }; });
-      return { createdAt: actual.Created, startedAt: actual.State.StartedAt, events };
-    }
-    const first = await observe(); proveContainerStartHistory(containerId, [first.startedAt], first);
-    await docker('stop', '--time', '1', containerId);
-    const stoppedAt = JSON.parse((await docker('inspect', containerId)).stdout)[0].State.FinishedAt as string;
-    const acceptedAt = new Date().toISOString();
-    await docker('start', containerId);
-    const second = await observe(); assert.notEqual(first.startedAt, second.startedAt);
-    assert.throws(() => proveContainerStartHistory(containerId!, [second.startedAt], second), /execution count/);
-    proveContainerStartHistory(containerId, [first.startedAt, second.startedAt], second);
-    const interval = { ...second, events: second.events.filter(event => BigInt(event.timeNano) >= timestampNanoseconds(stoppedAt)) };
-    proveContainerRestartHistory(containerId, { startedAt: first.startedAt, finishedAt: stoppedAt }, interval, acceptedAt);
-    assert.throws(() => proveContainerRestartHistory(containerId!, { startedAt: first.startedAt, finishedAt: stoppedAt }, { ...interval, events: interval.events.filter(event => event.action !== 'die') }, acceptedAt), /missing or extra/);
-    await docker('stop', '--time', '1', containerId); await docker('start', containerId);
-    const third = await observe(), thirdInterval = { ...third, events: third.events.filter(event => BigInt(event.timeNano) >= timestampNanoseconds(stoppedAt)) };
-    assert.throws(() => proveContainerRestartHistory(containerId!, { startedAt: first.startedAt, finishedAt: stoppedAt }, thirdInterval, acceptedAt), /missing or extra/);
-  } finally { if (containerId) await docker('rm', '--force', containerId); await rm(directory, { recursive: true, force: true }); }
 });

@@ -30,6 +30,8 @@ import { ReleaseImageReceiptSchema } from './image.js';
 import { checkpointUpgrade, type UpgradeOperationOptions } from './upgrade-checkpoint.js';
 import { certifyOriginalReleaseRestore, startUpgradeCandidate, stopUpgradeCandidate } from './upgrade-candidate.js';
 import { prepareUpgradePlan } from './upgrade-plan.js';
+import { ReleaseManifestSchema } from './package.js';
+import { assertInstalledRuntimeSources } from '../verification/installed-runtime-source.js';
 import { optionalRecoveryWorkers } from '../verification/optional-recovery-workers.js';
 
 const require = createRequire(new URL('../../packages/persistence/package.json', import.meta.url));
@@ -40,6 +42,7 @@ const execute = promisify(execFile);
 const originalPackage = process.env['COFORM_UPGRADE_CURRENT_PACKAGE'], candidatePackage = process.env['COFORM_UPGRADE_CANDIDATE_PACKAGE'];
 const includeOptionalWorkers = process.env['COFORM_OPTIONAL_RECOVERY_WORKERS'] === '1';
 const includeContainerRestarts = process.env['COFORM_CONTAINER_RESTART_TEST'] === '1';
+const includeWorkerRestarts = process.env['COFORM_WORKER_CONTAINER_RESTART_TEST'] === '1';
 async function freePort() { const server = createServer(); await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve)); const value = server.address(); assert.ok(value && typeof value !== 'string'); await new Promise<void>(resolve => server.close(() => resolve())); return value.port; }
 async function eventually(action: () => Promise<boolean>, milliseconds = 30_000) { const deadline = Date.now() + milliseconds; while (Date.now() < deadline) { if (await action().catch(() => false)) return; await new Promise(resolve => setTimeout(resolve, 100)); } throw new Error('Disposable successor fixture readiness deadline expired'); }
 
@@ -47,8 +50,12 @@ async function eventually(action: () => Promise<boolean>, milliseconds = 30_000)
  * activation. Only foreign-host /proc visibility is injected. Host networking
  * preserves the compiler's exact loopback endpoints; no authority is rewritten
  * to make a Docker deployment appear equivalent to its reviewed host config. */
-test(includeOptionalWorkers ? 'actual engineering and delivery supervisors survive reviewed successor activation and a second complete archive without dispatch' : 'an interrupted image upgrade restores the original release into verified successor services and a fresh backup without replay', { skip: !originalPackage || !candidatePackage || process.getuid?.() !== 1000 || process.getgid?.() !== 1000, timeout: includeContainerRestarts ? 1_500_000 : 900_000 }, async () => {
-  const originalManifest = JSON.parse(await readFile(join(originalPackage!, 'SOURCE-MANIFEST.json'), 'utf8')) as { revision: string };
+test(includeOptionalWorkers ? 'actual engineering and delivery supervisors survive reviewed successor activation and a second complete archive without dispatch' : 'an interrupted image upgrade restores the original release into verified successor services and a fresh backup without replay', { skip: !originalPackage || !candidatePackage || process.getuid?.() !== 1000 || process.getgid?.() !== 1000, timeout: includeWorkerRestarts ? 1_800_000 : includeContainerRestarts ? 1_500_000 : 900_000 }, async () => {
+  const originalManifest = ReleaseManifestSchema.parse(JSON.parse(await readFile(join(originalPackage!, 'SOURCE-MANIFEST.json'), 'utf8')));
+  if (includeWorkerRestarts) {
+    assert.ok(includeContainerRestarts, 'Worker and realtime journeys extend the container restart fixture');
+    await assertInstalledRuntimeSources(originalManifest);
+  }
   const originalReceipt = ReleaseImageReceiptSchema.parse(JSON.parse(await readFile(join(originalPackage!, 'IMAGE-RECEIPT.json'), 'utf8')));
   const nextManifest = JSON.parse(await readFile(join(candidatePackage!, 'SOURCE-MANIFEST.json'), 'utf8')) as { revision: string };
   const fixture = await inventoryFixture(), project = 'coform_successor_' + randomUUID().replaceAll('-', '').slice(0, 12);
@@ -194,7 +201,24 @@ test(includeOptionalWorkers ? 'actual engineering and delivery supervisors survi
       await eventually(async () => { await verifyContainerActivation(directory, launchOptions().limits); return true; });
       childLaunches.push({ directory, digest: childPlan.digest });
     }
-    if (includeContainerRestarts) await verifyContainerRestartFixture({ launchDirectories, inspectProcesses: async () => {} });
+    if (includeContainerRestarts) {
+      if (includeWorkerRestarts) {
+        database = await createDatabase({ url: prepared.plan.replacementDatabaseUrl });
+        assert.equal((await database.query('SELECT * FROM sessions')).length, 0, 'Activation revoked every original session before new fixture sessions are issued');
+        const authorized = randomUUID(), revoked = randomUUID(), tokens = [authorized, revoked].map(value => createHash('sha256').update(value).digest('hex'));
+        try {
+          for (const [index, actor] of ['human-alex', 'human-jordan'].entries()) await database.query("INSERT INTO sessions(token_hash,actor_id,expires_at) VALUES ($1,$2,clock_timestamp()+interval '1 hour')", [tokens[index], actor]);
+          const origin = fixture.environments['api']!['WEB_ORIGIN']!;
+          const created = await fetch(`${endpoints.api}/api/engagements/${work.scope.engagementId}/documents`, { method: 'POST', headers: { Cookie: `coform_session=${authorized}`, Origin: origin, 'Content-Type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify({ title: 'Installed restart evidence', content: '<p>Retained before reviewed restart.</p>' }), signal: AbortSignal.timeout(5000) });
+          assert.equal(created.status, 201); const documentId = (await created.json() as { document: { id: string } }).document.id;
+          await verifyContainerRestartFixture({ launchDirectories, inspectProcesses: async () => {}, includeWorkers: true, realtime: { apiUrl: endpoints.api, websocketUrl: endpoints.realtime.replace(/^http:/, 'ws:') + '/collaboration', origin, documentId, authorizedCookie: `coform_session=${authorized}`, revokedCookie: `coform_session=${revoked}` } });
+        } finally {
+          for (const hash of tokens) await database.query('DELETE FROM sessions WHERE token_hash=$1', [hash]);
+          await database.close(); database = undefined;
+        }
+        progress('all-core-restarts-and-realtime-reconnect-verified');
+      } else await verifyContainerRestartFixture({ launchDirectories, inspectProcesses: async () => {} });
+    }
     assert.equal((await fetch(endpoints.api + '/')).status, 200);
     assert.equal((await fetch(endpoints.api + '/api/bootstrap', { headers: { cookie: `coform_session=${oldSession}` } })).status, 401);
     const dispatcherPath = `/api/internal/dispatchers/${prepared.plan.configuration.dispatcher.consumerId}`;
