@@ -34,6 +34,10 @@
     "installation-setup.test.ts",
     "start-delivery-worker.ts",
     "setup-team.ts",
-    "setup-team.test.ts"
+    "setup-team.test.ts",
+    "verify-scheduling.ts",
+    "verify-scheduling-provider.ts",
+    "verify-scheduling-runner.ts",
+    "verify-scheduling-temporal.ts"
   ]
 }

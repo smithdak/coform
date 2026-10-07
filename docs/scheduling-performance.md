@@ -1,0 +1,36 @@
+# Concurrent agent scheduling rehearsal
+
+Run `TEST_DATABASE_URL=<disposable-local-postgres-url> pnpm verify:scheduling` from the repository root. The database must be local PostgreSQL and dedicated to verification. The command creates and removes a unique schema; it does not read `.env`, installed team records, or live account configuration. Set `COFORM_SCHEDULING_REPORT` to select the JSON report path; the default is `artifacts/release-scheduling-report.json`.
+
+The rehearsal requires Linux, the existing workspace dependencies, a local Docker daemon at `/var/run/docker.sock`, at least 500 MB of free temporary storage, and the locally available pinned Temporal image declared in `scripts/verify-scheduling-temporal.ts`. It uses `--pull never`. Its fresh Temporal container has a private temporary filesystem, a loopback-only dynamic port, a one-CPU limit, and a 512 MB memory limit. Cleanup addresses only the invocation's random container identity, schema, temporary directories, and child processes.
+
+## Declared workload and limits
+
+Four synthetic engagements contain eight human-reviewed delegation mandates, each with four explicitly started document specialist children. Twenty-four children in two healthy engagements are initially eligible. Four children depend on a simulated GitHub Markdown source that initially returns an outage. A separate four-child engagement has one invocation interrupted after the provider begins; its charge remains unknown and prevents further paid admission in that engagement.
+
+Two real dispatcher coordinator replicas consume the PostgreSQL outbox. One real Temporal worker runs the production workflow with two activity slots; an explicit transport pool sends execution to two real, single-slot runner subprocesses. The installed AI SDK and document runtime use an injected model transport with fixed 80/160/240 ms delays and structured discovery output. The interruption target delays 30 seconds so the harness can kill its process after receiving the invocation-start signal. No provider account or internet GitHub request is used.
+
+Limits are declared before measurement: 15 seconds to first consider every queued child, 120 seconds for every initially eligible child to reach independent review, 60 seconds for all source-dependent children after source access returns, and 180 seconds for the measured workload. The complete setup/execution lifetime is bounded at five minutes. Work that lacks current source access or a reconciled monetary allowance is excluded from the eligible completion denominator and remains visible in the trace.
+
+Each leaf reserves 50 currency minor units, 120 seconds, and one generation. Each mandate caps its four children at 200 minor units, 480 seconds, four generations, and one simultaneous execution. Healthy engagements permit two simultaneous reservations; the interrupted engagement permits one. Every cap is checked against all retained accounting transitions, including intermediate parent allocation usage. Successful synthetic invocations report unknown provider cost through the real runtime; the synthetic operator later submits an explicit three-minor-unit billing receipt through the public API. The interrupted invocation keeps its unknown 50-minor-unit hold. A reservation allowance is not a measured provider bill or elapsed runtime.
+
+## What the report proves
+
+The report retains source hashes, Node and SDK versions, the pinned Temporal image, declared limits, actual HTTP outcomes, queue consideration order, Temporal workflow history summaries, provider invocation timestamps, all budget transitions, final reservations, and parent allocation histories. It requires two simultaneously active healthy provider invocations, so a populated queue alone does not count as concurrent execution.
+
+The assertions cover:
+
+- Durable oldest-due consideration across the 25-row poll boundary, including an unavailable-source engagement placed first; both healthy engagements make progress before that source recovers.
+- Concurrent admission under parent and engagement caps, and independent progress while another engagement retains unknown money.
+- Duplicate and obsolete outbox payloads resolved against current API metadata; an older observation cannot remove a newer pending generation.
+- Duplicate concurrent dispatch requests returning the same receipt without a second provider invocation.
+- A killed process after provider start remaining uncertain across runner restart. An explicit operator stop fences the work and retains its monetary hold.
+- A killed process after its checkpoint commits but before the execution response returning. A fresh runner observes the retained terminal result without calling the provider again.
+
+Admission refusal while capacity is occupied remains a normal, classified outcome. If another invocation makes money unknown between admission and dispatch, a proven unused reservation can be released; a synthetic human explicitly retries that child and the report records this intervention. The rehearsal does not silently treat an explicit retry as automatic scheduling progress.
+
+These are bounded development-host evidence, not a global FIFO execution/completion guarantee or a production SLA. Temporal retry timing and real provider latency can change execution order. The profile does not certify live model output quality, account billing reconciliation, external webhooks, deployment-host capacity, or browser rendering performance. Repeat it with the supported deployment profile alongside the separate HTTP and browser profiles before accepting the release capacity gate.
+
+## Recorded development-host result
+
+The October 7, 2026 report passed all 21 assertions in 72.3 seconds. Every queued child received its first consideration within 1.17 seconds. The healthy engagement completion maxima were 28.3 and 43.5 seconds; all four source-dependent children completed within 28.7 seconds after access returned. Healthy provider concurrency reached two, each parent allocation peaked at one, and healthy engagement reservations peaked at two. The report retains 123 accounting transitions and 29 invocations: 28 completed children and one interrupted invocation with an unknown 50-minor-unit hold. This run required no explicit retry after a proven unused reservation. Both injected process interruptions recovered as specified, and owned resource cleanup passed. The source hashes and environment details in the JSON identify the exact measured tree; a later source change requires a new run.
