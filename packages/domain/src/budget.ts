@@ -40,7 +40,7 @@ export function reserveBudget(budget: Budget, input: ReservationInput): BudgetTr
   invariant(nonnegativeInteger(input.costMinor) && Number.isSafeInteger(input.runtimeSeconds) && validRuntime,
     'BUDGET_EXHAUSTED', 'Reservations require nonnegative cost and a bounded runtime allowance (harness 30–3600 seconds; other execution 1–120 seconds)');
   invariant(input.moneyApplies || input.costMinor === 0, 'BUDGET_EXHAUSTED', 'Local execution cannot reserve provider money');
-  const generationUnits = ['document', 'engineering', 'delivery-build', 'harness'].includes(input.executionKind) ? 1 : 0;
+  const generationUnits = ['document', 'participation', 'engineering', 'delivery-build', 'harness'].includes(input.executionKind) ? 1 : 0;
   if (input.moneyApplies) {
     invariant(!budget.unknownUsage, 'BUDGET_EXHAUSTED', 'Reconcile unreported usage before reserving additional spend');
     invariant(budget.observedMinor + budget.reservedMinor + input.costMinor <= budget.limitMinor,

@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import { resolve } from 'node:path';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { serve } from '@hono/node-server';
 import { createApp } from '../apps/api/src/app.js';
 import type { OidcFetch } from '../apps/api/src/auth.js';
 import { createDatabase, listEntities } from '../packages/persistence/src/index.js';
+import { createParticipationApi, createParticipationExecutor, runParticipationLoop } from '../apps/runner/src/participation.js';
+import { RunJournal } from '../apps/runner/src/journal.js';
 
 // Explicit isolated browser fixture: no environment file, seed users, access
 // tokens, installed database, provider account, or external network is used.
@@ -44,7 +48,12 @@ const transport: OidcFetch = async (url, init) => {
   return Response.json({ token_type: 'Bearer', access_token: 'discarded-fixture-access-token', id_token: `${unsigned}.${signature}`, expires_in: 300 });
 };
 const database = await createDatabase({});
-const app = await createApp({ database, sessionTokens: {}, webOrigin: origin, secureCookies: false, oidc: config, oidcFetch: transport, webDistDir: resolve('apps/web/dist') });
+const sharedReplies = process.env['COFORM_ONBOARDING_WITH_PARTICIPATION'] === 'true';
+const serviceToken = 'isolated-onboarding-participation-service';
+let providerInvocations = 0;
+const directory = sharedReplies ? await mkdtemp(`${tmpdir()}/coform-onboarding-participation-`) : undefined;
+const shutdown = new AbortController();
+const app = await createApp({ database, sessionTokens: {}, webOrigin: origin, secureCookies: false, oidc: config, oidcFetch: transport, webDistDir: resolve('apps/web/dist'), ...(sharedReplies ? { serviceToken, providersConfigured: true, executionLimits: { limitMinor: 1000, providerReservationMinor: 50 } } : {}) });
 // These controls live only in this executable's loopback server, outside the
 // product router. A Playwright request supplies the selected synthetic identity.
 const server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
@@ -53,7 +62,9 @@ const server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
   if (request.headers.get('x-coform-onboarding-fixture') !== 'isolated-browser-check') return new Response('Fixture control required', { status: 403 });
   if (path === '/__fixture__/reset' && request.method === 'POST') {
     await database.query('TRUNCATE entities,sessions,outbox,command_receipts,identities,invitations,login_transactions RESTART IDENTITY');
-    codes.clear(); exchanges = 0;
+    codes.clear(); exchanges = 0; providerInvocations = 0;
+    // The internal service identity is installation infrastructure, not a seed user.
+    if (sharedReplies) await import('../packages/persistence/src/index.js').then(({ putEntity }) => putEntity(database, 'actor', { id: 'service-worker', kind: 'service', name: 'Synthetic reply worker', role: 'Isolated browser fixture service', availability: 'active' }));
     return Response.json({ reset: true });
   }
   if (path === '/__fixture__/identity' && request.method === 'POST') {
@@ -71,15 +82,26 @@ const server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
     const callback = new URL(config.redirectUri); callback.search = new URLSearchParams({ code, state }).toString();
     return Response.json({ callback: callback.href });
   }
-  if (path === '/__fixture__/state' && request.method === 'GET') return Response.json({ actors: (await listEntities(database, 'actor')).length, engagements: (await listEntities(database, 'engagement')).length, memberships: await listEntities(database, 'membership'), identities: (await database.query('SELECT actor_id FROM identities')).length, exchanges });
+  if (path === '/__fixture__/state' && request.method === 'GET') return Response.json({ actors: (await listEntities<{ kind: string }>(database, 'actor')).filter(actor => actor.kind !== 'service').length, engagements: (await listEntities(database, 'engagement')).length, memberships: await listEntities(database, 'membership'), identities: (await database.query('SELECT actor_id FROM identities')).length, exchanges, providerInvocations });
   return new Response('Not found', { status: 404 });
 } });
+let participationLoop: Promise<void> | undefined;
+if (sharedReplies && directory) {
+  const api = createParticipationApi({ url: origin, token: serviceToken });
+  const workerId = `fixture-${randomUUID()}`;
+  const executor = createParticipationExecutor({ api, workerId, journal: new RunJournal(directory), signal: shutdown.signal, runtime: { async respond(input, signal) {
+    signal.throwIfAborted(); providerInvocations++;
+    return { body: `${input.context.agent.name}: compare discoverability, keyboard navigation, and narrow-screen behavior. Record the chosen approach and test its acceptance criteria before implementation. This is a synthetic browser-fixture response; no provider account was called.`, runtime: 'synthetic-browser-fixture', usage: { inputTokens: 100, outputTokens: 40, costMinor: null } };
+  } } });
+  server.once('listening', () => { participationLoop = runParticipationLoop({ api, executor, workerId, signal: shutdown.signal, available: () => executor.activeCount === 0, onError: () => {}, pollMs: 100 }); });
+}
 let closing: Promise<void> | undefined;
 function close() {
   return closing ??= (async () => {
+    shutdown.abort(new Error('Isolated fixture closing')); await participationLoop;
     const stopped = new Promise<void>((resolveClose, reject) => server.close(error => error ? reject(error) : resolveClose()));
     if ('closeAllConnections' in server) server.closeAllConnections();
-    await stopped; await database.close();
+    await stopped; await database.close(); if (directory) await rm(directory, { recursive: true, force: true });
   })();
 }
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => { void close().then(() => process.exit(0), error => { console.error(error); process.exit(1); }); });

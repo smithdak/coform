@@ -1,0 +1,13 @@
+.participation-settings { margin-block: 24px; }
+.participation-settings > p { margin-block: 12px; line-height: 1.6; }
+.participation-policy { display: grid; gap: 10px; border-top: 1px solid var(--line); margin-top: 16px; padding-block: 16px; }
+.participation-policy h5 { margin: 0; font: inherit; font-weight: 600; }
+.participation-policy label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.participation-policy input[type="checkbox"] { width: auto; margin: 0; }
+.participation-policy .button { justify-self: start; min-height: 44px; }
+.shared-reply-status { border-bottom: 1px solid var(--line); padding: 8px 16px; font-size: var(--text-ui); line-height: 1.5; background: var(--surface-subtle); }
+.shared-reply-status > div { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-block: 8px; }
+.shared-reply-status p { overflow-wrap: anywhere; }
+.shared-reply-status p > span { display: block; color: var(--muted); }
+.shared-reply-status .button { min-height: 44px; flex-shrink: 0; }
+@media (max-width: 760px) { .shared-reply-status > div { flex-direction: column; } .participation-settings select { font-size: 16px; } }

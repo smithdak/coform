@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Current status](implementation-status.md)
 
-Document preparation, engineering, and local delivery share a persisted engagement account. The account reserves runtime, attempt allowance, and a slot before execution. First dispatch permanently charges the whole runtime allowance. Completion releases its slot; it does not refund dispatched time or an attempt. The workspace labels this **charged runtime allowance**, because it is a conservative allowance rather than a measured duration.
+Document preparation, shared agent replies, engineering, and local delivery share a persisted engagement account. The account reserves runtime, attempt allowance, and a slot before execution. First dispatch permanently charges the whole runtime allowance. Completion releases its slot; it does not refund dispatched time or an attempt. The workspace labels this **charged runtime allowance**, because it is a conservative allowance rather than a measured duration.
 
 ## Allowance at a glance
 
@@ -11,6 +11,7 @@ The initial private profile allows 3,600 seconds, 20 execution attempts, and two
 | Operation | Runtime reserved | Attempt units | Shared slot |
 | :--- | ---: | ---: | :--- |
 | Document preparation, engineering, or build | 120 seconds | 1 | Required |
+| Shared agent reply | 60 seconds | 1 | Required |
 | Development integration, staging release, or reconciliation observation | 30 seconds | 0 | Required |
 
  The engineering → build → integration → staging path charges 300 seconds and two attempts. An admitted queue entry holds capacity and reserved allowance; it consumes no charged runtime until dispatch. An undispatched reservation expires after ten minutes. Different workers and service restarts use the same account.
@@ -29,7 +30,7 @@ The **Execution allowance** panel shows charged and reserved allowance, remainin
 
 ## Set a policy without resetting usage
 
-`COFORM_EXECUTION_LIMITS` is an optional API configuration object. Its initial account defaults accept `runtimeLimitSeconds`, `generationLimit`, `concurrencyLimit`, `currency`, and `limitMinor`. A separate positive `providerReservationMinor` configures the potential provider charge held for each document dispatch. Monetary values use integer minor units of the configured currency. No prices or potential-charge estimates are supplied by Coform.
+`COFORM_EXECUTION_LIMITS` is an optional API configuration object. Its initial account defaults accept `runtimeLimitSeconds`, `generationLimit`, `concurrencyLimit`, `currency`, and `limitMinor`. A separate positive `providerReservationMinor` configures the potential provider charge held for each document or shared-response dispatch. Monetary values use integer minor units of the configured currency. No prices or potential-charge estimates are supplied by Coform.
 
 Existing accounts retain their policy and counters after environment edits or restarts. An installation administrator can update their limits with `PUT /api/engagements/:id/budget/policy`. The request binds the current account revision and cannot erase recorded usage or lower limits beneath existing charged/reserved allowance.
 

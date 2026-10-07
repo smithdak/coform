@@ -6,6 +6,7 @@ import type { Actor, Channel, MessageRevision, WorkItem } from '@coform/contract
 import { api, errorMessage, type EngagementData, type MessageData } from './api';
 import { Avatar, EmptyState, ErrorNotice, Loading, StatusBadge } from './components';
 import { Composer, MessageBody } from './conversation-components';
+import { SharedReplyStatus } from './Participation';
 
 interface ConversationProps {
   channel: Channel;
@@ -94,7 +95,7 @@ export function Conversation({ channel, data, actor, onCreateWork, onSelectWork,
     });
     return () => cancelAnimationFrame(frame);
   }, [openThread, messages.data, synchronizeLayout]);
-  const refreshAfterSend = async () => { await queryClient.invalidateQueries({ queryKey: ['messages', channel.id] }, { throwOnError: true }); };
+  const refreshAfterSend = async () => { await Promise.all([queryClient.invalidateQueries({ queryKey: ['messages', channel.id] }, { throwOnError: true }), queryClient.invalidateQueries({ queryKey: ['participation', channel.id] })]); };
   const onSent = async () => { await refreshAfterSend(); jumpToLatest(); };
 
   return <div className="conversation">
@@ -113,7 +114,7 @@ export function Conversation({ channel, data, actor, onCreateWork, onSelectWork,
       followLatest.current = nearLatest; setShowJump(!nearLatest);
       if (nearLatest) setHasNewMessages(false);
     }}>
-      <div ref={scrollContent} className="conversation-scroll-content">{messages.isPending ? <Loading text="Loading the conversation…" /> : messages.error ? <ErrorNotice message={errorMessage(messages.error)} retry={() => { void messages.refetch(); }} /> : rootMessages.length === 0 ? <EmptyState icon={<MessageSquare size={24} />} title={channel.archivedAt ? "No messages in this archived channel" : "Start the conversation"} description={channel.archivedAt ? "An engagement admin can restore the channel in Channels." : `Share an update or ask a question in #${channel.name.replace(/^#/, '')}. Channel members can reply here and turn a message into work.`} /> : <div className="message-list">{rootMessages.map((message, index) => {
+      <div ref={scrollContent} className="conversation-scroll-content"><SharedReplyStatus channelId={channel.id} actor={actor} members={data.members} />{messages.isPending ? <Loading text="Loading the conversation…" /> : messages.error ? <ErrorNotice message={errorMessage(messages.error)} retry={() => { void messages.refetch(); }} /> : rootMessages.length === 0 ? <EmptyState icon={<MessageSquare size={24} />} title={channel.archivedAt ? "No messages in this archived channel" : "Start the conversation"} description={channel.archivedAt ? "An engagement admin can restore the channel in Channels." : `Share an update or ask a question in #${channel.name.replace(/^#/, '')}. Channel members can reply here and turn a message into work.`} /> : <div className="message-list">{rootMessages.map((message, index) => {
         const author = data.members.find((member) => member.id === message.author.id) ?? { ...message.author, name: 'Former member', role: '', availability: 'offline' as const };
         const replies = messages.data?.messages.filter((reply) => reply.threadId === message.id && reply.id !== message.id) ?? [];
         const linkedWork = data.workItems.filter((work) => work.origin?.messageId === message.id);

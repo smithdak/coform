@@ -36,6 +36,7 @@ import { DocumentAnchorError } from '@coform/document-sync/anchors';
 import { CanonicalDocumentError } from '@coform/document-sync/canonical';
 import { DeliveryError, DeliveryJobSchema, type DeliveryConfiguration } from '@coform/delivery';
 import { AuthenticationError, registerAuthentication, publicAuthenticationPath, onboardingState, type OidcConfiguration, type OidcFetch } from './auth.js';
+import { registerParticipation } from './participation.js';
 import { entitySnapshotReader } from './snapshot.js';
 
 type Environment = { Variables: { actor: Actor } };
@@ -673,6 +674,7 @@ export async function createApp(options: AppOptions) {
       const message = MessageRevisionSchema.parse({ id, scope: room.scope, channelId: room.id, threadId: input.threadId ?? id, revision: 1, author: ref(actor), body: input.body, mentions: input.mentions, causalDepth: 0, createdAt: now() });
       await putEntity(sql, 'message', message);
       await putEntity(sql, 'message-revision', { ...message, id: `${id}:1`, messageId: id }, true);
+      await participation.messageCreated(sql, message, actor);
       await appendEvent(sql, { type: 'message.created', scope: room.scope, aggregateId: id, payload: { message, channelId: room.id } });
       return { message };
     });
@@ -724,6 +726,7 @@ export async function createApp(options: AppOptions) {
       const workItem = WorkItemSchema.parse({ id: randomUUID(), scope: engagement.scope, revision: 1, title: input.title, objective: input.objective ?? input.title, status: 'proposed', executionKind: input.executionKind ?? 'document', customerAcceptance: 'pending', accountableOwner: ref(actor), assignee: ref(assignee), contributors: [], dependencyIds: [], acceptanceRequirementVersions: [], planRevision: 1, policyVersion: 'private-v1', inputArtifactIds: input.inputArtifactIds ?? [], ...(origin ? { origin } : {}), createdAt: now(), updatedAt: now() });
       await authorizedInputs(sql, workItem);
       await putEntity(sql, 'work', workItem);
+      await participation.workAssigned(sql, workItem, actor);
       await appendEvent(sql, { type: 'work.created', scope: workItem.scope, aggregateId: workItem.id, payload: { workItem } });
       return { workItem };
     }), 201);
@@ -784,6 +787,7 @@ export async function createApp(options: AppOptions) {
       }
       await putEntity(sql, 'work', WorkItemSchema.parse(workItem));
       await assertCapturedWork(sql, workItem, actor);
+      if (input.assigneeId) await participation.workAssigned(sql, workItem, actor);
       await appendEvent(sql, { type: workItem.status === 'ready' ? 'work.ready' : 'work.updated', scope: workItem.scope, aggregateId: workItem.id, payload: { workItem } });
       return { workItem };
     }));
@@ -1322,6 +1326,7 @@ export async function createApp(options: AppOptions) {
   const harnessApi = registerHarnessApi(app, { database, budgets, entity, membership, authorizeWorkSnapshot, assertSession: assertPublicCommandSession, command, parse }, options.harness);
   registerWorkspaceManagementRoutes(app, { database, entity, channel, membership, visible, command, parse, nativeAttention: harnessApi.attention });
   registerAgentConfiguration(app, { database, entity, channel, membership, command, parse }, options.engineering);
+  const participation = registerParticipation(app, { database, budgets, channel, membership, entity, command, parse });
 
   if (options.webDistDir) {
     app.get('/api/*', (context) => context.json({ error: { code: 'NOT_FOUND', message: 'This API endpoint does not exist.' } }, 404));

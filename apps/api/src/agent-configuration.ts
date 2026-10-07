@@ -45,7 +45,7 @@ export function registerAgentConfiguration(app: Hono<Environment>, services: Ser
   }));
   app.post('/api/engagements/:id/agents', async (context) => {
     const engagement = await entity<{ scope: Scope }>(database, 'engagement', context.req.param('id'), context.get('actor'), true);
-    const input = await parse(context, z.strictObject({ name: z.string().trim().min(1).max(120), role: z.string().trim().min(1).max(200), channelIds: z.array(z.string().min(1).max(128)).min(1).max(100).refine((ids) => new Set(ids).size === ids.length, 'Select each channel once') }), 20_000);
+    const input = await parse(context, z.strictObject({ name: z.string().trim().min(1).max(120), role: z.string().trim().min(1).max(120), channelIds: z.array(z.string().min(1).max(128)).min(1).max(100).refine((ids) => new Set(ids).size === ids.length, 'Select each channel once') }), 20_000);
     return context.json(await command(context, engagement.scope, input, async (sql, owner) => {
       await administrator(sql, owner, engagement.scope);
       const existing = await agents(sql, engagement.scope);

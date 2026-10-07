@@ -8,6 +8,7 @@ import { usePanelWidthPreference } from './ResizablePanel';
 import { HarnessConnections } from './HarnessConnections';
 import { TeamInvitations } from './TeamInvitations';
 import { AgentSetup } from './AgentSetup';
+import { ParticipationSettings } from './Participation';
 import './settings.css';
 
 type Section = 'layout' | 'execution' | 'access';
@@ -46,6 +47,7 @@ export function Settings({ session, data, workspaceName, collapsed, onCollapsedC
           <header className="settings-section-header"><h3 id="settings-execution-title">Agents & execution</h3><p>{data ? `Limits are shared by everyone working in ${data.engagement.name}.` : 'Choose an engagement to view its execution limits.'}</p></header>
           {data ? <ExecutionSettings engagementId={data.engagement.id} actor={session.actor} /> : null}
           {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <AgentSetup key={data.engagement.id} data={data} /> : null}
+          {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <ParticipationSettings key={`participation:${data.engagement.id}`} data={data} /> : null}
           {data ? <HarnessConnections engagementId={data.engagement.id} actorId={session.actor.id} /> : null}
           <section className="settings-installation" aria-labelledby="settings-connections-title"><h4 id="settings-connections-title">Installation connections</h4>
             {readiness.isPending ? <p role="status">Loading connection configuration…</p> : readiness.error ? <ErrorNotice message="Connection configuration could not be loaded." retry={() => { void readiness.refetch(); }} /> : <dl>{[

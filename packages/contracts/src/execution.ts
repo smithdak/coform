@@ -61,7 +61,7 @@ export const BudgetReservationSchema = z.strictObject({
   revision: z.number().int().positive(),
   scope: ScopeSchema,
   workItemId: IdSchema,
-  executionKind: z.enum(['document', 'engineering', 'engineering-reconcile', 'delivery-build', 'delivery-integrate', 'delivery-release', 'delivery-reconcile', 'harness']),
+  executionKind: z.enum(['document', 'participation', 'engineering', 'engineering-reconcile', 'delivery-build', 'delivery-integrate', 'delivery-release', 'delivery-reconcile', 'harness']),
   executionId: IdSchema,
   attemptId: IdSchema,
   fencingGeneration: z.number().int().positive(),
@@ -84,7 +84,7 @@ export const BudgetReservationSchema = z.strictObject({
   if (value.dispatchedAt && value.deadlineAt && Date.parse(value.deadlineAt) - Date.parse(value.dispatchedAt) !== value.runtimeSeconds * 1_000) issue('The deadline must equal the dispatched runtime allowance');
   if (value.dispatchedAt && Date.parse(value.dispatchedAt) < Date.parse(value.createdAt)) issue('Dispatch cannot precede its reservation');
   if (value.executionKind === 'harness' ? value.runtimeSeconds < 30 : value.runtimeSeconds > 120) issue('Harness turns require 30–3600 seconds; other execution keeps its 120-second maximum');
-  const generationUnits = ['document', 'engineering', 'delivery-build', 'harness'].includes(value.executionKind) ? 1 : 0;
+  const generationUnits = ['document', 'participation', 'engineering', 'delivery-build', 'harness'].includes(value.executionKind) ? 1 : 0;
   if (value.generationUnits !== generationUnits) issue('Document, engineering, build, and harness attempts consume generation allowance');
   if (value.moneyStatus === 'reported' && value.observedMinor === null) issue('Reported money requires an observation');
   if (value.moneyStatus !== 'reported' && value.observedMinor !== null) issue('Only reported money may have an observation');
