@@ -100,9 +100,10 @@
         "temporary outage never becomes permanent revocation",
         "unrelated eligible work progresses"
       ],
-      "boundary": "GitHub HTTP transport is injected. External read-only account verification remains a separate authorized gate.",
+      "boundary": "Package tests inject GitHub HTTP transport. Separate bounded live private-repository GET verification has passed; real credential revocation and least-privilege provisioning remain external gates. The account command requires explicit scope and live opt-in; it is not part of default tests.",
       "recordedReports": [
-        "artifacts/release-scheduling-report.json"
+        "artifacts/release-scheduling-report.json",
+        "artifacts/github-live-verification.json"
       ]
     },
     {
@@ -279,10 +280,104 @@
         "exact committed source, physical Node runtime and built web-byte attestation"
       ],
       "boundary": "Complete actual-PostgreSQL/Temporal cases require the explicit recovery variables; foreign-process inspection is injected in activation fixtures. Dependencies rely on a clean frozen-lockfile installation, not independent node_modules byte or supply-chain attestation. Independent operator rehearsal remains open."
+    },
+    {
+      "id": "https-open-session-revocation",
+      "faults": [
+        "membership revoked with an open SSE response",
+        "membership revoked with an open shared-document WSS connection",
+        "API/realtime listener already occupied",
+        "proxy startup interrupted"
+      ],
+      "commands": [
+        "pnpm test:proxy-fixture",
+        "pnpm test:browser:proxy"
+      ],
+      "expect": [
+        "Secure HttpOnly SameSite session through the documented Nginx TLS proxy",
+        "exact authorized SSE message and PostgreSQL-persisted WSS edit",
+        "open streams close and later reads fail after public membership revocation",
+        "owned fixture cleanup after each startup fault"
+      ],
+      "boundary": "Requires COFORM_ONBOARDING_TEST_DATABASE_URL, cached pinned Nginx and Playwright Chromium. Signed synthetic OIDC and a self-signed loopback certificate; no real tenant, DNS or trusted-certificate deployment certification.",
+      "recordedReports": [
+        "artifacts/private-proxy-browser-report.json"
+      ]
+    },
+    {
+      "id": "application-upgrade-checkpoint",
+      "faults": [
+        "candidate writes metadata before failure",
+        "candidate creation followed by interruption",
+        "same-name candidate replaced",
+        "verification interrupted after candidate stop",
+        "candidate interrupted while blocked before schema initialization"
+      ],
+      "commands": [
+        "node --import tsx --test scripts/release/upgrade-record.test.ts",
+        "node --import tsx --test scripts/release/upgrade.test.ts"
+      ],
+      "expect": [
+        "verified distinct release images and full stopped-source archive before startup",
+        "durable startup intent cannot dispatch twice",
+        "maintenance health and closed auth/business/streaming routes",
+        "exact candidate identity and health receipt survive interrupted verification",
+        "any changed original value closes the old-release bridge",
+        "complete unchanged-state proof permits only separate fenced restore activation"
+      ],
+      "boundary": "The actual image fixture requires both COFORM_UPGRADE_CURRENT_PACKAGE and COFORM_UPGRADE_CANDIDATE_PACKAGE, UID/GID1000, local Docker and cached PostgreSQL/Temporal images. Other workers remain stopped and foreign /proc inspection is injected. Distinct-database restore is exercised; restored successor API startup and manual installed promotion/reopening remain separate evidence."
+    },
+    {
+      "id": "complete-postgres-and-archive-state",
+      "faults": [
+        "changed column storage/statistics or replica identity",
+        "changed database properties/SQL owners/ACLs/comments",
+        "cancelled blocked schema export",
+        "caller abort during archive capture",
+        "custom SQL authority omitted by ordinary archive format"
+      ],
+      "commands": [
+        "node --import tsx --test scripts/release/upgrade-state.test.ts",
+        "pnpm test:postgres-schema",
+        "pnpm test:recovery"
+      ],
+      "expect": [
+        "all application rows and sequences plus complete trusted PostgreSQL schema fingerprint",
+        "raw private schema never retained or executed",
+        "earlier caller deadline and cancellation propagated",
+        "partial archives never published",
+        "unsupported SQL authority refuses destructive recovery/removal"
+      ],
+      "boundary": "Actual SQL cases require COFORM_UPGRADE_TEST_DATABASE_URL or COFORM_SCHEMA_TEST_DATABASE_URL and the documented PostgreSQL transport variables. Custom cluster administration is outside archive scope. Native schema hashes complement row/sequence snapshots; neither alone is complete application state."
+    },
+    {
+      "id": "retention-and-decommission",
+      "faults": [
+        "source changes after reviewed retention archive",
+        "retry after database quarantine intent",
+        "source database/path/container replaced",
+        "interruption during private-directory removal",
+        "custom SQL ownership/grants",
+        "missing permanent retirement authority"
+      ],
+      "commands": [
+        "pnpm test:recovery"
+      ],
+      "expect": [
+        "new verified archive and exact explicit retention/removal acceptance",
+        "permanent retired-generation fences and delivered output preserved",
+        "original identities and current planned state rechecked on retry",
+        "quarantine journal resumes exact owned objects only",
+        "archive restores application approval/accounting history"
+      ],
+      "boundary": "Actual tests require disposable PostgreSQL/Docker recovery variables. The recorded fixture uses operator-owned private parents, injected foreign /proc inspection and opaque Temporal bytes. Default Docker named-volume removal and fresh private-bind installation-to-removal remain unverified. No physical erase, remote-account deletion, per-engagement hard purge or archive expiry.",
+      "recordedReports": [
+        "artifacts/disposal-verification.json"
+      ]
     }
   ],
   "externalGates": [
-    "Authorized live GitHub repository and actual account/credential revocation.",
+    "Dedicated least-privilege GitHub provisioning and actual account/credential revocation; bounded read verification with the existing private-repository account has separate passing evidence.",
     "Real coding-provider useful-work and billing receipt rehearsal within an explicit human spending limit.",
     "Independent operator installs/onboards and completes engagement plus recovery on the supported deployment.",
     "Final deployment-host capacity and explicit human/customer acceptance."

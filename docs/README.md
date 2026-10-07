@@ -52,6 +52,7 @@
 | [Execution allowance](execution-limits.md) | Inspecting shared runtime, attempt, and monetary limits without resetting usage |
 | [Durable dispatcher](local-dispatcher.md) | Stable consumer identities, coordinated upgrades, and isolated recovery checks |
 | [Supported schema upgrades](supported-upgrade.md) | Forward migration, rollback on failure, interrupted startup rehearsal, and installed-upgrade limits |
+| [Reviewed application upgrades](application-upgrade.md) | Exact old/new image checkpoints, maintenance verification, explicit promotion and fenced restore eligibility |
 | [Recovery inventory](recovery-inventory.md) | Private snapshots of actual Compose and host-service settings, mounts and identities |
 | [Coordinated backup](local-recovery.md) and [activation](recovery-activation.md) | Quiesced archives, exact same-release restoration, current authority and interrupted recovery |
 | [Retention and decommissioning](retention-and-decommission.md) | Reviewed operational removal, preserved archives and delivered outputs, and interrupted cleanup |

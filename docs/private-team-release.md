@@ -139,11 +139,12 @@ the exact original operation authority and receipts throughout.
 | Revoked membership/source access | Subsequent reads, shared updates, tools and publication lose authority |
 | Conflicting development branch | Conflict evidence names the actual source state; reviewed rework preserves history |
 | Failed or interrupted schema upgrade | Pending DDL and migration versions roll back together; exact retry preserves records |
+| Failed application candidate startup | Exact image and checkpoint retained; changed original state refuses old-release recovery; unchanged-state proof still requires fenced successor activation |
 | Backup and restored installation | Current revocations/identity/accounting survive older data; old generation stays retired; new dispatcher cannot replay archived ready events |
 | Interrupted activation | Resume the same immutable plan and phase receipts; no fresh tokens or successor are invented on retry |
 | Missing original control/intent | Recovery remains blocked and original data is preserved |
 
-Use [schema upgrades](supported-upgrade.md), [coordinated backup](local-recovery.md)
+Use [schema upgrades](supported-upgrade.md), [application upgrades](application-upgrade.md), [coordinated backup](local-recovery.md)
 and [recovery activation](recovery-activation.md) for the actual supported commands
 and their current implementation limits. The [delivery failure matrix](failure-matrix.md)
 maps each failure group to its executable checks, including lost Git/staging

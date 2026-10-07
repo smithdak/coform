@@ -322,9 +322,9 @@
           "title": "Supported upgrades and failed-upgrade rehearsal",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "implementationCommit": "7b7e711",
-          "progress": "Forward schema history and interruption checks remain verified. Explicit API maintenance gate 4ae6a08 passes both databases. Exact old/new image upgrade plan, unchanged-state early-failure recovery and actual candidate rehearsal are in progress.",
-          "limits": "18 persistence and 335 PostgreSQL API cases passed locally. Installed application upgrade/rollback and independent operator acceptance remain unverified."
+          "implementationCommit": "74ca0b3",
+          "progress": "Reviewed exact old/new application image plan, stopped-source archive, maintenance candidate, immutable health/stop receipts, explicit review-only promotion overlays and complete unchanged-state restore proof are implemented at 74ca0b3. Actual PostgreSQL/Temporal pair rehearsal passes locally; final exact-source report is being recorded. Actual restored original-image successor startup and installed promotion/reopening remain in progress.",
+          "limits": "Schema4-to-schema4 only with byte-identical migrations and reviewed entity/configuration compatibility. Historical opaque authority/hold rows prove unchanged preservation, not budget-domain conformance. UID/GID1000 image fixture injects foreign /proc inspection. No full installed upgrade or independent operator acceptance yet."
         },
         {
           "id": "M5.4",
@@ -419,7 +419,7 @@
           "title": "Representative engagement and full applicable failure matrix",
           "status": "in_progress",
           "owner": "real_engineering",
-          "progress": "Twelve-group executable failure map and three real PostgreSQL/API/Git/staging delivery scenarios committed at a287406. Latest candidate, installed upgrade/recovery and independent/live-account checks remain separate evidence gates."
+          "progress": "Executable failure map now includes 16 groups: HTTPS revocation/startup, application upgrade checkpoint/restore refusal, complete SQL/archive state and reviewed retention/removal join the earlier delivery/scheduling/source failures. Exact-image successor startup, latest installed candidate and independent/live-account checks remain separate evidence gates."
         },
         {
           "id": "M7.3",
@@ -1044,6 +1044,19 @@
         "Root-owned Docker named-volume parents do not meet decommission quarantine ownership rules"
       ],
       "limits": "Audit is agent review of code/docs. Existing private-/tmp disposal evidence remains valid only for its explicit ownership profile; supported fresh-install storage integration and provider handoff remain open."
+    },
+    {
+      "scope": "Archive, SQL state and retention integrated checkpoint",
+      "commit": "36787a8",
+      "result": "All four CI jobs passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37690001254",
+      "checks": [
+        "Types, unit regressions and production builds",
+        "Actual PostgreSQL/Docker/Temporal recovery plus dedicated complete SQL-state and native schema fingerprint checks",
+        "Critical, signed-identity onboarding and Nginx HTTPS browser suites",
+        "Exact committed release packaging and image verification"
+      ],
+      "limits": "Upgrade workflow 74ca0b3 and later storage/provider setup require their next integrated checkpoint. Image-dependent upgrade and full retention rehearsals also retain their own opt-in local evidence; skipped cases are not certification. No independent installed acceptance."
     }
   ]
 }
