@@ -50,6 +50,9 @@ jobs:
       - run: node --import tsx scripts/setup-team.test.ts
         env:
           COFORM_TEAM_TEST_COMPOSE: 'true'
+      - run: pnpm test:provider-setup
+        env:
+          COFORM_PROVIDER_SETUP_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
       - run: docker pull "$COFORM_DELIVERY_DOCKER_IMAGE"
       - run: node --import tsx scripts/installation-setup.test.ts
         env:

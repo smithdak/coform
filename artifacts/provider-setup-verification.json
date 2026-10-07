@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checkedAt": "2026-10-07T22:03:33.000Z",
+  "status": "passed",
+  "measuredHead": "2099b4c54255ea524b87d6c502176e67adcd08f7",
+  "sourceFingerprint": "ea1839867cf070ede7c0f834a30fa9bd8f9080d03510d42f6ddaff966a50993e",
+  "sourceUnchangedDuringProtocol": true,
+  "runtime": { "node": "v22.23.2", "ai": "7.0.94", "openaiAdapter": "4.0.62" },
+  "setupTests": { "passed": 6, "failed": 0, "skipped": 0, "elapsedMilliseconds": 84443 },
+  "protocol": { "passed": 159, "failed": 0, "skipped": 0, "suites": 7, "workingDirectories": "owning packages only" },
+  "profile": {
+    "database": "actual disposable PostgreSQL 18, unique schema",
+    "identity": "fresh signed synthetic OIDC bootstrap through product onboarding",
+    "agent": "created through current administrator product API",
+    "repository": "temporary real Git repository with exact branch and committed source",
+    "lifecycle": "temporary active generation, current effective inventory validation",
+    "containerInspection": "injected private topology observations",
+    "modelTransport": "injected model through the actual installed SDK loop"
+  },
+  "observations": [
+    "Absent explicit account opt-in refuses before credential, filesystem or network access",
+    "Prepare pins complete actual generated scope, administrator and agent memberships, repository and lifecycle while runtime remains disabled",
+    "Changed container authority, lifecycle settings, membership, scope or repository base fail closed",
+    "Fixed provider transport refuses arbitrary URLs, methods and redirects, and requires durable request intent before network effects",
+    "Interruption after intent before dispatch cannot retry or publish and retains unknown allowance",
+    "Lost result after three injected SDK model steps cannot reinvoke or publish",
+    "Injected useful work reports tokens with unknown cost and cannot enable a provider runtime",
+    "Publication refuses model, scope, source and evidence drift",
+    "Temporary Git branch is unchanged and no ordinary work, run or global budget reservation is created",
+    "Disposable schema and temporary fixture roots cleaned successfully"
+  ],
+  "liveProviderCalls": 0,
+  "installedChanges": false,
+  "limits": [
+    "No real provider account capability evidence or monetary settlement was produced",
+    "No actual installed container configuration or service was changed",
+    "Injected cancellation and recovery tests are not live provider cancellation or session resume evidence",
+    "Business acceptance, independent verification, delivery and independent operator acceptance remain separate gates"
+  ],
+  "reproduce": "COFORM_PROVIDER_SETUP_TEST_DATABASE_URL=postgres://USER:PASSWORD@127.0.0.1:PORT/DISPOSABLE_DB node --import tsx --test scripts/provider-setup/provider-setup.test.ts",
+  "typecheck": "pnpm exec tsc -p scripts/tsconfig.provider-setup.json --noEmit"
+}

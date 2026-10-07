@@ -55,6 +55,11 @@ The engineering supervisor holds its own service credential. The Docker-capable 
 
 ## Provider engineering configuration
 
+For a fresh OIDC team, follow [first provider registration](provider-engineering.md).
+It supplies the seed-free prepare, protocol, separately authorized account probe
+and reviewed publication commands. The fixture commands above remain development
+fixtures and do not configure a newly onboarded team's generated scope.
+
 The fixture remains available, and `setup:engineering` still registers only the fixture. A separate `provider` mode now implements a real OpenAI request/tool loop with the same protected file broker and reviewed delivery pipeline. The API continues to reject `native` account runtimes.
 
 Provider registration requires matching trusted API and worker records:
