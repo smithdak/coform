@@ -1,0 +1,48 @@
+.design-prototype { color: var(--ink); min-width: 0; }
+.prototype-title { margin: 0 0 14px; font-size: 18px; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+.prototype-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-weight: 600; font-size: 13px; }
+.prototype-disclaimer, .prototype-hint, .prototype-screen-position { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.prototype-notes { margin: 18px 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; }
+.prototype-notes summary { cursor: pointer; min-height: 24px; }
+.prototype-notes p, .prototype-text, .prototype-description, .prototype-callout { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+.prototype-notes h4 { margin: 16px 0 6px; }
+.prototype-screen { border: 1px solid var(--line); border-radius: 12px; padding: clamp(16px, 4vw, 32px); background: var(--surface); }
+.prototype-screen h3 { margin: 4px 0 12px; font-size: 24px; line-height: 1.3; overflow-wrap: anywhere; }
+.prototype-screen h3:focus { outline: 2px solid var(--green); outline-offset: 5px; }
+.prototype-screen-position { margin: 0 0 4px; }
+.prototype-field { display: flex; flex-direction: column; gap: 6px; margin: 20px 0; }
+.prototype-field label { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.prototype-field input:not([type=checkbox]), .prototype-field textarea, .prototype-field select { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
+.prototype-field textarea { resize: vertical; }
+.prototype-field input:focus, .prototype-field textarea:focus, .prototype-field select:focus { outline: 2px solid var(--green); outline-offset: 2px; }
+.prototype-field [aria-invalid=true] { border-color: #b42318; }
+.prototype-hint, .prototype-field-error { margin: 0; }
+.prototype-field-error, .prototype-validation { color: #a32119; font-size: 14px; line-height: 1.5; }
+.prototype-checkbox { display: grid; grid-template-columns: 28px 1fr; align-items: center; }
+.prototype-checkbox input { grid-column: 1; grid-row: 1; width: 20px; height: 20px; }
+.prototype-checkbox label { grid-column: 2; min-height: 44px; display: flex; align-items: center; }
+.prototype-checkbox p { grid-column: 2; }
+.prototype-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.design-prototype .button, .artifact-authoring .button { min-height: 44px; white-space: normal; }
+.prototype-callout { border: 1px solid var(--line); padding: 12px 16px; border-radius: 8px; }
+.prototype-tone-neutral { background: #f3f5f7; color: #344054; }
+.prototype-tone-success { background: #ecfdf3; border-color: #6ce9a6; color: #05603a; }
+.prototype-tone-warning { background: #fffaeb; border-color: #fec84b; color: #854a0e; }
+.prototype-summary dl { margin: 12px 0; }
+.prototype-summary dl > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.prototype-summary dt { font-size: 13px; color: var(--muted); }
+.prototype-summary dd { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.artifact-authoring { display: grid; gap: 16px; min-width: 0; }
+.artifact-authoring > label, .prototype-editor label { display: flex; flex-direction: column; gap: 6px; }
+.artifact-authoring input, .artifact-authoring select, .artifact-authoring textarea { box-sizing: border-box; max-width: 100%; font-size: 16px; }
+.artifact-authoring select, .artifact-authoring input:not([type=checkbox]) { min-height: 44px; }
+.prototype-editor { display: grid; gap: 16px; }
+.prototype-editor-screen { border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+.prototype-editor-screen > summary { min-height: 30px; cursor: pointer; font-weight: 600; }
+.prototype-editor-screen[open] > summary { margin-bottom: 16px; }
+.prototype-editor-screen label { margin: 12px 0; }
+.prototype-editor-block { border-top: 1px solid var(--line); padding: 10px 0; }
+.prototype-editor .prototype-required { flex-direction: row; align-items: center; min-height: 44px; }
+.prototype-required input { width: 20px; height: 20px; }
+.prototype-editor-source textarea { width: 100%; font-family: monospace; font-size: 13px; margin-top: 12px; }
+@media (max-width: 560px) { .prototype-bar > .button { width: 100%; } .prototype-actions .button { flex: 1 1 120px; } .prototype-screen h3 { font-size: 21px; } }

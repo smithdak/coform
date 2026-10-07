@@ -1,0 +1,20 @@
+.modal.artifact-comparison-modal{width:min(1180px,calc(100vw - 32px));max-width:1180px}
+.comparison-introduction{color:var(--muted);line-height:1.6;margin:0 0 20px}
+.artifact-comparison-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.artifact-comparison-pane{min-width:0;border:1px solid var(--line);border-radius:10px;padding:16px}
+.artifact-comparison-pane>label,.comparison-selection label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+.artifact-comparison-pane select,.comparison-selection textarea{width:100%;min-width:0;min-height:44px}
+.comparison-author{color:var(--muted);font-size:12px;margin:12px 0}
+.comparison-content{overflow-wrap:anywhere;min-height:180px;padding:10px 0}
+.comparison-content pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.comparison-content table{display:block;max-width:100%;overflow-x:auto}
+.comparison-identity{border-top:1px solid var(--line);padding-top:12px;font-size:12px;line-height:1.6}
+.comparison-identity code{overflow-wrap:anywhere}
+.comparison-selection{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.comparison-selection fieldset{border:0;margin:0;padding:0;display:grid;gap:16px;min-width:0}
+.comparison-selection legend{font-size:15px;font-weight:600;margin-bottom:14px}
+.comparison-choices{display:flex;flex-wrap:wrap;gap:20px}
+.comparison-choices label,.comparison-selection .comparison-confirmation{flex-direction:row;align-items:flex-start;line-height:1.5;min-height:44px;padding:10px 0}
+.comparison-selection input[type=radio],.comparison-selection input[type=checkbox]{flex:none;width:16px;height:16px;margin-top:3px}
+@media(max-width:760px){.modal.artifact-comparison-modal{width:calc(100vw - 20px)}.artifact-comparison-grid{grid-template-columns:minmax(0,1fr);gap:16px}.artifact-comparison-pane{padding:12px}.artifact-comparison-pane select,.comparison-selection textarea{font-size:16px}}
+.artifact-comparison-modal .modal-header h2{overflow-wrap:anywhere;line-height:1.35}.artifact-comparison-modal .button{min-height:44px;white-space:normal}.artifact-comparison-modal .info-notice{margin-top:16px;flex-wrap:wrap}

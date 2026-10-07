@@ -7,6 +7,7 @@ import type { ArtifactVersion } from '@coform/contracts';
 import { api, errorMessage, type EngagementData } from './api';
 import { dateTime, ErrorNotice, Modal } from './components';
 import { artifactContent, artifactExtension, verifiedArtifact } from './artifact-content';
+import { DesignPrototype } from './DesignPrototype';
 import './artifact-preview.css';
 
 const markdownPlugins = [remarkGfm];
@@ -73,9 +74,10 @@ function MarkdownContent({ text, title }: { text: string; title?: string | undef
   }}>{text}</Markdown></div>;
 }
 
-export function ArtifactContent({ artifact, title }: { artifact: Pick<ArtifactVersion, 'body' | 'mediaType'>; title?: string }) {
+export function ArtifactContent({ artifact, title }: { artifact: Pick<ArtifactVersion, 'body' | 'mediaType'> & Partial<Pick<ArtifactVersion, 'id' | 'digest'>>; title?: string }) {
   const content = useMemo(() => artifactContent(artifact), [artifact.body, artifact.mediaType]);
   switch (content.kind) {
+    case 'design-prototype': return <DesignPrototype key={`${artifact.id ?? ''}:${artifact.digest ?? ''}:${artifact.body}`} prototype={content.prototype} />;
     case 'markdown': return <MarkdownContent text={content.text} title={title} />;
     case 'html': return <ArtifactHtml text={content.text} title={title} />;
     case 'text': return <div className="deliverable-prose deliverable-plain">{content.text || 'This version has no text content.'}</div>;

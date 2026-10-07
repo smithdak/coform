@@ -10,7 +10,7 @@ import {
   SharedDocumentSchema, WorkItemSchema, WorkStatusSchema, RequirementVersionSchema, RequirementAcceptanceSchema, BusinessBindingSchema, ScopeSchema,
   DocumentSuggestionCheckpointSchema, DocumentSuggestionTargetSchema,
   PrerequisiteAcceptanceBindingRefSchema, DigestSchema,
-  requirementMediaType, requirementPayload, businessBindingPayload,
+  requirementMediaType, requirementPayload, businessBindingPayload, validateDesignArtifact,
   type HarnessWorkUpdate, type Actor, type ActorRef, type ArtifactVersion, type Channel, type Decision, type Evidence,
   type EngineeringConfiguration, type ContextBundle, type ContextSource, type Membership, type MessageRevision, type Scope, type SharedDocument, type WorkItem,
   type RequirementVersion, type RequirementAcceptance, type BusinessBinding,
@@ -967,6 +967,8 @@ export async function createApp(options: AppOptions) {
       const prerequisiteBinding = await prerequisites.capture(sql, work, actor, input.expectedPrerequisiteBindingDigest);
       work = { ...work, ...(prerequisiteBinding ? { prerequisiteBinding } : {}) };
       await prerequisites.current(sql, work, prerequisiteBinding, actor);
+      try { validateDesignArtifact(input.body, input.mediaType); }
+      catch { throw new HttpError(400, 'INVALID_DESIGN_PROTOTYPE', 'The design prototype must match supported schema version 1 and its bounded local actions.'); }
       const artifact = await persistArtifact(ArtifactVersionSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, revision: work.revision, digest: hash(input.body), body: input.body, mediaType: input.mediaType, createdBy: ref(actor), contributors: [ref(actor)], attributionComplete: true, createdAt: now(), audience: await artifactAudience(sql, work.scope, work), sourceRevision: work.revision, durable: true, ...(work.prerequisiteBinding ? { prerequisiteBinding: work.prerequisiteBinding } : {}) }));
       await putEntity(sql, 'artifact', artifact, true);
       const workItem: WorkItem = { ...work, revision: work.revision + 1, artifactVersionId: artifact.id, customerAcceptance: 'pending', status: 'verifying', updatedAt: now() };
@@ -976,6 +978,34 @@ export async function createApp(options: AppOptions) {
       await appendEvent(sql, { type: 'artifact.created', scope: work.scope, aggregateId: artifact.id, payload: { artifact, workItem } });
       return { artifact, workItem };
     }), 201);
+  });
+  app.post('/api/work-items/:id/candidate', async (context) => {
+    const original = await entity<WorkItem>(database, 'work', context.req.param('id'), context.get('actor'), true);
+    const input = await parse(context, z.strictObject({ expectedRevision: revisionSchema, artifactVersionId: idSchema, expectedArtifactDigest: DigestSchema, reason: z.string().trim().min(1).max(20_000) }));
+    return context.json(await command(context, original.scope, input, async (sql, actor) => {
+      if (actor.kind !== 'human') throw new HttpError(403, 'HUMAN_DECISION_REQUIRED', 'A human must choose the exact deliverable version for review.');
+      const work = await entity<WorkItem>(sql, 'work', original.id, actor, true, true);
+      assertRevision(work.revision, input.expectedRevision);
+      if (['completed', 'cancelled'].includes(work.status)) throw new HttpError(409, 'INVALID_TRANSITION', 'Closed work cannot select another candidate.');
+      const artifact = await readArtifact(await entity<ArtifactVersion>(sql, 'artifact', input.artifactVersionId, actor));
+      assertScope(work.scope, artifact.scope);
+      if (artifact.workItemId !== work.id) throw new HttpError(403, 'SCOPE_MISMATCH', 'Choose an immutable deliverable published for this task.');
+      if (artifact.digest !== input.expectedArtifactDigest) throw new HttpError(409, 'STALE_ACCEPTANCE', 'The selected version differs from the one you reviewed.');
+      if (artifact.id === work.artifactVersionId) throw new HttpError(409, 'CANDIDATE_ALREADY_SELECTED', 'This version is already selected for review.');
+      await prerequisites.candidate(sql, work, artifact, actor);
+      const workItem = WorkItemSchema.parse({ ...work, revision: work.revision + 1, artifactVersionId: artifact.id, customerAcceptance: 'pending', status: 'verifying', updatedAt: now() });
+      await fenceRuns(sql, work, 'A human selected a different immutable deliverable for review.');
+      await putEntity(sql, 'work', workItem);
+      await assertCapturedWork(sql, workItem, actor);
+      // Preserve the original bytes, authorship, evidence, and decisions. This
+      // choice begins a new review; it does not accept, integrate, or release.
+      await appendEvent(sql, { type: 'work.candidate-selected', scope: work.scope, aggregateId: work.id, payload: { workItem, artifact: { id: artifact.id, digest: artifact.digest }, actor: ref(actor), reason: input.reason, previousArtifactVersionId: work.artifactVersionId ?? null } });
+      return { workItem };
+    }, async (sql) => {
+      if (context.get('actor').kind !== 'human') throw new HttpError(403, 'HUMAN_DECISION_REQUIRED', 'A human must choose a deliverable version.');
+      await entity(sql, 'work', original.id, context.get('actor'), true);
+      await entity(sql, 'artifact', input.artifactVersionId, context.get('actor'));
+    }));
   });
   app.post('/api/work-items/:id/evidence', async (context) => {
     const original = await entity<WorkItem>(database, 'work', context.req.param('id'), context.get('actor'), true);

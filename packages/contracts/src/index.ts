@@ -14,3 +14,4 @@ export * from './reviewed-plans.js';
 export * from './dispatcher.js';
 export * from './workspace-management.js';
 export * from './participation.js';
+export * from './design.js';

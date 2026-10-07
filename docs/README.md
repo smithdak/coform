@@ -59,6 +59,7 @@
 | [Document suggestions](local-document-proposals.md) | Saved selections, agent requests, attributed suggestions, and explicit human review |
 | [Linked discussion](local-document-discussion.md) | Keeping a document and its originating conversation visible together |
 | [Dependency plans](local-dependency-plans.md) | Proposing ordering, reviewing accepted prerequisites, and explicitly starting work |
+| [Interactive design review](design-review.md) | Authoring functional alternatives, comparing immutable versions, and binding implementation to the accepted design |
 
 ### Exercise local delivery
 
