@@ -17,3 +17,4 @@ export * from './participation.js';
 export * from './design.js';
 export * from './sources.js';
 export * from './disciplines.js';
+export * from './engineering-base.js';

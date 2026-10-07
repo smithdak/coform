@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { lstat, readdir, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
+import type { EngineeringBaseProof } from '@coform/delivery';
 import {
   ArtifactVersionSchema, DigestSchema, EngineeringAttemptSchema, EngineeringBrokerActionSchema,
   EngineeringBrokerRequestSchema, EngineeringFileSchema, EngineeringManifestSchema, WorkspaceCheckpointSchema,
@@ -16,7 +17,7 @@ import {
   atomicPrivateJson, isMissing, privateDirectory, readPrivate, requireStorage, storageBytes, syncDirectory, writePrivate,
 } from './filesystem.js';
 
-export type EngineeringAuthoritySnapshot = Omit<EngineeringAuthorityInput, 'request' | 'action' | 'now'> & { toolEffectsAllowed: boolean };
+export type EngineeringAuthoritySnapshot = Omit<EngineeringAuthorityInput, 'request' | 'action' | 'now'> & { toolEffectsAllowed: boolean; baseProof?: EngineeringBaseProof };
 export type EngineeringWorkspaceLock = <T>(key: string, action: () => Promise<T>) => Promise<T>;
 export interface EngineeringWorkspaceConfig {
   /** Private supervisor storage. This path and these callbacks never enter the runtime tool interface. */

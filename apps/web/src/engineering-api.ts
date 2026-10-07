@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { businessBindingPayload, ContextBundleSchema, EngineeringConfigurationSchema, EngineeringJobSchema, EngineeringSpecSchema, RepositoryCandidateReceiptSchema, type EngineeringJob } from '@coform/contracts';
+import { businessBindingPayload, ContextBundleSchema, EngineeringBaseAdoptionRefSchema, EngineeringRepositoryConfigurationSchema, EngineeringConfigurationSchema, EngineeringJobSchema, EngineeringSpecSchema, RepositoryCandidateReceiptSchema, type EngineeringJob } from '@coform/contracts';
 import { api, ApiError } from './api';
 
-const EngineeringSnapshotSchema = EngineeringConfigurationSchema.omit({ conformance: true }).extend({ jobs: EngineeringJobSchema.array() });
+const EngineeringSnapshotSchema = EngineeringConfigurationSchema.omit({ conformance: true }).extend({
+  repositories: EngineeringRepositoryConfigurationSchema.extend({ baseAdoption: EngineeringBaseAdoptionRefSchema.optional() }).array(), jobs: EngineeringJobSchema.array(),
+});
 const EngineeringCandidateSchema = EngineeringJobSchema.pick({ id: true, scope: true, workItemId: true }).extend({ jobId: EngineeringJobSchema.shape.id, record: RepositoryCandidateReceiptSchema });
 export type EngineeringSnapshot = ReturnType<typeof EngineeringSnapshotSchema.parse>;
 export const engineeringWorkStatuses = new Set(['proposed', 'ready', 'blocked', 'rework']);

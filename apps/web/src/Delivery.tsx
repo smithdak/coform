@@ -14,6 +14,7 @@ import './engineering-workspace.css';
 import './releases.css';
 import { ResolutionGuide } from './ResolutionGuide';
 import { IntegrationConflictDetails, IntegrationQueueEvidence } from './IntegrationReview';
+import { RepositoryBaseReview } from './RepositoryBaseReview';
 const EngineeringPanel = lazy(() => import('./Engineering').then((module) => ({ default: module.EngineeringPanel })));
 
 interface ActiveRelease { environmentId: string; releaseId: string; jobId: string; artifactDigest: string }
@@ -458,6 +459,7 @@ function IntegrationOperation({ job, data, delivery, actor, refresh, onNotice, o
     <p className="delivery-summary">{job.summary}</p><dl className="delivery-metadata"><div><dt>Base commit</dt><dd><code>{job.baseCommit}</code></dd></div><div><dt>Candidate commit</dt><dd><code>{job.candidateCommit}</code></dd></div><div><dt>Repository binding</dt><dd>Revision {job.repositoryRevision}</dd></div></dl>
     {job.integrationAuthorization ? <p className="release-author"><ShieldCheck size={13} />Authorized by {data.members.find((member) => member.id === job.integrationAuthorization?.actor.id)?.name ?? 'a human member'} · policy {job.integrationAuthorization.policyVersion}</p> : null}
     <IntegrationReceipt job={job} />
+    {job.kind === 'integrate' && (hasIntegrationReceipt(job) || job.integrationConflict) ? <RepositoryBaseReview key={`${job.id}:${job.revision}`} job={job} work={data.workItems.find(item => item.id === job.workItemId)} actor={actor} refresh={refresh} onNotice={onNotice} /> : null}
     {job.failureCode ? <div className="delivery-failure"><XCircle size={15} /><div><strong>Development integration needs attention</strong><code>{job.failureCode}</code><p>{job.summary}</p></div></div> : null}
     {error ? <ErrorNotice message={error} /> : null}
   </article>;

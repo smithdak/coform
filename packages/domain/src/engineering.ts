@@ -156,7 +156,7 @@ export async function assertEngineeringEligibility(input: EngineeringEligibility
     environment: 'development', grantGeneration: grant.revocationGeneration, estimatedCostMinor: reservation.costMinor, estimatedRuntimeSeconds: reservation.runtimeSeconds }, input.now);
 }
 
-const bindingKeys = ['scope', 'specId', 'specDigest', 'workItemId', 'workRevision', 'runId', 'attemptId', 'actor', 'runtimeId', 'runtimeRevision', 'adapterVersion', 'mode', 'conformanceId', 'repositoryId', 'repositoryRevision', 'baseCommit', 'contextBundleId', 'contextBundleDigest', 'budgetReservationId', 'grantId', 'grantGeneration', 'workspaceId', 'workerId', 'fencingGeneration', 'deadlineAt'] as const;
+const bindingKeys = ['scope', 'specId', 'specDigest', 'workItemId', 'workRevision', 'runId', 'attemptId', 'actor', 'runtimeId', 'runtimeRevision', 'adapterVersion', 'mode', 'conformanceId', 'repositoryId', 'repositoryRevision', 'baseCommit', 'baseAdoption', 'contextBundleId', 'contextBundleDigest', 'budgetReservationId', 'grantId', 'grantGeneration', 'workspaceId', 'workerId', 'fencingGeneration', 'deadlineAt'] as const;
 function assertBinding(attempt: EngineeringAttempt, record: Pick<EngineeringAttempt, typeof bindingKeys[number]>): void {
   for (const key of bindingKeys) invariant(JSON.stringify(attempt[key]) === JSON.stringify(record[key]), 'STALE_FENCE', `The engineering ${key} binding changed`);
 }
@@ -164,7 +164,7 @@ function assertSpecAttempt(spec: EngineeringSpec, attempt: EngineeringAttempt): 
   assertScope(spec.scope, attempt.scope);
   invariant(attempt.specId === spec.id && sameDigest(attempt.specDigest, spec.digest) && attempt.workItemId === spec.work.id && attempt.workRevision === spec.work.revision &&
     sameActor(attempt.actor, spec.work.assignee) && attempt.runtimeId === spec.runtimeId && attempt.runtimeRevision === spec.runtimeRevision &&
-    attempt.repositoryId === spec.repositoryId && attempt.repositoryRevision === spec.repositoryRevision && attempt.baseCommit === spec.baseCommit &&
+    attempt.repositoryId === spec.repositoryId && attempt.repositoryRevision === spec.repositoryRevision && attempt.baseCommit === spec.baseCommit && JSON.stringify(attempt.baseAdoption) === JSON.stringify(spec.baseAdoption) &&
     attempt.contextBundleId === spec.contextBundleId && sameDigest(attempt.contextBundleDigest, spec.contextBundleDigest) &&
     attempt.grantId === spec.work.executionGrantId && attempt.budgetReservationId === spec.work.budgetReservationId,
   'STALE_FENCE', 'The engineering attempt does not match its immutable specification');

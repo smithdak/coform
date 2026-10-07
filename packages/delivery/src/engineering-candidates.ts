@@ -232,6 +232,18 @@ export function createEngineeringCandidateStore(config: {
       const value = RepositoryCandidateReceiptSchema.parse(receipt); const target = binding(value.scope, value.repositoryId, value.repositoryRevision);
       await config.withRepositoryLock(lockId(target), async () => { await receiptAuthority(target, value); });
     },
+    async assertIntegrationReceipt(receipt: DevelopmentIntegrationReceipt) {
+      const value = DevelopmentIntegrationReceiptSchema.parse(receipt); const target = binding(value.scope, value.repositoryId, value.repositoryRevision);
+      await config.withRepositoryLock(lockId(target), async () => {
+        const previous = checkedOperation(await readOperation(await pathFor(value.scope, value.repositoryId, value.operationId)));
+        requireCondition(previous?.status === 'confirmed' && previous.intent.kind === 'development-integration' && previous.receipt,
+          'BASE_PROOF_REQUIRED', 'The adopted base requires its original confirmed local integration journal');
+        requireCondition(JSON.stringify(DevelopmentIntegrationReceiptSchema.parse(previous.receipt)) === JSON.stringify(value),
+          'INTEGRITY_FAILURE', 'The adopted integration receipt differs from the protected supervisor journal');
+        await config.authorize({ kind: 'reconcile', intent: previous.intent });
+        await locationMatches(target, previous.intent);
+      });
+    },
     async publish(raw: PublishEngineeringCandidate): Promise<RepositoryCandidateReceipt> {
       const checkpoint = WorkspaceCheckpointSchema.parse(raw.checkpoint); const commit = EngineeringCommitMetadataSchema.parse(raw.commit); const files = z.array(EngineeringFileSchema).min(1).max(256).parse(raw.files);
       const input = { operationId: identifier.parse(raw.operationId), checkpoint, commit, files };

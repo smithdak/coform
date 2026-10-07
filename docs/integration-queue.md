@@ -16,12 +16,24 @@ A differing-file conflict leaves the winning development head, both private cand
 
 The recorded head is historical evidence, not a promise that it is still current. API conflict publication binds the exact repository revision, candidate receipt, base, source digest and observation fingerprint to the active supervisor attempt. Customer acceptance and staging authorization remain separate.
 
-Routine human adoption of a confirmed Coform integration as a new engineering base, and the linked reviewed-rework action, are the next implementation slice. This queue/conflict slice preserves the current operator-pinned engineering base until that mechanism is available. Externally changed Git heads remain fail-closed.
+## Review the next base and request rework
+
+Open a confirmed development integration and choose **Review as next engineering base**. Inspect the full candidate commit and record a reason. **Adopt confirmed integration** records a separate human decision and advances a compare-and-swap pointer only if the integration starts from the current reviewed base. It does not start execution or accept the business outcome. Concurrent or stale reviews cannot replace that pointer.
+
+The repository's operator identity, revision, branch, physical location, credentials and path permissions stay pinned. Adoption contains the complete integration receipt fingerprint, original operator base, previous adoption reference, human actor and review reason. New engineering specifications, attempts, broker requests, checkpoints and candidate receipts retain the exact adoption reference. Existing jobs retain their original base, grants and expiry; they are never rebased or restarted.
+
+The engineering supervisor checks the complete adoption chain against its protected, confirmed local Git integration journals and physical repository binding. It reads the actual branch head before invoking a provider. An external branch change, missing journal, changed receipt, transplanted scope or altered repository revision blocks execution. A base adoption is a review of confirmed historical integration, not a claim that the branch cannot have changed since. The initial bounded profile permits 256 adoptions per operator repository revision; after that, resolve all pending effects and have the operator register a reviewed new revision. No configuration change is required after each ordinary integration.
+
+For the conflicting candidate, choose **Review conflict rework** after adopting the current confirmed base. Describe the revised objective and your reason. **Record conflict rework** creates an immutable link from the conflict fingerprint and old build to a new work revision and the reviewed base. It preserves both old candidates and leaves customer acceptance pending. **Prepare a fresh engineering candidate** opens a new explicit engineering request; a new build, independent checks and human integration decision are required afterward. Uncertain operations must be observed before rework can be requested.
+
+Source and audience access are checked for the reviewing human and, before execution, the task owner and assigned agent across the retained base lineage. Revoking access prevents a cached command receipt from restoring it. Externally changed Git heads remain fail-closed; this profile does not automatically merge, fetch or adopt external changes.
 
 ## Verification
 
 ```sh
 pnpm --filter @coform/delivery exec vitest run test/engineering-candidates.test.ts src/integration-queue.test.ts
+pnpm --filter @coform/delivery exec vitest run src/engineering-base.test.ts
+pnpm --filter @coform/engineering-worker exec vitest run
 pnpm --filter @coform/delivery-worker exec vitest run
 TEST_DATABASE_URL=<disposable-postgresql-url> pnpm --filter @coform/api exec vitest run tests/engineering-delivery.test.ts tests/delivery.test.ts tests/source-ingestion.test.ts --maxWorkers=1 --testTimeout=20000
 pnpm --filter @coform/web exec vitest run src/Delivery.test.tsx src/IntegrationReview.test.tsx
@@ -29,4 +41,6 @@ pnpm --filter @coform/web build
 pnpm test:browser:ci e2e/integration-queue.spec.ts
 ```
 
-The Git tests use actual isolated local repositories and preserve checkout/index bytes while two independently published candidates compete. API tests cover concurrent admission, FIFO claims, bounded uncertain-operation observation, immutable conflict binding, cancellation, fixed expiry and source authority. Browser tests use synthetic presentation/withdrawal responses to check desktop/mobile rendering, explicit keyboard submission, accessibility and overflow; they do not claim that a browser test ran a real Git integration. The API and Git boundaries are exercised separately.
+The Git tests use actual isolated local repositories and preserve checkout/index bytes while two independently published candidates compete. An injected-provider supervisor regression exercises a confirmed real local integration, reviewed adoption and fresh private candidate from that adopted base, preserving the first candidate and development head. Its build and account records are explicitly synthetic protocol fixtures; it does not certify a live provider account or execute the independent build itself.
+
+API tests cover concurrent admission, FIFO claims, bounded uncertain-operation observation, immutable conflict binding, cancellation, fixed expiry, base-pointer compare-and-swap, retained historical jobs, fresh rework and source authority. Browser tests use synthetic presentation, withdrawal and rework responses to check desktop/mobile rendering, explicit keyboard submission, accessibility and overflow; they do not claim that a browser test ran a real Git integration. The API and Git boundaries are exercised separately.

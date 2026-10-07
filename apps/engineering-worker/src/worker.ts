@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { EngineeringAttemptSchema, EngineeringBrokerActionSchema, EngineeringBrokerRequestSchema, EngineeringJobSchema, RepositoryCandidateReceiptSchema, ScopeSchema, type EngineeringAttempt, type EngineeringJob, type RepositoryCandidateReceipt } from '@coform/contracts';
 import { EngineeringProviderSchema } from '@coform/contracts';
 import { assertEngineeringEligibility } from '@coform/domain';
-import { createEngineeringCandidateStore, createLocalEnvironmentLock, digest, loadEngineeringRepositoryBase, scopeDigest, type CandidatePublicationIntent } from '@coform/delivery';
+import { assertEngineeringBaseProof, createEngineeringCandidateStore, createLocalEnvironmentLock, digest, loadEngineeringRepositoryBase, scopeDigest, type CandidatePublicationIntent } from '@coform/delivery';
 import { createEngineeringWorkspaceStore, runDeterministicEngineeringFixture, runProviderEngineering } from '@coform/runtime-engineering';
 import { createEngineeringProviderRuntime, type EngineeringProviderRuntime } from '@coform/runtime-api';
 import type { EngineeringApi } from './api.js';
@@ -35,7 +35,7 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
     const provider = config.providers?.find((entry) => entry.runtimeId === attempt.runtimeId && entry.repositoryId === target.id);
     const runtime = attempt.mode === 'fixture' ? fixture : attempt.mode === 'provider' ? provider : undefined;
     if (attempt.workerId !== workerId || attempt.runId !== job.id || attempt.attemptId !== job.attemptId || attempt.fencingGeneration !== job.fencingGeneration || attempt.deadlineAt !== job.executionDeadlineAt || scopeDigest(attempt.scope) !== scopeDigest(job.scope)) throw new Error('The API returned a different engineering execution binding');
-    if (!runtime || attempt.status !== 'dispatched' || attempt.runtimeRevision !== runtime.runtimeRevision || attempt.adapterVersion !== runtime.adapterVersion || attempt.repositoryRevision !== target.revision || attempt.baseCommit !== target.baseCommit) throw new Error('Only the exact configured engineering runtime and pinned repository base may execute');
+    if (!runtime || attempt.status !== 'dispatched' || attempt.runtimeRevision !== runtime.runtimeRevision || attempt.adapterVersion !== runtime.adapterVersion || attempt.repositoryRevision !== target.revision || (!attempt.baseAdoption && attempt.baseCommit !== target.baseCommit)) throw new Error('Only the exact configured engineering runtime and pinned repository base may execute');
     return { target, fixture, provider };
   }
   async function run(jobValue: EngineeringJob, parentSignal?: AbortSignal): Promise<EngineeringJob> {
@@ -80,6 +80,7 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
         dispatched = true;
         job = acceptJob(reply.job);
         const { fixture, provider } = compareCurrentAttempt(job, attempt);
+        const pinnedBase = JSON.stringify([attempt.baseCommit, attempt.baseAdoption, attempt.specId, attempt.specDigest]);
         const remaining = Date.parse(attempt.deadlineAt) - clock().getTime();
         if (remaining <= 0 || remaining > 120_000) throw new Error('The engineering execution deadline is absent, expired or exceeds this profile');
         const current = () => { controller.signal.throwIfAborted(); if (clock().getTime() >= Date.parse(attempt.deadlineAt)) throw new Error('The fixed engineering execution allowance expired'); };
@@ -87,11 +88,26 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
         journal = { ...journal, stage: 'dispatched', attempt }; await writeJournal(path, journal);
         const authorize = async () => {
           current(); const snapshot = await api.authority(job); compareCurrentAttempt(job, snapshot.attempt);
+          if (JSON.stringify([snapshot.attempt.baseCommit, snapshot.attempt.baseAdoption, snapshot.attempt.specId, snapshot.attempt.specDigest]) !== pinnedBase) throw new Error('The API changed the dispatched engineering base or specification');
           await assertEngineeringEligibility({ ...snapshot, now: clock().toISOString() });
+          const proof = assertEngineeringBaseProof(target, attempt.baseCommit, attempt.baseAdoption, snapshot.baseProof ?? []);
+          const journals = createEngineeringCandidateStore({ root: config.candidateJournalRoot, bindings: [target], publisher: { id: 'service-engineering', kind: 'service' },
+            withRepositoryLock: repositoryLock(controller.signal), clock, signal: controller.signal, executionDeadlineAt: attempt.deadlineAt,
+            authorize: async operation => {
+              current();
+              if (operation.kind !== 'reconcile' || !proof.some(entry => entry.receipt.operationId === operation.intent.operationId)) throw new Error('Base verification can only inspect its exact reviewed integration journals');
+            },
+            recordIntent: async () => { throw new Error('Base verification cannot dispatch a Git effect'); },
+          });
+          for (const entry of proof) { current(); await journals.assertIntegrationReceipt(entry.receipt); }
           if (JSON.stringify(snapshot.runtime.provider ? EngineeringProviderSchema.parse(snapshot.runtime.provider) : undefined) !== JSON.stringify(provider?.provider)) throw new Error('The operator provider configuration changed');
           current(); return snapshot;
         };
         const authority = await authorize();
+        // This read must precede generation: an obsolete or externally changed
+        // branch cannot consume a provider call before its first file tool.
+        await repositoryLock(controller.signal)(`${scopeDigest(job.scope)}:${target.id}`, () => loadEngineeringRepositoryBase({ ...target, executionDeadlineAt: attempt.deadlineAt }, attempt.baseCommit, controller.signal));
+        current();
         heartbeatTimer = setInterval(() => {
           if (heartbeatBusy || controller.signal.aborted) return;
           heartbeatBusy = true;

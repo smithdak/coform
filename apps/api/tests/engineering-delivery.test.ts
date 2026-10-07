@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
-import type { ArtifactVersion, Budget, BudgetReservation, DependencyPlanDetail, EngineeringJob, Evidence, Membership, PrerequisiteAcceptanceBinding, WorkItem, WorkReadiness } from '@coform/contracts';
+import type { ArtifactVersion, Budget, BudgetReservation, EngineeringBaseAdoption, EngineeringSpec, DependencyPlanDetail, EngineeringJob, Evidence, Membership, PrerequisiteAcceptanceBinding, WorkItem, WorkReadiness } from '@coform/contracts';
 import { createDatabase, getEntity, listEntities, putEntity, type Database } from '@coform/persistence';
 import {
   DevelopmentIntegrationIntentSchema, DevelopmentIntegrationReceiptSchema, IntegrationConflictSchema, integrationConflictPayload, digest, manifest, manifestDigest,
@@ -502,3 +502,84 @@ test('retains exact pre-dispatch conflict evidence and rejects a conflict transp
   expect(await listEntities(database, 'delivery-integration-intent')).toHaveLength(0);
   expect((await getEntity<WorkItem>(database, 'work', running.workItemId))!.customerAcceptance).toBe('pending');
 });
+
+
+async function confirmedIntegrationForBase() {
+  const value = await verifiedBuild(); let job = await claim(await integration(value.job));
+  const intent = integrationIntent(job, value.source.intent.location);
+  job = (await fixture.json<{ job: DeliveryJob }>(await internal(`/jobs/${job.id}/dispatch`, { ...fence(job), integrationIntent: intent }))).job;
+  job = (await fixture.json<{ job: DeliveryJob }>(await internal(`/jobs/${job.id}/checkpoint`, { ...fence(job), status: 'succeeded', summary: 'Confirmed synthetic integration for reviewed base protocol.', integrationReceipt: integrationReceipt(job) }))).job;
+  return { ...value, integrated: job };
+}
+const adoptionInput = (job: DeliveryJob) => ({ repositoryRevision: job.repositoryRevision, expectedBaseCommit: job.baseCommit, expectedAdoption: null, integrationJobId: job.id, reason: 'I reviewed this confirmed integration as the next engineering base; fresh work still requires its own execution and delivery decisions.' });
+
+test('human base adoption uses pointer CAS and pins new jobs while retaining historical source and accounting', async () => {
+  const value = await confirmedIntegrationForBase(); const input = adoptionInput(value.integrated); const key = randomUUID();
+  const originalSpec = await getEntity<EngineeringSpec>(database, 'engineering-spec', value.source.job.specId);
+  const originalJob = await getEntity(database, 'engineering-job', value.source.job.id);
+  const before = await listEntities(database, 'execution-budget');
+  const [first, second] = await Promise.all([
+    fixture.request('/engineering/repositories/repository-1/adopt-base', input, 'POST', key),
+    fixture.request('/engineering/repositories/repository-1/adopt-base', input),
+  ]);
+  expect([first.status, second.status].sort()).toEqual([201, 409]);
+  const adopted = await (first.status === 201 ? first : second).json() as { adoption: EngineeringBaseAdoption };
+  const reference = { id: adopted.adoption.id, digest: adopted.adoption.digest };
+  expect(adopted.adoption).toMatchObject({ baseCommit: value.integrated.candidateCommit, previousCommit: value.integrated.baseCommit, actor: { id: 'human-alex', kind: 'human' } });
+  if (first.status === 201) expect(await fixture.json(await fixture.request('/engineering/repositories/repository-1/adopt-base', input, 'POST', key), 201)).toEqual(adopted);
+  expect(await listEntities(database, 'execution-budget')).toEqual(before);
+  expect(await getEntity(database, 'engineering-spec', value.source.job.specId)).toEqual(originalSpec);
+  expect(await getEntity(database, 'engineering-job', value.source.job.id)).toEqual(originalJob);
+  const metadata = await fixture.json<{ repositories: Array<{ id: string; baseCommit: string; baseAdoption: unknown }> }>(await fixture.request('/engagements/eng-northstar/engineering'));
+  expect(metadata.repositories.find(item => item.id === 'repository-1')).toMatchObject({ baseCommit: value.integrated.candidateCommit, baseAdoption: reference });
+  const work = await fixture.newWork(); const admission = { ...fixture.admission(work, value.source.accepted.artifact), baseCommit: value.integrated.candidateCommit };
+  expect((await fixture.request(`/work-items/${work.id}/engineering`, { ...admission, baseCommit: value.integrated.baseCommit })).status).toBe(409);
+  const { job } = await fixture.json<{ job: EngineeringJob }>(await fixture.request(`/work-items/${work.id}/engineering`, admission), 201);
+  const spec = (await getEntity<EngineeringSpec>(database, 'engineering-spec', job.specId))!;
+  expect(spec).toMatchObject({ baseCommit: value.integrated.candidateCommit, baseAdoption: reference });
+  const running = await fixture.json<{ job: EngineeringJob; attempt: { baseAdoption: unknown } }>(await fixture.internal(`/jobs/${job.id}/dispatch`, fixture.fence(job)));
+  expect(running.attempt.baseAdoption).toEqual(reference);
+  const authority = await fixture.json<{ authority: { baseProof: Array<{ adoption: EngineeringBaseAdoption }> } }>(await fixture.internal(`/jobs/${job.id}/authority?${fixture.query(running.job)}`));
+  expect(authority.authority.baseProof.map(entry => entry.adoption.id)).toEqual([reference.id]);
+  const checkpoint = await fixture.checkpointPayload(running.job);
+  const saved = (await fixture.json<{ job: EngineeringJob }>(await fixture.internal(`/jobs/${job.id}/checkpoint`, checkpoint))).job;
+  const prepared = await fixture.json<{ job: EngineeringJob }>(await fixture.internal(`/jobs/${job.id}/candidate-intent`, { ...fixture.fence(saved), checkpointDigest: checkpoint.checkpoint.digest }));
+  const agent = (await getEntity<Membership>(database, 'membership', 'membership-atlas'))!;
+  await putEntity(database, 'membership', { ...agent, revokedAt: new Date().toISOString(), revision: agent.revision + 1 });
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(Date.now() + 125_000);
+  const observation = await fixture.json<{ observation: { status: string } }>(await fixture.internal(`/jobs/${prepared.job.id}/candidate-reconciliation/claim`, { workerId: fixture.fence(saved).workerId }));
+  expect(observation.observation.status).toBe('running'); // Observation does not revive the removed agent’s execution authority.
+}, 20_000);
+
+test('base adoption rejects unconfirmed inputs and rechecks access on replay', async () => {
+  const value = await confirmedIntegrationForBase(); const input = adoptionInput(value.integrated); const key = randomUUID();
+  expect((await fixture.request('/engineering/repositories/repository-1/adopt-base', { ...input, integrationJobId: value.job.id })).status).toBe(409);
+  expect((await fixture.request('/engineering/repositories/repository-1/adopt-base', { ...input, expectedBaseCommit: 'f'.repeat(40) })).status).toBe(409);
+  await fixture.json(await fixture.request('/engineering/repositories/repository-1/adopt-base', input, 'POST', key), 201);
+  const member = (await getEntity<Membership>(database, 'membership', 'membership-alex'))!;
+  await putEntity(database, 'membership', { ...member, revokedAt: new Date().toISOString(), revision: member.revision + 1 });
+  expect((await fixture.request('/engineering/repositories/repository-1/adopt-base', input, 'POST', key)).status).toBe(403);
+}, 20_000);
+
+
+test('conflict rework pins the reviewed current base into a fresh work revision and never accepts or starts delivery', async () => {
+  const winner = await confirmedIntegrationForBase(); const loser = await verifiedBuild(); const running = await claim(await integration(loser.job));
+  let conflict = IntegrationConflictSchema.parse({ version: 'git-integration-conflict@1', scope, repositoryId: running.repositoryId, repositoryRevision: running.repositoryRevision,
+    candidateReceiptId: running.engineeringCandidate!.id, expectedBase: running.baseCommit, currentHead: winner.integrated.candidateCommit, candidateCommit: running.candidateCommit,
+    sourceDigest: running.candidate!.sourceDigest, candidateChangedPaths: ['src/client.js'], headChangedPaths: ['src/client.js'], overlappingPaths: ['src/client.js'], conflictingPaths: [], observedAt: new Date().toISOString(), digest: '0'.repeat(64) });
+  conflict = { ...conflict, digest: digest(integrationConflictPayload(conflict)) };
+  const blocked = (await fixture.json<{ job: DeliveryJob }>(await internal(`/jobs/${running.id}/checkpoint`, { ...fence(running), status: 'blocked', phase: 'integration-conflict', failureCode: 'STALE_HEAD', summary: 'Synthetic changed-base observation; actual Git is independently tested.', integrationConflict: conflict }))).job;
+  const { adoption } = await fixture.json<{ adoption: EngineeringBaseAdoption }>(await fixture.request('/engineering/repositories/repository-1/adopt-base', adoptionInput(winner.integrated)), 201);
+  const reference = { id: adoption.id, digest: adoption.digest }; const work = (await getEntity<WorkItem>(database, 'work', loser.source.work.id))!;
+  const body = { expectedRevision: blocked.revision, expectedWorkRevision: work.revision, expectedAdoption: reference, objective: 'Preserve the integrated change and implement the revised objective against the current reviewed base.', reason: 'Reviewed both source outcomes and the recorded base conflict.' };
+  expect((await fixture.request(`/delivery/jobs/${blocked.id}/rework-integration`, { ...body, expectedAdoption: { ...reference, digest: 'f'.repeat(64) } })).status).toBe(409);
+  const before = await listEntities(database, 'execution-budget'); const key = randomUUID();
+  const changed = await fixture.json<{ workItem: WorkItem; rework: { baseCommit: string; conflictDigest: string } }>(await fixture.request(`/delivery/jobs/${blocked.id}/rework-integration`, body, 'POST', key), 201);
+  expect(changed.workItem).toMatchObject({ revision: work.revision + 1, status: 'rework', customerAcceptance: 'pending', objective: body.objective, artifactVersionId: work.artifactVersionId });
+  expect(changed.rework).toMatchObject({ baseCommit: adoption.baseCommit, conflictDigest: conflict.digest });
+  expect(await listEntities(database, 'execution-budget')).toEqual(before);
+  expect(await getEntity(database, 'delivery-job', blocked.id)).toEqual(blocked);
+  expect(await fixture.json(await fixture.request(`/delivery/jobs/${blocked.id}/rework-integration`, body, 'POST', key), 201)).toEqual(changed);
+  const { job } = await fixture.json<{ job: EngineeringJob }>(await fixture.request(`/work-items/${work.id}/engineering`, { ...fixture.admission(changed.workItem, loser.source.accepted.artifact), baseCommit: adoption.baseCommit }), 201);
+  expect(await getEntity(database, 'engineering-spec', job.specId)).toMatchObject({ baseCommit: adoption.baseCommit, baseAdoption: reference, work: { objective: body.objective } });
+}, 25_000);

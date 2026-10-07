@@ -64,3 +64,5 @@
 }
 
 .integration-withdrawal .form-actions { flex-wrap: wrap; }
+.repository-base-review { min-width: 0; }
+.repository-base-review code { overflow-wrap: anywhere; }

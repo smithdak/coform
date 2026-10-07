@@ -4,10 +4,10 @@ import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { EngineeringJobSchema, EngineeringObservationSchema, engineeringSpecPayload, type EngineeringObservation, type EngineeringJob, type RepositoryCandidateReceipt } from '@coform/contracts';
+import { ContextManifestSchema, EngineeringBaseAdoptionSchema, EngineeringJobSchema, EngineeringObservationSchema, engineeringBaseAdoptionPayload, engineeringSpecPayload, type EngineeringObservation, type EngineeringJob, type RepositoryCandidateReceipt } from '@coform/contracts';
 import { assertEngineeringAttemptAuthority, assertEngineeringCandidateReceipt, assertEngineeringCheckpoint, assertEngineeringEligibility, engineeringDigest } from '@coform/domain';
-import { digest, engineeringCandidateRef, type CandidatePublicationIntent } from '@coform/delivery';
-import { engineeringFixture } from '../../../packages/domain/src/engineering-fixture.js';
+import { createEngineeringCandidateStore, createLocalEnvironmentLock, digest, engineeringCandidateRef, integrationReceiptDigest, manifest, manifestDigest, type CandidatePublicationIntent, type EngineeringBaseProof } from '@coform/delivery';
+import { engineeringCheckpoint, engineeringFixture } from '../../../packages/domain/src/engineering-fixture.js';
 import { createEngineeringWorker } from '../src/worker.js';
 import { EngineeringWorkerConfigSchema } from '../src/config.js';
 import type { EngineeringApi } from '../src/api.js';
@@ -64,7 +64,7 @@ async function fixture() {
     observed: async (_observation, result) => { events.push(`observed:${result.status}`); if (result.status === 'confirmed') recordedReceipt = result.receipt; job = { ...job, candidateOutcome: result.status, ...(result.status === 'confirmed' ? { candidateReceiptId: result.receipt.id } : {}) }; return structuredClone(job); },
   };
   const worker = createEngineeringWorker(config, api, f.attempt.workerId, { clock: () => currentTime });
-  return { f, config, api, worker, repo, events, initialJob: structuredClone(job), getJob: () => job, getReceipt: () => recordedReceipt, getIntent: () => intent, expire: () => { currentTime = new Date(f.attempt.deadlineAt); } };
+  return { f, config, api, worker, repo, events, initialJob: structuredClone(job), getJob: () => job, setJob: (value: EngineeringJob) => { job = value; }, getReceipt: () => recordedReceipt, getIntent: () => intent, expire: () => { currentTime = new Date(f.attempt.deadlineAt); } };
 }
 
 test('runs the real broker and Git tree from operator fixture edits and settles only after durable candidate publication', async () => {
@@ -247,4 +247,72 @@ test('provider edits without a preceding read are denied before checkpoint or Gi
   };
   const result = await createEngineeringWorker(f.config, f.api, f.f.attempt.workerId, { providerRuntime: { generate } }).runNext();
   expect(result?.status).toBe('blocked'); expect(result?.summary).toContain('preceding file read'); expect(f.events).not.toContain('checkpoint-api'); expect(f.getIntent()).toBeUndefined();
+});
+
+
+test('an externally advanced head is rejected before any provider generation', async () => {
+  const f = await providerFixture(); const generate = vi.fn();
+  await writeFile(join(f.repo, 'src/client.js'), 'export const label = "External change";');
+  await git(f.repo, 'add', '.'); await git(f.repo, 'commit', '-qm', 'External operator branch change');
+  const result = await createEngineeringWorker(f.config, f.api, f.f.attempt.workerId, { providerRuntime: { generate } }).runNext();
+  expect(result?.status).toBe('blocked'); expect(result?.summary).toContain('base changed');
+  expect(generate).not.toHaveBeenCalled(); expect(f.getIntent()).toBeUndefined();
+});
+
+test('an API-authored adoption reference without its complete confirmed lineage cannot invoke the provider', async () => {
+  const f = await providerFixture(); const generate = vi.fn();
+  const reference = { id: 'unverified-base', digest: digest('forged-base') };
+  f.f.spec.baseAdoption = reference; f.f.attempt.baseAdoption = reference;
+  f.f.spec.digest = await engineeringDigest(engineeringSpecPayload(f.f.spec)); f.f.attempt.specDigest = f.f.spec.digest;
+  const result = await createEngineeringWorker(f.config, f.api, f.f.attempt.workerId, { providerRuntime: { generate } }).runNext();
+  expect(result?.status).toBe('blocked'); expect(result?.summary).toContain('complete lineage'); expect(generate).not.toHaveBeenCalled();
+});
+
+
+test('a reviewed confirmed local integration becomes the base for a fresh provider candidate with all prior Git records intact', { timeout: 20_000 }, async () => {
+  const f = await providerFixture(); const target = f.config.repositories[0]!;
+  const firstFiles = f.f.files.map(file => file.path === 'src/client.js' ? { ...file, body: 'export const label = "Integrated first outcome";' } : file);
+  const first = await engineeringCheckpoint(f.f, firstFiles);
+  await mkdir(f.config.candidateJournalRoot, { mode: 0o700 });
+  const entries = manifest([{ path: 'index.html', body: 'Synthetic independently verified build output' }]); const profileDigest = digest('synthetic-independent-build-profile');
+  const local = createEngineeringCandidateStore({ root: f.config.candidateJournalRoot, bindings: [{ ...target, integrationPolicy: { verificationProfileDigest: profileDigest, requirementVersions: ['verified@1'], planRevision: 1, policyVersion: 'test@1' } }],
+    publisher: { id: 'service-engineering', kind: 'service' }, withRepositoryLock: createLocalEnvironmentLock(join(f.config.candidateJournalRoot, '.repository-locks')), authorize: async () => undefined, recordIntent: async () => undefined });
+  const candidateReceipt = await local.publish({ operationId: 'first-published-operation', checkpoint: first.checkpoint, files: firstFiles,
+    commit: { authorName: 'Injected source fixture', authorEmail: 'fixture@invalid.local', committerName: 'Trusted test supervisor', committerEmail: 'service@invalid.local', message: 'First protected checkpoint', timestamp: f.f.now } });
+  const candidate = { id: 'first-source', scope: target.scope, repositoryId: target.id, baseCommit: candidateReceipt.baseCommit, candidateCommit: candidateReceipt.candidateCommit, sourceDigest: candidateReceipt.sourceDigest, files: candidateReceipt.files, snapshotRef: 'synthetic-build-source' };
+  const build = { id: 'first-build', scope: target.scope, candidateId: candidate.id, sourceDigest: candidate.sourceDigest, profileVersion: 'offline-node-build@1' as const, imageDigest: digest('image'), artifactDigest: manifestDigest(entries), files: entries, exitCode: 0 as const, logDigest: digest('synthetic build log') };
+  const verification = { id: 'first-verification', scope: target.scope, candidateId: candidate.id, buildId: build.id, sourceDigest: candidate.sourceDigest, artifactDigest: build.artifactDigest,
+    profileVersion: 'static-campaign-verifier@1' as const, profileDigest, verifier: { id: 'independent-build-verifier', kind: 'service' as const }, checks: [{ requirementVersion: 'verified@1', result: 'passed' as const }], logDigest: digest('synthetic verification log') };
+  const receipt = await local.integrate({ operationId: 'first-integration', candidateReceipt, candidate, output: { record: build, files: [{ path: 'index.html', body: 'Synthetic independently verified build output' }], log: 'synthetic build log' }, verification,
+    authorization: { id: 'first-human-delivery', scope: target.scope, actor: f.f.currentWork.accountableOwner, authorityKind: 'human-decision', repositoryId: target.id, repositoryRevision: target.revision,
+      candidateReceiptId: candidateReceipt.id, baseCommit: candidate.baseCommit, candidateCommit: candidate.candidateCommit, checkpointDigest: candidateReceipt.checkpointDigest, sourceDigest: candidate.sourceDigest,
+      buildId: build.id, artifactDigest: build.artifactDigest, verificationId: verification.id, verificationProfileDigest: profileDigest, requirementVersions: ['verified@1'], planRevision: 1, policyVersion: 'test@1',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(), businessBinding: f.f.currentWork.businessBinding!, workItemId: f.f.currentWork.id, reviewedWorkRevision: f.f.currentWork.revision } });
+  let adoption = EngineeringBaseAdoptionSchema.parse({ id: 'next-base-review', scope: target.scope, repositoryId: target.id, repositoryRevision: target.revision, sequence: 1,
+    operatorBaseCommit: target.baseCommit, previousCommit: receipt.baseCommit, baseCommit: receipt.candidateCommit, integrationJobId: receipt.operationId, integrationReceiptDigest: integrationReceiptDigest(receipt),
+    actor: f.f.currentWork.accountableOwner, reason: 'Human-reviewed next source base after the first integration', createdAt: new Date().toISOString(), digest: '0'.repeat(64) });
+  adoption = { ...adoption, digest: digest(engineeringBaseAdoptionPayload(adoption)) }; const reference = { id: adoption.id, digest: adoption.digest };
+  f.f.currentWork.revision++; f.f.spec.work.revision = f.f.currentWork.revision;
+  f.f.repository.baseCommit = receipt.candidateCommit; f.f.spec.baseCommit = receipt.candidateCommit; f.f.spec.baseAdoption = reference;
+  f.f.attempt = { ...f.f.attempt, id: 'next-attempt', runId: 'next-run', attemptId: 'next-attempt', workspaceId: 'next-workspace', baseCommit: receipt.candidateCommit, baseAdoption: reference, workRevision: f.f.currentWork.revision };
+  f.f.reservation = { ...f.f.reservation, executionId: 'next-run', attemptId: 'next-attempt' }; f.f.grant.targetIds = [target.id, 'next-workspace'];
+  const { digest: _contextDigest, ...originalContext } = f.f.contextBundle;
+  const contextManifest = ContextManifestSchema.parse({ ...originalContext, runId: 'next-run', workRevision: f.f.currentWork.revision });
+  f.f.contextBundle = { ...contextManifest, digest: await engineeringDigest(JSON.stringify(contextManifest)) }; f.f.spec.contextBundleDigest = f.f.contextBundle.digest;
+  f.f.spec.digest = await engineeringDigest(engineeringSpecPayload(f.f.spec)); f.f.attempt.specDigest = f.f.spec.digest; f.f.attempt.contextBundleDigest = f.f.contextBundle.digest;
+  f.setJob({ ...f.initialJob, id: 'next-run', workRevision: f.f.currentWork.revision, attemptId: 'next-attempt', workspaceId: 'next-workspace' });
+  const authority = f.api.authority; f.api.authority = async job => ({ ...await authority(job), baseProof: [{ adoption, receipt }] satisfies EngineeringBaseProof });
+  const generate = vi.fn(async (input: Parameters<import('@coform/runtime-api').EngineeringProviderRuntime['generate']>[0]) => {
+    await input.authorize(); const read = await input.execute({ operation: 'repository.readFiles', paths: ['src/client.js'] }) as { files: { digest: string; content: string }[] };
+    expect(read.files[0]!.content).toContain('Integrated first outcome');
+    await input.execute({ operation: 'workspace.applyChanges', edits: [{ path: 'src/client.js', expectedDigest: read.files[0]!.digest, content: 'export const label = "Integrated first outcome plus reviewed rework";' }] });
+    return { summary: 'Prepared revised source from reviewed base.', steps: 3, usage: { costMinor: null } };
+  });
+  const result = await createEngineeringWorker(f.config, f.api, f.f.attempt.workerId, { providerRuntime: { generate } }).runNext();
+  expect(result?.status, result?.summary).toBe('verifying'); expect(generate).toHaveBeenCalledTimes(1);
+  expect(f.getReceipt()).toMatchObject({ baseCommit: receipt.candidateCommit, baseAdoption: reference, attemptId: 'next-attempt' });
+  expect(await git(f.repo, 'rev-parse', 'refs/heads/main')).toBe(receipt.candidateCommit);
+  expect(await git(f.repo, 'rev-parse', engineeringCandidateRef(candidateReceipt))).toBe(candidateReceipt.candidateCommit);
+  expect(await git(f.repo, 'show', `${f.getReceipt()!.candidateCommit}:src/client.js`)).toContain('plus reviewed rework');
+  expect(await git(f.repo, 'show', `${candidateReceipt.candidateCommit}:src/client.js`)).toBe('export const label = "Integrated first outcome";');
 });

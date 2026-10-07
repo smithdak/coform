@@ -321,3 +321,15 @@ test('two independently published candidates preserve the winning Git head and r
   await expect(readFile(operationPath(attempted.operationId))).rejects.toMatchObject({ code: 'ENOENT' });
   expect(await readFile(join(f.repo, '.git/index'))).toEqual(beforeIndex); expect(await readFile(join(f.repo, 'index.html'))).toEqual(beforeFile);
 });
+
+
+test('adopted-base inspection requires the exact confirmed protected integration journal without changing Git', async () => {
+  const f = await fixture(); const candidate = await f.store.publish(f.input);
+  const receipt = await f.store.integrate(integration(candidate));
+  const refs = await git(f.repo, 'show-ref'); const index = await readFile(join(f.repo, '.git/index'));
+  await expect(f.store.assertIntegrationReceipt(receipt)).resolves.toBeUndefined();
+  await expect(f.store.assertIntegrationReceipt({ ...receipt, verificationId: 'different-verifier-record' })).rejects.toMatchObject({ code: 'INTEGRITY_FAILURE' });
+  await expect(f.store.assertIntegrationReceipt({ ...receipt, operationId: 'missing-operation' })).rejects.toMatchObject({ code: 'BASE_PROOF_REQUIRED' });
+  await expect(f.store.assertIntegrationReceipt({ ...receipt, scope: { ...scope, clientSpaceId: 'other-space' } })).rejects.toThrow();
+  expect(await git(f.repo, 'show-ref')).toBe(refs); expect(await readFile(join(f.repo, '.git/index'))).toEqual(index);
+});

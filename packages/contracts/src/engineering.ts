@@ -5,6 +5,7 @@ import { RuntimeCapabilitiesSchema } from './execution.js';
 import { WorkSpecSchema } from './work.js';
 import { ArtifactVersionSchema } from './artifacts.js';
 import { BusinessBindingSchema } from './requirements.js';
+import { EngineeringBaseAdoptionRefSchema } from './engineering-base.js';
 
 export const EngineeringModeSchema = z.enum(['fixture', 'provider', 'native']);
 export const EngineeringProfileSchema = z.literal('brokered-files@1');
@@ -80,6 +81,7 @@ export const EngineeringSpecManifestSchema = z.strictObject({
   id: EngineeringOpaqueRefSchema, scope: ScopeSchema, work: WorkSpecSchema,
   contextBundleId: IdSchema, contextBundleDigest: DigestSchema,
   repositoryId: EngineeringOpaqueRefSchema, repositoryRevision: RevisionSchema, baseCommit: EngineeringCommitSchema,
+  baseAdoption: EngineeringBaseAdoptionRefSchema.optional(),
   pathPolicy: EngineeringPathPolicySchema, runtimeId: EngineeringOpaqueRefSchema, runtimeRevision: RevisionSchema,
   requiredCapabilities: RuntimeCapabilitiesSchema, outputAudience: audience,
 });
@@ -92,6 +94,7 @@ const executionBinding = {
   actor: ActorRefSchema, runtimeId: EngineeringOpaqueRefSchema, runtimeRevision: RevisionSchema,
   adapterVersion: z.string().min(1).max(128), mode: EngineeringModeSchema, conformanceId: EngineeringOpaqueRefSchema,
   repositoryId: EngineeringOpaqueRefSchema, repositoryRevision: RevisionSchema, baseCommit: EngineeringCommitSchema,
+  baseAdoption: EngineeringBaseAdoptionRefSchema.optional(),
   contextBundleId: IdSchema, contextBundleDigest: DigestSchema,
   budgetReservationId: IdSchema, grantId: IdSchema, grantGeneration: z.number().int().nonnegative(),
   workspaceId: EngineeringOpaqueRefSchema, workerId: EngineeringOpaqueRefSchema,

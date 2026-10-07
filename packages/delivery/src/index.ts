@@ -13,3 +13,4 @@ export * from './lock.js';
 export * from './engineering-candidates.js';
 export * from './integration-queue.js';
 export * from './integration-conflict.js';
+export * from './engineering-base.js';
