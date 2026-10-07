@@ -246,7 +246,9 @@ export async function applyDatabaseActivation(input: { database: Database; sourc
     // identities remain preserved in the private archive, never reactivated by
     // leaving a deleted issuer/subject row behind on the replacement.
     await sql.query('DELETE FROM public.identities');
-    for (const identity of plan.currentIdentities) await sql.query('INSERT INTO public.identities(issuer,subject,actor_id,email,created_at) VALUES ($1,$2,$3,$4,$5)', [identity.issuer, identity.subject, identity.actorId, identity.email, identity.createdAt]);
+    // Bind as text before PostgreSQL parses the timestamp. A timestamp-typed
+    // driver parameter would pass through JavaScript Date and lose microseconds.
+    for (const identity of plan.currentIdentities) await sql.query('INSERT INTO public.identities(issuer,subject,actor_id,email,created_at) VALUES ($1,$2,$3,$4,$5::text::timestamptz)', [identity.issuer, identity.subject, identity.actorId, identity.email, identity.createdAt]);
     for (const value of plan.currentAccounting) await put(value);
     // Allocate all new recovery events above both pre-restore histories.
     await sql.query("SELECT setval('public.outbox_sequence_seq',GREATEST($1::bigint,(SELECT last_value FROM public.outbox_sequence_seq)),true)", [plan.outboxFrontier]);

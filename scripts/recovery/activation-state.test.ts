@@ -67,6 +67,7 @@ test('actual PostgreSQL activation keeps current security and post-backup cost h
     await putEntity(value.source, 'actor', { id: 'human-current-admin', kind: 'human', name: 'Current administrator', role: 'Administrator', availability: 'active' });
     await putEntity(value.source, 'membership', { id: 'membership-current-admin', actorId: 'human-current-admin', scope: work.scope, role: 'admin', channelIds: [], revision: 1 });
     await value.source.query('INSERT INTO identities(issuer,subject,actor_id,email) VALUES ($1,$2,$3,$4)', ['https://fixture.invalid', 'current-admin', 'human-current-admin', 'current-admin@fixture.invalid']);
+    await value.source.query("UPDATE identities SET created_at='2026-01-02 03:04:05.123456+00'::timestamptz WHERE subject='current-admin'");
     await value.source.query("DELETE FROM identities WHERE actor_id='human-alex'");
     const sourceRevocation = { ...originalRevocation, id: 'source-revoked-after-backup', sourceImportId: 'source-revoked-after-backup' };
     const bindingRevocation = { id: 'binding-revoked-after-backup', scope: work.scope, bindingId: 'github-source', bindingRevision: 1, reason: 'Current source binding access revoked', revokedBy: { id: 'human-alex', kind: 'human' }, revokedAt: new Date().toISOString() };
@@ -129,6 +130,7 @@ test('actual PostgreSQL activation keeps current security and post-backup cost h
     assert.ok((await getEntity<Membership>(value.target, 'membership', 'membership-jordan'))!.revokedAt);
     assert.equal((await getEntity<Membership>(value.target, 'membership', 'membership-current-admin'))!.role, 'admin');
     assert.equal((await value.target.query<{ actor_id: string }>("SELECT actor_id FROM identities WHERE subject='current-admin'"))[0]!.actor_id, 'human-current-admin');
+    assert.equal((await value.target.query<{ created: string }>("SELECT to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS.US') AS created FROM identities WHERE subject='current-admin'"))[0]!.created, '2026-01-02 03:04:05.123456', 'Current identity provenance retains PostgreSQL microseconds exactly');
     assert.equal((await value.target.query("SELECT actor_id FROM identities WHERE actor_id='human-alex'")).length, 0, 'Deleted source identity cannot sign in to retained membership');
     assert.deepEqual(await getEntity(value.target, 'source-revocation', sourceRevocation.id), sourceRevocation);
     assert.deepEqual(await getEntity(value.target, 'source-binding-revocation', bindingRevocation.id), bindingRevocation);
