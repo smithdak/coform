@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Bot, Check, LayoutPanelLeft, SlidersHorizontal, Users } from 'lucide-react';
+import { ArrowRight, Bot, Check, FileInput, LayoutPanelLeft, SlidersHorizontal, Users } from 'lucide-react';
 import { api, type EngagementData, type Session } from './api';
 import { Avatar, ErrorNotice, Modal } from './components';
 import { ExecutionSettings } from './ExecutionSettings';
@@ -9,13 +9,15 @@ import { HarnessConnections } from './HarnessConnections';
 import { TeamInvitations } from './TeamInvitations';
 import { AgentSetup } from './AgentSetup';
 import { ParticipationSettings } from './Participation';
+import { Sources } from './Sources';
 import './settings.css';
 
-type Section = 'layout' | 'execution' | 'access';
+type Section = 'layout' | 'execution' | 'access' | 'sources';
 const sections = [
   { id: 'layout', label: 'Layout', icon: LayoutPanelLeft },
   { id: 'execution', label: 'Agents & execution', icon: SlidersHorizontal },
   { id: 'access', label: 'People & access', icon: Users },
+  { id: 'sources', label: 'Sources', icon: FileInput },
 ] as const;
 interface Readiness { providers?: { status: string }; runner?: { status: string }; workflow?: { status: string } }
 
@@ -64,6 +66,7 @@ export function Settings({ session, data, workspaceName, collapsed, onCollapsedC
           {data ? <><div className="settings-team-summary"><div><Users size={19} /><strong>{data.members.filter((member) => member.kind === 'human').length} people</strong></div><div><Bot size={19} /><strong>{data.members.filter((member) => member.kind === 'agent').length} agents</strong></div></div><button type="button" className="button secondary" onClick={onOpenPeople}>View people & agents<ArrowRight size={16} /></button></> : null}
           {data && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <TeamInvitations key={data.engagement.id} data={data} /> : <div className="settings-access-note"><h4>Invitations and permissions</h4><p>Your workspace administrator manages invitations and access to this engagement.</p></div>}
         </section>
+        {section === 'sources' ? data ? <Sources key={data.engagement.id} data={data} administrator={Boolean(session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt))} /> : <p>Choose an engagement to view its sources.</p> : null}
       </div>
     </div>
   </Modal>;

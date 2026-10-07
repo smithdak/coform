@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { InstallationFencedError, type InstallationGuard } from '@coform/installation';
 import { Hono, type Context } from 'hono';
+import { InstallationFencedError, type InstallationGuard } from '@coform/installation';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { streamSSE } from 'hono/streaming';
 import { serveStatic } from '@hono/node-server/serve-static';
@@ -15,7 +15,7 @@ import {
   type EngineeringConfiguration, type ContextBundle, type ContextSource, type Membership, type MessageRevision, type Scope, type SharedDocument, type WorkItem,
   type RequirementVersion, type RequirementAcceptance, type BusinessBinding,
   type LiveDocumentProposal, type DocumentRun, type DocumentSuggestionTarget,
-  type PrerequisiteAcceptanceBindingRef, type DispatcherBinding,
+  type PrerequisiteAcceptanceBindingRef, type DispatcherBinding, type GitHubSourceConfiguration,
 } from '@coform/contracts';
 import { assertRevision, assertMembership, assertChannelAccess, assertScope, assertPublishAudience, assertRequirementContext, assertBusinessEvidence, transitionWorkItem, handoffWorkItem, completeDocumentSuggestionWork, DomainError } from '@coform/domain';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type FileBlobStore, type Row, type SqlConnection } from '@coform/persistence';
@@ -39,6 +39,8 @@ import { DeliveryError, DeliveryJobSchema, type DeliveryConfiguration } from '@c
 import { AuthenticationError, registerAuthentication, publicAuthenticationPath, onboardingState, type OidcConfiguration, type OidcFetch } from './auth.js';
 import { registerParticipation } from './participation.js';
 import { entitySnapshotReader } from './snapshot.js';
+import { refreshSourcePublication, registerSourceIngestion, withSourceRequest } from './source-ingestion.js';
+import { SourceIngestionError, type GitHubFetch } from './github-source.js';
 
 type Environment = { Variables: { actor: Actor } };
 type ApiContext = Context<Environment>;
@@ -69,6 +71,9 @@ export type AppOptions = {
   harness?: HarnessApiOptions;
   oidc?: OidcConfiguration;
   oidcFetch?: OidcFetch;
+  githubSources?: GitHubSourceConfiguration;
+  githubCredentials?: (reference: string) => string | undefined;
+  githubFetch?: GitHubFetch;
 };
 
 class HttpError extends Error {
@@ -120,7 +125,6 @@ export async function createApp(options: AppOptions) {
   await budgets.initialize();
   const dispatchers = await createDispatcherStore(database, options.dispatcherBindings ?? []);
   const app = new Hono<Environment>();
-
   app.use('*', async (context, next) => {
     context.header('Cache-Control', 'no-store');
     try {
@@ -132,6 +136,8 @@ export async function createApp(options: AppOptions) {
     }
     await next();
   });
+  // An SSE response can live indefinitely; each event must make a new source-access observation.
+  app.use('*', async (context, next) => context.req.path === '/api/events' ? next() : withSourceRequest(next));
 
   async function actorForSession(token: string | undefined, sql: SqlConnection = database): Promise<Actor> {
     if (!token) throw new HttpError(401, 'AUTHENTICATION_REQUIRED', 'Sign in to this private workspace.');
@@ -223,6 +229,7 @@ export async function createApp(options: AppOptions) {
     if (kind === 'artifact') {
       const artifact = result as unknown as ArtifactVersion;
       if (!artifact.audience.includes(actor.id)) throw new HttpError(403, 'AUDIENCE_MISMATCH', 'This artifact is outside your authorized audience.');
+      if (artifact.sourceImportId) await sources.assertArtifactAccess(sql, artifact, actor, verified);
       if (artifact.appliedProposalIds?.length) {
         if (!artifact.documentId) throw new HttpError(503, 'PROPOSAL_INTEGRITY_FAILURE', 'Applied document proposal provenance requires its original document.');
         await proposals.assertAppliedSources(sql, artifact.documentId, artifact.scope, artifact.appliedProposalIds, actor, trail, verified);
@@ -268,6 +275,7 @@ export async function createApp(options: AppOptions) {
         }
       }
     }
+    if (kind === 'source-import') await entity(sql, 'artifact', (result as unknown as { artifactVersionId: string }).artifactVersionId, actor, false, false, trail, verified);
     if (kind === 'document') {
       const document = result as unknown as SharedDocument;
       if (document.audience && !document.audience.includes(actor.id)) throw new HttpError(403, 'AUDIENCE_MISMATCH', 'This document is outside your authorized audience.');
@@ -446,9 +454,11 @@ export async function createApp(options: AppOptions) {
           const revision = retained['revision'];
           if (revision && typeof revision === 'object' && 'id' in revision && typeof revision.id === 'string' && context.req.path.includes('dependency-plans')) await prerequisites.authorizePlan(sql, revision.id, actor);
         }
+        await refreshSourcePublication();
         return receipt.result;
       }
       const result = await action(sql, actor);
+      await refreshSourcePublication();
       await sql.query('UPDATE command_receipts SET result = $3::jsonb WHERE actor_id = $1 AND idempotency_key = $2', [actor.id, key, JSON.stringify(result)]);
       return result;
     });
@@ -476,6 +486,7 @@ export async function createApp(options: AppOptions) {
       else await entity(sql, kind, id, actor);
       return true;
     } catch (error) {
+      if (error instanceof SourceIngestionError) return false;
       if ((error instanceof HttpError && [403, 404].includes(error.status)) || ((error instanceof DocumentProposalApiError || error instanceof DocumentSuggestionApiError || error instanceof DependencyPlanApiError) && [403, 404].includes(error.status)) || (error instanceof DomainError && ['ACCESS_DENIED', 'AUDIENCE_MISMATCH'].includes(error.code))) return false;
       throw error;
     }
@@ -488,7 +499,7 @@ export async function createApp(options: AppOptions) {
     if (typeof payload['revisionId'] === 'string' && (String(event['type']).startsWith('dependency-plan.') || event['type'] === 'work.dependencies-reviewed') && !await visible(sql, actor, 'dependency-plan', payload['revisionId'])) return false;
     for (const value of Object.values(payload)) if (value && typeof value === 'object' && 'prerequisiteBinding' in value && value.prerequisiteBinding) {
       try { await prerequisites.retained(sql, ScopeSchema.parse(event['scope']), PrerequisiteAcceptanceBindingRefSchema.parse(value.prerequisiteBinding), actor); }
-      catch (error) { if ((error instanceof DependencyPlanApiError || error instanceof HttpError) && [403, 404].includes(error.status) || error instanceof DomainError && ['ACCESS_DENIED', 'AUDIENCE_MISMATCH'].includes(error.code)) return false; throw error; }
+      catch (error) { if (error instanceof SourceIngestionError) return false; if ((error instanceof DependencyPlanApiError || error instanceof HttpError) && [403, 404].includes(error.status) || error instanceof DomainError && ['ACCESS_DENIED', 'AUDIENCE_MISMATCH'].includes(error.code)) return false; throw error; }
     }
     if (typeof payload['proposalId'] === 'string' && !await visible(sql, actor, 'document-proposal', payload['proposalId'])) return false;
     if (typeof payload['suggestionTargetId'] === 'string' && !await visible(sql, actor, 'document-suggestion-target', payload['suggestionTargetId'])) return false;
@@ -502,6 +513,7 @@ export async function createApp(options: AppOptions) {
       try {
         await requirements.assertBusinessBinding(sql, ScopeSchema.parse(event['scope']), BusinessBindingSchema.parse(value.businessBinding), actor);
       } catch (error) {
+        if (error instanceof SourceIngestionError) return false;
         if (error instanceof HttpError && [403, 404].includes(error.status) || error instanceof RequirementApiError && [403, 404].includes(error.status) || error instanceof DomainError && ['ACCESS_DENIED', 'AUDIENCE_MISMATCH'].includes(error.code)) return false;
         throw error;
       }
@@ -513,7 +525,7 @@ export async function createApp(options: AppOptions) {
     const historicalDocument = payload['document'] as Partial<SharedDocument> | undefined;
     if (historicalDocument?.id && historicalDocument.appliedProposalIds?.length) {
       try { await proposals.assertAppliedSources(sql, historicalDocument.id, ScopeSchema.parse(event['scope']), historicalDocument.appliedProposalIds, actor, new Set(), new Set()); }
-      catch (error) { if ((error instanceof HttpError || error instanceof DocumentProposalApiError) && [403, 404].includes(error.status) || error instanceof DomainError && ['ACCESS_DENIED', 'AUDIENCE_MISMATCH'].includes(error.code)) return false; throw error; }
+      catch (error) { if (error instanceof SourceIngestionError) return false; if ((error instanceof HttpError || error instanceof DocumentProposalApiError) && [403, 404].includes(error.status) || error instanceof DomainError && ['ACCESS_DENIED', 'AUDIENCE_MISMATCH'].includes(error.code)) return false; throw error; }
     }
     if (typeof payload['channelId'] === 'string') return visible(sql, actor, 'channel', payload['channelId']);
     const kind = String(event['type']).split('.')[0]!;
@@ -532,6 +544,7 @@ export async function createApp(options: AppOptions) {
   }
 
   app.onError((error, context) => {
+    if (error instanceof SourceIngestionError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof AuthenticationError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof HarnessApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof WorkspaceManagementError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
@@ -877,7 +890,7 @@ export async function createApp(options: AppOptions) {
           await requirements.loadRecord(sql, work.scope, selected, work.accountableOwner); await requirements.loadRecord(sql, work.scope, selected, work.assignee); acceptedCondition = true;
         }
       }
-      if (!acceptedDocument && !acceptedCondition && !(acceptedWork && acceptedWork.customerAcceptance === 'accepted' && acceptedWork.artifactVersionId === id)) throw new HttpError(409, 'SOURCE_NOT_ACCEPTED', 'Select an accepted document, condition, or work output.');
+      if (!acceptedDocument && !acceptedCondition && !artifact.sourceImportId && !(acceptedWork && acceptedWork.customerAcceptance === 'accepted' && acceptedWork.artifactVersionId === id)) throw new HttpError(409, 'SOURCE_NOT_ACCEPTED', 'Select an accepted document, condition, work output, or explicitly imported source.');
       inputs.push(await readArtifact(artifact));
     }
     return inputs;
@@ -1363,6 +1376,7 @@ export async function createApp(options: AppOptions) {
   const documentStates = registerDocumentStateRoutes(app, { database, entity, actorForSession, command, parse });
 
   const requirements = registerRequirementRoutes(app, { database, entity, command, parse, persistArtifact, readArtifact, fenceWork: fenceRuns });
+  const sources = registerSourceIngestion(app, { database, entity, membership, command, parse, persistArtifact, readArtifact }, { ...(options.githubSources ? { configuration: options.githubSources } : {}), ...(options.githubCredentials ? { credentials: options.githubCredentials } : {}), ...(options.githubFetch ? { fetch: options.githubFetch } : {}) });
   const prerequisites = registerDependencyPlanRoutes(app, { database, entity, channel, workContainer, command, parse, readArtifact, currentRecords: requirements.currentRecords, recordsFor: requirements.recordsFor });
   const proposals = registerDocumentProposalRoutes(app, { database, actorForSession, entity, channel, command, parse, readArtifact, prerequisites, assertBusinessBinding: requirements.assertBusinessBinding, documents: documentStates });
   const suggestions = registerDocumentSuggestionRoutes(app, { database, actorForSession, entity, command, parse, documents: documentStates, proposals, budgets, prerequisites, currentRecords: requirements.currentRecords, recordsFor: requirements.recordsFor, currentBusinessBinding: requirements.currentBusinessBinding, assertBusinessBinding: requirements.assertBusinessBinding, contextForRun });

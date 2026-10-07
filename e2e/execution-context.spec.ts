@@ -136,7 +136,7 @@ test('an explicitly selected accepted version becomes visible execution context 
   expect(work.inputArtifactIds).not.toContain(second.artifact.id);
   const workDetails = page.getByRole('complementary', { name: 'Work details', exact: true });
   await workDetails.getByText('Context & activity', { exact: true }).click();
-  await workDetails.locator('summary').filter({ hasText: /^Accepted inputs/ }).click();
+  await workDetails.locator('summary').filter({ hasText: /^Selected inputs/ }).click();
   await page.getByRole('button', { name: new RegExp(`${sourceTitle} Document revision 1`) }).click();
   await expect(page.locator('.artifact-reader-content')).toContainText('Historical accepted source');
   await expect(page.locator('.artifact-reader-content')).not.toContainText('Newer accepted source');

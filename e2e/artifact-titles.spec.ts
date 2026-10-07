@@ -72,7 +72,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
         const panel = page.getByRole(viewport.width === 390 ? 'dialog' : 'complementary', { name: 'Work details', exact: true });
         const context = panel.locator('summary').filter({ hasText: /^Context & activity$/ });
         if (!await context.locator('..').evaluate(element => element.hasAttribute('open'))) await context.click();
-        const inputs = panel.locator('summary').filter({ hasText: /^Accepted inputs/ });
+        const inputs = panel.locator('summary').filter({ hasText: /^Selected inputs/ });
         if (!await inputs.locator('..').evaluate(element => element.hasAttribute('open'))) await inputs.click();
         const opener = panel.locator('.selected-source').filter({ hasText: title }).nth(index);
         await opener.click();

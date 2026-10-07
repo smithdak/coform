@@ -4,7 +4,7 @@ import { createDatabase, createFileBlobStore } from '@coform/persistence';
 import { ExecutionLimitsSchema } from './budgets.js';
 import { createApp } from './app.js';
 import { resolve } from 'node:path';
-import { EngineeringConfigurationSchema, DispatcherBindingsSchema } from '@coform/contracts';
+import { EngineeringConfigurationSchema, DispatcherBindingsSchema, GitHubSourceConfigurationSchema } from '@coform/contracts';
 import { DeliveryConfigurationSchema } from '@coform/delivery';
 import { OidcConfigurationSchema } from './auth.js';
 
@@ -35,6 +35,7 @@ const app = await createApp({
   ...(process.env['COFORM_ENGINEERING_SERVICE_TOKEN'] ? { engineeringServiceToken: process.env['COFORM_ENGINEERING_SERVICE_TOKEN'] } : {}),
   ...(process.env['COFORM_ENGINEERING_CONFIG'] ? { engineering: EngineeringConfigurationSchema.parse(JSON.parse(process.env['COFORM_ENGINEERING_CONFIG'])) } : {}),
   ...(process.env['COFORM_DELIVERY_BINDINGS'] ? { delivery: DeliveryConfigurationSchema.parse(JSON.parse(process.env['COFORM_DELIVERY_BINDINGS'])) } : {}),
+  ...(process.env['COFORM_GITHUB_SOURCES'] ? { githubSources: GitHubSourceConfigurationSchema.parse(JSON.parse(process.env['COFORM_GITHUB_SOURCES'])), githubCredentials: (reference: string) => process.env[reference] } : {}),
   secureCookies: process.env['COFORM_SECURE_COOKIES'] === 'true',
   workflowConfigured: Boolean(process.env['TEMPORAL_ADDRESS']),
   runnerConfigured: Boolean(process.env['COFORM_RUNNER_URL']),

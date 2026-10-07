@@ -5,6 +5,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { serve } from '@hono/node-server';
 import { createApp } from '../apps/api/src/app.js';
+import type { GitHubSourceConfiguration, Membership } from '../packages/contracts/src/index.js';
+import { githubFixture, sourceBinding } from '../apps/api/tests/fixtures/github-source.js';
 import type { OidcFetch } from '../apps/api/src/auth.js';
 import { createDatabase, listEntities } from '../packages/persistence/src/index.js';
 import { createParticipationApi, createParticipationExecutor, runParticipationLoop } from '../apps/runner/src/participation.js';
@@ -53,7 +55,10 @@ const serviceToken = 'isolated-onboarding-participation-service';
 let providerInvocations = 0;
 const directory = sharedReplies ? await mkdtemp(`${tmpdir()}/coform-onboarding-participation-`) : undefined;
 const shutdown = new AbortController();
-const app = await createApp({ database, sessionTokens: {}, webOrigin: origin, secureCookies: false, oidc: config, oidcFetch: transport, webDistDir: resolve('apps/web/dist'), ...(sharedReplies ? { serviceToken, providersConfigured: true, executionLimits: { limitMinor: 1000, providerReservationMinor: 50 } } : {}) });
+let githubSources: GitHubSourceConfiguration | undefined;
+let githubAccess = true; const github = githubFixture('# Imported team reference\n\nThe private project requires keyboard-accessible issue tracking.\n\n<script>window.sourceExecuted = true</script>\n');
+const buildApp = () => createApp({ database, sessionTokens: {}, webOrigin: origin, secureCookies: false, oidc: config, oidcFetch: transport, webDistDir: resolve('apps/web/dist'), ...(sharedReplies ? { serviceToken, providersConfigured: true, executionLimits: { limitMinor: 1000, providerReservationMinor: 50 } } : {}), ...(githubSources ? { githubSources, githubCredentials: () => 'synthetic-browser-github-token-no-account', githubFetch: async (url, init) => githubAccess ? github.fetch(url, init) : Response.json({}, { status: 403 }) } : {}) });
+let app = await buildApp();
 // These controls live only in this executable's loopback server, outside the
 // product router. A Playwright request supplies the selected synthetic identity.
 const server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
@@ -62,11 +67,19 @@ const server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
   if (request.headers.get('x-coform-onboarding-fixture') !== 'isolated-browser-check') return new Response('Fixture control required', { status: 403 });
   if (path === '/__fixture__/reset' && request.method === 'POST') {
     await database.query('TRUNCATE entities,sessions,outbox,command_receipts,identities,invitations,login_transactions RESTART IDENTITY');
-    codes.clear(); exchanges = 0; providerInvocations = 0;
+    codes.clear(); exchanges = 0; providerInvocations = 0; githubSources = undefined; githubAccess = true; github.requests.length = 0; app = await buildApp();
     // The internal service identity is installation infrastructure, not a seed user.
     if (sharedReplies) await import('../packages/persistence/src/index.js').then(({ putEntity }) => putEntity(database, 'actor', { id: 'service-worker', kind: 'service', name: 'Synthetic reply worker', role: 'Isolated browser fixture service', availability: 'active' }));
     return Response.json({ reset: true });
   }
+  if (path === '/__fixture__/sources' && request.method === 'POST') {
+    const memberships = await listEntities<Membership>(database, 'membership');
+    const owner = memberships.find(member => member.role === 'admin');
+    assert.ok(owner, 'Bootstrap a fresh team before configuring its source fixture.');
+    githubSources = { bindings: [{ ...sourceBinding, scope: owner.scope, audience: memberships.filter(member => !member.revokedAt && member.role !== 'guest').map(member => member.actorId) }] };
+    app = await buildApp(); return Response.json({ configured: true });
+  }
+  if (path === '/__fixture__/sources/revoke-remote' && request.method === 'POST') { githubAccess = false; return Response.json({ remoteAccess: false }); }
   if (path === '/__fixture__/identity' && request.method === 'POST') {
     const { url, profile } = await request.json() as { url: string; profile: keyof typeof profiles };
     const authorization = new URL(url);

@@ -1,0 +1,15 @@
+.sources-settings { display: grid; gap: 1rem; min-width: 0; }
+.sources-settings form, .source-identity { display: grid; gap: .65rem; min-width: 0; }
+.sources-settings label { display: grid; gap: .35rem; font-weight: 600; }
+.sources-settings input, .sources-settings select, .sources-settings textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+.sources-settings code, .source-identity, .sources-settings dd { overflow-wrap: anywhere; }
+.source-list, .source-binding-controls ul { display: grid; gap: .8rem; list-style: none; padding: 0; }
+.source-list > li, .source-reader, .source-revocation { border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; min-width: 0; }
+.source-identity span, .source-identity time { color: var(--muted); font-size: .85rem; }
+.source-actions, .source-reader-heading, .source-binding-controls li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; }
+.source-actions { margin-top: .8rem; justify-content: flex-start; }
+.source-reader { display: grid; gap: 1rem; }
+.source-reader-heading h4 { margin: 0; }
+.source-reader dl { display: grid; gap: .4rem; }
+.source-reader dd { margin: 0 0 .5rem; }
+.sources-settings details > summary { cursor: pointer; }

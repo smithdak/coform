@@ -1,0 +1,72 @@
+import { createRequire } from 'node:module';
+import { expect, test } from '@playwright/test';
+import { sourceCommit } from '../apps/api/tests/fixtures/github-source';
+
+const fixtureHeaders = { 'x-coform-onboarding-fixture': 'isolated-browser-check' };
+const axePath = createRequire(new URL('../packages/delivery/package.json', import.meta.url)).resolve('axe-core/axe.min.js');
+for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width: 390, height: 844, label: 'mobile' }]) {
+  test(`fresh team imports, reads, searches and revokes exact GitHub reference on ${viewport.label}`, async ({ page, context }) => {
+    expect((await context.request.post('/__fixture__/reset', { headers: fixtureHeaders })).ok()).toBe(true);
+    await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+    await context.route('https://coform-browser-identity.example/authorize?*', async route => {
+      const response = await context.request.post('/__fixture__/identity', { headers: fixtureHeaders, data: { url: route.request().url(), profile: 'owner' } });
+      expect(response.ok()).toBe(true); const { callback } = await response.json() as { callback: string }; await route.fulfill({ status: 302, headers: { location: callback } });
+    });
+    await page.goto('/'); await page.getByRole('button', { name: 'Continue with Test team account' }).click();
+    await page.getByRole('textbox', { name: 'Organization', exact: true }).fill('Source Review Studio');
+    await page.getByRole('textbox', { name: 'Workspace', exact: true }).fill('Source Review Team');
+    await page.getByRole('textbox', { name: 'First client', exact: true }).fill('Example Client');
+    await page.getByRole('textbox', { name: 'First engagement', exact: true }).fill('Issue tracking');
+    await page.getByRole('button', { name: 'Create workspace', exact: true }).click(); await expect(page.locator('#workspace-heading')).toBeVisible();
+    expect((await context.request.post('/__fixture__/sources', { headers: fixtureHeaders })).ok()).toBe(true);
+    await page.getByRole('button', { name: 'Open settings', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Settings', exact: true }); await dialog.getByRole('button', { name: 'Sources', exact: true }).click();
+    await dialog.getByRole('combobox', { name: 'Repository', exact: true }).selectOption('github-reference');
+    await dialog.getByRole('combobox', { name: 'Markdown file', exact: true }).selectOption('docs/requirements.md');
+    const commit = dialog.getByRole('textbox', { name: 'Full Git commit', exact: true });
+    await commit.fill('main'); await expect(dialog.getByRole('button', { name: 'Import reference', exact: true })).toBeDisabled();
+    await commit.fill(sourceCommit);
+    const imported = page.waitForResponse(response => response.url().endsWith('/sources/github') && response.request().method() === 'POST');
+    await dialog.getByRole('button', { name: 'Import reference', exact: true }).click();
+    const response = await imported; expect(response.status()).toBe(201);
+    const result = await response.json() as { source: { id: string; commit: string; artifactVersionId: string } };
+    expect(result.source.commit).toBe(sourceCommit);
+    const reader = dialog.getByRole('region', { name: 'Imported source reader', exact: true });
+    await expect(reader.getByRole('heading', { name: 'Imported team reference', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { sourceExecuted?: boolean }).sourceExecuted)).toBeUndefined();
+    await reader.getByText('Exact source identity', { exact: true }).click(); await expect(reader.getByText(sourceCommit, { exact: true })).toBeVisible();
+    await dialog.getByRole('searchbox', { name: 'Search imported references', exact: true }).fill('keyboard-accessible');
+    await dialog.getByRole('button', { name: 'Search references', exact: true }).click();
+    const matches = dialog.getByRole('region', { name: 'Source search results', exact: true }); await expect(matches).toContainText('private project requires keyboard-accessible issue tracking');
+    await page.addScriptTag({ path: axePath });
+    const violations = await page.evaluate(async () => {
+      const axe = (window as unknown as { axe: { run: (element: Element, options: unknown) => Promise<{ violations: unknown[] }> } }).axe;
+      return (await axe.run(document.querySelector('.sources-settings')!, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations;
+    });
+    expect(violations).toEqual([]);
+    expect(await dialog.locator('.sources-settings').evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    await page.screenshot({ path: `artifacts/screenshots/github-sources-${viewport.label}.png`, fullPage: true });
+    await dialog.getByRole('button', { name: 'Close dialog', exact: true }).click();
+    await page.getByRole('button', { name: 'New task', exact: true }).first().click();
+    const task = page.getByRole('dialog', { name: 'New task', exact: true });
+    const referenceInput = task.getByRole('checkbox', { name: /example-team\/private-project.*docs\/requirements.md/ });
+    await expect(referenceInput).toBeVisible(); await referenceInput.check(); await expect(referenceInput).toBeChecked();
+    await task.getByRole('button', { name: 'Close dialog', exact: true }).click();
+    await page.getByRole('button', { name: 'Open settings', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Sources', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Revoke this version', exact: true }).click();
+    await dialog.getByRole('textbox', { name: 'Reason for revocation', exact: true }).fill('Reference was withdrawn after review.');
+    await dialog.getByRole('button', { name: 'Revoke source access', exact: true }).click();
+    await expect(dialog.getByRole('status')).toContainText('Source access was revoked');
+    await expect(dialog.getByRole('region', { name: 'Imported reference list', exact: true })).toContainText('No imported references are currently available');
+    expect((await context.request.get(`/api/sources/${result.source.id}`)).status()).toBe(403);
+    expect((await context.request.get(`/api/artifacts/${result.source.artifactVersionId}`)).status()).toBe(403);
+    await dialog.getByRole('combobox', { name: 'Repository', exact: true }).selectOption('github-reference');
+    await dialog.getByRole('combobox', { name: 'Markdown file', exact: true }).selectOption('docs/requirements.md');
+    await dialog.getByRole('textbox', { name: 'Full Git commit', exact: true }).fill(sourceCommit);
+    await dialog.getByRole('button', { name: 'Import reference', exact: true }).click();
+    await expect(dialog.getByRole('alert')).toContainText('revoked');
+    expect(errors).toEqual([]);
+  });
+}

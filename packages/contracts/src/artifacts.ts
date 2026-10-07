@@ -59,6 +59,8 @@ export const ArtifactVersionSchema = z.strictObject({
   mediaType: z.string().min(1),
   body: z.string(),
   bodyRef: z.string().min(1).optional(),
+  sourceImportId: IdSchema.optional(),
+  sourceLabel: z.string().min(1).max(500).optional(),
   contextBundleId: IdSchema.optional(),
   appliedProposalIds: appliedProposalIds.optional(),
   createdBy: ActorRefSchema,

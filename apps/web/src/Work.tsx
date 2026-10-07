@@ -353,7 +353,7 @@ export function WorkDetail({ work, data, actor, onClose, refresh, onNotice, onOp
       {work.documentTask?.kind === 'suggest-document' ? <p className="field-help">To request another suggestion, select the current saved text in its document and choose Ask agent. Work awaiting review first needs an explicit move to Rework.</p> : null}
       <ExecutionHistory work={work} data={data} />
       <WorkPrerequisites work={work} data={data} onPropose={onOpenDependencyPlans} />
-      <details className="work-detail-disclosure"><summary>Accepted inputs <span>{work.inputArtifactIds?.length ?? 0}</span></summary><SelectedSources work={work} data={data} onPreview={setPreviewArtifactId} /></details>
+      <details className="work-detail-disclosure"><summary>Selected inputs <span>{work.inputArtifactIds?.length ?? 0}</span></summary><SelectedSources work={work} data={data} onPreview={setPreviewArtifactId} /></details>
       <details className="work-detail-disclosure"><summary>Execution allowance</summary><Suspense fallback={<p className="budget-loading" role="status">Loading execution allowance…</p>}><ExecutionAllowance engagementId={data.engagement.id} compact /></Suspense></details></div></details><details className="work-detail-disclosure work-secondary-section"><summary>Task settings</summary><div className="work-detail-settings" id={`${sectionId}-settings`} ref={settingsSection} tabIndex={-1} role="region" aria-label="Work settings"><div className="detail-properties"><label><span>Status</span><select disabled={commandLocked || transitions.length === 0} value={work.status} onChange={(event) => { const status = event.target.value; if ((status === 'ready' || status === 'running') && requiresPrerequisiteReview(work)) setStartStatus(status); else void mutate(`/api/work-items/${work.id}`, 'PATCH', { expectedRevision: work.revision, status }, 'Work status updated.'); }}><option value={work.status}>{statusLabels[work.status]}</option>{transitions.map((status) => <option key={status} value={status} disabled={status === 'ready' && (!conditions.length || work.documentTask?.kind === 'suggest-document')}>{statusLabels[status]}{status === 'ready' && work.documentTask?.kind === 'suggest-document' ? ' · request a fresh selection' : status === 'ready' && !conditions.length ? ' · select conditions first' : ''}</option>)}</select></label><label><span>Assignee</span><select value={work.assignee.id} disabled={commandLocked || isClosed} onChange={(event) => { void mutate(`/api/work-items/${work.id}`, 'PATCH', { expectedRevision: work.revision, assigneeId: event.target.value }, 'Work handed off. Previous execution authority is fenced.'); }}>{data.members.map((member) => <option key={member.id} value={member.id}>{member.name}{member.kind === 'agent' ? ' · Agent' : ''}</option>)}</select></label><div><span>Accountable</span><strong>{owner?.name ?? work.accountableOwner.id}</strong></div><div><span>Revision</span><strong>{work.revision} <span className="muted">· {work.policyVersion}</span></strong></div><div><span>Execution type</span><strong>{work.executionKind === 'engineering' ? 'Engineering' : work.documentTask?.kind === 'suggest-document' ? 'Document suggestion' : 'Document preparation'}</strong></div><div><span>Acceptance</span><strong className={work.customerAcceptance === 'accepted' ? 'text-green' : ''}>{work.customerAcceptance}</strong></div></div>{assignee?.kind === 'agent' ? <div className="info-notice"><ShieldCheck size={16} /><span>Assigned to {assignee.name}. Agent execution requires a configured runtime and an execution grant.</span></div> : null}<p className="detail-timestamp">Updated {dateTime(work.updatedAt)}</p></div></details>
     </div>{startStatus ? <WorkStartReview key={`${work.id}:${startStatus}`} work={work} data={data} status={startStatus} onClose={() => setStartStatus(null)} refresh={refresh} onRecorded={() => { setStartStatus(null); onNotice('Work status updated. The next step reflects its current state.'); }} /> : null}{compareVersions ? <ArtifactComparison key={work.id} work={work} data={data} actor={actor} locked={commandLocked} onClose={() => setCompareVersions(false)} onSelect={selection => { setCompareVersions(false); void mutate(`/api/work-items/${work.id}/candidate`, 'POST', selection, 'Exact deliverable version selected. Review its evidence and record a new acceptance decision.'); }} /> : null}{previewArtifactId ? <ArtifactPreview artifactId={previewArtifactId} data={data} onClose={() => setPreviewArtifactId(null)} onDownload={downloadArtifact} /> : null}</div>;
 }
@@ -371,6 +371,7 @@ interface AcceptedSource {
 
 export function availableSources(data: EngagementData): AcceptedSource[] {
   return data.artifacts.flatMap((artifact): AcceptedSource[] => {
+    if (artifact.sourceImportId) return [{ artifact, title: artifact.sourceLabel ?? 'Imported GitHub reference', label: 'External reference · current source access required', historical: false }];
     if (artifact.documentId && !artifact.workItemId) {
       const document = data.documents.find((item) => item.id === artifact.documentId);
       if (!document?.acceptedArtifactId) return [];
@@ -382,6 +383,7 @@ export function availableSources(data: EngagementData): AcceptedSource[] {
 }
 
 function artifactLabel(artifact: ArtifactVersion, data: EngagementData): string {
+  if (artifact.sourceImportId) return artifact.sourceLabel ?? 'Imported GitHub reference';
   const condition = data.requirementVersions?.find((version) => version.artifactVersionId === artifact.id);
   if (condition) return `${condition.title} · condition definition v${condition.revision}`;
   if (artifact.documentId && !artifact.workItemId) return data.documents.find((document) => document.id === artifact.documentId)?.title ?? 'Shared document';
@@ -393,31 +395,31 @@ function SourceSelector({ data, selectedIds, onChange, disabled }: { data: Engag
   const sources = availableSources(data);
   const visible = sources.filter((source) => `${source.title} ${source.label}`.toLowerCase().includes(query.toLowerCase()));
   return <fieldset className="source-selector" disabled={disabled}>
-    <legend>Accepted inputs <span>{selectedIds.length} / 12 selected</span></legend>
-    <p className="field-help">Choose the exact versions this work should use. An earlier accepted document version stays fixed even when its draft changes.</p>
+    <legend>Inputs <span>{selectedIds.length} / 12 selected</span></legend>
+    <p className="field-help">Choose accepted documents, accepted deliverables, or imported references. Each version stays fixed. Importing a reference does not accept its claims or business conditions.</p>
     {sources.length ? <>
-      {sources.length > 5 ? <label className="source-search"><Search size={14} /><input aria-label="Find accepted inputs" placeholder="Find an accepted document or deliverable…" value={query} onChange={(event) => setQuery(event.target.value)} /></label> : null}
+      {sources.length > 5 ? <label className="source-search"><Search size={14} /><input aria-label="Find inputs" placeholder="Find a document, deliverable, or imported reference…" value={query} onChange={(event) => setQuery(event.target.value)} /></label> : null}
       <div className="source-options">{visible.map((source) => {
         const selected = selectedIds.includes(source.artifact.id);
         return <label className={`source-option ${selected ? 'source-option-selected' : ''}`} key={source.artifact.id}>
           <input type="checkbox" checked={selected} disabled={disabled || (!selected && selectedIds.length >= 12)} onChange={() => onChange(selected ? selectedIds.filter((id) => id !== source.artifact.id) : [...selectedIds, source.artifact.id])} />
           <span><strong>{source.title}</strong><span>{source.label}{source.historical ? ' · Earlier accepted version' : ''}</span></span>
         </label>;
-      })}{visible.length === 0 ? <p className="section-empty">No accepted inputs match your search.</p> : null}</div>
+      })}{visible.length === 0 ? <p className="section-empty">No inputs match your search.</p> : null}</div>
       <p className="field-help">These selected versions are additional execution inputs. The objective, linked source message, and selected business conditions with their accepted sources are included separately.</p>
-    </> : <p className="source-empty">No accepted inputs yet. Accept a document version or complete a reviewed work item to make it available here.</p>}
+    </> : <p className="source-empty">No inputs yet. Accept a document or deliverable, or import a GitHub reference in Settings → Sources.</p>}
   </fieldset>;
 }
 
 function SelectedSources({ work, data, onPreview }: { work: WorkItem; data: EngagementData; onPreview: (id: string) => void }) {
   const ids = work.inputArtifactIds ?? [];
-  return <section className="detail-section selected-sources"><div className="detail-section-heading"><h3><GitBranch size={14} />Accepted inputs</h3><span className="detail-count">{ids.length}</span></div>
+  return <section className="detail-section selected-sources"><div className="detail-section-heading"><h3><GitBranch size={14} />Selected inputs</h3><span className="detail-count">{ids.length}</span></div>
     {ids.length ? <><p className="field-help">This work pins these immutable input versions. Selected business conditions and their accepted sources are included separately.</p><div className="selected-source-list">{ids.map((id) => {
       const artifact = data.artifacts.find((item) => item.id === id);
       return artifact ? <button type="button" className="selected-source" key={id} onClick={() => onPreview(id)}>
-        <FileText size={15} /><span><strong>{artifactLabel(artifact, data)}</strong><span>{artifact.documentId && !artifact.workItemId ? 'Document revision' : 'Deliverable version'} {artifact.documentId && !artifact.workItemId ? artifact.sourceRevision : artifact.revision}</span><code title={artifact.digest}>{artifact.digest.slice(0, 18)}…</code></span><Eye size={13} />
+        <FileText size={15} /><span><strong>{artifactLabel(artifact, data)}</strong><span>{artifact.sourceImportId ? 'External reference · source access required' : `${artifact.documentId && !artifact.workItemId ? 'Document revision' : 'Deliverable version'} ${artifact.documentId && !artifact.workItemId ? artifact.sourceRevision : artifact.revision}`}</span><code title={artifact.digest}>{artifact.digest.slice(0, 18)}…</code></span><Eye size={13} />
       </button> : <p key={id} className="section-empty">A selected source is no longer available in this view.</p>;
-    })}</div></> : <p className="section-empty">No accepted document or deliverable versions were selected.</p>}
+    })}</div></> : <p className="section-empty">No additional input versions were selected.</p>}
     {work.origin ? <div className="source-origin"><GitBranch size={12} /><span>Linked conversation · message revision {work.origin.messageRevision}</span></div> : null}
   </section>;
 }

@@ -1,0 +1,6 @@
+services:
+  api:
+    # This file contains GitHub source configuration and its read-only tokens.
+    # Keep it API-only; the shared .env is also inherited by agent workers.
+    env_file:
+      - ../.env.sources
