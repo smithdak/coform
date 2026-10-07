@@ -9,8 +9,8 @@
   "scripts": {
     "dev": "tsx scripts/with-env.ts turbo run dev --filter=@coform/web --filter=@coform/api",
     "build": "turbo run build",
-    "typecheck": "turbo run typecheck && tsc --project scripts/tsconfig.engineering.json",
-    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts",
+    "typecheck": "turbo run typecheck && tsc --project scripts/tsconfig.engineering.json && tsc --project scripts/tsconfig.recovery.json",
+    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts && pnpm test:recovery",
     "test:e2e": "playwright test",
     "test:browser:ci": "node --import tsx scripts/verify-browser.ts",
     "check": "pnpm typecheck && pnpm test && pnpm build",
@@ -37,7 +37,9 @@
     "private:delivery": "docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.delivery.yaml --profile app up -d --build",
     "setup:harness": "node --import tsx scripts/setup-harness.ts",
     "harness:start": "node --import tsx scripts/start-harness.ts",
-    "test:browser:onboarding": "playwright test --config playwright.onboarding.config.ts"
+    "test:browser:onboarding": "playwright test --config playwright.onboarding.config.ts",
+    "recovery": "node --import tsx scripts/recovery/cli.ts",
+    "test:recovery": "node --import tsx --test scripts/recovery/archive.test.ts scripts/recovery/postgres.test.ts"
   },
   "devDependencies": {
     "zod": "catalog:",

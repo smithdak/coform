@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { chmod, link, lstat, mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { captureArchive, RecoveryConfigurationSchema, stageRestore, validateBindings, verifyArchive } from './archive.js';
+import { fixture } from './fixtures.js';
+
+
+test('captures all state, credentials and historical uncertainty privately; restores identical bytes only into quarantine', async () => {
+  const value = await fixture();
+  try {
+    let checks = 0; value.adapter.checkQuiescence = async () => { checks++; };
+    const receipt = await captureArchive(value); assert.equal(checks, 2);
+    assert.equal(JSON.stringify(receipt).includes('PRIVATE'), false);
+    const manifest = await verifyArchive(value.destination, receipt.manifestSha256);
+    assert.equal(manifest.configuration.installationId, 'recovery-test');
+    assert.equal((await lstat(value.destination)).mode & 0o777, 0o700);
+    for (const entry of manifest.entries) if (entry.type === 'file') assert.equal((await lstat(join(value.destination, entry.path))).mode & 0o077, 0);
+    const destination = join(value.base, 'restored');
+    assert.equal((await stageRestore({ archive: value.destination, destination, manifestSha256: receipt.manifestSha256 })).activation, 'blocked');
+    for (const [file, content] of Object.entries(value.files)) assert.equal(await readFile(join(destination, 'roots/state', file), 'utf8'), content);
+    const record = JSON.parse(await readFile(join(destination, 'RESTORE-NOT-ACTIVATED.json'), 'utf8'));
+    assert.equal(record.originalRoots[0].path, value.state); assert.equal(record.activation, 'blocked');
+    assert.equal(await readFile(join(value.state, 'candidate-journal/intent.json'), 'utf8'), value.files['candidate-journal/intent.json']);
+  } finally { await value.cleanup(); }
+});
+
+test('detects files changed during database capture and never publishes a partial archive', async () => {
+  const value = await fixture();
+  try {
+    value.adapter.dumpDatabase = async (_config, path) => { await writeFile(path, 'PGDMP fixture'); await writeFile(join(value.state, 'runner/run.json'), 'changed'); };
+    await assert.rejects(captureArchive(value), /changed during database/);
+    assert.deepEqual(await readdir(value.base), ['state']);
+  } finally { await value.cleanup(); }
+});
+
+test('rejects absent attestation, active-writer checks and invalid database dumps', async () => {
+  const value = await fixture();
+  try {
+    await assert.rejects(captureArchive({ ...value, quiesced: false }), /attest/);
+    value.adapter.checkQuiescence = async () => { throw new Error('writer active'); };
+    await assert.rejects(captureArchive(value), /writer active/);
+    value.adapter.checkQuiescence = async () => {};
+    value.adapter.dumpDatabase = async (_config, path) => { await writeFile(path, 'plain SQL is unsupported'); };
+    await assert.rejects(captureArchive(value), /custom archive format/);
+    assert.deepEqual(await readdir(value.base), ['state']);
+  } finally { await value.cleanup(); }
+});
+
+test('refuses links, hard links, external Git stores and unknown configured durable roots', async () => {
+  const value = await fixture();
+  try {
+    const path = join(value.state, 'artifacts/link');
+    await symlink('/etc/passwd', path); await assert.rejects(captureArchive(value), /link/); await rm(path);
+    await link(join(value.state, 'artifacts/blob'), path); await assert.rejects(captureArchive(value), /Hard-linked/); await rm(path);
+    await mkdir(join(value.state, 'repository/.git/objects/info')); await writeFile(join(value.state, 'repository/.git/objects/info/alternates'), '/external/objects');
+    await assert.rejects(captureArchive(value), /alternate/); await rm(join(value.state, 'repository/.git/objects/info/alternates'));
+    await writeFile(value.configuration.configuration.environment[0]!, '\nCOFORM_UNKNOWN_ROOT=/not-captured\n', { flag: 'a' });
+    await assert.rejects(validateBindings(value.configuration), /unrecognized/);
+  } finally { await value.cleanup(); }
+});
+
+test('rejects missing worker roots and namespace/database binding mismatches', async () => {
+  const value = await fixture();
+  try {
+    await assert.rejects(validateBindings({ ...value.configuration, temporal: { ...value.configuration.temporal, namespace: 'different' } }), /Temporal storage identity/);
+    await assert.rejects(validateBindings({ ...value.configuration, database: { ...value.configuration.database, port: 5433 } }), /capture port/);
+    await rm(join(value.state, 'staging'), { recursive: true }); await assert.rejects(validateBindings(value.configuration), /ENOENT/);
+  } finally { await value.cleanup(); }
+});
+
+test('inline or shadowed installed component declarations cannot hide absent worker configurations', async () => {
+  const value = await fixture();
+  try {
+    const env = value.configuration.configuration.environment[0]!;
+    await writeFile(env, '\nCOFORM_HARNESS_CONFIG={"directory":"/not-in-inventory"}\n', { flag: 'a' });
+    await assert.rejects(validateBindings(value.configuration), /Inline worker configuration/);
+    const original = await readFile(env, 'utf8'); await writeFile(env, original.replace('COFORM_HARNESS_CONFIG={"directory":"/not-in-inventory"}', 'COFORM_ENGINEERING_CONFIG={"repositories":[],"runtimes":[],"conformance":[]}'));
+    const absent = structuredClone(value.configuration);
+    absent.roots[0]!.components = absent.roots[0]!.components.filter(component => component !== 'engineering');
+    absent.configuration.engineering = []; absent.absent = [{ component: 'engineering', reason: 'not-installed' }];
+    // Remove dependent delivery metadata for this isolated declaration check.
+    absent.configuration.delivery = []; absent.roots[0]!.components = absent.roots[0]!.components.filter(component => component !== 'delivery'); absent.absent.push({ component: 'delivery', reason: 'not-installed' });
+    await assert.rejects(validateBindings(absent), /cannot be declared absent/);
+    await writeFile(env, original.replace('COFORM_HARNESS_CONFIG={"directory":"/not-in-inventory"}', 'COFORM_DELIVERY_BINDINGS={}'));
+    await assert.rejects(validateBindings(absent), /cannot be declared absent/);
+  } finally { await value.cleanup(); }
+});
+
+test('archive verification refuses payload permissions broadened after capture', async () => {
+  const value = await fixture();
+  try {
+    const receipt = await captureArchive(value);
+    await chmod(join(value.destination, 'roots/state/harness/account.json'), 0o644);
+    await assert.rejects(verifyArchive(value.destination, receipt.manifestSha256), /permissions must remain private/);
+  } finally { await value.cleanup(); }
+});
+
+test('archive checksum is pinned outside the archive; corrupt, extra and malicious entries fail before restore', async () => {
+  const value = await fixture();
+  try {
+    const receipt = await captureArchive(value);
+    const path = join(value.destination, 'roots/state/artifacts/blob');
+    await writeFile(path, 'tampered'); await assert.rejects(verifyArchive(value.destination, receipt.manifestSha256), /checksum/);
+    await writeFile(path, value.files['artifacts/blob']);
+    await writeFile(join(value.destination, 'unrecorded'), 'data'); await assert.rejects(verifyArchive(value.destination, receipt.manifestSha256), /unrecorded/); await rm(join(value.destination, 'unrecorded'));
+    const manifest = JSON.parse(await readFile(join(value.destination, 'manifest.json'), 'utf8')); manifest.entries[0].path = '../escape';
+    const encoded = JSON.stringify(manifest); const checksum = createHash('sha256').update(encoded).digest('hex');
+    await writeFile(join(value.destination, 'manifest.json'), encoded); await writeFile(join(value.destination, 'manifest.sha256'), checksum + '\n');
+    await assert.rejects(verifyArchive(value.destination, receipt.manifestSha256), /manifest checksum/);
+    await assert.rejects(verifyArchive(value.destination, checksum));
+  } finally { await value.cleanup(); }
+});
+
+test('refuses existing destinations, source overlap, unsafe parent permissions and symlink ancestors', async () => {
+  const value = await fixture();
+  try {
+    await assert.rejects(captureArchive({ ...value, destination: join(value.state, 'archive') }), /overlaps/);
+    await assert.rejects(captureArchive({ ...value, destination: value.state }), /exists/);
+    const receipt = await captureArchive(value);
+    await assert.rejects(stageRestore({ archive: value.destination, destination: join(value.state, 'restore'), manifestSha256: receipt.manifestSha256 }), /overlaps/);
+    const publicDirectory = join(value.base, 'public'); await mkdir(publicDirectory, { mode: 0o755 });
+    await assert.rejects(stageRestore({ archive: value.destination, destination: join(publicDirectory, 'restore'), manifestSha256: receipt.manifestSha256 }), /0700/);
+    const alias = join(value.base, 'alias'); await symlink(value.base, alias);
+    await assert.rejects(stageRestore({ archive: value.destination, destination: join(alias, 'restore'), manifestSha256: receipt.manifestSha256 }), /link/);
+  } finally { await value.cleanup(); }
+});
+
+test('bounds aggregate archive size and declares every component', async () => {
+  const value = await fixture();
+  try {
+    await assert.rejects(captureArchive({ ...value, configuration: { ...value.configuration, limits: { ...value.configuration.limits, maxBytes: 10 } } }), /limit/);
+    assert.equal(RecoveryConfigurationSchema.safeParse({ ...value.configuration, roots: [{ ...value.configuration.roots[0], components: ['artifacts'] }] }).success, false);
+  } finally { await value.cleanup(); }
+});

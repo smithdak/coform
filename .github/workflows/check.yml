@@ -30,7 +30,7 @@ jobs:
           POSTGRES_PASSWORD: isolated-ci-only
           POSTGRES_DB: coform
         ports:
-          - 5432:5432
+          - 127.0.0.1:5432:5432
         options: >-
           --health-cmd "pg_isready -U coform -d coform"
           --health-interval 5s --health-timeout 3s --health-retries 20
@@ -47,6 +47,10 @@ jobs:
       - run: pnpm test:postgres
       - run: docker pull "$COFORM_DELIVERY_DOCKER_IMAGE"
       - run: pnpm --filter @coform/delivery test
+      - run: pnpm test:recovery
+        env:
+          COFORM_RECOVERY_TEST_CONTAINER: ${{ job.services.postgres.id }}
+          COFORM_RECOVERY_TEST_PASSWORD: isolated-ci-only
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 20
