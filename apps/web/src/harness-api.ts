@@ -1,9 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { HarnessCatalogSchema, HarnessSessionDetailSchema, HarnessSessionSchema, type HarnessEvent, type HarnessSessionDetail } from '@coform/contracts';
-import { api } from './api';
+import { api, ApiError } from './api';
 
 export const harnessPath = (engagementId: string) => `/api/engagements/${encodeURIComponent(engagementId)}/harness`;
 export const sessionPath = (engagementId: string, sessionId: string) => `${harnessPath(engagementId)}/sessions/${encodeURIComponent(sessionId)}`;
+// This code is emitted only when the API has no native bridge configuration.
+// Transport failures and denied membership must keep their own error states.
+export const harnessNotConfigured = (error: unknown): boolean => error instanceof ApiError && error.status === 503 && error.code === 'HARNESS_UNAVAILABLE';
 
 export function readHarnessSessions(value: unknown, engagementId: string) {
   const result = HarnessSessionSchema.array().parse(value && typeof value === 'object' && 'sessions' in value ? value.sessions : undefined);

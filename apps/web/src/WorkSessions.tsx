@@ -5,7 +5,7 @@ import { HarnessBranchesSchema, HarnessCreateSessionSchema, HarnessSessionSchema
 import { api, errorMessage, type EngagementData } from './api';
 import { dateTime, ErrorNotice, Loading } from './components';
 import { creationRecovery, releaseCreationRecovery } from './creation-recovery';
-import { harnessPath, harnessTranscript, harnessTrajectory, mergeHarnessDetails, readHarnessDetail, sessionPath, useHarnessCatalog, useHarnessSession, useHarnessSessions, type TrajectoryNode } from './harness-api';
+import { harnessNotConfigured, harnessPath, harnessTranscript, harnessTrajectory, mergeHarnessDetails, readHarnessDetail, sessionPath, useHarnessCatalog, useHarnessSession, useHarnessSessions, type TrajectoryNode } from './harness-api';
 import { useHarnessCommand } from './harness-command';
 import { HarnessConnections, providerName } from './HarnessConnections';
 import { ExecutionAllowance } from './Budget';
@@ -70,7 +70,7 @@ function ScopedWorkSessions({ data, actor, onSelectWork, selectedSessionId, sele
     </div>
     <div ref={main} className="session-main" tabIndex={-1}>
       {mode === 'connections' ? <><header className="session-header"><button type="button" className="text-button" onClick={() => { requestFocus(); setMode('session'); }}><ArrowLeft size={16} />{selectedSessionId ? 'Back to session' : 'Back to My work'}</button></header><div className="session-secondary session-connections-view"><HarnessConnections engagementId={data.engagement.id} actorId={actor.id} /></div></>
-        : !selectedSessionId ? <SessionLanding historyState={history} browseAll={browseAll} sessions={sessions} loading={list.isPending} error={list.error ? errorMessage(list.error) : undefined} onRetry={() => { void list.refetch(); }} onSelect={select}>
+        : !selectedSessionId ? <SessionLanding historyState={history} browseAll={browseAll} sessions={sessions} loading={list.isPending} error={list.error && !harnessNotConfigured(list.error) ? errorMessage(list.error) : undefined} onRetry={() => { void list.refetch(); }} onSelect={select}>
           {catalog.isPending ? <Loading text="Loading session options…" /> : catalog.error ? <ErrorNotice message={errorMessage(catalog.error)} retry={() => { void catalog.refetch(); }} /> : <NewSession key={`${data.engagement.id}:${actor.id}`} catalog={catalog.data} workItems={data.workItems} engagementId={data.engagement.id} actorId={actor.id} onConnected={connections} onCreated={select} />}
         </SessionLanding>
         : list.isPending ? <Loading text="Loading sessions…" /> : list.error ? <div className="session-empty"><ErrorNotice message={errorMessage(list.error)} retry={() => { void list.refetch(); }} /></div>

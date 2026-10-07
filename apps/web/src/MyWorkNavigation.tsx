@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronRight, CircleAlert, CirclePause } from 'lucide-react';
 import { ApiError } from './api';
-import { useHarnessSessions } from './harness-api';
+import { harnessNotConfigured, useHarnessSessions } from './harness-api';
 import { navigationPreview } from './navigation-preview';
 
 export function MyWorkNavigation({ engagementId, actorId, selectedSessionId, active, compact, onOpen, onBrowse }: {
@@ -13,7 +13,8 @@ export function MyWorkNavigation({ engagementId, actorId, selectedSessionId, act
   const [expansion, setExpansion] = useState<boolean>();
   const expanded = expansion ?? (!compact || active);
   const denied = query.error instanceof ApiError && [401, 403, 404].includes(query.error.status);
-  const sessions = denied ? [] : (query.data ?? []).filter(session => session.ownerId === actorId && (session.status !== 'archived' || session.id === selectedSessionId))
+  const unconfigured = harnessNotConfigured(query.error);
+  const sessions = denied || unconfigured ? [] : (query.data ?? []).filter(session => session.ownerId === actorId && (session.status !== 'archived' || session.id === selectedSessionId))
     .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
   const needsAttention = (session: (typeof sessions)[number]) => (session.pendingApprovalCount ?? (session.status === 'waiting-approval' ? 1 : 0)) > 0;
   const needsYou = sessions.filter(needsAttention).length;
@@ -29,7 +30,7 @@ export function MyWorkNavigation({ engagementId, actorId, selectedSessionId, act
     </div>
     <div id="my-work-session-links" className="session-nav-children" hidden={!expanded}>
       {query.isPending ? <p className="session-nav-message" role="status">Loading sessions…</p> : null}
-      {query.error ? <div className="session-nav-message"><span>{denied ? 'Sessions unavailable.' : 'Session status could not refresh. These are the last known sessions.'}</span><button type="button" className="text-button" onClick={() => { void query.refetch(); }}>Retry</button></div> : null}
+      {unconfigured ? <p className="session-nav-message">Private coding sessions are not configured for this installation.</p> : query.error ? <div className="session-nav-message"><span>{denied ? 'Sessions unavailable.' : sessions.length ? 'Session status could not refresh. These are the last known sessions.' : 'Sessions could not load.'}</span><button type="button" className="text-button" onClick={() => { void query.refetch(); }}>Retry</button></div> : null}
       {preview.map(session => {
         const selected = active && session.id === selectedSessionId;
         const waiting = needsAttention(session);

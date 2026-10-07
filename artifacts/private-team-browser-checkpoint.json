@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-07T20:20:09.917856+00:00",
+  "baselineCommit": "b43e7170eaf79e2f0a588340cd71fc5433eb3a9c",
+  "uniquePassingBrowserCases": 51,
+  "additionalHistoryFollowUpCases": 3,
+  "results": [
+    {
+      "profile": "signed-identity-postgresql",
+      "cases": 19,
+      "durationMs": 97740.178,
+      "reportSha256": "2f108f3eb7fd2d6642276bdde42b6c3e2c080d4c2313f14273271a9ffb6fb9d2",
+      "metadata": {
+        "database": "postgres",
+        "identity": "signed-synthetic-oidc",
+        "provider": "synthetic",
+        "actualWorkers": 1
+      }
+    },
+    {
+      "profile": "critical-isolated-collaboration",
+      "cases": 32,
+      "durationMs": 120168.783,
+      "reportSha256": "0023687d530a46625e8f40f8b00020bc1ff825749905b9d3b41fa4ce766883f1",
+      "metadata": {
+        "actualWorkers": 1
+      }
+    },
+    {
+      "profile": "history-detail-follow-up",
+      "cases": 3,
+      "durationMs": 37703.61,
+      "reportSha256": "f66f188dfbc4fdfb5b60c9cb291b07a7f3e1363e2e2a6b4c1d317dead61ba02d",
+      "metadata": {
+        "database": "postgres",
+        "identity": "signed-synthetic-oidc",
+        "provider": "synthetic",
+        "actualWorkers": 1
+      }
+    }
+  ],
+  "history": {
+    "messages": 1000,
+    "tasks": 200,
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 1000
+      },
+      {
+        "width": 390,
+        "height": 844
+      },
+      {
+        "width": 320,
+        "height": 640
+      }
+    ],
+    "keyboardActions": [
+      "jump to latest",
+      "open filtered task",
+      "clear empty search",
+      "retry failed workspace read"
+    ],
+    "scopedAxeTags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21aa",
+      "wcag22aa"
+    ],
+    "axeViolations": 0
+  },
+  "sourceManifestSha256": "08f647e223a129461c26ad3ebec672b4676ae034969e4ab56f3736f8abf3d92e",
+  "sourceFileCount": 146,
+  "changedSources": {
+    "apps/web/src/MyWorkNavigation.tsx": "163f454dfa1b6f202f4696fde2eef93e8360d6956ed16bb70c93f3bf0ff3f9b1",
+    "apps/web/src/WorkSessions.tsx": "afbdda9e9ed07356816327c5fe9c01c25f027b3c2b6180c65d2be5badc3ed23c",
+    "apps/web/src/harness-api.ts": "5f1e29ceb65cb3f9b036b22812d0248e70063fdd774940b5198f1ed96329e5b7",
+    "scripts/onboarding-fixture.ts": "d4c13eb57089de8c501350129260dc61866626f547a6103da8dcab483e60983d",
+    "e2e/project-history.spec.ts": "0a7dafa30767798bc970f9126e3fce3c8065fd7de6d35adb223d8aecdc4a5893",
+    "playwright.onboarding.config.ts": "d4ab2a2cb062d855d62fced53f8ef830c8cf40cb9aa36863521b3cdaff65af7a"
+  },
+  "visuallyInspected": [
+    {
+      "path": "artifacts/screenshots/project-history-conversation-mobile.png",
+      "sha256": "8814b2464bcd60c673e767969cfed7b6c66cb77dff62c4b587999557ca4dfb10"
+    },
+    {
+      "path": "artifacts/screenshots/project-history-tasks-narrow.png",
+      "sha256": "0b126f628343185812b4a882d561504f9f28384a0f40b6968058cf7cf7596ae9"
+    },
+    {
+      "path": "artifacts/screenshots/project-history-detail-narrow.png",
+      "sha256": "cce7ad626b0bdad0272bde99408ff333cfc41827c713e60c581a12f1f3039648"
+    },
+    {
+      "path": "artifacts/screenshots/project-history-recovery-mobile.png",
+      "sha256": "33fce3fc2c0a1b4df6e545d849b62965dfe7239c5c5445e7a1e128bdc0c41936"
+    },
+    {
+      "path": "artifacts/screenshots/project-history-overview-desktop.png",
+      "sha256": "c863fe9d6a29652260d48ed7bc4a5aee7a6ad2b7ca36f4dce65cead5d244a7fc"
+    }
+  ],
+  "limits": [
+    "Synthetic signed OIDC, GitHub and provider responses; no live account, provider spending or stakeholder acceptance.",
+    "The legacy collaboration suite uses isolated seeded PGlite/HTTP/realtime and a synthetic native bridge, despite retained installed wording in some test titles.",
+    "The PostgreSQL suite uses fresh schemas and no seed-token sign-in.",
+    "Scoped automated accessibility and visual inspection are not a complete assistive-technology usability certification.",
+    "No deployment-host rendering performance, installed-service upgrade or independent-operator claim.",
+    "Subsequent frontend changes require a fresh release-candidate check."
+  ]
+}

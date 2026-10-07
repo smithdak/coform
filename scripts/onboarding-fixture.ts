@@ -5,10 +5,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { serve } from '@hono/node-server';
 import { createApp } from '../apps/api/src/app.js';
-import type { GitHubSourceConfiguration, Membership } from '../packages/contracts/src/index.js';
+import type { Channel, GitHubSourceConfiguration, Membership, MessageRevision, WorkItem } from '../packages/contracts/src/index.js';
 import { githubFixture, sourceBinding } from '../apps/api/tests/fixtures/github-source.js';
 import type { OidcFetch } from '../apps/api/src/auth.js';
-import { createDatabase, listEntities } from '../packages/persistence/src/index.js';
+import { createDatabase, getEntity, listEntities, putEntity } from '../packages/persistence/src/index.js';
 import { createParticipationApi, createParticipationExecutor, runParticipationLoop } from '../apps/runner/src/participation.js';
 import { RunJournal } from '../apps/runner/src/journal.js';
 
@@ -94,6 +94,33 @@ const server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
     app = await buildApp(); return Response.json({ configured: true });
   }
   if (path === '/__fixture__/sources/revoke-remote' && request.method === 'POST') { githubAccess = false; return Response.json({ remoteAccess: false }); }
+  if (path === '/__fixture__/history' && request.method === 'POST') {
+    const memberships = await listEntities<Membership>(database, 'membership');
+    const owner = memberships.find(member => member.role === 'admin' && !member.revokedAt);
+    assert.ok(owner, 'Bootstrap a fresh team before adding synthetic history.');
+    const { templateId } = await request.json() as { templateId: string };
+    const template = await getEntity<WorkItem>(database, 'work', templateId);
+    assert.ok(template && template.scope.engagementId === owner.scope.engagementId && template.status === 'proposed' && template.accountableOwner.id === owner.actorId);
+    const channel = (await listEntities<Channel>(database, 'channel', owner.scope.engagementId)).find(channel => channel.name === 'general');
+    assert.ok(channel);
+    const messages = 1_000; const workItems = 200; const base = Date.now() - messages * 60_000;
+    // These rows represent retained history only. No execution, acceptance,
+    // provider receipt or human identity is fabricated by this test control.
+    await database.transaction(async sql => {
+      for (let index = 0; index < messages; index++) {
+        const id = `history-message-${index}`;
+        const message: MessageRevision = { id, scope: owner.scope, channelId: channel.id, threadId: id, revision: 1,
+          author: { id: owner.actorId, kind: 'human' }, body: `Project update ${index + 1}: reviewed requirements, keyboard navigation, narrow-screen behavior, and the next independent review. ${index === messages - 1 ? 'Reference: ' + 'continuous-project-reference-'.repeat(8) : ''}`,
+          mentions: [], createdAt: new Date(base + index * 60_000).toISOString(), causalDepth: 0 };
+        await putEntity(sql, 'message', message, true); await putEntity(sql, 'message-revision', { ...message, id: `${id}:1` }, true);
+      }
+      for (let index = 1; index < workItems; index++) await putEntity(sql, 'work', { ...template, id: `history-work-${index}`,
+        title: `Project task ${String(index + 1).padStart(3, '0')} — Review the complete requirements, implementation evidence and accessible delivery for the client team`,
+        objective: 'Keep exact evidence, current access and a clear next human decision visible throughout a longer engagement.',
+        createdAt: new Date(base + index * 60_000).toISOString(), updatedAt: new Date(base + index * 60_000).toISOString() } satisfies WorkItem, true);
+    });
+    return Response.json({ messages, workItems, channelId: channel.id });
+  }
   if (path === '/__fixture__/identity' && request.method === 'POST') {
     const { url, profile } = await request.json() as { url: string; profile: keyof typeof profiles };
     const authorization = new URL(url);
