@@ -59,7 +59,7 @@ function commandProfile(selection: HostSupervisorSelection, cwd: string, command
 
 /** Actual process observation, not reconstruction from a stopped worker's files.
  * Every effective authority value must also have an explicit durable source. */
-export async function inspectHostSupervisor(selection: HostSupervisorSelection, limits: InspectionLimits): Promise<{ evidence: HostProcessEvidence; environment: Record<string, string>; sourceFiles: { path: string; digest: string }[] }> {
+async function inspectSupervisor(selection: HostSupervisorSelection, limits: InspectionLimits, compiledEnvironment?: Record<string, string>): Promise<{ evidence: HostProcessEvidence; environment: Record<string, string>; sourceFiles: { path: string; digest: string }[] }> {
   inventoryParse(HostSupervisorSelectionSchema, selection, 'host supervisor selection'); inventoryBounded(limits); await canonical(selection.checkoutDirectory, true);
   const first = await processIdentity(selection.pid, limits); const prefix = `/proc/${selection.pid}`;
   const cwd = await readlink(`${prefix}/cwd`), executable = await readlink(`${prefix}/exe`); await canonical(cwd, true);
@@ -69,11 +69,18 @@ export async function inspectHostSupervisor(selection: HostSupervisorSelection, 
   if (processOverrides.some(key => environment[key] !== undefined)) throw new Error('Host supervisor has unsupported process overrides');
   if (environment['NODE_ENV'] !== 'production') throw new Error('Host supervisor must use the supported production launcher');
   const sourceFiles: { path: string; digest: string }[] = [], source: Record<string, string> = {};
+  if (compiledEnvironment && selection.environmentFiles.length !== 1) throw new Error('Compiled host observation requires its one exact activated environment file');
   for (const path of selection.environmentFiles) {
     const content = await readInventoryFile(path, limits); sourceFiles.push({ path, digest: createHash('sha256').update(content).digest('hex') });
-    for (const [key, value] of Object.entries(parseInventoryEnvironment(content))) if (relevant(key)) { if (source[key] !== undefined && source[key] !== value) throw new Error('Host supervisor source files disagree about effective authority'); source[key] = value; }
+    let declared: Record<string, string>;
+    if (compiledEnvironment) {
+      try { declared = z.record(z.string(), z.string()).parse(JSON.parse(content)); } catch { throw new Error('Invalid compiled host environment; private values are withheld'); }
+      if (inventoryObjectDigest(declared) !== inventoryObjectDigest(compiledEnvironment)) throw new Error('Compiled host environment differs from its immutable activation plan');
+    } else declared = parseInventoryEnvironment(content);
+    for (const [key, value] of Object.entries(declared)) if (relevant(key)) { if (source[key] !== undefined && source[key] !== value) throw new Error('Host supervisor source files disagree about effective authority'); source[key] = value; }
   }
   for (const [key, value] of Object.entries(environment)) if (key !== 'NODE_ENV' && source[key] !== value) throw new Error('Host supervisor authority is not proven by its selected private source files');
+  if (compiledEnvironment && inventoryObjectDigest(environment) !== inventoryObjectDigest(Object.fromEntries(Object.entries(compiledEnvironment).filter(([key]) => relevant(key))))) throw new Error('Actual restored host environment differs from its exact compiled service authority');
   const key = `COFORM_${selection.service.toUpperCase()}`;
   for (const name of [`${key}_SERVICE_TOKEN`, `${key}_CONFIG`, 'COFORM_API_URL', 'COFORM_INSTALLATION_BINDING', 'COFORM_INSTALLATION_CONTROL_DIRECTORY']) if (!environment[name]) throw new Error('Host supervisor is missing explicit installation or service authority');
   if (environment['COFORM_INSTALLATION_PROFILE'] !== 'private-team') throw new Error('Host supervisor must belong to the selected private-team installation');
@@ -82,12 +89,31 @@ export async function inspectHostSupervisor(selection: HostSupervisorSelection, 
   return { evidence: HostProcessEvidenceSchema.parse({ pid: selection.pid, ...first, cwd, command, executable: runtime, environmentDigest: inventoryObjectDigest(environment) }), environment, sourceFiles };
 }
 
+/** Ordinary host launchers continue to prove authority from explicit dotenv files. */
+export async function inspectHostSupervisor(selection: HostSupervisorSelection, limits: InspectionLimits) {
+  return inspectSupervisor(selection, limits);
+}
+
+/** Restored supervisors use the exact JSON environment published by activation.
+ * The caller supplies the environment from the immutable activation plan, never
+ * values reconstructed from an unobserved or stopped process. */
+export async function inspectCompiledHostSupervisor(selection: HostSupervisorSelection, compiledEnvironment: Record<string, string>, limits: InspectionLimits) {
+  return inspectSupervisor(selection, limits, compiledEnvironment);
+}
+
 /** A stopped or reused PID is never adopted as a new authority observation. */
-export async function validateHostProcessEvidence(selection: HostSupervisorSelection, expected: HostProcessEvidence, limits: InspectionLimits): Promise<'same-process' | 'stopped'> {
+async function validateProcessEvidence(selection: HostSupervisorSelection, expected: HostProcessEvidence, limits: InspectionLimits, compiledEnvironment?: Record<string, string>): Promise<'same-process' | 'stopped'> {
   let identity: Awaited<ReturnType<typeof processIdentity>>;
   try { identity = await processIdentity(expected.pid, limits); } catch (error) { if (['ENOENT', 'ESRCH'].includes((error as NodeJS.ErrnoException).code ?? '')) return 'stopped'; throw error; }
   if (identity.bootId !== expected.bootId || identity.startTime !== expected.startTime) return 'stopped';
-  const observed = await inspectHostSupervisor(selection, limits);
+  const observed = await inspectSupervisor(selection, limits, compiledEnvironment);
   if (inventoryObjectDigest(observed.evidence) !== inventoryObjectDigest(expected)) throw new Error('Current host supervisor differs from the explicitly inspected authority');
   return 'same-process';
+}
+
+export async function validateHostProcessEvidence(selection: HostSupervisorSelection, expected: HostProcessEvidence, limits: InspectionLimits) {
+  return validateProcessEvidence(selection, expected, limits);
+}
+export async function validateCompiledHostProcessEvidence(selection: HostSupervisorSelection, expected: HostProcessEvidence, compiledEnvironment: Record<string, string>, limits: InspectionLimits) {
+  return validateProcessEvidence(selection, expected, limits, compiledEnvironment);
 }
