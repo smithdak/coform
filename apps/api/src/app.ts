@@ -36,6 +36,7 @@ import { DocumentAnchorError } from '@coform/document-sync/anchors';
 import { CanonicalDocumentError } from '@coform/document-sync/canonical';
 import { DeliveryError, DeliveryJobSchema, type DeliveryConfiguration } from '@coform/delivery';
 import { AuthenticationError, registerAuthentication, publicAuthenticationPath, onboardingState, type OidcConfiguration, type OidcFetch } from './auth.js';
+import { entitySnapshotReader } from './snapshot.js';
 
 type Environment = { Variables: { actor: Actor } };
 type ApiContext = Context<Environment>;
@@ -630,8 +631,9 @@ export async function createApp(options: AppOptions) {
   });
 
   app.get('/api/engagements/:id', async (context) => {
-    return database.transaction(async (sql) => {
-    await sql.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+    return database.transaction(async (connection) => {
+    await connection.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+    const sql = entitySnapshotReader(connection);
     const actor = context.get('actor');
     const engagement = await entity<Engagement>(sql, 'engagement', context.req.param('id'), actor);
     const permittedMembership = await membership(sql, actor, engagement.scope);

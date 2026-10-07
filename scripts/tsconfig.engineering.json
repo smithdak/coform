@@ -16,6 +16,8 @@
     "verify-engineering.ts",
     "test-postgres.ts",
     "verify-browser.ts",
+    "onboarding-fixture.ts",
+    "verify-load.ts",
     "preflight.ts",
     "setup-local.ts",
     "local-dispatcher-config.ts",
@@ -27,7 +29,6 @@
     "verify-dispatcher-authority.ts",
     "setup-harness.ts",
     "start-harness.ts",
-    "client-work-fixture.ts",
-    "onboarding-fixture.ts"
+    "client-work-fixture.ts"
   ]
 }

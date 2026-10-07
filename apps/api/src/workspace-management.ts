@@ -5,6 +5,7 @@ import { ActorSchema, AttentionInboxSchema, AttentionItemSchema, ChannelManageme
 import { assertRevision, assertScope } from '@coform/domain';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 import type { NativeAttentionLoader } from './harness-api.js';
+import { entitySnapshotReader } from './snapshot.js';
 
 type Environment = { Variables: { actor: Actor } };
 type ApiContext = Context<Environment>;
@@ -125,8 +126,9 @@ export function registerWorkspaceManagementRoutes(app: Hono<Environment>, servic
     for (const item of native?.items ?? []) await add(item);
     return { items: result.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id)), nativeAvailable: native?.available ?? true };
   }
-  app.get('/api/client-spaces/:id/inbox', async (context) => database.transaction(async (sql) => {
-    await sql.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+  app.get('/api/client-spaces/:id/inbox', async (context) => database.transaction(async (connection) => {
+    await connection.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+    const sql = entitySnapshotReader(connection);
     const actor = context.get('actor');
     const clientSpaceId = context.req.param('id');
     const engagements = (await listEntities<Engagement>(sql, 'engagement')).filter((entry) => entry.scope.clientSpaceId === clientSpaceId);

@@ -13,6 +13,10 @@
     "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts && pnpm test:recovery",
     "test:e2e": "playwright test",
     "test:browser:ci": "node --import tsx scripts/verify-browser.ts",
+    "test:browser:onboarding": "playwright test --config playwright.onboarding.config.ts",
+    "verify:load": "node --import tsx scripts/verify-load.ts",
+    "recovery": "node --import tsx scripts/recovery/cli.ts",
+    "test:recovery": "node --import tsx --test scripts/recovery/archive.test.ts scripts/recovery/postgres.test.ts",
     "check": "pnpm typecheck && pnpm test && pnpm build",
     "dev:full": "tsx scripts/with-env.ts turbo run dev --filter=!@coform/delivery-worker --filter=!@coform/engineering-worker --filter=!@coform/harness",
     "preflight": "tsx scripts/preflight.ts",
@@ -36,10 +40,7 @@
     "private:engineering": "docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.delivery.yaml -f deploy/compose.engineering.yaml --profile app up -d --build",
     "private:delivery": "docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.delivery.yaml --profile app up -d --build",
     "setup:harness": "node --import tsx scripts/setup-harness.ts",
-    "harness:start": "node --import tsx scripts/start-harness.ts",
-    "test:browser:onboarding": "playwright test --config playwright.onboarding.config.ts",
-    "recovery": "node --import tsx scripts/recovery/cli.ts",
-    "test:recovery": "node --import tsx --test scripts/recovery/archive.test.ts scripts/recovery/postgres.test.ts"
+    "harness:start": "node --import tsx scripts/start-harness.ts"
   },
   "devDependencies": {
     "zod": "catalog:",
