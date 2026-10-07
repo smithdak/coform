@@ -63,6 +63,8 @@
 | [Dependency plans](local-dependency-plans.md) | Proposing ordering, reviewing accepted prerequisites, and explicitly starting work |
 | [Interactive design review](design-review.md) | Authoring functional alternatives, comparing immutable versions, and binding implementation to the accepted design |
 | [Discipline deliverables](discipline-deliverables.md) | Discovery, strategy, architecture and delivery plans with exact source provenance and independent review criteria |
+| [Reviewed delegation](reviewed-delegation.md) | Human-reviewed specialist children, shared limits, explicit starts and parent takeover |
+| [Engagement reporting](engagement-reporting.md) | Authorized outcomes, usage coverage, rework and attributed effort corrections |
 
 ### Exercise local delivery
 

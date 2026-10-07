@@ -134,9 +134,11 @@ the exact original operation authority and receipts throughout.
 
 Use [schema upgrades](supported-upgrade.md), [coordinated backup](local-recovery.md)
 and [recovery activation](recovery-activation.md) for the actual supported commands
-and their current implementation limits. The complete activation/installed
-rollback rehearsal is still under implementation. Fresh-install inventory
-generation also remains work. The checkout's `.env` can be captured as an explicit
+and their current implementation limits. The complete same-release activation
+plan and interruption checks pass against isolated PostgreSQL and Temporal.
+Full installed-service recovery, application upgrade/rollback, source-image
+correspondence and independent operator acceptance still require evidence.
+Fresh-install inventory generation is in progress. The checkout's `.env` can be captured as an explicit
 private configuration file root, without traversing `node_modules` or sibling
 symlinks. Keep each effective service configuration and actual Compose mapping
 explicit in the private recovery inventory.

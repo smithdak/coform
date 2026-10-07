@@ -212,9 +212,12 @@
         {
           "id": "M3.2",
           "title": "Reviewed delegation, parent-child reservations and human takeover",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "real_engineering",
-          "progress": "Reviewed one-level specialist delegation with immutable parent allocation caps and parent-linked child reservations; acceptance will not start execution. No upfront entitlement to global capacity or recursive plan generation."
+          "progress": "Immutable human-reviewed one-level mandates, 1\u20134 specialist document children, parent allocation caps, explicit child Start and parent takeover/revocation are implemented.",
+          "completedCommit": "b64b53b",
+          "implementationCommit": "263b63b",
+          "limits": "One dispatched attempt per child; no automatic or recursive plan generation, live provider conformance, or upfront global-capacity entitlement. Original source authority is rechecked on historical artifacts and reports."
         },
         {
           "id": "M3.3",
@@ -227,7 +230,9 @@
         {
           "id": "M3.4",
           "title": "Duplicate/out-of-order webhook, outbound effect and revocation recovery",
-          "status": "pending"
+          "status": "in_progress",
+          "owner": "real_engineering",
+          "progress": "Applicable internal duplicate/out-of-order dispatch, durable cursor restart, source outage and interrupted provider/checkpoint scenarios are being exercised with real PostgreSQL, Temporal and runner processes. The initial GitHub connector is read-only and has no inbound webhook contract."
         }
       ]
     },
@@ -292,18 +297,19 @@
         {
           "id": "M5.2",
           "title": "Physical-binding-aware recovery of uncertain Git/staging effects after restore",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "installation_recovery",
           "commit": "9335a1392956b7b28190118814dcda87b1480650",
-          "limits": "Retained native sessions/worktrees/account profiles refuse activation pending a dedicated physical migration. Source control authority remains required; no hard-loss waiver or installed restore claim.",
-          "progress": "Lifecycle guards, authority/accounting reconciliation, real PostgreSQL/Temporal adapters, fresh dispatcher frontier and private configuration compiler committed. Full immutable-plan activation and interruption rehearsal in progress.",
-          "implementationCommit": "7c3792d"
+          "limits": "55 actual PostgreSQL/Temporal recovery checks and one Docker/proc launch regression pass locally. Full installed-service/operator rehearsal remains R5/R7. Original authority, full Linux process visibility and same-operator private ownership are required; retained native sessions/worktrees and hard-loss recovery remain unsupported.",
+          "progress": "Immutable same-release recovery plan, current authority/accounting reconciliation, exact source/runtime verification, retired-generation cutover, fresh Temporal/dispatcher, private service configuration, activation receipt and validated service launcher implemented.",
+          "implementationCommit": "0914a2f",
+          "completedCommit": "0914a2f"
         },
         {
           "id": "M5.3",
           "title": "Supported upgrades and failed-upgrade rehearsal",
           "status": "in_progress",
-          "owner": "root",
+          "owner": "installation_recovery",
           "implementationCommit": "7b7e711",
           "progress": "Forward schema history validation, transactional pending migrations, future/gapped-history refusal, failure cleanup, concurrent startup and killed-process rollback/retry verified on PostgreSQL.",
           "limits": "18 persistence and 335 PostgreSQL API cases passed locally. Installed application upgrade/rollback and independent operator acceptance remain unverified."
@@ -318,7 +324,9 @@
           "title": "Generate a complete fresh-install recovery inventory without capturing checkout dependencies",
           "status": "in_progress",
           "limits": "Standalone private configuration roots now capture .env without traversing checkout dependencies. Automatic discovery of complete effective per-service settings and actual Compose mounts remains pending.",
-          "implementationCommit": "5f8f21a"
+          "implementationCommit": "5f8f21a",
+          "owner": "onboarding_verification",
+          "progress": "Actual per-service Compose mount/environment inspection, complete optional worker inventory, and interruption-safe private snapshot refresh are being implemented. Current inspection proof must be revalidated before capture/activation."
         }
       ]
     },
@@ -341,21 +349,25 @@
         {
           "id": "M6.2",
           "title": "Final-source desktop/mobile, accessibility and recovery journey review",
-          "status": "pending"
+          "status": "in_progress",
+          "owner": "root",
+          "progress": "Critical identity-backed journeys now use PostgreSQL. New reporting and delegation desktop/mobile cases pass with scoped accessibility and stale-authority recovery checks. Final integrated source and realistic-history review remain pending."
         },
         {
           "id": "M6.3",
           "title": "Realistic history, concurrent load, scheduling fairness and latency targets",
           "status": "in_progress",
-          "owner": "root",
-          "progress": "12-user real PostgreSQL/HTTP profile passes per-operation latency/error limits after snapshot optimization. Final deployment and concurrent agent scheduling remain unverified."
+          "owner": "real_engineering",
+          "progress": "12-user PostgreSQL/HTTP history profile passes declared operation limits. Real concurrent coordinator/Temporal/two-runner scheduling, parent-budget and interruption rehearsal is in progress; provider responses and costs will remain explicitly synthetic."
         },
         {
           "id": "M6.4",
           "title": "Provider usage, accepted outcomes, rework and operator-time reporting",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "onboarding_verification",
-          "progress": "Scoped reported token/cost coverage, exact human-accepted outcomes, explicit rework and attributed self-reported effort. Missing measurements stay unknown; current source authorization filters each record."
+          "progress": "Authorized reported token/cost coverage, exact human-accepted outcomes, explicit rework and immutable attributed effort corrections/voids are implemented.",
+          "completedCommit": "263b63b",
+          "limits": "Internal-human acceptance does not certify customer identity. Missing usage/time remains unknown; private/native/infrastructure costs are excluded. Real provider billing remains unverified."
         }
       ]
     },
@@ -377,8 +389,8 @@
           "id": "M7.1",
           "title": "Supported release packaging and complete operator documentation",
           "status": "in_progress",
-          "owner": "root",
-          "progress": "Operator and engagement rehearsal guide added at docs/private-team-release.md. Release packaging, runnable activation and independent final validation remain pending."
+          "owner": "installation_recovery",
+          "progress": "Operator walkthrough and same-release activation commands are implemented. Exact committed-source release staging, immutable image verification and review-only Compose upgrade overlay are in progress; installed upgrade and independent acceptance remain pending."
         },
         {
           "id": "M7.2",
@@ -646,7 +658,7 @@
       "result": "18 persistence and 335 PostgreSQL API cases passed locally",
       "procedure": "docs/supported-upgrade.md",
       "checks": [
-        "Schema 1–4 preservation and concurrent startup",
+        "Schema 1\u20134 preservation and concurrent startup",
         "Pending DDL/ledger rollback on SQL failure and exact retry",
         "Actual startup process killed in migration 3; rollback then restart",
         "Future/gapped/invalid histories refused without data changes",
@@ -679,6 +691,86 @@
         "Mutation, broad permissions, links and non-configuration file roots refused"
       ],
       "limits": "Automatic full effective-service inventory generation remains pending."
+    },
+    {
+      "scope": "Critical signed-identity browser journeys on PostgreSQL",
+      "commit": "84e1bc4",
+      "result": "12/12 local cases passed; browser CI passed at 388df05",
+      "url": "https://github.com/smithdak/coform/actions/runs/37674561101",
+      "checks": [
+        "Fresh unique PostgreSQL schema with complete fixture cleanup",
+        "Desktop/mobile onboarding, guest revocation, shared participation, design comparison, sources and discipline review",
+        "Explicit database/identity/provider labels in machine-readable browser evidence"
+      ],
+      "limits": "Signed synthetic issuer/provider. That run failed only the Temporal numeric-user recovery startup, fixed separately in 71679ed."
+    },
+    {
+      "scope": "Reviewed specialist delegation",
+      "commit": "b64b53b",
+      "implementationCommit": "263b63b",
+      "result": "46 PostgreSQL, 26 domain, 16 UI and two desktop/mobile browser checks passed locally; browser cases also rerun against actual PostgreSQL",
+      "procedure": "docs/reviewed-delegation.md",
+      "checks": [
+        "Atomic parent-linked ordinary reservations and concurrent cap refusal",
+        "Overage/unknown holds retained through expiry, takeover and source revocation",
+        "Immutable child execution and historical source authority",
+        "Exact lost-response retry and stale-content removal after authorization failure",
+        "Scoped accessibility and control bounds"
+      ],
+      "limits": "Signed synthetic identity/provider. PostgreSQL and initial PGlite browser runs both pass. No live provider execution or independent human acceptance."
+    },
+    {
+      "scope": "Authorized outcomes and effort reporting",
+      "commit": "263b63b",
+      "result": "11 PGlite and 11 PostgreSQL API cases, seven UI cases and two PostgreSQL browser cases passed",
+      "procedure": "docs/engagement-reporting.md",
+      "checks": [
+        "Exact independent acceptance evidence and retained rejection sources",
+        "Separate reported/unknown token and charge coverage",
+        "Author-only correction/void history and exact idempotent retry",
+        "Current and original source permission on reports, history, replay and activity",
+        "Desktop/mobile two-identity journey with scoped accessibility checks"
+      ],
+      "limits": "Synthetic identities/provider; explicit self-reported effort is not tracked elapsed time or billing. No customer-identity certification."
+    },
+    {
+      "scope": "Temporal startup for unmapped operator UIDs",
+      "commit": "71679ed",
+      "result": "2/2 actual pinned-container regressions passed locally; all three integrated CI jobs passed at 71679ed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37676154000",
+      "checks": [
+        "Reproduced startup with numeric UID absent from image passwd database",
+        "Fixed and verified explicit USER environment while retaining actual numeric UID, mounts and limits",
+        "Stopped SQLite copy, owned replacement identity, historical retention and fresh namespace rehearsal"
+      ],
+      "limits": "Previous CI numeric-user startup failure was repaired without increasing deadlines. Full installed operator acceptance remains separate."
+    },
+    {
+      "scope": "Complete same-release recovery activation implementation",
+      "commit": "0914a2f",
+      "result": "55 recovery checks passed with actual PostgreSQL and Temporal, zero skipped; separate Docker/proc launcher regression passed",
+      "procedure": "docs/recovery-activation.md",
+      "checks": [
+        "Immutable plan and exact private credentials before original retirement",
+        "Current security, identity, accounting and delegation history carried forward transactionally",
+        "DB phase receipts bind actual reconciled state; interruptions cannot adopt changed state",
+        "Committed source bytes, built web assets and physical Node runtime attested",
+        "Fresh owned Temporal generation and dispatcher preserve history without replaying old ready work",
+        "Actual isolated process test rejects a source-directory parent and permits the documented outside-directory launch"
+      ],
+      "limits": "Same application release only; dependency trust remains clean frozen lockfile installation. Full installed services, source-image correspondence, independent operator and full /proc/private-file ownership profile remain separate gates. Retained native sessions/worktrees and hard-loss recovery refuse activation."
+    },
+    {
+      "scope": "Fresh unused durable stores",
+      "commit": "4c713a1",
+      "result": "Actual PostgreSQL API/runner seed-free startup and retirement checks passed; 48 runner regressions passed; all 17 package typechecks passed",
+      "procedure": "docs/team-onboarding.md",
+      "checks": [
+        "Empty private artifact and runner journal roots exist before any output or provider invocation",
+        "Engineering initializes its private data/journal; delivery initializes only its own data root",
+        "Registered repository, effect-lock and staging identities are not recreated"
+      ],
+      "limits": "Disposable fixtures only. Live identity account and full installed inventory/independent acceptance remain separate."
     }
   ]
 }
