@@ -1,0 +1,167 @@
+# Private-team release rehearsal
+
+Coform's seven-milestone release program is in progress. This guide brings the
+operator and engagement walkthrough together. The current evidence and open gates
+are recorded in [implementation status](implementation-status.md) and the
+[release backlog](release-program.json). A passing test run establishes its named
+checks; release acceptance requires the complete engagement and recovery record
+below.
+
+## Initial supported profile
+
+| Area | Initial boundary |
+| --- | --- |
+| Installation | One Linux host, PostgreSQL, the pinned single-host Temporal profile and private installation authority |
+| Human identity | One configured OIDC issuer, verified email, invitation-only membership, HTTPS outside loopback |
+| Source integration | GitHub, exact Markdown path/commit imports, current scoped source authorization |
+| Coding | One operator-configured OpenAI engineering runtime through the protected file broker; live account conformance and spending approval required |
+| Application | Dependency-free offline Node build of a static browser application; the representative issue tracker uses browser-local persistence |
+| Verification | Independent protected Chromium scenarios and exact output digests, plus attributed human evidence |
+| Delivery | Explicit human development integration and a separate private staging promotion |
+| Recovery | Original source/control authority remains available; immutable archive, current permissions/accounting, physical target checks and successor generation |
+
+Additional coding providers, Azure DevOps, Windows, CMS certification, external
+hosting and backend application profiles remain extensions. Native account
+sessions retain their existing private boundaries; they do not establish
+protected provider conformance. Recovery currently refuses retained native
+session/worktree/account state until it has a dedicated physical migration.
+
+## Prepare the operator record
+
+Use a clean, separately authorized evaluation installation. Record:
+
+- Exact Git commit, clean/dirty status, lockfile digest, built application identity
+  and cached image digests; retain the corresponding CI URL.
+- Host/Node/pnpm/PostgreSQL versions, declared profile, installation/generation
+  identities and private configuration locations. Keep secrets out of the report.
+- Identity issuer, GitHub repository identity and exact permitted source revision,
+  provider/runtime/model/conformance identity, evaluation allowance and actual
+  spending authorization.
+- Named operator and reviewer, their responsibilities, date, and the person who
+  will make required delivery/customer decisions. A development agent's fixture
+  result does not substitute for independent operator acceptance.
+
+For each step retain the actual result, record IDs/revisions/digests, command or
+browser procedure, redacted evidence location, and any deviation or failure.
+Record unresolved limits alongside the result. Do not put provider keys, cookies,
+invitation links, database passwords, private source bodies or account tokens in
+published artifacts.
+
+## Install and create a team
+
+1. Follow [private team setup](team-onboarding.md) from a fresh checkout and empty
+   PostgreSQL/Temporal state. Use `pnpm setup:team --config /private/team.json`;
+   keep the seeded development setup separate. Configure the approved HTTPS
+   endpoint and exact OIDC callback.
+2. Sign in through the real issuer as the configured first owner. Create the
+   workspace, client and engagement. Record their generated identifiers. Confirm
+   that local seed-token login is unavailable and no sample human membership was
+   created.
+3. Invite a second person with scoped channel access. Accept in another browser
+   session, contribute to shared work, and revoke that access while the session
+   remains open. Verify current access denial, including streams and documents.
+4. Create an engagement agent and verify its visible responsibility and channels.
+   Connect only the approved provider/runtime and repository registrations using
+   the actual new engagement identifiers. Agent membership alone must not start
+   execution or supply a paid allowance.
+5. Exercise desktop and mobile sign-in, navigation, keyboard focus, forms, errors
+   and reconnect behavior. Retain screenshots and accessibility results against
+   this exact application build.
+
+Live OIDC/TLS deployment remains external evidence to collect. The automated
+onboarding suite uses signed synthetic identities and a disposable workspace.
+
+## Complete a representative engagement
+
+1. Import an authorized [GitHub Markdown source](github-sources.md) at an exact
+   commit. Verify that another member outside its audience cannot retrieve it.
+   Capture the request and its measurable acceptance conditions; accept an exact
+   condition version as a separate human decision.
+2. Create discovery, strategy and architecture work using the
+   [discipline profiles](discipline-deliverables.md). Review exact citations,
+   distinguish observations from assumptions/proposals, and have another eligible
+   person record the profile's evidence. Preserve any accepted handoff versions.
+3. Create at least two [interactive design alternatives](design-review.md),
+   compare their behavior with another person, and accept the selected immutable
+   version. Bind implementation work to that accepted design and conditions.
+4. Complete the separately authorized live provider conformance for the exact
+   runtime/model/limits before admitting provider engineering. Record actual
+   provider session and usage evidence. Fixture or injected SDK results cannot
+   supply the live conformance record. Follow
+   [provider engineering configuration](local-engineering.md#provider-engineering-configuration)
+   and the [browser application profile](browser-application-profile.md).
+5. Explicitly start bounded engineering. Inspect the immutable context, provider
+   attempt, retained checkpoint and Git candidate. Verify useful source changes
+   against the selected conditions. Run independent build and protected browser
+   checks against the exact candidate/output bytes.
+6. Have a human review and authorize development integration. Exercise the
+   [integration queue](integration-queue.md) with a competing candidate, inspect
+   retained conflict evidence, and review rework. Adopt a new base only from a
+   confirmed integration. Starting replacement work is a separate decision.
+7. Authorize private staging separately. Open the exact protected preview and
+   exercise the representative application's required interactions and persistence
+   on desktop/mobile. Retain the release receipt, verified output digest and
+   human review evidence.
+8. Record the final human acceptance or rejection against the exact conditions,
+   evidence and deliverable. Identify who represented the customer; current
+   internal human acceptance roles alone do not certify customer identity or
+   business impact. Guest access currently supports scoped client conversations;
+   a guest cannot accept an internal deliverable.
+9. Reconcile actual provider charges using the provider receipt. Keep missing
+   amounts unknown and their holds reserved. Record attempts, rework and operator
+   effort separately from fixed charged runtime allowances.
+
+The live provider account/run, representative human engagement and stakeholder
+acceptance remain open release gates. Existing automatic tests establish the
+protocol, permissions, filesystem/Git and protected application checks within
+their documented fixture scope.
+
+## Exercise failure and recovery
+
+Use independently named disposable targets for destructive rehearsals. Retain
+the exact original operation authority and receipts throughout.
+
+| Rehearsal | Required observation |
+| --- | --- |
+| Cancellation during provider work | Stop reaches the execution; no repeated invocation; uncertain cost stays held |
+| Lost response or worker interruption | Observe the original attempt; no blind execution, Git integration or release replay |
+| Revoked membership/source access | Subsequent reads, shared updates, tools and publication lose authority |
+| Conflicting development branch | Conflict evidence names the actual source state; reviewed rework preserves history |
+| Failed or interrupted schema upgrade | Pending DDL and migration versions roll back together; exact retry preserves records |
+| Backup and restored installation | Current revocations/identity/accounting survive older data; old generation stays retired; new dispatcher cannot replay archived ready events |
+| Interrupted activation | Resume the same immutable plan and phase receipts; no fresh tokens or successor are invented on retry |
+| Missing original control/intent | Recovery remains blocked and original data is preserved |
+
+Use [schema upgrades](supported-upgrade.md), [coordinated backup](local-recovery.md)
+and [recovery activation](recovery-activation.md) for the actual supported commands
+and their current implementation limits. The complete activation/installed
+rollback rehearsal is still under implementation. Fresh-install inventory
+generation also remains work. The checkout's `.env` can be captured as an explicit
+private configuration file root, without traversing `node_modules` or sibling
+symlinks. Keep each effective service configuration and actual Compose mapping
+explicit in the private recovery inventory.
+
+## Verify the release candidate
+
+The repository's standard checks are:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+TEST_DATABASE_URL=postgres://USER:PASSWORD@127.0.0.1:PORT/coform_test pnpm test:postgres
+pnpm --filter @coform/web build
+pnpm test:browser:ci
+pnpm test:browser:onboarding
+```
+
+The PostgreSQL URL must identify disposable verification state. Docker-dependent
+recovery and protected-browser tests require the explicit fixture flags and cached
+images documented in their guides; a skipped test is not release evidence.
+Run the [declared load profile](performance.md) on the candidate and record the
+host, dataset, concurrency, operation latency/error limits and budget behavior.
+The current HTTP baseline excludes full provider scheduling and deployment load.
+
+The final operator record should map each of R1–R7 in the release backlog to its
+reproducible evidence and explicit acceptance. Mark a criterion passed only after
+all of its required evidence exists. Retain failed attempts and limitations; do
+not turn a partial rehearsal or synthetic provider result into a release approval.

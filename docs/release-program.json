@@ -207,12 +207,14 @@
           "status": "completed",
           "owner": "onboarding_verification",
           "commit": "3008f58",
-          "limits": "Real API/ledger/runner/browser path with synthetic provider; unknown costs require reconciliation before further paid dispatch. CI cancellation regression repaired in 0c13dcf with exact-target and delayed-refresh coverage; final integrated CI pending."
+          "limits": "Real API/ledger/runner/browser path with synthetic provider; unknown costs require reconciliation before further paid dispatch. Cancellation repaired in 0c13dcf; integrated CI passed at 92428e0."
         },
         {
           "id": "M3.2",
           "title": "Reviewed delegation, parent-child reservations and human takeover",
-          "status": "pending"
+          "status": "in_progress",
+          "owner": "real_engineering",
+          "progress": "Reviewed one-level specialist delegation with immutable parent allocation caps and parent-linked child reservations; acceptance will not start execution. No upfront entitlement to global capacity or recursive plan generation."
         },
         {
           "id": "M3.3",
@@ -257,9 +259,10 @@
         {
           "id": "M4.3",
           "title": "Concurrent integration queue, conflicts and reviewed rework",
-          "status": "in_progress",
+          "status": "completed",
           "implementationCommit": "60418ba",
-          "limits": "Persistent FIFO decisions, uncertain-effect blocking, human withdrawal and actual Git conflict evidence verified. Current-base adoption and reviewed rework are next."
+          "limits": "Persistent FIFO decisions, uncertain-effect blocking, human withdrawal, real Git conflicts, confirmed-base adoption and separate rework revisions verified. New attempts pin full base proof; old records remain unchanged. Live engagement remains unverified.",
+          "completedCommit": "a1012ae"
         },
         {
           "id": "M4.4",
@@ -292,19 +295,30 @@
           "status": "in_progress",
           "owner": "installation_recovery",
           "commit": "9335a1392956b7b28190118814dcda87b1480650",
-          "limits": "Physical target cutover, lifecycle guards, PostgreSQL current-authority/accounting reconciliation and stopped Temporal restore with a fresh generation namespace verified separately. Full operator activation, credential publication and interruption matrix remain in progress.",
-          "progress": "037e1a9 adds durable generation fencing across seven services and external backup authority. Seed-free setup integration and full PostgreSQL/Temporal activation remain in progress.",
-          "implementationCommit": "88dbf27"
+          "limits": "Retained native sessions/worktrees/account profiles refuse activation pending a dedicated physical migration. Source control authority remains required; no hard-loss waiver or installed restore claim.",
+          "progress": "Lifecycle guards, authority/accounting reconciliation, real PostgreSQL/Temporal adapters, fresh dispatcher frontier and private configuration compiler committed. Full immutable-plan activation and interruption rehearsal in progress.",
+          "implementationCommit": "7c3792d"
         },
         {
           "id": "M5.3",
           "title": "Supported upgrades and failed-upgrade rehearsal",
-          "status": "pending"
+          "status": "in_progress",
+          "owner": "root",
+          "implementationCommit": "7b7e711",
+          "progress": "Forward schema history validation, transactional pending migrations, future/gapped-history refusal, failure cleanup, concurrent startup and killed-process rollback/retry verified on PostgreSQL.",
+          "limits": "18 persistence and 335 PostgreSQL API cases passed locally. Installed application upgrade/rollback and independent operator acceptance remain unverified."
         },
         {
           "id": "M5.4",
           "title": "Complete export, deletion and retention procedures",
           "status": "pending"
+        },
+        {
+          "id": "M5.5",
+          "title": "Generate a complete fresh-install recovery inventory without capturing checkout dependencies",
+          "status": "in_progress",
+          "limits": "Standalone private configuration roots now capture .env without traversing checkout dependencies. Automatic discovery of complete effective per-service settings and actual Compose mounts remains pending.",
+          "implementationCommit": "5f8f21a"
         }
       ]
     },
@@ -339,7 +353,9 @@
         {
           "id": "M6.4",
           "title": "Provider usage, accepted outcomes, rework and operator-time reporting",
-          "status": "pending"
+          "status": "in_progress",
+          "owner": "onboarding_verification",
+          "progress": "Scoped reported token/cost coverage, exact human-accepted outcomes, explicit rework and attributed self-reported effort. Missing measurements stay unknown; current source authorization filters each record."
         }
       ]
     },
@@ -360,7 +376,9 @@
         {
           "id": "M7.1",
           "title": "Supported release packaging and complete operator documentation",
-          "status": "pending"
+          "status": "in_progress",
+          "owner": "root",
+          "progress": "Operator and engagement rehearsal guide added at docs/private-team-release.md. Release packaging, runnable activation and independent final validation remain pending."
         },
         {
           "id": "M7.2",
@@ -568,18 +586,99 @@
     {
       "scope": "Versioned discipline deliverables and reviewed handoffs",
       "commit": "d7f3784",
-      "result": "targeted checks passed; integrated CI pending",
+      "result": "passed locally and in integrated CI at 92428e0",
       "procedure": "docs/discipline-deliverables.md",
       "checks": [
-        "7 profile contract tests; full contract suite56",
-        "20 runtime SDK cases with injected models;48 runner/replay cases",
-        "22 discipline/requirement/prototype API cases and16 dependency plan cases on PostgreSQL",
-        "Full API suite330 passed and5 environment-dependent skipped",
-        "Full domain suite180 andwebUI209 passed",
-        "2 desktop/mobile two-identity browser journeys withscopedaxe and explicitcontrolbounds",
-        "Independent review corrected historicalsourceauthority and acceptedprofile prerequisitepropagation"
+        "7 profile contract tests; 56 full contract cases",
+        "20 injected runtime SDK and 48 runner/replay cases",
+        "22 discipline/requirement/prototype and 16 dependency plan cases on PostgreSQL",
+        "Full API: 330 passed and 5 environment-dependent skips",
+        "Full domain: 180 passed; web UI: 209 passed",
+        "2 desktop/mobile two-identity browser journeys with scoped axe and control bounds",
+        "Independent review corrected historical source authority and accepted-profile prerequisite propagation"
       ],
-      "limits": "No live paid provider call, external research or stakeholder acceptance. Browser review uses signed synthetic identities. Fixed initial fourprofiles aredocument capabilities only."
+      "limits": "No live paid provider call, external research or stakeholder acceptance. Browser review uses signed synthetic identities. Fixed initial fourprofiles aredocument capabilities only.",
+      "url": "https://github.com/smithdak/coform/actions/runs/37668613519"
+    },
+    {
+      "scope": "Human-approved repository base and conflict rework",
+      "commit": "a1012ae",
+      "result": "passed locally and in full integrated CI at a1012ae",
+      "procedure": "docs/integration-queue.md",
+      "checks": [
+        "45 PostgreSQL engineering/delivery cases",
+        "23 worker, 30 real Git/delivery proof, 17 runtime and 42 domain cases",
+        "22 UI cases and 2 desktop/mobile stale-review/accessibility journeys",
+        "Independent review of operator base, immutable integration lineage and human authority"
+      ],
+      "limits": "Injected model/browser fixture responses; no live model or customer engagement.",
+      "url": "https://github.com/smithdak/coform/actions/runs/37670066897"
+    },
+    {
+      "scope": "Bounded replacement service preparation",
+      "commit": "d4b05e3",
+      "result": "34 recovery checks passed with real PostgreSQL and Temporal; zero skipped",
+      "procedure": "docs/recovery-activation.md",
+      "checks": [
+        "Replacement database deadline/cancellation and read-only source",
+        "New dispatcher skips archived ready events; later explicit readiness proceeds",
+        "Owned Temporal identity, stop/restart and retained history",
+        "Caller deadline/cancellation bounds archive and staged inventory hashing"
+      ],
+      "limits": "Preparation adapters; full installed activation remains unfinished."
+    },
+    {
+      "scope": "Private recovery configuration compiler",
+      "commit": "7c3792d",
+      "result": "9 cases and strict recovery typecheck passed",
+      "procedure": "docs/recovery-activation.md",
+      "checks": [
+        "Current OIDC/GitHub restrictions and credential isolation",
+        "Exact per-service environments and physical path remapping",
+        "Review corrected ambiguous host/runtime path interpretation",
+        "Refusal of seed tokens, changed bindings and retained native physical targets"
+      ],
+      "limits": "No installed configuration write or process start. Plan publication/activation is a separate slice."
+    },
+    {
+      "scope": "Forward schema upgrade and interrupted startup",
+      "commit": "7b7e711",
+      "result": "18 persistence and 335 PostgreSQL API cases passed locally",
+      "procedure": "docs/supported-upgrade.md",
+      "checks": [
+        "Schema 1–4 preservation and concurrent startup",
+        "Pending DDL/ledger rollback on SQL failure and exact retry",
+        "Actual startup process killed in migration 3; rollback then restart",
+        "Future/gapped/invalid histories refused without data changes",
+        "Independent transaction and resource-ownership review"
+      ],
+      "limits": "Historical sample row preservation. Full installed upgrade/rollback and independent operator acceptance remain pending."
+    },
+    {
+      "scope": "Proven unused engineering admission retry",
+      "commit": "e7b0005",
+      "result": "65 affected PostgreSQL and 33 worker/transport cases passed",
+      "procedure": "docs/local-engineering.md",
+      "checks": [
+        "Source outages skip unavailable queued work while unrelated jobs progress",
+        "Locked exact job/fence/unused-reservation proof after dispatch transaction rollback",
+        "New worker identity can retry only the same proven-unused queued attempt",
+        "Lost, malformed or ambiguous responses retain non-reinvocable uncertainty"
+      ],
+      "limits": "Synthetic GitHub transport; no live provider call or money settlement."
+    },
+    {
+      "scope": "Standalone private installation configuration capture",
+      "commit": "5f8f21a",
+      "result": "Archive/inventory/compiler scripts and strict recovery types passed; compiler suite now10/10",
+      "procedure": "docs/local-recovery.md",
+      "checks": [
+        "Private .env root capture, verify, quarantine restore and pristine inventory",
+        "Current versus archived authority through configuration compiler",
+        "Neighboring checkout/dependency symlinks remain untouched",
+        "Mutation, broad permissions, links and non-configuration file roots refused"
+      ],
+      "limits": "Automatic full effective-service inventory generation remains pending."
     }
   ]
 }

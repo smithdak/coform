@@ -52,6 +52,7 @@
 | [Execution allowance](execution-limits.md) | Inspecting shared runtime, attempt, and monetary limits without resetting usage |
 | [Durable dispatcher](local-dispatcher.md) | Stable consumer identities, coordinated upgrades, and isolated recovery checks |
 | [Supported schema upgrades](supported-upgrade.md) | Forward migration, rollback on failure, interrupted startup rehearsal, and installed-upgrade limits |
+| [Private-team release rehearsal](private-team-release.md) | The complete operator/engagement walkthrough, evidence record, supported profile, and open release gates |
 
 ### Collaborate and review work
 
