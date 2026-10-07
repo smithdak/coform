@@ -11,3 +11,5 @@ export * from './staging.js';
 export * from './jobs.js';
 export * from './lock.js';
 export * from './engineering-candidates.js';
+export * from './integration-queue.js';
+export * from './integration-conflict.js';

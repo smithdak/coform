@@ -62,3 +62,5 @@
   .releases-workspace .button, .releases-workspace .text-button, .releases-workspace .icon-button { min-height: 44px; }
   .release-next-action > .button { max-width: 100%; }
 }
+
+.integration-withdrawal .form-actions { flex-wrap: wrap; }

@@ -1,16 +1,17 @@
-import { assertInternalTeamAccess } from './client-visibility.js';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { assertInternalTeamAccess } from './client-visibility.js';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
 import { ArtifactVersionSchema, BusinessBindingSchema, EngineeringJobSchema, EvidenceSchema, RepositoryCandidateReceiptSchema, WorkItemSchema, type Actor, type ActorRef, type ArtifactVersion, type BusinessBinding, type RepositoryCandidateReceipt, type Scope, type WorkItem } from '@coform/contracts';
 import { assertDependenciesReady, assertRevision, assertScope, DomainError, transitionWorkItem } from '@coform/domain';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 import {
-  assertReleaseEligible, DeliveryCheckpointSchema, DeliveryConfigurationSchema, DeliveryDispatchSchema, DeliveryFenceSchema, DeliveryJobSchema, DeploymentReceiptSchema,
+  assertReleaseEligible, integrationQueueBlocker, integrationConflictPayload, DeliveryCheckpointSchema, DeliveryConfigurationSchema, DeliveryDispatchSchema, DeliveryFenceSchema, DeliveryJobSchema, DeploymentReceiptSchema,
   browserProfileDigest, browserRequirementVersions, manifest, manifestDigest, protectedStaticProfileDigest, ReleaseAuthorizationSchema, scopeDigest,
   type DeliveryConfiguration, type DeliveryJob,
 } from '@coform/delivery';
 
+import { SourceIngestionError } from './github-source.js';
 import type { ExecutionBudgets } from './budgets.js';
 import { registerDevelopmentIntegrationRoutes } from './delivery-integration.js';
 import { RequirementApiError } from './requirements.js';
@@ -171,6 +172,7 @@ export function registerDeliveryRoutes(app: Hono<{ Variables: { actor: Actor } }
         await authority(sql, job);
         if (job.status !== 'queued' && (!job.leaseExpiresAt || Date.parse(job.leaseExpiresAt) <= Date.now())) return await stopJob(sql, job, 'The delivery lease expired. Reconcile any dispatched release before retrying.', 'LEASE_EXPIRED');
       } catch (error) {
+        if (error instanceof SourceIngestionError && [429, 503].includes(error.status)) return; // Keep the reservation and deny use until this source dependency recovers.
         if (!(error instanceof DeliveryApiError || error instanceof DomainError || (error instanceof DependencyPlanApiError && error.status === 409) || (error instanceof RequirementApiError && error.status === 409) || (error instanceof Error && 'status' in error && [401, 403, 404].includes(Number(error.status))))) throw error;
         await stopJob(sql, job, 'Delivery authority changed. Reconcile any dispatched release before retrying.', 'code' in error ? String(error.code) : 'ACCESS_DENIED');
       }
@@ -180,7 +182,7 @@ export function registerDeliveryRoutes(app: Hono<{ Variables: { actor: Actor } }
     const jobs: DeliveryJob[] = [];
     for (const job of await listEntities<DeliveryJob>(sql, 'delivery-job', engagementId)) {
       try { await getJob(sql, job.id, actor); jobs.push(job); }
-      catch (error) { if (!((error instanceof DeliveryApiError && [403, 404].includes(error.status)) || error instanceof DomainError || (error instanceof Error && 'status' in error && [403, 404].includes(Number(error.status))))) throw error; }
+      catch (error) { if (error instanceof SourceIngestionError) continue; if (!((error instanceof DeliveryApiError && [403, 404].includes(error.status)) || error instanceof DomainError || (error instanceof Error && 'status' in error && [403, 404].includes(Number(error.status))))) throw error; }
     }
     return jobs;
   }
@@ -257,6 +259,14 @@ export function registerDeliveryRoutes(app: Hono<{ Variables: { actor: Actor } }
     return context.json(await command(context, original.scope, input, async (sql) => {
       const current = await getJob(sql, original.id); await authority(sql, current);
       if (current.status !== 'queued') return fail('JOB_CLAIMED', 'This delivery job has already been claimed.');
+      if (current.kind === 'integrate') {
+        if (current.integrationQueue) {
+          const retained = await getEntity<{ scope: Scope; repositoryId: string; repositoryRevision: number; record: unknown }>(sql, 'delivery-integration-queue', current.id);
+          if (!retained || retained.repositoryId !== current.repositoryId || retained.repositoryRevision !== current.repositoryRevision || JSON.stringify(retained.record) !== JSON.stringify(current.integrationQueue) || current.integrationQueue.authorizationId !== current.integrationAuthorization?.id) return fail('INTEGRITY_FAILURE', 'The integration queue position differs from its immutable human decision.');
+          assertScope(current.scope, retained.scope);
+        }
+        if (integrationQueueBlocker(current, await listEntities<DeliveryJob>(sql, 'delivery-job', current.scope.engagementId))) return fail('INTEGRATION_WAITING', 'An earlier integration decision or unresolved repository operation must finish before this job can claim execution.');
+      }
       const reservation = await budgets.dispatch(sql, current, input.workerId);
       const job: DeliveryJob = { ...current, revision: current.revision + 1, executionDeadlineAt: reservation.deadlineAt!, workerId: input.workerId, leaseExpiresAt: new Date(Date.now() + 60_000).toISOString(), status: 'running', phase: current.kind === 'build' ? 'snapshot-build-verify' : current.kind, summary: 'The scoped delivery supervisor is executing this job.', updatedAt: now() };
       await publish(sql, job); return { job };
@@ -290,7 +300,12 @@ export function registerDeliveryRoutes(app: Hono<{ Variables: { actor: Actor } }
       const current = await getJob(sql, original.id);
       const work = await authority(sql, current, input);
       if ((input.integrationReceipt || input.reconciliation === 'not-integrated') && current.kind !== 'integrate' && !current.sourceIntegrationJobId) return fail('INVALID_RECEIPT', 'A Git integration result cannot settle a build or staging operation.');
-      let job: DeliveryJob = { ...current, revision: current.revision + 1, status: input.status, summary: input.summary, ...(input.failureCode ? { failureCode: input.failureCode } : {}), ...(input.phase ? { phase: input.phase } : {}), updatedAt: now() };
+      if (input.integrationConflict) {
+        const conflict = input.integrationConflict; assertScope(current.scope, conflict.scope);
+        if (current.kind !== 'integrate' || current.status !== 'running' || input.status !== 'blocked' || input.failureCode !== 'STALE_HEAD' || conflict.repositoryId !== current.repositoryId || conflict.repositoryRevision !== current.repositoryRevision || conflict.candidateReceiptId !== current.engineeringCandidate?.id || conflict.expectedBase !== current.baseCommit || conflict.candidateCommit !== current.candidateCommit || conflict.sourceDigest !== current.candidate?.sourceDigest || digest(integrationConflictPayload(conflict)) !== conflict.digest || Date.parse(conflict.observedAt) > Date.now() + 15_000) return fail('INVALID_CONFLICT', 'Conflict evidence must name this exact pre-dispatch candidate and bounded repository observation.');
+        await putEntity(sql, 'delivery-integration-conflict', { id: current.id, scope: current.scope, workItemId: current.workItemId, jobId: current.id, record: conflict }, true);
+      }
+      let job: DeliveryJob = { ...current, ...(input.integrationConflict ? { integrationConflict: input.integrationConflict } : {}), revision: current.revision + 1, status: input.status, summary: input.summary, ...(input.failureCode ? { failureCode: input.failureCode } : {}), ...(input.phase ? { phase: input.phase } : {}), updatedAt: now() };
       if (input.status !== 'succeeded') {
         if (current.status === 'dispatched' && input.status !== 'uncertain') return fail('RECONCILIATION_REQUIRED', 'A dispatched release cannot be declared safe to repeat without inspecting the target.');
         if (input.status === 'uncertain' && current.kind === 'build') return fail('INVALID_RESULT', 'A build has no release effect to reconcile.');

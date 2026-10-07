@@ -5,7 +5,7 @@ import type { Actor, ActorRef, Scope, WorkItem } from '@coform/contracts';
 import { assertRevision, assertScope } from '@coform/domain';
 import { getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 import {
-  DeliveryJobSchema, DevelopmentIntegrationAuthorizationSchema, DevelopmentIntegrationIntentSchema,
+  DeliveryJobSchema, DevelopmentIntegrationAuthorizationSchema, DevelopmentIntegrationIntentSchema, IntegrationQueueTicketSchema, MAXIMUM_QUEUED_INTEGRATIONS, sameIntegrationRepository,
   type DeliveryJob, type DevelopmentIntegrationIntent, type DevelopmentIntegrationReceipt,
 } from '@coform/delivery';
 import type { ExecutionBudgets } from './budgets.js';
@@ -65,9 +65,9 @@ export function registerDevelopmentIntegrationRoutes(app: Hono<{ Variables: { ac
       const work = await currentInputs(sql, { ...build, requestedBy: actorRef(actor) }); assertRevision(work.revision, input.expectedWorkRevision);
       if (work.revision !== build.resultWorkRevision || work.artifactVersionId !== build.artifactVersionId || work.status !== 'verifying') return fail('STALE_ACCEPTANCE', 'Review the current verified work candidate before authorizing integration.');
       if (build.integrationReceipt) return fail('ALREADY_INTEGRATED', 'This candidate already has a confirmed development integration receipt.');
-      if ((await listEntities<DeliveryJob>(sql, 'delivery-job', work.scope.engagementId)).some((job) => job.repositoryId === build.repositoryId && active(job))) {
-        return fail('RECONCILIATION_REQUIRED', 'Resolve the existing repository execution or uncertain effect before authorizing integration.');
-      }
+      const repositoryJobs = (await listEntities<DeliveryJob>(sql, 'delivery-job', work.scope.engagementId)).filter(job => sameIntegrationRepository(job, build));
+      if (repositoryJobs.some(job => job.kind === 'integrate' && job.sourceBuildJobId === build.id && active(job))) return fail('INTEGRATION_ACTIVE', 'This exact build already has a pending integration decision.');
+      if (repositoryJobs.filter(job => job.kind === 'integrate' && active(job)).length >= MAXIMUM_QUEUED_INTEGRATIONS) return fail('INTEGRATION_QUEUE_FULL', 'The repository already has twenty pending integration decisions. Resolve them before adding another.');
       const integrationAuthorization = DevelopmentIntegrationAuthorizationSchema.parse({ id: randomUUID(), scope: work.scope, actor: actorRef(actor), authorityKind: 'human-decision',
         repositoryId: build.repositoryId, repositoryRevision: build.repositoryRevision, candidateReceiptId: build.engineeringCandidate.id,
         baseCommit: build.baseCommit, candidateCommit: build.candidateCommit, checkpointDigest: build.engineeringCandidate.checkpointDigest,
@@ -76,14 +76,16 @@ export function registerDevelopmentIntegrationRoutes(app: Hono<{ Variables: { ac
         planRevision: build.planRevision, policyVersion: build.policyVersion, expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
         businessBinding: build.businessBinding, ...(build.prerequisiteBinding ? { prerequisiteBinding: build.prerequisiteBinding } : {}), workItemId: work.id, reviewedWorkRevision: work.revision });
       const jobId = randomUUID();
-      const job = DeliveryJobSchema.parse({ ...build, id: jobId, revision: 1, kind: 'integrate', status: 'queued', phase: 'awaiting-supervisor',
-        summary: 'Human authorization recorded to advance the registered development branch from the reviewed base to the verified candidate.',
+      const integrationQueue = IntegrationQueueTicketSchema.parse({ sequence: Math.max(0, ...repositoryJobs.map(job => job.integrationQueue?.sequence ?? 0)) + 1, admittedAt: now(), authorizationId: integrationAuthorization.id });
+      const job = DeliveryJobSchema.parse({ ...build, id: jobId, revision: 1, kind: 'integrate', status: 'queued', phase: 'awaiting-integration-turn', integrationQueue,
+        summary: 'Human integration decision queued for this exact verified candidate. Earlier decisions and unresolved repository effects must finish first; authority expires without renewal.',
         workRevision: work.revision, resultWorkRevision: undefined, requestedBy: actorRef(actor), grantId: randomUUID(), fencingGeneration: 1,
         workerId: undefined, leaseExpiresAt: undefined, budgetReservationId: undefined, attemptId: undefined, executionDeadlineAt: undefined,
         sourceBuildJobId: build.id, operationId: jobId, integrationAuthorization, createdAt: now(), updatedAt: now() });
       const reservation = await budgets.admit(sql, { scope: job.scope, workItemId: job.workItemId, executionId: job.id, executionKind: 'delivery-integrate', fencingGeneration: job.fencingGeneration });
       job.budgetReservationId = reservation.id; job.attemptId = reservation.attemptId;
       await putEntity(sql, 'delivery-integration-authorization', { id: integrationAuthorization.id, scope: job.scope, workItemId: work.id, jobId, record: integrationAuthorization, reason: input.reason }, true);
+      await putEntity(sql, 'delivery-integration-queue', { id: job.id, scope: job.scope, repositoryId: job.repositoryId, repositoryRevision: job.repositoryRevision, record: integrationQueue }, true);
       await grantFor(sql, job); await publish(sql, job); return { job, integrationAuthorization };
     }, async (sql) => { await getJob(sql, original.id, context.get('actor'), true); }), 201);
   });
@@ -104,6 +106,21 @@ export function registerDevelopmentIntegrationRoutes(app: Hono<{ Variables: { ac
       job.budgetReservationId = reservation.id; job.attemptId = reservation.attemptId;
       await grantFor(sql, job); await publish(sql, job); return { job };
     }, async (sql) => { await getJob(sql, original.id, context.get('actor'), true); }), 201);
+  });
+  app.post('/api/delivery/jobs/:id/cancel-integration', async context => {
+    const original = await getJob(database, context.req.param('id'), context.get('actor'), true);
+    const input = await parse(context, z.strictObject({ expectedRevision: z.number().int().positive(), reason: z.string().trim().min(1).max(2000) }));
+    return context.json(await command(context, original.scope, input, async (sql, actor) => {
+      if (actor.kind !== 'human') return fail('HUMAN_DECISION_REQUIRED', 'A human must withdraw this queued integration decision.');
+      const job = await getJob(sql, original.id, actor, true); assertRevision(job.revision, input.expectedRevision);
+      if (job.kind !== 'integrate' || job.status !== 'queued') return fail('INTEGRATION_ALREADY_STARTED', 'Only a queued integration can be withdrawn before dispatch. Observe any started or uncertain effect.');
+      await budgets.fence(sql, job);
+      const grant = await getEntity<{ id: string; scope: Scope; fencingGeneration: number }>(sql, 'delivery-grant', job.grantId);
+      if (grant) await putEntity(sql, 'delivery-grant', { ...grant, fencingGeneration: job.fencingGeneration + 1, revokedAt: now() });
+      await putEntity(sql, 'delivery-integration-cancellation', { id: job.id, scope: job.scope, authorizationId: job.integrationAuthorization!.id, actor: actorRef(actor), reason: input.reason, createdAt: now() }, true);
+      const changed: DeliveryJob = { ...job, revision: job.revision + 1, fencingGeneration: job.fencingGeneration + 1, status: 'cancelled', phase: 'integration-withdrawn', summary: 'A human withdrew this integration decision before execution. No Git effect was dispatched.', updatedAt: now() };
+      await publish(sql, changed); return { job: changed };
+    }, async sql => { await getJob(sql, original.id, context.get('actor'), true); }));
   });
   app.get('/api/internal/delivery/jobs/:id/integration-intent', async (context) => {
     const job = await getJob(database, context.req.param('id'));

@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { ActorRefSchema, BusinessBindingSchema, DigestSchema, IdSchema, PrerequisiteAcceptanceBindingRefSchema, RepositoryCandidateReceiptSchema, ScopeSchema, TimestampSchema } from '@coform/contracts';
 import { BuildRecordSchema, CandidateSchema, DeploymentReceiptSchema, ReleaseAuthorizationSchema, VerificationRecordSchema } from './contracts.js';
 import { DevelopmentIntegrationAuthorizationSchema, DevelopmentIntegrationIntentSchema, DevelopmentIntegrationReceiptSchema } from './engineering-candidates.js';
+import { IntegrationConflictSchema } from './integration-conflict.js';
+import { IntegrationQueueTicketSchema } from './integration-queue.js';
 import { ProtectedBrowserProfileSchema } from './browser-profile.js';
 
 export const RepositoryRegistrationSchema = z.strictObject({
@@ -49,6 +51,7 @@ export const DeliveryJobSchema = z.strictObject({
   candidate: CandidateSchema.optional(), output: BuildOutputSchema.optional(), verification: VerificationRecordSchema.optional(),
   artifactVersionId: IdSchema.optional(), evidenceIds: z.array(IdSchema).optional(),
   sourceBuildJobId: IdSchema.optional(), sourceReleaseJobId: IdSchema.optional(), operationId: IdSchema.optional(),
+  integrationQueue: IntegrationQueueTicketSchema.optional(), integrationConflict: IntegrationConflictSchema.optional(),
   sourceIntegrationJobId: IdSchema.optional(), integrationAuthorization: DevelopmentIntegrationAuthorizationSchema.optional(), integrationReceipt: DevelopmentIntegrationReceiptSchema.optional(),
   expectedPreviousReleaseId: IdSchema.nullable().optional(), authorization: ReleaseAuthorizationSchema.optional(),
   receipt: DeploymentReceiptSchema.optional(), reconciliation: z.enum(['confirmed', 'not-promoted', 'not-integrated']).optional(),
@@ -61,6 +64,7 @@ export type DeliveryJob = z.infer<typeof DeliveryJobSchema>;
 export const DeliveryFenceSchema = z.strictObject({ fencingGeneration: z.number().int().positive(), workerId: IdSchema });
 export const DeliveryDispatchSchema = DeliveryFenceSchema.extend({ integrationIntent: DevelopmentIntegrationIntentSchema.optional() });
 export const DeliveryCheckpointSchema = DeliveryFenceSchema.extend({
+  integrationConflict: IntegrationConflictSchema.optional(),
   status: z.enum(['succeeded', 'blocked', 'uncertain']), summary: z.string().min(1).max(20_000),
   phase: z.string().max(80).optional(), failureCode: z.string().max(100).optional(),
   candidate: CandidateSchema.optional(), output: BuildOutputSchema.optional(), verification: VerificationRecordSchema.optional(),

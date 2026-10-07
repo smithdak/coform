@@ -15,6 +15,7 @@ Use a repository-scoped GitHub credential with read-only **Contents** permission
       "organizationId": "your-organization-id",
       "workspaceId": "your-workspace-id",
       "clientId": "your-client-id",
+      "clientSpaceId": "your-client-space-id",
       "engagementId": "your-engagement-id"
     },
     "revision": 1,

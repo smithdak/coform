@@ -298,3 +298,26 @@ await store.publish(f.input);
     if (child.exitCode === null && child.signalCode === null) { child.kill('SIGKILL'); await exited; }
   }
 }, 25_000);
+
+test('two independently published candidates preserve the winning Git head and retain overlapping-change evidence for reviewed rework', { timeout: 20_000 }, async () => {
+  const f = await fixture();
+  const files = f.input.files.map(file => file.path === 'index.html' ? { ...file, body: '<h1>Second engineer alternative</h1>' } : file);
+  const entries = manifest(files);
+  let checkpoint = WorkspaceCheckpointSchema.parse({ ...f.input.checkpoint, id: 'checkpoint-two', runId: 'run-two', attemptId: 'attempt-two', workspaceId: 'workspace-two', workItemId: 'work-two', files: entries, sourceDigest: digest(engineeringManifestPayload(entries)), patchArtifactId: 'patch-two', patchDigest: digest('second patch'), digest: '0'.repeat(64) });
+  checkpoint = { ...checkpoint, digest: digest(engineeringCheckpointPayload(checkpoint)) };
+  const secondInput = { ...f.input, operationId: 'publish-two', checkpoint, files };
+  const [first, second] = await Promise.all([f.store.publish(f.input), f.store.publish(secondInput)]);
+  const beforeIndex = await readFile(join(f.repo, '.git/index')); const beforeFile = await readFile(join(f.repo, 'index.html'));
+  await f.store.integrate(integration(first));
+  const beforeIntents = f.intents.length;
+  const attempted = { ...integration(second), operationId: 'integrate-second' };
+  const failure = await f.store.integrate(attempted).catch(error => error);
+  expect(failure).toMatchObject({ code: 'STALE_HEAD', conflict: { version: 'git-integration-conflict@1', expectedBase: first.baseCommit, currentHead: first.candidateCommit, candidateCommit: second.candidateCommit, candidateChangedPaths: ['index.html'], headChangedPaths: ['index.html'], overlappingPaths: ['index.html'], conflictingPaths: ['index.html'] } });
+  const { digest: fingerprint, ...payload } = failure.conflict;
+  expect(digest(JSON.stringify(payload))).toBe(fingerprint);
+  expect(await git(f.repo, 'rev-parse', 'refs/heads/main')).toBe(first.candidateCommit);
+  expect(await git(f.repo, 'rev-parse', engineeringCandidateRef(second))).toBe(second.candidateCommit);
+  expect(f.intents).toHaveLength(beforeIntents); // Conflict inspection never dispatches a second Git intent.
+  await expect(readFile(operationPath(attempted.operationId))).rejects.toMatchObject({ code: 'ENOENT' });
+  expect(await readFile(join(f.repo, '.git/index'))).toEqual(beforeIndex); expect(await readFile(join(f.repo, 'index.html'))).toEqual(beforeFile);
+});

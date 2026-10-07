@@ -1,3 +1,4 @@
+import { IntegrationConflictError, observeIntegrationConflict } from './integration-conflict.js';
 import { constants } from 'node:fs';
 import { lstat, mkdir, open, realpath } from 'node:fs/promises';
 import { dirname, join, parse, resolve } from 'node:path';
@@ -281,6 +282,8 @@ export function createEngineeringCandidateStore(config: {
           requireCondition(previous.status === 'confirmed' && previous.receipt, 'UNCERTAIN_OPERATION', 'Reconcile the prior development ref effect before continuing');
           requireCondition(await gitRef(target, location.integrationRef, config.signal) === receipt.candidateCommit, 'STALE_HEAD', 'The integrated candidate is no longer the current development ref'); return DevelopmentIntegrationReceiptSchema.parse(previous.receipt);
         }
+        const conflict = await observeIntegrationConflict(target, receipt, clock().toISOString(), config.signal);
+        if (conflict) throw new IntegrationConflictError(conflict);
         await assertEngineeringCandidateAtBase(target, receipt, config.signal);
         await atomicJson(path, { intent, status: 'dispatched' }); await config.recordIntent(intent); await config.afterDispatch?.(intent);
         await authorize(); await locationMatches(target, intent); await assertEngineeringCandidateAtBase(target, receipt, config.signal);

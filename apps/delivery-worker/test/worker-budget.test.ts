@@ -97,3 +97,15 @@ test.each(['removed', 'replaced', 'redigested'] as const)('a %s prerequisite pro
     expect(f.api.dispatch).not.toHaveBeenCalled();
   } finally { diagnostic.mockRestore(); }
 });
+
+test.each(['INTEGRATION_WAITING', 'GITHUB_UNAVAILABLE', 'GITHUB_RATE_LIMIT'])('a %s dependency cannot monopolize unrelated delivery polling', async code => {
+  const f = fixture(); const waiting = { ...f.job, id: 'waiting', scope: { ...f.job.scope, engagementId: 'waiting-engagement' } };
+  const expired = { ...f.job, executionDeadlineAt: new Date(Date.now() - 1000).toISOString() };
+  f.api.queued = vi.fn(async () => [waiting, expired]);
+  f.api.claim = vi.fn(async job => { if (job.id === waiting.id) throw new DeliveryApiError(code === 'INTEGRATION_WAITING' ? 409 : 503, code, 'Dependency unavailable'); return job; });
+  const diagnostic = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  try {
+    expect(await createDeliveryWorker(f.config, f.api).runNext()).toMatchObject({ id: expired.id, failureCode: 'BUDGET_EXHAUSTED' });
+    expect(f.api.claim).toHaveBeenCalledTimes(2); expect(f.api.authority).not.toHaveBeenCalled(); expect(f.api.dispatch).not.toHaveBeenCalled();
+  } finally { diagnostic.mockRestore(); }
+});

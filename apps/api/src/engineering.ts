@@ -1,5 +1,6 @@
-import { assertInternalTeamAccess } from './client-visibility.js';
 import { randomUUID } from 'node:crypto';
+import { SourceIngestionError } from './github-source.js';
+import { assertInternalTeamAccess } from './client-visibility.js';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
 import {
@@ -156,7 +157,7 @@ export function registerEngineeringRoutes(app: Hono<{ Variables: { actor: Actor 
       const job = await getJob(sql, original.id);
       if (!active(job)) return;
       try { await load(sql, job); }
-      catch (error) { if (!denied(error)) throw error; await stop(sql, job, 'Engineering authority expired or changed. The prior attempt cannot execute again.'); }
+      catch (error) { if (error instanceof SourceIngestionError && [429, 503].includes(error.status)) return; if (!denied(error)) throw error; await stop(sql, job, 'Engineering authority expired or changed. The prior attempt cannot execute again.'); }
     });
   }
   app.get('/api/engagements/:id/engineering', async (context) => {
@@ -165,7 +166,7 @@ export function registerEngineeringRoutes(app: Hono<{ Variables: { actor: Actor 
     const scoped = (value: { scope: Scope }) => { try { assertScope(engagement.scope, value.scope); return true; } catch { return false; } };
     const jobs: EngineeringJob[] = [];
     for (const job of await listEntities<EngineeringJob>(database, 'engineering-job', engagement.scope.engagementId)) {
-      try { jobs.push(await getJob(database, job.id, context.get('actor'))); } catch (error) { if (!denied(error)) throw error; }
+      try { jobs.push(await getJob(database, job.id, context.get('actor'))); } catch (error) { if (!(error instanceof SourceIngestionError) && !denied(error)) throw error; }
     }
     return context.json({ repositories: configuration.repositories.filter(scoped), runtimes: configuration.runtimes.filter(scoped), jobs });
   });

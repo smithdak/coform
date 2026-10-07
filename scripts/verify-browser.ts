@@ -28,6 +28,7 @@ const defaultCases = [
   'e2e/harness-sharing.spec.ts',
   'e2e/guided-work.spec.ts',
   'e2e/artifact-comparison.spec.ts',
+  'e2e/integration-queue.spec.ts',
 ];
 const children: ChildProcess[] = [];
 let closing: Promise<void> | undefined;

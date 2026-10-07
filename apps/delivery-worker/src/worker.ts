@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { businessBindingPayload } from '@coform/contracts';
 import {
   assertScope, createDockerNodeBuilder, createEngineeringCandidateStore, createFilesystemStaging, createLocalRepositoryStore, createProtectedStaticVerifier, createProtectedBrowserVerifier,
-  DeliveryError, DevelopmentIntegrationReceiptSchema, requireCondition, type Candidate, type DeliveryJob,
+  DeliveryError, IntegrationConflictError, DevelopmentIntegrationReceiptSchema, requireCondition, type Candidate, type DeliveryJob,
 } from '@coform/delivery';
 import { DeliveryApiError, type DeliveryApi } from './api.js';
 import type { DeliveryWorkerConfig } from './config.js';
@@ -39,7 +39,7 @@ export function createDeliveryWorker(config: DeliveryWorkerConfig, api: Delivery
         for (const candidate of queued) {
           try { claimed = await api.claim(candidate); break; }
           catch (error) {
-            if (!(error instanceof DeliveryApiError) || !['BUDGET_EXHAUSTED', 'JOB_CLAIMED', 'STALE_FENCE'].includes(error.code)) throw error;
+            if (!(error instanceof DeliveryApiError) || !['BUDGET_EXHAUSTED', 'JOB_CLAIMED', 'STALE_FENCE', 'INTEGRATION_WAITING', 'GITHUB_CREDENTIAL_UNAVAILABLE', 'GITHUB_DEADLINE', 'GITHUB_RATE_LIMIT', 'GITHUB_UNAVAILABLE', 'SOURCE_CAPACITY', 'SOURCE_READ_DEADLINE'].includes(error.code)) throw error;
             // An exhausted account must not monopolize polling ahead of another eligible engagement.
           }
         }
@@ -165,7 +165,7 @@ export function createDeliveryWorker(config: DeliveryWorkerConfig, api: Delivery
           const summary = error instanceof DeliveryError || error instanceof DeliveryApiError ? error.message.slice(0, 10_000) : releaseDispatched ? 'The external operation outcome is uncertain. Reconcile this operation before authorizing another effect.' : 'The isolated delivery execution was interrupted. Resolve the supervisor diagnostic before requesting another execution.';
           console.error(JSON.stringify({ event: 'delivery.operation.failed', jobId: job.id, code: failureCode, diagnostic: error instanceof Error ? error.message : 'Unknown interruption' }));
           // A dispatched promotion is reconciled explicitly; no retry repeats its side effect.
-          return await api.checkpoint(job, { status: releaseDispatched ? 'uncertain' : 'blocked', summary, failureCode }).catch(() => undefined);
+          return await api.checkpoint(job, { status: releaseDispatched ? 'uncertain' : 'blocked', summary, failureCode, ...(!releaseDispatched && error instanceof IntegrationConflictError ? { phase: 'integration-conflict', integrationConflict: error.conflict } : {}) }).catch(() => undefined);
         } finally { clearTimeout(deadlineTimer); clearInterval(timer); await heartbeat; }
       } finally { active = false; }
     },

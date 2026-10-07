@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vi
 import type { ArtifactVersion, Budget, BudgetReservation, DependencyPlanDetail, EngineeringJob, Evidence, Membership, PrerequisiteAcceptanceBinding, WorkItem, WorkReadiness } from '@coform/contracts';
 import { createDatabase, getEntity, listEntities, putEntity, type Database } from '@coform/persistence';
 import {
-  DevelopmentIntegrationIntentSchema, DevelopmentIntegrationReceiptSchema, digest, manifest, manifestDigest,
+  DevelopmentIntegrationIntentSchema, DevelopmentIntegrationReceiptSchema, IntegrationConflictSchema, integrationConflictPayload, digest, manifest, manifestDigest,
   protectedStaticProfileDigest, requiredStaticChecks, type DeliveryConfiguration, type DeliveryJob,
 } from '@coform/delivery';
 import { createEngineeringApiFixture } from './fixtures/engineering-protocol.js';
@@ -425,3 +425,80 @@ test('revoked engineering provenance hides derived jobs and events and invalidat
   for (let index = 1; index < refreshCursors.length; index++) expect(refreshCursors[index]!).toBeGreaterThan(refreshCursors[index - 1]!);
   expect(deliveryEvents).toHaveLength(0);
 }, 15_000);
+
+test('retains concurrent human integration decisions in FIFO order and permits only the first claim', async () => {
+  const first = await verifiedBuild(); const second = await verifiedBuild();
+  const [left, right] = await Promise.all([integration(first.job), integration(second.job)]);
+  const queued = [left, right].sort((a, b) => a.integrationQueue!.sequence - b.integrationQueue!.sequence);
+  expect(queued.map(job => job.integrationQueue!.sequence)).toEqual([1, 2]);
+  expect(await listEntities(database, 'delivery-integration-queue')).toHaveLength(2);
+  const head = queued[0]!; const next = queued[1]!;
+  const denied = await internal(`/jobs/${next.id}/claim`, { workerId });
+  expect(denied.status).toBe(409); expect(await denied.json()).toMatchObject({ error: { code: 'INTEGRATION_WAITING' } });
+  const before = (await getEntity<BudgetReservation>(database, 'budget-reservation', next.budgetReservationId!))!;
+  expect(before.status).toBe('reserved');
+  const running = await claim(head);
+  expect((await internal(`/jobs/${next.id}/claim`, { workerId: 'another-supervisor' })).status).toBe(409);
+  await fixture.json(await internal(`/jobs/${running.id}/checkpoint`, { ...fence(running), status: 'blocked', summary: 'Synthetic pre-dispatch conflict; no Git effect occurred.' }));
+  expect((await claim(next)).id).toBe(next.id);
+  const retained = (await getEntity<DeliveryJob>(database, 'delivery-job', next.id))!;
+  expect(retained.integrationAuthorization).toEqual(next.integrationAuthorization);
+  expect(retained.integrationQueue).toEqual(next.integrationQueue);
+}, 20_000);
+
+test('an uncertain integration keeps the next reviewed decision queued until its exact effect is reconciled', async () => {
+  const first = await verifiedBuild(); const second = await verifiedBuild();
+  let original = await claim(await integration(first.job)); const waiting = await integration(second.job);
+  const intent = integrationIntent(original, first.source.intent.location);
+  original = (await fixture.json<{ job: DeliveryJob }>(await internal(`/jobs/${original.id}/dispatch`, { ...fence(original), integrationIntent: intent }))).job;
+  original = (await fixture.json<{ job: DeliveryJob }>(await internal(`/jobs/${original.id}/checkpoint`, { ...fence(original), status: 'uncertain', summary: 'The exact Git effect lost confirmation.' }))).job;
+  expect((await internal(`/jobs/${waiting.id}/claim`, { workerId })).status).toBe(409);
+  // The unconfirmed effect keeps its concurrency hold until its fixed lifetime ends.
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(Date.now() + 35_000);
+  let observer = (await fixture.json<{ job: DeliveryJob }>(await fixture.request(`/delivery/jobs/${original.id}/reconcile-integration`, { expectedRevision: original.revision }), 201)).job;
+  observer = await claim(observer);
+  expect((await internal(`/jobs/${waiting.id}/claim`, { workerId })).status).toBe(409);
+  await fixture.json(await internal(`/jobs/${observer.id}/checkpoint`, { ...fence(observer), status: 'succeeded', summary: 'The original operation did not integrate.', reconciliation: 'not-integrated' }));
+  expect((await claim(waiting)).id).toBe(waiting.id);
+  expect((await getEntity<DeliveryJob>(database, 'delivery-job', original.id))!.reconciliation).toBe('not-integrated');
+}, 20_000);
+
+test('withdrawing a queued decision releases only its unused reservation and preserves its human decision history', async () => {
+  const first = await verifiedBuild(); const second = await verifiedBuild();
+  const head = await integration(first.job); const next = await integration(second.job);
+  const key = randomUUID(); const input = { expectedRevision: head.revision, reason: 'Withdraw this candidate while the team revises it.' };
+  const result = await fixture.json<{ job: DeliveryJob }>(await fixture.request(`/delivery/jobs/${head.id}/cancel-integration`, input, 'POST', key));
+  expect(result.job.status).toBe('cancelled'); expect(result.job.integrationAuthorization).toEqual(head.integrationAuthorization);
+  expect((await getEntity<BudgetReservation>(database, 'budget-reservation', head.budgetReservationId!))!.status).toBe('released');
+  expect(await listEntities(database, 'delivery-integration-cancellation')).toHaveLength(1);
+  expect(await fixture.json(await fixture.request(`/delivery/jobs/${head.id}/cancel-integration`, input, 'POST', key))).toEqual(result);
+  expect((await internal(`/jobs/${head.id}/claim`, { workerId })).status).toBe(409);
+  const running = await claim(next);
+  expect((await fixture.request(`/delivery/jobs/${running.id}/cancel-integration`, { expectedRevision: running.revision, reason: 'Too late for queue withdrawal.' })).status).toBe(409);
+}, 20_000);
+
+test('waiting never renews human integration authority and expiry retires the unused queue reservation', async () => {
+  const { job: build } = await verifiedBuild(); const queued = await integration(build);
+  const decision = queued.integrationAuthorization!;
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(Date.parse(decision.expiresAt) + 1);
+  expect((await internal(`/jobs/${queued.id}/claim`, { workerId })).status).toBe(409);
+  await fixture.json(await internal('/jobs'));
+  const expired = (await getEntity<DeliveryJob>(database, 'delivery-job', queued.id))!;
+  expect(expired.status).toBe('blocked'); expect(expired.integrationAuthorization).toEqual(decision);
+  expect((await getEntity<BudgetReservation>(database, 'budget-reservation', queued.budgetReservationId!))!.status).toBe('released');
+});
+
+
+test('retains exact pre-dispatch conflict evidence and rejects a conflict transplanted from another candidate', async () => {
+  const { job: build } = await verifiedBuild(); const running = await claim(await integration(build));
+  let conflict = IntegrationConflictSchema.parse({ version: 'git-integration-conflict@1', scope, repositoryId: running.repositoryId, repositoryRevision: running.repositoryRevision, candidateReceiptId: running.engineeringCandidate!.id, expectedBase: running.baseCommit, currentHead: 'd'.repeat(40), candidateCommit: running.candidateCommit, sourceDigest: running.candidate!.sourceDigest, candidateChangedPaths: ['src/client.js'], headChangedPaths: ['src/client.js'], overlappingPaths: ['src/client.js'], conflictingPaths: ['src/client.js'], observedAt: new Date().toISOString(), digest: '0'.repeat(64) });
+  conflict = { ...conflict, digest: digest(integrationConflictPayload(conflict)) };
+  const payload = { ...fence(running), status: 'blocked', phase: 'integration-conflict', failureCode: 'STALE_HEAD', summary: 'Authenticated conflict protocol; the actual Git adapter is tested separately.', integrationConflict: conflict };
+  expect((await internal(`/jobs/${running.id}/checkpoint`, { ...payload, integrationConflict: { ...conflict, candidateReceiptId: 'another-candidate' } })).status).toBe(409);
+  expect(await listEntities(database, 'delivery-integration-conflict')).toHaveLength(0);
+  const result = await fixture.json<{ job: DeliveryJob }>(await internal(`/jobs/${running.id}/checkpoint`, payload));
+  expect(result.job.integrationConflict).toEqual(conflict);
+  expect(await getEntity(database, 'delivery-integration-conflict', running.id)).toMatchObject({ record: conflict });
+  expect(await listEntities(database, 'delivery-integration-intent')).toHaveLength(0);
+  expect((await getEntity<WorkItem>(database, 'work', running.workItemId))!.customerAcceptance).toBe('pending');
+});
