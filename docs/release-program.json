@@ -5,8 +5,19 @@
   "startedAt": "2026-10-07",
   "baselineCommit": "82d39c7a1e821311dc73f3c6919bc4b3b8c12499",
   "scope": {
-    "initial": ["Linux", "PostgreSQL", "GitHub", "one real coding provider", "one representative application and deployment profile"],
-    "subsequentExtensions": ["additional providers", "Azure DevOps", "Windows", "Sitecore and Umbraco certification"]
+    "initial": [
+      "Linux",
+      "PostgreSQL",
+      "GitHub",
+      "one real coding provider",
+      "one representative application and deployment profile"
+    ],
+    "subsequentExtensions": [
+      "additional providers",
+      "Azure DevOps",
+      "Windows",
+      "Sitecore and Umbraco certification"
+    ]
   },
   "invariants": [
     "Current permissions and source audience remain authoritative at every read, command, and external effect.",
@@ -16,82 +27,559 @@
     "Requirement acceptance, implementation verification, integration, release, and customer acceptance remain distinct decisions."
   ],
   "releaseCriteria": [
-    { "id": "R1", "requirement": "A fresh team can install and onboard without seed-token shortcuts.", "status": "unverified", "requiredEvidence": ["fresh PostgreSQL installation", "OIDC onboarding and invitation browser journey", "role and revocation boundary tests"] },
-    { "id": "R2", "requirement": "A real provider completes useful work through independent verification and reviewed delivery.", "status": "unverified", "requiredEvidence": ["authorized live provider run", "accepted condition and immutable context", "real source changes and independent application build/behavior checks", "human integration and staging decisions", "cancellation and recovery conformance"] },
-    { "id": "R3", "requirement": "Multiple users can collaborate, compare designs, review outcomes, and handle conflicting changes.", "status": "unverified", "requiredEvidence": ["multi-user engagement browser journey", "accepted interactive design versions", "conflicting change integration and rework", "scoped customer review"] },
-    { "id": "R4", "requirement": "Critical desktop/mobile journeys pass browser and accessibility checks.", "status": "unverified", "requiredEvidence": ["final-source browser suite", "keyboard and accessibility checks", "desktop/mobile visual review", "loading/error/recovery and realistic history coverage"] },
-    { "id": "R5", "requirement": "Upgrade, backup, restore, cancellation, and interrupted-operation recovery pass rehearsals.", "status": "unverified", "requiredEvidence": ["coordinated PostgreSQL and file-state backup", "verified restore and failed-upgrade rehearsal", "uncertain effect recovery preserves original authority", "export/deletion/retention coverage"] },
-    { "id": "R6", "requirement": "Representative concurrent workloads meet documented performance and budget limits.", "status": "unverified", "requiredEvidence": ["declared concurrent workload and latency measurements", "parent-child budget and scheduling fairness tests", "provider usage reconciliation", "operator-time and outcome reporting"] },
-    { "id": "R7", "requirement": "An independent operator completes the documented engagement and recovery workflow; remaining limitations are explicit.", "status": "unverified", "requiredEvidence": ["independent operator installation and engagement record", "independent upgrade/export/restore record", "supported configuration and limitations", "stakeholder acceptance"] }
+    {
+      "id": "R1",
+      "requirement": "A fresh team can install and onboard without seed-token shortcuts.",
+      "status": "unverified",
+      "requiredEvidence": [
+        "fresh PostgreSQL installation",
+        "OIDC onboarding and invitation browser journey",
+        "role and revocation boundary tests"
+      ]
+    },
+    {
+      "id": "R2",
+      "requirement": "A real provider completes useful work through independent verification and reviewed delivery.",
+      "status": "unverified",
+      "requiredEvidence": [
+        "authorized live provider run",
+        "accepted condition and immutable context",
+        "real source changes and independent application build/behavior checks",
+        "human integration and staging decisions",
+        "cancellation and recovery conformance"
+      ]
+    },
+    {
+      "id": "R3",
+      "requirement": "Multiple users can collaborate, compare designs, review outcomes, and handle conflicting changes.",
+      "status": "unverified",
+      "requiredEvidence": [
+        "multi-user engagement browser journey",
+        "accepted interactive design versions",
+        "conflicting change integration and rework",
+        "scoped customer review"
+      ]
+    },
+    {
+      "id": "R4",
+      "requirement": "Critical desktop/mobile journeys pass browser and accessibility checks.",
+      "status": "unverified",
+      "requiredEvidence": [
+        "final-source browser suite",
+        "keyboard and accessibility checks",
+        "desktop/mobile visual review",
+        "loading/error/recovery and realistic history coverage"
+      ]
+    },
+    {
+      "id": "R5",
+      "requirement": "Upgrade, backup, restore, cancellation, and interrupted-operation recovery pass rehearsals.",
+      "status": "unverified",
+      "requiredEvidence": [
+        "coordinated PostgreSQL and file-state backup",
+        "verified restore and failed-upgrade rehearsal",
+        "uncertain effect recovery preserves original authority",
+        "export/deletion/retention coverage"
+      ]
+    },
+    {
+      "id": "R6",
+      "requirement": "Representative concurrent workloads meet documented performance and budget limits.",
+      "status": "unverified",
+      "requiredEvidence": [
+        "declared concurrent workload and latency measurements",
+        "parent-child budget and scheduling fairness tests",
+        "provider usage reconciliation",
+        "operator-time and outcome reporting"
+      ]
+    },
+    {
+      "id": "R7",
+      "requirement": "An independent operator completes the documented engagement and recovery workflow; remaining limitations are explicit.",
+      "status": "unverified",
+      "requiredEvidence": [
+        "independent operator installation and engagement record",
+        "independent upgrade/export/restore record",
+        "supported configuration and limitations",
+        "stakeholder acceptance"
+      ]
+    }
   ],
   "milestones": [
     {
-      "id": "M1", "name": "Real engineering", "status": "in_progress", "criteria": ["R2", "R5", "R6"],
+      "id": "M1",
+      "name": "Real engineering",
+      "status": "in_progress",
+      "criteria": [
+        "R2",
+        "R5",
+        "R6"
+      ],
       "tasks": [
-        { "id": "M1.1", "title": "Provider-backed broker tools, admission, reservations, supervisor checkpoint and Git publication", "status": "completed", "owner": "real_engineering", "commit": "59ae64739f786b293013d2113616e5034ea407bd", "limits": "Injected provider protocol tests; live account conformance remains M1.4." },
-        { "id": "M1.2", "title": "Engineering request and result UI distinguishes actual provider execution from fixtures", "status": "completed", "owner": "root", "commit": "59ae64739f786b293013d2113616e5034ea407bd" },
-        { "id": "M1.3", "title": "Representative application build and independent behavior verification", "status": "in_progress", "owner": "real_engineering" },
-        { "id": "M1.4", "title": "Controlled-budget live provider conformance and condition-to-preview journey", "status": "awaiting_external_input", "dependency": "provider account and evaluation budget" }
+        {
+          "id": "M1.1",
+          "title": "Provider-backed broker tools, admission, reservations, supervisor checkpoint and Git publication",
+          "status": "completed",
+          "owner": "real_engineering",
+          "commit": "59ae64739f786b293013d2113616e5034ea407bd",
+          "limits": "Injected provider protocol tests; live account conformance remains M1.4."
+        },
+        {
+          "id": "M1.2",
+          "title": "Engineering request and result UI distinguishes actual provider execution from fixtures",
+          "status": "completed",
+          "owner": "root",
+          "commit": "59ae64739f786b293013d2113616e5034ea407bd"
+        },
+        {
+          "id": "M1.3",
+          "title": "Representative application build and independent behavior verification",
+          "status": "completed",
+          "owner": "real_engineering",
+          "commit": "22cf7d2b061332224635dbf0a47c76ec184c810a",
+          "limits": "Real offline Docker application build and protected Chromium desktop/mobile/keyboard/persistence/accessibility scenarios passed; live provider and human acceptance remain separate."
+        },
+        {
+          "id": "M1.4",
+          "title": "Controlled-budget live provider conformance and condition-to-preview journey",
+          "status": "awaiting_external_input",
+          "dependency": "provider account and evaluation budget"
+        }
       ]
     },
     {
-      "id": "M2", "name": "Team setup", "status": "in_progress", "criteria": ["R1", "R3", "R4"],
+      "id": "M2",
+      "name": "Team setup",
+      "status": "in_progress",
+      "criteria": [
+        "R1",
+        "R3",
+        "R4"
+      ],
       "tasks": [
-        { "id": "M2.1", "title": "OIDC sessions, empty-installation bootstrap and scoped invitations", "status": "completed", "owner": "onboarding_verification", "commit": "f96b6d0", "limits": "Signed synthetic identity provider; live tenant verification remains M2.4." },
-        { "id": "M2.2", "title": "Browser onboarding, member administration and account readiness", "status": "completed", "owner": "onboarding_verification", "commit": "f96b6d0", "limits": "Fresh owner, invitation, scoped member, agent identity and revocation pass desktop/mobile browser tests. Actual coding connection provisioning remains operator-controlled." },
-        { "id": "M2.3", "title": "Guest review and revocation across API, SSE, Yjs and assets", "status": "pending" },
-        { "id": "M2.4", "title": "Supported TLS deployment and real identity-provider verification", "status": "pending" }
+        {
+          "id": "M2.1",
+          "title": "OIDC sessions, empty-installation bootstrap and scoped invitations",
+          "status": "completed",
+          "owner": "onboarding_verification",
+          "commit": "f96b6d0",
+          "limits": "Signed synthetic identity provider; live tenant verification remains M2.4."
+        },
+        {
+          "id": "M2.2",
+          "title": "Browser onboarding, member administration and account readiness",
+          "status": "completed",
+          "owner": "onboarding_verification",
+          "commit": "f96b6d0",
+          "limits": "Fresh owner, invitation, scoped member, agent identity and revocation pass desktop/mobile browser tests. Actual coding connection provisioning remains operator-controlled."
+        },
+        {
+          "id": "M2.3",
+          "title": "Guest review and revocation across API, SSE, Yjs and assets",
+          "status": "completed",
+          "owner": "onboarding_verification",
+          "progress": "Close guest metadata leaks and provide a read-only client shell; exact review-package disclosure awaits a product decision.",
+          "completedCommit": "e9ed46a",
+          "limits": "Read-only scoped client conversation shell verified; no internal data declassification or customer acceptance capability. Sharing a frozen review package remains a pending product choice."
+        },
+        {
+          "id": "M2.4",
+          "title": "Supported TLS deployment and real identity-provider verification",
+          "status": "in_progress",
+          "implementationCommit": "92987c3",
+          "limits": "Private setup, fresh PostgreSQL process launch, exact credential preservation and HTTPS collaboration configuration tested. TLS reverse proxy example is not deployed; real OIDC tenant and independent operator remain pending."
+        }
       ]
     },
     {
-      "id": "M3", "name": "Shared agent participation", "status": "in_progress", "criteria": ["R2", "R3", "R6"],
+      "id": "M3",
+      "name": "Shared agent participation",
+      "status": "in_progress",
+      "criteria": [
+        "R2",
+        "R3",
+        "R6"
+      ],
       "tasks": [
-        { "id": "M3.1", "title": "Durable mentions/assignments and bounded role-based responses", "status": "in_progress", "owner": "onboarding_verification" },
-        { "id": "M3.2", "title": "Reviewed delegation, parent-child reservations and human takeover", "status": "pending" },
-        { "id": "M3.3", "title": "GitHub connector, one document ingestion format and authorized retrieval", "status": "pending" },
-        { "id": "M3.4", "title": "Duplicate/out-of-order webhook, outbound effect and revocation recovery", "status": "pending" }
+        {
+          "id": "M3.1",
+          "title": "Durable mentions/assignments and bounded role-based responses",
+          "status": "completed",
+          "owner": "onboarding_verification",
+          "commit": "3008f58",
+          "limits": "Real API/ledger/runner/browser path with synthetic provider; unknown costs require reconciliation before further paid dispatch. CI cancellation regression repaired in 0c13dcf with exact-target and delayed-refresh coverage; final integrated CI pending."
+        },
+        {
+          "id": "M3.2",
+          "title": "Reviewed delegation, parent-child reservations and human takeover",
+          "status": "pending"
+        },
+        {
+          "id": "M3.3",
+          "title": "GitHub connector, one document ingestion format and authorized retrieval",
+          "status": "completed",
+          "owner": "real_engineering",
+          "completedCommit": "6fe8d23",
+          "limits": "Read-only pinned GitHub Markdown with bounded authorization and revocation checks. Live GitHub account access remains unverified; synthetic API fixtures do not certify an external tenant."
+        },
+        {
+          "id": "M3.4",
+          "title": "Duplicate/out-of-order webhook, outbound effect and revocation recovery",
+          "status": "pending"
+        }
       ]
     },
     {
-      "id": "M4", "name": "Multidisciplinary delivery", "status": "pending", "criteria": ["R2", "R3"],
+      "id": "M4",
+      "name": "Multidisciplinary delivery",
+      "status": "in_progress",
+      "criteria": [
+        "R2",
+        "R3"
+      ],
       "tasks": [
-        { "id": "M4.1", "title": "Discovery, strategy and architecture deliverables with discipline-specific evidence", "status": "pending" },
-        { "id": "M4.2", "title": "Interactive design comparison, accepted versions and implementation binding", "status": "pending" },
-        { "id": "M4.3", "title": "Concurrent integration queue, conflicts and reviewed rework", "status": "pending" },
-        { "id": "M4.4", "title": "Health-checked release, supported recovery and exact customer review", "status": "pending" }
+        {
+          "id": "M4.1",
+          "title": "Discovery, strategy and architecture deliverables with discipline-specific evidence",
+          "status": "completed",
+          "owner": "root",
+          "completedCommit": "d7f3784",
+          "limits": "Four fixed document profiles with exact citations, retained human publication sources, human rubrics, accepted prerequisite propagation and desktop/mobile review. Live provider quality, real multidisciplinary engagement and stakeholder acceptance remain unverified."
+        },
+        {
+          "id": "M4.2",
+          "title": "Interactive design comparison, accepted versions and implementation binding",
+          "status": "completed",
+          "owner": "root and onboarding_verification",
+          "commit": "118d0e3ae55fd2893eb8fa8298cc6168b2edb62e",
+          "limits": "Trusted local prototype format with independent evidence, human acceptance, and exact accepted-input binding. Live stakeholder acceptance remains a separate release gate."
+        },
+        {
+          "id": "M4.3",
+          "title": "Concurrent integration queue, conflicts and reviewed rework",
+          "status": "in_progress",
+          "implementationCommit": "60418ba",
+          "limits": "Persistent FIFO decisions, uncertain-effect blocking, human withdrawal and actual Git conflict evidence verified. Current-base adoption and reviewed rework are next."
+        },
+        {
+          "id": "M4.4",
+          "title": "Health-checked release, supported recovery and exact customer review",
+          "status": "pending"
+        }
       ]
     },
     {
-      "id": "M5", "name": "Installation and recovery", "status": "in_progress", "criteria": ["R1", "R5", "R7"],
+      "id": "M5",
+      "name": "Installation and recovery",
+      "status": "in_progress",
+      "criteria": [
+        "R1",
+        "R5",
+        "R7"
+      ],
       "tasks": [
-        { "id": "M5.1", "title": "Explicit inventory and quiesced coordinated backup/restore tooling", "status": "completed", "owner": "installation_recovery", "commit": "c22bda323ac67907286903301f39bbeb35959539", "limits": "Private archive, staged files and real PostgreSQL restore rehearsal verified. Installed activation and physical identities remain M5.2; production process preflight requires full Linux process visibility." },
-        { "id": "M5.2", "title": "Physical-binding-aware recovery of uncertain Git/staging effects after restore", "status": "in_progress", "owner": "installation_recovery" },
-        { "id": "M5.3", "title": "Supported upgrades and failed-upgrade rehearsal", "status": "pending" },
-        { "id": "M5.4", "title": "Complete export, deletion and retention procedures", "status": "pending" }
+        {
+          "id": "M5.1",
+          "title": "Explicit inventory and quiesced coordinated backup/restore tooling",
+          "status": "completed",
+          "owner": "installation_recovery",
+          "commit": "c22bda323ac67907286903301f39bbeb35959539",
+          "limits": "Private archive, staged files and real PostgreSQL restore rehearsal verified. Installed activation and physical identities remain M5.2; production process preflight requires full Linux process visibility."
+        },
+        {
+          "id": "M5.2",
+          "title": "Physical-binding-aware recovery of uncertain Git/staging effects after restore",
+          "status": "in_progress",
+          "owner": "installation_recovery",
+          "commit": "9335a1392956b7b28190118814dcda87b1480650",
+          "limits": "Physical target cutover, lifecycle guards, PostgreSQL current-authority/accounting reconciliation and stopped Temporal restore with a fresh generation namespace verified separately. Full operator activation, credential publication and interruption matrix remain in progress.",
+          "progress": "037e1a9 adds durable generation fencing across seven services and external backup authority. Seed-free setup integration and full PostgreSQL/Temporal activation remain in progress.",
+          "implementationCommit": "88dbf27"
+        },
+        {
+          "id": "M5.3",
+          "title": "Supported upgrades and failed-upgrade rehearsal",
+          "status": "pending"
+        },
+        {
+          "id": "M5.4",
+          "title": "Complete export, deletion and retention procedures",
+          "status": "pending"
+        }
       ]
     },
     {
-      "id": "M6", "name": "Everyday polish and performance", "status": "in_progress", "criteria": ["R4", "R6"],
+      "id": "M6",
+      "name": "Everyday polish and performance",
+      "status": "in_progress",
+      "criteria": [
+        "R4",
+        "R6"
+      ],
       "tasks": [
-        { "id": "M6.1", "title": "CI runs real PostgreSQL/Docker checks and isolated critical browser journeys", "status": "completed", "owner": "root", "commit": "c22bda323ac67907286903301f39bbeb35959539" },
-        { "id": "M6.2", "title": "Final-source desktop/mobile, accessibility and recovery journey review", "status": "pending" },
-        { "id": "M6.3", "title": "Realistic history, concurrent load, scheduling fairness and latency targets", "status": "in_progress", "owner": "root", "progress": "12-user real PostgreSQL/HTTP profile passes per-operation latency/error limits after snapshot optimization. Final deployment and concurrent agent scheduling remain unverified." },
-        { "id": "M6.4", "title": "Provider usage, accepted outcomes, rework and operator-time reporting", "status": "pending" }
+        {
+          "id": "M6.1",
+          "title": "CI runs real PostgreSQL/Docker checks and isolated critical browser journeys",
+          "status": "completed",
+          "owner": "root",
+          "commit": "c22bda323ac67907286903301f39bbeb35959539"
+        },
+        {
+          "id": "M6.2",
+          "title": "Final-source desktop/mobile, accessibility and recovery journey review",
+          "status": "pending"
+        },
+        {
+          "id": "M6.3",
+          "title": "Realistic history, concurrent load, scheduling fairness and latency targets",
+          "status": "in_progress",
+          "owner": "root",
+          "progress": "12-user real PostgreSQL/HTTP profile passes per-operation latency/error limits after snapshot optimization. Final deployment and concurrent agent scheduling remain unverified."
+        },
+        {
+          "id": "M6.4",
+          "title": "Provider usage, accepted outcomes, rework and operator-time reporting",
+          "status": "pending"
+        }
       ]
     },
     {
-      "id": "M7", "name": "Independent release verification", "status": "pending", "criteria": ["R1", "R2", "R3", "R4", "R5", "R6", "R7"],
+      "id": "M7",
+      "name": "Independent release verification",
+      "status": "pending",
+      "criteria": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
       "tasks": [
-        { "id": "M7.1", "title": "Supported release packaging and complete operator documentation", "status": "pending" },
-        { "id": "M7.2", "title": "Representative engagement and full applicable failure matrix", "status": "pending" },
-        { "id": "M7.3", "title": "Independent operator installation/engagement/upgrade/restore acceptance", "status": "awaiting_external_input", "dependency": "independent operator and stakeholder review" }
+        {
+          "id": "M7.1",
+          "title": "Supported release packaging and complete operator documentation",
+          "status": "pending"
+        },
+        {
+          "id": "M7.2",
+          "title": "Representative engagement and full applicable failure matrix",
+          "status": "pending"
+        },
+        {
+          "id": "M7.3",
+          "title": "Independent operator installation/engagement/upgrade/restore acceptance",
+          "status": "awaiting_external_input",
+          "dependency": "independent operator and stakeholder review"
+        }
       ]
     }
   ],
   "evidence": [
-    { "scope": "baseline CI", "commit": "82d39c7a1e821311dc73f3c6919bc4b3b8c12499", "result": "passed", "url": "https://github.com/smithdak/coform/actions/runs/37642532629", "limits": "Existing check workflow; optional PostgreSQL/Docker cases and browser journeys were not included." },
-    { "scope": "provider engineering and expanded CI", "commit": "59ae64739f786b293013d2113616e5034ea407bd", "result": "passed", "url": "https://github.com/smithdak/coform/actions/runs/37653093691", "limits": "Provider is injected for automated tests. No live model spending or account conformance." },
-    { "scope": "team onboarding and archive rehearsal CI", "commit": "c22bda323ac67907286903301f39bbeb35959539", "result": "passed", "url": "https://github.com/smithdak/coform/actions/runs/37654080464", "checks": ["pnpm check", "pnpm test:postgres", "real Docker delivery tests", "real PostgreSQL recovery rehearsal", "28 critical browser cases", "2 fresh-team desktop/mobile onboarding cases"], "limits": "Synthetic signed identity provider; recovery activation and real provider verification remain separate gates." },
-    { "scope": "concurrent API history and latency", "commit": "944b65b", "result": "passed", "artifact": "artifacts/release-load-final-report.json", "procedure": "docs/performance.md", "limits": "12 synthetic users, 1,000 messages, 200 tasks, 240 loopback requests; source hashes retained. Excludes model execution, browser rendering, production deployment and scheduling fairness." }
+    {
+      "scope": "baseline CI",
+      "commit": "82d39c7a1e821311dc73f3c6919bc4b3b8c12499",
+      "result": "passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37642532629",
+      "limits": "Existing check workflow; optional PostgreSQL/Docker cases and browser journeys were not included."
+    },
+    {
+      "scope": "provider engineering and expanded CI",
+      "commit": "59ae64739f786b293013d2113616e5034ea407bd",
+      "result": "passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37653093691",
+      "limits": "Provider is injected for automated tests. No live model spending or account conformance."
+    },
+    {
+      "scope": "team onboarding and archive rehearsal CI",
+      "commit": "c22bda323ac67907286903301f39bbeb35959539",
+      "result": "passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37654080464",
+      "checks": [
+        "pnpm check",
+        "pnpm test:postgres",
+        "real Docker delivery tests",
+        "real PostgreSQL recovery rehearsal",
+        "28 critical browser cases",
+        "2 fresh-team desktop/mobile onboarding cases"
+      ],
+      "limits": "Synthetic signed identity provider; recovery activation and real provider verification remain separate gates."
+    },
+    {
+      "scope": "concurrent API history and latency",
+      "commit": "944b65b",
+      "result": "passed",
+      "artifact": "artifacts/release-load-final-report.json",
+      "procedure": "docs/performance.md",
+      "limits": "12 synthetic users, 1,000 messages, 200 tasks, 240 loopback requests; source hashes retained. Excludes model execution, browser rendering, production deployment and scheduling fairness."
+    },
+    {
+      "scope": "protected browser application verification",
+      "commit": "22cf7d2b061332224635dbf0a47c76ec184c810a",
+      "result": "passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37656015566",
+      "artifact": "artifacts/browser-application-verification.json",
+      "procedure": "docs/browser-application-profile.md",
+      "checks": [
+        "55 real Docker delivery tests, zero skipped",
+        "18 delivery API tests on PostgreSQL",
+        "11 delivery UI tests",
+        "full CI check/integration/browser jobs"
+      ],
+      "limits": "Representative static browser application with browser-local persistence. No live model, external deployment, or human acceptance."
+    },
+    {
+      "scope": "bounded shared participation and offline target cutover",
+      "commit": "9335a1392956b7b28190118814dcda87b1480650",
+      "result": "check/integration passed; browser failure repaired in 0c13dcf",
+      "url": "https://github.com/smithdak/coform/actions/runs/37657088275",
+      "checks": [
+        "18 participation API tests on PostgreSQL",
+        "3 runtime, 7 runner, 3 participation UI tests",
+        "4 fresh onboarding/shared reply desktop/mobile browser cases",
+        "24 recovery checks including actual killed processes and PostgreSQL restore"
+      ],
+      "limits": "Synthetic response provider. Offline cutover fences local data targets; full installation activation remains pending. CI exposed stale cancellation controls; repaired in 0c13dcf with deterministic UI/API and exact-second-request browser coverage."
+    },
+    {
+      "scope": "shared reply cancellation regression",
+      "commit": "0c13dcfe00a6bac6407b823cd7508d4cde7e251b",
+      "result": "passed in integrated CI at 118d0e3",
+      "checks": [
+        "15 UI/live refresh checks",
+        "19 participation API cases on PostgreSQL",
+        "2 desktop/mobile exact-request cancellation browser cases"
+      ],
+      "limits": "Synthetic provider; live conformance not implied.",
+      "url": "https://github.com/smithdak/coform/actions/runs/37660826329"
+    },
+    {
+      "scope": "installation generation boundary",
+      "commit": "037e1a905de7b1fe302547d77569630350e5f1e5",
+      "result": "passed in integrated CI at 118d0e3",
+      "procedure": "docs/installation-lifecycle.md",
+      "checks": [
+        "10 lifecycle cases including a stuck child process",
+        "5 PostgreSQL API/SSE checks",
+        "12 archive checks",
+        "148 runner/harness/workflow/realtime regressions",
+        "8 strict package typechecks"
+      ],
+      "limits": "Generation guard and bootstrap only. Full replacement activation, credential/security/accounting reconciliation and actual Temporal recovery remain pending.",
+      "url": "https://github.com/smithdak/coform/actions/runs/37660826329"
+    },
+    {
+      "scope": "interactive design review and implementation binding",
+      "commit": "118d0e3ae55fd2893eb8fa8298cc6168b2edb62e",
+      "result": "passed in integrated CI at 118d0e3",
+      "url": "https://github.com/smithdak/coform/actions/runs/37660826329",
+      "procedure": "docs/design-review.md",
+      "checks": [
+        "15 structured prototype contract cases",
+        "27 prototype/reader and 3 comparison UI cases",
+        "3 publication and 5 comparison/acceptance cases on PostgreSQL",
+        "6 onboarding/shared reply/prototype browser cases",
+        "2 desktop/mobile interactive comparison cases with a competing authenticated reviewer",
+        "Scoped WCAG2A/AA, 2.1AA and 2.2AA axe checks with zero violations"
+      ],
+      "limits": "Local trusted prototype renderer and synthetic identity/provider fixtures. No production usability certification or stakeholder acceptance."
+    },
+    {
+      "scope": "GitHub source ingestion",
+      "commit": "6fe8d23",
+      "result": "targeted checks passed; integrated CI passed at 88dbf27",
+      "checks": [
+        "40 source API cases on PostgreSQL",
+        "2 source UI cases",
+        "2 signed-identity desktop/mobile browser cases"
+      ],
+      "procedure": "docs/github-sources.md",
+      "limits": "No live GitHub account request; initial CI source jobs passed but setup Compose representation assertion failed, repaired in d8a220d with actual Docker4/4.",
+      "url": "https://github.com/smithdak/coform/actions/runs/37667068850"
+    },
+    {
+      "scope": "Fresh installation authority provisioning",
+      "commit": "fa20b2a",
+      "result": "targeted checks passed; integrated CI passed at 88dbf27",
+      "checks": [
+        "4 setup cases including actual private read-only Docker mount"
+      ],
+      "procedure": "docs/installation-lifecycle.md",
+      "limits": "Configuration preparation only; full restored service activation remains separate.",
+      "url": "https://github.com/smithdak/coform/actions/runs/37667068850"
+    },
+    {
+      "scope": "Client privacy and scoped review shell",
+      "commit": "e9ed46a",
+      "result": "targeted checks passed; integrated CI passed at 88dbf27",
+      "checks": [
+        "24 client/delivery API cases on PostgreSQL",
+        "3 client UI cases",
+        "2 desktop/mobile signed-identity browser journeys with axe and live revocation"
+      ],
+      "procedure": "docs/team-onboarding.md",
+      "limits": "Client conversations only; no formal guest acceptance or declassification.",
+      "url": "https://github.com/smithdak/coform/actions/runs/37667068850"
+    },
+    {
+      "scope": "Reviewed integration queue and real Git conflicts",
+      "commit": "60418ba",
+      "result": "targeted checks passed; integrated CI passed at 88dbf27",
+      "checks": [
+        "60 source/delivery/engineering API cases on PostgreSQL",
+        "26 actual Git and queue cases",
+        "15 delivery worker cases",
+        "13 delivery UI cases",
+        "2 desktop/mobile queue presentation cases with axe and button bounds"
+      ],
+      "procedure": "docs/integration-queue.md",
+      "limits": "Browser queue responses synthetic; real API and Git operations separately tested. Base adoption remains in progress.",
+      "url": "https://github.com/smithdak/coform/actions/runs/37667068850"
+    },
+    {
+      "scope": "Seed-free team setup and HTTPS collaboration",
+      "commit": "92987c3",
+      "result": "targeted checks passed; integrated CI passed at 88dbf27",
+      "checks": [
+        "6 installer cases including actual Compose settings and a fresh PostgreSQL API process",
+        "Missing retained binding regression: no new authority creation",
+        "3 realtime URL cases",
+        "Strict web and script typechecks"
+      ],
+      "procedure": "docs/team-onboarding.md",
+      "limits": "Real OIDC tenant, installed TLS routing and independent human onboarding not exercised.",
+      "url": "https://github.com/smithdak/coform/actions/runs/37667068850"
+    },
+    {
+      "scope": "Restored authority accounting and workflow generation",
+      "commit": "88dbf27",
+      "result": "targeted checks passed; integrated CI passed at 88dbf27",
+      "checks": [
+        "Actual isolated PostgreSQL post-backup authority/accounting reconciliation and interruption/retry",
+        "Actual stopped Temporal SQLite copy and fresh generation namespace",
+        "14 actual Git/staging cutover cases",
+        "Independent code review of revocation, identity and accounting carry-forward"
+      ],
+      "procedure": "docs/recovery-activation.md",
+      "limits": "Preparation substeps only; full activation orchestrator, new credentials and operator acceptance remain unfinished.",
+      "url": "https://github.com/smithdak/coform/actions/runs/37667068850"
+    },
+    {
+      "scope": "Versioned discipline deliverables and reviewed handoffs",
+      "commit": "d7f3784",
+      "result": "targeted checks passed; integrated CI pending",
+      "procedure": "docs/discipline-deliverables.md",
+      "checks": [
+        "7 profile contract tests; full contract suite56",
+        "20 runtime SDK cases with injected models;48 runner/replay cases",
+        "22 discipline/requirement/prototype API cases and16 dependency plan cases on PostgreSQL",
+        "Full API suite330 passed and5 environment-dependent skipped",
+        "Full domain suite180 andwebUI209 passed",
+        "2 desktop/mobile two-identity browser journeys withscopedaxe and explicitcontrolbounds",
+        "Independent review corrected historicalsourceauthority and acceptedprofile prerequisitepropagation"
+      ],
+      "limits": "No live paid provider call, external research or stakeholder acceptance. Browser review uses signed synthetic identities. Fixed initial fourprofiles aredocument capabilities only."
+    }
   ]
 }
