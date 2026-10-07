@@ -21,3 +21,4 @@ export * from './reporting.js';
 export * from './delegation-refs.js';
 export * from './delegation.js';
 export * from './engineering-base.js';
+export * from './portability.js';

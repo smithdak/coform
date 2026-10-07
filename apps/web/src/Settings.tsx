@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Bot, Check, FileInput, LayoutPanelLeft, SlidersHorizontal, Users } from 'lucide-react';
+import { ArrowRight, Bot, Check, Download, FileInput, LayoutPanelLeft, SlidersHorizontal, Users } from 'lucide-react';
 import { api, type EngagementData, type Session } from './api';
 import { Avatar, ErrorNotice, Modal } from './components';
 import { ExecutionSettings } from './ExecutionSettings';
@@ -10,14 +10,16 @@ import { TeamInvitations } from './TeamInvitations';
 import { AgentSetup } from './AgentSetup';
 import { ParticipationSettings } from './Participation';
 import { Sources } from './Sources';
+import { EngagementExport } from './EngagementExport';
 import './settings.css';
 
-type Section = 'layout' | 'execution' | 'access' | 'sources';
+type Section = 'layout' | 'execution' | 'access' | 'sources' | 'export';
 const sections = [
   { id: 'layout', label: 'Layout', icon: LayoutPanelLeft },
   { id: 'execution', label: 'Agents & execution', icon: SlidersHorizontal },
   { id: 'access', label: 'People & access', icon: Users },
   { id: 'sources', label: 'Sources', icon: FileInput },
+  { id: 'export', label: 'Data export', icon: Download },
 ] as const;
 interface Readiness { providers?: { status: string }; runner?: { status: string }; workflow?: { status: string } }
 
@@ -67,6 +69,7 @@ export function Settings({ session, data, workspaceName, collapsed, onCollapsedC
           {data && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <TeamInvitations key={data.engagement.id} data={data} /> : <div className="settings-access-note"><h4>Invitations and permissions</h4><p>Your workspace administrator manages invitations and access to this engagement.</p></div>}
         </section>
         {section === 'sources' ? data ? <Sources key={data.engagement.id} data={data} administrator={Boolean(session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt))} /> : <p>Choose an engagement to view its sources.</p> : null}
+        {section === 'export' ? <section aria-labelledby="settings-export-title"><header className="settings-section-header"><h3 id="settings-export-title">Data export</h3><p>Keep a readable copy of your engagement’s shared work.</p></header>{data ? <EngagementExport key={data.engagement.id} engagementId={data.engagement.id} /> : <p>Choose an engagement to export its shared records.</p>}</section> : null}
       </div>
     </div>
   </Modal>;

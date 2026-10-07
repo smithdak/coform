@@ -40,6 +40,7 @@ import { DeliveryError, DeliveryJobSchema, type DeliveryConfiguration } from '@c
 import { AuthenticationError, registerAuthentication, publicAuthenticationPath, onboardingState, type OidcConfiguration, type OidcFetch } from './auth.js';
 import { registerParticipation } from './participation.js';
 import { registerReporting, ReportingError } from './reporting.js';
+import { registerEngagementExport, EngagementExportError } from './engagement-export.js';
 import { entitySnapshotReader } from './snapshot.js';
 import { assertDisciplinePublication } from './discipline-artifacts.js';
 import { clientWorkspaceProjection } from './client-visibility.js';
@@ -570,6 +571,7 @@ export async function createApp(options: AppOptions) {
   }
 
   app.onError((error, context) => {
+    if (error instanceof EngagementExportError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof ReportingError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof SourceIngestionError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof AuthenticationError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
@@ -1438,6 +1440,7 @@ export async function createApp(options: AppOptions) {
   registerWorkspaceManagementRoutes(app, { database, entity, channel, membership, visible, command, parse, nativeAttention: harnessApi.attention });
   registerAgentConfiguration(app, { database, entity, channel, membership, command, parse }, options.engineering);
   const participation = registerParticipation(app, { database, budgets, channel, membership, entity, command, parse });
+  registerEngagementExport(app, { database, entity, channel, membership, readArtifact, assertSession: assertPublicCommandSession });
   const reporting = registerReporting(app, { database, entity, channel, membership, command, parse, authorizeWorkSnapshot, authorizeContextSources, readArtifact, recordsFor: requirements.recordsFor });
 
   if (options.webDistDir) {
