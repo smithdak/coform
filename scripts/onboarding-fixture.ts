@@ -112,7 +112,7 @@ const server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
         const message: MessageRevision = { id, scope: owner.scope, channelId: channel.id, threadId: id, revision: 1,
           author: { id: owner.actorId, kind: 'human' }, body: `Project update ${index + 1}: reviewed requirements, keyboard navigation, narrow-screen behavior, and the next independent review. ${index === messages - 1 ? 'Reference: ' + 'continuous-project-reference-'.repeat(8) : ''}`,
           mentions: [], createdAt: new Date(base + index * 60_000).toISOString(), causalDepth: 0 };
-        await putEntity(sql, 'message', message, true); await putEntity(sql, 'message-revision', { ...message, id: `${id}:1` }, true);
+        await putEntity(sql, 'message', message, true); await putEntity(sql, 'message-revision', { ...message, id: `${id}:1`, messageId: id }, true);
       }
       for (let index = 1; index < workItems; index++) await putEntity(sql, 'work', { ...template, id: `history-work-${index}`,
         title: `Project task ${String(index + 1).padStart(3, '0')} — Review the complete requirements, implementation evidence and accessible delivery for the client team`,

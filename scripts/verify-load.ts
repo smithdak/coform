@@ -42,7 +42,7 @@ try {
       const message: MessageRevision = { id, scope: northstarScope, channelId: 'channel-general', threadId: id, revision: 1,
         author: { id: actors[index % actors.length]!, kind: 'human' }, body: `Representative project history ${index + 1}: requirements, review notes, and follow-up work.`,
         mentions: index % 10 === 0 ? [actors[(index + 1) % actors.length]!] : [], createdAt: timestamp, causalDepth: 0 };
-      await putEntity(sql, 'message', message, true); await putEntity(sql, 'message-revision', { ...message, id: `${id}:1` }, true);
+      await putEntity(sql, 'message', message, true); await putEntity(sql, 'message-revision', { ...message, id: `${id}:1`, messageId: id }, true);
     }
     for (let index = 0; index < profile.workItems; index++) await putEntity(sql, 'work', { ...template, id: `load-work-${index}`, title: `Representative task ${index + 1}`,
       status: 'proposed', assignee: { id: actors[index % actors.length]!, kind: 'human' }, accountableOwner: { id: 'human-alex', kind: 'human' }, createdAt: timestamp, updatedAt: timestamp } satisfies WorkItem, true);
