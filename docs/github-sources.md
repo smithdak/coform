@@ -30,7 +30,21 @@ Use a repository-scoped GitHub credential with read-only **Contents** permission
 }
 ```
 
-Replace every example identity and the numeric repository ID with the real installation/repository values. Set `COFORM_GITHUB_TOKEN_PROJECT_REFERENCE` separately to the private token; restart the API after editing the configuration. The environment reference must begin with `COFORM_GITHUB_TOKEN_`. For Docker Compose, put the JSON configuration and token in a private, operator-owned `.env.sources` file (mode `0600`) and add `-f deploy/compose.sources.yaml` to the existing Compose command. The overlay gives this file only to the API. Do not put GitHub tokens in the shared `.env`, which is also inherited by workers. Local API operators should similarly pass these values only to the API process. Explicitly list `.env.sources` in the recovery inventory’s `configuration.environment` and include its containing private configuration root; recovery does not discover Compose environment files automatically. Retain the overlay with the installed source revision.
+Replace every example identity and the numeric repository ID with the real installation/repository values. Set `COFORM_GITHUB_TOKEN_PROJECT_REFERENCE` separately to the private token; restart the API after reviewing the changed configuration. The environment reference must begin with `COFORM_GITHUB_TOKEN_`. Do not put GitHub tokens in the shared `.env`, which is also inherited by workers.
+
+For a verified Compose release, keep both `.env.sources` and an API-only override outside the immutable release package. Make both files operator-owned and mode `0600`. For example, `/private/new-team/compose.sources.yaml` contains:
+
+```yaml
+services:
+  api:
+    env_file: !override
+      - /private/new-team/.env
+      - /private/new-team/.env.sources
+```
+
+`.env.sources` contains the single-quoted JSON configuration and a separately quoted private credential assignment. Use the dotenv escaping rules for the actual secret; do not paste it into a shell command or public example. Retain all normal Compose inputs, in this order: base `source/deploy/compose.yaml`, verified `compose.release.yaml`, optional `.coform-team-storage.yaml`, then this external `compose.sources.yaml`. Render configuration privately and confirm that only the API receives the GitHub values and that all four application services still select the receipt's immutable image ID. Do not use the repository-relative `deploy/compose.sources.yaml` with an external release environment: its relative `.env.sources` path selects the source checkout instead.
+
+Local API operators should similarly pass these values only to the API process. With the [inventory generator](recovery-inventory.md), explicitly select the raw `.env.sources` and external overlay in `operatorConfigurationFiles`. The actual inspected API environment becomes `api.env`; the raw files are retained as standalone configuration roots and checked for later changes. Do not hand-edit generated recovery snapshots or merge the API credential into other service selections. After any authorized configuration or container replacement, explicitly refresh the inventory before capture or activation.
 
 Repository metadata and Git Contents access are both checked. Repository transfers, renames, credential redirects, or a mismatched numeric ID are denied; review the operator configuration explicitly.
 

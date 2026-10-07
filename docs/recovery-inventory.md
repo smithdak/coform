@@ -39,10 +39,26 @@ are actual existing container names or IDs, not service-name discovery queries.
     "postgres": "coform-postgres-1", "temporal": "coform-temporal-1"
   },
   "hostSupervisors": [],
+  "operatorConfigurationFiles": [
+    "/private/new-team/.env",
+    "/private/new-team/.env.sources",
+    "/private/new-team/compose.sources.yaml",
+    "/private/new-team/.coform-team-storage.json",
+    "/private/new-team/.coform-team-storage.yaml",
+    "/private/new-team/.coform-team-storage.intent.json"
+  ],
   "databasePasswordEnvironment": "COFORM_BACKUP_PASSWORD",
   "limits": {"maxBytes":10737418240,"maxEntries":100000,"timeoutMs":600000}
 }
 ```
+
+`operatorConfigurationFiles` is optional and accepts at most 20 exact private
+files. Select only files that exist in your profile; omit GitHub or bind-storage
+entries when they are not configured. Include the private OIDC setup input if it
+remains retained outside these files. Each selected file becomes a standalone
+configuration root without traversing its parent checkout. These bytes are
+retention and change-detection evidence, not an alternative to the actual service
+environment. Changing them invalidates inspection until an explicit refresh.
 
 The source-release attestation is an explicit operator assertion. Inspection pins
 the actual Docker image ID and container configuration; it does **not** certify

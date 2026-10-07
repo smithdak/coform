@@ -10,6 +10,15 @@ The separately retained private archive preserves current application identities
 
 The initial profile is Linux, PostgreSQL 18, dedicated local Temporal state, the exact declared core stores, and classified optional engineering/delivery stores. It permanently retires the original installation generation, preserves permanent effect tombstones, quarantines the exact source database under an operation-specific name, removes exact stopped application/Temporal containers, and removes the declared operational roots and configuration files. It then drops the quarantined database. The PostgreSQL server/container, database role, Docker images and Docker volume metadata are not removed.
 
+Fresh installations can meet the filesystem ownership boundary with the explicit
+[private bind-store profile](private-team-storage.md) selected by
+`setup:team --data-directory`. Ordinary root-owned Docker named-volume parents
+for API, runner or Temporal do not meet that removal boundary. Existing named-volume
+installations need a separate reviewed storage migration; neither setup nor disposal
+changes their ownership, migrates them, or weakens the identity checks. PostgreSQL
+may retain its ordinary named volume because only its exact application database
+is removed through PostgreSQL, not its host volume files.
+
 Registered Git repositories and deployed staging outputs remain in place. Their permanent effect tombstones and authority lock roots remain too. Each preserved root is listed in the plan and final receipt. Deleting delivered applications, repositories, external copies, provider records, identity-provider accounts, cluster roles, or retained archives requires a separate decision and procedure. The command does not revoke credentials at remote services.
 
 Retained target roots and removable stores must be distinct. A root that contains both is refused. The private archive and plan directory must be outside all source roots and outside the external lifecycle control directory. Removal parents must be canonical, private and owned by the operator; linked files, special files and unsupported mount arrangements are refused. The operator needs complete Linux `/proc` visibility and a PostgreSQL maintenance owner. Run the command from outside every captured data root.

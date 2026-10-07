@@ -10,7 +10,7 @@
     "dev": "tsx scripts/with-env.ts turbo run dev --filter=@coform/web --filter=@coform/api",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck && tsc --project scripts/tsconfig.engineering.json && tsc --project scripts/tsconfig.recovery.json && tsc --project scripts/tsconfig.release.json",
-    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts && node --import tsx scripts/installation-setup.test.ts && node --import tsx scripts/setup-team.test.ts && pnpm test:recovery && pnpm test:release",
+    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts && node --import tsx scripts/installation-setup.test.ts && node --import tsx scripts/setup-team.test.ts && node --import tsx scripts/team-storage.test.ts && pnpm test:recovery && pnpm test:release",
     "test:e2e": "playwright test",
     "test:browser:ci": "node --import tsx scripts/verify-browser.ts",
     "test:browser:onboarding": "playwright test --config playwright.onboarding.config.ts",
@@ -52,7 +52,8 @@
     "setup:team": "node --import tsx scripts/setup-team.ts",
     "recovery:activation": "tsx scripts/recovery/activation-cli.ts",
     "recovery:inventory": "node --import tsx scripts/recovery/inventory-cli.ts",
-    "recovery:disposal": "node --import tsx scripts/recovery/disposal-cli.ts"
+    "recovery:disposal": "node --import tsx scripts/recovery/disposal-cli.ts",
+    "test:team-storage": "node --import tsx scripts/team-storage.test.ts && node --import tsx --test scripts/team-storage-compose.test.ts"
   },
   "devDependencies": {
     "zod": "catalog:",

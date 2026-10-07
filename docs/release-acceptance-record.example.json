@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "recordType": "coform-release-acceptance-record",
+  "template": true,
+  "status": "pending",
+  "instructions": [
+    "Copy this template into a private operator record; it grants no spending, deployment, delivery or release approval.",
+    "Keep credentials, cookies, invitation links, private source bodies and private recovery plans out of shared evidence. Use redacted locations and exact digests.",
+    "Record failed and skipped checks. Synthetic tests and agent reviews do not establish live-account or independent-human acceptance.",
+    "Mark a criterion passed only when every required item is supported by evidence for the exact candidate and an identified reviewer accepts it."
+  ],
+  "candidate": {
+    "gitCommit": null,
+    "worktreeStatus": null,
+    "lockfileSha256": null,
+    "sourceManifestDigest": null,
+    "imageReceiptDigest": null,
+    "imageIds": {},
+    "webAssetInventoryDigest": null,
+    "ciUrl": null,
+    "profile": "Linux/amd64; PostgreSQL 18; local Temporal; GitHub; one OpenAI coding runtime; static browser application/private staging",
+    "hostAndToolVersions": {},
+    "installationId": null,
+    "generationId": null
+  },
+  "participants": {
+    "operator": {
+      "name": null,
+      "independenceFromImplementation": null
+    },
+    "technicalReviewer": {
+      "name": null
+    },
+    "stakeholder": {
+      "name": null,
+      "representedCustomer": null,
+      "decisionAuthority": null
+    },
+    "startedAt": null,
+    "completedAt": null
+  },
+  "authorizations": {
+    "identityTenant": {
+      "status": "pending",
+      "issuer": null,
+      "authorizationEvidenceId": null
+    },
+    "github": {
+      "status": "pending",
+      "repositoryId": null,
+      "commit": null,
+      "paths": [],
+      "audienceIds": [],
+      "authorizationEvidenceId": null
+    },
+    "providerSpend": {
+      "status": "pending",
+      "runtimeId": null,
+      "runtimeRevision": null,
+      "model": null,
+      "conformanceId": null,
+      "currency": null,
+      "authorizedMinor": null,
+      "authorizationEvidenceId": null
+    },
+    "deployment": {
+      "status": "pending",
+      "exactTargetIds": [],
+      "authorizationEvidenceId": null
+    }
+  },
+  "criteria": [
+    {
+      "id": "R1",
+      "requirement": "A fresh team can install and onboard without seed-token shortcuts.",
+      "status": "pending",
+      "requiredEvidence": [
+        "fresh PostgreSQL installation",
+        "OIDC onboarding and invitation browser journey",
+        "role and revocation boundary tests"
+      ],
+      "evidenceIds": [],
+      "reviewer": null,
+      "reviewedAt": null,
+      "limitations": []
+    },
+    {
+      "id": "R2",
+      "requirement": "A real provider completes useful work through independent verification and reviewed delivery.",
+      "status": "pending",
+      "requiredEvidence": [
+        "authorized live provider run",
+        "accepted condition and immutable context",
+        "real source changes and independent application build/behavior checks",
+        "human integration and staging decisions",
+        "cancellation and recovery conformance"
+      ],
+      "evidenceIds": [],
+      "reviewer": null,
+      "reviewedAt": null,
+      "limitations": []
+    },
+    {
+      "id": "R3",
+      "requirement": "Multiple users can collaborate, compare designs, review outcomes, and handle conflicting changes.",
+      "status": "pending",
+      "requiredEvidence": [
+        "multi-user engagement browser journey",
+        "accepted interactive design versions",
+        "conflicting change integration and rework",
+        "scoped customer review"
+      ],
+      "evidenceIds": [],
+      "reviewer": null,
+      "reviewedAt": null,
+      "limitations": []
+    },
+    {
+      "id": "R4",
+      "requirement": "Critical desktop/mobile journeys pass browser and accessibility checks.",
+      "status": "pending",
+      "requiredEvidence": [
+        "final-source browser suite",
+        "keyboard and accessibility checks",
+        "desktop/mobile visual review",
+        "loading/error/recovery and realistic history coverage"
+      ],
+      "evidenceIds": [],
+      "reviewer": null,
+      "reviewedAt": null,
+      "limitations": []
+    },
+    {
+      "id": "R5",
+      "requirement": "Upgrade, backup, restore, cancellation, and interrupted-operation recovery pass rehearsals.",
+      "status": "pending",
+      "requiredEvidence": [
+        "coordinated PostgreSQL and file-state backup",
+        "verified restore and failed-upgrade rehearsal",
+        "uncertain effect recovery preserves original authority",
+        "export/deletion/retention coverage"
+      ],
+      "evidenceIds": [],
+      "reviewer": null,
+      "reviewedAt": null,
+      "limitations": []
+    },
+    {
+      "id": "R6",
+      "requirement": "Representative concurrent workloads meet documented performance and budget limits.",
+      "status": "pending",
+      "requiredEvidence": [
+        "declared concurrent workload and latency measurements",
+        "parent-child budget and scheduling fairness tests",
+        "provider usage reconciliation",
+        "operator-time and outcome reporting"
+      ],
+      "evidenceIds": [],
+      "reviewer": null,
+      "reviewedAt": null,
+      "limitations": []
+    },
+    {
+      "id": "R7",
+      "requirement": "An independent operator completes the documented engagement and recovery workflow; remaining limitations are explicit.",
+      "status": "pending",
+      "requiredEvidence": [
+        "independent operator installation and engagement record",
+        "independent upgrade/export/restore record",
+        "supported configuration and limitations",
+        "stakeholder acceptance"
+      ],
+      "evidenceIds": [],
+      "reviewer": null,
+      "reviewedAt": null,
+      "limitations": []
+    }
+  ],
+  "evidenceEntryTemplate": {
+    "id": null,
+    "criterionIds": [],
+    "observedAt": null,
+    "observedBy": null,
+    "candidateCommit": null,
+    "imageId": null,
+    "sourceHashes": {},
+    "commandOrBrowserProcedure": null,
+    "redactedEnvironmentAndBounds": {},
+    "executionScope": null,
+    "result": "pending",
+    "passedChecks": null,
+    "failedChecks": null,
+    "skippedChecks": null,
+    "redactedEvidenceLocation": null,
+    "sha256": null,
+    "limitations": [],
+    "ownedFixtureCleanup": {
+      "status": "pending",
+      "evidenceIds": []
+    }
+  },
+  "evidence": [],
+  "humanDecisionEntryTemplate": {
+    "id": null,
+    "kind": null,
+    "status": "pending",
+    "decidedBy": null,
+    "decidedAt": null,
+    "reason": null,
+    "scope": null,
+    "workId": null,
+    "workRevision": null,
+    "conditionVersions": [],
+    "artifactId": null,
+    "artifactDigest": null,
+    "candidateCommit": null,
+    "verifiedOutputDigest": null,
+    "deliveryTargetId": null,
+    "releaseReceiptId": null,
+    "evidenceIds": []
+  },
+  "humanDecisions": [],
+  "decisionKindsToRecord": [
+    "requirement acceptance",
+    "selected design acceptance",
+    "development integration",
+    "staging promotion",
+    "stakeholder outcome acceptance or rejection"
+  ],
+  "accounting": {
+    "observedProviderChargeMinor": null,
+    "unknownHeldMinor": null,
+    "currency": null,
+    "tokenCoverage": "unknown",
+    "chargeCoverage": "unknown",
+    "providerReceiptEvidenceIds": [],
+    "operatorEffortEvidenceIds": []
+  },
+  "recoveryAndRetention": {
+    "archiveDigest": null,
+    "activationPlanDigest": null,
+    "upgradePlanDigest": null,
+    "disposalPlanDigest": null,
+    "retentionCustodian": null,
+    "retentionReviewAfter": null,
+    "interruptionAndResumeEvidenceIds": [],
+    "preservedTargetEvidenceIds": [],
+    "knownUnsupportedCases": []
+  },
+  "releaseDecision": {
+    "status": "pending",
+    "decidedBy": null,
+    "decidedAt": null,
+    "reason": null,
+    "evidenceIds": [],
+    "stakeholderDecisionIds": [],
+    "unmetCriteria": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7"
+    ],
+    "remainingLimitations": []
+  }
+}

@@ -263,16 +263,23 @@ and declared per-service configuration selections):
     "realtime": "http://127.0.0.1:23102"
   },
   "environmentFiles": {
-    "api": ["/srv/coform-release/.env"],
-    "runner": ["/srv/coform-release/.env"],
-    "workflow": ["/srv/coform-release/.env"],
-    "realtime": ["/srv/coform-release/.env"]
+    "api": ["/srv/coform-recovery/inventory/api.env"],
+    "runner": ["/srv/coform-recovery/inventory/runner.env"],
+    "workflow": ["/srv/coform-recovery/inventory/workflow.env"],
+    "realtime": ["/srv/coform-recovery/inventory/realtime.env"]
   },
   "timeoutMs": 180000,
   "maxDatabaseEntries": 10000,
   "maxDatabaseBytes": 8000000
 }
 ```
+
+Select the current per-service environment snapshots produced by
+[effective inventory](recovery-inventory.md), as shown above. They resolve actual
+container defaults such as the API artifact directory and runner journal path to
+explicit host paths. Do not substitute the shared setup `.env`: it omits those
+effective paths and contains settings intended for different services. The current
+inspection must pass after any explicit refresh; never hand-edit snapshots.
 
 Omit `postgresContainer` only when matching local PostgreSQL 18 client tools are
 installed. Include each installed optional worker's `environmentFiles` selection;
@@ -287,7 +294,13 @@ against HEAD, including files hidden by Git index flags. Extra files in executab
 source trees are refused. The plan pins source/web inventories, the tracked lockfile,
 and the resolved Node executable's identity and bytes. Installed `node_modules`
 bytes are **not attested**: use a clean, reviewed `pnpm install --frozen-lockfile`
-release installation before planning. For a container source, the operator must also establish that its pinned image
+release installation before planning. In a container installation, create that
+separate clean host checkout at the exact reviewed commit, install its frozen
+dependencies and build its web application before the stopped-source procedure.
+Keep the immutable release package’s `source/` unchanged: it is correspondence
+evidence, not a host runtime with installed dependencies or web assets. The example
+`/srv/coform-release` names this separate prepared host checkout. Retain the
+verified image receipt to establish that the pinned source image
 was built from this exact release; selecting a host checkout alone does not
 attest the image filesystem. Upgrade separately after recovery; matching
 SQL schema numbers do not make an older binary safe for newer authority contracts.

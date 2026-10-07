@@ -18,6 +18,7 @@ export const ComposeInventorySelectionSchema = z.strictObject({
   directory: InventoryPathSchema, sourceCheckoutDirectory: InventoryPathSchema, sourceRevision: z.string().regex(/^[a-f0-9]{40,64}$/), sourceReleaseAttestation: z.literal('operator-reviewed-image-correspondence'),
   containers: z.strictObject({ api: identity, runner: identity, realtime: identity, workflow: identity, postgres: identity, temporal: identity }),
   hostSupervisors: z.array(HostSupervisorSelectionSchema).max(2), databasePasswordEnvironment: z.string().regex(/^[A-Z][A-Z0-9_]+$/), limits: RecoveryConfigurationSchema.shape.limits,
+  operatorConfigurationFiles: z.array(InventoryPathSchema).max(20).refine(files => new Set(files).size === files.length, 'Select each operator configuration file once').optional(),
 }).refine(value => new Set(Object.values(value.containers)).size === 6 && new Set(value.hostSupervisors.map(worker => worker.service)).size === value.hostSupervisors.length, 'Select each component identity once');
 export type ComposeInventorySelection = z.infer<typeof ComposeInventorySelectionSchema>;
 export type InspectedRecoveryConfiguration = RecoveryConfiguration & { inspection: { manifestFile: string } };
@@ -81,8 +82,14 @@ export async function prepareComposeInventory(raw: ComposeInventorySelection, li
   const databasePort = loopbackContainerPort(observed.postgres, 5432); let databaseUrl: URL;
   try { databaseUrl = new URL(api['DATABASE_URL'] ?? ''); } catch { throw new Error('API database binding is unavailable'); }
   if (!['postgres:', 'postgresql:'].includes(databaseUrl.protocol) || databaseUrl.hostname !== 'postgres' || Number(databaseUrl.port || 5432) !== 5432 || databaseUrl.search || databaseUrl.hash || decodeURIComponent(databaseUrl.username) !== databaseEnvironment['POSTGRES_USER'] || decodeURIComponent(databaseUrl.password) !== databaseEnvironment['POSTGRES_PASSWORD'] || decodeURIComponent(databaseUrl.pathname.slice(1)) !== databaseEnvironment['POSTGRES_DB']) throw new Error('API authority does not identify the explicitly inspected PostgreSQL service');
-  if (!databaseEnvironment['PGDATA']) throw new Error('PostgreSQL must expose its effective durable data directory');
-  const postgresStore = resolveContainerStore(observed.postgres, databaseEnvironment['PGDATA']); await canonical(postgresStore.mount.Source, true);
+  if (databaseEnvironment['PGDATA'] !== '/var/lib/postgresql/18/docker') throw new Error('The supported PostgreSQL 18 data directory must remain explicit and unchanged');
+  const postgresStore = resolveContainerStore(observed.postgres, databaseEnvironment['PGDATA']);
+  // PostgreSQL is captured through its logical transport, never by traversing
+  // Docker's private volume directory. The actual mount/name/source and PGDATA
+  // remain part of the current container authority digest on every check.
+  if (postgresStore.mount.Type === 'volume') {
+    if (!postgresStore.mount.Name || !/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/.test(postgresStore.mount.Name)) throw new Error('PostgreSQL needs an explicit inspected local Docker volume identity');
+  } else await canonical(postgresStore.mount.Source, true);
   if (observed.postgres.Mounts.length !== 1) throw new Error('PostgreSQL has unaccounted mounts');
   databaseUrl.hostname = '127.0.0.1'; databaseUrl.port = String(databasePort);
   const temporal = observed.temporal; const temporalCommand = ['server', 'start-dev', '--ip', '0.0.0.0', '--db-filename', '/home/temporal/temporal.db', '--ui-ip', '0.0.0.0'];
@@ -111,6 +118,9 @@ export async function prepareComposeInventory(raw: ComposeInventorySelection, li
   // The exact effective subdirectory remains pinned in the service snapshot.
   await addRoot(artifactStore.mount.Source, ['artifacts']); await addRoot(runnerStore.mount.Source, ['runner']); await addRoot(temporalStore.path, ['temporal']); await addRoot(input.directory, ['configuration']);
   const sourceFiles: InventoryPreparation['sourceFiles'] = []; const hosts: InventoryPreparation['hosts'] = [];
+  for (const path of input.operatorConfigurationFiles ?? []) {
+    const content = await readInventoryFile(path, limits); sourceFiles.push({ path, digest: inventoryDigest(content) }); await addRoot(path, ['configuration'], true);
+  }
   const configuration: RecoveryConfiguration['configuration'] = { environment: core.map(service => join(input.directory, `${service}.env`)), engineering: [], delivery: [], harness: [] };
   const engineeringRepositories: { id: string; revision: number }[] = [], deliveryRepositories: { id: string; revision: number }[] = [], deliveryEnvironments: { id: string; revision: number }[] = [];
   if (api['COFORM_HARNESS_URL'] || api['COFORM_HARNESS_TOKEN']) throw new Error('Native harness requires a separately reviewed effective inventory profile');

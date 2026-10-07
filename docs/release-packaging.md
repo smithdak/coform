@@ -60,6 +60,17 @@ docker --host unix:///var/run/docker.sock compose \
 
 Review the project name, loopback ports, volumes, control mount, image ID and private configuration before the corresponding `up -d --no-build --pull never` operation. An existing project name can select existing services and data, so use a new project only for fresh installation. Do not use `private:up` or `--build` for this release package. Optional host engineering/delivery workers still require their explicit supported configuration and source/runtime correspondence; this overlay selects only API, realtime, runner and workflow-worker.
 
+For a fresh installation intended to support reviewed operational removal, select
+the [private bind-store profile](private-team-storage.md) during this first setup.
+Create a separate private data parent owned by UID/GID 1000:1000, add its writable
+bind at the same absolute path to the setup container, and pass
+`--data-directory /private/team-data-parent/stores`. The final `stores` child must
+not exist. Append `-f /private/new-team/.coform-team-storage.yaml` immediately after
+the verified release overlay on **every** Compose command. An external API-only
+GitHub source overlay follows it. Review the effective mounts before launch.
+PostgreSQL retains its dedicated named volume; this option does not convert any
+existing named-volume installation or change Docker volume ownership.
+
 For an existing installation, prepare a separate reviewed upgrade plan and coordinated backup before any replacement. See [supported upgrade rules](supported-upgrade.md) and [recovery activation](recovery-activation.md). Packaging alone is not upgrade authorization or an application upgrade rehearsal.
 
 ## Reproduce release evidence

@@ -49,6 +49,22 @@ test('generates complete private snapshots, exact loopback storage and disjoint 
   } finally { await fixture.cleanup(); }
 });
 
+test('PostgreSQL named volumes remain logical-only with exact PGDATA and immutable inspected mount authority', async () => {
+  const fixture = await inventoryFixture();
+  try {
+    const postgres = fixture.containers[fixture.selection.containers.postgres]!;
+    postgres.Mounts = [{ Type: 'volume', Name: 'coform_private_postgres', Driver: 'local', Source: '/var/lib/docker/volumes/coform_private_postgres/_data', Destination: '/var/lib/postgresql', RW: true }];
+    const generated = await writeComposeInventory(fixture.selection, 'generate', fixture.dependencies);
+    assert.ok(generated.configuration.roots.every(root => !root.path.startsWith('/var/lib/docker/volumes')));
+    await validateRecoveryInspection(generated.configuration, {}, { dependencies: fixture.dependencies });
+    postgres.Mounts[0]!.Name = 'substituted_postgres'; postgres.Mounts[0]!.Source = '/var/lib/docker/volumes/substituted_postgres/_data';
+    await assert.rejects(validateRecoveryInspection(generated.configuration, {}, { dependencies: fixture.dependencies }), /Current container authority/);
+    postgres.Mounts[0]!.Name = 'coform_private_postgres'; postgres.Mounts[0]!.Source = '/var/lib/docker/volumes/coform_private_postgres/_data';
+    fixture.environments['postgres']!['PGDATA'] = '/var/lib/postgresql/other';
+    await assert.rejects(writeComposeInventory(fixture.selection, 'refresh', fixture.dependencies), /PostgreSQL 18 data directory/);
+  } finally { await fixture.cleanup(); }
+});
+
 test('partial refresh refuses archival validation and explicit refresh repairs it without adopting stale snapshots', async () => {
   const fixture = await inventoryFixture();
   try {
@@ -60,6 +76,21 @@ test('partial refresh refuses archival validation and explicit refresh repairs i
     const repaired = await writeComposeInventory(fixture.selection, 'refresh', fixture.dependencies); await validateRecoveryInspection(repaired.configuration, {}, { dependencies: fixture.dependencies });
     const snapshot = join(fixture.selection.directory, 'api.env'); await writeFile(snapshot, (await readFile(snapshot, 'utf8')) + '\nOPENAI_MODEL=stale-file-only-model\n');
     await assert.rejects(validateRecoveryInspection(repaired.configuration, {}, { dependencies: fixture.dependencies }), /snapshots or current source authority changed/);
+  } finally { await fixture.cleanup(); }
+});
+
+test('explicit operator configuration files become standalone captured roots and cannot change without refresh', async () => {
+  const fixture = await inventoryFixture();
+  try {
+    const path = join(fixture.selection.sourceCheckoutDirectory, '.coform-team-storage.json'); await writeFile(path, '{"fixture":"private storage selection"}\n', { mode: 0o600 });
+    fixture.selection.operatorConfigurationFiles = [path];
+    const generated = await writeComposeInventory(fixture.selection, 'generate', fixture.dependencies);
+    assert.equal(generated.sourceFiles, 1); assert.ok(generated.configuration.roots.some(root => root.path === path && root.components.join(',') === 'configuration'));
+    await validateRecoveryInspection(generated.configuration, {}, { dependencies: fixture.dependencies });
+    await writeFile(path, '{"fixture":"changed storage selection"}\n');
+    await assert.rejects(validateRecoveryInspection(generated.configuration, {}, { dependencies: fixture.dependencies }), /current source authority changed/);
+    const refreshed = await writeComposeInventory(fixture.selection, 'refresh', fixture.dependencies); await validateRecoveryInspection(refreshed.configuration, {}, { dependencies: fixture.dependencies });
+    assert.equal(refreshed.sourceFiles, 1);
   } finally { await fixture.cleanup(); }
 });
 

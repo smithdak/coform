@@ -31,6 +31,14 @@ pnpm setup:team --config /private/coform-team.json
 pnpm private:up
 ```
 
+For a release package and an installation intended to support reviewed operational
+removal, use the [private bind-store profile](private-team-storage.md) instead of
+the abbreviated `private:up` path above. Its explicit `--data-directory` provisions
+separate private API, runner and Temporal roots and requires its generated Compose
+overlay on every command. PostgreSQL retains its ordinary dedicated named volume.
+Existing installations are unchanged unless this option is explicitly selected
+during their first setup; it cannot migrate an existing deployment.
+
 `setup:team` creates a mode-600 `.env` containing generated PostgreSQL and service credentials, the validated OIDC callback, an active private installation generation, and stable dispatcher identities. It creates no sample users, local access-token file, provider key, or paid execution allowance. Repeat `pnpm setup:team` to validate and preserve the exact current installation. A different supplied identity configuration is rejected; this command is not a credential-rotation tool. The setup command makes no database, identity-provider, or model calls.
 
 Configure your HTTPS reverse proxy before allowing sign-in. Route the configured origin to the built application and API on loopback port 3001 and proxy the realtime WebSocket endpoint to loopback port 3002, using the [example Nginx server block](../deploy/nginx.private-team.conf) or equivalent proxy settings. The browser uses `wss://<configured-origin>/collaboration` for HTTPS; the proxy must forward WebSocket Upgrade and Origin headers and leave API event streams unbuffered. Certificate provisioning and reverse-proxy reload are operator deployment actions; this setup command does not perform them. Keep generated PostgreSQL and Temporal volumes with this installation’s identity. The standard Compose project is named `coform`; use a clean host or an explicitly separate Compose project and ports when another installation already exists. The host operator and standard container must use the matching UID described in the lifecycle guide.

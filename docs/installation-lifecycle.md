@@ -6,19 +6,17 @@ to one installation generation. The operator controls a separate private
 filesystem directory. **This directory must be outside every backup root.** It
 is a fencing authority, not application data to copy back from an archive.
 
-This slice supplies initial installation bootstrap and the runtime guards. The
-complete restored-installation activation command remains a release dependency;
-the target cutover in [local recovery](local-recovery.md) alone does not authorize
-starting a replacement installation.
+Initial setup, runtime guards and the reviewed [restore activation command](recovery-activation.md) are implemented. Activation requires its complete immutable plan, current authority checks and successor-generation verification; a data-target cutover alone does not authorize starting a replacement installation. Independent host/operator acceptance remains separate evidence.
 
 ## Fresh installation
 
 `pnpm setup:team` provisions and retains this authority for a fresh private team
 using [OIDC setup](team-onboarding.md). `pnpm setup:local` does so for the separate
 seeded development profile. The default location is `~/.local/state/coform/<checkout-path-hash>/control`,
-outside the checkout and application data. Set
-`COFORM_INSTALLATION_CONTROL_DIRECTORY` when running setup to select another
-canonical absolute location. Existing credentials, dispatcher identity, and
+outside the checkout and application data. For private-team setup, use
+`pnpm setup:team --config /private/team.json --control-directory /private/control-parent/team`
+to select another canonical absolute location. The seeded `setup:local` command
+instead accepts `COFORM_INSTALLATION_CONTROL_DIRECTORY` in its environment. Existing credentials, dispatcher identity, and
 configured lifecycle identities are preserved on repeat setup. Repeating private
 team setup validates the retained binding; it never revives a retired generation.
 

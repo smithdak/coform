@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { OidcConfigurationSchema } from '../apps/api/src/auth.js';
 import { withLocalDispatcher } from './local-dispatcher-config.js';
 import { withInstallationLifecycle } from './installation-setup.js';
+import { assertTeamStorageOperator, configureTeamStorage } from './team-storage.js';
 
 const SetupConfigurationSchema = z.strictObject({ webOrigin: z.url().max(2048), oidc: OidcConfigurationSchema.omit({ redirectUri: true }).extend({ issuer: z.url().max(2048) }) });
 export function teamSettings(value: unknown) {
@@ -42,8 +43,9 @@ function validateEnvironment(configuration: string) {
   return settings;
 }
 /** Only creates a new private installation; never migrates or overwrites a developer fixture. */
-export async function setupTeam(options: { repositoryRoot: string; configurationFile?: string; controlDirectory?: string }) {
+export async function setupTeam(options: { repositoryRoot: string; configurationFile?: string; controlDirectory?: string; dataDirectory?: string }) {
   const root = resolve(options.repositoryRoot);
+  if (options.dataDirectory) assertTeamStorageOperator();
   if (await realpath(root) !== root) throw new Error('Use the canonical checkout path without symbolic links.');
   const control = options.controlDirectory ? resolve(options.controlDirectory) : undefined;
   if (control && (control === root || control === resolve(root, 'data') || control.startsWith(resolve(root, 'data') + sep))) throw new Error('Installation control must be outside captured data roots.');
@@ -66,12 +68,13 @@ export async function setupTeam(options: { repositoryRoot: string; configuration
       if (requested && JSON.stringify(retained) !== JSON.stringify(requested)) throw new Error('Requested identity differs from the retained installation. No credentials were changed.');
       const lifecycle = await withInstallationLifecycle(existing, { repositoryRoot: root, profile: 'private-team', ...(options.controlDirectory ? { controlDirectory: resolve(options.controlDirectory) } : {}) });
       if (lifecycle.added || withLocalDispatcher(existing).added) throw new Error('The existing installation is incomplete. Preserve its environment and follow the documented upgrade workflow.');
+      const storage = await configureTeamStorage({ installationDirectory: root, binding: lifecycle.binding, fresh: false, ...(options.dataDirectory ? { dataDirectory: options.dataDirectory } : {}) });
       if (pending !== undefined) {
         const a = await lstat(environmentPath); const b = await lstat(pendingPath);
         if (existing !== pending || a.dev !== b.dev || a.ino !== b.ino) throw new Error('A different pending environment exists. Preserve both files for operator recovery.');
         await unlink(pendingPath); await syncDirectory(root);
       }
-      return { created: false, webOrigin: retained.webOrigin };
+      return { created: false, webOrigin: retained.webOrigin, ...(storage ? { storageOverlay: resolve(root, '.coform-team-storage.yaml') } : {}) };
     }
     // Do not point fresh sign-in at retained development state or an unreviewed restore.
     const data = await readdir(resolve(root, 'data')).catch((error: NodeJS.ErrnoException) => { if (error.code === 'ENOENT') return []; throw error; });
@@ -107,20 +110,21 @@ export async function setupTeam(options: { repositoryRoot: string; configuration
       }
       await rename(readyPath, pendingPath); await syncDirectory(root);
     }
+    const storage = await configureTeamStorage({ installationDirectory: root, binding: lifecycle.binding, fresh: true, ...(options.dataDirectory ? { dataDirectory: options.dataDirectory } : {}) });
     // Atomic, no-clobber publication. A crash before unlink is recovered by exact inode matching.
     await link(pendingPath, environmentPath); await syncDirectory(root); await unlink(pendingPath); await syncDirectory(root);
-    return { created: true, webOrigin: validateEnvironment(lifecycle.configuration).webOrigin };
+    return { created: true, webOrigin: validateEnvironment(lifecycle.configuration).webOrigin, ...(storage ? { storageOverlay: resolve(root, '.coform-team-storage.yaml') } : {}) };
   } finally { await lock.close(); await unlink(lockPath); }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const { values } = parseArgs({ options: { config: { type: 'string' }, 'control-directory': { type: 'string' }, help: { type: 'boolean' } }, strict: true });
-    if (values.help) console.log('Usage: pnpm setup:team --config /private/team.json [--control-directory /absolute/operator/control]\nRepeat without --config to verify and preserve the existing private-team installation.');
+    const { values } = parseArgs({ options: { config: { type: 'string' }, 'control-directory': { type: 'string' }, 'data-directory': { type: 'string' }, help: { type: 'boolean' } }, strict: true });
+    if (values.help) console.log('Usage: pnpm setup:team --config /private/team.json [--control-directory /absolute/operator/control] [--data-directory /private/new-data]\nRepeat without --config to verify and preserve the existing private-team installation.');
     else {
-      const result = await setupTeam({ repositoryRoot: process.cwd(), ...(values.config ? { configurationFile: values.config } : {}), ...(values['control-directory'] ? { controlDirectory: values['control-directory'] } : {}) });
+      const result = await setupTeam({ repositoryRoot: process.cwd(), ...(values.config ? { configurationFile: values.config } : {}), ...(values['control-directory'] ? { controlDirectory: values['control-directory'] } : {}), ...(values['data-directory'] ? { dataDirectory: values['data-directory'] } : {}) });
       console.log(result.created ? 'Private team configuration created in .env (mode 600). No sample accounts or access tokens were created.' : 'Existing private team credentials and installation generation preserved.');
-      console.log(`Application origin: ${result.webOrigin}. Start fresh PostgreSQL/Temporal volumes and the application with pnpm private:up; configure your HTTPS reverse proxy first. See docs/team-onboarding.md.`);
+      console.log(`Application origin: ${result.webOrigin}. ${result.storageOverlay ? `Include ${result.storageOverlay} after the base/release files in every Compose invocation; do not use private:up without that overlay.` : 'Start fresh PostgreSQL/Temporal volumes and the application with pnpm private:up.'} Configure your HTTPS reverse proxy first. See docs/team-onboarding.md.`);
     }
   } catch (error) { console.error(error instanceof Error ? error.message : 'Team setup failed. Existing data was preserved.'); process.exitCode = 1; }
 }

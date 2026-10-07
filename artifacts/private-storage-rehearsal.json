@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-07T21:53:34.418Z",
+  "passed": true,
+  "sourceRevision": "0ce20caa637ac839ebe95884ef1470cc05133612",
+  "imageId": "sha256:c1fde0742e578982d2a51912a8904e214ac5dd56ca30bcffaaa1c6eaade13fe8",
+  "storageTooling": {
+    "files": [
+      "scripts/setup-team.ts",
+      "scripts/team-storage.ts",
+      "scripts/team-storage-compose.test.ts",
+      "scripts/installation-setup.ts",
+      "scripts/local-dispatcher-config.ts",
+      "scripts/recovery/inventory.ts",
+      "scripts/recovery/inventory-profile.ts",
+      "scripts/recovery/inventory-compose.ts",
+      "scripts/recovery/inventory-host.ts",
+      "scripts/recovery/disposal.ts",
+      "scripts/recovery/disposal-plan.ts",
+      "scripts/recovery/disposal-state.ts",
+      "scripts/recovery/disposal-files.ts",
+      "scripts/recovery/disposal-host.ts"
+    ],
+    "digest": "765fa2472f8fd65b21ba76e28e565be43beb15cdefc853a06d8d579cfdd1b74e",
+    "sourcesUnchanged": true
+  },
+  "operator": {
+    "uid": 1000,
+    "gid": 1000
+  },
+  "checks": [
+    "actual-runtime-uid-gid",
+    "fresh-seed-free-api",
+    "exact-overlay-bind-roots",
+    "api-only-github-configuration",
+    "actual-temporal-sqlite",
+    "effective-compose-inventory",
+    "reviewed-operational-removal",
+    "retained-archive-and-lifecycle",
+    "postgres-server-and-volume-preserved"
+  ],
+  "archiveDigest": "e0a6d1408fdf4fc50f61f79287e320209af573b9a302eb41e729772e06ae5efd",
+  "actualLiveIdentityCalls": 0,
+  "paidProviderCalls": 0,
+  "limits": [
+    "Foreign /proc inspection is injected; full operator process visibility is separate evidence.",
+    "Created realtime/workflow services stay stopped. No actual OIDC account, customer acceptance or installed deployment is certified."
+  ],
+  "cleanup": {
+    "completed": true,
+    "fixtureContainersRemoved": true,
+    "fixtureVolumesRemoved": true,
+    "sharedInstallationTouched": false
+  },
+  "imageReceiptDigest": "abd5d165dab394a66f03fb3b7c67203c7f20d5e47a04240a9454ff5fd7d620fe",
+  "imageReceiptDigestEncoding": "sha256-of-receipt-file-bytes"
+}
