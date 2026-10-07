@@ -50,6 +50,8 @@
     "delivery-proxy-interruption.test.ts",
     "worker-restarts.test.ts",
     "worker-restarts/fixture.ts",
-    "worker-restarts/preload.ts"
+    "worker-restarts/preload.ts",
+    "worker-restarts-extended.test.ts",
+    "worker-restart-authority/extended-fixture.ts"
   ]
 }

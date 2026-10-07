@@ -79,11 +79,16 @@ jobs:
       - run: pnpm test:worker-restarts
         env:
           COFORM_WORKER_RESTART_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
+      - run: node --import tsx --test scripts/worker-restarts-extended.test.ts
+        env:
+          COFORM_WORKER_RESTART_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: worker-restart-verification
-          path: artifacts/worker-restart-report.json
+          path: |
+            artifacts/worker-restart-report.json
+            artifacts/worker-restart-authority-report.json
           if-no-files-found: ignore
           retention-days: 7
       - run: pnpm test:recovery
