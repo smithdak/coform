@@ -23,6 +23,7 @@ import { clearConversationDrafts } from './conversation-drafts';
 import { clearCreationRecoveries } from './creation-recovery';
 import { ResizablePanel } from './ResizablePanel';
 import { WorkspaceNavigation, type WorkspaceView } from './WorkspaceNavigation';
+import { ClientReviewBoundary } from './ClientReview';
 const Settings = lazy(async () => ({ default: (await import('./Settings')).Settings }));
 const Inbox = lazy(async () => ({ default: (await import('./Inbox')).Inbox }));
 const ChannelManager = lazy(async () => ({ default: (await import('./ChannelManager')).ChannelManager }));
@@ -58,7 +59,7 @@ export function App() {
 function WorkspaceSession({ session, onSessionEnded }: { session: Session; onSessionEnded: () => Promise<void> }) {
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: false, refetchOnWindowFocus: true } } }));
   useEffect(() => () => { void client.cancelQueries(); client.clear(); }, [client]);
-  return <QueryClientProvider client={client}><Workspace session={session} onSessionEnded={onSessionEnded} /></QueryClientProvider>;
+  return <QueryClientProvider client={client}><ClientReviewBoundary session={session} onSessionEnded={onSessionEnded}><Workspace session={session} onSessionEnded={onSessionEnded} /></ClientReviewBoundary></QueryClientProvider>;
 }
 
 

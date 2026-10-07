@@ -1,3 +1,4 @@
+import { assertInternalTeamAccess } from './client-visibility.js';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
@@ -186,6 +187,7 @@ export function registerDeliveryRoutes(app: Hono<{ Variables: { actor: Actor } }
   const integrations = registerDevelopmentIntegrationRoutes(app, { database, budgets, command, parse, getJob, currentInputs, publish, grantFor, authority, prerequisites, fail });
   app.get('/api/engagements/:id/delivery', async (context) => {
     const engagement = await entity<{ scope: Scope }>(database, 'engagement', context.req.param('id'), context.get('actor'));
+    await assertInternalTeamAccess(database, context.get('actor'), engagement.scope);
     const jobs = await visibleJobs(database, engagement.scope.engagementId, context.get('actor'));
     const ids = new Set(jobs.map((job) => job.id));
     const scoped = (item: { scope: Scope }) => scopeDigest(item.scope) === scopeDigest(engagement.scope);

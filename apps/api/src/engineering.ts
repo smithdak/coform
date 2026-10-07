@@ -1,3 +1,4 @@
+import { assertInternalTeamAccess } from './client-visibility.js';
 import { randomUUID } from 'node:crypto';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
@@ -160,6 +161,7 @@ export function registerEngineeringRoutes(app: Hono<{ Variables: { actor: Actor 
   }
   app.get('/api/engagements/:id/engineering', async (context) => {
     const engagement = await entity<{ scope: Scope }>(database, 'engagement', context.req.param('id'), context.get('actor'));
+    await assertInternalTeamAccess(database, context.get('actor'), engagement.scope);
     const scoped = (value: { scope: Scope }) => { try { assertScope(engagement.scope, value.scope); return true; } catch { return false; } };
     const jobs: EngineeringJob[] = [];
     for (const job of await listEntities<EngineeringJob>(database, 'engineering-job', engagement.scope.engagementId)) {

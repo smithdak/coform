@@ -39,6 +39,7 @@ import { DeliveryError, DeliveryJobSchema, type DeliveryConfiguration } from '@c
 import { AuthenticationError, registerAuthentication, publicAuthenticationPath, onboardingState, type OidcConfiguration, type OidcFetch } from './auth.js';
 import { registerParticipation } from './participation.js';
 import { entitySnapshotReader } from './snapshot.js';
+import { clientWorkspaceProjection } from './client-visibility.js';
 import { refreshSourcePublication, registerSourceIngestion, withSourceRequest } from './source-ingestion.js';
 import { SourceIngestionError, type GitHubFetch } from './github-source.js';
 
@@ -492,6 +493,9 @@ export async function createApp(options: AppOptions) {
     }
   }
   async function eventVisible(sql: SqlConnection, actor: ActorRef, event: Record<string, unknown>): Promise<boolean> {
+    // Client guests refresh their authorized room reads from anonymous change
+    // signals. Domain payloads may contain internal actor/work/source identities.
+    if ((await membership(sql, actor, ScopeSchema.parse(event['scope']))).role === 'guest') return false;
     const payload = event['payload'] as Record<string, unknown>;
     if (event['type'] === 'work.native-progress') return typeof payload['updateId'] === 'string' && await visible(sql, actor, 'harness-work-update', payload['updateId']);
     if (event['type'] === 'attention.updated') return payload['recipientId'] === actor.id && ['message', 'work'].includes(String(payload['sourceKind'])) && typeof payload['sourceId'] === 'string' && await visible(sql, actor, String(payload['sourceKind']), payload['sourceId']);
@@ -673,12 +677,11 @@ export async function createApp(options: AppOptions) {
       listEntities<Evidence>(sql, 'evidence', engagement.id), listEntities<Run>(sql, 'run', engagement.id),
       listEntities<Decision>(sql, 'decision', engagement.id),
     ]);
-    const members = allMembers.filter((member) => memberships.some((entry) => entry.actorId === member.id && !entry.revokedAt));
-    const channels = allChannels.filter((entry) => entry.memberIds.includes(actor.id) && permittedMembership.channelIds.includes(entry.id));
+    const { members, channels } = clientWorkspaceProjection(allMembers, memberships, allChannels.filter((entry) => entry.memberIds.includes(actor.id) && permittedMembership.channelIds.includes(entry.id)), permittedMembership);
     const visibleEvents: Array<Record<string, unknown>> = [];
     for (const event of await recentEvents(sql, engagement.id)) if (await eventVisible(sql, actor, event)) visibleEvents.push(event);
     const watermark = (await sql.query<{ watermark: string }>('SELECT COALESCE(max(sequence),0)::text AS watermark FROM outbox WHERE engagement_id = $1', [engagement.id]))[0]!.watermark;
-    return context.json({ scope: engagement.scope, engagement, members, channels: channels.filter((room) => permittedMembership.role !== 'guest' || room.visibility === 'client'), workItems: await filterVisible(sql, actor, 'work', workItems), documents: await filterVisible(sql, actor, 'document', documents), artifacts: await filterVisible(sql, actor, 'artifact', artifacts), evidence: await filterVisible(sql, actor, 'evidence', evidence), runs: await filterVisible(sql, actor, 'run', runs), decisions: await filterVisible(sql, actor, 'decision', decisions), requirementVersions: await filterVisible(sql, actor, 'requirement-version', await listEntities<RequirementVersion>(sql, 'requirement-version', engagement.id)), requirementAcceptances: await filterVisible(sql, actor, 'requirement-acceptance', await listEntities<RequirementAcceptance>(sql, 'requirement-acceptance', engagement.id)), harnessWorkUpdates: (await filterVisible(sql, actor, 'harness-work-update', await listEntities<HarnessWorkUpdate>(sql, 'harness-work-update', engagement.id))).map(update => HarnessWorkUpdateSchema.parse(update)), events: visibleEvents, watermark });
+    return context.json({ scope: engagement.scope, engagement: permittedMembership.role === 'guest' ? { id: engagement.id, name: engagement.name, description: '' } : engagement, members, channels, workItems: await filterVisible(sql, actor, 'work', workItems), documents: await filterVisible(sql, actor, 'document', documents), artifacts: await filterVisible(sql, actor, 'artifact', artifacts), evidence: await filterVisible(sql, actor, 'evidence', evidence), runs: await filterVisible(sql, actor, 'run', runs), decisions: await filterVisible(sql, actor, 'decision', decisions), requirementVersions: await filterVisible(sql, actor, 'requirement-version', await listEntities<RequirementVersion>(sql, 'requirement-version', engagement.id)), requirementAcceptances: await filterVisible(sql, actor, 'requirement-acceptance', await listEntities<RequirementAcceptance>(sql, 'requirement-acceptance', engagement.id)), harnessWorkUpdates: (await filterVisible(sql, actor, 'harness-work-update', await listEntities<HarnessWorkUpdate>(sql, 'harness-work-update', engagement.id))).map(update => HarnessWorkUpdateSchema.parse(update)), events: visibleEvents, watermark });
     });
   });
 

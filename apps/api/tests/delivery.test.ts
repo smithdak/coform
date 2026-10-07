@@ -273,7 +273,7 @@ test('records observed deployment truth after work changes without reusing a sta
   expect(current.workItem.customerAcceptance).toBe('pending');
 });
 
-test('preview tickets use a separate host and recheck scope, active release, and current requester access on every read', async () => {
+test.each(['revoked', 'guest'] as const)('preview tickets use a separate host and recheck a %s requester on every asset authorization', async changedRole => {
   const job = await dispatchedRelease();
   await expectJson(await internal(`/jobs/${job.id}/checkpoint`, { ...fence(job), status: 'succeeded', summary: 'Confirmed fixture release.', receipt: receipt(job) }));
   await login('delivery-jordan-token');
@@ -285,7 +285,7 @@ test('preview tickets use a separate host and recheck scope, active release, and
   expect((await internal(`${path}forged`)).status).toBe(403);
   expect((await internal(path, undefined, randomUUID(), modelToken)).status).toBe(401);
   const membership = (await getEntity<Membership>(database, 'membership', 'membership-jordan'))!;
-  await putEntity(database, 'membership', { ...membership, revokedAt: new Date().toISOString(), revision: membership.revision + 1 });
+  await putEntity(database, 'membership', { ...membership, ...(changedRole === 'guest' ? { role: 'guest' as const } : { revokedAt: new Date().toISOString() }), revision: membership.revision + 1 });
   expect((await internal(path)).status).toBe(403);
   expect((await request(`/delivery/jobs/${job.id}/preview`, 'POST', {})).status).toBe(403);
 });

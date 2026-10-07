@@ -6,6 +6,7 @@ import { assertRevision, assertScope } from '@coform/domain';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 import type { NativeAttentionLoader } from './harness-api.js';
 import { entitySnapshotReader } from './snapshot.js';
+import { clientWorkspaceProjection } from './client-visibility.js';
 
 type Environment = { Variables: { actor: Actor } };
 type ApiContext = Context<Environment>;
@@ -44,6 +45,10 @@ export function registerWorkspaceManagementRoutes(app: Hono<Environment>, servic
     for (const entry of await listEntities<Channel>(sql, 'channel', engagement.id)) if (await visible(sql, actor, 'channel', entry.id)) channels.push(normalizedChannel(entry));
     const active = (await listEntities<Membership>(sql, 'membership', engagement.id)).filter((entry) => !entry.revokedAt && entry.role !== 'service');
     const allActors = await listEntities<Actor>(sql, 'actor');
+    if (current.role === 'guest') {
+      const projected = clientWorkspaceProjection(allActors, active, channels, current);
+      return context.json(ChannelManagementSchema.parse({ channels: projected.channels, members: [], clientMembers: projected.members, canManage: false }));
+    }
     const clientMembers = allActors.filter((entry) => entry.kind !== 'service' && active.some((permission) => permission.actorId === entry.id));
     const members = clientMembers.filter((entry) => active.some((permission) => permission.actorId === entry.id && permission.role !== 'guest'));
     return context.json(ChannelManagementSchema.parse({ channels, members, clientMembers, canManage: actor.kind === 'human' && current.role === 'admin' }));
