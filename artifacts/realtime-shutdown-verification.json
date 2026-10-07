@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-07T23:52:17.666238+00:00",
+  "status": "passed",
+  "baselineCommit": "4ccd211fda83ff2eff7312859f22c63701aad974",
+  "sourceEvidence": {
+    "kind": "post-run-frozen-owned-file-manifest",
+    "fullImportedSourceClosureCertified": false,
+    "note": "Application and fixture files were unchanged during the final runs. The final explicit signal-failure process.exit(1) follow-up in server.ts was independently reviewed and typechecked after those runs; no actual child-process timeout certification is claimed.",
+    "files": [
+      {
+        "path": "apps/realtime/src/application.ts",
+        "sha256": "296643d6426255f60d1d6212dfc614b8608ccd9fac38f2bf039c0c0f22da47d6"
+      },
+      {
+        "path": "apps/realtime/src/server.ts",
+        "sha256": "33c2f646039fa82edaf391ac2c082acd362f52aa5043678ebbbdc08574924b21"
+      },
+      {
+        "path": "scripts/verification/realtime-restart-fixture.ts",
+        "sha256": "f617f2f4f80e24ec45069c0ee822bacfe59a296f25c52fe4316a471c2a8db2b0"
+      },
+      {
+        "path": "scripts/verification/realtime-restart-fixture.test.ts",
+        "sha256": "40cac431620810cf39c375915c16111f77391a1eb269346463798f0a72421945"
+      },
+      {
+        "path": "docs/realtime-recovery.md",
+        "sha256": "85178e413ecce392d0a62fa50d8d6219bf2521e441e4f1f779ec465839ad4303"
+      },
+      {
+        "path": "e2e/realtime-access.spec.ts",
+        "sha256": "2674911bf50ee8afb6b89061b39ee5f67009bdfb7144a4e30b4a239295872376"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "sha256": "c1113d469e0621fe638e967ffe84574476c9f8967b18089c26314730a26a8e08"
+      }
+    ]
+  },
+  "postgres": {
+    "profile": "actual PostgreSQL; unique disposable schemas; actual loopback HTTP and WebSocket",
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 19356.703067,
+    "cases": [
+      {
+        "name": "actual realtime restart reloads a persisted PostgreSQL document and rejects current revoked membership",
+        "status": "passed",
+        "durationMs": 1050.078164
+      },
+      {
+        "name": "realtime shutdown drains before-initialize before closing transports without a false save receipt",
+        "status": "passed",
+        "durationMs": 547.098353
+      },
+      {
+        "name": "realtime shutdown drains committed-initialize-response-lost before closing transports without a false save receipt",
+        "status": "passed",
+        "durationMs": 491.566359
+      },
+      {
+        "name": "realtime shutdown drains failed-initialize before closing transports without a false save receipt",
+        "status": "passed",
+        "durationMs": 493.986489
+      },
+      {
+        "name": "realtime shutdown drains pending-installation-check before closing transports without a false save receipt",
+        "status": "passed",
+        "durationMs": 437.27203
+      },
+      {
+        "name": "realtime shutdown drains installation-check-timeout before closing transports without a false save receipt",
+        "status": "passed",
+        "durationMs": 15451.273073
+      }
+    ],
+    "command": "COFORM_REALTIME_RESTART_TEST_DATABASE_URL=\"$COFORM_TEST_DATABASE_URL\" node --import tsx --test scripts/verification/realtime-restart-fixture.test.ts",
+    "logSha256": "1bbee554ecd02de37f2c5b667a7e247fbe56f1ff078eb67a03dba0d7e2b4ef59"
+  },
+  "existingRealtimeProtocol": {
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "report": "artifacts/realtime-shutdown-browser-report.json",
+    "reportSha256": "8b1b4ffa3907bd7a7badb90221acb2243547b7fcb69d846ad217a28bebc953f3",
+    "command": "pnpm exec playwright test e2e/realtime-access.spec.ts --reporter=list,json --output=test-results/realtime-shutdown"
+  },
+  "typechecks": [
+    "pnpm --filter @coform/realtime typecheck",
+    "pnpm exec tsc --project scripts/tsconfig.release.json"
+  ],
+  "limits": [
+    "Synthetic sessions; no provider or external account calls.",
+    "No installed service/data mutation; actual installed image conformance is separate.",
+    "Loopback WebSocket; TLS proxy evidence is separate.",
+    "No independent operator or stakeholder acceptance."
+  ]
+}
