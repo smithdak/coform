@@ -11,9 +11,14 @@ const databaseUrl = process.env['TEST_DATABASE_URL'] ?? (password ? `postgres://
 if (!databaseUrl) throw new Error('Set TEST_DATABASE_URL to an isolated PostgreSQL database, or run pnpm setup:local and pnpm infra:up.');
 // Test schemas share PostgreSQL advisory-lock IDs; serialize files to avoid artificial cross-suite contention.
 // Individual tests still exercise their concurrent commands and transactions.
-const child = spawn('pnpm', ['--filter', '@coform/api', 'exec', 'vitest', 'run', '--fileParallelism=false', '--testTimeout=15000'], {
-  stdio: 'inherit', shell: false,
-  env: { ...process.env, TEST_DATABASE_URL: databaseUrl },
-});
-child.once('error', (error) => { console.error(error.message); process.exitCode = 1; });
-child.once('exit', (code) => { process.exitCode = code ?? 1; });
+for (const packageName of ['@coform/persistence', '@coform/api']) {
+  const code = await new Promise<number>((resolve) => {
+    const child = spawn('pnpm', ['--filter', packageName, 'exec', 'vitest', 'run', '--fileParallelism=false', '--testTimeout=15000'], {
+      stdio: 'inherit', shell: false,
+      env: { ...process.env, TEST_DATABASE_URL: databaseUrl },
+    });
+    child.once('error', (error) => { console.error(error.message); resolve(1); });
+    child.once('exit', (exitCode) => resolve(exitCode ?? 1));
+  });
+  if (code !== 0) { process.exitCode = code; break; }
+}

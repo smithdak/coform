@@ -13,13 +13,14 @@ starting a replacement installation.
 
 ## Fresh installation
 
-`pnpm setup:local` provisions and retains this authority for the development
-profile. Its default location is `~/.local/state/coform/<checkout-path-hash>/control`,
+`pnpm setup:team` provisions and retains this authority for a fresh private team
+using [OIDC setup](team-onboarding.md). `pnpm setup:local` does so for the separate
+seeded development profile. The default location is `~/.local/state/coform/<checkout-path-hash>/control`,
 outside the checkout and application data. Set
 `COFORM_INSTALLATION_CONTROL_DIRECTORY` when running setup to select another
 canonical absolute location. Existing credentials, dispatcher identity, and
-configured lifecycle identities are preserved on repeat setup. A seed-free
-private-team setup command using this helper and OIDC remains a separate release task.
+configured lifecycle identities are preserved on repeat setup. Repeating private
+team setup validates the retained binding; it never revives a retired generation.
 
 Compose mounts the control directory read-only at the same absolute path in the
 API, realtime, runner, and workflow containers. It refuses to create a missing
@@ -149,12 +150,14 @@ PostgreSQL schemas when `TEST_DATABASE_URL` is set, including a stream retired
 during an awaited authorization read. Normal worker regression suites exercise
 their existing durable cancellation and no-repeat behavior.
 
-These checks prove the lifecycle boundary. Remaining work is the complete offline
-activation command, conservative
-restored-authority review, dispatch fencing, credential rotation, an actual
-PostgreSQL/Temporal replacement rehearsal, interrupted activation, and independent
-operator acceptance. No installed service or application data was restored by
-these tests.
+These checks prove the lifecycle boundary. Current security/accounting
+reconciliation, generation-specific dispatch and actual PostgreSQL/Temporal
+replacement preparation have separate evidence in [recovery activation](recovery-activation.md).
+The complete offline activation command, configuration publication, full
+interruption matrix and independent operator acceptance remain unfinished. No
+installed service or application data was restored by these tests. The
+[schema upgrade rehearsal](supported-upgrade.md) covers transaction rollback and
+interrupted migration startup separately from restored-generation activation.
 
 After upgrading an existing configuration, restart every old service with the
 new binding before relying on lifecycle fencing. Editing environment files does

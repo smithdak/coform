@@ -15,6 +15,20 @@ export interface Database extends SqlConnection {
   kind: 'postgres' | 'pglite';
 }
 
+// Versions are an append-only prefix. Starting an older binary must not silently
+// reopen a database migrated by a newer release.
+const migrationFiles = ['0001_foundation.sql', '0002_document_state.sql', '0003_dispatcher.sql', '0004_identity.sql'] as const;
+export const supportedDatabaseSchemaVersion = migrationFiles.length;
+
+function assertMigrationHistory(versions: number[]): void {
+  if (versions.some((version) => version > supportedDatabaseSchemaVersion)) {
+    throw new Error(`Database schema is newer than this release supports (maximum ${supportedDatabaseSchemaVersion}); use the matching release or the verified restore procedure.`);
+  }
+  if (versions.some((version, index) => version !== index + 1)) {
+    throw new Error('Database migration history is incomplete or invalid; preserve the database for operator recovery.');
+  }
+}
+
 /** Both adapters execute the same PostgreSQL migrations and parameterized queries. */
 export async function createDatabase(options: { url?: string; directory?: string; schema?: string } = {}): Promise<Database> {
   let database: Database;
@@ -32,7 +46,6 @@ export async function createDatabase(options: { url?: string; directory?: string
       } },
       ...(options.schema ? { connection: { search_path: options.schema } } : {}),
     });
-    if (options.schema) await sql.unsafe(`CREATE SCHEMA IF NOT EXISTS "${options.schema}"`);
     const connection = (executor: Pick<typeof sql, 'unsafe'>): SqlConnection => ({
       async query<T extends Row>(statement: string, parameters: unknown[] = []) {
         return await executor.unsafe(statement, parameters as never[]) as unknown as T[];
@@ -59,16 +72,32 @@ export async function createDatabase(options: { url?: string; directory?: string
       close: () => client.close(),
     };
   }
-  const migrations = await Promise.all(['0001_foundation.sql', '0002_document_state.sql', '0003_dispatcher.sql', '0004_identity.sql'].map((name) => readFile(new URL(`../migrations/${name}`, import.meta.url), 'utf8')));
-  await database.transaction(async (transaction) => {
-    // Serialize startup/migrations across application instances.
-    await transaction.query('SELECT pg_advisory_xact_lock(782813)');
-    // Migrations intentionally contain no dollar-quoted procedure bodies.
-    for (const statement of migrations.join('\n').split(';').filter((part) => part.trim())) {
-      await transaction.query(statement);
-    }
-  });
-  return database;
+  try {
+    if (options.url && options.schema) await database.query(`CREATE SCHEMA IF NOT EXISTS "${options.schema}"`);
+    const migrations = await Promise.all(migrationFiles.map((name) => readFile(new URL(`../migrations/${name}`, import.meta.url), 'utf8')));
+    await database.transaction(async (transaction) => {
+      // Read history only after serializing startup across application instances.
+      await transaction.query('SELECT pg_advisory_xact_lock(782813)');
+      const [existing] = await transaction.query<{ present: boolean }>("SELECT to_regclass('schema_migrations') IS NOT NULL AS present");
+      const versions = existing?.present
+        ? (await transaction.query<{ version: number }>('SELECT version FROM schema_migrations ORDER BY version')).map((row) => row.version)
+        : [];
+      assertMigrationHistory(versions);
+      // Every pending migration and its ledger entry commit together. Migrations
+      // intentionally contain no dollar-quoted procedure bodies.
+      for (const migration of migrations.slice(versions.length)) {
+        for (const statement of migration.split(';').filter((part) => part.trim())) await transaction.query(statement);
+      }
+      const resultingVersions = (await transaction.query<{ version: number }>('SELECT version FROM schema_migrations ORDER BY version')).map((row) => row.version);
+      assertMigrationHistory(resultingVersions);
+      if (resultingVersions.length !== supportedDatabaseSchemaVersion) throw new Error('Database migration did not record the expected schema version.');
+    });
+    return database;
+  } catch (error) {
+    // A failed startup has no caller to own the pool or embedded database handle.
+    await database.close().catch(() => undefined);
+    throw error;
+  }
 }
 
 export interface StoredEntity extends Row {

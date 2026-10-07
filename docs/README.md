@@ -51,6 +51,7 @@
 | [Native sessions](native-harness.md) | Registering repositories, connecting subscriptions, approvals, sharing, and recovery |
 | [Execution allowance](execution-limits.md) | Inspecting shared runtime, attempt, and monetary limits without resetting usage |
 | [Durable dispatcher](local-dispatcher.md) | Stable consumer identities, coordinated upgrades, and isolated recovery checks |
+| [Supported schema upgrades](supported-upgrade.md) | Forward migration, rollback on failure, interrupted startup rehearsal, and installed-upgrade limits |
 
 ### Collaborate and review work
 
