@@ -415,6 +415,8 @@ test('provider admission requires a monetary limit, preserves configured reserva
   expect((await internal(`/jobs/${job.id}/provider-usage`, { ...fence(job), usage: { ...usage, outputTokens: 46 } })).status).toBe(409);
   await json(await internal(`/jobs/${job.id}/blocked`, { ...fence(job), summary: 'Synthetic provider response was interrupted; actual cost is unknown.' }));
   expect(await getEntity(database, 'budget-reservation', job.budgetReservationId)).toMatchObject({ moneyStatus: 'unknown', status: 'uncertain', costMinor: 50 });
+  const report = await json<{ provider: { attempts: number; inputTokens: number; outputTokens: number; unknownChargeAttempts: number } }>(await request('/engagements/eng-northstar/report'));
+  expect(report.provider).toMatchObject({ attempts: 1, inputTokens: 123, outputTokens: 45, unknownChargeAttempts: 1 });
   const budget = (await listEntities<Budget>(database, 'execution-budget', scope.engagementId))[0]!;
   expect(budget).toMatchObject({ reservedMinor: 50, unknownUsage: true });
   const other = await newWork();

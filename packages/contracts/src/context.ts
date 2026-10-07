@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DelegationBindingSchema } from './delegation-refs.js';
 import { PrerequisiteAcceptanceBindingRefSchema } from './planning-refs.js';
 import { ActorRefSchema, DigestSchema, IdSchema, RevisionSchema, ScopeSchema, TimestampSchema } from './core.js';
 import { DocumentProfileSchema } from './disciplines.js';
@@ -18,6 +19,7 @@ export type ContextSource = z.infer<typeof ContextSourceSchema>;
 /** A pinned input manifest, assembled by the application after scope/audience checks. */
 export const ContextManifestSchema = z.strictObject({
   prerequisiteBinding: PrerequisiteAcceptanceBindingRefSchema.optional(),
+  delegationBinding: DelegationBindingSchema.optional(),
   id: IdSchema,
   scope: ScopeSchema,
   runId: IdSchema,

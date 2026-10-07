@@ -157,3 +157,8 @@
   .overview-readiness-list > div { align-items: flex-start; flex-direction: column; gap: 8px; }
   .overview-readiness-list dd { padding-left: 28px; text-align: left; }
 }
+
+.overview-report { border: 1px solid var(--line); border-radius: 14px; margin: 24px 0; background: var(--surface); }
+.overview-report > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; cursor: pointer; list-style: none; }
+.overview-report > summary strong,.overview-report > summary span span { display: block; }
+.overview-report > summary span span { margin-top: 5px; font-size: 12px; color: var(--muted); }

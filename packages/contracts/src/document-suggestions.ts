@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DelegationBindingSchema } from './delegation-refs.js';
 import { PrerequisiteAcceptanceBindingRefSchema, samePrerequisiteBinding } from './planning-refs.js';
 import { ActorRefSchema, DigestSchema, IdSchema, RevisionSchema, ScopeSchema, TimestampSchema } from './core.js';
 import { ContextBundleSchema } from './context.js';
@@ -56,6 +57,7 @@ export type DocumentSuggestionTarget = z.infer<typeof DocumentSuggestionTargetSc
 
 /** Actual document-run records; additive fields remain absent on legacy preparation records. */
 export const DocumentRunSchema = z.strictObject({
+  delegationBinding: DelegationBindingSchema.optional(),
   prerequisiteBinding: PrerequisiteAcceptanceBindingRefSchema.optional(),
   id: IdSchema, scope: ScopeSchema, workItemId: IdSchema, workRevision: RevisionSchema, actor: ActorRefSchema,
   fencingGeneration: z.number().int().positive(), grantId: IdSchema,

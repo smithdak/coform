@@ -4,6 +4,7 @@ import { ConversationOriginSchema } from './collaboration.js';
 import { BusinessBindingSchema } from './requirements.js';
 import { DependencyPlanBindingSchema, PrerequisiteAcceptanceBindingRefSchema } from './planning-refs.js';
 import { DocumentProfileSchema } from './disciplines.js';
+import { DelegationBindingSchema } from './delegation-refs.js';
 
 export const WorkStatusSchema = z.enum([
   'proposed', 'ready', 'running', 'verifying', 'waiting-for-decision',
@@ -19,6 +20,7 @@ export const DocumentTaskSchema = z.discriminatedUnion('kind', [
 export type DocumentTask = z.infer<typeof DocumentTaskSchema>;
 
 export const WorkItemSchema = z.strictObject({
+  delegationBinding: DelegationBindingSchema.optional(),
   id: IdSchema,
   revision: RevisionSchema,
   scope: ScopeSchema,
@@ -48,6 +50,7 @@ export const WorkItemSchema = z.strictObject({
 export type WorkItem = z.infer<typeof WorkItemSchema>;
 
 export const WorkSpecSchema = z.strictObject({
+  delegationBinding: DelegationBindingSchema.optional(),
   id: IdSchema,
   revision: RevisionSchema,
   scope: ScopeSchema,

@@ -9,8 +9,8 @@ import {
   HarnessWorkUpdateSchema, ArtifactVersionSchema, ContextBundleSchema, DecisionSchema, EvidenceSchema, MessageRevisionSchema,
   SharedDocumentSchema, WorkItemSchema, WorkStatusSchema, RequirementVersionSchema, RequirementAcceptanceSchema, BusinessBindingSchema, ScopeSchema,
   DocumentSuggestionCheckpointSchema, DocumentSuggestionTargetSchema,
-  PrerequisiteAcceptanceBindingRefSchema, DigestSchema,
-  requirementMediaType, requirementPayload, businessBindingPayload, validateDesignArtifact,
+  PrerequisiteAcceptanceBindingRefSchema, DigestSchema, EffortEntrySchema, EffortRevisionSchema,
+  requirementMediaType, requirementPayload, businessBindingPayload, validateDesignArtifact, sameDelegationBinding,
   type HarnessWorkUpdate, type Actor, type ActorRef, type ArtifactVersion, type Channel, type Decision, type Evidence,
   type EngineeringConfiguration, type ContextBundle, type ContextSource, type Membership, type MessageRevision, type Scope, type SharedDocument, type WorkItem,
   type RequirementVersion, type RequirementAcceptance, type BusinessBinding,
@@ -23,6 +23,7 @@ import { seed } from './seed.js';
 import { contextDigestMatches, draftHtml, materializeContext } from './context.js';
 import { DeliveryApiError, registerDeliveryRoutes } from './delivery.js';
 import { EngineeringApiError, registerEngineeringRoutes } from './engineering.js';
+import { DelegationApiError, registerDelegationRoutes } from './delegation.js';
 import { RequirementApiError, registerRequirementRoutes } from './requirements.js';
 import { createExecutionBudgets, type ExecutionLimits } from './budgets.js';
 import { registerDocumentStateRoutes } from './document-state.js';
@@ -38,6 +39,7 @@ import { CanonicalDocumentError } from '@coform/document-sync/canonical';
 import { DeliveryError, DeliveryJobSchema, type DeliveryConfiguration } from '@coform/delivery';
 import { AuthenticationError, registerAuthentication, publicAuthenticationPath, onboardingState, type OidcConfiguration, type OidcFetch } from './auth.js';
 import { registerParticipation } from './participation.js';
+import { registerReporting, ReportingError } from './reporting.js';
 import { entitySnapshotReader } from './snapshot.js';
 import { assertDisciplinePublication } from './discipline-artifacts.js';
 import { clientWorkspaceProjection } from './client-visibility.js';
@@ -175,13 +177,14 @@ export async function createApp(options: AppOptions) {
     if (work.origin) await channel(sql, work.origin.channelId, actor, write);
     return work;
   }
-  async function authorizeWorkSnapshot(sql: SqlConnection, sourceWork: WorkItem, actor: ActorRef, write = false): Promise<void> {
-    const current = await entity<WorkItem>(sql, 'work', sourceWork.id, actor, write);
+  async function authorizeWorkSnapshot(sql: SqlConnection, sourceWork: WorkItem, actor: ActorRef, write = false, ancestry: ReadonlySet<string> = new Set(), verified: Set<string> = new Set()): Promise<void> {
+    const current = await entity<WorkItem>(sql, 'work', sourceWork.id, actor, write, false, ancestry, verified);
     assertScope(sourceWork.scope, current.scope);
+    if (sourceWork.delegationBinding) await delegation.authorizeBinding(sql, sourceWork.scope, sourceWork.delegationBinding, sourceWork.id, actor, new Set([...ancestry, `work:${sourceWork.id}`]), verified);
     if (sourceWork.origin) await channel(sql, sourceWork.origin.channelId, actor, write);
-    for (const artifactId of sourceWork.inputArtifactIds ?? []) await entity(sql, 'artifact', artifactId, actor);
-    await prerequisites.workSources(sql, sourceWork, actor, new Set(), new Set());
-    if (sourceWork.businessBinding) await requirements.assertBusinessBinding(sql, sourceWork.scope, sourceWork.businessBinding, actor);
+    for (const artifactId of sourceWork.inputArtifactIds ?? []) await entity(sql, 'artifact', artifactId, actor, false, false, ancestry, verified);
+    await prerequisites.workSources(sql, sourceWork, actor, ancestry, verified);
+    if (sourceWork.businessBinding) await requirements.assertBusinessBinding(sql, sourceWork.scope, sourceWork.businessBinding, actor, ancestry, verified);
   }
   async function assertCapturedWork(sql: SqlConnection, work: WorkItem, actor: ActorRef): Promise<void> {
     if (!work.prerequisiteBinding) return;
@@ -202,8 +205,11 @@ export async function createApp(options: AppOptions) {
     if (verified.has(check)) return result;
     const permission = await membership(sql, actor, result.scope, write);
     if (permission.role === 'guest' && !['engagement', 'channel', 'message'].includes(kind)) throw new HttpError(403, 'ACCESS_DENIED', 'Client guests can only access their client review channels.');
+    if (kind === 'effort') await reporting.authorizeEffort(sql, EffortEntrySchema.parse(result), actor, write);
+    if (kind === 'effort-revision') await reporting.authorizeRevision(sql, EffortRevisionSchema.parse(result), actor);
     if (kind === 'work') {
       const work = result as unknown as WorkItem;
+      if (work.delegationBinding) await delegation.authorizeBinding(sql, work.scope, work.delegationBinding, work.id, actor, trail, verified);
       if (work.origin) await channel(sql, work.origin.channelId, actor, write);
       for (const inputId of work.inputArtifactIds ?? []) await entity(sql, 'artifact', inputId, actor, false, false, trail, verified);
       await prerequisites.workSources(sql, work, actor, trail, verified);
@@ -214,6 +220,13 @@ export async function createApp(options: AppOptions) {
       assertScope(update.scope, source.scope);
       if (source.id !== update.workItemId) throw new HttpError(403, 'ACCESS_DENIED', 'The shared update no longer matches its original task.');
       await authorizeWorkSnapshot(sql, source, actor, write);
+    }
+    if (kind === 'artifact') {
+      const artifact = result as unknown as ArtifactVersion;
+      if (artifact.delegationBinding) {
+        if (!artifact.workItemId) throw new HttpError(503, 'DELEGATION_INTEGRITY', 'Delegated output requires its original child work identity.');
+        await delegation.authorizeBinding(sql, artifact.scope, artifact.delegationBinding, artifact.workItemId, actor, trail, verified);
+      }
     }
     const retainedBinding = (result as unknown as { businessBinding?: BusinessBinding }).businessBinding;
     if (retainedBinding) for (const selected of BusinessBindingSchema.parse(retainedBinding).requirements) {
@@ -384,6 +397,7 @@ export async function createApp(options: AppOptions) {
     const bundle = ContextBundleSchema.parse(await getEntity(sql, 'context-bundle', id));
     assertScope(scope, bundle.scope);
     if (!contextDigestMatches(bundle)) throw new HttpError(503, 'CONTEXT_INTEGRITY_FAILURE', 'The retained artifact context failed its digest check.');
+    if (bundle.delegationBinding) await delegation.authorizeBinding(sql, bundle.scope, bundle.delegationBinding, bundle.workItemId, actor, trail, verified);
     if (bundle.prerequisiteBinding) {
       const binding = await prerequisites.rawBinding(sql, scope, bundle.prerequisiteBinding);
       if (binding.selection.work.id !== bundle.workItemId) throw new HttpError(503, 'DEPENDENCY_INTEGRITY_FAILURE', 'The context belongs to another prerequisite work container.');
@@ -443,6 +457,7 @@ export async function createApp(options: AppOptions) {
         }
         if (actor.kind !== 'service' && receipt.result && typeof receipt.result === 'object') {
           const retained = receipt.result as Record<string, unknown>;
+          if (context.req.path.includes('/effort') && retained['entry'] && typeof retained['entry'] === 'object' && 'id' in retained['entry'] && typeof retained['entry'].id === 'string') await entity(sql, 'effort', retained['entry'].id, actor);
           if (retained['channel'] && typeof retained['channel'] === 'object' && 'id' in retained['channel'] && typeof retained['channel'].id === 'string') await channel(sql, retained['channel'].id, actor);
           if (retained['proposal']) await proposals.authorizeReceipt(sql, retained, actor);
           if (retained['target']) {
@@ -494,7 +509,7 @@ export async function createApp(options: AppOptions) {
       return true;
     } catch (error) {
       if (error instanceof SourceIngestionError) return false;
-      if ((error instanceof HttpError && [403, 404].includes(error.status)) || ((error instanceof DocumentProposalApiError || error instanceof DocumentSuggestionApiError || error instanceof DependencyPlanApiError) && [403, 404].includes(error.status)) || (error instanceof DomainError && ['ACCESS_DENIED', 'AUDIENCE_MISMATCH'].includes(error.code))) return false;
+      if (((error instanceof HttpError || error instanceof ReportingError) && [403, 404].includes(error.status)) || ((error instanceof DocumentProposalApiError || error instanceof DocumentSuggestionApiError || error instanceof DependencyPlanApiError) && [403, 404].includes(error.status)) || (error instanceof DomainError && ['ACCESS_DENIED', 'AUDIENCE_MISMATCH'].includes(error.code))) return false;
       throw error;
     }
   }
@@ -541,6 +556,7 @@ export async function createApp(options: AppOptions) {
     const kind = String(event['type']).split('.')[0]!;
     if (kind === 'dependency-plan') return visible(sql, actor, 'dependency-plan', String(event['aggregateId']));
     if (kind === 'budget') return visible(sql, actor, 'execution-budget', String(event['aggregateId']));
+    if (kind === 'effort') return visible(sql, actor, 'effort', String(event['aggregateId']));
     if (kind === 'engineering') return visible(sql, actor, 'engineering-job', String(event['aggregateId']));
     if (kind === 'delivery') return visible(sql, actor, 'delivery-job', String(event['aggregateId']));
     if (kind === 'requirement') return visible(sql, actor, 'requirement-version', String(event['aggregateId']));
@@ -554,6 +570,7 @@ export async function createApp(options: AppOptions) {
   }
 
   app.onError((error, context) => {
+    if (error instanceof ReportingError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof SourceIngestionError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof AuthenticationError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof HarnessApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
@@ -567,6 +584,7 @@ export async function createApp(options: AppOptions) {
     if (error instanceof HttpError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof RequirementApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof EngineeringApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
+    if (error instanceof DelegationApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof DeliveryApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof DeliveryError) return context.json({ error: { code: error.code, message: error.message } }, 409);
     if (error instanceof z.ZodError) return context.json({ error: { code: 'VALIDATION_ERROR', message: 'Request validation failed.', issues: error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })) } }, 400);
@@ -792,6 +810,7 @@ export async function createApp(options: AppOptions) {
       let current = await entity<WorkItem>(sql, 'work', original.id, actor, true, true);
       assertRevision(current.revision, input.expectedRevision);
       let workItem: WorkItem;
+      await delegation.fenceParent(sql, current, actor, 'The human changed parent ownership or status; descendant execution authority was revoked.');
       if (input.assigneeId) {
         const assignee = await getEntity<Actor>(sql, 'actor', input.assigneeId);
         if (!assignee) throw new HttpError(422, 'INVALID_ASSIGNEE', 'This assignee does not exist.');
@@ -813,6 +832,7 @@ export async function createApp(options: AppOptions) {
           await prerequisites.current(sql, current, prerequisiteBinding, actor);
         }
         if (input.status === 'ready') {
+          await delegation.current(sql, current, actor);
           if (current.documentTask?.kind === 'suggest-document') throw new HttpError(409, 'FRESH_SUGGESTION_REQUIRED', 'Select saved text and ask the assigned agent to create a fresh suggestion request. The previous selection cannot be restarted.');
           await authorizedInputs(sql, current);
           for (const dependencyId of current.dependencyIds) {
@@ -919,7 +939,7 @@ export async function createApp(options: AppOptions) {
     }
     for (const artifact of artifacts) sources.push({ kind: 'artifact', id: artifact.id, revision: artifact.sourceRevision, digest: artifact.digest, mediaType: artifact.mediaType, body: artifact.body });
     if (sources.length > 13) throw new HttpError(409, 'CONTEXT_LIMIT', 'The complete business conditions, their sources, and selected inputs exceed the supported context reference limit.');
-    const bundle = materializeContext({ id: randomUUID(), scope: work.scope, runId: run.id, workItemId: work.id, workRevision: work.revision, actor: run.actor, issuedBy: work.accountableOwner, objective: work.objective, ...(work.documentProfile ? { documentProfile: work.documentProfile } : {}), sources, ...(work.prerequisiteBinding ? { prerequisiteBinding: work.prerequisiteBinding } : {}), createdAt: now() }, reservedCharacters);
+    const bundle = materializeContext({ id: randomUUID(), scope: work.scope, runId: run.id, workItemId: work.id, workRevision: work.revision, actor: run.actor, issuedBy: work.accountableOwner, objective: work.objective, ...(work.documentProfile ? { documentProfile: work.documentProfile } : {}), sources, ...(work.prerequisiteBinding ? { prerequisiteBinding: work.prerequisiteBinding } : {}), ...(work.delegationBinding ? { delegationBinding: work.delegationBinding } : {}), createdAt: now() }, reservedCharacters);
     assertRequirementContext(work, bundle, required);
     return bundle;
   }
@@ -929,6 +949,8 @@ export async function createApp(options: AppOptions) {
     assertScope(run.scope, bundle.scope);
     if (!contextDigestMatches(bundle) || bundle.digest !== run.contextBundleDigest || bundle.id !== run.contextBundleId || bundle.runId !== run.id || bundle.workItemId !== run.workItemId || bundle.workRevision !== run.workRevision || bundle.actor.id !== run.actor.id || bundle.actor.kind !== run.actor.kind) throw new HttpError(503, 'CONTEXT_INTEGRITY_FAILURE', 'The recorded execution inputs did not pass their integrity check.');
     if (!prerequisites.same(run.prerequisiteBinding, bundle.prerequisiteBinding)) throw new HttpError(503, 'DEPENDENCY_INTEGRITY_FAILURE', 'The run and its immutable context have different prerequisite receipts.');
+    if (!sameDelegationBinding(run.delegationBinding, bundle.delegationBinding)) throw new HttpError(503, 'DELEGATION_INTEGRITY', 'The run and context have different delegation receipts.');
+    if (bundle.delegationBinding) await delegation.authorizeBinding(sql, bundle.scope, bundle.delegationBinding, bundle.workItemId, run.actor);
     if (run.prerequisiteBinding) await prerequisites.retained(sql, run.scope, run.prerequisiteBinding, run.actor);
     if (run.businessBinding) {
       const records = await requirements.recordsFor(sql, run.scope, run.businessBinding, run.actor);
@@ -994,7 +1016,7 @@ export async function createApp(options: AppOptions) {
       assertDisciplinePublication(work, input, publicationInputs.map(artifact => ({ kind: 'artifact', id: artifact.id, revision: artifact.sourceRevision, digest: artifact.digest })));
       try { validateDesignArtifact(input.body, input.mediaType); }
       catch { throw new HttpError(400, 'INVALID_DESIGN_PROTOTYPE', 'The design prototype must match supported schema version 1 and its bounded local actions.'); }
-      const artifact = await persistArtifact(ArtifactVersionSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, revision: work.revision, digest: hash(input.body), body: input.body, mediaType: input.mediaType, publicationSources: publicationInputs.map(source => ({ artifactVersionId: source.id, revision: source.sourceRevision, digest: source.digest })), createdBy: ref(actor), contributors: [ref(actor)], attributionComplete: true, createdAt: now(), audience: await artifactAudience(sql, work.scope, work), sourceRevision: work.revision, durable: true, ...(work.prerequisiteBinding ? { prerequisiteBinding: work.prerequisiteBinding } : {}) }));
+      const artifact = await persistArtifact(ArtifactVersionSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, revision: work.revision, digest: hash(input.body), body: input.body, mediaType: input.mediaType, publicationSources: publicationInputs.map(source => ({ artifactVersionId: source.id, revision: source.sourceRevision, digest: source.digest })), ...(work.delegationBinding ? { delegationBinding: work.delegationBinding } : {}), createdBy: ref(actor), contributors: [ref(actor)], attributionComplete: true, createdAt: now(), audience: await artifactAudience(sql, work.scope, work), sourceRevision: work.revision, durable: true, ...(work.prerequisiteBinding ? { prerequisiteBinding: work.prerequisiteBinding } : {}) }));
       await putEntity(sql, 'artifact', artifact, true);
       const workItem: WorkItem = { ...work, revision: work.revision + 1, artifactVersionId: artifact.id, customerAcceptance: 'pending', status: 'verifying', updatedAt: now() };
       await fenceRuns(sql, work, 'Candidate replaced by a human artifact.');
@@ -1172,6 +1194,7 @@ export async function createApp(options: AppOptions) {
       const current = (await getEntity<WorkItem>(sql, 'work', original.id, true))!;
       assertRevision(current.revision, input.expectedRevision);
       if (current.executionKind === 'engineering' || current.assignee.kind !== 'agent' || current.status !== 'ready') throw new HttpError(409, 'NOT_EXECUTABLE', 'Only ready work assigned to an agent can start.');
+      await delegation.current(sql, current, current.assignee);
       await prerequisites.current(sql, current, current.prerequisiteBinding, current.assignee);
       const suggestionTarget = await suggestions.admission(sql, current);
       await membership(sql, current.assignee, current.scope, true);
@@ -1179,10 +1202,12 @@ export async function createApp(options: AppOptions) {
       const prior = (await listEntities<Run>(sql, 'run', current.scope.engagementId)).filter((run) => run.workItemId === current.id);
       if (prior.some((run) => run.status === 'running' && new Date(run.leaseExpiresAt).getTime() > Date.now())) throw new HttpError(409, 'RUN_ACTIVE', 'This work already has an active execution.');
       const generation = Math.max(0, ...prior.map((run) => run.fencingGeneration)) + 1;
-      const grant: Grant = { id: randomUUID(), scope: current.scope, actor: current.assignee, operations: [suggestionTarget ? 'document.propose' : 'prepare-document'], targetIds: suggestionTarget ? [current.id, suggestionTarget.documentId, suggestionTarget.id] : [current.id], generation, expiresAt: new Date(Date.now() + 10 * 60_000).toISOString() };
+      let grant: Grant = { id: randomUUID(), scope: current.scope, actor: current.assignee, operations: [suggestionTarget ? 'document.propose' : 'prepare-document'], targetIds: suggestionTarget ? [current.id, suggestionTarget.documentId, suggestionTarget.id] : [current.id], generation, expiresAt: new Date(Date.now() + 10 * 60_000).toISOString() };
       const run: Run = { id: randomUUID(), scope: current.scope, workItemId: current.id, workRevision: current.revision, actor: current.assignee, ...(current.documentTask ? { documentTask: current.documentTask } : {}), businessBinding: await requirements.currentBusinessBinding(sql, current), ...(current.prerequisiteBinding ? { prerequisiteBinding: current.prerequisiteBinding } : {}), fencingGeneration: generation, grantId: grant.id, status: 'running', summary: suggestionTarget ? 'Preparing a suggestion for the captured document selection.' : 'Preparing an attributed draft within the assigned work scope.', createdAt: now(), updatedAt: now(), leaseExpiresAt: new Date(Date.now() + 60_000).toISOString() };
-      const reservation = await budgets.admit(sql, { scope: current.scope, workItemId: current.id, executionId: run.id, executionKind: 'document', fencingGeneration: generation });
+      if (current.delegationBinding) run.delegationBinding = current.delegationBinding;
+      const reservation = await budgets.admit(sql, { scope: current.scope, workItemId: current.id, executionId: run.id, executionKind: 'document', fencingGeneration: generation, ...(current.delegationBinding ? { parentAllocationId: current.delegationBinding.allocationId } : {}) });
       run.budgetReservationId = reservation.id; run.attemptId = reservation.attemptId;
+      grant = await delegation.admit(sql, current, run, reservation, grant);
       const bundle = await contextForRun(sql, run, current, suggestionTarget ? suggestions.reservedCharacters(suggestionTarget) : 0);
       run.contextBundleId = bundle.id;
       run.contextBundleDigest = bundle.digest;
@@ -1194,6 +1219,9 @@ export async function createApp(options: AppOptions) {
       await putEntity(sql, 'work', work);
       await appendEvent(sql, { type: 'run.started', scope: current.scope, aggregateId: run.id, payload: { run, workItem: work } });
       return { run, work, reservation };
+    }, async sql => {
+      const work = await getEntity<WorkItem>(sql, 'work', original.id);
+      if (work?.delegationBinding) await delegation.current(sql, work, work.assignee);
     }), 201);
   });
   app.post('/api/internal/runs/:id/dispatch', async (context) => {
@@ -1207,6 +1235,7 @@ export async function createApp(options: AppOptions) {
       if (current.status !== 'running' || current.fencingGeneration !== input.fencingGeneration || !grant || grant.revokedAt || grant.generation !== input.fencingGeneration || Date.parse(grant.expiresAt) <= Date.now() || Date.parse(current.leaseExpiresAt) <= Date.now()) throw new HttpError(409, 'STALE_FENCE', 'This execution no longer has dispatch authority.');
       const work = await entity<WorkItem>(sql, 'work', current.workItemId, current.actor, true, true);
       if (work.assignee.id !== current.actor.id || work.status !== 'running') throw new HttpError(409, 'STALE_FENCE', 'This work no longer authorizes this execution.');
+      await delegation.execution(sql, current, work, grant);
       await assertRunBusiness(sql, current, work);
       await authorizedInputs(sql, work);
       const bundle = await recordedContext(sql, current);
@@ -1243,6 +1272,7 @@ export async function createApp(options: AppOptions) {
       }
       suggestions.assertGrant(current, grant);
       if (current.fencingGeneration !== input.fencingGeneration || !grant || grant.revokedAt || grant.generation !== input.fencingGeneration || new Date(grant.expiresAt).getTime() <= Date.now() || work.assignee.id !== current.actor.id || current.status === 'cancelled') throw new HttpError(409, 'STALE_FENCE', 'This execution no longer has write authority.');
+      await delegation.execution(sql, current, work, grant);
       if (input.status === 'running' && (current.status !== 'running' || new Date(current.leaseExpiresAt).getTime() <= Date.now())) throw new HttpError(409, 'STALE_FENCE', 'The execution lease has expired or stopped.');
       if (input.status !== 'blocked') await assertRunBusiness(sql, current, work);
       await membership(sql, current.actor, work.scope, true);
@@ -1278,7 +1308,7 @@ export async function createApp(options: AppOptions) {
         if (bundle?.documentProfile !== work.documentProfile) throw new HttpError(409, 'STALE_DISCIPLINE', 'The execution profile differs from the recorded work specification.');
         assertDisciplinePublication(work, { body: input.artifact.body, mediaType: input.artifact.mediaType ?? 'text/markdown' }, bundle?.sources ?? []);
         const audience = await artifactAudience(sql, work.scope, work);
-        const contextReference = { ...(current.contextBundleId ? { contextBundleId: current.contextBundleId } : {}), ...(current.prerequisiteBinding ? { prerequisiteBinding: current.prerequisiteBinding } : {}) };
+        const contextReference = { ...(current.contextBundleId ? { contextBundleId: current.contextBundleId } : {}), ...(current.prerequisiteBinding ? { prerequisiteBinding: current.prerequisiteBinding } : {}), ...(current.delegationBinding ? { delegationBinding: current.delegationBinding } : {}) };
         artifact = await persistArtifact(ArtifactVersionSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, revision: work.revision, digest: hash(input.artifact.body), body: input.artifact.body, mediaType: input.artifact.mediaType ?? 'text/markdown', createdBy: current.actor, contributors: [current.actor], attributionComplete: true, createdAt: now(), audience, sourceRevision: work.revision, durable: true, ...contextReference }));
         await putEntity(sql, 'artifact', artifact, true);
         if (!work.documentProfile) {
@@ -1307,6 +1337,7 @@ export async function createApp(options: AppOptions) {
     if (run.documentTask?.kind === 'suggest-document') target = await suggestions.targetForRun(database, run, true);
     let bundle: ContextBundle | undefined;
     if (run.status === 'running' && work) {
+      await delegation.execution(database, run, work, grant);
       await entity(database, 'work', work.id, run.actor);
       await prerequisites.current(database, work, run.prerequisiteBinding, run.actor);
       await authorizedInputs(database, work);
@@ -1348,7 +1379,7 @@ export async function createApp(options: AppOptions) {
       await authorizedInputs(sql, work);
       const audience = await artifactAudience(sql, work.scope, work);
       assertPublishAudience(work.scope, audience, [accepted]);
-      const artifact = await persistArtifact(ArtifactVersionSchema.parse({ ...accepted, id: randomUUID(), workItemId: work.id, ...(prerequisiteBinding ? { prerequisiteBinding } : {}), audience, createdAt: now() }));
+      const artifact = await persistArtifact(ArtifactVersionSchema.parse({ ...accepted, id: randomUUID(), workItemId: work.id, ...(prerequisiteBinding ? { prerequisiteBinding } : {}), ...(work.delegationBinding ? { delegationBinding: work.delegationBinding } : {}), audience, createdAt: now() }));
       const workItem = WorkItemSchema.parse({ ...work, revision: work.revision + 1, artifactVersionId: artifact.id, status: 'verifying', customerAcceptance: 'pending', updatedAt: now() });
       await putEntity(sql, 'artifact', artifact, true);
       await putEntity(sql, 'work', workItem);
@@ -1400,12 +1431,14 @@ export async function createApp(options: AppOptions) {
   const proposals = registerDocumentProposalRoutes(app, { database, actorForSession, entity, channel, command, parse, readArtifact, prerequisites, assertBusinessBinding: requirements.assertBusinessBinding, documents: documentStates });
   const suggestions = registerDocumentSuggestionRoutes(app, { database, actorForSession, entity, command, parse, documents: documentStates, proposals, budgets, prerequisites, currentRecords: requirements.currentRecords, recordsFor: requirements.recordsFor, currentBusinessBinding: requirements.currentBusinessBinding, assertBusinessBinding: requirements.assertBusinessBinding, contextForRun });
   const engineering = registerEngineeringRoutes(app, { database, entity, command, parse, authorizedInputs, artifactAudience, persistArtifact, budgets, prerequisites, contextForRun, acceptedRequirements: (sql, work) => requirements.currentRecords(sql, work), assertBusinessBinding: requirements.assertBusinessBinding }, options.engineering);
+  const delegation = registerDelegationRoutes(app, { database, budgets, entity, membership, workContainer, authorizeWorkSnapshot, authorizedInputs, command, parse, fenceChild: fenceRuns });
   const delivery = registerDeliveryRoutes(app, { database, entity, command, parse, authorizedInputs, artifactAudience, persistArtifact, budgets, prerequisites, currentBusinessBinding: requirements.currentBusinessBinding, assertBusinessBinding: requirements.assertBusinessBinding }, options.delivery, allowedOrigins);
   registerDispatcherRoutes(app, { store: dispatchers, parse });
   const harnessApi = registerHarnessApi(app, { database, budgets, entity, membership, authorizeWorkSnapshot, assertSession: assertPublicCommandSession, command, parse }, options.harness);
   registerWorkspaceManagementRoutes(app, { database, entity, channel, membership, visible, command, parse, nativeAttention: harnessApi.attention });
   registerAgentConfiguration(app, { database, entity, channel, membership, command, parse }, options.engineering);
   const participation = registerParticipation(app, { database, budgets, channel, membership, entity, command, parse });
+  const reporting = registerReporting(app, { database, entity, channel, membership, command, parse, authorizeWorkSnapshot, authorizeContextSources, readArtifact, recordsFor: requirements.recordsFor });
 
   if (options.webDistDir) {
     app.get('/api/*', (context) => context.json({ error: { code: 'NOT_FOUND', message: 'This API endpoint does not exist.' } }, 404));

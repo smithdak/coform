@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Circle, FileText, Flag, LockKeyhole, Plus, X } from 'lucide-react';
 import type { WorkItem } from '@coform/contracts';
@@ -8,6 +8,7 @@ import { Avatar, dateTime, ErrorNotice, Loading, StatusBadge } from './component
 import './overview.css';
 
 const ExecutionAllowance = lazy(() => import('./Budget').then((module) => ({ default: module.ExecutionAllowance })));
+const EngagementReport = lazy(() => import('./EngagementReport').then(module => ({ default: module.EngagementReport })));
 
 export function ContextPanel({ data, peopleOnly, onClose, onSelectWork }: { data: EngagementData; peopleOnly: boolean; onClose: () => void; onSelectWork: (work: WorkItem) => void }) {
   const attention = data.workItems.filter((item) => ['blocked', 'waiting-for-decision', 'verifying'].includes(item.status));
@@ -24,6 +25,7 @@ export function overviewOpenTasks(workItems: WorkItem[]) {
 }
 
 export function Overview({ data, onSelectWork, onCreateWork, onViewWork }: { data: EngagementData; onSelectWork: (work: WorkItem) => void; onCreateWork: () => void; onViewWork: (status?: BoardStatusFilter) => void }) {
+  const [reportOpen, setReportOpen] = useState(false);
   const readiness = useQuery({ queryKey: ['readiness'], queryFn: () => api<Readiness>('/api/readiness'), refetchInterval: 30_000 });
   const humanCount = data.members.filter((member) => member.kind === 'human').length;
   const agentCount = data.members.filter((member) => member.kind === 'agent').length;
@@ -69,6 +71,7 @@ export function Overview({ data, onSelectWork, onCreateWork, onViewWork }: { dat
           {events.length ? <ol className="overview-event-list">{events.map((event) => <li key={event.id}><strong>{eventLabel(event.type)}</strong><time dateTime={event.createdAt}>{dateTime(event.createdAt)}</time></li>)}</ol> : <p className="overview-list-note">Workspace activity will appear as your team contributes.</p>}
         </section>
       </div>
+      <details className="overview-report" onToggle={event => setReportOpen(event.currentTarget.open)}><summary><span><strong>Outcomes & effort</strong><span>Accepted outcomes, provider coverage, rework and recorded effort</span></span><ChevronDown size={16} aria-hidden="true" /></summary>{reportOpen ? <Suspense fallback={<Loading text="Opening engagement report…" />}><EngagementReport key={data.engagement.id} data={data} onSelectWork={onSelectWork} /></Suspense> : null}</details>
       <details className="overview-operations">
         <summary><span><strong>Execution & installation</strong><span>Allowance, provider charges and connection status</span></span><ChevronDown size={16} aria-hidden="true" /></summary>
         <div className="overview-operations-content">

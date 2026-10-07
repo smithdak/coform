@@ -82,7 +82,7 @@ export function createExecutionBudgets(database: Database, options: { limits?: E
         await account(sql, engagement.scope);
       });
     },
-    async admit(sql: SqlConnection, input: { scope: Scope; workItemId: string; executionId: string; executionKind: ExecutionKind; fencingGeneration: number; runtimeSeconds?: number; providerReservationMinor?: number }) {
+    async admit(sql: SqlConnection, input: { scope: Scope; workItemId: string; executionId: string; executionKind: ExecutionKind; fencingGeneration: number; runtimeSeconds?: number; providerReservationMinor?: number; parentAllocationId?: string }) {
       await reap(sql, input.scope);
       const budget = await account(sql, input.scope);
       if (input.executionKind === 'participation' && (!options.providersConfigured || !limits.providerReservationMinor || budget.limitMinor <= 0)) return fail('Shared responses require configured provider access and an explicit positive monetary limit and reservation.');
@@ -90,7 +90,8 @@ export function createExecutionBudgets(database: Database, options: { limits?: E
       const engineeringProvider = input.providerReservationMinor !== undefined;
       if (engineeringProvider && (input.executionKind !== 'engineering' || !Number.isSafeInteger(input.providerReservationMinor) || input.providerReservationMinor! <= 0 || budget.limitMinor <= 0)) return fail('Provider engineering requires a positive configured reservation and engagement monetary limit.');
       const moneyApplies = engineeringProvider || ['document', 'participation'].includes(input.executionKind) && options.providersConfigured === true && (limits.providerReservationMinor ?? 0) > 0 && budget.limitMinor > 0;
-      const result = reserveBudget(budget, { id: randomUUID(), workItemId: input.workItemId, executionKind: input.executionKind, executionId: input.executionId, attemptId: randomUUID(), fencingGeneration: input.fencingGeneration, runtimeSeconds: input.executionKind === 'harness' ? input.runtimeSeconds ?? allowance.harness : allowance[input.executionKind], costMinor: moneyApplies ? input.providerReservationMinor ?? limits.providerReservationMinor! : 0, moneyApplies, now: now() });
+      if (input.parentAllocationId && input.executionKind !== 'document') return fail('This delegation profile only allocates document specialist execution.');
+      const result = reserveBudget(budget, { ...(input.parentAllocationId ? { parentAllocationId: input.parentAllocationId } : {}), id: randomUUID(), workItemId: input.workItemId, executionKind: input.executionKind, executionId: input.executionId, attemptId: randomUUID(), fencingGeneration: input.fencingGeneration, runtimeSeconds: input.executionKind === 'harness' ? input.runtimeSeconds ?? allowance.harness : allowance[input.executionKind], costMinor: moneyApplies ? input.providerReservationMinor ?? limits.providerReservationMinor! : 0, moneyApplies, now: now() });
       await save(sql, result.budget, result.reservation, 'reserved'); return result.reservation;
     },
     async get(sql: SqlConnection, execution: BudgetExecution) { return reservation(sql, execution); },

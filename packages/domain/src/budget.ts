@@ -3,6 +3,7 @@ import { assertScope } from './authorization.js';
 import { instant, invariant } from './errors.js';
 
 export interface ReservationInput {
+  parentAllocationId?: string;
   id: string;
   workItemId: string;
   executionKind: BudgetReservation['executionKind'];
@@ -36,6 +37,7 @@ function heldSlot(budget: Budget): void {
 /** Lock the engagement budget, then persist both records and an immutable ledger event atomically. */
 export function reserveBudget(budget: Budget, input: ReservationInput): BudgetTransition {
   BudgetSchema.parse(budget);
+  invariant(!input.parentAllocationId || input.executionKind === 'document', 'BUDGET_EXHAUSTED', 'This parent allocation only supports document specialist reservations');
   const validRuntime = input.executionKind === 'harness' ? input.runtimeSeconds >= 30 && input.runtimeSeconds <= 3600 : input.runtimeSeconds > 0 && input.runtimeSeconds <= 120;
   invariant(nonnegativeInteger(input.costMinor) && Number.isSafeInteger(input.runtimeSeconds) && validRuntime,
     'BUDGET_EXHAUSTED', 'Reservations require nonnegative cost and a bounded runtime allowance (harness 30–3600 seconds; other execution 1–120 seconds)');
@@ -58,6 +60,7 @@ export function reserveBudget(budget: Budget, input: ReservationInput): BudgetTr
       activeReservations: budget.activeReservations + 1,
     }),
     reservation: BudgetReservationSchema.parse({
+      ...(input.parentAllocationId ? { parentAllocationId: input.parentAllocationId } : {}),
       id: input.id, budgetId: budget.id, revision: 1, scope: budget.scope, workItemId: input.workItemId,
       executionKind: input.executionKind, executionId: input.executionId, attemptId: input.attemptId,
       fencingGeneration: input.fencingGeneration, costMinor: input.costMinor, runtimeSeconds: input.runtimeSeconds,

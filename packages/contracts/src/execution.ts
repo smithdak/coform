@@ -56,6 +56,7 @@ export const BudgetSchema = z.strictObject({
 export type Budget = z.infer<typeof BudgetSchema>;
 
 export const BudgetReservationSchema = z.strictObject({
+  parentAllocationId: IdSchema.optional(),
   id: IdSchema,
   budgetId: IdSchema,
   revision: z.number().int().positive(),

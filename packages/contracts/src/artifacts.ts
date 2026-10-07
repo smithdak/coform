@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DelegationBindingSchema } from './delegation-refs.js';
 import { PrerequisiteAcceptanceBindingRefSchema } from './planning-refs.js';
 import { ActorRefSchema, DigestSchema, IdSchema, RevisionSchema, ScopeSchema, TimestampSchema } from './core.js';
 import { DisciplineReviewSchema } from './disciplines.js';
@@ -50,6 +51,7 @@ export const DocumentProposalSchema = z.strictObject({
 export type DocumentProposal = z.infer<typeof DocumentProposalSchema>;
 
 export const ArtifactVersionSchema = z.strictObject({
+  delegationBinding: DelegationBindingSchema.optional(),
   prerequisiteBinding: PrerequisiteAcceptanceBindingRefSchema.optional(),
   id: IdSchema,
   scope: ScopeSchema,
