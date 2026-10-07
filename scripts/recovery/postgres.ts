@@ -88,8 +88,8 @@ export async function rehearsePostgresRestore(options: { configuration: Recovery
   const before = (await pg('psql', [...connection, '-X', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-c', query])).trim().split('|');
   if (before[0] !== options.targetDatabase || before[1] !== '0' || before[2] !== '0') throw new Error('Restore rehearsal target is not an empty exclusive disposable database');
   await pg('pg_restore', [...connection, '--single-transaction', '--exit-on-error', '--no-owner', '--no-privileges'], options.archiveDump);
-  // Restored identities/invitations remain durable; authentication challenges and sessions do not.
-  await pg('psql', [...connection, '-X', '-v', 'ON_ERROR_STOP=1', '-c', "DO $cleanup$ BEGIN IF to_regclass('public.sessions') IS NOT NULL THEN EXECUTE 'DELETE FROM public.sessions'; END IF; IF to_regclass('public.login_transactions') IS NOT NULL THEN EXECUTE 'DELETE FROM public.login_transactions'; END IF; END $cleanup$"]);
+  // Keep identity/invitation provenance, but do not resurrect pre-restore login or invitation authority.
+  await pg('psql', [...connection, '-X', '-v', 'ON_ERROR_STOP=1', '-c', "DO $cleanup$ BEGIN IF to_regclass('public.sessions') IS NOT NULL THEN EXECUTE 'DELETE FROM public.sessions'; END IF; IF to_regclass('public.login_transactions') IS NOT NULL THEN EXECUTE 'DELETE FROM public.login_transactions'; END IF; IF to_regclass('public.invitations') IS NOT NULL THEN EXECUTE 'UPDATE public.invitations SET revoked_at = clock_timestamp() WHERE accepted_at IS NULL AND revoked_at IS NULL'; END IF; END $cleanup$"]);
   const after = (await pg('psql', [...connection, '-X', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-c', query])).trim().split('|');
   if (after[0] !== options.targetDatabase || !/^\d+$/.test(after[1] ?? '') || after[2] !== '0') throw new Error('Restore rehearsal verification failed');
   return { tables: Number(after[1]), database: options.targetDatabase };

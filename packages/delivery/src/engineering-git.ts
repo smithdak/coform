@@ -3,9 +3,10 @@ import { constants } from 'node:fs';
 import { lstat, mkdir, open, readdir, realpath } from 'node:fs/promises';
 import { dirname, isAbsolute, join, parse, resolve } from 'node:path';
 import type { RepositoryBinding, BuiltFile } from './contracts.js';
-import { DeliveryError, durableMkdir, manifest, requireCondition, safePath, syncDirectory } from './shared.js';
+import { DeliveryError, digest, durableMkdir, manifest, requireCondition, safePath, scopeDigest, syncDirectory } from './shared.js';
+import { assertNoUnactivatedRestore, assertTargetNotRetired, gitRestoreAuthorityPath, gitRetirementPath, readPrivateRecoveryRecord, readRestoreAuthority } from './restore-authority.js';
 
-export type EngineeringGitBinding = RepositoryBinding & { effectLockPath?: string; executionDeadlineAt?: string };
+export type EngineeringGitBinding = RepositoryBinding & { effectLockPath?: string; executionDeadlineAt?: string; revision?: number };
 export async function engineeringDirectory(path: string) {
   const absolute = resolve(path); let current = parse(absolute).root;
   for (const segment of absolute.slice(current.length).split('/').filter(Boolean)) {
@@ -35,13 +36,25 @@ export async function engineeringGit(binding: EngineeringGitBinding, args: strin
     deadlineAt = Math.min(deadlineAt ?? Infinity, executionDeadline);
   }
   const lockPath = await effectLock(binding);
+  await assertTargetNotRetired(gitRetirementPath(lockPath));
+  const authorityPath = gitRestoreAuthorityPath(lockPath); const restored = await readRestoreAuthority(authorityPath);
+  await assertNoUnactivatedRestore(binding.rootPath, Boolean(restored));
+  let authorityDigest = '';
+  if (restored) {
+    requireCondition(restored.target.kind === 'git', 'INVALID_RECOVERY_AUTHORITY', 'The restored target requires Git authority');
+    requireCondition(restored.targetId === binding.id && restored.scopeDigest === scopeDigest(binding.scope) && (binding.revision === undefined || restored.revision === binding.revision), 'STALE_CONFIGURATION', 'The restored Git target has a different registered identity');
+    const target = restored.target.location;
+    const root = await lstat(binding.rootPath), git = await lstat(target.gitDirectory), lock = await lstat(lockPath);
+    requireCondition(target.rootPath === binding.rootPath && target.effectLockPath === lockPath && target.configuredRef === binding.ref && target.rootIdentity === `${root.dev}:${root.ino}` && target.gitIdentity === `${git.dev}:${git.ino}` && target.effectLockIdentity === `${lock.dev}:${lock.ino}`, 'STALE_CONFIGURATION', 'The restored Git target differs from its authorized physical binding');
+    authorityDigest = digest((await readPrivateRecoveryRecord(authorityPath))!);
+  }
   const options = { timeout: 12_000, maxBuffer: 5_100_000, encoding: 'buffer' as const, ...(signal ? { signal } : {}), env: {
     PATH: process.env['PATH'], LANG: 'C.UTF-8', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_SYSTEM: '/dev/null', GIT_CONFIG_GLOBAL: '/dev/null', GIT_NO_REPLACE_OBJECTS: '1', GIT_TERMINAL_PROMPT: '0', GIT_ATTR_NOSYSTEM: '1', ...identity,
   } };
   const output = await new Promise<Buffer>((resolveResult, reject) => {
     // This monitor is inside the inherited lock, so a queued command cannot start after its deadline.
-    const monitor = "const{spawn}=require('node:child_process');const{readdirSync,readlinkSync}=require('node:fs');const remaining=Number(process.argv[1])-Date.now();if(remaining<=0)process.exit(124);const lock=process.argv[2];const fd=readdirSync('/proc/self/fd').map(Number).find(fd=>{try{return fd>2&&readlinkSync('/proc/self/fd/'+fd)===lock}catch{return false}});if(fd===undefined)process.exit(125);const c=spawn('git',process.argv.slice(3),{stdio:['inherit','inherit','inherit',fd]});const timer=setTimeout(()=>c.kill('SIGKILL'),remaining);c.on('error',()=>{clearTimeout(timer);process.exit(125)});c.on('exit',(code,signal)=>{clearTimeout(timer);process.exit(signal?124:code??125)});";
-    const child = execFile('timeout', ['--signal=KILL', '10s', 'flock', '--exclusive', '--timeout', '9', '--conflict-exit-code', '75', lockPath, process.execPath, '-e', monitor, String(Math.min(deadlineAt ?? Infinity, Date.now() + 10_000)), lockPath, '--no-pager', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-c', 'commit.gpgSign=false', '-c', 'gc.auto=0', '-c', 'core.logAllRefUpdates=false', '-c', 'core.fsync=loose-object,reference', '-c', 'core.fsyncMethod=fsync', '-C', binding.rootPath, ...args], options, (error, stdout) => error ? reject(error) : resolveResult(stdout));
+    const monitor = "const{spawn}=require('node:child_process');const{readdirSync,readlinkSync,lstatSync,readFileSync}=require('node:fs');const{createHash}=require('node:crypto');const remaining=Number(process.argv[1])-Date.now();if(remaining<=0)process.exit(124);try{lstatSync(process.argv[3]);process.exit(126)}catch(e){if(e.code!=='ENOENT')process.exit(125)}if(process.argv[5]){try{for(const[p,h]of[[process.argv[4],process.argv[5]],[process.argv[6],process.argv[7]]]){const s=lstatSync(p);if(!s.isFile()||s.isSymbolicLink()||s.nlink!==1||s.mode&63||createHash('sha256').update(readFileSync(p)).digest('hex')!==h)process.exit(126)}}catch{process.exit(126)}}const lock=process.argv[2];const fd=readdirSync('/proc/self/fd').map(Number).find(fd=>{try{return fd>2&&readlinkSync('/proc/self/fd/'+fd)===lock}catch{return false}});if(fd===undefined)process.exit(125);const c=spawn('git',process.argv.slice(8),{stdio:['inherit','inherit','inherit',fd]});const timer=setTimeout(()=>c.kill('SIGKILL'),remaining);c.on('error',()=>{clearTimeout(timer);process.exit(125)});c.on('exit',(code,signal)=>{clearTimeout(timer);process.exit(signal?124:code??125)});";
+    const child = execFile('timeout', ['--signal=KILL', '10s', 'flock', '--exclusive', '--timeout', '9', '--conflict-exit-code', '75', lockPath, process.execPath, '-e', monitor, String(Math.min(deadlineAt ?? Infinity, Date.now() + 10_000)), lockPath, gitRetirementPath(lockPath), authorityPath, authorityDigest, restored?.sourceFence.path ?? '', restored?.sourceFence.sha256 ?? '', '--no-pager', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-c', 'commit.gpgSign=false', '-c', 'gc.auto=0', '-c', 'core.logAllRefUpdates=false', '-c', 'core.fsync=loose-object,reference', '-c', 'core.fsyncMethod=fsync', '-C', binding.rootPath, ...args], options, (error, stdout) => error ? reject(error) : resolveResult(stdout));
     child.stdin?.on('error', () => undefined); child.stdin?.end(input);
   });
   try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(output); }

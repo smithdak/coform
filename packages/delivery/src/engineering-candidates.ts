@@ -11,6 +11,7 @@ import { BuildRecordSchema, CandidateSchema, VerificationRecordSchema, type Buil
 import { assertScope, atomicJson, digest, manifest, manifestDigest, requireCondition, scopeDigest, syncDirectory } from './shared.js';
 import { assertDirectRef, engineeringGit, gitRef, physicalRepository, readCommitFiles, syncGitObjects, syncGitReference, type EngineeringGitBinding } from './engineering-git.js';
 import type { EnvironmentLock } from './staging.js';
+import { assertRestoredGitLocation, GitPhysicalLocationSchema } from './restore-authority.js';
 
 const identifier = EngineeringOpaqueRefSchema;
 const revision = z.number().int().positive();
@@ -43,7 +44,7 @@ export const DevelopmentIntegrationReceiptSchema = z.strictObject({
   status: z.literal('confirmed'), observedAt: TimestampSchema,
 });
 export type DevelopmentIntegrationReceipt = z.infer<typeof DevelopmentIntegrationReceiptSchema>;
-const locationSchema = z.strictObject({ rootPath: z.string().min(1), rootIdentity: z.string().min(1), gitDirectory: z.string().min(1), gitIdentity: z.string().min(1), configuredRef: z.string().min(1), integrationRef: z.string().min(1), effectLockPath: z.string().min(1), effectLockIdentity: z.string().min(1) });
+const locationSchema = GitPhysicalLocationSchema;
 const publicationPayload = z.strictObject({
   kind: z.literal('candidate-publication'), operationId: identifier, scope: ScopeSchema, repositoryId: identifier, repositoryRevision: revision,
   location: locationSchema, checkpoint: WorkspaceCheckpointSchema, commit: EngineeringCommitMetadataSchema,
@@ -147,7 +148,8 @@ export function createEngineeringCandidateStore(config: {
     return join(folder, `${digest(operationId)}.json`);
   }
   async function locationMatches(target: EngineeringRepositoryBinding, intent: EngineeringGitIntent) {
-    requireCondition(JSON.stringify(await physicalRepository(target, config.signal)) === JSON.stringify(intent.location), 'STALE_CONFIGURATION', 'The original repository directory or development reference is unavailable; restore that exact binding before reconciliation');
+    const current = await physicalRepository(target, config.signal);
+    if (JSON.stringify(current) !== JSON.stringify(intent.location)) await assertRestoredGitLocation({ current, original: intent.location, scopeDigest: scopeDigest(target.scope), repositoryId: target.id, revision: target.revision, operationId: intent.operationId, intentFingerprint: intent.fingerprint });
   }
   async function commitTree(target: EngineeringRepositoryBinding, input: PublishEngineeringCandidate, gitDirectory: string) {
     const { modes, files: baseFiles } = await readCommitFiles(target, input.checkpoint.baseCommit, config.signal);

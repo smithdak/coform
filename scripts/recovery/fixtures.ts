@@ -32,4 +32,3 @@ export async function fixture() {
   const adapter: RecoveryAdapter = { async checkQuiescence() {}, async dumpDatabase(_config, target) { await writeFile(target, 'PGDMP fixture database dump'); }, async verifyDatabaseDump() {} };
   return { base, state, configuration, adapter, destination: join(base, 'archive'), sourceRevision: 'a'.repeat(40), quiesced: true, files, cleanup: () => rm(base, { recursive: true, force: true }) };
 }
-

@@ -43,7 +43,7 @@ test('PostgreSQL 18 custom archive restores actual schema, Yjs updates, outbox p
       INSERT INTO login_transactions(state_hash,browser_hash,code_verifier,nonce,issuer,expires_at) VALUES('state','browser','old-verifier','old-nonce','https://identity.example.test',now()+interval '1 hour');
       INSERT INTO identities(issuer,subject,actor_id,email) VALUES('https://identity.example.test','subject-test','human-test','human@example.test');
       INSERT INTO invitations(id,token_hash,email,issuer,scope,role,channel_ids,invited_by,expires_at) VALUES('invitation-test','token-hash','invite@example.test','https://identity.example.test','{"engagementId":"eng-test"}','member','[]','human-test',now()+interval '1 day');`);
-    const signatureQuery = "SELECT json_build_object('entities',(SELECT json_agg(t) FROM entities t),'documents',(SELECT json_agg(t) FROM document_updates t),'outbox',(SELECT json_agg(t) FROM outbox t),'dispatcher',(SELECT json_agg(t) FROM dispatcher_consumers t),'operations',(SELECT json_agg(t) FROM operation_journal t),'identities',(SELECT json_agg(t) FROM identities t),'invitations',(SELECT json_agg(t) FROM invitations t))::text";
+    const signatureQuery = "SELECT json_build_object('entities',(SELECT json_agg(t) FROM entities t),'documents',(SELECT json_agg(t) FROM document_updates t),'outbox',(SELECT json_agg(t) FROM outbox t),'dispatcher',(SELECT json_agg(t) FROM dispatcher_consumers t),'operations',(SELECT json_agg(t) FROM operation_journal t),'identities',(SELECT json_agg(t) FROM identities t),'invitations',(SELECT json_agg(to_jsonb(t)-'revoked_at') FROM invitations t))::text";
     const before = await sql(database, signatureQuery);
     const password = process.env['COFORM_RECOVERY_TEST_PASSWORD']; assert.ok(password, 'Set the isolated PostgreSQL test password privately');
     // This is the database integration boundary. The real process guard is tested separately above;
@@ -62,6 +62,8 @@ test('PostgreSQL 18 custom archive restores actual schema, Yjs updates, outbox p
     assert.equal(await sql(database, signatureQuery), before);
     assert.equal(await sql(target, 'SELECT (SELECT count(*) FROM sessions) + (SELECT count(*) FROM login_transactions)'), '0');
     assert.equal(await sql(database, 'SELECT (SELECT count(*) FROM sessions) + (SELECT count(*) FROM login_transactions)'), '2');
+    assert.equal(await sql(target, 'SELECT count(*) FROM invitations WHERE revoked_at IS NOT NULL'), '1');
+    assert.equal(await sql(database, 'SELECT count(*) FROM invitations WHERE revoked_at IS NOT NULL'), '0');
     assert.equal(await sql(target, "INSERT INTO outbox(client_id,engagement_id,event_type,aggregate_id,body) VALUES('client-test','eng-test','probe','probe','{}') RETURNING sequence"), '2\nINSERT 0 1');
     await assert.rejects(rehearsePostgresRestore({ configuration: value.configuration, archiveDump: join(value.destination, 'postgres.dump'), targetDatabase: target, container: container!, password }), /not an empty/);
     const destination = join(value.base, 'staged'); await stageRestore({ archive: value.destination, destination, manifestSha256: receipt.manifestSha256 });
