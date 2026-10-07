@@ -49,7 +49,9 @@ published artifacts.
 
 ## Install and create a team
 
-1. Follow [private team setup](team-onboarding.md) from a fresh checkout and empty
+1. Prepare the exact commit with [release packaging](release-packaging.md), retain
+   its source/image receipts, and review the generated immutable Compose selection.
+   Follow [private team setup](team-onboarding.md) from a fresh checkout and empty
    PostgreSQL/Temporal state. Use `pnpm setup:team --config /private/team.json`;
    keep the seeded development setup separate. Configure the approved HTTPS
    endpoint and exact OIDC callback.
@@ -70,6 +72,10 @@ published artifacts.
 
 Live OIDC/TLS deployment remains external evidence to collect. The automated
 onboarding suite uses signed synthetic identities and a disposable workspace.
+The [HTTPS transport rehearsal](private-proxy-verification.md) additionally checks
+the documented Nginx proxy, Secure cookies, SSE, WSS and open-session revocation
+on desktop/mobile. Its self-signed loopback certificate does not certify the
+operator's issuer, trusted certificate, DNS or network perimeter.
 
 ## Complete a representative engagement
 
@@ -116,6 +122,11 @@ acceptance remain open release gates. Existing automatic tests establish the
 protocol, permissions, filesystem/Git and protected application checks within
 their documented fixture scope.
 
+The [live GitHub read check](github-live-verification.md) has separately passed
+against one pinned document in the actual private repository. It establishes
+current source access and import behavior using the existing account; it does
+not establish least-privilege provisioning or a real coding-provider invocation.
+
 ## Exercise failure and recovery
 
 Use independently named disposable targets for destructive rehearsals. Retain
@@ -134,7 +145,9 @@ the exact original operation authority and receipts throughout.
 
 Use [schema upgrades](supported-upgrade.md), [coordinated backup](local-recovery.md)
 and [recovery activation](recovery-activation.md) for the actual supported commands
-and their current implementation limits. The complete same-release activation
+and their current implementation limits. The [delivery failure matrix](failure-matrix.md)
+maps each failure group to its executable checks, including lost Git/staging
+settlement and public authority revocation after dispatch. The complete same-release activation
 plan and interruption checks pass against isolated PostgreSQL and Temporal.
 Full installed-service recovery, application upgrade/rollback, source-image
 correspondence and independent operator acceptance still require evidence.
@@ -144,6 +157,15 @@ must validate before capture and activation. The checkout's `.env` can be captur
 private configuration file root, without traversing `node_modules` or sibling
 symlinks. Keep each effective service configuration and actual Compose mapping
 explicit in the private recovery inventory.
+
+Download a [readable engagement export](engagement-export.md) as an authorized
+member, verify its digest and contents, and repeat after a permission change.
+The complete download must reflect current permissions or fail. This JSON copy
+does not restore an installation or grant another person access to its contents.
+For a separately reviewed whole-installation removal, follow
+[retention and decommissioning](retention-and-decommission.md). Rehearse with
+disposable targets, confirm the retained archive and delivered outputs survive,
+and record interrupted retry results. No retained copy expires automatically.
 
 ## Verify the release candidate
 
@@ -155,15 +177,22 @@ pnpm check
 TEST_DATABASE_URL=postgres://USER:PASSWORD@127.0.0.1:PORT/coform_test pnpm test:postgres
 pnpm --filter @coform/web build
 pnpm test:browser:ci
-pnpm test:browser:onboarding
+COFORM_ONBOARDING_TEST_DATABASE_URL=postgres://USER:PASSWORD@127.0.0.1:PORT/coform_test pnpm test:browser:onboarding
+COFORM_ONBOARDING_TEST_DATABASE_URL=postgres://USER:PASSWORD@127.0.0.1:PORT/coform_test pnpm test:proxy-fixture
+COFORM_ONBOARDING_TEST_DATABASE_URL=postgres://USER:PASSWORD@127.0.0.1:PORT/coform_test pnpm test:browser:proxy
 ```
 
 The PostgreSQL URL must identify disposable verification state. Docker-dependent
 recovery and protected-browser tests require the explicit fixture flags and cached
-images documented in their guides; a skipped test is not release evidence.
+images documented in their guides; the HTTPS check also requires its pinned
+Nginx image. A skipped test is not release evidence.
 Run the [declared load profile](performance.md) on the candidate and record the
 host, dataset, concurrency, operation latency/error limits and budget behavior.
-The current HTTP baseline excludes full provider scheduling and deployment load.
+The [declared scheduling workload](scheduling-performance.md) separately exercises
+PostgreSQL/Temporal, multiple coordinators/runners, fairness, shared budget caps
+and interrupted execution. Its model responses and billing are synthetic. These
+local workloads do not establish live-provider reconciliation or production
+deployment capacity.
 
 The final operator record should map each of R1–R7 in the release backlog to its
 reproducible evidence and explicit acceptance. Mark a criterion passed only after

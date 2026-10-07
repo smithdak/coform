@@ -322,9 +322,11 @@
         {
           "id": "M5.4",
           "title": "Complete export, deletion and retention procedures",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "onboarding_verification",
-          "progress": "Bounded permission-checked readable engagement export committed at 028f5a0; API9, UI3 and real-PostgreSQL desktop/mobile2 checks pass. Reviewed whole-installation retention/decommissioning implementation is in progress; no installed data changes."
+          "progress": "Readable export at028f5a0 and reviewed whole-installation retention/decommissioning at85c50a2 implemented. Five actual PostgreSQL/Git/Docker disposal rehearsals plus three authority/state cases pass; root and second agent independently reviewed removal safety.",
+          "completedCommit": "85c50a2",
+          "limits": "Stock Linux/PostgreSQL18/schema4 profile. Private archive, delivered targets and permanent fences retained. No physical erase, remote-copy deletion, automatic archive expiry, per-engagement hard purge or native-session decommissioning; installed operator acceptance remains open."
         },
         {
           "id": "M5.5",
@@ -905,7 +907,7 @@
         "Fresh UID1000 image runs seed-free configuration setup and renders immutable Compose selection",
         "New packaging CI stages exact GITHUB_SHA and retains public evidence"
       ],
-      "limits": "The locally tested application image is older commit4e04280, not final candidate. Clean frozen dependency installation remains the trust boundary. UID1001 CI skips fresh UID1000 setup. No installed deployment or independent acceptance."
+      "limits": "The locally tested application image is older commit 4e04280, not final candidate. Clean frozen dependency installation remains the trust boundary. UID 1001 CI skips fresh UID1000 setup. No installed deployment or independent acceptance."
     },
     {
       "scope": "Explicit active-generation API maintenance gate",
@@ -923,7 +925,7 @@
     {
       "scope": "Private-team HTTPS collaboration and revocation",
       "commit": "d38fb19",
-      "result": "2 desktop/mobile browser cases passed in15.2s with no skips/flakes; startup regression passed three fault cases in2.4s; engineering types passed",
+      "result": "2 desktop/mobile browser cases passed in 15.2 s with no skips/flakes; startup regression passed three fault cases in 2.4 s; engineering types passed",
       "procedure": "docs/private-proxy-verification.md",
       "artifact": "artifacts/private-proxy-browser-report.json",
       "checks": [
@@ -933,12 +935,12 @@
         "Scoped WCAG A/AA, overflow and control bounds; both screenshots inspected",
         "API/realtime bind collisions and early proxy interruption remove owned fixture resources"
       ],
-      "limits": "Signed synthetic identity provider and self-signed loopback certificate; no actual tenant, trusted certificate or installed deployment. All37 measured source/asset hashes unchanged; final operator acceptance remains open."
+      "limits": "Signed synthetic identity provider and self-signed loopback certificate; no actual tenant, trusted certificate or installed deployment. All 37 measured source/asset hashes unchanged; final operator acceptance remains open."
     },
     {
       "scope": "Real private GitHub read conformance",
       "commit": "2082403",
-      "result": "6 declared checks and19 API outcomes pass;31 actual GET requests, including one generated-invalid-token401; disposable schema cleanup passed",
+      "result": "6 declared checks and 19 API outcomes pass; 31 actual GET requests, including one generated-invalid-token 401; disposable schema cleanup passed",
       "procedure": "docs/github-live-verification.md",
       "artifact": "artifacts/github-live-verification.json",
       "checks": [
@@ -971,7 +973,58 @@
         "Both browser suites including readable export",
         "Exact GITHUB_SHA image packaging and trusted-host verification"
       ],
-      "limits": "UID1001 CI skips the separate freshUID1000 setup case, which has local evidence. Later HTTPS/liveGitHub/precision slices await their next integrated checkpoint. No independent installed acceptance."
+      "limits": "UID 1001 CI skips the separate fresh UID 1000 setup case, which has local evidence. Later HTTPS/liveGitHub/precision slices await their next integrated checkpoint. No independent installed acceptance."
+    },
+    {
+      "scope": "HTTPS and real-source verifier integrated checkpoint",
+      "commit": "1d6cfbd",
+      "result": "All four CI jobs passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37687555588",
+      "checks": [
+        "Types, unit regressions and production builds",
+        "PostgreSQL/Docker/Temporal integration and recovery",
+        "Onboarding and pinned Nginx desktop/mobile proxy journeys, including startup faults",
+        "Exact committed image packaging"
+      ],
+      "limits": "Real GitHub read is separately recorded account evidence; CI compiles its script. Later state/archive/disposal slices await their next integrated checkpoint."
+    },
+    {
+      "scope": "Archive cancellation propagation",
+      "commit": "c8a595f",
+      "result": "15 archive cases and strict release types passed",
+      "checks": [
+        "Earlier caller/config deadline bounds capture work",
+        "Aborted inventory/copy cannot publish a partial archive",
+        "Original source bytes remain intact and temporary archives are removed"
+      ],
+      "limits": "Caller limits cover capture-owned work. Adapters must receive the same or stricter limits; arbitrary injected promises are not forcibly interrupted."
+    },
+    {
+      "scope": "Native PostgreSQL schema fingerprint",
+      "commit": "2e3107a",
+      "result": "2 cases passed in 8.45 s, including actual PostgreSQL; recovery types passed",
+      "checks": [
+        "Repeatable full schema export includes database properties, owners, ACLs, comments and labels",
+        "Column storage/statistics, replica identity, settings and authority changes detected",
+        "Raw private schema and diagnostics never retained; actual blocked read cancellation and byte limits verified"
+      ],
+      "limits": "Comparison-only SQL is never executed; companion row, sequence and settings snapshots remain required. Dedicated actual-database CI regression registered."
+    },
+    {
+      "scope": "Reviewed whole-installation retention and decommissioning",
+      "commit": "85c50a2",
+      "result": "5 actual PostgreSQL/Git/Docker cases passed in 75.05 s, zero skips; 1 stock-authority case covers 12 mutations and 2 state cases pass; recovery/release types passed",
+      "procedure": "docs/retention-and-decommission.md",
+      "artifact": "artifacts/disposal-verification.json",
+      "checks": [
+        "Fresh verified retention archive and exact accepted plan precede permanent retirement",
+        "Full data and native schema rechecked, including original-database retries after quarantine intent",
+        "Custom SQL ownership/grants not retained by archive refuse removal",
+        "Original physical identities required; recreated database/container/path never adopted",
+        "Retained archive restores application approval/accounting; delivered Git and permanent effect tombstone remain",
+        "Owned fixture database/container cleanup confirmed; shared PostgreSQL remains running"
+      ],
+      "limits": "Fixture /proc inspector is injected and Temporal file is opaque; separate existing tests exercise actual process/Temporal behavior. No installed operator acceptance or physical/remote/per-engagement erasure claim."
     }
   ]
 }

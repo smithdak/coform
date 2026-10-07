@@ -54,6 +54,7 @@
 | [Supported schema upgrades](supported-upgrade.md) | Forward migration, rollback on failure, interrupted startup rehearsal, and installed-upgrade limits |
 | [Recovery inventory](recovery-inventory.md) | Private snapshots of actual Compose and host-service settings, mounts and identities |
 | [Coordinated backup](local-recovery.md) and [activation](recovery-activation.md) | Quiesced archives, exact same-release restoration, current authority and interrupted recovery |
+| [Retention and decommissioning](retention-and-decommission.md) | Reviewed operational removal, preserved archives and delivered outputs, and interrupted cleanup |
 | [Private-team release rehearsal](private-team-release.md) | The complete operator/engagement walkthrough, evidence record, supported profile, and open release gates |
 | [Private-team browser checkpoint](browser-release-checkpoint.md) | Realistic history, narrow layouts, keyboard use and failed-request recovery |
 | [HTTPS collaboration rehearsal](private-proxy-verification.md) | Secure sessions, live events, shared editing and revocation through the documented Nginx proxy |
