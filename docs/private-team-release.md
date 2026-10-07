@@ -97,7 +97,7 @@ operator's issuer, trusted certificate, DNS or network perimeter.
    runtime/model/limits before admitting provider engineering. Record actual
    provider session and usage evidence. Fixture or injected SDK results cannot
    supply the live conformance record. Follow
-   [provider engineering configuration](local-engineering.md#provider-engineering-configuration)
+   [first provider registration](provider-engineering.md)
    and the [browser application profile](browser-application-profile.md).
 5. Explicitly start bounded engineering. Inspect the immutable context, provider
    attempt, retained checkpoint and Git candidate. Verify useful source changes

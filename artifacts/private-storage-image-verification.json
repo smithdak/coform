@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-07T22:07:52.377316+00:00",
+  "status": "passed",
+  "packagedRevision": "8a8a33a647d2f65af47cb3b1dd0ff21e05594aab",
+  "sourceDigest": "00804e18e219ab3b7d6a0c550a81eb5db322649e151e8dddc82575504344d5a7",
+  "sourceFiles": 1219,
+  "imageId": "sha256:a858cf6117a4f0a7a128c55ae6de540cda3f51ac60d3e6c4cb3ce102dda3e57f",
+  "imageReceiptDigest": "bfd89ec3cd9508f13244f4051e9c9551dcca7c8545ba0f4ec71cb7dec0339a1e",
+  "nodeRuntime": {
+    "path": "/usr/local/bin/node",
+    "version": "24.20.0",
+    "sha256": "89af8424dd53e560b1933f87ba650d8bf57c83ca5a04600eefb31f416aabbae7",
+    "bytes": 126458664
+  },
+  "verificationAuthority": "trusted-host-docker-archive",
+  "testSource": {
+    "path": "scripts/release/image.test.ts",
+    "commit": "753ce18",
+    "sha256": "5a12320e592c615bc1a8d1114683a82be11350c2aafb8db61a63a18c98281bbb"
+  },
+  "results": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 6188.576473
+  },
+  "checks": [
+    "network-disabled read-only image provisions fresh named-volume configuration",
+    "network-disabled read-only image provisions fresh private-bind storage configuration",
+    "repeat setup preserves exact environment credentials and installation generation",
+    "all four core services retain verified immutable image and lifecycle binding",
+    "private binds map exact UID/GID1000 mode0700 API/runner/Temporal roots",
+    "PostgreSQL retains dedicated named volume"
+  ],
+  "reproduce": "COFORM_RELEASE_TEST_PACKAGE=<verified-8a8a33a-package> node --import tsx --test --test-name-pattern='provisions fresh private-team' scripts/release/image.test.ts",
+  "limits": [
+    "Only disposable configuration and Compose rendering; no installed service or account contacted.",
+    "The separate storage report proves actual services/inventory/removal; this report proves setup inside the exact packaged image.",
+    "No provider request, tenant/TLS deployment, independent operator acceptance or final release certification.",
+    "Standard UID1001 CI skips these UID/GID1000 cases; this local run executed both."
+  ]
+}

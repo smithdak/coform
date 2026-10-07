@@ -150,7 +150,17 @@
           "title": "Seed-free operator engineering setup and bounded conformance procedure",
           "status": "in_progress",
           "owner": "real_engineering",
-          "progress": "Fresh-reader audit found current fixture commands hard-code sample engagement identities. Build a concrete supported registration/configuration/conformance procedure for real generated team IDs, with no paid invocation until account/budget authorization."
+          "progress": "Fresh generated team IDs, current memberships and actual effective installation inventory drive disabled preparation, source-bound protocol proof, bounded separately authorized account probe and reviewed first-registration publication. Six fresh signed-OIDC PostgreSQL and159 package-scoped protocol checks pass with no account calls. Positive synthetic configuration assembly/API validation remains a focused follow-up.",
+          "implementationCommit": "5ab24ea",
+          "limits": "No account/model/allowance chosen and no live invocation. Provider-account publication and real useful delivery remain unverified; first registration only."
+        },
+        {
+          "id": "M1.6",
+          "title": "Seed-free delivery registration and protected staging setup",
+          "status": "in_progress",
+          "owner": "real_engineering",
+          "progress": "Existing delivery setup uses sample fixture identities. Prepare first delivery configuration from current generated scope and observed engineering registration/journal, exact repository and protected staging profile, without fabricating human requirement/integration/release decisions.",
+          "limits": "No installed mutation, paid provider or external deployment authorized by preparation. Existing registration merges require separate review."
         }
       ]
     },
@@ -1098,6 +1108,57 @@
         "PostgreSQL server preserved before owned fixture cleanup"
       ],
       "limits": "Measured 14-file setup/inventory/disposal tooling uses a separately verified0ce20ca application image, not a final release candidate. Foreign /proc is injected; realtime/workflow stay stopped. No actual identity/provider account or independent acceptance."
+    },
+    {
+      "scope": "Reviewed upgrade workflow integrated checkpoint",
+      "commit": "9f448f2",
+      "result": "All four CI jobs passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37691816299",
+      "checks": [
+        "Strict checks, tests and production builds",
+        "Actual PostgreSQL/Docker/Temporal integration and recovery",
+        "Critical, onboarding and HTTPS browser journeys",
+        "Exact committed image packaging plus upgrade journal checks"
+      ],
+      "limits": "Actual two-image upgrade rehearsal remains separately recorded opt-in local evidence. Later storage/provider/successor fixes need their next integrated checkpoint."
+    },
+    {
+      "scope": "Exact-image fresh private storage setup",
+      "commit": "753ce18",
+      "result": "Both actual image setup profiles and credential-preserving retries passed in6.19s; strict release types passed",
+      "artifact": "artifacts/private-storage-image-verification.json",
+      "checks": [
+        "Exact8a8a33a image built from1219 committed source files and trusted-host verified",
+        "Named-volume and private-bind setup both run as UID/GID1000 in network-disabled containers",
+        "Immutable core images, lifecycle bindings and PostgreSQL named volume preserved in Compose rendering"
+      ],
+      "limits": "Local configuration rehearsal, no installed services or accounts. UID1001 CI skips these two supported-UID profiles."
+    },
+    {
+      "scope": "Seed-free provider preparation and interruption guards",
+      "commit": "5ab24ea",
+      "result": "6 fresh-team PostgreSQL checks and159 protocol tests pass in84.4s, zero skipped; strict types passed",
+      "procedure": "docs/provider-engineering.md",
+      "artifact": "artifacts/provider-setup-verification.json",
+      "checks": [
+        "Fresh signed synthetic OIDC onboarding and product-created agent",
+        "Current scope/membership, repository and installation drift refusal",
+        "No account key/file/network access without explicit opt-in",
+        "Durable pre-dispatch intent and response-loss handling cannot reinvoke",
+        "Injected account proof cannot enable runtime or publish configuration"
+      ],
+      "limits": "Model/container observations are injected and evidence source is measured working tree; no real account, installed mutation, billing settlement or useful delivery. Positive synthetic publication assembly remains a follow-up."
+    },
+    {
+      "scope": "Subsequent backup of restored database",
+      "commit": "e706cad",
+      "result": "16 archive cases passed, zero skipped; recovery types passed",
+      "checks": [
+        "Database names accept bounded coform_restore_* identifiers",
+        "Unsafe/overlength database names refused",
+        "Unrelated installation/root identifiers remain unchanged"
+      ],
+      "limits": "Necessary schema correction for successor inventory; full recovered topology and repeat-backup rehearsal remain in progress."
     }
   ]
 }
