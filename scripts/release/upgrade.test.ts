@@ -17,6 +17,7 @@ import { checkpointUpgrade, type UpgradeOperationOptions } from './upgrade-check
 import { certifyOriginalReleaseRestore, inspectUpgradeCandidate, startUpgradeCandidate, stopUpgradeCandidate, verifyUpgradeCandidate } from './upgrade-candidate.js';
 import { prepareUpgradePlan, type UpgradeRequest } from './upgrade-plan.js';
 import { approveUpgradePromotion } from './upgrade-promotion.js';
+import { rehearseUpgradePromotion } from '../verification/upgrade-promotion-fixture.js';
 
 const require = createRequire(new URL('../../packages/persistence/package.json', import.meta.url));
 const postgres = require('postgres') as typeof import('../../packages/persistence/node_modules/postgres');
@@ -25,18 +26,22 @@ const oldPackage = process.env['COFORM_UPGRADE_CURRENT_PACKAGE'], nextPackage = 
 async function freePort() { const server = createServer(); await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve)); const value = server.address(); assert.ok(value && typeof value !== 'string'); await new Promise<void>(resolve => server.close(() => resolve())); return value.port; }
 async function eventually(action: () => Promise<boolean>, milliseconds = 30_000) { const deadline = Date.now() + milliseconds; while (Date.now() < deadline) { if (await action().catch(() => false)) return; await new Promise(resolve => setTimeout(resolve, 100)); } throw new Error('Disposable upgrade fixture readiness deadline expired'); }
 
-test('actual old/new images preserve authority in maintenance, refuse changed-state rollback, and restore an archive after pre-initialization interruption', { skip: !oldPackage || !nextPackage || process.getuid?.() !== 1000 || process.getgid?.() !== 1000, timeout: 420_000 }, async () => {
-  const fixture = await inventoryFixture(), project = 'coform_upgrade_' + randomUUID().replaceAll('-', '').slice(0, 12);
+test('actual old/new images preserve authority in maintenance, refuse changed-state rollback, and restore an archive after pre-initialization interruption', { skip: !oldPackage || !nextPackage || process.getuid?.() !== 1000 || process.getgid?.() !== 1000, timeout: process.env['COFORM_UPGRADE_PROMOTION_TEST'] === '1' ? 900_000 : 420_000 }, async () => {
   const oldManifest = JSON.parse(await readFile(join(oldPackage!, 'SOURCE-MANIFEST.json'), 'utf8')) as { revision: string }, oldImage = JSON.parse(await readFile(join(oldPackage!, 'IMAGE-RECEIPT.json'), 'utf8')) as { imageId: string };
   const nextManifest = JSON.parse(await readFile(join(nextPackage!, 'SOURCE-MANIFEST.json'), 'utf8')) as { revision: string };
-  const composeFile = join(fixture.base, 'compose.json'), candidates: string[] = [];
+  const fixture = await inventoryFixture(), project = 'coform_upgrade_' + randomUUID().replaceAll('-', '').slice(0, 12);
+  const composeFile = join(fixture.base, 'compose.json'), candidates: { name: string; directory: string }[] = [];
   const docker = (...args: string[]) => execute('docker', ['--host', 'unix:///var/run/docker.sock', ...args], { timeout: 30_000, maxBuffer: 1_000_000, env: { PATH: process.env['PATH'], HOME: fixture.base } });
   const compose = (...args: string[]) => docker('compose', '--project-name', project, '--file', composeFile, ...args);
-  let sql: ReturnType<typeof postgres> | undefined;
+  let sql: ReturnType<typeof postgres> | undefined, failure: unknown;
   try {
     fixture.selection.project = project; fixture.selection.sourceRevision = oldManifest.revision; fixture.selection.sourceCheckoutDirectory = join(oldPackage!, 'source');
     fixture.selection.limits = { maxBytes: 200_000_000, maxEntries: 10_000, timeoutMs: 60_000 };
     fixture.environments['api']!['API_HOST'] = '0.0.0.0'; fixture.environments['api']!['API_PORT'] = '3001'; fixture.environments['api']!['WEB_ORIGIN'] = 'http://127.0.0.1:5173';
+    if (process.env['COFORM_UPGRADE_PROMOTION_TEST'] === '1') {
+      fixture.environments['runner']!['COFORM_RUNNER_HOST'] = '0.0.0.0';
+      fixture.environments['realtime']!['REALTIME_HOST'] = '0.0.0.0';
+    }
     fixture.environments['temporal'] = { USER: 'coform-recovery' };
     // PG's entrypoint creates/chowns its private PGDATA child; the containing
     // bind root must remain traversable when it drops from root to postgres.
@@ -72,7 +77,7 @@ test('actual old/new images preserve authority in maintenance, refuse changed-st
     const plan = await prepareUpgradePlan(await request('successful-candidate'), options().limits, options().environment);
     const checkpoint = await checkpointUpgrade({ directory: plan.request.directory, acceptedPlanDigest: plan.digest, quiesced: true }, options());
     await assert.rejects(startUpgradeCandidate({ directory: plan.request.directory, acceptedCheckpointDigest: '0'.repeat(64) }, options()), /acceptance/);
-    candidates.push(`coform-upgrade-${plan.operationId}`);
+    candidates.push({ name: `coform-upgrade-${plan.operationId}`, directory: plan.request.directory });
     const candidate = await startUpgradeCandidate({ directory: plan.request.directory, acceptedCheckpointDigest: checkpoint.digest }, options());
     await eventually(async () => (await fetch(candidate.endpoint + '/api/health')).status === 200);
     await assert.rejects(verifyUpgradeCandidate(plan.request.directory, { ...options(), afterCandidateStopped: async () => { throw new Error('fixture interruption after maintenance candidate stop'); } }), /fixture interruption/);
@@ -99,7 +104,7 @@ test('actual old/new images preserve authority in maintenance, refuse changed-st
     // The normal start preflight correctly refuses an active DB connection.
     await assert.rejects(startUpgradeCandidate({ directory: later.request.directory, acceptedCheckpointDigest: stable.digest }, options()), /no other client sessions/);
     await sql.unsafe('SELECT pg_advisory_unlock(782813)'); await sql.end(); sql = undefined;
-    candidates.push(`coform-upgrade-${later.operationId}`);
+    candidates.push({ name: `coform-upgrade-${later.operationId}`, directory: later.request.directory });
     await startUpgradeCandidate({ directory: later.request.directory, acceptedCheckpointDigest: stable.digest }, { ...options(), afterCandidateCreated: async () => { sql = postgres(url, { max: 1, onnotice: () => {} }); await sql.unsafe('SELECT pg_advisory_lock(782813)'); } });
     await eventually(async () => (await sql!.unsafe("SELECT pid FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid() AND wait_event='advisory'")).length === 1);
     await stopUpgradeCandidate(later.request.directory, options().limits);
@@ -121,8 +126,13 @@ test('actual old/new images preserve authority in maintenance, refuse changed-st
     } finally { await restoredSql.end(); }
     assert.equal(inspection.configuration.lifecycle?.binding.installationId, fixture.lifecycle.binding.installationId);
     assert.equal(digest(checkpoint.database.database), digest(stable.database.database));
+    if (process.env['COFORM_UPGRADE_PROMOTION_TEST'] === '1') {
+      const result = await rehearseUpgradePromotion({ fixture, project, composeFile, docker, apiOrigin: `http://127.0.0.1:${ports.api}`, databaseUrl: url, candidatePackage: nextPackage!, promotionDirectory: plan.request.directory });
+      console.log(JSON.stringify({ event: 'upgrade-promotion.verified', ...result }));
+    }
   } catch (error) {
-    for (const identity of [...Object.values(fixture.selection.containers), ...candidates]) {
+    failure = error;
+    for (const identity of [...Object.values(fixture.selection.containers), ...candidates.map(candidate => candidate.name)]) {
       const status = await docker('inspect', '--format', '{{json .State}}', identity).catch(() => undefined);
       if (status) console.error(identity + ': ' + status.stdout.trim());
       const logs = await docker('logs', '--tail', '30', identity).catch(() => undefined);
@@ -131,9 +141,24 @@ test('actual old/new images preserve authority in maintenance, refuse changed-st
     }
     throw error;
   } finally {
-    await sql?.end();
-    for (const name of candidates) await docker('rm', '--force', name).catch(() => {});
-    await compose('down', '--remove-orphans', '--timeout', '1').catch(() => {});
+    const cleanupErrors: unknown[] = [];
+    try { await sql?.end(); } catch (error) { cleanupErrors.push(error); }
+    for (const { name, directory } of candidates) {
+      try {
+        const selected = (await docker('ps', '--all', '--no-trunc', '--filter', `name=^/${name}$`, '--format', '{{.ID}}')).stdout.trim();
+        if (selected) {
+          const receipt = JSON.parse(await readFile(join(directory, 'CANDIDATE-CREATED.json'), 'utf8')) as { containerId: string };
+          assert.equal(selected, receipt.containerId, 'Fixture cleanup cannot adopt a replaced candidate');
+          const actual = await inspectUpgradeCandidate(directory, { deadline: Date.now() + 60_000 });
+          assert.equal(actual.containerId, receipt.containerId); await docker('rm', '--force', actual.containerId);
+        }
+        assert.equal((await docker('ps', '--all', '--filter', `name=^/${name}$`, '--format', '{{.ID}}')).stdout.trim(), '', 'Owned candidate must be absent before deleting fixture files');
+      } catch (error) { cleanupErrors.push(error); }
+    }
+    try { await compose('down', '--remove-orphans', '--timeout', '1'); } catch (error) { cleanupErrors.push(error); }
+    try { assert.equal((await docker('ps', '--all', '--filter', `label=com.docker.compose.project=${project}`, '--format', '{{.ID}}')).stdout.trim(), '', 'Owned project containers must be absent before deleting fixture files'); }
+    catch (error) { cleanupErrors.push(error); }
+    if (cleanupErrors.length) throw new AggregateError([...(failure ? [failure] : []), ...cleanupErrors], 'Upgrade fixture cleanup was not confirmed; private evidence retained');
     await docker('run', '--rm', '--pull', 'never', '--network', 'none', '--user', '0', '--mount', `type=bind,src=${join(fixture.base, 'postgres-volume')},dst=/owned-fixture`, '--entrypoint', 'chown', 'node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e', '-R', `${process.getuid!()}:${process.getgid!()}`, '/owned-fixture');
     await fixture.cleanup();
   }

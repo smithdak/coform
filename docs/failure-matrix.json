@@ -459,6 +459,28 @@
         "artifacts/worker-restart-report.json",
         "artifacts/worker-restart-authority-report.json"
       ]
+    },
+    {
+      "id": "reviewed-compose-promotion-and-reopening",
+      "commands": [
+        "COFORM_UPGRADE_PROMOTION_TEST=1 COFORM_UPGRADE_CURRENT_PACKAGE=<verified-original> COFORM_UPGRADE_CANDIDATE_PACKAGE=<verified-candidate> node --import tsx --test scripts/release/upgrade.test.ts"
+      ],
+      "boundary": "Actual original-Compose four-service replacement between verified schema-4 images, full preservation and new verified/staged archive. Requires UID/GID1000 and cached Docker images. Synthetic reopening decision and opaque retained history, injected foreign-process inspection; no optional supervisors, real tenant/provider or independent installed acceptance.",
+      "faults": [
+        "Changed SQL/schema/files or container execution policy",
+        "Reopening under stale service authority",
+        "Stale inventory or active-writer backup",
+        "Unconfirmed cleanup of replacement containers"
+      ],
+      "recordedReports": [
+        "artifacts/upgrade-promotion-verification.json"
+      ],
+      "expect": [
+        "Exact reviewed candidate replaces four core services with unchanged authority and execution policy",
+        "Maintenance and separate reopening preserve complete SQL/schema/files",
+        "Fresh stopped inventory yields verified and staged new-release archive",
+        "Owned cleanup is confirmed before deleting fixture files"
+      ]
     }
   ],
   "externalGates": [

@@ -225,6 +225,17 @@ preflight, interrupts the candidate before initialization, proves complete state
 unchanged, stages the archive and restores PostgreSQL into a distinct database.
 Opaque historical unknown-cost/revocation/operation samples prove unchanged row
 preservation; budget-domain correctness has separate activation tests. This
-fixture proves archive restoration and bridge eligibility. It does **not** yet
-start the restored original image under a newly activated successor generation,
-reopen an installed team, or establish independent operator acceptance.
+fixture proves archive restoration and bridge eligibility. The separate
+[core successor rehearsal](../artifacts/container-successor-verification.json)
+now starts the exact original image through normal successor activation, verifies
+all four recovered core services and preserved real budget/authority state, then
+captures, verifies and stages another complete stopped-service backup. Follow the
+[reviewed container launch procedure](./container-recovery-launch.md) for that
+supported topology. These disposable fixtures do not reopen an installed team or
+establish independent operator acceptance.
+
+The additional [promotion and reopening rehearsal](upgrade-promotion-verification.md)
+applies the reviewed overrides to the disposable original Compose project,
+starts all four services on the candidate image, checks complete state and
+service-authority preservation, then verifies another archive. Enable it with
+`COFORM_UPGRADE_PROMOTION_TEST=1`; it retains the separate operator-acceptance gate.

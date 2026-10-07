@@ -343,8 +343,9 @@
           "status": "in_progress",
           "owner": "installation_recovery",
           "implementationCommit": "74ca0b3",
-          "progress": "Reviewed exact old/new image checkpoints, maintenance candidate, explicit review-only promotion overlays and unchanged-state restore bridge are implemented at74ca0b3. The607.256-second d858b87 successor rehearsal additionally starts all four restored original-image core services and verifies a second archive. Installed promotion/reopening remains unverified. A disposable manual promotion/reopening development rehearsal additionally passed 352.44 seconds with all four new-image core services and a verified archive; stricter full-state/execution-policy and cleanup checks await their final measured run.",
-          "limits": "Schema4-to-schema4 only with byte-identical migrations and reviewed entity/configuration compatibility. Historical opaque authority/hold rows prove unchanged preservation, not budget-domain conformance. UID/GID1000 image fixture injects foreign /proc inspection. No full installed upgrade or independent operator acceptance yet."
+          "progress": "Reviewed exact old/new image checkpoints, maintenance candidate, explicit review-only promotion overlays and unchanged-state restore bridge are implemented at 74ca0b3. The 607.256-second d858b87 successor rehearsal starts all four restored original-image core services and verifies a second archive. The final original-Compose promotion/reopening rehearsal passes in 366.265 seconds with all four new-image core services, full SQL/schema/files/execution-policy checks, exact cleanup and a verified new-release archive; all 303 measured sources remained unchanged. Independent installed acceptance remains open.",
+          "limits": "Schema4-to-schema4 only with byte-identical migrations and reviewed entity/configuration compatibility. Historical opaque authority/hold rows prove unchanged preservation, not budget-domain conformance. UID/GID1000 image fixture injects foreign /proc inspection. No full installed upgrade or independent operator acceptance yet.",
+          "evidence": "artifacts/upgrade-promotion-verification.json"
         },
         {
           "id": "M5.4",
@@ -483,7 +484,7 @@
           "title": "Representative engagement and full applicable failure matrix",
           "status": "in_progress",
           "owner": "real_engineering",
-          "progress": "Executable failure map includes 19 groups, now adding 12 causal production-worker crash, pre-journal, current authority and real deadline checks. Core recovery, repeat backup, physical delivery and HTTPS staging retain their separate evidence. Final optional/restart, installed-candidate and independent/live-account gates remain open."
+          "progress": "Executable failure map includes 20 groups, now adding 12 causal production-worker crash, pre-journal, current authority and real deadline checks. Core recovery, repeat backup, physical delivery and HTTPS staging retain their separate evidence. The original-Compose candidate promotion/reopening fixture also passes with complete preservation and a new archive. Final optional/restart and independent installed/live-account gates remain open."
         },
         {
           "id": "M7.3",
@@ -1304,7 +1305,30 @@
         "Failure log shows slow Ubuntu mirror downloads after delivery effects passed",
         "c42d749 moves HTTPS staging checks to the existing browser job and adds actual worker crash checks to integration"
       ],
-      "limits": "This is a failed integrated checkpoint. Replacement CI 37700177431 is running; last all-green checkpoint remains db6cb85."
+      "limits": "This is a failed integrated checkpoint. Replacement CI 37700177431 passed all four jobs at c42d749, including relocated browser staging checks and production worker crash checks."
+    },
+    {
+      "scope": "Original-Compose candidate promotion and reopening",
+      "result": "One actual image test passed, zero skips, 366.265 seconds; all 303 measured source files unchanged",
+      "procedure": "docs/upgrade-promotion-verification.md",
+      "artifacts": [
+        "artifacts/upgrade-promotion-verification.json"
+      ],
+      "checks": [
+        "Exact approved overrides replace API in maintenance then under a separate fixture reopening decision",
+        "Full SQL state, native schema, files, environment and complete Docker HostConfig preserved",
+        "All four core services run the candidate image under original service authority",
+        "Stale inventory and active-writer backup refused; new-release PostgreSQL archive verified and staged",
+        "Candidate IDs and project containers confirmed absent before private fixture deletion"
+      ],
+      "limits": "Two independently verified older images and explicitly listed working-tree tooling; synthetic decision, opaque historical records and injected foreign-process inspection. No optional supervisors, paid account, trusted deployment or independent acceptance."
+    },
+    {
+      "scope": "Integrated browser placement repair and causal worker verification",
+      "commit": "c42d7496a64bf805f75fce1be27017dce1b0825c",
+      "result": "All four jobs passed: check, integration, browser and packaging",
+      "url": "https://github.com/smithdak/coform/actions/runs/37700177431",
+      "limits": "This checkpoint predates the later authority/deadline extension and candidate-promotion/container-restart slices; their source-specific checks remain separate."
     }
   ]
 }
