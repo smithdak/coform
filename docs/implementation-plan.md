@@ -6,6 +6,12 @@ The architecture is the product specification. This plan sequences work; it does
 
 The [remaining architecture roadmap](remaining-architecture.md) maps the current installed baseline to ten concrete next slices, their dependencies, acceptance gates and external prerequisites.
 
+## Active private-team release program
+
+The [release program backlog](release-program.json) tracks the seven user-authorized milestones, original release criteria, dependencies and verification evidence. Work began from `82d39c7` on 7 October 2026. The initial supported scope is Linux/PostgreSQL, GitHub, one real coding provider, and one representative application/deployment profile. Additional providers, Azure DevOps, Windows and CMS certification remain subsequent extensions.
+
+General engineering, team onboarding and coordinated recovery proceed in parallel. Each completed implementation slice needs relevant checks and review before integration; a milestone remains open until its full acceptance evidence exists. Injected providers, local identity fixtures and backup protocol tests do not substitute for live provider conformance, supported installation recovery or independent operator acceptance.
+
 ## Delivery sequence
 
 | Order | Deliverable | Gate before expanding |

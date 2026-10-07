@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "objective": "Deliver Coform as a polished, reliable private-team product supporting a complete real engagement from onboarding and requirements through agent execution, design review, verified implementation, release, and recovery.",
+  "status": "active",
+  "startedAt": "2026-10-07",
+  "baselineCommit": "82d39c7a1e821311dc73f3c6919bc4b3b8c12499",
+  "scope": {
+    "initial": ["Linux", "PostgreSQL", "GitHub", "one real coding provider", "one representative application and deployment profile"],
+    "subsequentExtensions": ["additional providers", "Azure DevOps", "Windows", "Sitecore and Umbraco certification"]
+  },
+  "invariants": [
+    "Current permissions and source audience remain authoritative at every read, command, and external effect.",
+    "Private native sessions and protected engineering delivery remain separate until an explicitly certified adapter connects them.",
+    "Execution and monetary limits are persisted; unknown usage retains its hold.",
+    "Interrupted operations reconcile without blind provider or external-effect replay.",
+    "Requirement acceptance, implementation verification, integration, release, and customer acceptance remain distinct decisions."
+  ],
+  "releaseCriteria": [
+    { "id": "R1", "requirement": "A fresh team can install and onboard without seed-token shortcuts.", "status": "unverified", "requiredEvidence": ["fresh PostgreSQL installation", "OIDC onboarding and invitation browser journey", "role and revocation boundary tests"] },
+    { "id": "R2", "requirement": "A real provider completes useful work through independent verification and reviewed delivery.", "status": "unverified", "requiredEvidence": ["authorized live provider run", "accepted condition and immutable context", "real source changes and independent application build/behavior checks", "human integration and staging decisions", "cancellation and recovery conformance"] },
+    { "id": "R3", "requirement": "Multiple users can collaborate, compare designs, review outcomes, and handle conflicting changes.", "status": "unverified", "requiredEvidence": ["multi-user engagement browser journey", "accepted interactive design versions", "conflicting change integration and rework", "scoped customer review"] },
+    { "id": "R4", "requirement": "Critical desktop/mobile journeys pass browser and accessibility checks.", "status": "unverified", "requiredEvidence": ["final-source browser suite", "keyboard and accessibility checks", "desktop/mobile visual review", "loading/error/recovery and realistic history coverage"] },
+    { "id": "R5", "requirement": "Upgrade, backup, restore, cancellation, and interrupted-operation recovery pass rehearsals.", "status": "unverified", "requiredEvidence": ["coordinated PostgreSQL and file-state backup", "verified restore and failed-upgrade rehearsal", "uncertain effect recovery preserves original authority", "export/deletion/retention coverage"] },
+    { "id": "R6", "requirement": "Representative concurrent workloads meet documented performance and budget limits.", "status": "unverified", "requiredEvidence": ["declared concurrent workload and latency measurements", "parent-child budget and scheduling fairness tests", "provider usage reconciliation", "operator-time and outcome reporting"] },
+    { "id": "R7", "requirement": "An independent operator completes the documented engagement and recovery workflow; remaining limitations are explicit.", "status": "unverified", "requiredEvidence": ["independent operator installation and engagement record", "independent upgrade/export/restore record", "supported configuration and limitations", "stakeholder acceptance"] }
+  ],
+  "milestones": [
+    {
+      "id": "M1", "name": "Real engineering", "status": "in_progress", "criteria": ["R2", "R5", "R6"],
+      "tasks": [
+        { "id": "M1.1", "title": "Provider-backed broker tools, admission, reservations, supervisor checkpoint and Git publication", "status": "in_progress", "owner": "real_engineering" },
+        { "id": "M1.2", "title": "Engineering request and result UI distinguishes actual provider execution from fixtures", "status": "in_progress", "owner": "root" },
+        { "id": "M1.3", "title": "Representative application build and independent behavior verification", "status": "pending" },
+        { "id": "M1.4", "title": "Controlled-budget live provider conformance and condition-to-preview journey", "status": "awaiting_external_input", "dependency": "provider account and evaluation budget" }
+      ]
+    },
+    {
+      "id": "M2", "name": "Team setup", "status": "in_progress", "criteria": ["R1", "R3", "R4"],
+      "tasks": [
+        { "id": "M2.1", "title": "OIDC sessions, empty-installation bootstrap and scoped invitations", "status": "in_progress", "owner": "team_onboarding" },
+        { "id": "M2.2", "title": "Browser onboarding, member administration and account readiness", "status": "in_progress", "owner": "team_onboarding" },
+        { "id": "M2.3", "title": "Guest review and revocation across API, SSE, Yjs and assets", "status": "pending" },
+        { "id": "M2.4", "title": "Supported TLS deployment and real identity-provider verification", "status": "pending" }
+      ]
+    },
+    {
+      "id": "M3", "name": "Shared agent participation", "status": "pending", "criteria": ["R2", "R3", "R6"],
+      "tasks": [
+        { "id": "M3.1", "title": "Durable mentions/assignments and bounded role-based responses", "status": "pending" },
+        { "id": "M3.2", "title": "Reviewed delegation, parent-child reservations and human takeover", "status": "pending" },
+        { "id": "M3.3", "title": "GitHub connector, one document ingestion format and authorized retrieval", "status": "pending" },
+        { "id": "M3.4", "title": "Duplicate/out-of-order webhook, outbound effect and revocation recovery", "status": "pending" }
+      ]
+    },
+    {
+      "id": "M4", "name": "Multidisciplinary delivery", "status": "pending", "criteria": ["R2", "R3"],
+      "tasks": [
+        { "id": "M4.1", "title": "Discovery, strategy and architecture deliverables with discipline-specific evidence", "status": "pending" },
+        { "id": "M4.2", "title": "Interactive design comparison, accepted versions and implementation binding", "status": "pending" },
+        { "id": "M4.3", "title": "Concurrent integration queue, conflicts and reviewed rework", "status": "pending" },
+        { "id": "M4.4", "title": "Health-checked release, supported recovery and exact customer review", "status": "pending" }
+      ]
+    },
+    {
+      "id": "M5", "name": "Installation and recovery", "status": "in_progress", "criteria": ["R1", "R5", "R7"],
+      "tasks": [
+        { "id": "M5.1", "title": "Explicit inventory and quiesced coordinated backup/restore tooling", "status": "in_progress", "owner": "installation_recovery" },
+        { "id": "M5.2", "title": "Physical-binding-aware recovery of uncertain Git/staging effects after restore", "status": "pending" },
+        { "id": "M5.3", "title": "Supported upgrades and failed-upgrade rehearsal", "status": "pending" },
+        { "id": "M5.4", "title": "Complete export, deletion and retention procedures", "status": "pending" }
+      ]
+    },
+    {
+      "id": "M6", "name": "Everyday polish and performance", "status": "in_progress", "criteria": ["R4", "R6"],
+      "tasks": [
+        { "id": "M6.1", "title": "CI runs real PostgreSQL/Docker checks and isolated critical browser journeys", "status": "in_progress", "owner": "root" },
+        { "id": "M6.2", "title": "Final-source desktop/mobile, accessibility and recovery journey review", "status": "pending" },
+        { "id": "M6.3", "title": "Realistic history, concurrent load, scheduling fairness and latency targets", "status": "pending" },
+        { "id": "M6.4", "title": "Provider usage, accepted outcomes, rework and operator-time reporting", "status": "pending" }
+      ]
+    },
+    {
+      "id": "M7", "name": "Independent release verification", "status": "pending", "criteria": ["R1", "R2", "R3", "R4", "R5", "R6", "R7"],
+      "tasks": [
+        { "id": "M7.1", "title": "Supported release packaging and complete operator documentation", "status": "pending" },
+        { "id": "M7.2", "title": "Representative engagement and full applicable failure matrix", "status": "pending" },
+        { "id": "M7.3", "title": "Independent operator installation/engagement/upgrade/restore acceptance", "status": "awaiting_external_input", "dependency": "independent operator and stakeholder review" }
+      ]
+    }
+  ],
+  "evidence": [
+    { "scope": "baseline CI", "commit": "82d39c7a1e821311dc73f3c6919bc4b3b8c12499", "result": "passed", "url": "https://github.com/smithdak/coform/actions/runs/37642532629", "limits": "Existing check workflow; optional PostgreSQL/Docker cases and browser journeys were not included." }
+  ]
+}
