@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { captureArchive, RecoveryConfigurationSchema, stageRestore, validateBindings, verifyArchive } from './archive.js';
 import { fixture } from './fixtures.js';
+import { restoredPath, verifyPristineRestore } from './activation-inventory.js';
 import { activateGeneration, initializeInstallation, retireGeneration, writeInstallationBinding } from '../../packages/installation/src/index.js';
 
 
@@ -24,6 +25,60 @@ test('captures all state, credentials and historical uncertainty privately; rest
     const record = JSON.parse(await readFile(join(destination, 'RESTORE-NOT-ACTIVATED.json'), 'utf8'));
     assert.equal(record.originalRoots[0].path, value.state); assert.equal(record.activation, 'blocked');
     assert.equal(await readFile(join(value.state, 'candidate-journal/intent.json'), 'utf8'), value.files['candidate-journal/intent.json']);
+  } finally { await value.cleanup(); }
+});
+
+test('captures an explicit private configuration file beside checkout symlinks without traversing or changing siblings', async () => {
+  const value = await fixture();
+  try {
+    const checkout = join(value.base, 'checkout'); await mkdir(checkout, { mode: 0o700 });
+    const external = join(value.base, 'dependency-cache'); await mkdir(external);
+    await writeFile(join(external, 'not-installed-data'), 'Do not capture checkout dependencies');
+    await symlink(external, join(checkout, 'node_modules'));
+    const environment = join(checkout, '.env');
+    const body = await readFile(value.configuration.configuration.environment[0]!, 'utf8');
+    await writeFile(environment, body, { mode: 0o600 });
+    value.configuration.configuration.environment = [environment];
+    value.configuration.roots.push({ id: 'checkout-env', path: environment, components: ['configuration'] });
+    const before = await lstat(environment);
+    const captured = await captureArchive(value);
+    const manifest = await verifyArchive(value.destination, captured.manifestSha256);
+    const entry = manifest.entries.find(item => item.path === 'roots/checkout-env');
+    assert.equal(entry?.type, 'file');
+    assert.equal(manifest.entries.some(item => item.path.includes('node_modules') || item.path.includes('not-installed-data')), false);
+    const staged = join(value.base, 'restored');
+    await stageRestore({ archive: value.destination, destination: staged, manifestSha256: captured.manifestSha256 });
+    assert.equal(restoredPath(value.configuration, staged, environment), join(staged, 'roots/checkout-env'));
+    assert.equal(await readFile(join(staged, 'roots/checkout-env'), 'utf8'), body);
+    assert.equal((await lstat(join(staged, 'roots/checkout-env'))).mode & 0o777, 0o600);
+    await verifyPristineRestore({ archive: value.destination, staged, manifestSha256: captured.manifestSha256, limits: { deadline: Date.now() + 20_000, maxBytes: 10_000_000, maxEntities: 1000 } });
+    assert.equal((await lstat(environment)).ino, before.ino);
+    assert.equal(await readFile(environment, 'utf8'), body);
+    assert.equal((await lstat(join(checkout, 'node_modules'))).isSymbolicLink(), true);
+    assert.equal(await readFile(join(external, 'not-installed-data'), 'utf8'), 'Do not capture checkout dependencies');
+    await chmod(environment, 0o644);
+    await assert.rejects(validateBindings(value.configuration), /Standalone configuration files must be private/);
+    await chmod(environment, 0o600);
+    await assert.rejects(validateBindings({ ...value.configuration, roots: [{ ...value.configuration.roots[0]!, path: environment }] }), /wrong file type/);
+    await rm(environment); await symlink(value.configuration.configuration.harness[0]!, environment);
+    await assert.rejects(validateBindings(value.configuration), /link/);
+  } finally { await value.cleanup(); }
+});
+
+test('standalone configuration changes during backup prevent publishing an apparently complete archive', async () => {
+  const value = await fixture();
+  try {
+    const environment = join(value.base, '.env');
+    await writeFile(environment, await readFile(value.configuration.configuration.environment[0]!), { mode: 0o600 });
+    value.configuration.configuration.environment = [environment];
+    value.configuration.roots.push({ id: 'private-env', path: environment, components: ['configuration'] });
+    value.adapter.dumpDatabase = async (_config, path) => {
+      await writeFile(path, 'PGDMP fixture');
+      await writeFile(environment, '\n# changed after file capture\n', { flag: 'a' });
+    };
+    await assert.rejects(captureArchive(value), /changed during database capture/);
+    await assert.rejects(lstat(value.destination), { code: 'ENOENT' });
+    assert.equal((await readdir(value.base)).some(name => name.startsWith('.coform-backup-')), false);
   } finally { await value.cleanup(); }
 });
 

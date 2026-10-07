@@ -185,7 +185,14 @@ export async function validateBindings(config: RecoveryConfiguration): Promise<v
     if (!config.roots.some(root => within(root.path, hostPath) && (!kind || root.components.includes(kind)))) failure('Configured durable path is missing from the component inventory');
     await canonical(hostPath); configured.add(path);
   };
-  for (const root of config.roots) await canonical(root.path, true);
+  for (const root of config.roots) {
+    const configurationOnly = root.components.length === 1 && root.components[0] === 'configuration';
+    await canonical(root.path, configurationOnly ? undefined : true);
+    const info = await lstat(root.path);
+    // The installer's .env is beside checkout dependencies, not inside a data
+    // directory. Capture that exact file without traversing unrelated siblings.
+    if (info.isFile() && ((info.mode & 0o077) !== 0 || info.uid !== process.getuid?.())) failure('Standalone configuration files must be private and owned by this operator');
+  }
   for (const mount of config.mounts) {
     if (!config.roots.some(root => within(root.path, mount.hostPath))) failure('Runtime mount mapping is outside the inventory');
     await canonical(mount.hostPath, true);

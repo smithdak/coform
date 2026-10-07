@@ -79,6 +79,25 @@ test('compiles current security and credentials with remapped storage, distinct 
   } finally { await value.cleanup(); }
 });
 
+test('reads current and archived authority from an explicit standalone environment root', async () => {
+  const value = await configurationFixture();
+  try {
+    const checkout = join(value.base, 'checkout'); await mkdir(checkout);
+    const file = join(checkout, '.env');
+    const old = await readFile(value.files.api, 'utf8');
+    await writeFile(file, old.replace('old-identity-secret', 'current-identity-secret'), { mode: 0o600 });
+    await writeFile(join(value.input.staged, 'roots/checkout-env'), old, { mode: 0o600 });
+    value.input.sourceConfiguration.roots.push({ id: 'checkout-env', path: file, components: ['configuration'] });
+    value.input.sourceConfiguration.configuration.environment = value.input.sourceConfiguration.configuration.environment.map(path => path === value.files.api ? file : path);
+    for (const name of ['api', 'runner', 'workflow', 'realtime'] as const) value.input.environmentFiles[name] = [file];
+    const compiled = await compileRecoveryConfiguration(value.input);
+    const api = compiled.services.find(service => service.name === 'api')!.environment;
+    assert.equal(JSON.parse(api['COFORM_OIDC_CONFIG']!).clientSecret, 'current-identity-secret');
+    assert.equal((await readRecoveryDispatcher(value.input.sourceConfiguration, [file])).consumerId, 'source-dispatcher');
+    assert.equal(await readFile(join(value.input.staged, 'roots/checkout-env'), 'utf8'), old);
+  } finally { await value.cleanup(); }
+});
+
 test('remaps declared container mounts without changing repository or worker identity', async () => {
   const value = await configurationFixture();
   try {

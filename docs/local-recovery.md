@@ -69,6 +69,19 @@ Create a mode-0700 operator directory outside every captured root. Inventory **h
 
 The captured effective environment must explicitly identify `DATABASE_URL`, `COFORM_ARTIFACT_DIR`, `COFORM_RUNNER_DATA_DIR`, `TEMPORAL_ADDRESS` and `TEMPORAL_NAMESPACE`. Record the settings actually used by the services; their working-directory defaults and Compose overrides must be resolved before capture. The recovery tool does not load this file into running services. Include each relevant private environment file in `configuration.environment`; later files supply effective shared values, but installed component declarations in earlier files are still checked.
 
+A root whose components are exactly `["configuration"]` may identify one private
+regular file. For example, include
+`{"id":"checkout-env","path":"/srv/coform-checkout/.env","components":["configuration"]}`
+and list that same path in `configuration.environment`. This captures the
+installer's exact `.env` without traversing sibling checkout files or
+`node_modules`. The standalone file must be owned by the operator and have no
+group/other permissions. Other data roots and runtime mounts remain directories;
+all link and mutation checks still apply. The archived and staged file is
+`roots/checkout-env`, and the recovery compiler reads its current source counterpart
+separately so an old credential or permission configuration cannot replace current
+authority. Explicit effective service settings and their actual Compose mappings
+are still required; this support does not auto-discover the installation inventory.
+
 For the [private-team installation lifecycle](installation-lifecycle.md), also set
 `lifecycle` in the recovery configuration to
 `{"bindingFile":"/srv/coform-control/binding.json","binding":<exact binding-file JSON>}`.
@@ -144,4 +157,4 @@ Run `node --import tsx scripts/recovery/archive.test.ts`, `node --import tsx scr
 
 To run the actual PostgreSQL boundary test, provide `COFORM_RECOVERY_TEST_CONTAINER` naming a disposable PostgreSQL 18 container with a published loopback port and `COFORM_RECOVERY_TEST_PASSWORD` privately, then run the PostgreSQL test above. It creates unique databases, applies the repository's actual migrations, seeds collaboration/outbox/dispatcher/unknown-effect/identity records, captures a custom dump, restores it, compares original/restored records, verifies sequence continuation and session invalidation, and drops its fixture databases. **The PostgreSQL integration test injects process inspection** because a Docker-capable account may lack access to foreign `/proc` entries. The separate process test covers detection, while the production CLI retains fail-closed inspection. This proves the database and archive boundaries, not a complete installed maintenance-window rehearsal.
 
-Still open: complete installation activation; hard-loss and repeated-generation restore authority; recovery when a private intent must be recovered from its control-plane copy; restored Temporal histories without duplicate external actions; a supported production Temporal persistence profile; an installed end-to-end backup/restore with full process visibility; failed-upgrade/rollback rehearsals; measured recovery time/point objectives; account-secret rotation; remote encrypted backup retention/deletion; and independent operator acceptance. Never edit `rootIdentity`, Git-directory identity or intent fingerprints to make old uncertain operations appear valid in a fresh filesystem. An unknown effect must remain unknown until the original target and authority can be proven.
+Still open: complete installation activation and its interruption matrix; hard-loss and repeated-generation restore authority; a supported production Temporal persistence profile; installed end-to-end backup/restore and application upgrade/rollback with full process visibility; automatic effective-configuration inventory; measured recovery time/point objectives; remote encrypted backup retention/deletion; and independent operator acceptance. PostgreSQL authority/accounting reconciliation, retained Temporal histories with a fresh dispatch generation, private successor credentials and interrupted schema migrations have separate preparation evidence in [recovery activation](recovery-activation.md) and [schema upgrades](supported-upgrade.md). Native session/account physical migration remains unsupported. Never edit `rootIdentity`, Git-directory identity or intent fingerprints to make old uncertain operations appear valid in a fresh filesystem. An unknown effect must remain unknown until the original target and authority can be proven.
