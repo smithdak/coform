@@ -56,6 +56,10 @@
 | [Coordinated backup](local-recovery.md) and [activation](recovery-activation.md) | Quiesced archives, exact same-release restoration, current authority and interrupted recovery |
 | [Private-team release rehearsal](private-team-release.md) | The complete operator/engagement walkthrough, evidence record, supported profile, and open release gates |
 | [Private-team browser checkpoint](browser-release-checkpoint.md) | Realistic history, narrow layouts, keyboard use and failed-request recovery |
+| [HTTPS collaboration rehearsal](private-proxy-verification.md) | Secure sessions, live events, shared editing and revocation through the documented Nginx proxy |
+| [Exact release packaging](release-packaging.md) | Committed-source image builds, trusted-host verification and immutable Compose selection |
+| [Concurrent scheduling](scheduling-performance.md) | Declared PostgreSQL/Temporal workload, fairness, shared caps and interrupted runner behavior |
+| [Delivery failure matrix](failure-matrix.md) | Executable failure checks and physical Git/staging effect recovery |
 
 ### Collaborate and review work
 
@@ -68,6 +72,7 @@
 | [Discipline deliverables](discipline-deliverables.md) | Discovery, strategy, architecture and delivery plans with exact source provenance and independent review criteria |
 | [Reviewed delegation](reviewed-delegation.md) | Human-reviewed specialist children, shared limits, explicit starts and parent takeover |
 | [Engagement reporting](engagement-reporting.md) | Authorized outcomes, usage coverage, rework and attributed effort corrections |
+| [Readable engagement export](engagement-export.md) | Permission-checked JSON downloads and the boundaries of portable copies |
 
 ### Exercise local delivery
 

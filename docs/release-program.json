@@ -187,7 +187,8 @@
           "title": "Supported TLS deployment and real identity-provider verification",
           "status": "in_progress",
           "implementationCommit": "92987c3",
-          "limits": "Private setup, fresh PostgreSQL process launch, exact credential preservation and HTTPS collaboration configuration tested. TLS reverse proxy example is not deployed; real OIDC tenant and independent operator remain pending."
+          "limits": "Loopback self-signed certificate and signed synthetic OIDC only. Real tenant, trusted certificate issuance/renewal, DNS/perimeter deployment and independent operator remain pending.",
+          "progress": "Pinned Nginx HTTPS desktop/mobile rehearsal completed at d38fb19: Secure sessions, exact SSE updates, durable WSS collaboration and public membership revocation. Three startup/interruption cleanup faults pass; CI commands registered."
         }
       ]
     },
@@ -918,6 +919,21 @@
         "Retired health remains denied"
       ],
       "limits": "Maintenance startup can initialize schema/service metadata. It is not a read-only command or standalone upgrade authorization."
+    },
+    {
+      "scope": "Private-team HTTPS collaboration and revocation",
+      "commit": "d38fb19",
+      "result": "2 desktop/mobile browser cases passed in15.2s with no skips/flakes; startup regression passed three fault cases in2.4s; engineering types passed",
+      "procedure": "docs/private-proxy-verification.md",
+      "artifact": "artifacts/private-proxy-browser-report.json",
+      "checks": [
+        "Actual pinned Nginx with disposable PostgreSQL and Secure HttpOnly SameSite sessions",
+        "Exact streamed message and durable shared edit through WSS",
+        "Public membership revocation closes existing SSE and WSS and denies subsequent reads",
+        "Scoped WCAG A/AA, overflow and control bounds; both screenshots inspected",
+        "API/realtime bind collisions and early proxy interruption remove owned fixture resources"
+      ],
+      "limits": "Signed synthetic identity provider and self-signed loopback certificate; no actual tenant, trusted certificate or installed deployment. All37 measured source/asset hashes unchanged; final operator acceptance remains open."
     }
   ]
 }
