@@ -1,0 +1,267 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/dakota/projects/coform/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "playwright.proxy.config.ts"
+    ],
+    "configFile": "/home/dakota/projects/coform/playwright.proxy.config.ts",
+    "rootDir": "/home/dakota/projects/coform/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "database": "postgres",
+      "identity": "signed-synthetic-oidc",
+      "provider": "none",
+      "transport": "nginx-https-self-signed-loopback",
+      "node": "v22.23.2",
+      "nginxImage": "nginx@sha256:0985e772fb9f729e6fa0980da05fca5d9c468e870eed43071545afa9d2e27d94",
+      "sourceHashes": {
+        "playwright.proxy.config.ts": "38d0408f79b71375d7cc0747304d42a3a6bb54e4fadf2b9f580f547d4407d4af",
+        "scripts/private-proxy-fixture.ts": "b37f8ba4c89072eadff935fdf07cb59a81ed535a3cbd8d3579a2fe9c874d9edf",
+        "scripts/onboarding-fixture.ts": "e3d43ec1cd48da2217308923d647d06a9178062837c66c014f73a98fbc2075e2",
+        "e2e/private-proxy.spec.ts": "46212448e99f722150216e379972879ab52125a38b4f543dbf4a37861bcff644",
+        "deploy/nginx.private-team.conf": "7c7dfbda6214fc31836227680b1a32a9e96e026221bc46b7e2db7532dc4018a7",
+        "apps/api/src/app.ts": "764316c4fecf380924caf821938fd47489cf150fec998d176248c3fb9c138d92",
+        "apps/api/src/auth.ts": "2b07579ddb46692b491720291375eb562dd1f10851ecc8e1c5012089764f908d",
+        "apps/api/src/document-state.ts": "4b454631befb2c45b9ea81413ebf104428ac2fdb93ab30668bbfca5a22ad84c5",
+        "apps/realtime/src/application.ts": "598f0306d780b04fcf0da7e636d8c045712332f93a619fe585a86b2d524c9831",
+        "apps/web/dist/index.html": "229dc8c8e42e7b0f70dd1aff3b505511596bf2effa87e2711d940167c466fcb9",
+        "apps/web/dist/assets/Budget-BV_l9hIg.js": "eccbac56e81342a01f9c70b4c37d1a543899b6768a65ecd006fb05d93e5aef4f",
+        "apps/web/dist/assets/ChannelManager-VCi8a4cL.js": "b47a4e8b9b63a1dddd41e09e0b0a1aa7695a079877e83ab18e0e97af89b0f215",
+        "apps/web/dist/assets/ChannelManager-Z3nSTD2G.css": "4a63ef7ff9f8b3283020a5c050fd4051ecbf7ab0b6e6b30dafa9f58a5d163105",
+        "apps/web/dist/assets/Delivery-CIyjxWle.css": "533601babb304a0f1ef61cd2c712492d731adf49df579051a1441e87c280c0fb",
+        "apps/web/dist/assets/Delivery-CqZrUNTN.js": "cfd228397b93692c31b83cfe2fbb377fed57be147865ca54383dece67d48ee90",
+        "apps/web/dist/assets/DependencyPlans-Do7aGQJA.js": "2a2f99a6fb29fcac5941aa54470d13b778abf2b3d17f2d8efeacaf46d568a18e",
+        "apps/web/dist/assets/Documents-ByfKCYJ3.js": "370bcd441a1890d10f9da10ac5e8920848ad2d06ab847dd3a765a8d6c4def630",
+        "apps/web/dist/assets/Documents-DXZjXBjJ.css": "bbbee45134e48cc2d65ad6a2f0dbe06b2ad64cbdd0ab0075eed6c47f1a5e9507",
+        "apps/web/dist/assets/EngagementReport-J7-r6Ypf.css": "d502e532605c79fb4c79a50be20dcaff718aea93c9d215831f1fd2922d543c97",
+        "apps/web/dist/assets/EngagementReport-QZ9jO_lv.js": "979e7061fa9cb7f09f0cd6d968607a73b01c18ce7e9b9c0db38a4b052dc92416",
+        "apps/web/dist/assets/Engineering-CLIXN_hX.js": "481856b19f44c35f19b5275478df521984f6752596447689387479d20caf052c",
+        "apps/web/dist/assets/HarnessConnections-B4dMVfwp.css": "8553a2bf015b516ea7739aead8a9af7f4256eb1683744a5e7f92ccf46813c7c1",
+        "apps/web/dist/assets/HarnessConnections-_bX2cD-B.js": "48ec42679ab2182e2a4080b27b113b9107c4b1518db5d3590eacd039cfc4c3d4",
+        "apps/web/dist/assets/Inbox-BYbZTyLo.js": "36065857067f3af0ad6eec1256a474b60ace510d3406d4abd091a9163b8aefab",
+        "apps/web/dist/assets/Inbox-CNldAKQn.css": "d835ceac1135b621d1c2fd9ad547020474aae3a267499507fba373456c77d9d4",
+        "apps/web/dist/assets/Settings-B_G5iWTR.js": "04f9c6f5be362a025044effa4dae332222b5a2e80574d09a8b14a01dec317479",
+        "apps/web/dist/assets/Settings-CYNm3xBR.css": "b90eba66e99c2de07a13958d9038bc82bf97185ae49884c289b7857ae3716e54",
+        "apps/web/dist/assets/WorkSessions-CNUVIkCk.js": "d3d307feb106d1d2004ca61e1ab03513bd806ffd3b193d5fde3753628723295c",
+        "apps/web/dist/assets/WorkSessions-HZrOYWGC.css": "298d626e372ea1f67c055dc99ec5eb8f5b173d02c593419d3a78c6042e68a09b",
+        "apps/web/dist/assets/arrow-left-BNS0UVHV.js": "cbe7dcfc6755ea9c9c2b00752fb6aa498595ef133b33f6423e91fc4357c598e1",
+        "apps/web/dist/assets/components-d1DwiImV.js": "1f71b16eb13a3ee4dfbda327719e4b25394b70731e9b90ef7afee116d8a19d7c",
+        "apps/web/dist/assets/external-link-C_6fv7J1.js": "01aca092440b55f996863c90e2ec83d705f4e8232f220c97504673cc71656973",
+        "apps/web/dist/assets/index-Bx6PbV__.css": "8d2b4d0641863fdda9c34d197d6f0e944601c5358ddaff6eb6edd6f89e2d262e",
+        "apps/web/dist/assets/index-D2N3XGgj.js": "2c51f518f30ac74561eae53c17d162f02e24fe1056eca15c2c8918ba1022cbf7",
+        "apps/web/dist/assets/refresh-cw-Bz3q_zGu.js": "63e892637b3eddf0f15240d35e9fb9497e82b016d7beab1c304ad548157a1f67",
+        "apps/web/dist/assets/terminal-B2RS-LF6.js": "5f1279eac058d5c5ffb362c1ab0e7df307f38430d3bcefdcb61443891f378585",
+        "apps/web/dist/assets/workspace-command-BjrQRaGl.js": "48c223128a30a4d328e9c09c4ec35ee3d1f77a12da36cf4fa6b687ad09d2a16b"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/dakota/projects/coform/test-results/private-proxy",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "database": "postgres",
+          "identity": "signed-synthetic-oidc",
+          "provider": "none",
+          "transport": "nginx-https-self-signed-loopback",
+          "node": "v22.23.2",
+          "nginxImage": "nginx@sha256:0985e772fb9f729e6fa0980da05fca5d9c468e870eed43071545afa9d2e27d94",
+          "sourceHashes": {
+            "playwright.proxy.config.ts": "38d0408f79b71375d7cc0747304d42a3a6bb54e4fadf2b9f580f547d4407d4af",
+            "scripts/private-proxy-fixture.ts": "b37f8ba4c89072eadff935fdf07cb59a81ed535a3cbd8d3579a2fe9c874d9edf",
+            "scripts/onboarding-fixture.ts": "e3d43ec1cd48da2217308923d647d06a9178062837c66c014f73a98fbc2075e2",
+            "e2e/private-proxy.spec.ts": "46212448e99f722150216e379972879ab52125a38b4f543dbf4a37861bcff644",
+            "deploy/nginx.private-team.conf": "7c7dfbda6214fc31836227680b1a32a9e96e026221bc46b7e2db7532dc4018a7",
+            "apps/api/src/app.ts": "764316c4fecf380924caf821938fd47489cf150fec998d176248c3fb9c138d92",
+            "apps/api/src/auth.ts": "2b07579ddb46692b491720291375eb562dd1f10851ecc8e1c5012089764f908d",
+            "apps/api/src/document-state.ts": "4b454631befb2c45b9ea81413ebf104428ac2fdb93ab30668bbfca5a22ad84c5",
+            "apps/realtime/src/application.ts": "598f0306d780b04fcf0da7e636d8c045712332f93a619fe585a86b2d524c9831",
+            "apps/web/dist/index.html": "229dc8c8e42e7b0f70dd1aff3b505511596bf2effa87e2711d940167c466fcb9",
+            "apps/web/dist/assets/Budget-BV_l9hIg.js": "eccbac56e81342a01f9c70b4c37d1a543899b6768a65ecd006fb05d93e5aef4f",
+            "apps/web/dist/assets/ChannelManager-VCi8a4cL.js": "b47a4e8b9b63a1dddd41e09e0b0a1aa7695a079877e83ab18e0e97af89b0f215",
+            "apps/web/dist/assets/ChannelManager-Z3nSTD2G.css": "4a63ef7ff9f8b3283020a5c050fd4051ecbf7ab0b6e6b30dafa9f58a5d163105",
+            "apps/web/dist/assets/Delivery-CIyjxWle.css": "533601babb304a0f1ef61cd2c712492d731adf49df579051a1441e87c280c0fb",
+            "apps/web/dist/assets/Delivery-CqZrUNTN.js": "cfd228397b93692c31b83cfe2fbb377fed57be147865ca54383dece67d48ee90",
+            "apps/web/dist/assets/DependencyPlans-Do7aGQJA.js": "2a2f99a6fb29fcac5941aa54470d13b778abf2b3d17f2d8efeacaf46d568a18e",
+            "apps/web/dist/assets/Documents-ByfKCYJ3.js": "370bcd441a1890d10f9da10ac5e8920848ad2d06ab847dd3a765a8d6c4def630",
+            "apps/web/dist/assets/Documents-DXZjXBjJ.css": "bbbee45134e48cc2d65ad6a2f0dbe06b2ad64cbdd0ab0075eed6c47f1a5e9507",
+            "apps/web/dist/assets/EngagementReport-J7-r6Ypf.css": "d502e532605c79fb4c79a50be20dcaff718aea93c9d215831f1fd2922d543c97",
+            "apps/web/dist/assets/EngagementReport-QZ9jO_lv.js": "979e7061fa9cb7f09f0cd6d968607a73b01c18ce7e9b9c0db38a4b052dc92416",
+            "apps/web/dist/assets/Engineering-CLIXN_hX.js": "481856b19f44c35f19b5275478df521984f6752596447689387479d20caf052c",
+            "apps/web/dist/assets/HarnessConnections-B4dMVfwp.css": "8553a2bf015b516ea7739aead8a9af7f4256eb1683744a5e7f92ccf46813c7c1",
+            "apps/web/dist/assets/HarnessConnections-_bX2cD-B.js": "48ec42679ab2182e2a4080b27b113b9107c4b1518db5d3590eacd039cfc4c3d4",
+            "apps/web/dist/assets/Inbox-BYbZTyLo.js": "36065857067f3af0ad6eec1256a474b60ace510d3406d4abd091a9163b8aefab",
+            "apps/web/dist/assets/Inbox-CNldAKQn.css": "d835ceac1135b621d1c2fd9ad547020474aae3a267499507fba373456c77d9d4",
+            "apps/web/dist/assets/Settings-B_G5iWTR.js": "04f9c6f5be362a025044effa4dae332222b5a2e80574d09a8b14a01dec317479",
+            "apps/web/dist/assets/Settings-CYNm3xBR.css": "b90eba66e99c2de07a13958d9038bc82bf97185ae49884c289b7857ae3716e54",
+            "apps/web/dist/assets/WorkSessions-CNUVIkCk.js": "d3d307feb106d1d2004ca61e1ab03513bd806ffd3b193d5fde3753628723295c",
+            "apps/web/dist/assets/WorkSessions-HZrOYWGC.css": "298d626e372ea1f67c055dc99ec5eb8f5b173d02c593419d3a78c6042e68a09b",
+            "apps/web/dist/assets/arrow-left-BNS0UVHV.js": "cbe7dcfc6755ea9c9c2b00752fb6aa498595ef133b33f6423e91fc4357c598e1",
+            "apps/web/dist/assets/components-d1DwiImV.js": "1f71b16eb13a3ee4dfbda327719e4b25394b70731e9b90ef7afee116d8a19d7c",
+            "apps/web/dist/assets/external-link-C_6fv7J1.js": "01aca092440b55f996863c90e2ec83d705f4e8232f220c97504673cc71656973",
+            "apps/web/dist/assets/index-Bx6PbV__.css": "8d2b4d0641863fdda9c34d197d6f0e944601c5358ddaff6eb6edd6f89e2d262e",
+            "apps/web/dist/assets/index-D2N3XGgj.js": "2c51f518f30ac74561eae53c17d162f02e24fe1056eca15c2c8918ba1022cbf7",
+            "apps/web/dist/assets/refresh-cw-Bz3q_zGu.js": "63e892637b3eddf0f15240d35e9fb9497e82b016d7beab1c304ad548157a1f67",
+            "apps/web/dist/assets/terminal-B2RS-LF6.js": "5f1279eac058d5c5ffb362c1ab0e7df307f38430d3bcefdcb61443891f378585",
+            "apps/web/dist/assets/workspace-command-BjrQRaGl.js": "48c223128a30a4d328e9c09c4ec35ee3d1f77a12da36cf4fa6b687ad09d2a16b"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/dakota/projects/coform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "private-proxy.spec.ts"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "artifacts/private-proxy-browser-report.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node --import tsx scripts/private-proxy-fixture.ts",
+      "url": "https://127.0.0.1:3143/api/health",
+      "ignoreHTTPSErrors": true,
+      "timeout": 60000,
+      "reuseExistingServer": false,
+      "gracefulShutdown": {
+        "signal": "SIGTERM",
+        "timeout": 60000
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "private-proxy.spec.ts",
+      "file": "private-proxy.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "secure sign-in, live events and collaborative editing through Nginx on desktop",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6044,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-07T20:56:03.573Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "https-transport-evidence",
+                      "contentType": "application/json",
+                      "body": "eyJ2aWV3cG9ydCI6eyJ3aWR0aCI6MTQ0MCwiaGVpZ2h0IjoxMDAwLCJsYWJlbCI6ImRlc2t0b3AifSwiZGF0YWJhc2UiOiJwb3N0Z3JlcyIsImlkZW50aXRpZXMiOjIsInByb3ZpZGVySW52b2NhdGlvbnMiOjAsInNlY3VyZUh0dHBPbmx5U2FtZVNpdGVTZXNzaW9uIjp0cnVlLCJzZXNzaW9uVW5hdmFpbGFibGVUb0phdmFTY3JpcHQiOnRydWUsImxpdmVFdmVudFJlY2VpdmVkIjp0cnVlLCJkdXJhYmxlU2hhcmVkRWRpdCI6IkR1cmFibGUgY29sbGFib3JhdGl2ZSBIVFRQUyBlZGl0IGZyb20gZGVza3RvcCIsInNvY2tldHMiOlt7InVybCI6IndzczovLzEyNy4wLjAuMTozMTQzL2NvbGxhYm9yYXRpb24iLCJjbG9zZWQiOnRydWUsImZyYW1lcyI6N31dLCJvbGRXZWJzb2NrZXRDbG9zZWRBZnRlclJldm9jYXRpb24iOnRydWUsIm9sZEV2ZW50U3RyZWFtQ2xvc2VkQWZ0ZXJSZXZvY2F0aW9uIjp0cnVlLCJsYXRlckRvY3VtZW50QW5kRXZlbnRSZXF1ZXN0cyI6NDAzLCJzY29wZWRBeGVWaW9sYXRpb25zIjowLCJob3Jpem9udGFsT3ZlcmZsb3ciOmZhbHNlLCJjbGlwcGVkRG9jdW1lbnRDb250cm9scyI6MCwicGFnZUVycm9ycyI6W119"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64a89737f02ac3aa117c-374acadbe08d2429b5f3",
+          "file": "private-proxy.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "secure sign-in, live events and collaborative editing through Nginx on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6264,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-07T20:56:09.689Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "https-transport-evidence",
+                      "contentType": "application/json",
+                      "body": "eyJ2aWV3cG9ydCI6eyJ3aWR0aCI6MzkwLCJoZWlnaHQiOjg0NCwibGFiZWwiOiJtb2JpbGUifSwiZGF0YWJhc2UiOiJwb3N0Z3JlcyIsImlkZW50aXRpZXMiOjIsInByb3ZpZGVySW52b2NhdGlvbnMiOjAsInNlY3VyZUh0dHBPbmx5U2FtZVNpdGVTZXNzaW9uIjp0cnVlLCJzZXNzaW9uVW5hdmFpbGFibGVUb0phdmFTY3JpcHQiOnRydWUsImxpdmVFdmVudFJlY2VpdmVkIjp0cnVlLCJkdXJhYmxlU2hhcmVkRWRpdCI6IkR1cmFibGUgY29sbGFib3JhdGl2ZSBIVFRQUyBlZGl0IGZyb20gbW9iaWxlIiwic29ja2V0cyI6W3sidXJsIjoid3NzOi8vMTI3LjAuMC4xOjMxNDMvY29sbGFib3JhdGlvbiIsImNsb3NlZCI6dHJ1ZSwiZnJhbWVzIjo3fV0sIm9sZFdlYnNvY2tldENsb3NlZEFmdGVyUmV2b2NhdGlvbiI6dHJ1ZSwib2xkRXZlbnRTdHJlYW1DbG9zZWRBZnRlclJldm9jYXRpb24iOnRydWUsImxhdGVyRG9jdW1lbnRBbmRFdmVudFJlcXVlc3RzIjo0MDMsInNjb3BlZEF4ZVZpb2xhdGlvbnMiOjAsImhvcml6b250YWxPdmVyZmxvdyI6ZmFsc2UsImNsaXBwZWREb2N1bWVudENvbnRyb2xzIjowLCJwYWdlRXJyb3JzIjpbXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "64a89737f02ac3aa117c-bbd2fedea0e465952726",
+          "file": "private-proxy.spec.ts",
+          "line": 41,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-07T20:56:01.331Z",
+    "duration": 15227.181,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

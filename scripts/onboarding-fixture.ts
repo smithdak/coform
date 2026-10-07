@@ -11,13 +11,21 @@ import type { OidcFetch } from '../apps/api/src/auth.js';
 import { createDatabase, getEntity, listEntities, putEntity } from '../packages/persistence/src/index.js';
 import { createParticipationApi, createParticipationExecutor, runParticipationLoop } from '../apps/runner/src/participation.js';
 import { RunJournal } from '../apps/runner/src/journal.js';
+import { createRealtimeService } from '../apps/realtime/src/application.js';
 
 // No environment file or installed configuration is read. Optional explicit test
 // PostgreSQL uses a fresh throwaway schema; the default remains embedded memory.
 // Human identity, GitHub and provider responses are synthetic in either mode.
 const port = Number(process.env['COFORM_ONBOARDING_FIXTURE_PORT'] ?? 3112);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid onboarding fixture port.');
-const origin = `http://127.0.0.1:${port}`;
+const apiOrigin = `http://127.0.0.1:${port}`;
+const origin = process.env['COFORM_ONBOARDING_HTTPS_ORIGIN'] ?? apiOrigin;
+if (origin !== apiOrigin) {
+  const target = new URL(origin);
+  if (target.protocol !== 'https:' || target.hostname !== '127.0.0.1' || target.origin !== origin || !target.port || Number(target.port) < 1024 || target.username || target.password) throw new Error('The HTTPS fixture requires an exact unprivileged loopback origin.');
+}
+const realtimePort = process.env['COFORM_ONBOARDING_REALTIME_PORT'] ? Number(process.env['COFORM_ONBOARDING_REALTIME_PORT']) : undefined;
+if (realtimePort !== undefined && (!Number.isInteger(realtimePort) || realtimePort < 1024 || realtimePort > 65535 || realtimePort === port)) throw new Error('Invalid isolated realtime port.');
 const issuer = 'https://coform-browser-identity.example';
 const config = { issuer, clientId: 'coform-browser-test', clientSecret: 'isolated-browser-fixture', redirectUri: `${origin}/api/auth/oidc/callback`, bootstrapEmail: 'owner@example.com', label: 'Test team account' };
 const profiles = {
@@ -61,21 +69,49 @@ if (testDatabaseUrl) {
 const database = await createDatabase(testDatabaseUrl ? { url: testDatabaseUrl, schema: testSchema! } : {});
 let databaseClosing: Promise<void> | undefined;
 const closeDatabase = () => databaseClosing ??= (async () => {
-  try { if (testSchema) await database.query(`DROP SCHEMA "${testSchema}" CASCADE`); }
+  try { if (testSchema) await database.transaction(async sql => { await sql.query("SET LOCAL lock_timeout='5s'"); await sql.query("SET LOCAL statement_timeout='10s'"); await sql.query(`DROP SCHEMA "${testSchema}" CASCADE`); }); }
   finally { await database.close(); }
 })();
 const sharedReplies = process.env['COFORM_ONBOARDING_WITH_PARTICIPATION'] === 'true';
 const serviceToken = 'isolated-onboarding-participation-service';
 let providerInvocations = 0;
-const directory = sharedReplies ? await mkdtemp(`${tmpdir()}/coform-onboarding-participation-`) : undefined;
+let directory: string | undefined;
 const shutdown = new AbortController();
+let server: ReturnType<typeof serve> | undefined;
+let realtime: ReturnType<typeof createRealtimeService> | undefined;
+let participationLoop: Promise<void> | undefined;
+let closing: Promise<void> | undefined;
+function close() {
+  return closing ??= (async () => {
+    shutdown.abort(new Error('Isolated fixture closing'));
+    const failures: unknown[] = [];
+    try { await participationLoop; } catch (error) { failures.push(error); }
+    try { await realtime?.stop(); } catch (error) { failures.push(error); }
+    try {
+      if (server) {
+        const stopped = new Promise<void>((resolveClose, reject) => server!.close(error => error && (error as NodeJS.ErrnoException).code !== 'ERR_SERVER_NOT_RUNNING' ? reject(error) : resolveClose()));
+        if ('closeAllConnections' in server) server.closeAllConnections();
+        await stopped;
+      }
+    } catch (error) { failures.push(error); }
+    try { await closeDatabase(); } catch (error) { failures.push(error); }
+    try { if (directory) await rm(directory, { recursive: true, force: true }); } catch (error) { failures.push(error); }
+    if (failures.length) throw new AggregateError(failures, 'Isolated onboarding fixture cleanup failed.');
+    console.log('Isolated onboarding fixture cleanup complete.');
+  })();
+}
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => { void close().then(() => process.exit(0), error => { console.error(error); process.exit(1); }); });
+try {
+directory = sharedReplies ? await mkdtemp(`${tmpdir()}/coform-onboarding-participation-`) : undefined;
+shutdown.signal.throwIfAborted();
 let githubSources: GitHubSourceConfiguration | undefined;
 let githubAccess = true; const github = githubFixture('# Imported team reference\n\nThe private project requires keyboard-accessible issue tracking.\n\n<script>window.sourceExecuted = true</script>\n');
-const buildApp = () => createApp({ database, sessionTokens: {}, webOrigin: origin, secureCookies: false, oidc: config, oidcFetch: transport, webDistDir: resolve('apps/web/dist'), ...(sharedReplies ? { serviceToken, providersConfigured: true, executionLimits: { limitMinor: 1000, providerReservationMinor: 50 } } : {}), ...(githubSources ? { githubSources, githubCredentials: () => 'synthetic-browser-github-token-no-account', githubFetch: async (url, init) => githubAccess ? github.fetch(url, init) : Response.json({}, { status: 403 }) } : {}) });
+const buildApp = () => createApp({ database, sessionTokens: {}, webOrigin: origin, secureCookies: origin.startsWith('https:'), oidc: config, oidcFetch: transport, webDistDir: resolve('apps/web/dist'), ...(sharedReplies || realtimePort ? { serviceToken } : {}), ...(sharedReplies ? { providersConfigured: true, executionLimits: { limitMinor: 1000, providerReservationMinor: 50 } } : {}), ...(githubSources ? { githubSources, githubCredentials: () => 'synthetic-browser-github-token-no-account', githubFetch: async (url, init) => githubAccess ? github.fetch(url, init) : Response.json({}, { status: 403 }) } : {}) });
 let app = await buildApp();
 // These controls live only in this executable's loopback server, outside the
 // product router. A Playwright request supplies the selected synthetic identity.
-const server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
+shutdown.signal.throwIfAborted();
+server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
   const path = new URL(request.url).pathname;
   if (!path.startsWith('/__fixture__/')) return app.fetch(request);
   if (request.headers.get('x-coform-onboarding-fixture') !== 'isolated-browser-check') return new Response('Fixture control required', { status: 403 });
@@ -139,9 +175,8 @@ const server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
   if (path === '/__fixture__/state' && request.method === 'GET') return Response.json({ database: database.kind, actors: (await listEntities<{ kind: string }>(database, 'actor')).filter(actor => actor.kind !== 'service').length, engagements: (await listEntities(database, 'engagement')).length, memberships: await listEntities(database, 'membership'), identities: (await database.query('SELECT actor_id FROM identities')).length, exchanges, providerInvocations });
   return new Response('Not found', { status: 404 });
 } });
-let participationLoop: Promise<void> | undefined;
 if (sharedReplies && directory) {
-  const api = createParticipationApi({ url: origin, token: serviceToken });
+  const api = createParticipationApi({ url: apiOrigin, token: serviceToken });
   const workerId = `fixture-${randomUUID()}`;
   const executor = createParticipationExecutor({ api, workerId, journal: new RunJournal(directory), signal: shutdown.signal, runtime: { async respond(input, signal) {
     signal.throwIfAborted(); providerInvocations++;
@@ -149,15 +184,16 @@ if (sharedReplies && directory) {
   } } });
   server.once('listening', () => { participationLoop = runParticipationLoop({ api, executor, workerId, signal: shutdown.signal, available: () => executor.activeCount === 0, onError: () => {}, pollMs: 100 }); });
 }
-let closing: Promise<void> | undefined;
-function close() {
-  return closing ??= (async () => {
-    shutdown.abort(new Error('Isolated fixture closing')); await participationLoop;
-    const stopped = new Promise<void>((resolveClose, reject) => server.close(error => error ? reject(error) : resolveClose()));
-    if ('closeAllConnections' in server) server.closeAllConnections();
-    await stopped; await closeDatabase(); if (directory) await rm(directory, { recursive: true, force: true });
-  })();
-}
-for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => { void close().then(() => process.exit(0), error => { console.error(error); process.exit(1); }); });
-server.once('error', error => { console.error(error); void closeDatabase().finally(() => process.exit(1)); });
+server.once('error', error => { console.error(error); void close().then(() => process.exit(1), cleanup => { console.error(cleanup); process.exit(1); }); });
+realtime = realtimePort ? createRealtimeService({ apiUrl: apiOrigin, serviceToken, webOrigins: origin, host: '127.0.0.1', port: realtimePort }) : undefined;
+  // Hocuspocus listen() does not reject on the underlying HTTP server's bind
+  // error. Catch that event explicitly before starting the optional service.
+  if (realtime) {
+    const service = realtime;
+    await new Promise<void>((ready, reject) => {
+      service.server.httpServer.once('error', reject);
+      void service.start().then(() => { service.server.httpServer.removeListener('error', reject); ready(); }, reject);
+    });
+  }
 console.log(`Isolated onboarding fixture ready at ${origin}; ${database.kind}; signed synthetic identities only.`);
+} catch (error) { await close(); throw error; }

@@ -40,6 +40,8 @@
     "verify-scheduling-runner.ts",
     "verify-scheduling-temporal.ts",
     "verify-delivery-effects.ts",
-    "verify-delivery-effects-fixture.ts"
+    "verify-delivery-effects-fixture.ts",
+    "private-proxy-fixture.ts",
+    "private-proxy-fixture.test.ts"
   ]
 }
