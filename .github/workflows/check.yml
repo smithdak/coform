@@ -77,6 +77,40 @@ jobs:
           COFORM_ACTIVATION_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
           COFORM_TEMPORAL_RECOVERY_TEST: '1'
           COFORM_INVENTORY_COMPOSE_TEST: '1'
+  packaging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --global pnpm@11.22.0
+      - run: pnpm install --frozen-lockfile
+      - run: docker pull node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e
+      - name: Stage exact committed release
+        run: |
+          package_root="$(mktemp -d "$RUNNER_TEMP/coform-package.XXXXXX")"
+          printf 'COFORM_RELEASE_TEST_PACKAGE=%s/release\n' "$package_root" >> "$GITHUB_ENV"
+          pnpm release:package stage --repository "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --directory "$package_root/release"
+      - run: pnpm release:package build --directory "$COFORM_RELEASE_TEST_PACKAGE" --timeout-seconds 900
+      - run: pnpm test:release
+      - name: Retain nonsecret release evidence
+        if: always()
+        run: |
+          mkdir -p artifacts/release-package
+          for name in SOURCE-MANIFEST.json IMAGE-RECEIPT.json compose.release.yaml; do
+            if test -n "${COFORM_RELEASE_TEST_PACKAGE:-}" && test -f "$COFORM_RELEASE_TEST_PACKAGE/$name"; then
+              cp "$COFORM_RELEASE_TEST_PACKAGE/$name" "artifacts/release-package/$name"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-package-verification
+          path: artifacts/release-package/
+          if-no-files-found: ignore
+          retention-days: 7
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 20
