@@ -59,9 +59,12 @@ migration for a later schema change.
    retained Git/delivery receipts. Record the release identity, result and any
    recovery decision. Independent operator sign-off is still required for release.
 
-The complete restored-installation activation command is still being implemented.
-Until its rehearsal and operator acceptance pass, this document does not claim a
-certified installed rollback path or authorize a production upgrade.
+The separate [application upgrade workflow](application-upgrade.md) binds verified
+old/new images, a complete stopped-source checkpoint and maintenance candidate
+evidence. [Restore activation](recovery-activation.md) is implemented and has
+isolated PostgreSQL/Temporal evidence. Returning across an application release
+boundary still requires the explicit compatibility proof described in the
+application guide; independent installed operator acceptance remains pending.
 
 ## Reproduce the rehearsal
 
