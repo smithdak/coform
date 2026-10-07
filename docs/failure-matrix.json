@@ -361,7 +361,8 @@
         "missing permanent retirement authority"
       ],
       "commands": [
-        "pnpm test:recovery"
+        "pnpm test:recovery",
+        "pnpm test:team-storage"
       ],
       "expect": [
         "new verified archive and exact explicit retention/removal acceptance",
@@ -370,9 +371,10 @@
         "quarantine journal resumes exact owned objects only",
         "archive restores application approval/accounting history"
       ],
-      "boundary": "Actual tests require disposable PostgreSQL/Docker recovery variables. The recorded fixture uses operator-owned private parents, injected foreign /proc inspection and opaque Temporal bytes. Default Docker named-volume removal and fresh private-bind installation-to-removal remain unverified. No physical erase, remote-account deletion, per-engagement hard purge or archive expiry.",
+      "boundary": "Actual tests require disposable PostgreSQL/Docker recovery variables. Fresh install-to-removal additionally requires COFORM_TEAM_STORAGE_PACKAGE and UID/GID1000. That fixture uses real Temporal SQLite; the earlier disposal fault matrix uses opaque Temporal bytes. Both inject foreign /proc inspection. Existing application named-volume migration/removal, physical erase, remote-account deletion, per-engagement hard purge and archive expiry remain unsupported.",
       "recordedReports": [
-        "artifacts/disposal-verification.json"
+        "artifacts/disposal-verification.json",
+        "artifacts/private-storage-rehearsal.json"
       ]
     }
   ],

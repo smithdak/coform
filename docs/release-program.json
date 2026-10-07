@@ -323,17 +323,18 @@
           "status": "in_progress",
           "owner": "installation_recovery",
           "implementationCommit": "74ca0b3",
-          "progress": "Reviewed exact old/new application image plan, stopped-source archive, maintenance candidate, immutable health/stop receipts, explicit review-only promotion overlays and complete unchanged-state restore proof are implemented at 74ca0b3. Actual PostgreSQL/Temporal pair rehearsal passes locally; final exact-source report is being recorded. Actual restored original-image successor startup and installed promotion/reopening remain in progress.",
+          "progress": "Reviewed exact old/new application image plan, stopped-source archive, maintenance candidate, immutable health/stop receipts, explicit review-only promotion overlays and complete unchanged-state restore proof are implemented at 74ca0b3. Actual PostgreSQL/Temporal pair rehearsal passes locally; a final 302.0-second working-tree-source report records all 300 measured file hashes unchanged during its run. Actual restored original-image successor startup and installed promotion/reopening remain in progress.",
           "limits": "Schema4-to-schema4 only with byte-identical migrations and reviewed entity/configuration compatibility. Historical opaque authority/hold rows prove unchanged preservation, not budget-domain conformance. UID/GID1000 image fixture injects foreign /proc inspection. No full installed upgrade or independent operator acceptance yet."
         },
         {
           "id": "M5.4",
           "title": "Complete export, deletion and retention procedures",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "onboarding_verification",
-          "progress": "Readable export028f5a0 and reviewed decommission85c50a2 pass their declared fixtures. Fresh-reader audit found default rootful-Docker named-volume parents do not meet private operator-owned quarantine rules; explicit fresh-team private bind storage profile and install\u2192inventory\u2192disposal rehearsal are now in progress.",
-          "limits": "Stock Linux/PostgreSQL18/schema4 with private operator-owned source-root parents. Default Docker named-volume removal is not certified. No physical/remote/per-engagement erasure, automatic archive expiry or native-session decommissioning. Independent installed operator acceptance remains open.",
-          "implementationCommit": "85c50a2"
+          "progress": "Readable export028f5a0, reviewed decommission85c50a2 and explicit fresh private-bind storage8a8a33a pass their declared fixtures. Actual seed-free setup/API/runner/Temporal, current inventory, archive and accepted removal passed in 89.96 seconds; PostgreSQL named-volume state remains logical-only and its server survives application removal.",
+          "limits": "UID/GID1000 Linux/PostgreSQL18/schema4 private bind-store profile, full host process visibility required. Recorded fixture injects foreign /proc inspection and leaves realtime/workflow created/stopped. Existing application named-volume conversion, physical/remote/per-engagement erasure, automatic archive expiry and native-session decommissioning remain unsupported. Independent installed operator acceptance remains open.",
+          "implementationCommit": "85c50a2",
+          "completedCommit": "8a8a33a"
         },
         {
           "id": "M5.5",
@@ -344,6 +345,14 @@
           "owner": "onboarding_verification",
           "progress": "Explicit six-container effective inventory, per-service mount resolution, actual optional host supervisor observation, private credential snapshots and interrupted-refresh refusal are implemented. Current inspection revalidates before archive/quiescence/activation.",
           "completedCommit": "b43e717"
+        },
+        {
+          "id": "M5.6",
+          "title": "Verified container successor launch after recovery activation",
+          "status": "in_progress",
+          "owner": "installation_recovery",
+          "progress": "Same-release activation has a host-runtime launch contract. The actual original-image successor rehearsal exposed the need for a distinct reviewed image/runtime/configuration launch receipt; implement that without waiving host runtime attestation or old-generation fencing.",
+          "limits": "A raw Docker launch or healthy restored API alone is not the existing host activatedService contract. Installed operator acceptance remains separate."
         }
       ]
     },
@@ -1057,6 +1066,38 @@
         "Exact committed release packaging and image verification"
       ],
       "limits": "Upgrade workflow 74ca0b3 and later storage/provider setup require their next integrated checkpoint. Image-dependent upgrade and full retention rehearsals also retain their own opt-in local evidence; skipped cases are not certification. No independent installed acceptance."
+    },
+    {
+      "scope": "Reviewed application upgrade and early-failure restore bridge",
+      "commit": "74ca0b3",
+      "result": "Final actual old/new-image PostgreSQL/Temporal case passed in 302.0 seconds, zero skipped; journal interruption case and strict release types pass",
+      "procedure": "docs/application-upgrade.md",
+      "artifact": "artifacts/application-upgrade-verification.json",
+      "checks": [
+        "Trusted original/candidate image identities and full stopped checkpoint/archive",
+        "Maintenance health and closed auth/business/streaming routes",
+        "Interrupted post-stop verification resumes exact health receipt",
+        "Changed state and replaced candidate refuse original-release bridge",
+        "Explicit promotion records review-only overlays; no installed mutation",
+        "Pre-initialization interruption proves unchanged state and distinct PostgreSQL archive restore"
+      ],
+      "limits": "All 300 measured files were unchanged during the run; three inventory files included explicitly recorded working-tree changes, so this is not a wholly committed-source checkpoint. Other workers are stopped and foreign /proc inspection injected. Restored successor launch, installed promotion/reopening and independent operator acceptance remain open."
+    },
+    {
+      "scope": "Fresh private storage through reviewed operational removal",
+      "commit": "8a8a33a",
+      "result": "4 storage, 7 setup, 10 inventory and 1 full actual Compose cases passed, zero skipped; engineering/recovery types passed",
+      "procedure": "docs/private-team-storage.md",
+      "artifact": "artifacts/private-storage-rehearsal.json",
+      "checks": [
+        "Exact UID/GID1000 and immutable current private store identities",
+        "Real generated API/runner settings and Temporal SQLite under private binds",
+        "API-only external GitHub configuration and immutable application image selection",
+        "PostgreSQL named-volume inspection avoids unrelated host directory access while preserving mount and database authority",
+        "Current inventory, verified retention archive, accepted exact removal and permanent retirement",
+        "PostgreSQL server preserved before owned fixture cleanup"
+      ],
+      "limits": "Measured 14-file setup/inventory/disposal tooling uses a separately verified0ce20ca application image, not a final release candidate. Foreign /proc is injected; realtime/workflow stay stopped. No actual identity/provider account or independent acceptance."
     }
   ]
 }

@@ -25,6 +25,7 @@
 | :--- | :--- |
 | Understand who Coform serves and how it works | [Product brief](../PRODUCT.md) |
 | Try the workspace locally | [Quick start](../README.md#run-locally), then [local development](local-development.md) |
+| Install a private team | [Release packaging](release-packaging.md), [private storage](private-team-storage.md), then [OIDC onboarding](team-onboarding.md) |
 | Connect a coding agent and start a private session | [Native session setup](native-harness.md) |
 | Find out what is implemented and verified | [Implementation status](implementation-status.md) |
 | Plan the next implementation slice | [Remaining architecture](remaining-architecture.md) and [build order](implementation-plan.md) |
@@ -54,6 +55,7 @@
 | [Supported schema upgrades](supported-upgrade.md) | Forward migration, rollback on failure, interrupted startup rehearsal, and installed-upgrade limits |
 | [Reviewed application upgrades](application-upgrade.md) | Exact old/new image checkpoints, maintenance verification, explicit promotion and fenced restore eligibility |
 | [Recovery inventory](recovery-inventory.md) | Private snapshots of actual Compose and host-service settings, mounts and identities |
+| [Fresh private storage](private-team-storage.md) | Operator-owned application stores, exact retries and a complete install-to-removal rehearsal |
 | [Coordinated backup](local-recovery.md) and [activation](recovery-activation.md) | Quiesced archives, exact same-release restoration, current authority and interrupted recovery |
 | [Retention and decommissioning](retention-and-decommission.md) | Reviewed operational removal, preserved archives and delivered outputs, and interrupted cleanup |
 | [Private-team release rehearsal](private-team-release.md) | The complete operator/engagement walkthrough, evidence record, supported profile, and open release gates |

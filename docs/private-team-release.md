@@ -51,10 +51,13 @@ published artifacts.
 
 1. Prepare the exact commit with [release packaging](release-packaging.md), retain
    its source/image receipts, and review the generated immutable Compose selection.
-   Follow [private team setup](team-onboarding.md) from a fresh checkout and empty
-   PostgreSQL/Temporal state. Use `pnpm setup:team --config /private/team.json`;
-   keep the seeded development setup separate. Configure the approved HTTPS
-   endpoint and exact OIDC callback.
+   Follow [private storage setup](private-team-storage.md) from fresh private
+   directories and empty PostgreSQL/Temporal state. Supply the explicit
+   `--data-directory` and `--control-directory` options, and retain the generated
+   storage overlay in every Compose invocation after the verified image overlay.
+   Existing named-volume installations require a separate reviewed migration.
+   Configure the approved HTTPS endpoint and exact OIDC callback using
+   [private team onboarding](team-onboarding.md).
 2. Sign in through the real issuer as the configured first owner. Create the
    workspace, client and engagement. Record their generated identifiers. Confirm
    that local seed-token login is unavailable and no sample human membership was
@@ -195,6 +198,8 @@ and interrupted execution. Its model responses and billing are synthetic. These
 local workloads do not establish live-provider reconciliation or production
 deployment capacity.
 
+Use the [pending acceptance record](release-acceptance-record.example.json) as a
+private worksheet; its empty fields and pending decisions grant no authority.
 The final operator record should map each of R1–R7 in the release backlog to its
 reproducible evidence and explicit acceptance. Mark a criterion passed only after
 all of its required evidence exists. Retain failed attempts and limitations; do
