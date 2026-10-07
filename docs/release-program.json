@@ -148,11 +148,12 @@
         {
           "id": "M1.5",
           "title": "Seed-free operator engineering setup and bounded conformance procedure",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "real_engineering",
-          "progress": "Fresh generated team IDs, current memberships and actual effective installation inventory drive disabled preparation, source-bound protocol proof, bounded separately authorized account probe and reviewed first-registration publication. Six fresh signed-OIDC PostgreSQL and159 package-scoped protocol checks pass with no account calls. Positive synthetic configuration assembly/API validation remains a focused follow-up.",
+          "progress": "Fresh generated team IDs, current memberships and effective installation inventory drive disabled preparation, source-bound protocol proof, bounded separately authorized account probe and reviewed first-registration publication. Six fresh signed-OIDC PostgreSQL and 159 package-scoped protocol checks pass with no account calls; b426678 adds positive synthetic assembly through real schemas, domain admission and API startup.",
           "implementationCommit": "5ab24ea",
-          "limits": "No account/model/allowance chosen and no live invocation. Provider-account publication and real useful delivery remain unverified; first registration only."
+          "limits": "First registration only. No account/model/allowance chosen, live invocation, installed configuration or useful delivery. Synthetic publication assembly does not supply account conformance or business acceptance.",
+          "completedCommit": "b426678"
         },
         {
           "id": "M1.6",
@@ -243,7 +244,7 @@
           "status": "completed",
           "owner": "real_engineering",
           "completedCommit": "6fe8d23",
-          "limits": "Read-only pinned GitHub Markdown with bounded authorization and revocation checks. Live GitHub account access remains unverified; synthetic API fixtures do not certify an external tenant."
+          "limits": "Read-only pinned GitHub Markdown with bounded authorization and revocation checks. Separately recorded live read conformance passed at 2082403 using the existing CLI account; least-privilege provisioning, actual credential revocation and independent tenant acceptance remain unverified."
         },
         {
           "id": "M3.4",
