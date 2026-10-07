@@ -17,17 +17,17 @@ export const BuildRecordSchema = z.strictObject({
 export type BuildRecord = z.infer<typeof BuildRecordSchema>;
 export const VerificationRecordSchema = z.strictObject({
   id: IdSchema, scope: ScopeSchema, buildId: IdSchema, candidateId: IdSchema,
-  artifactDigest: DigestSchema, sourceDigest: DigestSchema, profileVersion: z.literal('static-campaign-verifier@1'), profileDigest: DigestSchema,
+  artifactDigest: DigestSchema, sourceDigest: DigestSchema, profileVersion: z.enum(['static-campaign-verifier@1', 'browser-application-verifier@1']), profileDigest: DigestSchema,
   verifier: ActorRefSchema.refine((actor) => actor.kind === 'service', 'Verification requires the trusted verifier service'),
   checks: z.array(z.strictObject({ requirementVersion: z.string().min(1), result: z.literal('passed') })).min(1),
-  logDigest: DigestSchema,
-});
+  logDigest: DigestSchema, protectedLog: z.string().max(250_000).optional(),
+}).refine(record => record.profileVersion !== 'browser-application-verifier@1' || Boolean(record.protectedLog), 'Independent browser verification requires its retained protected log');
 export type VerificationRecord = z.infer<typeof VerificationRecordSchema>;
 export const ReleaseAuthorizationSchema = z.strictObject({
   id: IdSchema, scope: ScopeSchema, actor: ActorRefSchema.refine((actor) => actor.kind === 'human', 'Release authority requires a human'),
   candidateId: IdSchema, repositoryId: IdSchema, baseCommit: z.string(), candidateCommit: z.string(),
   sourceDigest: DigestSchema, artifactDigest: DigestSchema, verificationId: IdSchema,
-  verificationProfileVersion: z.literal('static-campaign-verifier@1'),
+  verificationProfileVersion: z.enum(['static-campaign-verifier@1', 'browser-application-verifier@1']),
   verificationProfileDigest: DigestSchema,
   environmentId: IdSchema, environmentRevision: z.number().int().positive(),
   requirementVersions: z.array(z.string().min(1)).min(1), planRevision: z.number().int().positive(),

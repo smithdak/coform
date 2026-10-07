@@ -1,10 +1,10 @@
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import { ScopeSchema } from '@coform/contracts';
-import { protectedStaticProfileDigest } from '@coform/delivery';
+import { protectedStaticProfileDigest, ProtectedBrowserProfileSchema, browserProfileDigest, browserRequirementVersions } from '@coform/delivery';
 
 const absolutePath = z.string().min(1).refine((value) => resolve(value) === value, 'Use an absolute operator-configured path');
-const profile = z.strictObject({ version: z.literal('static-campaign-verifier@1'), verifierActorId: z.string().min(1), requiredText: z.array(z.string().min(1)).min(1), navigationPath: z.string().min(1) });
+const profile = z.union([z.strictObject({ version: z.literal('static-campaign-verifier@1'), verifierActorId: z.string().min(1), requiredText: z.array(z.string().min(1)).min(1), navigationPath: z.string().min(1) }), ProtectedBrowserProfileSchema]);
 export const DeliveryWorkerConfigSchema = z.strictObject({
   version: z.literal(1), workerId: z.string().min(1).max(100), dataRoot: absolutePath,
   engineeringJournalRoot: absolutePath.optional(),
@@ -22,7 +22,9 @@ export const DeliveryWorkerConfigSchema = z.strictObject({
     if (new Set(config[kind].map((entry) => entry.id)).size !== config[kind].length) context.addIssue({ code: 'custom', message: `${kind} identifiers must be unique` });
   }
   for (const environment of config.environments) {
-    if (environment.verificationProfileDigest !== protectedStaticProfileDigest(environment.profile)) context.addIssue({ code: 'custom', message: `Environment ${environment.id} verifier configuration digest differs` });
+    const expected = environment.profile.version === 'browser-application-verifier@1' ? browserProfileDigest(environment.profile) : protectedStaticProfileDigest(environment.profile);
+    if (environment.verificationProfileDigest !== expected) context.addIssue({ code: 'custom', message: `Environment ${environment.id} verifier configuration digest differs` });
+    if (environment.profile.version === 'browser-application-verifier@1' && JSON.stringify([...environment.requirementVersions].sort()) !== JSON.stringify(browserRequirementVersions(environment.profile).sort())) context.addIssue({ code: 'custom', message: 'Application verification must retain all independently protected scenarios and browser boundary checks' });
   }
 });
 export type DeliveryWorkerConfig = z.infer<typeof DeliveryWorkerConfigSchema>;

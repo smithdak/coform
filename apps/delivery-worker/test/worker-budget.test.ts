@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { DeliveryJobSchema, protectedStaticProfileDigest, type DeliveryJob } from '@coform/delivery';
+import { browserProfileDigest, browserRequirementVersions, DeliveryJobSchema, issueTrackerProfile, protectedStaticProfileDigest, type DeliveryJob } from '@coform/delivery';
 import { createDeliveryWorker } from '../src/worker.js';
 import { DeliveryWorkerConfigSchema } from '../src/config.js';
 import { DeliveryApiError, type DeliveryApi } from '../src/api.js';
@@ -32,6 +32,15 @@ function fixture() {
   };
   return { config, job, api };
 }
+
+test('browser worker configuration pins every independent scenario, boundary check, and profile byte', () => {
+  const { config } = fixture(); const profile = issueTrackerProfile('verifier');
+  const environment = { ...config.environments[0]!, profile, verificationProfileDigest: browserProfileDigest(profile), requirementVersions: browserRequirementVersions(profile) };
+  expect(DeliveryWorkerConfigSchema.parse({ ...config, environments: [environment] }).environments[0]?.profile.version).toBe('browser-application-verifier@1');
+  expect(() => DeliveryWorkerConfigSchema.parse({ ...config, environments: [{ ...environment, requirementVersions: ['issue-lifecycle@1'] }] })).toThrow('all independently protected scenarios');
+  const changed = structuredClone(profile); changed.scenarios[0]!.viewport.width = 1366;
+  expect(() => DeliveryWorkerConfigSchema.parse({ ...config, environments: [{ ...environment, profile: changed }] })).toThrow('digest differs');
+});
 
 test('an exhausted engagement cannot monopolize delivery polling; an expired claim never reads source', async () => {
   const f = fixture();

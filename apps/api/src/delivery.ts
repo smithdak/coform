@@ -6,7 +6,7 @@ import { assertDependenciesReady, assertRevision, assertScope, DomainError, tran
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 import {
   assertReleaseEligible, DeliveryCheckpointSchema, DeliveryConfigurationSchema, DeliveryDispatchSchema, DeliveryFenceSchema, DeliveryJobSchema, DeploymentReceiptSchema,
-  manifest, manifestDigest, protectedStaticProfileDigest, ReleaseAuthorizationSchema, scopeDigest,
+  browserProfileDigest, browserRequirementVersions, manifest, manifestDigest, protectedStaticProfileDigest, ReleaseAuthorizationSchema, scopeDigest,
   type DeliveryConfiguration, type DeliveryJob,
 } from '@coform/delivery';
 
@@ -50,8 +50,9 @@ export function registerDeliveryRoutes(app: Hono<{ Variables: { actor: Actor } }
   const configuration = DeliveryConfigurationSchema.parse(rawConfiguration ?? { repositories: [], environments: [] });
   if (new Set(configuration.repositories.map((entry) => entry.id)).size !== configuration.repositories.length || new Set(configuration.environments.map((entry) => entry.id)).size !== configuration.environments.length) throw new Error('Delivery binding identifiers must be unique.');
   for (const environment of configuration.environments) {
-    const expected = protectedStaticProfileDigest({ version: 'static-campaign-verifier@1', verifierActorId: environment.verifierActorId, requiredText: environment.requiredText, navigationPath: environment.navigationPath });
+    const expected = environment.browserProfile ? browserProfileDigest(environment.browserProfile) : protectedStaticProfileDigest({ version: 'static-campaign-verifier@1', verifierActorId: environment.verifierActorId, requiredText: environment.requiredText, navigationPath: environment.navigationPath });
     if (expected !== environment.verificationProfileDigest) throw new Error(`Delivery environment ${environment.id} has an inconsistent protected verifier digest.`);
+    if (environment.browserProfile && (environment.verifierActorId !== environment.browserProfile.verifierActorId || JSON.stringify([...environment.requirementVersions].sort()) !== JSON.stringify(browserRequirementVersions(environment.browserProfile).sort()))) throw new Error(`Delivery environment ${environment.id} must retain the protected browser identity and every scenario.`);
   }
   if (configuration.previewOrigin) {
     const preview = new URL(configuration.previewOrigin);
@@ -300,6 +301,7 @@ export function registerDeliveryRoutes(app: Hono<{ Variables: { actor: Actor } }
         const { candidate, output, verification } = input;
         const { environment } = bindings(current);
         for (const value of [candidate, output.record, verification]) assertScope(current.scope, value.scope);
+        if (verification.profileVersion !== (environment.browserProfile ? 'browser-application-verifier@1' : 'static-campaign-verifier@1') || (verification.protectedLog !== undefined && digest(verification.protectedLog) !== verification.logDigest)) return fail('INTEGRITY_FAILURE', 'Protected verification must retain the configured profile identity and exact observed log.');
         if (candidate.repositoryId !== current.repositoryId || candidate.baseCommit !== current.baseCommit || candidate.candidateCommit !== current.candidateCommit || manifestDigest(candidate.files) !== candidate.sourceDigest || output.record.candidateId !== candidate.id || output.record.sourceDigest !== candidate.sourceDigest || manifestDigest(manifest(output.files)) !== output.record.artifactDigest || manifestDigest(output.record.files) !== output.record.artifactDigest || digest(output.log) !== output.record.logDigest || verification.buildId !== output.record.id || verification.candidateId !== candidate.id || verification.sourceDigest !== candidate.sourceDigest || verification.artifactDigest !== output.record.artifactDigest || verification.profileDigest !== current.verificationProfileDigest || verification.verifier.id !== environment.verifierActorId || !current.requirementVersions.every((version) => verification.checks.some((check) => check.requirementVersion === version && check.result === 'passed'))) return fail('INTEGRITY_FAILURE', 'Build output or protected evidence does not match this exact authorized candidate.');
         if (current.engineeringCandidate && (candidate.sourceDigest !== current.engineeringCandidate.sourceDigest || manifestDigest(candidate.files) !== manifestDigest(current.engineeringCandidate.files))) return fail('INTEGRITY_FAILURE', 'The built source differs from its confirmed engineering checkpoint.');
         const audience = (await artifactAudience(sql, current.scope, work)).filter((id) => !current.engineeringCandidate || current.engineeringCandidate.audience.includes(id));
@@ -307,7 +309,7 @@ export function registerDeliveryRoutes(app: Hono<{ Variables: { actor: Actor } }
         const artifact = await persistArtifact(ArtifactVersionSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, revision: work.revision, sourceRevision: work.revision, digest: output.record.artifactDigest, body: JSON.stringify(output.record.files), ...(current.prerequisiteBinding ? { prerequisiteBinding: current.prerequisiteBinding } : {}), mediaType: 'application/vnd.coform.build-manifest+json', createdBy: current.requestedBy, contributors, ...(current.engineeringCandidate ? { attributionComplete: true } : {}), createdAt: now(), audience, durable: true }));
         const evidenceIds: string[] = [];
         for (const requirementVersion of current.requirementVersions) {
-          const evidence = EvidenceSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, artifactVersionId: artifact.id, artifactDigest: artifact.digest, requirementVersion, purpose: 'protected-delivery', environment: current.environmentId, evaluatorVersion: `${verification.profileVersion}:${verification.profileDigest}`, createdBy: verification.verifier, result: 'passed', summary: `Protected static check ${requirementVersion} passed for build ${output.record.id}. This evidence covers that declared check, not every statement in the selected requirements.`, createdAt: now() });
+          const evidence = EvidenceSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, artifactVersionId: artifact.id, artifactDigest: artifact.digest, requirementVersion, purpose: 'protected-delivery', environment: current.environmentId, evaluatorVersion: `${verification.profileVersion}:${verification.profileDigest}`, createdBy: verification.verifier, result: 'passed', summary: `Protected ${environment.browserProfile ? 'browser' : 'static'} check ${requirementVersion} passed for build ${output.record.id}. This evidence covers that declared check, not every statement in the selected requirements.`, createdAt: now() });
           await putEntity(sql, 'evidence', evidence, true); evidenceIds.push(evidence.id);
         }
         await putEntity(sql, 'artifact', artifact, true);

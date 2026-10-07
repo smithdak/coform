@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
 import type { ArtifactVersion, Budget, BudgetReservation, DependencyPlanDetail, Evidence, Membership, SharedDocument, WorkItem } from '@coform/contracts';
 import { createDatabase, getEntity, listEntities, putEntity, type Database } from '@coform/persistence';
-import { digest, manifest, manifestDigest, protectedStaticProfileDigest, requiredStaticChecks, type DeliveryConfiguration, type DeliveryJob } from '@coform/delivery';
+import { browserProfileDigest, browserRequirementVersions, digest, issueTrackerProfile, manifest, manifestDigest, protectedStaticProfileDigest, requiredStaticChecks, type DeliveryConfiguration, type DeliveryJob } from '@coform/delivery';
 import { createApp } from '../src/app.js';
 import { cedarScope, northstarScope as scope } from '../src/seed.js';
 import { selectAcceptedRequirement } from './fixtures/requirements.js';
@@ -163,6 +163,31 @@ test('validates actual output and protected profile bindings before persisting i
   expect(await listEntities(database, 'delivery-build')).toHaveLength(1);
   expect(await listEntities(database, 'delivery-verification')).toHaveLength(1);
   expect(await listEntities(database, 'evidence')).toHaveLength(3);
+});
+
+test('pins browser scenarios at admission and retains exact observed logs without granting customer acceptance', async () => {
+  const browserProfile = issueTrackerProfile(profile.verifierActorId);
+  const browserConfiguration: DeliveryConfiguration = { ...configuration, environments: [{ id: 'fixture-staging', name: 'Browser protocol fixture', scope, revision: 1, requirementVersions: browserRequirementVersions(browserProfile), planRevision: 1, policyVersion: 'issue-tracker@1', verificationProfileDigest: browserProfileDigest(browserProfile), verifierActorId: browserProfile.verifierActorId, browserProfile }] };
+  const settings = { database, webOrigin: origin, serviceToken: modelToken, deliveryServiceToken: deliveryToken, delivery: browserConfiguration, sessionTokens: { 'delivery-alex-token': 'human-alex' } };
+  await expect(createApp({ ...settings, delivery: { ...browserConfiguration, environments: browserConfiguration.environments.map(environment => ({ ...environment, requirementVersions: ['issue-lifecycle@1'] })) } })).rejects.toThrow('every scenario');
+  await expect(createApp({ ...settings, delivery: { ...browserConfiguration, environments: browserConfiguration.environments.map(environment => ({ ...environment, verifierActorId: 'different-verifier' })) } })).rejects.toThrow('browser identity');
+  app = await createApp(settings); await login();
+  const { job: queued } = await queuedBuild(); const job = await claim(queued);
+  expect(job.requirementVersions).toEqual(browserRequirementVersions(browserProfile)); expect(job.verificationProfileDigest).toBe(browserProfileDigest(browserProfile));
+  const fixture = verifiedFixture(job);
+  // Authenticated protocol record only. Real browser behavior is exercised separately in offline Docker.
+  const protectedLog = 'Explicit API protocol fixture for retained browser observations; no browser ran in this test.';
+  const verification = { ...fixture.verification, profileVersion: browserProfile.version, profileDigest: browserProfileDigest(browserProfile), checks: browserRequirementVersions(browserProfile).map(requirementVersion => ({ requirementVersion, result: 'passed' as const })), logDigest: digest(protectedLog), protectedLog };
+  expect((await internal(`/jobs/${job.id}/checkpoint`, { ...fixture, verification: { ...verification, profileVersion: profile.version } })).status).toBe(409);
+  expect((await internal(`/jobs/${job.id}/checkpoint`, { ...fixture, verification: { ...verification, protectedLog: undefined } })).status).toBe(400);
+  expect((await internal(`/jobs/${job.id}/checkpoint`, { ...fixture, verification: { ...verification, protectedLog: 'Changed observations' } })).status).toBe(409);
+  expect((await internal(`/jobs/${job.id}/checkpoint`, { ...fixture, verification: { ...verification, checks: verification.checks.slice(0, -1) } })).status).toBe(409);
+  expect(await listEntities(database, 'delivery-verification')).toHaveLength(0);
+  const completed = await expectJson<{ job: DeliveryJob }>(await internal(`/jobs/${job.id}/checkpoint`, { ...fixture, verification }));
+  expect(completed.job.verification?.protectedLog).toBe(protectedLog);
+  const work = await getEntity<WorkItem>(database, 'work', job.workItemId); expect(work?.customerAcceptance).toBe('pending');
+  const evidence = await listEntities<Evidence>(database, 'evidence'); expect(evidence).toHaveLength(5);
+  expect(evidence.every(item => item.purpose === 'protected-delivery' && item.evaluatorVersion.startsWith('browser-application-verifier@1:') && item.summary.includes('Protected browser check'))).toBe(true);
 });
 
 test('preserves business conditions and policy while protected checks cannot establish customer acceptance', async () => {

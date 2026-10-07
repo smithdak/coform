@@ -1,0 +1,408 @@
+{
+  "format": "coform-browser-application-evidence@1",
+  "verifiedAt": "2026-10-07T17:00:38.105Z",
+  "status": "passed",
+  "scope": "representative-build-and-browser-scenarios-only",
+  "source": "Temporary committed issue-tracker example",
+  "providerExecution": false,
+  "externalDeployment": false,
+  "humanAcceptance": false,
+  "buildImage": "node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e",
+  "candidate": {
+    "id": "808cd2d7-207d-4d76-9cf7-c26a7c9bd0ee",
+    "scope": {
+      "organizationId": "org",
+      "workspaceId": "workspace",
+      "clientId": "client",
+      "clientSpaceId": "space",
+      "engagementId": "engagement"
+    },
+    "repositoryId": "repo",
+    "baseCommit": "eea4f89cfa1fc9bc518b3326b04b9b0eedc85d62",
+    "candidateCommit": "2f3e0679d2db33eeae91dd408bd40efa8dc05d49",
+    "sourceDigest": "856f45bad3fb6170a20f8b92a082f3fc4bde60b4d20cd9fb0ab425f21a41a64a",
+    "files": [
+      {
+        "path": "README.md",
+        "digest": "2b668cd152e8a7c7df6726397a65f6394be3bc092a587da6c7afd5c91c49f4c0",
+        "byteLength": 988
+      },
+      {
+        "path": "build.mjs",
+        "digest": "f521e9dcfa90a9949abd2d0a037088daea07ed24c39593e5d907ee6bed2b44bd",
+        "byteLength": 480
+      },
+      {
+        "path": "src/client.js",
+        "digest": "45ea14c7e81b5ae2512bdae430ae11b4806808645178b39267f427e6bfdd4cad",
+        "byteLength": 4715
+      },
+      {
+        "path": "src/index.html",
+        "digest": "0bed67e889b525e9e3d22ca5b1a05515cd2b6c5030af5b75cbf4ed348c912173",
+        "byteLength": 1802
+      },
+      {
+        "path": "src/site.css",
+        "digest": "a7ae01f9a4993bf8bac9806fbce29bbfce55532f25c4af2f61e63d6da7fd4f59",
+        "byteLength": 2715
+      }
+    ],
+    "snapshotRef": "c9c74fe0abb459cbd19cd12ae62d16251afef94c2c16da6ef43446172413f985/071ca2227754705837aa3ef9748ed59e9f8a015fd765c42f391a4cbc271c6d5e/808cd2d7-207d-4d76-9cf7-c26a7c9bd0ee"
+  },
+  "build": {
+    "id": "c3583be5-f90c-493e-9781-f4a9d089adf2",
+    "scope": {
+      "organizationId": "org",
+      "workspaceId": "workspace",
+      "clientId": "client",
+      "clientSpaceId": "space",
+      "engagementId": "engagement"
+    },
+    "candidateId": "808cd2d7-207d-4d76-9cf7-c26a7c9bd0ee",
+    "sourceDigest": "856f45bad3fb6170a20f8b92a082f3fc4bde60b4d20cd9fb0ab425f21a41a64a",
+    "profileVersion": "offline-node-build@1",
+    "imageDigest": "sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e",
+    "artifactDigest": "98b5940753f52830fc2deb5e34644e5622c31ec3ca3f7eb634582faec6dbed7f",
+    "files": [
+      {
+        "path": "client.js",
+        "digest": "45ea14c7e81b5ae2512bdae430ae11b4806808645178b39267f427e6bfdd4cad",
+        "byteLength": 4715
+      },
+      {
+        "path": "index.html",
+        "digest": "0bed67e889b525e9e3d22ca5b1a05515cd2b6c5030af5b75cbf4ed348c912173",
+        "byteLength": 1802
+      },
+      {
+        "path": "site.css",
+        "digest": "a7ae01f9a4993bf8bac9806fbce29bbfce55532f25c4af2f61e63d6da7fd4f59",
+        "byteLength": 2715
+      }
+    ],
+    "exitCode": 0,
+    "logDigest": "e7c8a729065ff26b628665e767fa3dfcfe95c8b325ef809066ae63303e3f602e"
+  },
+  "profile": {
+    "version": "browser-application-verifier@1",
+    "verifierActorId": "independent-browser-verifier",
+    "browserImage": "mcr.microsoft.com/playwright@sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7",
+    "playwrightVersion": "1.63.0",
+    "axeVersion": "4.14.0",
+    "scenarios": [
+      {
+        "requirementVersion": "issue-lifecycle@1",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "steps": [
+          {
+            "action": "navigate",
+            "path": "/"
+          },
+          {
+            "action": "fill",
+            "target": {
+              "role": "textbox",
+              "name": "Issue title"
+            },
+            "value": "Fix sign-in"
+          },
+          {
+            "action": "click",
+            "target": {
+              "role": "button",
+              "name": "Add issue"
+            }
+          },
+          {
+            "action": "assert-text",
+            "target": {
+              "role": "status",
+              "name": "Issue summary"
+            },
+            "text": "1 open · 0 done"
+          },
+          {
+            "action": "click",
+            "target": {
+              "role": "button",
+              "name": "Edit Fix sign-in"
+            }
+          },
+          {
+            "action": "fill",
+            "target": {
+              "role": "textbox",
+              "name": "Edit issue title"
+            },
+            "value": "Fix team sign-in"
+          },
+          {
+            "action": "click",
+            "target": {
+              "role": "button",
+              "name": "Save issue"
+            }
+          },
+          {
+            "action": "click",
+            "target": {
+              "role": "checkbox",
+              "name": "Complete Fix team sign-in"
+            }
+          },
+          {
+            "action": "assert-text",
+            "target": {
+              "role": "status",
+              "name": "Issue summary"
+            },
+            "text": "0 open · 1 done"
+          },
+          {
+            "action": "reload"
+          },
+          {
+            "action": "assert-checked",
+            "target": {
+              "role": "checkbox",
+              "name": "Complete Fix team sign-in"
+            },
+            "checked": true
+          },
+          {
+            "action": "select",
+            "target": {
+              "role": "combobox",
+              "name": "Status"
+            },
+            "value": "open"
+          },
+          {
+            "action": "assert-count",
+            "target": {
+              "role": "checkbox",
+              "name": "Complete Fix team sign-in"
+            },
+            "count": 0
+          },
+          {
+            "action": "select",
+            "target": {
+              "role": "combobox",
+              "name": "Status"
+            },
+            "value": "done"
+          },
+          {
+            "action": "assert-count",
+            "target": {
+              "role": "checkbox",
+              "name": "Complete Fix team sign-in"
+            },
+            "count": 1
+          },
+          {
+            "action": "assert-accessibility"
+          },
+          {
+            "action": "assert-no-overflow"
+          }
+        ]
+      },
+      {
+        "requirementVersion": "issue-mobile-search@1",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "steps": [
+          {
+            "action": "navigate",
+            "path": "/"
+          },
+          {
+            "action": "fill",
+            "target": {
+              "role": "textbox",
+              "name": "Issue title"
+            },
+            "value": "Review the mobile navigation and keyboard focus order"
+          },
+          {
+            "action": "click",
+            "target": {
+              "role": "button",
+              "name": "Add issue"
+            }
+          },
+          {
+            "action": "fill",
+            "target": {
+              "role": "textbox",
+              "name": "Issue title"
+            },
+            "value": "Check contrast"
+          },
+          {
+            "action": "click",
+            "target": {
+              "role": "button",
+              "name": "Add issue"
+            }
+          },
+          {
+            "action": "fill",
+            "target": {
+              "role": "searchbox",
+              "name": "Search issues"
+            },
+            "value": "contrast"
+          },
+          {
+            "action": "assert-count",
+            "target": {
+              "role": "checkbox",
+              "name": "Complete Check contrast"
+            },
+            "count": 1
+          },
+          {
+            "action": "assert-count",
+            "target": {
+              "role": "checkbox",
+              "name": "Complete Review the mobile navigation and keyboard focus order"
+            },
+            "count": 0
+          },
+          {
+            "action": "assert-accessibility"
+          },
+          {
+            "action": "assert-no-overflow"
+          }
+        ]
+      },
+      {
+        "requirementVersion": "issue-keyboard@1",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "steps": [
+          {
+            "action": "navigate",
+            "path": "/"
+          },
+          {
+            "action": "fill",
+            "target": {
+              "role": "textbox",
+              "name": "Issue title"
+            },
+            "value": "Keyboard-created issue"
+          },
+          {
+            "action": "press",
+            "target": {
+              "role": "textbox",
+              "name": "Issue title"
+            },
+            "key": "Enter"
+          },
+          {
+            "action": "assert-focused",
+            "target": {
+              "role": "textbox",
+              "name": "Issue title"
+            }
+          },
+          {
+            "action": "press",
+            "target": {
+              "role": "textbox",
+              "name": "Issue title"
+            },
+            "key": "Tab"
+          },
+          {
+            "action": "assert-focused",
+            "target": {
+              "role": "button",
+              "name": "Add issue"
+            }
+          },
+          {
+            "action": "press",
+            "target": {
+              "role": "checkbox",
+              "name": "Complete Keyboard-created issue"
+            },
+            "key": "Space"
+          },
+          {
+            "action": "assert-checked",
+            "target": {
+              "role": "checkbox",
+              "name": "Complete Keyboard-created issue"
+            },
+            "checked": true
+          },
+          {
+            "action": "assert-accessibility"
+          },
+          {
+            "action": "assert-no-overflow"
+          }
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "id": "ea1c82ad-f4a8-46c7-a8e5-51a8a42a342c",
+    "scope": {
+      "organizationId": "org",
+      "workspaceId": "workspace",
+      "clientId": "client",
+      "clientSpaceId": "space",
+      "engagementId": "engagement"
+    },
+    "buildId": "c3583be5-f90c-493e-9781-f4a9d089adf2",
+    "candidateId": "808cd2d7-207d-4d76-9cf7-c26a7c9bd0ee",
+    "artifactDigest": "98b5940753f52830fc2deb5e34644e5622c31ec3ca3f7eb634582faec6dbed7f",
+    "sourceDigest": "856f45bad3fb6170a20f8b92a082f3fc4bde60b4d20cd9fb0ab425f21a41a64a",
+    "profileVersion": "browser-application-verifier@1",
+    "profileDigest": "6f29d5819b1a296c43e7cbfaae900d0e5198de35a4ceab45b9d0c802d7c1ca09",
+    "verifier": {
+      "id": "independent-browser-verifier",
+      "kind": "service"
+    },
+    "checks": [
+      {
+        "requirementVersion": "issue-lifecycle@1",
+        "result": "passed"
+      },
+      {
+        "requirementVersion": "issue-mobile-search@1",
+        "result": "passed"
+      },
+      {
+        "requirementVersion": "issue-keyboard@1",
+        "result": "passed"
+      },
+      {
+        "requirementVersion": "contained-browser-requests@1",
+        "result": "passed"
+      },
+      {
+        "requirementVersion": "browser-runtime-errors@1",
+        "result": "passed"
+      }
+    ],
+    "logDigest": "64d46a9c756a3a63c332a1f5db22e1616027ffc9a952b88373bf4ec0d56a1cd5",
+    "protectedLog": "Browser image: sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7\nPlaywright: 1.63.0\naxe-core: 4.14.0\nissue-lifecycle@1: step 1 navigate passed\nissue-lifecycle@1: step 2 fill passed\nissue-lifecycle@1: step 3 click passed\nissue-lifecycle@1: step 4 assert-text passed\nissue-lifecycle@1: step 5 click passed\nissue-lifecycle@1: step 6 fill passed\nissue-lifecycle@1: step 7 click passed\nissue-lifecycle@1: step 8 click passed\nissue-lifecycle@1: step 9 assert-text passed\nissue-lifecycle@1: step 10 reload passed\nissue-lifecycle@1: step 11 assert-checked passed\nissue-lifecycle@1: step 12 select passed\nissue-lifecycle@1: step 13 assert-count passed\nissue-lifecycle@1: step 14 select passed\nissue-lifecycle@1: step 15 assert-count passed\nissue-lifecycle@1: axe 4.14.0; 26 rules passed; 0 incomplete rules require human review\nissue-lifecycle@1: step 16 assert-accessibility passed\nissue-lifecycle@1: step 17 assert-no-overflow passed\nissue-mobile-search@1: step 1 navigate passed\nissue-mobile-search@1: step 2 fill passed\nissue-mobile-search@1: step 3 click passed\nissue-mobile-search@1: step 4 fill passed\nissue-mobile-search@1: step 5 click passed\nissue-mobile-search@1: step 6 fill passed\nissue-mobile-search@1: step 7 assert-count passed\nissue-mobile-search@1: step 8 assert-count passed\nissue-mobile-search@1: axe 4.14.0; 26 rules passed; 0 incomplete rules require human review\nissue-mobile-search@1: step 9 assert-accessibility passed\nissue-mobile-search@1: step 10 assert-no-overflow passed\nissue-keyboard@1: step 1 navigate passed\nissue-keyboard@1: step 2 fill passed\nissue-keyboard@1: step 3 press passed\nissue-keyboard@1: step 4 assert-focused passed\nissue-keyboard@1: step 5 press passed\nissue-keyboard@1: step 6 assert-focused passed\nissue-keyboard@1: step 7 press passed\nissue-keyboard@1: step 8 assert-checked passed\nissue-keyboard@1: axe 4.14.0; 26 rules passed; 0 incomplete rules require human review\nissue-keyboard@1: step 9 assert-accessibility passed\nissue-keyboard@1: step 10 assert-no-overflow passed"
+  }
+}

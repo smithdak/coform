@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DeliveryJobSchema, EnvironmentRegistrationSchema, type DeliveryJob } from '@coform/delivery';
+import { browserProfileDigest, browserRequirementVersions, DeliveryJobSchema, EnvironmentRegistrationSchema, issueTrackerProfile, type DeliveryJob } from '@coform/delivery';
 import { EngineeringJobSchema, WorkItemSchema } from '@coform/contracts';
-import { buildNextStep, deliveryStatus, engineeringBuildCandidateIsCurrent, hasIntegrationReceipt, IntegrationReceipt, isIntegrationOperation, releaseCandidateState, releaseOperationState, releaseReconciliationState, requiredDeliveryWorkRevision, type DeliverySnapshot } from './Delivery';
+import { buildNextStep, deliveryStatus, engineeringBuildCandidateIsCurrent, engineeringSourceDescription, hasIntegrationReceipt, IntegrationReceipt, isIntegrationOperation, releaseCandidateState, releaseOperationState, releaseReconciliationState, requiredDeliveryWorkRevision, VerificationScope, type DeliverySnapshot } from './Delivery';
 import type { EngagementData } from './api';
 
 const scope = { organizationId: 'org-fixture', workspaceId: 'workspace-fixture', clientId: 'client-fixture', clientSpaceId: 'space-fixture', engagementId: 'eng-fixture' };
@@ -37,6 +37,31 @@ function fixture(): DeliveryJob {
 }
 
 // These records test UI claims only; real Git/Docker effects are verified separately.
+it('describes engineering provenance from the retained receipt mode without guessing model execution', () => {
+  const candidate = fixture().engineeringCandidate!;
+  expect(engineeringSourceDescription(candidate)).toContain('deterministic engineering fixture');
+  expect(engineeringSourceDescription({ ...candidate, mode: 'provider' })).toContain('provider-backed run');
+  expect(engineeringSourceDescription({ ...candidate, mode: 'provider' })).not.toContain('No model call');
+  expect(engineeringSourceDescription({ ...candidate, mode: 'native' })).not.toMatch(/fixture|provider-backed|model call/);
+  expect(engineeringSourceDescription(undefined)).not.toMatch(/fixture|provider-backed|model call/);
+});
+
+it('shows independently configured browser scenarios and their limits separately from static fixture checks', () => {
+  const profile = issueTrackerProfile('verifier-fixture');
+  const environment = EnvironmentRegistrationSchema.parse({ id: 'environment-fixture', name: 'Browser application staging', scope, revision: 1, requirementVersions: browserRequirementVersions(profile), planRevision: 1, policyVersion: 'issue-tracker@1', verificationProfileDigest: browserProfileDigest(profile), verifierActorId: profile.verifierActorId, browserProfile: profile });
+  const html = renderToStaticMarkup(<VerificationScope environment={environment} expanded />);
+  expect(html).toContain('observed behavior for these scenarios');
+  expect(html).toContain('Human review is still required');
+  expect(html).toContain('browser-application-verifier@1');
+  expect(html).toContain('issue-lifecycle@1'); expect(html).toContain('390 × 844');
+  expect(html).toContain('Playwright 1.63.0'); expect(html).toContain('axe-core 4.14.0');
+  expect(html).not.toContain('Required text:');
+  const { browserProfile: _browser, ...common } = environment;
+  const staticHtml = renderToStaticMarkup(<VerificationScope environment={{ ...common, requiredText: ['Fixture heading'], navigationPath: '/details.html' }} />);
+  expect(staticHtml).toContain('static-campaign-verifier@1'); expect(staticHtml).toContain('Required text:');
+  expect(staticHtml).not.toContain('observed behavior');
+});
+
 describe('separate development integration display', () => {
   it('offers reconciliation only for an original uncertain release without an active reconciliation', () => {
     const release = { ...fixture(), kind: 'release' as const, status: 'uncertain' as const, id: 'original-release' };

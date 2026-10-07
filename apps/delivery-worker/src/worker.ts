@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { businessBindingPayload } from '@coform/contracts';
 import {
-  assertScope, createDockerNodeBuilder, createEngineeringCandidateStore, createFilesystemStaging, createLocalRepositoryStore, createProtectedStaticVerifier,
+  assertScope, createDockerNodeBuilder, createEngineeringCandidateStore, createFilesystemStaging, createLocalRepositoryStore, createProtectedStaticVerifier, createProtectedBrowserVerifier,
   DeliveryError, DevelopmentIntegrationReceiptSchema, requireCondition, type Candidate, type DeliveryJob,
 } from '@coform/delivery';
 import { DeliveryApiError, type DeliveryApi } from './api.js';
@@ -97,10 +97,12 @@ export function createDeliveryWorker(config: DeliveryWorkerConfig, api: Delivery
             const output = await builder.build(snapshot, executionSignal);
             await authority();
             if (job.engineeringCandidate) await candidateRepositories.assertCandidateCurrent(snapshot.candidate, job.engineeringCandidate, executionSignal);
-            const verification = await createProtectedStaticVerifier(environment.profile).verify(snapshot.candidate, output, executionSignal);
+            const verification = environment.profile.version === 'browser-application-verifier@1'
+              ? await createProtectedBrowserVerifier(environment.profile, { root: join(config.dataRoot, 'browser-verification'), executionDeadlineAt }).verify(snapshot.candidate, output, executionSignal)
+              : await createProtectedStaticVerifier(environment.profile).verify(snapshot.candidate, output, executionSignal);
             await authority();
             if (job.engineeringCandidate) await candidateRepositories.assertCandidateCurrent(snapshot.candidate, job.engineeringCandidate, executionSignal);
-            return await api.checkpoint(job, { status: 'succeeded', phase: 'verified', summary: 'Committed repository source built in the offline Node container. Independent HTTP content and navigation checks passed; human release authorization is required.', candidate: snapshot.candidate, output, verification });
+            return await api.checkpoint(job, { status: 'succeeded', phase: 'verified', summary: environment.profile.version === 'browser-application-verifier@1' ? 'Committed application source built offline. The configured protected desktop and mobile scenarios, including automated accessibility and overflow checks, passed in isolated Chromium. Human integration and release authorization remain required.' : 'Committed repository source built in the offline Node container. Independent HTTP content and navigation checks passed; human release authorization is required.', candidate: snapshot.candidate, output, verification });
           }
           if (job.kind === 'integrate' || job.sourceIntegrationJobId) {
             requireCondition(config.engineeringJournalRoot, 'BINDING_NOT_CONFIGURED', 'Development integration requires the original shared candidate journal');

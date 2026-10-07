@@ -2,19 +2,23 @@ import { z } from 'zod';
 import { ActorRefSchema, BusinessBindingSchema, DigestSchema, IdSchema, PrerequisiteAcceptanceBindingRefSchema, RepositoryCandidateReceiptSchema, ScopeSchema, TimestampSchema } from '@coform/contracts';
 import { BuildRecordSchema, CandidateSchema, DeploymentReceiptSchema, ReleaseAuthorizationSchema, VerificationRecordSchema } from './contracts.js';
 import { DevelopmentIntegrationAuthorizationSchema, DevelopmentIntegrationIntentSchema, DevelopmentIntegrationReceiptSchema } from './engineering-candidates.js';
+import { ProtectedBrowserProfileSchema } from './browser-profile.js';
 
 export const RepositoryRegistrationSchema = z.strictObject({
   id: IdSchema, name: z.string().min(1).max(240), scope: ScopeSchema,
   revision: z.number().int().positive(),
   baseCommit: CandidateSchema.shape.baseCommit.optional(), candidateCommit: CandidateSchema.shape.candidateCommit.optional(),
 });
-export const EnvironmentRegistrationSchema = z.strictObject({
+const EnvironmentRegistrationBaseSchema = z.strictObject({
   id: IdSchema, name: z.string().min(1).max(240), scope: ScopeSchema,
   revision: z.number().int().positive(), requirementVersions: z.array(z.string().min(1)).min(1),
   planRevision: z.number().int().positive(), policyVersion: z.string().min(1),
   verificationProfileDigest: DigestSchema, verifierActorId: IdSchema,
-  requiredText: z.array(z.string().min(1)).min(1), navigationPath: z.string().min(1),
 });
+export const EnvironmentRegistrationSchema = z.union([
+  EnvironmentRegistrationBaseSchema.extend({ requiredText: z.array(z.string().min(1)).min(1), navigationPath: z.string().min(1), browserProfile: z.undefined().optional() }),
+  EnvironmentRegistrationBaseSchema.extend({ browserProfile: ProtectedBrowserProfileSchema, requiredText: z.never().optional(), navigationPath: z.never().optional() }),
+]);
 export const DeliveryConfigurationSchema = z.strictObject({
   repositories: z.array(RepositoryRegistrationSchema), environments: z.array(EnvironmentRegistrationSchema),
   previewOrigin: z.url().optional(),

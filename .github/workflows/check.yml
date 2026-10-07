@@ -37,6 +37,7 @@ jobs:
     env:
       TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
       COFORM_DELIVERY_DOCKER_IMAGE: node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e
+      COFORM_BROWSER_DOCKER_IMAGE: mcr.microsoft.com/playwright@sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,7 +47,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:postgres
       - run: docker pull "$COFORM_DELIVERY_DOCKER_IMAGE"
+      - run: docker pull --platform linux/amd64 "$COFORM_BROWSER_DOCKER_IMAGE"
       - run: pnpm --filter @coform/delivery test
+        env:
+          COFORM_TEST_BROWSER: '1'
+          COFORM_BROWSER_VERIFICATION_REPORT: ${{ github.workspace }}/artifacts/browser-application-verification.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-application-verification
+          path: artifacts/browser-application-verification.json
+          if-no-files-found: ignore
+          retention-days: 7
       - run: pnpm test:recovery
         env:
           COFORM_RECOVERY_TEST_CONTAINER: ${{ job.services.postgres.id }}

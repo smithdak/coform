@@ -100,6 +100,8 @@ it('serves only the authorized active release on its own host and rechecks acces
   const page = await fetch(url, { headers: { Cookie: cookie } });
   expect(await page.text()).toContain('Actual staged bytes');
   expect(page.headers.get('content-security-policy')).toContain("connect-src 'none'");
+  expect(page.headers.get('content-security-policy')).toContain("form-action 'none'");
+  expect(page.headers.get('content-security-policy')).toContain('sandbox allow-scripts allow-same-origin allow-forms');
   expect(page.headers.get('cache-control')).toBe('no-store');
   expect((await fetch(`${url}/site.css`, { headers: { Cookie: cookie } })).status).toBe(200);
   expect((await fetch(`${url}/missing.js`, { headers: { Cookie: cookie } })).status).toBe(404);

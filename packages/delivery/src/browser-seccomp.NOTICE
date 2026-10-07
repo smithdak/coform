@@ -1,0 +1,9 @@
+browser-seccomp.json is derived from Microsoft Playwright v1.63.0:
+https://github.com/microsoft/playwright/blob/v1.63.0/utils/docker/seccomp_profile.json
+Copyright (c) Microsoft Corporation.
+Licensed under the Apache License, Version 2.0; see browser-seccomp.LICENSE.
+
+Coform changes: JSON formatting and an unconditional chroot allow rule alongside
+clone, setns and unshare. Chromium needs chroot inside its own user namespace.
+The outer container remains non-root, drops all capabilities, and uses
+no-new-privileges. Neither SYS_ADMIN nor an unconfined seccomp profile is used.

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#164c42">
+  <title>Team issues</title>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/client.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#issues">Skip to issues</a>
+  <main>
+    <header><p class="eyebrow">A little progress, every day</p><h1>Team issues</h1><p>Keep track of the fixes that matter.</p></header>
+    <section aria-labelledby="new-title" class="panel">
+      <h2 id="new-title">Add an issue</h2>
+      <form id="new-issue"><label for="issue-title">Issue title</label><div class="form-row"><input id="issue-title" name="title" maxlength="120" required autocomplete="off" placeholder="What needs attention?"><button type="submit">Add issue</button></div></form>
+    </section>
+    <section id="issues" aria-labelledby="issues-title" tabindex="-1">
+      <div class="section-heading"><h2 id="issues-title">Your issues</h2><p id="summary" role="status" aria-label="Issue summary">0 open · 0 done</p></div>
+      <div class="filters"><div><label for="search">Search issues</label><input id="search" type="search" autocomplete="off" placeholder="Search by title"></div><div><label for="status">Status</label><select id="status"><option value="all">All issues</option><option value="open">Open</option><option value="done">Done</option></select></div></div>
+      <p id="empty" class="empty">No issues yet. Add your first one above.</p>
+      <ul id="issue-list" aria-label="Issues"></ul>
+    </section>
+    <p id="notice" role="status" aria-label="Save status"></p>
+    <footer>Saved in this browser. Keep a separate record of anything you need to share.</footer>
+  </main>
+</body>
+</html>

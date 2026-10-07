@@ -329,8 +329,12 @@ function BuildRequest({ data, actor, delivery, onCreated, onSelectWork, onProble
   </section>;
 }
 
-function VerificationScope({ environment, expanded = false }: { environment: EnvironmentRegistration; expanded?: boolean }) {
-  return <details className="verification-scope" open={expanded || undefined}><summary><ShieldCheck size={14} /><span>Protected verification scope</span><ChevronRight size={13} /></summary><div><p>Automated checks cover served static files, these declared text requirements, and local navigation. They do not establish every prose requirement or business outcome.</p><ul>{environment.requiredText.map((text, index) => <li key={`${index}:${text}`}>Required text: <span>{text}</span></li>)}<li>Local navigation: <code>{environment.navigationPath}</code></li></ul><div className="verification-versions">{environment.requirementVersions.map((version) => <code key={version}>{version}</code>)}</div><p className="verification-policy">Policy {environment.policyVersion} · plan v{environment.planRevision}<br />Profile <code title={environment.verificationProfileDigest}>{environment.verificationProfileDigest.slice(0, 24)}…</code></p></div></details>;
+export function VerificationScope({ environment, expanded = false }: { environment: EnvironmentRegistration; expanded?: boolean }) {
+  const browser = environment.browserProfile;
+  return <details className="verification-scope" open={expanded || undefined}><summary><ShieldCheck size={14} /><span>Protected verification scope</span><ChevronRight size={13} /></summary><div>
+    {browser ? <><p>Independent browser checks exercise these declared scenarios against the built application at desktop and mobile sizes, including automated accessibility, overflow, runtime errors, and contained network requests. A passing result records observed behavior for these scenarios. Human review is still required for other requirements and accessibility checks that automation cannot decide.</p><ul>{browser.scenarios.map(scenario => <li key={scenario.requirementVersion}><code>{scenario.requirementVersion}</code> · {scenario.viewport.width} × {scenario.viewport.height} · {scenario.steps.length} steps</li>)}</ul><p>Chromium · Playwright {browser.playwrightVersion} · axe-core {browser.axeVersion}</p></> : <><p>Automated checks cover served static files, these declared text requirements, and local navigation. They do not establish every prose requirement or business outcome.</p><ul>{environment.requiredText.map((text, index) => <li key={`${index}:${text}`}>Required text: <span>{text}</span></li>)}<li>Local navigation: <code>{environment.navigationPath}</code></li></ul></>}
+    <div className="verification-versions">{environment.requirementVersions.map((version) => <code key={version}>{version}</code>)}</div><p className="verification-policy">Policy {environment.policyVersion} · plan v{environment.planRevision}<br />Profile {browser?.version ?? 'static-campaign-verifier@1'} · <code title={environment.verificationProfileDigest}>{environment.verificationProfileDigest.slice(0, 24)}…</code></p>
+  </div></details>;
 }
 
 export function deliveryStatus(job: DeliveryJob) {
@@ -355,6 +359,12 @@ export function buildNextStep(job: DeliveryJob) {
   return { action: 'inspect' as const, title: 'Review the recorded result', description: 'A complete matching build and verification record is required before integration or release.' };
 }
 
+export function engineeringSourceDescription(candidate: DeliveryJob['engineeringCandidate']) {
+  if (candidate?.mode === 'fixture') return 'Source prepared by the deterministic engineering fixture. No model call produced this candidate.';
+  if (candidate?.mode === 'provider') return 'The retained engineering receipt identifies a provider-backed run as the source of this candidate.';
+  return 'Review the retained engineering receipt for the source of this candidate.';
+}
+
 function BuildDetail({ job, data, delivery, actor, onIntegrate, onRequestBuild, onOpenOperation, onSelectWork }: { job: DeliveryJob; data: EngagementData; delivery: DeliverySnapshot; actor: Actor; onIntegrate: () => void; onRequestBuild: () => void; onOpenOperation: (job: DeliveryJob) => void; onSelectWork: (work: WorkItem) => void }) {
   const environment = delivery.environments.find((item) => item.id === job.environmentId);
   const source = sourceName(job.requirementsArtifactId, data);
@@ -375,8 +385,9 @@ function BuildDetail({ job, data, delivery, actor, onIntegrate, onRequestBuild, 
     <details className="engineering-detail-disclosure"><summary>Accepted conditions & prerequisites</summary><RetainedPrerequisite binding={job.prerequisiteBinding} data={data} /><BusinessConditions binding={job.businessBinding} data={data} /></details>
     <details className="engineering-detail-disclosure"><summary>Exact source & request</summary><dl className="delivery-metadata"><div><dt>Repository</dt><dd>{delivery.repositories.find((item) => item.id === job.repositoryId)?.name ?? job.repositoryId} · v{job.repositoryRevision}</dd></div><div><dt>Environment</dt><dd>{environment?.name ?? job.environmentId} · v{job.environmentRevision}</dd></div><div><dt>Base commit</dt><dd><code>{job.baseCommit}</code></dd></div><div><dt>Candidate commit</dt><dd><code>{job.candidateCommit}</code></dd></div><div><dt>Requirements</dt><dd>{source.title}{source.artifact ? ` · revision ${source.artifact.sourceRevision}` : ''}<code title={job.requirementsDigest}>{job.requirementsDigest}</code></dd></div><div><dt>Requested</dt><dd>{dateTime(job.createdAt)}</dd></div></dl></details>
     {job.output ? <details className="build-log"><summary><Terminal size={14} />Build log</summary><pre>{job.output.log || 'The build recorded no console output.'}</pre></details> : null}
+    {job.verification?.protectedLog ? <details className="build-log"><summary><ShieldCheck size={14} />Independent browser observations</summary><pre>{job.verification.protectedLog}</pre></details> : null}
     {job.candidate || job.output ? <details className="delivery-digests"><summary>Immutable record digests</summary>{job.candidate ? <p>Source <code>{job.candidate.sourceDigest}</code></p> : null}{job.output ? <p>Build output <code>{job.output.record.artifactDigest}</code></p> : null}{job.verification ? <p>Verification log <code>{job.verification.logDigest}</code></p> : null}</details> : null}
-    {job.engineeringCandidate ? <details className="engineering-detail-disclosure"><summary>Engineering source & integration receipt</summary><p className="field-help">Source prepared by the deterministic engineering fixture. No model call produced this candidate.</p>{job.engineeringCandidate.checkpointDigest ? <p><code>{job.engineeringCandidate.checkpointDigest}</code></p> : null}{hasIntegrationReceipt(job) ? <IntegrationReceipt job={job} /> : <p className="field-help">No matching development integration receipt is recorded.</p>}</details> : null}
+    {job.engineeringCandidate ? <details className="engineering-detail-disclosure"><summary>Engineering source & integration receipt</summary><p className="field-help">{engineeringSourceDescription(job.engineeringCandidate)}</p>{job.engineeringCandidate.checkpointDigest ? <p><code>{job.engineeringCandidate.checkpointDigest}</code></p> : null}{hasIntegrationReceipt(job) ? <IntegrationReceipt job={job} /> : <p className="field-help">No matching development integration receipt is recorded.</p>}</details> : null}
   </article>;
 }
 
