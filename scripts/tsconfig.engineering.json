@@ -42,6 +42,7 @@
     "verify-delivery-effects.ts",
     "verify-delivery-effects-fixture.ts",
     "private-proxy-fixture.ts",
-    "private-proxy-fixture.test.ts"
+    "private-proxy-fixture.test.ts",
+    "verify-github-live.ts"
   ]
 }

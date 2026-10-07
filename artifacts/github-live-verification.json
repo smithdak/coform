@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-07T21:06:21.346Z",
+  "passed": true,
+  "target": {
+    "owner": "smithdak",
+    "repository": "coform",
+    "repositoryId": 1362680927,
+    "commit": "0ce20caa637ac839ebe95884ef1470cc05133612",
+    "path": "docs/team-onboarding.md"
+  },
+  "limits": {
+    "maximumGitHubRequests": 60,
+    "deadlineMs": 120000,
+    "requestDeadlineMs": 10000,
+    "databaseStatementMs": 15000,
+    "databaseLockMs": 5000,
+    "paidProviderCalls": 0,
+    "externalWrites": 0
+  },
+  "sourceHashes": {
+    "scripts/verify-github-live.ts": "4aa1ad0ff7c1f0b5fbfe1b15cabe7a317e575b4a94583832a65aa85f764d8fc0",
+    "apps/api/src/github-source.ts": "8974e83daf8fa0ac4485c1d968f464c88f647c94d79e7c2bc3904f39935e6eaf",
+    "apps/api/src/source-ingestion.ts": "e513d6a986f0451ff7ece3263c8381fd677277535f130e48e1f8828da5a72319",
+    "apps/api/src/app.ts": "764316c4fecf380924caf821938fd47489cf150fec998d176248c3fb9c138d92",
+    "apps/api/src/auth.ts": "2b07579ddb46692b491720291375eb562dd1f10851ecc8e1c5012089764f908d",
+    "packages/contracts/src/sources.ts": "6ce30ad06932b85eb30f912670b8651e0f3c6caefbae1cdd7dff704b11af6110",
+    "packages/persistence/src/index.ts": "60175ffbba6cbbf3613c7e49481ffe9d5ff5df2e2bb9cb5c53a344257f2fb375"
+  },
+  "node": "v22.23.2",
+  "limitsOfEvidence": [
+    "Explicit read-only operations using an already-authorized GitHub CLI account; this does not provision or certify a least-privilege credential. The selected CLI account may retain unrelated write/admin capabilities.",
+    "Actual GitHub API plus real product reader and API routes; synthetic local human sessions and a disposable PostgreSQL schema, not fresh-team or independent-operator acceptance.",
+    "The authentication failure substitutes a generated invalid token for one request. It does not revoke or modify the real account, token, repository permissions or remote content.",
+    "No raw private Markdown, remote response body, token, cookie, CLI output or process-error object is retained in this report."
+  ],
+  "expectedSource": {
+    "blob": "fd28043c32406a8b1cfde09b7e998d73bc59e9a5",
+    "tree": "731f3987e966af0c600b8fb118bc366c0e5b057f",
+    "sha256": "031cfb40210b91259459a414a196db52ab70d0a2c700038421263c889d15bafe",
+    "byteLength": 15024
+  },
+  "imported": {
+    "sourceId": "25627b5fa6e887671a9a2efbbf8a7b4bf8addab68f73e6ff81a1670f061aa2b6",
+    "artifactVersionId": "source-25627b5fa6e887671a9a2efbbf8a7b4bf8addab68f73e6ff81a1670f061aa2b6",
+    "digest": "031cfb40210b91259459a414a196db52ab70d0a2c700038421263c889d15bafe"
+  },
+  "checks": [
+    {
+      "id": "live-reader-matches-local-committed-blob-and-sha256",
+      "status": "passed"
+    },
+    {
+      "id": "real-api-import-current-retrieval-search-and-idempotent-duplicate",
+      "status": "passed"
+    },
+    {
+      "id": "outside-audience-and-path-denied-before-remote-request",
+      "status": "passed"
+    },
+    {
+      "id": "actual-github-401-under-invalid-token-substitution-and-safe-recovery",
+      "status": "passed"
+    },
+    {
+      "id": "local-revocation-denies-reads-search-and-reimport-with-immutable-history",
+      "status": "passed"
+    },
+    {
+      "id": "measured-source-unchanged",
+      "status": "passed"
+    }
+  ],
+  "apiOutcomes": [
+    {
+      "id": "import",
+      "status": 201
+    },
+    {
+      "id": "authorized-source-retrieval",
+      "status": 200
+    },
+    {
+      "id": "authorized-artifact-retrieval",
+      "status": 200
+    },
+    {
+      "id": "authorized-search",
+      "status": 200
+    },
+    {
+      "id": "same-command-replay",
+      "status": 201
+    },
+    {
+      "id": "duplicate-import",
+      "status": 201
+    },
+    {
+      "id": "outside-path-denied",
+      "status": 403
+    },
+    {
+      "id": "outside-audience-source-denied",
+      "status": 403
+    },
+    {
+      "id": "outside-audience-artifact-denied",
+      "status": 403
+    },
+    {
+      "id": "outside-audience-import-denied",
+      "status": 403
+    },
+    {
+      "id": "outside-audience-search-empty",
+      "status": 200
+    },
+    {
+      "id": "generated-invalid-credential-denies-retained-source",
+      "status": 403
+    },
+    {
+      "id": "original-credential-restored",
+      "status": 200
+    },
+    {
+      "id": "local-source-revoke",
+      "status": 200
+    },
+    {
+      "id": "revoked-source-denied",
+      "status": 403
+    },
+    {
+      "id": "revoked-artifact-denied",
+      "status": 403
+    },
+    {
+      "id": "revoked-command-replay-denied",
+      "status": 403
+    },
+    {
+      "id": "revoked-new-import-denied",
+      "status": 403
+    },
+    {
+      "id": "revoked-search-empty",
+      "status": 200
+    }
+  ],
+  "githubRequests": [
+    {
+      "sequence": 1,
+      "object": "repository",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 2,
+      "object": "commits",
+      "objectId": "0ce20caa637ac839ebe95884ef1470cc05133612",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 3,
+      "object": "trees",
+      "objectId": "731f3987e966af0c600b8fb118bc366c0e5b057f",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 4,
+      "object": "trees",
+      "objectId": "a135e00c194d236d96a18f02f55f585810f3ed06",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 5,
+      "object": "blobs",
+      "objectId": "fd28043c32406a8b1cfde09b7e998d73bc59e9a5",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 6,
+      "object": "repository",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 7,
+      "object": "commits",
+      "objectId": "0ce20caa637ac839ebe95884ef1470cc05133612",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 8,
+      "object": "trees",
+      "objectId": "731f3987e966af0c600b8fb118bc366c0e5b057f",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 9,
+      "object": "trees",
+      "objectId": "a135e00c194d236d96a18f02f55f585810f3ed06",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 10,
+      "object": "blobs",
+      "objectId": "fd28043c32406a8b1cfde09b7e998d73bc59e9a5",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 11,
+      "object": "repository",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 12,
+      "object": "commits",
+      "objectId": "0ce20caa637ac839ebe95884ef1470cc05133612",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 13,
+      "object": "repository",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 14,
+      "object": "commits",
+      "objectId": "0ce20caa637ac839ebe95884ef1470cc05133612",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 15,
+      "object": "repository",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 16,
+      "object": "commits",
+      "objectId": "0ce20caa637ac839ebe95884ef1470cc05133612",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 17,
+      "object": "repository",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 18,
+      "object": "commits",
+      "objectId": "0ce20caa637ac839ebe95884ef1470cc05133612",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 19,
+      "object": "repository",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 20,
+      "object": "commits",
+      "objectId": "0ce20caa637ac839ebe95884ef1470cc05133612",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 21,
+      "object": "repository",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 22,
+      "object": "commits",
+      "objectId": "0ce20caa637ac839ebe95884ef1470cc05133612",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 23,
+      "object": "repository",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 24,
+      "object": "commits",
+      "objectId": "0ce20caa637ac839ebe95884ef1470cc05133612",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 25,
+      "object": "repository",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 26,
+      "object": "commits",
+      "objectId": "0ce20caa637ac839ebe95884ef1470cc05133612",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 27,
+      "object": "repository",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 28,
+      "object": "commits",
+      "objectId": "0ce20caa637ac839ebe95884ef1470cc05133612",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 29,
+      "object": "repository",
+      "credential": "generated-invalid",
+      "status": 401
+    },
+    {
+      "sequence": 30,
+      "object": "repository",
+      "credential": "cli",
+      "status": 200
+    },
+    {
+      "sequence": 31,
+      "object": "commits",
+      "objectId": "0ce20caa637ac839ebe95884ef1470cc05133612",
+      "credential": "cli",
+      "status": 200
+    }
+  ],
+  "cleanup": {
+    "status": "passed"
+  }
+}
