@@ -11,6 +11,7 @@ import type { RecoveryInspectionLimits } from './archive.js';
 import { superviseActivatedProcess } from './activation-service-process.js';
 import { withRecoveryLocks } from './authorize-targets.js';
 import { assertTemporalServiceLaunchAllowed } from './temporal-operation-records.js';
+import { assertSubscriptionActivationCurrent } from './subscription-activation.js';
 
 /** No fallback to the launcher's environment or old .env authority. The service
  * still performs its own production lifecycle guard before opening listeners. */
@@ -45,6 +46,11 @@ export async function validatedActivatedService(staged: string, name: string, ca
   const selected = plan.configuration.services.find(service => service.name === name);
   const directories: Record<string, string> = { api: 'api', runner: 'runner', workflow: 'workflow-worker', realtime: 'realtime', harness: 'harness', engineering: 'engineering-worker', delivery: 'delivery-worker' };
   if (!selected || !directories[name] || selected.packageName !== `@coform/${directories[name]}`) throw new Error('Service is not installed in this reviewed recovery profile');
+  if (selected.environment['COFORM_SUBSCRIPTION_CONFIG'] || selected.environment['COFORM_SUBSCRIPTION_DATA_DIR']) {
+    const authority = name === 'runner' ? plan.subscription?.runner : name === 'engineering' ? plan.subscription?.engineering?.prepared : undefined;
+    if (!plan.subscription || !authority || selected.environment['COFORM_SUBSCRIPTION_DATA_DIR'] !== plan.subscription.restoration.destination.directory || activationDigest(JSON.parse(selected.environment['COFORM_SUBSCRIPTION_CONFIG'] ?? 'null')) !== activationDigest(authority.configuration)) throw new Error('Activated host subscription authority differs from its reviewed configuration');
+    await assertSubscriptionActivationCurrent(plan.subscription, { maxEntities: plan.request.maxDatabaseEntries, maxBytes: plan.request.maxDatabaseBytes, deadline: Math.min(callerLimits.deadline ?? Infinity, Date.now() + Math.min(plan.request.timeoutMs, 60_000)), ...(callerLimits.signal ? { signal: callerLimits.signal } : {}) });
+  }
   return { plan, selected, entrypoint: join(plan.application.directory, 'apps', directories[name]!, 'src', 'server.ts') };
 }
 

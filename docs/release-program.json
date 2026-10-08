@@ -629,13 +629,14 @@
           "title": "Subscription installation inventory, credential-safe backup and fresh-sign-in recovery",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "progress": "Registration-only capture is committed. Reviewed original-source retirement, fresh owner sign-in selection, runner activation compilation, source authority checks at launch/restart and successor inventory are implemented. Additive engineering recovery preparation and a separate certificate pass actual PostgreSQL/current-authority checks; engineering activation integration remains pending. Full installed runner recovery and repeat backup are ready for execution against the corrected onboarding image.",
-          "limits": "Synthetic account/protocol tests; no live sign-in or account inference. Full installed subscription restore remains unverified. Engineering activation integration, supported subscription upgrade and decommission are still open; unsupported paths refuse.",
+          "progress": "Registration-only capture and runner activation are committed. The actual installed runner rehearsal has passed normal activation and all four clean service launches; final consent/repeat-backup/cleanup evidence is pending. Engineering activation integration and phase-aware historical proof pass26 focused checks, retain original target receipts and require new explicit consent. Complete installed engineering remains unverified.",
+          "limits": "Synthetic account/protocol tests; no live sign-in or account inference. Final installed runner evidence and installed engineering are pending. Supported subscription upgrade and decommission remain refused.",
           "evidence": [
             "artifacts/subscription-recovery-primitives-verification.json",
             "artifacts/subscription-atomic-recovery-verification.json",
             "artifacts/subscription-recovery-engineering-verification.json",
-            "artifacts/subscription-runner-recovery-implementation.json"
+            "artifacts/subscription-runner-recovery-implementation.json",
+            "artifacts/subscription-engineering-recovery-integration.json"
           ],
           "remaining": [
             "Reviewed source-available retirement prelude and fresh owner sign-in with exact observed successor declaration",

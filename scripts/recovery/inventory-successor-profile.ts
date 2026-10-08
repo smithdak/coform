@@ -1,5 +1,5 @@
 import { lstat, readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { z } from 'zod';
 import { createInstallationGuard } from '../../packages/installation/src/index.js';
 import { readContainerActivationVerification, inspectRecordedContainerActivation } from '../release/activation-container.js';
@@ -20,6 +20,9 @@ import { inspectSuccessorTargetConfigurations } from './inventory-successor-targ
 import { maximumSuccessorAuthorityFiles, successorAuthorityCollector } from './inventory-successor-bounds.js';
 import { inspectTemporalOperationJournal } from './temporal-operations.js';
 import { captureSubscriptionMetadata, selectedSubscriptionConnections } from './subscription.js';
+import { assertSubscriptionRecoveryEngineeringCurrent } from '../provider-setup/subscription-recovery-publish.js';
+import { readSubscriptionRecoveryPlan } from './subscription-recovery.js';
+import { assertSubscriptionActivationCurrent } from './subscription-activation.js';
 
 export const successorCore = ['api', 'runner', 'realtime', 'workflow'] as const;
 export const RecoveryContainerInventorySelectionSchema = z.strictObject({
@@ -70,6 +73,7 @@ export async function inspectSuccessorDatabase(url: string, limits: InspectionLi
 export async function prepareSuccessorInventory(raw: RecoveryContainerInventorySelection, limits: InspectionLimits, dependencies: SuccessorInventoryDependencies = {}) {
   const input = inventoryParse(RecoveryContainerInventorySelectionSchema, raw, 'successor inventory selection'); inventoryBounded(limits);
   const { plan } = await validatedActivatedService(input.staged, 'api', limits), planDigest = activationDigest(plan);
+  if (plan.subscription) await assertSubscriptionActivationCurrent(plan.subscription, { ...limits, maxBytes: input.limits.maxBytes, maxEntities: input.limits.maxEntries });
   if (inside(input.staged, input.directory) || inside(input.directory, input.staged) || inside(plan.replacement.controlDirectory, input.directory) || inside(input.directory, plan.replacement.controlDirectory) || plan.subscription && (inside(plan.subscription.restoration.destination.directory, input.directory) || inside(input.directory, plan.subscription.restoration.destination.directory))) throw new Error('Successor inspection needs a separate private configuration directory');
   if (plan.configuration.services.some(service => service.name === 'harness')) throw new Error('Native harness successor inventory requires a dedicated supported profile');
   const optional = plan.configuration.services.filter(service => service.name === 'engineering' || service.name === 'delivery');
@@ -92,6 +96,13 @@ export async function prepareSuccessorInventory(raw: RecoveryContainerInventoryS
       { directory: plan.subscription.recovery.directory, names: ['SUBSCRIPTION-RECOVERY-PLAN.json', 'SUBSCRIPTION-RETIRED.json', 'SUBSCRIPTION-RESTORED.json'], locks: ['subscription-recovery.lock'] },
       { directory: plan.subscription.runner.directory, names: ['PREPARED.json', 'configuration.json', 'runner.env', 'engineering.env', 'compose.subscription.json'], locks: [] },
     ];
+    if (plan.subscription.engineering) {
+      const selected = plan.subscription.engineering, prelude = await readSubscriptionRecoveryPlan(plan.subscription.recovery);
+      const current = await assertSubscriptionRecoveryEngineeringCurrent({ directory: selected.directory, acceptedCertificateDigest: selected.certificate.digest, expectedCertificate: selected.certificate, expectedPreparedConfiguration: selected.prepared.configuration, expectedCredentialDirectory: plan.subscription.restoration.destination.directory, expectedContextDigest: plan.subscription.contextDigest, expectedSourceSnapshotDigest: prelude.plan.sourceSnapshotDigest }, { limits: { ...limits, maxBytes: input.limits.maxBytes, maxEntities: input.limits.maxEntries } });
+      if (current.evidenceFiles.some(path => ![selected.directory, selected.prepared.directory].includes(dirname(path)))) throw new Error('Engineering certificate evidence escaped its selected directories');
+      records.push({ directory: selected.directory, names: current.evidenceFiles.filter(path => dirname(path) === selected.directory).map(path => basename(path)), locks: [] },
+        { directory: selected.prepared.directory, names: ['PREPARED.json', 'configuration.json', 'runner.env', 'engineering.env', 'compose.subscription.json'], locks: [] });
+    }
     for (const record of records) {
       if ((await readdir(record.directory)).some(name => !record.names.includes(name) && !record.locks.includes(name))) throw new Error('Subscription recovery evidence contains interrupted or unclassified files');
       await addRoot(record.directory, ['configuration']); for (const name of record.names) await sourceFile(join(record.directory, name));

@@ -151,13 +151,29 @@ authority, jobs, dispatch intents, consumed runtime and unknown usage. It create
 no ordinary subscription consent. After explicit installation activation and
 reopening, the owner must grant new product consent before new work can start.
 Historical attempts cannot resume with the fresh connection. Conformance expires
-after seven days; preparation and protocol evidence expire after 24 hours.
+after seven days; preparation and protocol evidence must be current within 24
+hours when publishing and first consuming the certificate. Later recovery phases
+and restarts validate the entire certificate already pinned by the accepted
+activation plan, its original prepared declaration, all retained protocol/account
+records, and the current exact target account reference. They do not renew those
+records or require the old source checkout and pristine quarantine to remain
+unchanged. Expired conformance still blocks new engineering admission.
+
+Keep both the private certificate directory and prepared engineering directory
+with the successor inventory. The reader returns an explicit list of at most 56
+proof/preparation files; its fixed per-file bounds total less than 40 MB. It checks
+the operation deadline and cancellation between bounded local reads, and passes
+the remaining deadline to credential-store observation. The database snapshot
+byte limit is separate. The recovery coordinator additionally verifies the target
+host, registration/retirement lineage, installation lifecycle and source snapshot;
+a certificate reader alone cannot authorize a recovered installation.
 
 ## Reproduce without an account
 
 ```sh
 COFORM_SUBSCRIPTION_RECOVERY_ENGINEERING_TEST_DATABASE_URL=postgres://USER:PASSWORD@127.0.0.1:PORT/DISPOSABLE_DB \
   node --import tsx scripts/provider-setup/subscription-recovery.test.ts
+node --import tsx scripts/provider-setup/subscription-recovery-current.test.ts
 pnpm exec tsc --noEmit -p scripts/tsconfig.provider-setup.json
 ```
 
@@ -175,3 +191,9 @@ unchanged measured source. This is certificate-boundary evidence. Installed
 preactivation compilation, subsequent engineering execution and the cost of
 repeated full archive checks within the account probe's deadline require their
 separate integration rehearsal before live use.
+
+The separate retained-proof regression passed nine checks using locally constructed
+synthetic evidence and a real private synthetic-auth store. It covers historical
+expiry, exact evidence/preparation binding, disconnect/reconnect refusal and zero
+network calls. This tests validation of already accepted records; it does not
+exercise publication or establish actual account conformance.

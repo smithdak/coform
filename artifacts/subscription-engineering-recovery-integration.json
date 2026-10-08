@@ -1,0 +1,439 @@
+{
+  "version": 1,
+  "kind": "subscription-engineering-recovery-integration",
+  "status": "passed",
+  "scope": "Focused compiler, immutable historical certificate, physical target and phase-current integration; not installed engineering recovery or account capability acceptance.",
+  "measurement": {
+    "startedAt": "2026-10-08T19:43:07.844159+00:00",
+    "finishedAt": "2026-10-08T19:43:27.045862+00:00",
+    "baselineCommit": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+    "command": [
+      "node",
+      "--import",
+      "tsx",
+      "--test",
+      "scripts/recovery/activation-configuration.test.ts",
+      "scripts/recovery/subscription-recovery.test.ts",
+      "scripts/recovery/inventory-successor-targets.test.ts",
+      "scripts/provider-setup/subscription-recovery-current.test.ts"
+    ],
+    "exitCode": 0,
+    "counts": {
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tapDurationMs": 19142.293922,
+    "wallDurationMs": 20328.517,
+    "log": {
+      "path": "/tmp/coform-subscription-engineering-integration-final.tap",
+      "sha256": "10a8656bfb177255f92b02554dc5ede262572142e02b0961f66c94d8f539d56c",
+      "bytes": 7252
+    },
+    "sources": {
+      "scope": "Explicit selected implementation, tests and supporting auth/setup/lifecycle files; not the complete transitive import closure.",
+      "count": 64,
+      "unchanged": true,
+      "changed": [],
+      "baselineCommitDifferences": [
+        "scripts/provider-setup/subscription-protocol.ts",
+        "scripts/provider-setup/subscription-recovery-current-fixture.ts",
+        "scripts/provider-setup/subscription-recovery-current.test.ts",
+        "scripts/provider-setup/subscription-recovery-publish.ts",
+        "scripts/recovery/activation-configuration.ts",
+        "scripts/recovery/activation-plan.ts",
+        "scripts/recovery/activation-service.ts",
+        "scripts/recovery/inventory-subscription.test.ts",
+        "scripts/recovery/inventory-successor-profile.ts",
+        "scripts/recovery/inventory-successor-targets.test.ts",
+        "scripts/recovery/inventory-successor-targets.ts",
+        "scripts/recovery/subscription-activation.ts",
+        "scripts/recovery/subscription-recovery.test.ts",
+        "scripts/release/activation-container.ts"
+      ],
+      "manifest": [
+        {
+          "path": "package.json",
+          "bytes": 9473,
+          "sha256": "e5c8339e5c7626f3c3c5d89ff141e07a126b84abc05c4cb408fa0117d7c125e8"
+        },
+        {
+          "path": "packages/contracts/src/subscription.ts",
+          "bytes": 4270,
+          "sha256": "d43c3c46c2884cc69fa22cc31e024dc02b699c57f9e930af0aa95813e5ecdfa7"
+        },
+        {
+          "path": "packages/installation/src/index.ts",
+          "bytes": 16377,
+          "sha256": "03427a902dde7c85e9e3a3904a0d706783ffb343de8b0289dda60ac47f4ad9b1"
+        },
+        {
+          "path": "packages/subscription-auth/src/index.ts",
+          "bytes": 16189,
+          "sha256": "bead1c75aed6aafb25f51163792d7669fbd7d331b36fd8f9a77a7a0261f2f478"
+        },
+        {
+          "path": "packages/subscription-auth/src/interrupted.ts",
+          "bytes": 7724,
+          "sha256": "91fdad3ef020dd07b2fe4414cbaa62a397bdaddb9fe97a32bd2708413e49fc71"
+        },
+        {
+          "path": "packages/subscription-auth/src/loopback.ts",
+          "bytes": 3873,
+          "sha256": "3a2d5b2ed0306c31b5f55b08d5f791eca0e52f3a45c16418eaa4830d73007497"
+        },
+        {
+          "path": "packages/subscription-auth/src/oauth.ts",
+          "bytes": 7253,
+          "sha256": "42b9222197cd6b136f5252561de2466b78dd72473012ffc166964cdfbcd09154"
+        },
+        {
+          "path": "packages/subscription-auth/src/records.ts",
+          "bytes": 2040,
+          "sha256": "cd6f00a8b219096addaf88c28824d35bb2f3cd8f04a9070b3aeba28412102baf"
+        },
+        {
+          "path": "packages/subscription-auth/src/recovery.ts",
+          "bytes": 24419,
+          "sha256": "7cfeb7de6ffe7defd0f304513e75ad66b6ddd0cd5416d38845a4689bf463fc06"
+        },
+        {
+          "path": "packages/subscription-auth/src/store.ts",
+          "bytes": 6993,
+          "sha256": "ce8d28d85d2704fba366764ff87248280df5440f7b3081221a5b3afe820ed5d1"
+        },
+        {
+          "path": "packages/subscription-auth/src/transfer.ts",
+          "bytes": 7735,
+          "sha256": "27f7d7932dde751b15341f7aae4ba6561bcb4bf00eba41754751055a4d3b117a"
+        },
+        {
+          "path": "packages/subscription-auth/src/types.ts",
+          "bytes": 3467,
+          "sha256": "bfd9b396dd5005096cd21da334c0a8de91166034bb75583dc55bcaa3dc7bc09c"
+        },
+        {
+          "path": "packages/subscription-worker/src/index.test.ts",
+          "bytes": 2115,
+          "sha256": "728b871aa2ed1c8e88addba1318fef04c5cce06b2d037329858a7dfc92a9cdea"
+        },
+        {
+          "path": "packages/subscription-worker/src/index.ts",
+          "bytes": 5777,
+          "sha256": "e6d99426cc8299de5b11020f84fb04fd0aa6e435dc28ea486c1ecd52f65c9ee1"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "bytes": 209506,
+          "sha256": "2c8efecda4e63c60ceed97bc75f72cdb2647d72471bb131eaefb447dc27b69d0"
+        },
+        {
+          "path": "pnpm-workspace.yaml",
+          "bytes": 2082,
+          "sha256": "e876762a945faf7b8c8a55eae08d3c74e14be2a30d3c3ec2d4844cdb8d92f0f6"
+        },
+        {
+          "path": "scripts/provider-setup/plan.ts",
+          "bytes": 13130,
+          "sha256": "2e34f0ae6624d76846d7c5ac636991cebccfa077f44f57de6c3934fff1d09061"
+        },
+        {
+          "path": "scripts/provider-setup/probe.ts",
+          "bytes": 12362,
+          "sha256": "a513d6579192031b5897df3894f7565accf99f2e574e0c3d1391752efd0c9fb2"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-plan.ts",
+          "bytes": 10969,
+          "sha256": "7057c950fab808f40ae402ab174a8211d79fd8b5e39e67ff925e251003fd9eb7"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-probe.ts",
+          "bytes": 10700,
+          "sha256": "c7cc56dbf05a0d43330ae3f105df223db1be9fb078c2731fbda4a890ec5c297b"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-protocol.ts",
+          "bytes": 7384,
+          "sha256": "a02b1ecae007667249aa88dc5f2837d926d42428b49f5d114f71f7b585c0d5bf"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-recovery-current-fixture.ts",
+          "bytes": 10280,
+          "sha256": "f3a187cd81438f1eaca890ad07d01c1d09a2118fb1b87e58016f4bd8400a7485"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-recovery-current.test.ts",
+          "bytes": 8074,
+          "sha256": "314af8f67ae13528b6def70b814c6b71cf77a801309b969c990b3ec72aaff05a"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-recovery-plan.ts",
+          "bytes": 17360,
+          "sha256": "8662304e88e990882ae789648eeaaff1db3d030383976d0d925541cde3899e28"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-recovery-probe.ts",
+          "bytes": 9389,
+          "sha256": "b3f69986285a071388828bffda5cdb64a76a89c16cb1a2b4e74a6c93ff292740"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-recovery-publish.ts",
+          "bytes": 18149,
+          "sha256": "995b35d9797108f4e35ea94d52fe2b7b29af99e759a2c7c250c6280df9e66e16"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-recovery-schema.ts",
+          "bytes": 7982,
+          "sha256": "043d165307fdae26d7bb0e5124078cb9ce8559e86e28bd8667bc72b4c22b39b5"
+        },
+        {
+          "path": "scripts/recovery/activation-configuration.test.ts",
+          "bytes": 26211,
+          "sha256": "0fc54e06f8748a5644236fbfa7c2bb47e2679f758d82bd161ba8d79bf9f3515c"
+        },
+        {
+          "path": "scripts/recovery/activation-configuration.ts",
+          "bytes": 34957,
+          "sha256": "f6129ef4b2aba7048ccb6ac98822f066e6ccd462c783d731bad7855c55960091"
+        },
+        {
+          "path": "scripts/recovery/activation-inventory.test.ts",
+          "bytes": 5121,
+          "sha256": "7711f07234909670e62e06ff4f0148a3d660bee83221f5084535b9b5bbe364bc"
+        },
+        {
+          "path": "scripts/recovery/activation-inventory.ts",
+          "bytes": 5527,
+          "sha256": "cc86caffca5b995795e93cb7d72e25f8b070a633f2bcb7c438118b12d362b87a"
+        },
+        {
+          "path": "scripts/recovery/activation-plan.ts",
+          "bytes": 19895,
+          "sha256": "810678f1bef1e036fdc47cf8d94029ba054fad553d2728a2ab3fd1a8f7785470"
+        },
+        {
+          "path": "scripts/recovery/activation-service.ts",
+          "bytes": 7123,
+          "sha256": "69291d04365b8aaed12c90f1207a2265f8793a592dc5067f53858f891d9183ba"
+        },
+        {
+          "path": "scripts/recovery/activation-state.ts",
+          "bytes": 36707,
+          "sha256": "f276020672c5432ac73216634766d5531efcf1560e7b249a7e295759e0356b89"
+        },
+        {
+          "path": "scripts/recovery/activation-subscription.test.ts",
+          "bytes": 16009,
+          "sha256": "5665f8bc7be6e74bbde7cda2a88ca9a9d66c7f8c78e7794bf0e78141adef85d2"
+        },
+        {
+          "path": "scripts/recovery/activation.ts",
+          "bytes": 20835,
+          "sha256": "4398cd613de7045b3d85049fd4f643d5ea2074ba6a642757c5eb8a1fa1d3ed82"
+        },
+        {
+          "path": "scripts/recovery/archive.ts",
+          "bytes": 36754,
+          "sha256": "2c0166cafff5b3f8e02463f562e92a15180816548a4ee1ffc67607f6ace169fe"
+        },
+        {
+          "path": "scripts/recovery/fixtures.ts",
+          "bytes": 5213,
+          "sha256": "4984af1b221676d59dffbd572b39c48def2f762de88990e46cfaa87c0f71ec15"
+        },
+        {
+          "path": "scripts/recovery/inventory-fixture.ts",
+          "bytes": 8550,
+          "sha256": "279db1b3a8a796e89c311abb104a1d9b8a14c79a5fe0a66b329dcc898a1b4fd0"
+        },
+        {
+          "path": "scripts/recovery/inventory-profile.ts",
+          "bytes": 27475,
+          "sha256": "ae845daa47c78f81417219bad2e152e6a0332fafee5f6b0a12de833e264a6471"
+        },
+        {
+          "path": "scripts/recovery/inventory-subscription.test.ts",
+          "bytes": 15494,
+          "sha256": "befd4d467c77a409914265fad3d7ce1fc7b428faaa81e0c624acc4929fa75cd2"
+        },
+        {
+          "path": "scripts/recovery/inventory-successor-bounds.test.ts",
+          "bytes": 7032,
+          "sha256": "bae1065aaed202e2816275fa84b9113d87cdfa12e44bb111f767ca72b004d617"
+        },
+        {
+          "path": "scripts/recovery/inventory-successor-profile.ts",
+          "bytes": 23456,
+          "sha256": "b338257d796e677de5653bad14b5f95d4b0b94217c46b3e6b7a87a35aeb8afe6"
+        },
+        {
+          "path": "scripts/recovery/inventory-successor-targets.test.ts",
+          "bytes": 8970,
+          "sha256": "1b2bd9080a7d128488b40f91b4e58ecb794b37893fff9687f6b3be7ae7bb69d3"
+        },
+        {
+          "path": "scripts/recovery/inventory-successor-targets.ts",
+          "bytes": 6460,
+          "sha256": "c7b63d1a7f49900fb685a9333a539231f70f127aff1160cfab1f8a7615b1265a"
+        },
+        {
+          "path": "scripts/recovery/inventory-successor.ts",
+          "bytes": 16688,
+          "sha256": "8d8b87701879862b1f947fa9ac3a652b2fc8faf262f99b63f698c271664b790b"
+        },
+        {
+          "path": "scripts/recovery/inventory.ts",
+          "bytes": 15407,
+          "sha256": "e1df9bd24daba116702af17fd07d16ce2d9abe8bce7db5dfef99fe9f258a7664"
+        },
+        {
+          "path": "scripts/recovery/postgres.ts",
+          "bytes": 11561,
+          "sha256": "b8d13ad64c7a2a3b5b400b36ab059ea604bf60a1e1d46009f1570aa231f9d477"
+        },
+        {
+          "path": "scripts/recovery/subscription-activation.ts",
+          "bytes": 14445,
+          "sha256": "b7d5939401556e6e408e38af77aed3a80717edda9ee5ca75b3f18c1015f4f904"
+        },
+        {
+          "path": "scripts/recovery/subscription-recovery-cli.ts",
+          "bytes": 4190,
+          "sha256": "5e31e4679fe9ca69982344c4cf1b60d0135725d8406ed5b3abe9ccf3ce259b7f"
+        },
+        {
+          "path": "scripts/recovery/subscription-recovery.test.ts",
+          "bytes": 29188,
+          "sha256": "37bdb81728be96da776ee7050d4ef52cf9fc72962532f2620a062df2e9ef12af"
+        },
+        {
+          "path": "scripts/recovery/subscription-recovery.ts",
+          "bytes": 25549,
+          "sha256": "a1a26e251afac994d87ac3a9fdfd6e19d865c20ce67a2d40417ccb0d71a8edfa"
+        },
+        {
+          "path": "scripts/recovery/subscription.test.ts",
+          "bytes": 9409,
+          "sha256": "2f73083bc1aeb052185b4056a83ab298b401ccfed5111adb65b64fdbc97e4460"
+        },
+        {
+          "path": "scripts/recovery/subscription.ts",
+          "bytes": 9149,
+          "sha256": "c165ba7bdf176247e048475aa669567dce28762dd8de9e1f3298100e756149d5"
+        },
+        {
+          "path": "scripts/release/activation-container.ts",
+          "bytes": 49503,
+          "sha256": "565042c7e3d31392df02613bca8500d983e7efb5966453262c41401006a432f3"
+        },
+        {
+          "path": "scripts/release/common.ts",
+          "bytes": 5796,
+          "sha256": "8f3d72cf263ac08e4d099adbcf90b056f3d3011c2132a8f9ba175bc05dd6d7b4"
+        },
+        {
+          "path": "scripts/subscription-setup/cli.test.ts",
+          "bytes": 17348,
+          "sha256": "e611b78ee388ae5cddb919eab39f645f6cae90365e7506d24abb2e949a4dab8d"
+        },
+        {
+          "path": "scripts/subscription-setup/cli.ts",
+          "bytes": 11482,
+          "sha256": "24cf2b9c9ef4f5dc7987e74efea14c2887dfda949c93df213792b04fb36120b0"
+        },
+        {
+          "path": "scripts/subscription-setup/prepare.ts",
+          "bytes": 7065,
+          "sha256": "9faba25764e564bf272809628b5250ec8f533044f3d7d1e2ffc414edee0960c4"
+        },
+        {
+          "path": "scripts/subscription-setup/start-engineering.ts",
+          "bytes": 5806,
+          "sha256": "9d5871f8ff017e33f1d61cd9cd2296a73c76bb1252ad525fe1f4bf3aca7377bd"
+        },
+        {
+          "path": "scripts/tsconfig.recovery.json",
+          "bytes": 120,
+          "sha256": "54a3721d3cac181889fd91b54e36fd76c25c173751f8380093dafb3093c147a6"
+        },
+        {
+          "path": "scripts/tsconfig.release.json",
+          "bytes": 173,
+          "sha256": "cd486803f934a80d36403d6b5a8712c4dea9a16152f817ce1ba85f90332c2187"
+        },
+        {
+          "path": "scripts/verification/subscription-fixture-auth.ts",
+          "bytes": 3888,
+          "sha256": "586b38ac02c5e9dabeef0c3393bb636c00c0cffbe8a5e4d9727bf6d3a7b9507c"
+        },
+        {
+          "path": "tsconfig.base.json",
+          "bytes": 520,
+          "sha256": "51a9688e3deeb4248c5dd04724ef5a087ceaeaf3a64e3d0df000374f430624c0"
+        }
+      ]
+    }
+  },
+  "typechecks": [
+    {
+      "command": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "-p",
+        "scripts/tsconfig.recovery.json",
+        "--noEmit"
+      ],
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/coform-subscription-engineering-recovery-types.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "command": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "-p",
+        "scripts/tsconfig.release.json",
+        "--noEmit"
+      ],
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/coform-subscription-engineering-release-types.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    }
+  ],
+  "independentReview": {
+    "reviewer": "real_engineering",
+    "scope": "Compiler, immutable evidence, host launch, successor inventory, historical target preservation, final prepared/prelude path equality and active successor current-proof check",
+    "result": "No blocking finding reported"
+  },
+  "established": [
+    "New engineering metadata is compiled before the immutable activation plan; the old runtime is disabled and original conformance, repository and physical cutover evidence is retained.",
+    "The fresh provider binds an exact observed owner connection, a narrowed prepared selection and the excluded target credential store; the API receives no credential directory and a subscription-only engineering worker receives no paid API-key fallback.",
+    "Phase-current checks pin the accepted retained proof bytes, provenance, preparation and current account without rerunning pristine restore inspection or converting historical conformance expiry into a service startup ban.",
+    "Physical target inspection permits only the exact certificate provider replacement while preserving historical target receipt/file bytes.",
+    "Refusal cases cover missing certificate, broadened selection, changed retained proof/preparation/current account and changed physical/source authority."
+  ],
+  "limitations": [
+    "This is measured working-tree source against the listed baseline commit; each differing source is listed. The64file selected set is not a complete transitive dependency closure.",
+    "The new compiler fixture uses real private credential stores, locks, signed synthetic OAuth, registration retirement/restore and prepare-worker files, but explicitly constructs retained certificate/account/protocol record shapes. It does not establish valid certificate publication, real account capability or real provider network behavior.",
+    "Prelude tests inject application, database snapshot and stopped-process observations. No Docker, actual installed activation, real account sign-in or provider request was performed by this focused run.",
+    "Installed runner recovery is a separate ongoing rehearsal. Installed engineering host launch, certificate probe timing, engineering successor inventory and repeat backup require separate evidence.",
+    "Ordinary engineering admission still requires unexpired conformance, current authority and fresh owner consent. The historical proof reader grants no consent or new repository base authority.",
+    "Subscription application upgrade/failure recovery, decommission, lost-source restore and external operator acceptance are not established by this record."
+  ],
+  "rawMeasurement": {
+    "path": "/tmp/coform-subscription-engineering-integration-final.json",
+    "sha256": "74e2ca35dd21ef533416e820aa5e5e050dff0ce91f8ec46aa7de73b2118a8ed1"
+  }
+}

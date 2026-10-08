@@ -5,6 +5,9 @@ import type { InstallationActivationPlan } from './activation-plan.js';
 import { activationDigest } from './activation-state.js';
 import { canonical } from './archive.js';
 import { InventoryDigestSchema, InventoryPathSchema, inventoryDigest, inventoryObjectDigest, inventoryParse } from './inventory-common.js';
+import { EngineeringWorkerConfigSchema } from '../../apps/engineering-worker/src/config.js';
+import { digest as engineeringDigest } from '../provider-setup/plan.js';
+import { restoredPath } from './activation-inventory.js';
 
 const roles = ['engineering', 'delivery'] as const;
 const receiptSchema = z.strictObject({ version: z.literal(1), planDigest: InventoryDigestSchema, targets: z.number().int().positive(), planFingerprint: InventoryDigestSchema, stableInventoryDigest: InventoryDigestSchema });
@@ -25,11 +28,27 @@ export async function inspectSuccessorTargetConfigurations(plan: InstallationAct
   const authorized = JSON.parse(await read(join(staged, 'DATA-TARGETS-AUTHORIZED.json'))) as unknown;
   if (inventoryObjectDigest(authorized) !== inventoryObjectDigest(payload['activation'])) throw new Error('Optional target authorization differs from its committed cutover');
   const recorded = inventoryParse(configurationsSchema, JSON.parse(await read(join(staged, 'RESTORED-WORKER-CONFIGURATIONS.json'))), 'restored target configurations');
-  const expected = installed.map(kind => {
+  const expected = await Promise.all(installed.map(async kind => {
     const sourcePaths = plan.sourceConfiguration.configuration[kind], compiled = plan.configuration.files.find(file => file.relativePath === `${kind}.configuration.json`);
     if (sourcePaths.length !== 1 || !compiled) throw new Error('Optional successor requires one exact compiled configuration per installed role');
-    return { sourcePath: sourcePaths[0]!, kind, configuration: JSON.parse(compiled.content) as unknown };
-  });
+    const configuration = JSON.parse(compiled.content) as unknown;
+    if (kind === 'engineering' && plan.subscription?.engineering) {
+      // Physical cutover retains the original archived provider declaration.
+      // The separately accepted certificate changes only its one provider;
+      // neither that historical receipt nor its physical paths are rewritten.
+      const certificate = plan.subscription.engineering.certificate;
+      const original = EngineeringWorkerConfigSchema.parse(JSON.parse(await read(restoredPath(plan.sourceConfiguration, staged, sourcePaths[0]!))));
+      if (engineeringDigest(original) !== certificate.sourceWorkerDigest) throw new Error('Historical engineering target differs from the accepted certificate source');
+      const remap = (path: string) => restoredPath(plan.sourceConfiguration, staged, path);
+      const historical = EngineeringWorkerConfigSchema.parse({ ...original, dataRoot: remap(original.dataRoot), candidateJournalRoot: remap(original.candidateJournalRoot), repositories: original.repositories.map(repository => ({ ...repository, rootPath: remap(repository.rootPath), effectLockPath: remap(repository.effectLockPath) })) });
+      const matched = historical.providers?.filter(provider => provider.runtimeId === certificate.previousRuntimeId && provider.repositoryId === certificate.repositoryId);
+      if (matched?.length !== 1) throw new Error('Historical engineering target lacks its exact replaced provider');
+      const current = EngineeringWorkerConfigSchema.parse({ ...historical, providers: historical.providers!.map(provider => provider === matched[0] ? { ...provider, runtimeId: certificate.runtime.id, runtimeRevision: certificate.runtime.revision, adapterVersion: certificate.runtime.adapterVersion, provider: certificate.provider } : provider) });
+      if (inventoryObjectDigest(current) !== inventoryObjectDigest(configuration)) throw new Error('Compiled engineering target changed beyond its exact certificate replacement');
+      return { sourcePath: sourcePaths[0]!, kind, configuration: historical };
+    }
+    return { sourcePath: sourcePaths[0]!, kind, configuration };
+  }));
   if (recorded.planFingerprint !== fingerprint || inventoryObjectDigest(recorded.configurations) !== inventoryObjectDigest(expected)) throw new Error('Retained target configuration differs from the current compiled worker bindings');
   const directory = join(staged, 'restored-configuration'); await canonical(directory, true);
   const names = expected.map((entry, index) => `${entry.kind}-${index}.json`);

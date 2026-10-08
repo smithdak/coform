@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { cp, lstat, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { chmod, cp, lstat, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { createSubscriptionAuth, SubscriptionRetirementReceiptSchema } from '../../packages/subscription-auth/src/index.js';
 import { connectionPath } from '../../packages/subscription-auth/src/records.js';
 import { createInstallationGuard } from '../../packages/installation/src/index.js';
 import { syntheticSubscriptionAuth } from '../verification/subscription-fixture-auth.js';
-import { captureArchive, stageRestore } from './archive.js';
+import { captureArchive, RecoveryConfigurationSchema, stageRestore } from './archive.js';
 import { ApplicationEvidenceSchema } from './activation-application.js';
 import { activationDigest, ActivationSnapshotSchema } from './activation-state.js';
 import { inventoryFixture } from './inventory-fixture.js';
@@ -15,7 +15,15 @@ import { restoredPath } from './activation-inventory.js';
 import { writeComposeInventory } from './inventory.js';
 import { SubscriptionWorkerConfigurationSchema } from '../../packages/subscription-worker/src/index.js';
 import { prepareSubscriptionWorker } from '../subscription-setup/prepare.js';
-import { assertSubscriptionActivationCurrent, assertSubscriptionRunnerNarrowing, prepareSubscriptionActivation } from './subscription-activation.js';
+import { assertSubscriptionActivationCurrent, assertSubscriptionEngineeringNarrowing, assertSubscriptionRunnerNarrowing, prepareSubscriptionActivation, SubscriptionActivationEvidenceSchema } from './subscription-activation.js';
+import { EngineeringWorkerConfigSchema } from '../../apps/engineering-worker/src/config.js';
+import { EngineeringConfigurationSchema } from '../../packages/contracts/src/index.js';
+import { engineeringFixture } from '../../packages/domain/src/engineering-fixture.js';
+import { providerEngineeringCapabilities } from '../../packages/runtime-engineering/src/provider.js';
+import { digest as engineeringDigest } from '../provider-setup/plan.js';
+import { SubscriptionRecoveryEngineeringPlanBodySchema, SubscriptionRecoveryEngineeringPlanSchema } from '../provider-setup/subscription-recovery-schema.js';
+import { writeRetainedSubscriptionEngineeringRecords } from '../provider-setup/subscription-recovery-current-fixture.js';
+import { encodeInventoryEnvironment, parseInventoryEnvironment } from './inventory-common.js';
 import { compileRecoveryConfiguration, readRecoveryDispatcher, type RecoveryConfigurationInput } from './activation-configuration.js';
 import { replacementDispatcher } from './activation-dispatcher.js';
 import { applySubscriptionRecovery, inspectSubscriptionRecoveryContext, prepareSubscriptionRecovery, type SubscriptionRecoveryDependencies, type SubscriptionRecoveryRequest } from './subscription-recovery.js';
@@ -145,5 +153,64 @@ test('exact partial retirement intent resumes, while target physical replacement
     const saved = join(f.base, 'saved-target'); await rename(f.request.targetCredentialDirectory, saved); await cp(saved, f.request.targetCredentialDirectory, { recursive: true });
     await assert.rejects(inspectSubscriptionRecoveryContext(input, { password: f.options.password, limits: f.limits() }, f.dependencies), /SUBSCRIPTION_RECOVERY_ORIGIN_CHANGED|physical host or registration set changed/);
     assert.equal(await readFile(join(f.request.directory, 'SUBSCRIPTION-RESTORED.json'), 'utf8'), JSON.stringify(result.restoration) + '\n');
+  } finally { await f.cleanup(); }
+});
+
+test('compiler consumes pinned synthetic engineering certificate while preserving history, private credentials and physical remapping', { timeout: 30_000 }, async () => {
+  const f = await fixture();
+  try {
+    const domain = await engineeringFixture(new Date().toISOString()), scope = f.declaration.connections[0]!.bindings[0]!.scope;
+    const workerPath = join(f.base, 'state', 'configuration', 'engineering.json'), environmentPath = join(f.base, 'state', 'configuration', 'engineering.env');
+    const oldWorker = EngineeringWorkerConfigSchema.parse(JSON.parse(await readFile(workerPath, 'utf8')));
+    const oldProvider = { provider: 'openai' as const, authentication: 'chatgpt-plan' as const, connection: f.connected.connection, model: 'synthetic-model', maxSteps: 4, maxResponseBytes: 100_000 };
+    const runtime = { ...domain.runtime, id: 'old-subscription-runtime', scope, mode: 'provider', adapterId: 'openai-chatgpt-plan-brokered-files', adapterVersion: 'openai-chatgpt-plan-brokered-files@1', provider: oldProvider, capabilities: providerEngineeringCapabilities };
+    const worker = EngineeringWorkerConfigSchema.parse({ ...oldWorker, installationId: f.configuration.installationId, fixtures: [], repositories: oldWorker.repositories.map(value => ({ ...value, scope })), providers: [{ runtimeId: runtime.id, runtimeRevision: runtime.revision, adapterVersion: runtime.adapterVersion, repositoryId: oldWorker.repositories[0]!.id, provider: oldProvider }] });
+    const metadata = EngineeringConfigurationSchema.parse({ repositories: [{ ...domain.repository, id: worker.repositories[0]!.id, name: 'Synthetic recovered repository', scope, baseCommit: worker.repositories[0]!.baseCommit }], runtimes: [runtime], conformance: [{ record: domain.conformance, evidence: domain.conformanceEvidence }] });
+    const engineeringDeclaration = SubscriptionWorkerConfigurationSchema.parse({ ...f.declaration, connections: f.declaration.connections.map(value => ({ ...value, bindings: value.bindings.map(binding => ({ ...binding, purposes: ['engineering'] })) })) });
+    await writeFile(workerPath, JSON.stringify(worker)); await chmod(workerPath, 0o600);
+    await writeFile(environmentPath, encodeInventoryEnvironment({ COFORM_ENGINEERING_CONFIG: workerPath, COFORM_SUBSCRIPTION_CONFIG: JSON.stringify(engineeringDeclaration), COFORM_SUBSCRIPTION_DATA_DIR: f.credentials }), { mode: 0o600 });
+    const apiPath = join(f.inspectionDirectory, 'api.env'), api = parseInventoryEnvironment(await readFile(apiPath, 'utf8'));
+    await writeFile(apiPath, encodeInventoryEnvironment({ ...api, COFORM_ENGINEERING_CONFIG: JSON.stringify(metadata), COFORM_ENGINEERING_SERVICE_TOKEN: 'synthetic-old-service' }));
+    const configuration = RecoveryConfigurationSchema.parse({ ...f.configuration, absent: f.configuration.absent.filter(value => !['engineering', 'repositories'].includes(value.component)), configuration: { ...f.configuration.configuration, engineering: [workerPath], environment: [...f.configuration.configuration.environment, environmentPath] }, roots: [...f.configuration.roots,
+      { id: 'engineering-data', path: worker.dataRoot, components: ['engineering'] }, { id: 'engineering-journal', path: worker.candidateJournalRoot, components: ['engineering'] }, { id: 'engineering-repository', path: worker.repositories[0]!.rootPath, components: ['repositories'] },
+      { id: 'engineering-configuration', path: workerPath, components: ['configuration'] }, { id: 'engineering-environment', path: environmentPath, components: ['configuration'] }] });
+    const archive = join(f.base, 'engineering-archive'), staged = join(f.base, 'engineering-staged');
+    const captured = await captureArchive({ configuration, destination: archive, sourceRevision: f.sourceRevision, quiesced: true, adapter: f.adapter });
+    await stageRestore({ archive, manifestSha256: captured.manifestSha256, destination: staged });
+    const request = { ...f.request, archive, checksum: captured.manifestSha256, staged };
+    const reviewed = await prepareSubscriptionRecovery(request, f.options, f.dependencies), input = { directory: request.directory, acceptedPlanDigest: reviewed.planDigest, quiesced: true };
+    await applySubscriptionRecovery(input, f.options, f.dependencies);
+    const fresh = syntheticSubscriptionAuth(request.targetCredentialDirectory, f.selection), ready = await fresh.connect();
+    const context = await inspectSubscriptionRecoveryContext(input, { password: f.options.password, limits: f.limits() }, f.dependencies);
+    const setupSelection = join(f.base, 'engineering-selection.json'); await writeFile(setupSelection, JSON.stringify({ version: 1, ownerId: f.selection.ownerId, scope, agentIds: ['agent'] }), { mode: 0o600 });
+    const runnerPrepared = join(f.base, 'runner-prepared'), engineeringPrepared = join(f.base, 'engineering-prepared');
+    for (const [output, purposes] of [[runnerPrepared, ['document']], [engineeringPrepared, ['engineering']]] as const) await prepareSubscriptionWorker({ auth: fresh.auth, directory: request.targetCredentialDirectory, connectionId: f.selection.connectionId, selectionFile: setupSelection, model: 'synthetic-model', purposes: [...purposes], output }, async () => [{ id: 'synthetic-model', label: 'Synthetic model' }]);
+    const runnerEvidence = await prepareSubscriptionActivation(context, { runnerPreparedDirectory: runnerPrepared, sourceRunner: f.declaration, limits: f.limits() });
+    const preparedConfiguration = SubscriptionWorkerConfigurationSchema.parse(JSON.parse(await readFile(join(engineeringPrepared, 'configuration.json'), 'utf8'))), preparedManifest = await readFile(join(engineeringPrepared, 'PREPARED.json'), 'utf8');
+    const certificateDirectory = join(f.base, 'engineering-certificate'); await mkdir(certificateDirectory, { mode: 0o700 });
+    // This validates compiler/retained-proof composition, not certificate
+    // publication or real account capability. Account/protocol rows are marked
+    // synthetic by the helper and exist only in this disposable fixture.
+    const date = new Date().toISOString(), body = SubscriptionRecoveryEngineeringPlanBodySchema.parse({ version: 1, kind: 'subscription-recovery-engineering', operationId: randomUUID(), createdAt: date, expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      request: { version: 1, recovery: runnerEvidence.recovery, scope, ownerId: f.selection.ownerId, agentId: 'agent', repositoryId: worker.repositories[0]!.id, previousRuntimeId: runtime.id, runtimeId: 'fresh-subscription-runtime', environmentFiles: { api: [apiPath], engineering: [environmentPath] }, preparedSubscriptionDirectory: engineeringPrepared, conformanceAllowance: { attempts: 1, deadlineSeconds: 60, acknowledgement: 'consume-selected-chatgpt-plan-allowance' } },
+      authority: { contextDigest: context.contextDigest, sourceSnapshotDigest: context.plan.sourceSnapshotDigest, owner: { ...domain.memberships[0], actorId: f.selection.ownerId, scope }, agent: { ...domain.memberships[1], actorId: 'agent', scope } },
+      prepared: { configurationDigest: engineeringDigest(preparedConfiguration), manifestDigest: engineeringDigest(preparedManifest), credentialDirectory: request.targetCredentialDirectory }, provider: { ...oldProvider, connection: ready.connection }, sourceConfiguration: metadata, sourceWorker: worker, sourceEnvironmentDigest: '1'.repeat(64), repository: { sourceIdentityDigest: '2'.repeat(64), restoredIdentityDigest: '3'.repeat(64), configurationDigest: '4'.repeat(64), pristineInventoryDigest: context.plan.pristine.inventoryDigest }, sourceFingerprint: '5'.repeat(64), authorityObservation: 'actual-recovery' });
+    const certificatePlan = SubscriptionRecoveryEngineeringPlanSchema.parse({ ...body, digest: engineeringDigest(body) });
+    const retained = await writeRetainedSubscriptionEngineeringRecords(certificateDirectory, certificatePlan, date);
+    const { digest: _prior, ...prior } = runnerEvidence, payload = { ...prior, engineering: { directory: certificateDirectory, certificate: retained.assembled.certificate, prepared: { directory: engineeringPrepared, manifestDigest: activationDigest(preparedManifest), configuration: preparedConfiguration } } };
+    const evidence = SubscriptionActivationEvidenceSchema.parse({ ...payload, digest: activationDigest(payload) });
+    assertSubscriptionEngineeringNarrowing(engineeringDeclaration, preparedConfiguration, evidence.engineering!.certificate); await assertSubscriptionActivationCurrent(evidence, f.limits());
+    const environmentFiles = { api: [apiPath], runner: [join(f.inspectionDirectory, 'runner.env')], workflow: [join(f.inspectionDirectory, 'workflow.env')], realtime: [join(f.inspectionDirectory, 'realtime.env')], engineering: [environmentPath] }, binding = { ...f.lifecycle.binding, generationId: randomUUID() };
+    const compilation: RecoveryConfigurationInput = { sourceConfiguration: configuration, staged, binding, bindingFile: join(binding.controlDirectory, 'fresh-engineering.binding.json'), webDistDirectory: request.sourceWebDistDirectory, replacementDatabaseUrl: 'postgres://coform:synthetic@127.0.0.1:35432/coform_restore_fixture', temporalAddress: '127.0.0.1:37234', dispatcher: replacementDispatcher(await readRecoveryDispatcher(configuration, environmentFiles.workflow, f.limits()), binding.generationId), endpoints: { api: 'http://127.0.0.1:33101', runner: 'http://127.0.0.1:33103', realtime: 'http://127.0.0.1:33102' }, environmentFiles, subscription: evidence };
+    const compiled = await compileRecoveryConfiguration(compilation, f.limits()), services = Object.fromEntries(compiled.services.map(service => [service.name, service.environment]));
+    const current = EngineeringConfigurationSchema.parse(JSON.parse(services['api']!['COFORM_ENGINEERING_CONFIG']!));
+    assert.equal(current.runtimes[0]!.enabled, false); assert.equal(current.runtimes.at(-1)!.id, 'fresh-subscription-runtime'); assert.deepEqual(current.conformance.slice(0, metadata.conformance.length), metadata.conformance);
+    assert.equal(services['api']!['COFORM_SUBSCRIPTION_DATA_DIR'], undefined); assert.equal(services['engineering']!['COFORM_ENGINEERING_OPENAI_API_KEY'], undefined);
+    assert.equal(services['engineering']!['COFORM_SUBSCRIPTION_DATA_DIR'], request.targetCredentialDirectory); assert.deepEqual(JSON.parse(services['engineering']!['COFORM_SUBSCRIPTION_CONFIG']!), preparedConfiguration);
+    const currentWorker = EngineeringWorkerConfigSchema.parse(JSON.parse(compiled.files.find(file => file.relativePath === 'engineering.configuration.json')!.content));
+    assert.equal(currentWorker.providers![0]!.runtimeId, 'fresh-subscription-runtime'); assert.equal(currentWorker.repositories[0]!.rootPath, restoredPath(configuration, staged, worker.repositories[0]!.rootPath)); assert.deepEqual(JSON.parse(await readFile(workerPath, 'utf8')), worker);
+    await assert.rejects(compileRecoveryConfiguration({ ...compilation, subscription: runnerEvidence }, f.limits()), /fresh conformance certificate/);
+    const broad = structuredClone(preparedConfiguration); broad.connections[0]!.bindings[0]!.agentIds.push('unreviewed-agent'); assert.throws(() => assertSubscriptionEngineeringNarrowing(engineeringDeclaration, broad, evidence.engineering!.certificate), /broadens/);
+    await writeFile(join(certificateDirectory, 'REQUEST-1.json'), '{}'); await assert.rejects(compileRecoveryConfiguration(compilation, f.limits()), /provenance/);
   } finally { await f.cleanup(); }
 });

@@ -16,7 +16,8 @@ import { canonical, RecoveryConfigurationSchema, type RecoveryConfiguration } fr
 import { replacementDispatcher } from './activation-dispatcher.js';
 import { validateDocumentProviderEnvironments } from './document-provider.js';
 import { SubscriptionWorkerConfigurationSchema } from '../../packages/subscription-worker/src/index.js';
-import { assertSubscriptionActivationCurrent, assertSubscriptionRunnerNarrowing, SubscriptionActivationEvidenceSchema } from './subscription-activation.js';
+import { assertSubscriptionActivationCurrent, assertSubscriptionEngineeringNarrowing, assertSubscriptionRunnerNarrowing, SubscriptionActivationEvidenceSchema } from './subscription-activation.js';
+import { applySubscriptionRecoveryEngineeringCertificate } from '../provider-setup/subscription-recovery-schema.js';
 import { readSubscriptionRecoveryPlan } from './subscription-recovery.js';
 import { activationDigest } from './activation-state.js';
 
@@ -169,16 +170,25 @@ export async function compileRecoveryConfiguration(input: RecoveryConfigurationI
   }
   const api = selected.get('api')!; const runner = selected.get('runner')!; const workflow = selected.get('workflow')!;
   const subscriptionEnvironment: Record<string, string> = {};
+  const engineeringSubscriptionEnvironment: Record<string, string> = {};
   if (options.subscription) {
     const evidence = options.subscription, reviewed = await readSubscriptionRecoveryPlan(evidence.recovery);
     requireCondition(reviewed.plan.request.staged === options.staged && activationDigest(reviewed.plan.sourceConfiguration) === activationDigest(source), 'Fresh subscription preparation belongs to another source or quarantine');
-    requireCondition([...selected].every(([name, values]) => name === 'runner' || !values['COFORM_SUBSCRIPTION_CONFIG'] && !values['COFORM_SUBSCRIPTION_DATA_DIR']), 'Subscription engineering recovery requires its separately reviewed fresh conformance certificate');
+    requireCondition([...selected].every(([name, values]) => name === 'runner' || name === 'engineering' && evidence.engineering || !values['COFORM_SUBSCRIPTION_CONFIG'] && !values['COFORM_SUBSCRIPTION_DATA_DIR']), 'Subscription engineering recovery requires its separately reviewed fresh conformance certificate');
     requireCondition(runner['COFORM_SUBSCRIPTION_DATA_DIR'] === source.subscription!.credentialDirectory, 'Captured runner subscription store differs');
     const previous = parse(SubscriptionWorkerConfigurationSchema, json(runner['COFORM_SUBSCRIPTION_CONFIG'], 'captured runner subscription selection'), 'captured runner subscription selection');
     assertSubscriptionRunnerNarrowing(previous, evidence.runner.configuration);
     await assertSubscriptionActivationCurrent(evidence, { ...limits, maxEntities: source.limits.maxEntries, maxBytes: source.limits.maxBytes });
     subscriptionEnvironment['COFORM_SUBSCRIPTION_CONFIG'] = JSON.stringify(evidence.runner.configuration);
     subscriptionEnvironment['COFORM_SUBSCRIPTION_DATA_DIR'] = evidence.restoration.destination.directory;
+    if (evidence.engineering) {
+      const environment = selected.get('engineering');
+      requireCondition(environment?.['COFORM_SUBSCRIPTION_DATA_DIR'] === source.subscription!.credentialDirectory, 'Captured engineering subscription store differs');
+      const prior = parse(SubscriptionWorkerConfigurationSchema, json(environment!['COFORM_SUBSCRIPTION_CONFIG'], 'captured engineering subscription selection'), 'captured engineering subscription selection');
+      assertSubscriptionEngineeringNarrowing(prior, evidence.engineering.prepared.configuration, evidence.engineering.certificate);
+      engineeringSubscriptionEnvironment['COFORM_SUBSCRIPTION_CONFIG'] = JSON.stringify(evidence.engineering.prepared.configuration);
+      engineeringSubscriptionEnvironment['COFORM_SUBSCRIPTION_DATA_DIR'] = evidence.restoration.destination.directory;
+    }
   } else requireCondition([...selected.values()].every(values => !values['COFORM_SUBSCRIPTION_CONFIG'] && !values['COFORM_SUBSCRIPTION_DATA_DIR']), 'Subscription environment lacks explicit recovery authority');
   requireCondition(api['COFORM_INSTALLATION_PROFILE'] === 'private-team', 'Private-team API configuration is required');
   let sourceDatabase: URL; try { sourceDatabase = new URL(api['DATABASE_URL'] ?? ''); } catch { throw new Error('Source database URL is missing or invalid'); }
@@ -226,15 +236,21 @@ export async function compileRecoveryConfiguration(input: RecoveryConfigurationI
       apiEnvironment['COFORM_HARNESS_URL'] = options.endpoints.harness; apiEnvironment['COFORM_HARNESS_TOKEN'] = tokens['harness']!;
       add(name, { COFORM_HARNESS_CONFIG: configurationFile(name, value) });
     } else if (name === 'engineering') {
-      const configured = parse(EngineeringWorkerConfigSchema, current, 'engineering configuration');
+      let configured = parse(EngineeringWorkerConfigSchema, current, 'engineering configuration');
       requireCondition(equal(configured, parse(EngineeringWorkerConfigSchema, prior, 'archived engineering configuration')) && configured.installationId === source.installationId, 'Engineering worker identity, physical paths or revision changed since capture');
-      const metadata = parse(EngineeringConfigurationSchema, json(api['COFORM_ENGINEERING_CONFIG'], 'API engineering metadata'), 'API engineering metadata');
+      let metadata = parse(EngineeringConfigurationSchema, json(api['COFORM_ENGINEERING_CONFIG'], 'API engineering metadata'), 'API engineering metadata');
       requireCondition(equal(metadata, parse(EngineeringConfigurationSchema, json(archived.get('api')!['COFORM_ENGINEERING_CONFIG'], 'archived engineering metadata'), 'archived engineering metadata')), 'Engineering API binding changed since capture');
       for (const repository of metadata.repositories) requireCondition(configured.repositories.some(bound => bound.id === repository.id && bound.revision === repository.revision && bound.baseCommit === repository.baseCommit && equal(bound.scope, repository.scope)), 'Engineering metadata and physical repository bindings differ');
-      requireCondition(!configured.providers?.length || environment!['COFORM_ENGINEERING_OPENAI_API_KEY']?.trim(), 'Engineering provider requires its explicitly selected current credential');
+      if (options.subscription?.engineering) {
+        const transformed = applySubscriptionRecoveryEngineeringCertificate({ certificate: options.subscription.engineering.certificate, configuration: metadata, worker: configured });
+        configured = transformed.worker; metadata = transformed.configuration;
+        requireCondition(configured.providers?.every(entry => !('authentication' in entry.provider) || entry.runtimeId === options.subscription!.engineering!.certificate.runtime.id), 'Every recovered subscription engineering provider requires its exact fresh certificate');
+      } else requireCondition(!configured.providers?.some(entry => 'authentication' in entry.provider), 'Subscription engineering provider lacks its fresh recovery certificate');
+      const paid = configured.providers?.some(entry => !('authentication' in entry.provider));
+      requireCondition(!paid || environment!['COFORM_ENGINEERING_OPENAI_API_KEY']?.trim(), 'Engineering provider requires its explicitly selected current credential');
       const value = { ...configured, dataRoot: remap(configured.dataRoot, 'engineering'), candidateJournalRoot: remap(configured.candidateJournalRoot, 'engineering'), repositories: configured.repositories.map(repository => ({ ...repository, rootPath: remap(repository.rootPath, 'repositories'), effectLockPath: remap(repository.effectLockPath, 'engineering') })) };
-      apiEnvironment['COFORM_ENGINEERING_CONFIG'] = api['COFORM_ENGINEERING_CONFIG']!; apiEnvironment['COFORM_ENGINEERING_SERVICE_TOKEN'] = tokens['engineering']!;
-      add(name, { COFORM_API_URL: options.endpoints.api, COFORM_ENGINEERING_SERVICE_TOKEN: tokens['engineering']!, COFORM_ENGINEERING_CONFIG: configurationFile(name, value), ...copy(environment!, ['COFORM_ENGINEERING_OPENAI_API_KEY']) });
+      apiEnvironment['COFORM_ENGINEERING_CONFIG'] = options.subscription?.engineering ? JSON.stringify(metadata) : api['COFORM_ENGINEERING_CONFIG']!; apiEnvironment['COFORM_ENGINEERING_SERVICE_TOKEN'] = tokens['engineering']!;
+      add(name, { COFORM_API_URL: options.endpoints.api, COFORM_ENGINEERING_SERVICE_TOKEN: tokens['engineering']!, COFORM_ENGINEERING_CONFIG: configurationFile(name, value), ...(paid ? copy(environment!, ['COFORM_ENGINEERING_OPENAI_API_KEY']) : {}), ...engineeringSubscriptionEnvironment });
     } else {
       const configured = parse(DeliveryWorkerConfigSchema, current, 'delivery configuration'); requireCondition(equal(configured, parse(DeliveryWorkerConfigSchema, prior, 'archived delivery configuration')), 'Delivery worker identity, physical paths or revision changed since capture');
       const metadata = parse(DeliveryConfigurationSchema, json(api['COFORM_DELIVERY_BINDINGS'], 'API delivery metadata'), 'API delivery metadata');

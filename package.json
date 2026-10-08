@@ -56,7 +56,7 @@
     "recovery:disposal": "node --import tsx scripts/recovery/disposal-cli.ts",
     "test:team-storage": "node --import tsx scripts/team-storage.test.ts && node --import tsx --test scripts/team-storage-compose.test.ts",
     "provider:setup": "node --import tsx scripts/provider-setup/cli.ts",
-    "test:provider-setup": "node --import tsx --test scripts/provider-setup/provider-setup.test.ts scripts/provider-setup/assembly.test.ts scripts/provider-setup/subscription.test.ts scripts/provider-setup/subscription-recovery.test.ts",
+    "test:provider-setup": "node --import tsx --test scripts/provider-setup/provider-setup.test.ts scripts/provider-setup/assembly.test.ts scripts/provider-setup/subscription.test.ts scripts/provider-setup/subscription-recovery.test.ts scripts/provider-setup/subscription-recovery-current.test.ts",
     "recovery:container": "node --import tsx scripts/release/activation-container-cli.ts",
     "delivery:setup": "node --import tsx scripts/delivery-setup/cli.ts",
     "test:delivery-setup": "node --import tsx --test scripts/delivery-setup/delivery-setup.test.ts",

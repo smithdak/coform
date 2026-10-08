@@ -12,6 +12,24 @@ export const subscriptionProtocolSuites = [...protocolSuites, 'packages/runtime-
 const owners = ['packages/runtime-api', 'packages/domain', 'packages/runtime-engineering', 'packages/delivery', 'apps/engineering-worker', 'packages/runtime-subscription', 'packages/subscription-auth', 'packages/subscription-worker'];
 const bodySchema = z.strictObject({ version: z.literal(1), kind: z.literal('injected-subscription-protocol-only'), planDigest: sha, sourceFingerprint: sha, checkedAt: z.iso.datetime(), suites: z.array(z.string()), passedTests: z.number().int().positive(), testReportDigest: sha, accountCalls: z.literal(0) });
 export const SubscriptionProtocolSchema = bodySchema.extend({ digest: sha }).refine(value => { const { digest: expected, ...body } = value; return digest(body) === expected && digest(value.suites) === digest(subscriptionProtocolSuites); }, 'Subscription protocol identity mismatch');
+const retainedSchema = bodySchema.extend({ digest: sha }).refine(value => { const { digest: expected, ...body } = value; return digest(body) === expected; }, 'Retained subscription protocol digest differs');
+/** Reads previously accepted v1 proof by its pinned digest. It cannot prepare or
+ * publish new conformance: current-source and freshness gates remain below. */
+export async function readRetainedSubscriptionProtocol(directory: string, plan: { digest: string; sourceFingerprint: string }, acceptedProtocolDigest: string, check: () => void = () => {}) {
+  const read = async (path: string, limit: number) => { check(); const value = await readPrivate(path, limit); check(); return value; };
+  sha.parse(plan.digest); sha.parse(plan.sourceFingerprint); sha.parse(acceptedProtocolDigest);
+  const proof = retainedSchema.parse(JSON.parse(await read(join(directory, 'protocol.json'), 100_000)));
+  if (proof.digest !== acceptedProtocolDigest || proof.planDigest !== plan.digest || proof.sourceFingerprint !== plan.sourceFingerprint) throw new Error('Retained subscription protocol belongs to another accepted certificate');
+  const reports = z.array(z.unknown()).length(owners.length).parse(JSON.parse(await read(join(directory, 'protocol-tests.json'), 12_000_000)));
+  if (digest(reports) !== proof.testReportDigest) throw new Error('Retained subscription protocol reports changed');
+  const files = ['protocol.json', 'protocol-tests.json'];
+  for (const [index, owner] of owners.entries()) {
+    const name = `protocol-${owner.replaceAll('/', '-')}.json`;
+    if (digest(JSON.parse(await read(join(directory, name), 2_000_000))) !== digest(reports[index])) throw new Error('An individual retained subscription protocol report changed');
+    files.push(name);
+  }
+  return { proof, evidenceFiles: files.map(file => join(directory, file)) };
+}
 export async function verifySubscriptionProtocol(directory: string) {
   return verifySubscriptionProtocolForPlan(directory, await readSubscriptionPlan(directory));
 }

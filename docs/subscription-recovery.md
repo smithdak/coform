@@ -129,6 +129,51 @@ successor inventory; it captures current registration metadata and the reviewed
 configuration/launch history while excluding the credential root. Stop every
 writer and use the reviewed Temporal stop sequence before taking the next backup.
 
+## Engineering certificate before final activation
+
+Engineering recovery additionally requires the separately reviewed
+[fresh-account conformance procedure](subscription-engineering-recovery.md).
+Complete it after fresh owner sign-in and before the ordinary activation plan is
+published. It uses a separate engineering `prepare-worker` directory, the exact
+retained repository/runtime binding, and an explicit allowance for the account
+probe. It does not grant ordinary execution consent.
+
+Add the accepted certificate to that same subscription request:
+
+```json
+{
+  "subscription": {
+    "recovery": {
+      "directory": "/srv/coform-recovery/subscription-review",
+      "acceptedPlanDigest": "EXACT_PLAN_DIGEST"
+    },
+    "runnerPreparedDirectory": "/srv/coform-recovery/fresh-runner-selection",
+    "engineeringCertificate": {
+      "directory": "/srv/coform-recovery/engineering-certificate",
+      "acceptedCertificateDigest": "EXACT_CERTIFICATE_DIGEST"
+    }
+  }
+}
+```
+
+The initial integration handles one selected subscription repository/runtime
+replacement. It preserves the original runtime and conformance evidence,
+disables that runtime for new admission, and adds a fresh runtime bound to the
+actually observed account. Other subscription provider bindings must not remain
+unconverted. Repository paths, policies, base authority, recorded jobs and
+uncertain accounting are not rewritten by the certificate.
+
+The compiler binds this additive metadata into the original immutable activation
+plan before remapping physical paths. After activation, historical certificate
+checks verify exact retained proof, preparation and current account identity;
+they do not rerun the pristine-quarantine check or execute an account request.
+Ordinary admission still enforces conformance expiry and new owner consent.
+Launch the optional engineering worker with the normal activated host-service
+command; do not edit the compiled environment or add an API overlay afterward.
+Retain both the original physical cutover records and the fresh certificate for
+the successor inventory. Installed engineering recovery verification remains
+pending; this integration is not covered by the runner-focused evidence below.
+
 The initial profile does not support lost-source recovery, automatic login,
 restoring bearer-token backups, or relaxing original account identity. Keep its
 installed rehearsal outcome and any remaining engineering/upgrade limitations in
@@ -152,3 +197,16 @@ fresh owner reference and narrowed runner compilation. They do not establish an
 installed restore, clean successor startup or second backup; that rehearsal is
 still pending. Engineering certificate integration, subscription upgrade/failure
 recovery, decommission and real-account acceptance require separate evidence.
+
+The separate [engineering integration record](../artifacts/subscription-engineering-recovery-integration.json)
+records **26/26 focused tests, zero skips/failures, 19.142 seconds**, with passing
+recovery and release TypeScript checks. All 64 selected source files were unchanged
+during the run, measured against `7d7dc44313b0c2fd506eb745d86678b1d9d5fb17` with
+explicit working-tree differences. This selected set is not the complete import
+closure. TAP SHA-256 is
+`10a8656bfb177255f92b02554dc5ede262572142e02b0961f66c94d8f539d56c`.
+The new compiler fixture constructs retained certificate/account/protocol record
+shapes while exercising real private stores, signed synthetic sign-in and prepared
+files. It verifies immutable compilation, later phase checks and historical target
+preservation; it does not establish certificate publication, account capability or
+installed engineering recovery. Those remain separate acceptance steps.

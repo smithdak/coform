@@ -28,7 +28,7 @@ export const InstallationActivationRequestSchema = z.strictObject({
   applicationDirectory: absolute, webDistDirectory: absolute, sourceApplicationDirectory: absolute, sourceWebDistDirectory: absolute,
   temporalAddress: RecoveryConfigurationInputSchema.shape.temporalAddress,
   endpoints: RecoveryConfigurationInputSchema.shape.endpoints, environmentFiles: RecoveryConfigurationInputSchema.shape.environmentFiles,
-  subscription: z.strictObject({ recovery: z.strictObject({ directory: absolute, acceptedPlanDigest: checksum }), runnerPreparedDirectory: absolute }).optional(),
+  subscription: z.strictObject({ recovery: z.strictObject({ directory: absolute, acceptedPlanDigest: checksum }), runnerPreparedDirectory: absolute, engineeringCertificate: z.strictObject({ directory: absolute, acceptedCertificateDigest: checksum }).optional() }).optional(),
   timeoutMs: z.number().int().min(1000).max(3_600_000), maxDatabaseEntries: z.number().int().positive().max(100_000), maxDatabaseBytes: z.number().int().positive().max(8_000_000),
 });
 export type InstallationActivationRequest = z.infer<typeof InstallationActivationRequestSchema>;
@@ -89,7 +89,8 @@ async function prepareInstallationActivationUnlocked(input: InstallationActivati
   try { sourceSnapshot = await captureActivationSnapshot(source, limits); } finally { await source.close(); }
   if (context && activationDigest(sourceSnapshot) !== context.plan.sourceSnapshotDigest) throw new Error('Current source authority or accounting differs from the accepted subscription prelude');
   const sourceRunner = context ? await readRecoveryServiceEnvironment(sourceConfiguration, request.environmentFiles.runner, limits) : undefined;
-  const subscription = context ? await prepareSubscriptionActivation(context, { runnerPreparedDirectory: request.subscription!.runnerPreparedDirectory, sourceRunner: SubscriptionWorkerConfigurationSchema.parse(JSON.parse(sourceRunner!['COFORM_SUBSCRIPTION_CONFIG'] ?? 'null')), limits }) : undefined;
+  const sourceEngineering = context && request.environmentFiles.engineering ? await readRecoveryServiceEnvironment(sourceConfiguration, request.environmentFiles.engineering, limits) : undefined;
+  const subscription = context ? await prepareSubscriptionActivation(context, { runnerPreparedDirectory: request.subscription!.runnerPreparedDirectory, sourceRunner: SubscriptionWorkerConfigurationSchema.parse(JSON.parse(sourceRunner!['COFORM_SUBSCRIPTION_CONFIG'] ?? 'null')), ...(sourceEngineering?.['COFORM_SUBSCRIPTION_CONFIG'] ? { sourceEngineering: SubscriptionWorkerConfigurationSchema.parse(JSON.parse(sourceEngineering['COFORM_SUBSCRIPTION_CONFIG'])) } : {}), ...(request.subscription!.engineeringCertificate ? { engineeringCertificate: request.subscription!.engineeringCertificate, password: options.password } : {}), limits }) : undefined;
   const replacementDatabaseUrl = activationDatabaseUrl(sourceConfiguration, options.password, request.targetDatabase);
   const restorePath = join(request.staged, 'DATABASE-RESTORED.json'); await recoverInterruptedRecoveryPublication(restorePath);
   const previousRestore = await readPrivateRecoveryRecord(restorePath);
