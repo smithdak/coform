@@ -253,12 +253,20 @@ container. Serialize history-destructive verification workloads away from restar
 critical windows on the same daemon. The [all-role installed rehearsal](../artifacts/installed-core-restart-verification.json)
 passed in 1424.667 seconds with an [independent source and cleanup audit](../artifacts/installed-core-restart-independent-audit.json).
 
-One operator-command gap remains in the stop/backup/reopen sequence: the recovered
-Temporal service has guarded internal start/stop functions and tests, but no
-documented activation CLI action for reviewing and reopening that exact service
-after the second backup. Do not assume completed activation `apply` restarts it;
-that call is a status check. Plan the rehearsal's stopping point accordingly until
-the supported Temporal operator procedure and its evidence are supplied.
+The [recovered Temporal operator procedure](recovery-successor-inventory.md#initialize-the-temporal-operator-journal)
+now supplies `recovery:temporal initialize`, reviewed stop/reopen plans, exact-effect
+observation and explicit no-effect closure. Initialize its private journal while
+all optional supervisors are still observable, before generating the first
+successor inventory. Stop every core and optional writer before controlling
+Temporal; refresh the existing inventory after each completed operation. Pending
+operations block inventory and service startup. Completed activation `apply`
+remains a status check and cannot substitute for this reviewed reopen command.
+
+The [focused mechanism rehearsal](../artifacts/temporal-operator-verification.json)
+passes eight TAP results with actual PostgreSQL/Temporal, unchanged workflow
+histories and exact cleanup. It uses a synthetic application and injected foreign
+process visibility. A new full installed-image cycle now includes this operator
+sequence; its final result must be recorded separately before extending that claim.
 
 The [production-worker interruption checks](worker-restart-verification.md) and
 [authority/deadline extension](worker-restart-authority.md) retain 12 actual-process

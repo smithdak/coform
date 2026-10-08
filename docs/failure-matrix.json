@@ -531,6 +531,33 @@
         "artifacts/installed-core-restart-verification.json",
         "artifacts/installed-core-restart-independent-audit.json"
       ]
+    },
+    {
+      "id": "reviewed-recovered-temporal-control",
+      "commands": [
+        "COFORM_TEMPORAL_OPERATOR_TEST=1 COFORM_ACTIVATION_TEST_DATABASE_URL=<disposable-local-postgres> COFORM_RECOVERY_TEST_CONTAINER=<owned-postgres-container> node --import tsx --test scripts/recovery/temporal-operator.test.ts",
+        "node --import tsx --test scripts/recovery/temporal-operations.test.ts scripts/recovery/activation-service-process.test.ts"
+      ],
+      "faults": [
+        "Lost actual stop/start response and interrupted observation publication",
+        "Pre-effect interruption and retained no-start proof",
+        "Current configuration or complete container policy drift",
+        "Same-name replacement or retired-generation reopen",
+        "Concurrent core/host launch and quick child exit during lock cleanup",
+        "Quiet Docker daemon retains cursor older than60seconds"
+      ],
+      "expect": [
+        "Only exact already activated object and existing namespace are controlled",
+        "No repeated effect from an uncertain intent; pending records block inventory and launch",
+        "Original nonempty workflow histories and SQLite identity retained",
+        "Safe inspection/stop remains possible after retirement without reopening authority",
+        "Host child completion and signal handling begin before cleanup releases spawn barrier",
+        "Bounded retained engine history remains usable without weakening exact cursor/eviction refusal"
+      ],
+      "recordedReports": [
+        "artifacts/temporal-operator-verification.json"
+      ],
+      "boundary": "Focused actual PG/Temporal mechanism fixture with one parent and7 subtests; synthetic app/auth, dormant+terminated histories, no activities or launched core/optional workers. Only foreign/process visibility injected. Full exact-image operator sequence and independent acceptance remain separate."
     }
   ],
   "externalGates": [

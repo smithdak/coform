@@ -482,8 +482,12 @@
           "title": "Reviewed recovered Temporal stop, backup and reopen operator path",
           "status": "in_progress",
           "owner": "onboarding_verification",
-          "progress": "Independent runbook audit found only internal guarded Temporal start/stop functions: completed activation apply cannot reopen it after a second backup. Implement a supported review/intent/observation CLI for the exact already activated container, complete launch authority, existing namespace identity and current-generation inventory.",
-          "limits": "No new container, credentials, installation generation or namespace; no blind restart on uncertain outcome. Targeted actual Docker verification is now unblocked after the independently audited all-role rehearsal cleanup."
+          "progress": "Reviewed initialize/stop/reopen plans, immutable intents/observations/no-effect receipts, exact container/namespace/SQLite policy, current-generation barriers and inventory hooks are implemented.13 protocol/process tests and8 actual PostgreSQL/Temporal TAP results pass in68.505s,432 measured sources stable with19 explicit baseline differences;3containers/2databases/privatefiles cleanup confirmed. New all-role successor fixture includes the operator stop/archive/reopen cycle and post-reopen retained accounting/history assertions; full exact-image run is next.",
+          "limits": "Synthetic application and authority, no workflow activities, only foreign-process inspection injected. Dedicated actual test now runs in recovery CI. Full current-image combined run and independent installed operator acceptance remain open. Earlier measured source includes the full fixture before its later test-only post-reopen assertions; production implementation bytes match.",
+          "implementationCommit": "b8ac29e",
+          "evidence": [
+            "artifacts/temporal-operator-verification.json"
+          ]
         }
       ]
     },
@@ -579,7 +583,7 @@
           "title": "Representative engagement and full applicable failure matrix",
           "status": "in_progress",
           "owner": "real_engineering",
-          "progress": "Executable failure map now contains 22 groups. Current-image full recovery passes1424.667seconds, covering all core restart roles, connected realtime editor, actual optional supervisors and second complete archive;558 unchanged committed sources and cleanup independently verified. Existing causal worker, deadline, upgrade promotion, physical delivery and HTTPS evidence retain their scopes. Final integrated source, Temporal operator continuation, installed/live-account and independent human gates remain open."
+          "progress": "Executable failure map now contains 23 groups. Current-image full recovery passes1424.667seconds, covering all core restart roles, connected realtime editor, actual optional supervisors and second complete archive;558 unchanged committed sources and cleanup independently verified. Existing causal worker, deadline, upgrade promotion, physical delivery and HTTPS evidence retain their scopes. Final integrated source, Temporal operator continuation, installed/live-account and independent human gates remain open."
         },
         {
           "id": "M7.3",
@@ -1567,6 +1571,14 @@
       "result": "All five CI jobs passed: check, integration, recovery, packaging and browser",
       "url": "https://github.com/smithdak/coform/actions/runs/37708351908",
       "limits": "Later copy-only comparison confirmation and recovered Temporal operator controls require their next integrated checkpoint. No external live-provider, deployment or independent operator acceptance."
+    },
+    {
+      "scope": "Reviewed recovered Temporal operator controls",
+      "commit": "b8ac29e",
+      "result": "13 protocol/process tests and8 actual PostgreSQL/Temporal TAP results pass;432 measured files unchanged with19 baseline differences explicitly recorded; exact3container/2database/privatepath cleanup confirmed",
+      "procedure": "docs/recovery-successor-inventory.md",
+      "artifact": "artifacts/temporal-operator-verification.json",
+      "limits": "Synthetic application and authority, no workflow activities, only foreign-process inspection injected. Dedicated actual test now runs in recovery CI. Full current-image combined run and independent installed operator acceptance remain open. Earlier measured source includes the full fixture before its later test-only post-reopen assertions; production implementation bytes match."
     }
   ]
 }
