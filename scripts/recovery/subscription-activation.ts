@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import type { assertNoOpenSourceFiles } from './postgres.js';
 import { z } from 'zod';
 import { createSubscriptionAuth, RegistrationRecoveryMetadataSchema, SubscriptionRestoreReceiptSchema, SubscriptionRetirementReceiptSchema } from '../../packages/subscription-auth/src/index.js';
 import { readPrivate } from '../../packages/subscription-auth/src/store.js';
@@ -73,14 +74,14 @@ async function assertReady(evidence: SubscriptionActivationEvidence, limits: Act
 /** Called only after the complete pristine prelude context has been checked.
  * The returned bytes belong in the separately reviewed immutable activation
  * plan. This function publishes no configuration or service authority. */
-export async function prepareSubscriptionActivation(context: SubscriptionRecoveryContext, input: { runnerPreparedDirectory: string; sourceRunner: SubscriptionWorkerConfiguration; engineeringCertificate?: { directory: string; acceptedCertificateDigest: string }; sourceEngineering?: SubscriptionWorkerConfiguration; password?: string; limits: ActivationLimits }): Promise<SubscriptionActivationEvidence> {
+export async function prepareSubscriptionActivation(context: SubscriptionRecoveryContext, input: { runnerPreparedDirectory: string; sourceRunner: SubscriptionWorkerConfiguration; engineeringCertificate?: { directory: string; acceptedCertificateDigest: string }; sourceEngineering?: SubscriptionWorkerConfiguration; password?: string; inspectProcesses?: typeof assertNoOpenSourceFiles; limits: ActivationLimits }): Promise<SubscriptionActivationEvidence> {
   const runner = await readPrepared(input.runnerPreparedDirectory, context.plan.request.targetCredentialDirectory, input.limits);
   assertSubscriptionRunnerNarrowing(input.sourceRunner, runner.configuration);
   let engineering: SubscriptionActivationEvidence['engineering'];
   if (input.engineeringCertificate) {
     if (input.password === undefined || !input.sourceEngineering) throw new Error('Engineering recovery requires its explicit source declaration and current database authority');
     const { readSubscriptionRecoveryEngineeringCertificate } = await import('../provider-setup/subscription-recovery-publish.js');
-    const observed = await readSubscriptionRecoveryEngineeringCertificate({ ...input.engineeringCertificate, expectedContextDigest: context.contextDigest, expectedSourceSnapshotDigest: context.plan.sourceSnapshotDigest, password: input.password, limits: input.limits });
+    const observed = await readSubscriptionRecoveryEngineeringCertificate({ ...input.engineeringCertificate, expectedContextDigest: context.contextDigest, expectedSourceSnapshotDigest: context.plan.sourceSnapshotDigest, password: input.password, limits: input.limits, ...(input.inspectProcesses ? { inspectProcesses: input.inspectProcesses } : {}) });
     const selection = await readPrepared(observed.plan.request.preparedSubscriptionDirectory, context.plan.request.targetCredentialDirectory, input.limits);
     assertSubscriptionEngineeringNarrowing(input.sourceEngineering, selection.configuration, observed.certificate);
     if (selection.manifestDigest !== observed.certificate.prepared.manifestDigest || !equal(selection.configuration, await readPreparedSubscription(selection.directory))) throw new Error('Engineering preparation changed during certificate consumption');

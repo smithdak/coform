@@ -16,7 +16,7 @@ import { digest } from './plan.js';
 import { subscriptionSetupSourceFingerprint } from './subscription-plan.js';
 import { SubscriptionRecoveryEngineeringAuthoritySchema, SubscriptionRecoveryEngineeringPlanBodySchema, SubscriptionRecoveryEngineeringPlanSchema, SubscriptionRecoveryEngineeringRequestSchema, type SubscriptionRecoveryEngineeringPlan, type SubscriptionRecoveryEngineeringRequest } from './subscription-recovery-schema.js';
 
-export type RecoveryEngineeringOptions = { password: string; limits: ActivationLimits };
+export type RecoveryEngineeringOptions = { password: string; limits: ActivationLimits; inspectProcesses?: NonNullable<Parameters<typeof inspectSubscriptionRecoveryContext>[1]['inspectProcesses']> };
 /** Explicit test-only seams are retained as injected in every resulting plan. */
 export type RecoveryEngineeringDependencies = {
   inspectContext?: typeof inspectSubscriptionRecoveryContext;

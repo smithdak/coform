@@ -14,13 +14,14 @@ import { imagePath } from '../release/filesystem.js';
 import { digest } from '../release/common.js';
 import { prepareSubscriptionWorker } from '../subscription-setup/prepare.js';
 import { syntheticSubscriptionAuth } from './subscription-fixture-auth.js';
+import { subscriptionUpgradeArchive } from './subscription-upgrade-archive.js';
 import type { SubscriptionInstallationRecoveryContext } from './subscription-installation.js';
 
 const hash = (body: Buffer | string) => createHash('sha256').update(body).digest('hex');
 
 /** Actual stopped Compose/PG/archive/application evidence. Only foreign /proc
  * visibility is injected; no container, database or credential gate is mocked. */
-export async function captureInstalledSubscriptionRecovery(input: SubscriptionInstallationRecoveryContext) {
+export async function captureInstalledSubscriptionRecovery(input: SubscriptionInstallationRecoveryContext, variant: { upgradeCandidatePackage?: string } = {}) {
   const limits = () => ({ deadline: Math.min(input.deadline, Date.now() + 120_000), signal: input.signal, maxEntities: 10_000, maxBytes: 8_000_000 });
   // SQL snapshot/plan payloads remain capped at 8 MB. Filesystem archive bytes
   // use configuration.limits.maxBytes (100 MB in this fixture), not SQL limits.
@@ -40,9 +41,16 @@ export async function captureInstalledSubscriptionRecovery(input: SubscriptionIn
   const admissions = sourceSnapshot.entities.filter(value => value.kind === 'subscription-admission');
   assert.equal(admissions.length, 4);
   assert.ok(admissions.some(value => value.id === input.source.interrupted.job.id));
+  const webDirectory = join(input.base, 'subscription-original-web'); await mkdir(webDirectory, { mode: 0o700 });
+  const web = await imagePath(input.source.selection.containers.api, '/app/apps/web/dist', limits(), { content: true, maximum: 110_000_000 });
+  assert.ok(web);
+  const files = web.entries.filter(entry => !entry.directory).map(entry => { assert.ok(entry.path.startsWith('dist/')); return { path: entry.path.slice(5), bytes: entry.bytes.length, sha256: hash(entry.bytes) }; }).sort((a, b) => a.path.localeCompare(b.path));
+  assert.equal(digest(files), input.receipt.verification.webDigest);
+  for (const entry of web.entries) if (!entry.directory) { const path = join(webDirectory, entry.path.slice(5)); await mkdir(dirname(path), { recursive: true, mode: 0o700 }); await writeFile(path, entry.bytes, { mode: 0o600 }); }
+  const upgrade = variant.upgradeCandidatePackage ? await subscriptionUpgradeArchive({ installation: input, configuration: inspection.configuration, sourceSnapshot, webDirectory, password, limits, inspectProcesses, retainForInspection: input.retainForInspection }, variant.upgradeCandidatePackage) : undefined;
   input.progress('capture-and-stage-subscription-archive');
-  const archive = join(input.base, 'subscription-archive'), staged = join(input.base, 'subscription-staged');
-  const captured = await captureArchive({ configuration: inspection.configuration, destination: archive, sourceRevision: input.manifest.revision, quiesced: true, limits: inspectionLimits(),
+  const archive = upgrade?.archive ?? join(input.base, 'subscription-archive'), staged = join(input.base, 'subscription-staged');
+  const captured = upgrade ? { manifestSha256: upgrade.checksum } : await captureArchive({ configuration: inspection.configuration, destination: archive, sourceRevision: input.manifest.revision, quiesced: true, limits: inspectionLimits(),
     adapter: postgresAdapter({ configuration: inspection.configuration, password, container: input.source.selection.containers.postgres, limits: inspectionLimits() }, { inspectProcesses }) });
   const manifest = await verifyArchive(archive, captured.manifestSha256, inspectionLimits());
   assert.ok(manifest.configuration.subscription);
@@ -55,15 +63,9 @@ export async function captureInstalledSubscriptionRecovery(input: SubscriptionIn
     assert.equal(body.includes('"accessToken"'), false);
   }
   await stageRestore({ archive, destination: staged, manifestSha256: captured.manifestSha256 });
-  const webDirectory = join(input.base, 'subscription-original-web'); await mkdir(webDirectory, { mode: 0o700 });
-  const web = await imagePath(input.source.selection.containers.api, '/app/apps/web/dist', limits(), { content: true, maximum: 110_000_000 });
-  assert.ok(web);
-  const files = web.entries.filter(entry => !entry.directory).map(entry => { assert.ok(entry.path.startsWith('dist/')); return { path: entry.path.slice(5), bytes: entry.bytes.length, sha256: hash(entry.bytes) }; }).sort((a, b) => a.path.localeCompare(b.path));
-  assert.equal(digest(files), input.receipt.verification.webDigest);
-  for (const entry of web.entries) if (!entry.directory) { const path = join(webDirectory, entry.path.slice(5)); await mkdir(dirname(path), { recursive: true, mode: 0o700 }); await writeFile(path, entry.bytes, { mode: 0o600 }); }
   input.progress('review-source-subscription-retirement');
   const request = { version: 1 as const, archive, checksum: captured.manifestSha256, staged, directory: join(input.base, 'subscription-recovery-review'), targetCredentialDirectory: join(input.base, 'restored-subscription-credentials'),
-    sourceApplicationDirectory: join(input.packageDirectory, 'source'), sourceWebDistDirectory: webDirectory, postgresContainer: input.source.selection.containers.postgres, timeoutMs: 120_000, maxDatabaseEntries: 10_000, maxDatabaseBytes: 8_000_000 };
+    sourceApplicationDirectory: input.source.selection.sourceCheckoutDirectory, sourceWebDistDirectory: webDirectory, postgresContainer: input.source.selection.containers.postgres, timeoutMs: 120_000, maxDatabaseEntries: 10_000, maxDatabaseBytes: 8_000_000 };
   const options = { password, quiesced: true, signal: input.signal, inspectProcesses };
   const prepared = await prepareSubscriptionRecovery(request, options);
   assert.equal(prepared.plan.sourceSnapshotDigest, activationDigest(sourceSnapshot));
@@ -75,6 +77,7 @@ export async function captureInstalledSubscriptionRecovery(input: SubscriptionIn
   assert.equal(applied.status, 'disconnected'); assert.equal(applied.requiresOwnerSignIn, true);
   await assert.rejects(sourceAuth.observe(selection), /SUBSCRIPTION_STORE_RETIRED/);
   await assert.rejects(sourceAuth.accessToken({ expectedConnection: input.source.connection, signal: input.signal }), /SUBSCRIPTION_STORE_RETIRED/);
+  await upgrade?.assertRetiredSourceGate();
   const targetAuth = createSubscriptionAuth({ directory: request.targetCredentialDirectory });
   const disconnected = await targetAuth.observe(selection); assert.equal(disconnected.status, 'disconnected');
   assert.notEqual(disconnected.connection.digest, input.source.connection.digest);
@@ -85,7 +88,7 @@ export async function captureInstalledSubscriptionRecovery(input: SubscriptionIn
   const context = await inspectSubscriptionRecoveryContext({ directory: request.directory, acceptedPlanDigest: prepared.planDigest }, { password, limits: limits(), inspectProcesses });
   assert.equal(context.plan.sourceSnapshotDigest, activationDigest(sourceSnapshot));
   return { input, limits, inspectionLimits, password, inspectProcesses, inspection, sourceSnapshot, archive, staged, webDirectory, request, prepared, applied, context, disconnected,
-    evidence: { archiveId: captured.archiveId, archiveDigest: captured.manifestSha256, archiveFiles: captured.files, sourceSnapshotDigest: activationDigest(sourceSnapshot), immutableAdmissions: admissions.length,
+    evidence: { archiveId: manifest.archiveId, archiveDigest: captured.manifestSha256, archiveFiles: manifest.entries.filter(entry => entry.type === 'file').length, ...(upgrade ? { interruptedUpgrade: { ...upgrade.evidence, originalBridgeAuthorityRefusedAfterRetirement: true } } : {}), sourceSnapshotDigest: activationDigest(sourceSnapshot), immutableAdmissions: admissions.length,
       interruptedReservationId: input.source.interrupted.reservation.id, interruptedOriginalDeadline: input.source.interrupted.reservation.deadlineAt, interruptedOutcome: 'dispatched-without-completion',
       credentialBytesExcluded: true, sourceCredentialsRetired: true, targetDisconnected: true, freshPhysicalHostAndAuthority: true, preludePlanDigest: prepared.planDigest, contextDigest: context.contextDigest,
       sourceInstallationStillActive: true, processInspection: 'foreign-/proc-only injection; actual stopped container IDs and exclusive PostgreSQL clients enforced' } };

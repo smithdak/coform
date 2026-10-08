@@ -45,7 +45,15 @@ export type UpgradePlan = z.infer<typeof UpgradePlanSchema>;
 /** Stop/start changes observation timestamps and Docker State, but cannot alter
  * the reviewed executable, credentials, topology or effective service settings. */
 export function upgradeAuthorityDigest(manifest: RecoveryInspectionManifest): string {
-  return digest({ configurationDigest: manifest.configurationDigest, selection: manifest.selection, containers: manifest.containers, hosts: manifest.hosts, sourceFiles: manifest.sourceFiles, environments: manifest.snapshots.filter(file => file.path.endsWith('.env')) });
+  const subscription = manifest.snapshots.find(file => file.path === join(manifest.selection.directory, 'subscription-registration.json'));
+  return digest({ configurationDigest: manifest.configurationDigest, selection: manifest.selection, containers: manifest.containers, hosts: manifest.hosts, sourceFiles: manifest.sourceFiles, environments: manifest.snapshots.filter(file => file.path.endsWith('.env')), ...(subscription ? { subscription } : {}) });
+}
+/** Review receipts and candidate environment files may contain private service
+ * settings. Keep every output outside excluded rotating credential storage too. */
+export function assertUpgradeReviewDirectory(request: Pick<UpgradeRequest, 'directory' | 'currentPackage' | 'candidatePackage'>, source: RecoveryConfiguration): void {
+  if (!source.lifecycle) throw new Error('Upgrade requires original installation lifecycle authority');
+  const protectedPaths = [request.currentPackage, request.candidatePackage, ...source.roots.map(root => root.path), source.lifecycle.binding.controlDirectory, ...(source.subscription ? [source.subscription.credentialDirectory] : [])];
+  if (protectedPaths.some(path => request.directory === path || request.directory.startsWith(path + '/') || path.startsWith(request.directory + '/'))) throw new Error('Upgrade review evidence must be outside release, captured data, subscription credentials and installation control roots');
 }
 export function unchangedSchemaFourMigrations(current: ReleaseManifest, candidate: ReleaseManifest) {
   const select = (manifest: ReleaseManifest) => manifest.sourceFiles.filter(file => file.path.startsWith('packages/persistence/migrations/')).map(file => ({ path: file.path, sha256: file.sha256 })).sort((a, b) => a.path.localeCompare(b.path));
@@ -54,10 +62,16 @@ export function unchangedSchemaFourMigrations(current: ReleaseManifest, candidat
   return before;
 }
 export async function upgradeInspection(configuration: RecoveryConfiguration, limits: Limits): Promise<RecoveryInspectionManifest> {
-  if (configuration.subscription) throw new Error('Subscription upgrade requires the separately reviewed registration recovery and fresh-sign-in protocol');
   if (!configuration.inspection || !configuration.lifecycle) throw new Error('Upgrade requires the current effective installation inventory and original lifecycle binding');
+  const inspection = async () => RecoveryInspectionManifestSchema.parse(JSON.parse((await readRegular(configuration.inspection!.manifestFile, 10_000_000, limits)).toString()));
+  const before = await inspection();
+  // Promotion replaces the four original Compose services. Optional hosts need
+  // a separately reviewed checkout/configuration replacement before admission.
+  if (configuration.subscription && before.hosts.length) throw new Error('Subscription upgrade currently supports the original Compose runner profile without optional host supervisors');
   await validateRecoveryInspection(configuration, limits);
-  return RecoveryInspectionManifestSchema.parse(JSON.parse((await readRegular(configuration.inspection.manifestFile, 10_000_000, limits)).toString()));
+  const current = await inspection();
+  if (digest(current) !== digest(before)) throw new Error('Effective installation inventory changed during upgrade inspection');
+  return current;
 }
 export async function assertUpgradeInstallationActive(configuration: RecoveryConfiguration): Promise<void> {
   if (!configuration.lifecycle) throw new Error('Upgrade requires original installation lifecycle authority');
@@ -78,6 +92,7 @@ export function upgradeDatabaseUrl(request: UpgradeRequest, configuration: Recov
 export async function prepareUpgradePlan(input: unknown, limits: Limits, environment: NodeJS.ProcessEnv = process.env): Promise<UpgradePlan> {
   const request = UpgradeRequestSchema.parse(input); bounded(limits); await privateDirectory(dirname(request.directory));
   const sourceConfiguration = RecoveryConfigurationSchema.parse(JSON.parse((await readRegular(request.recoveryConfiguration, 5_000_000, limits)).toString()));
+  assertUpgradeReviewDirectory(request, sourceConfiguration);
   const source = await upgradeInspection(sourceConfiguration, limits); await assertUpgradeInstallationActive(sourceConfiguration);
   const currentManifest = await verifyReleasePackage(request.currentPackage, limits), currentImage = await verifyBuiltRelease(request.currentPackage, limits);
   const candidateManifest = await verifyReleasePackage(request.candidatePackage, limits), candidateImage = await verifyBuiltRelease(request.candidatePackage, limits);
@@ -108,6 +123,5 @@ export async function prepareUpgradePlan(input: unknown, limits: Limits, environ
     current: { manifest: currentManifest, image: currentImage }, candidate: { manifest: candidateManifest, image: candidateImage }, sourceConfiguration, sourceAuthorityDigest: upgradeAuthorityDigest(source), sourceDatabase, migrationFiles,
     ...(sourceHostApplication ? { sourceHostApplication } : {}), rollbackBoundary: 'first-candidate-start', restoreBridge: 'before-reopening-only; complete-unchanged-state-proof-required', status: 'proposed; no-installed-action-authorized' });
   const plan = UpgradePlanSchema.parse({ ...payload, digest: digest(payload) }); bounded(limits);
-  if ([request.currentPackage, request.candidatePackage, ...sourceConfiguration.roots.map(root => root.path), sourceConfiguration.lifecycle!.binding.controlDirectory].some(path => request.directory === path || request.directory.startsWith(path + '/') || path.startsWith(request.directory + '/'))) throw new Error('Upgrade review evidence must be outside release, captured data and installation control roots');
   await mkdir(request.directory, { mode: 0o700 }); await writeReceipt(join(request.directory, 'UPGRADE-PLAN.json'), plan); return plan;
 }

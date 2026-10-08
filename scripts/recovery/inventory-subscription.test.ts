@@ -13,10 +13,10 @@ import { captureArchive, RecoveryConfigurationSchema, stageRestore, validateBind
 import { compileRecoveryConfiguration } from './activation-configuration.js';
 import { inventoryFixture } from './inventory-fixture.js';
 import { encodeInventoryEnvironment, parseInventoryEnvironment } from './inventory-common.js';
-import { validateRecoveryInspection, writeComposeInventory } from './inventory.js';
+import { RecoveryInspectionManifestSchema, validateRecoveryInspection, writeComposeInventory } from './inventory.js';
 import { postgresAdapter } from './postgres.js';
 import { DisposalRequestSchema, prepareDisposal } from './disposal-plan.js';
-import { upgradeInspection } from '../release/upgrade-plan.js';
+import { assertUpgradeReviewDirectory, upgradeAuthorityDigest, upgradeInspection } from '../release/upgrade-plan.js';
 
 async function fixture() {
   const f = await inventoryFixture(), directory = join(f.base, 'subscription-credentials');
@@ -85,6 +85,28 @@ test('subscription capture rejects unrelated roles, nonexact credential binds an
   } finally { await f.cleanup(); }
 });
 
+test('upgrade review pins registration authority across refresh while leaving rotating tokens outside evidence', { timeout: 20_000 }, async () => {
+  const f = await fixture();
+  try {
+    const generated = await writeComposeInventory(f.selection, 'generate', f.dependencies);
+    const inspection = async () => RecoveryInspectionManifestSchema.parse(JSON.parse(await readFile(generated.configuration.inspection.manifestFile, 'utf8')));
+    const before = upgradeAuthorityDigest(await inspection());
+    await atomicPrivate(f.path, { ...f.record, credentials: { ...f.record.credentials!, accessToken: 'ROTATED_UPGRADE_BEARER_MUST_NOT_BE_EVIDENCE' } });
+    await writeComposeInventory(f.selection, 'refresh', f.dependencies);
+    assert.equal(upgradeAuthorityDigest(await inspection()), before);
+    assert.ok(!(await readFile(generated.configuration.subscription!.metadataFile, 'utf8')).includes('ROTATED_UPGRADE_BEARER'));
+    await f.auth.disconnect(f.selectionIdentity);
+    await writeComposeInventory(f.selection, 'refresh', f.dependencies);
+    assert.notEqual(upgradeAuthorityDigest(await inspection()), before, 'A refreshed metadata snapshot must not replace the upgrade plan account authority');
+    const request = { directory: join(f.base, 'review'), currentPackage: join(f.base, 'current-release'), candidatePackage: join(f.base, 'candidate-release') };
+    assert.doesNotThrow(() => assertUpgradeReviewDirectory(request, generated.configuration));
+    for (const directory of [f.directory, join(f.directory, 'review'), f.base, request.currentPackage, join(request.candidatePackage, 'review')]) {
+      assert.throws(() => assertUpgradeReviewDirectory({ ...request, directory }, generated.configuration), /outside release, captured data, subscription credentials/);
+    }
+    assert.doesNotThrow(() => assertUpgradeReviewDirectory({ ...request, directory: f.directory + '-review' }, generated.configuration));
+  } finally { await f.cleanup(); }
+});
+
 test('metadata omission, root overlap and authority changes during dump cannot certify an archive', { timeout: 20_000 }, async () => {
   const f = await fixture();
   try {
@@ -112,7 +134,7 @@ test('excluded credential root is still inspected for live writers and activatio
     // Accepting metadata-only configuration never bypasses the stopped-writer
     // boundary or grants the separate destructive plan acceptance.
     await assert.rejects(prepareDisposal(disposal, { password: 'synthetic-unused', quiesced: true, inspectProcesses: async roots => { assert.ok(roots.includes(f.directory)); throw new Error('fixture disposal process-boundary before database access'); } }), /fixture disposal process-boundary/);
-    await assert.rejects(upgradeInspection(configuration, { deadline: Date.now() + 1000 }), /separately reviewed registration recovery/);
+    await assert.rejects(upgradeInspection(configuration, { deadline: Date.now() + 1000 }), /current effective installation inventory/);
     const adapter = postgresAdapter({ configuration, password: 'synthetic-unused' }, { inspectProcesses: async roots => { assert.ok(roots.includes(f.directory)); throw new Error('fixture process-boundary reached before any database call'); } });
     await assert.rejects(adapter.checkQuiescence(configuration), /fixture process-boundary/);
     const dispatcher = JSON.parse(parseInventoryEnvironment(await readFile(join(f.selection.directory, 'workflow.env'), 'utf8'))['COFORM_DISPATCHER_BINDINGS']!)[0];
@@ -131,6 +153,7 @@ test('observed optional engineering supervisor shares exactly the selected priva
     host.selected.pid = child.pid!;
     const generated = await writeComposeInventory(f.selection, 'generate', f.dependencies);
     assert.equal(generated.snapshots, 13); assert.equal(generated.configuration.subscription?.credentialDirectory, f.directory);
+    await assert.rejects(upgradeInspection(generated.configuration, { deadline: Date.now() + 1000 }), /without optional host supervisors/);
     assert.deepEqual(Object.fromEntries(Object.entries(parseInventoryEnvironment(await readFile(join(f.selection.directory, 'engineering.env'), 'utf8'))).filter(([key]) => key.startsWith('COFORM_SUBSCRIPTION_'))), f.environment);
     await validateRecoveryInspection(generated.configuration, {}, { dependencies: f.dependencies });
   } finally {

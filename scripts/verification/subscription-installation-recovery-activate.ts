@@ -33,8 +33,8 @@ async function freePort() {
 /** Complete installed runner-only subscription recovery. Every real authority
  * gate runs; only signed account/Responses transports and foreign /proc visibility
  * are synthetic. There is no subscription-engineering recovery inference here. */
-export async function recoverInstalledSubscription(input: SubscriptionInstallationRecoveryContext): Promise<Record<string, unknown>> {
-  const captured = await captureInstalledSubscriptionRecovery(input);
+export async function recoverInstalledSubscription(input: SubscriptionInstallationRecoveryContext, options: { upgradeCandidatePackage?: string } = {}): Promise<Record<string, unknown>> {
+  const captured = await captureInstalledSubscriptionRecovery(input, options);
   const fresh = await prepareRestoredSubscriptionSelection(captured);
   const { staged, inspectionLimits, inspectProcesses, password, webDirectory } = captured;
   const launchOptions = () => ({ limits: inspectionLimits(), inspectProcesses });

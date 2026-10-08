@@ -629,21 +629,37 @@
           "title": "Subscription installation inventory, credential-safe backup and fresh-sign-in recovery",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "progress": "The complete installed runner subscription recovery passes in955.392 seconds: exact7d image, four admissions and interrupted usage retained, credential retirement, fresh synthetic sign-in, normal activation of four clean services, old consent refusal, one freshly consented result, clean runner restart and second verified/staged archive. Independent audit verifies736 unchanged sources,222 image-runtime files and exact owned-resource/private-path cleanup. Engineering compiler proof passes26 focused cases; installed engineering and subscription upgrade variants are in progress.",
-          "limits": "Synthetic account/model/identity and human-role commands; foreign-process visibility injected. No live-account capability, real tenant sign-in or independent operator acceptance. Engineering/upgrade variants remain unverified; decommission remains refused.",
+          "progress": "Installed runner recovery passes in955.392 seconds; interrupted-upgrade recovery passes in1077.777 seconds. Successful subscription promotion now passes in455.701 seconds with845 unchanged tooling files,222 runtime-image sources and independent source/receipt/14-container cleanup audit: separate explicit promotion/reopening, all four candidate-image services, retained credential/account/history authority and a new verified/staged archive. Installed engineering recovery is running after two retained fixture setup failures were corrected without changing production limits.",
+          "limits": "Synthetic account/model/identity and human-role commands; foreign-process visibility injected. No live-account capability, real tenant sign-in or independent operator acceptance. Installed engineering recovery remains unverified. Both measured images predate later frontend/decommission changes. Subscription decommission is tracked separately in M5.13.",
           "evidence": [
             "artifacts/subscription-recovery-primitives-verification.json",
             "artifacts/subscription-atomic-recovery-verification.json",
             "artifacts/subscription-recovery-engineering-verification.json",
             "artifacts/subscription-runner-recovery-implementation.json",
             "artifacts/subscription-engineering-recovery-integration.json",
-            "artifacts/subscription-installation-recovery-verification.json"
+            "artifacts/subscription-installation-recovery-verification.json",
+            "artifacts/subscription-interrupted-upgrade-verification.json",
+            "artifacts/subscription-upgrade-promotion-verification.json"
           ],
           "remaining": [
             "Installed engineering recovery with reviewed conformance and newly consented protected candidate",
-            "Interrupted subscription upgrade through ordinary fresh-sign-in recovery",
-            "Successful subscription promotion and new verified backup",
-            "Independent real-account and operator acceptance; separately reviewed decommission extension"
+            "Independent real-account and operator acceptance"
+          ]
+        },
+        {
+          "id": "M5.13",
+          "title": "Subscription-aware retained archive and reviewed operational decommission",
+          "status": "in_progress",
+          "owner": "onboarding_verification",
+          "progress": "Reviewed implementation preserves metadata-only archives, permanently retires and redacts local credential authority before operational removal, and rechecks exact intent, physical root, lifecycle and plan authority on retries. Final auth37/37, actual PostgreSQL/classifier3/3 and existing history2/2 pass; source hashes and exact disposable database/root cleanup are recorded. Operator documentation is corrected. A separate settled installed profile is implemented and awaiting its matching committed image and rehearsal.",
+          "limits": "Focused tests use synthetic account/SQL state; installed five-writer-container removal is not yet established. No live installation removal, remote account revocation, retained-copy deletion, secure-erasure or independent human acceptance claim. Unfinished journals and unknown holds remain conservatively refused.",
+          "remaining": [
+            "Rehearse accepted removal and interrupted redaction on disposable installed state using the matching committed image",
+            "Independently audit retained history, permanent fences and exact cleanup",
+            "Independent real operator acceptance"
+          ],
+          "evidence": [
+            "artifacts/subscription-decommission-verification.json"
           ]
         }
       ]
@@ -788,11 +804,12 @@
           "title": "Preserve explicit channel access review during background refresh",
           "status": "completed",
           "owner": "onboarding_verification",
-          "progress": "The exact pointerdown/background-refresh regression fails desktop and mobile before the fix and passes both afterward on actual PostgreSQL and signed synthetic OIDC. Explicit review owns its pending state, reads fresh membership after conflict, and locks form changes until complete. Existing exact retry, revocation, accessibility and reflow assertions pass; web types/build pass.",
+          "progress": "The exact pointerdown/background-refresh regression fails desktop and mobile before the fix and passes both afterward on actual PostgreSQL and signed synthetic OIDC. Explicit review owns its pending state, reads fresh membership after conflict, and locks form changes until complete. Existing exact retry, revocation, accessibility and reflow assertions pass; web types/build pass. All five replacement CI jobs pass at352086a, including the integrated browser/proxy workflow.",
           "evidence": [
-            "artifacts/channel-access-review-race-verification.json"
+            "artifacts/channel-access-review-race-verification.json",
+            "artifacts/integrated-ci-352086a.json"
           ],
-          "limits": "Synthetic identities and controlled event ordering, zero provider calls. Full replacement CI and independent human acceptance remain separate."
+          "limits": "Synthetic identities and controlled event ordering, zero live provider calls. Independent human acceptance and later source changes remain separate."
         }
       ]
     },

@@ -23,6 +23,7 @@ export type SubscriptionRecoveryFixtureSource = {
 type Input = { base: string; origin: string; team: Team; signal: AbortSignal; deadline: number; progress: (phase: string) => void;
   selection: ComposeInventorySelection; database: Database; docker: (args: string[]) => Promise<string>;
   installOverlay: (path: string, start?: boolean) => Promise<Record<string, string>>; startWorkflow: () => Promise<void>; stopWriters: () => Promise<void>;
+  beforeCleanInventory?: (selection: ComposeInventorySelection, source: { credentialDirectory: string; connection: SubscriptionConnectionRef; preparedDirectory: string }) => Promise<ComposeInventorySelection>;
   recovery?: { capture: (source: SubscriptionRecoveryFixtureSource) => Promise<Record<string, unknown>> } };
 
 /** Public authenticated commands exercise actual installed services. Fixture
@@ -164,7 +165,8 @@ export async function subscriptionInstallationWorkflow(input: Input) {
   assert.deepEqual(mountAuthority(clean!.Mounts), mountAuthority(runner!.Mounts.filter(value => value.Destination !== '/coform-subscription-fixture')), 'Only the declared fixture mount changes');
   assert.ok(!clean!.Mounts.some(value => value.Source === fixture || value.Destination === '/coform-subscription-fixture'));
   if (!input.recovery) await waitFor('clean runner readiness', () => input.docker(['exec', cleanIds.runner!, 'node', '-e', "fetch('http://127.0.0.1:3003/ready').then(r=>console.log(r.status))"]).then(value => value.trim() === '200' ? true : undefined).catch(() => undefined));
-  const cleanSelection = { ...input.selection, directory: join(base, 'clean-subscription-inventory'), containers: { ...input.selection.containers, runner: cleanIds.runner!, workflow: cleanIds['workflow-worker']! }, operatorConfigurationFiles: [...(input.selection.operatorConfigurationFiles ?? []), selectionFile, ...['PREPARED.json', 'configuration.json', 'runner.env', 'engineering.env', 'compose.subscription.json'].map(name => join(prepared, name))] };
+  let cleanSelection: ComposeInventorySelection = { ...input.selection, directory: join(base, 'clean-subscription-inventory'), containers: { ...input.selection.containers, runner: cleanIds.runner!, workflow: cleanIds['workflow-worker']! }, operatorConfigurationFiles: [...(input.selection.operatorConfigurationFiles ?? []), selectionFile, ...['PREPARED.json', 'configuration.json', 'runner.env', 'engineering.env', 'compose.subscription.json'].map(name => join(prepared, name))] };
+  if (input.beforeCleanInventory) cleanSelection = await input.beforeCleanInventory(cleanSelection, { credentialDirectory: authDirectory, connection: ready.connection, preparedDirectory: prepared });
   const currentInventory = await writeComposeInventory(cleanSelection, 'generate'); await validateRecoveryInspection(currentInventory.configuration);
   const recovery = input.recovery ? await input.recovery.capture({ credentialDirectory: authDirectory, connection: ready.connection, preparedDirectory: prepared, selection: cleanSelection, configuration: currentInventory.configuration, interrupted: interrupted! }) : undefined;
   return { ...(recovery ? { recovery } : {}), provider: { identity: 'signed-synthetic-subscription', transport: 'explicit-runner-only-preload', adapterSha256: sha(preload), calls: observations.length + (interrupted ? 1 : 0), realProviderCalls: 0, auth: synthetic.counts() },

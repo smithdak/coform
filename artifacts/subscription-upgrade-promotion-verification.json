@@ -1,0 +1,1150 @@
+{
+  "version": 1,
+  "kind": "installed-subscription-upgrade-promotion-verification",
+  "status": "passed",
+  "scope": "Disposable Linux/PostgreSQL runner-only subscription upgrade: verified maintenance candidate, explicit promotion/reopening, four new-image core services, preserved authority/history and a new verified/staged archive.",
+  "verifiedBy": "Agent-run actual installed rehearsal and independent root source/resource audit; synthetic account and human-role decisions.",
+  "test": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "fixtureDurationMs": 455701,
+    "testDurationMs": 455723.314504,
+    "tapDurationMs": 457257.909866,
+    "wrapperSeconds": 471.373,
+    "profileDeadlineSeconds": 1200.0,
+    "completedPhases": 18,
+    "perOperatorPhaseMaximumSeconds": 120,
+    "node": "v22.23.2"
+  },
+  "reproduction": {
+    "checkout": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/checkout",
+    "originalPackage": "/tmp/coform-subscription-recovery-7d7dc44.akUwGx/release",
+    "candidatePackage": "/tmp/coform-subscription-candidate-ffb0492.DNpUe2/release",
+    "command": [
+      "rtk",
+      "proxy",
+      "node",
+      "--import",
+      "tsx",
+      "--test",
+      "scripts/verification/subscription-upgrade-promotion.test.ts"
+    ],
+    "requiredEnvironment": {
+      "COFORM_TEST_SUBSCRIPTION_UPGRADE_PROMOTION": "1",
+      "COFORM_SUBSCRIPTION_INSTALLATION_PACKAGE": "/tmp/coform-subscription-recovery-7d7dc44.akUwGx/release",
+      "COFORM_SUBSCRIPTION_UPGRADE_CANDIDATE_PACKAGE": "/tmp/coform-subscription-candidate-ffb0492.DNpUe2/release"
+    }
+  },
+  "rawEvidence": [
+    {
+      "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/promotion-final.json",
+      "sha256": "2859bd95f7a0862aa44d0f7b7ee36d9da90f4edd91ff0940a090644c8d235f5a",
+      "bytes": 11307
+    },
+    {
+      "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/promotion-final.tap",
+      "sha256": "14277220bb1852957788125d86259bbb85c45b97657b943b8b95d5898f681589",
+      "bytes": 1762
+    },
+    {
+      "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/promotion-final-sources.json",
+      "sha256": "4d447570baba4cb16421890bfa3ecb479f2c85f401cd3bff73cbde6486d36d95",
+      "bytes": 402635
+    },
+    {
+      "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/operator-overlay.json",
+      "sha256": "8037ab19ac9f607852397af0ce47363110184729dec888ec0e74c380374188f0",
+      "bytes": 9050
+    },
+    {
+      "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/live-observations.json",
+      "sha256": "cc9636199d9ea5d01944f177aad1dfc0d262951a41d19970ae41e910080b08cc",
+      "bytes": 37559
+    },
+    {
+      "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/cleanup-check.json",
+      "sha256": "011d2424008bf10d73067b80d37338deb3227577c63be931ccdbd1e481040e27",
+      "bytes": 13557
+    },
+    {
+      "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/docker-baseline.json",
+      "sha256": "4a9711672846a755f0cff64093f3cbacd886658dc727b16da8018f5ec0dcd56b",
+      "bytes": 5411
+    }
+  ],
+  "sourceBoundary": {
+    "head": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+    "selectedFiles": 845,
+    "unchangedBeforeAfter": true,
+    "operatorDifferences": [
+      {
+        "path": "package.json",
+        "bytes": 9966,
+        "sha256": "0b6e91691ea19dd12bf93daf81b5863c2b29b87ed5ed68f1d55e469e554266fc"
+      },
+      {
+        "path": "scripts/provider-setup/subscription-protocol.ts",
+        "bytes": 7384,
+        "sha256": "a02b1ecae007667249aa88dc5f2837d926d42428b49f5d114f71f7b585c0d5bf"
+      },
+      {
+        "path": "scripts/provider-setup/subscription-recovery-current-fixture.ts",
+        "bytes": 10280,
+        "sha256": "f3a187cd81438f1eaca890ad07d01c1d09a2118fb1b87e58016f4bd8400a7485"
+      },
+      {
+        "path": "scripts/provider-setup/subscription-recovery-current.test.ts",
+        "bytes": 8074,
+        "sha256": "314af8f67ae13528b6def70b814c6b71cf77a801309b969c990b3ec72aaff05a"
+      },
+      {
+        "path": "scripts/provider-setup/subscription-recovery-plan.ts",
+        "bytes": 17470,
+        "sha256": "58a373e4a8298bf7f0889c147eb23eeeb2592ff56b684bb1577840fe1c2e94b9"
+      },
+      {
+        "path": "scripts/provider-setup/subscription-recovery-publish.ts",
+        "bytes": 18149,
+        "sha256": "995b35d9797108f4e35ea94d52fe2b7b29af99e759a2c7c250c6280df9e66e16"
+      },
+      {
+        "path": "scripts/recovery/activation-configuration.ts",
+        "bytes": 34957,
+        "sha256": "f6129ef4b2aba7048ccb6ac98822f066e6ccd462c783d731bad7855c55960091"
+      },
+      {
+        "path": "scripts/recovery/activation-plan.ts",
+        "bytes": 19980,
+        "sha256": "c43ef700dd33f6cbddea1b6c3517fab4a51e2fe5f0bcdb728965abfabce49eac"
+      },
+      {
+        "path": "scripts/recovery/activation-service.ts",
+        "bytes": 7123,
+        "sha256": "69291d04365b8aaed12c90f1207a2265f8793a592dc5067f53858f891d9183ba"
+      },
+      {
+        "path": "scripts/recovery/inventory-subscription.test.ts",
+        "bytes": 15633,
+        "sha256": "cbc6cb5f72fa67ec25d0e5c3609920e96898201d6c338e0e55c9a15c64a9b0e2"
+      },
+      {
+        "path": "scripts/recovery/inventory-successor-profile.ts",
+        "bytes": 23456,
+        "sha256": "b338257d796e677de5653bad14b5f95d4b0b94217c46b3e6b7a87a35aeb8afe6"
+      },
+      {
+        "path": "scripts/recovery/inventory-successor-targets.test.ts",
+        "bytes": 8970,
+        "sha256": "1b2bd9080a7d128488b40f91b4e58ecb794b37893fff9687f6b3be7ae7bb69d3"
+      },
+      {
+        "path": "scripts/recovery/inventory-successor-targets.ts",
+        "bytes": 6460,
+        "sha256": "c7b63d1a7f49900fb685a9333a539231f70f127aff1160cfab1f8a7615b1265a"
+      },
+      {
+        "path": "scripts/recovery/subscription-activation.ts",
+        "bytes": 14639,
+        "sha256": "4aa0cd438b84e9f9c96ff5e9c50a1252be3d4c40210d3200b9bfe6fc23379104"
+      },
+      {
+        "path": "scripts/recovery/subscription-recovery.test.ts",
+        "bytes": 29188,
+        "sha256": "37bdb81728be96da776ee7050d4ef52cf9fc72962532f2620a062df2e9ef12af"
+      },
+      {
+        "path": "scripts/release/activation-container.ts",
+        "bytes": 49503,
+        "sha256": "565042c7e3d31392df02613bca8500d983e7efb5966453262c41401006a432f3"
+      },
+      {
+        "path": "scripts/release/upgrade-plan.ts",
+        "bytes": 13775,
+        "sha256": "accf5a6f6ceb95fa071e3cc823640f54c001f69937c2616c42b6a2b909b51b99"
+      },
+      {
+        "path": "scripts/verification/subscription-engineering-recovery-certificate.ts",
+        "bytes": 4391,
+        "sha256": "fdf5de688df437001b30e37ab562197f3dd0f4539be5c943b9207b46edcf3a52"
+      },
+      {
+        "path": "scripts/verification/subscription-engineering-recovery-host.ts",
+        "bytes": 7166,
+        "sha256": "7e8b84c5e0d28b848a384a614163426195dc69812d6dc8dcd876e0b499c13b48"
+      },
+      {
+        "path": "scripts/verification/subscription-engineering-recovery-preload.ts",
+        "bytes": 852,
+        "sha256": "2a84f95bb216ce7b76c678e95d2f8a0f75b97cda9fd149d0832cc02704c09584"
+      },
+      {
+        "path": "scripts/verification/subscription-engineering-recovery-source.ts",
+        "bytes": 9861,
+        "sha256": "f0751ec366b430a70e0a65fb2bb9bfdb9f4c3f15308c61be050b88ee96b949de"
+      },
+      {
+        "path": "scripts/verification/subscription-engineering-recovery-transport.test.ts",
+        "bytes": 3500,
+        "sha256": "c222ad727df372c7f686ef61644eb02cce0ff11831f352136d3d424203bf0269"
+      },
+      {
+        "path": "scripts/verification/subscription-engineering-recovery-transport.ts",
+        "bytes": 4203,
+        "sha256": "0a4080840e7f024cfa082befdcf3ad2193d9e1292eea906c59bc8f1d17e141ce"
+      },
+      {
+        "path": "scripts/verification/subscription-engineering-recovery-work.ts",
+        "bytes": 12969,
+        "sha256": "db5ac127de5ac5fbcf2762a61a5c25776ede2d0b45a55327bda58b839a841848"
+      },
+      {
+        "path": "scripts/verification/subscription-engineering-recovery.test.ts",
+        "bytes": 2287,
+        "sha256": "04ca60adc660b19a715ee1a33670e6bad789b1712684aed95045127e133ec515"
+      },
+      {
+        "path": "scripts/verification/subscription-engineering-recovery.ts",
+        "bytes": 16793,
+        "sha256": "a2c86e9d59dbfed13644ec944a24713d30547cb9364a96951f8997cd7cb0d782"
+      },
+      {
+        "path": "scripts/verification/subscription-installation-recovery-activate.ts",
+        "bytes": 17167,
+        "sha256": "a2f644f24cf36cb05dbaf61eab588c130bf60578b7a16f9644da8dfae024840e"
+      },
+      {
+        "path": "scripts/verification/subscription-installation-recovery-preload.test.ts",
+        "bytes": 5510,
+        "sha256": "4b2bfb2424052fb8630534af5b9c95d84572e61ce2b07c7c58095f6df8456e11"
+      },
+      {
+        "path": "scripts/verification/subscription-installation-recovery-preload.ts",
+        "bytes": 4403,
+        "sha256": "4785f7d656ab2c7661d91bad12a91b6e4f2e5eb5bda74cd948b737fd3e70c879"
+      },
+      {
+        "path": "scripts/verification/subscription-installation-recovery-work.ts",
+        "bytes": 13301,
+        "sha256": "9e5b08130f3ee9bd71829d4c1b3214a257d4943c316a4ba0e628914ceff3260b"
+      },
+      {
+        "path": "scripts/verification/subscription-installation-recovery.test.ts",
+        "bytes": 1900,
+        "sha256": "b66921ddf9f594aeca84219e3784fbc7d497b270c95e3d2dfc401e085406012b"
+      },
+      {
+        "path": "scripts/verification/subscription-installation-recovery.ts",
+        "bytes": 12507,
+        "sha256": "85b1554453ada36907212e0cb1602a9fdcae70899a5d691d15e3aaf85b804ae0"
+      },
+      {
+        "path": "scripts/verification/subscription-installation-workflow.ts",
+        "bytes": 22226,
+        "sha256": "4d9a1a9878159fc25e2900370a53d53a66c711fd43d1ea54f26d700c6e9bb142"
+      },
+      {
+        "path": "scripts/verification/subscription-installation.ts",
+        "bytes": 38215,
+        "sha256": "8cd2c143ac21121d375440898196e55102b50dc15fba1ddec1540da7cd7af8e0"
+      },
+      {
+        "path": "scripts/verification/subscription-upgrade-archive.ts",
+        "bytes": 11130,
+        "sha256": "b75ae83facaab89fc11844874466ed0def6279c459cb07fd6f4457b76b9b0765"
+      },
+      {
+        "path": "scripts/verification/subscription-upgrade-promotion.test.ts",
+        "bytes": 1538,
+        "sha256": "24fc1f65c2b7095b2b5eb6f02248eab06805ce2f0466db0fd9493dacf9ce44ca"
+      },
+      {
+        "path": "scripts/verification/subscription-upgrade-promotion.ts",
+        "bytes": 24501,
+        "sha256": "af03b122b01939a508c2563ff88a29f4a19609fe0ad6877825d3f9d6ae2fa06f"
+      },
+      {
+        "path": "scripts/verify-scheduling-overlap.test.ts",
+        "bytes": 11010,
+        "sha256": "af364d30e7519c29762edf94aa37ff3be38b72d552d21a7746d4e332d84d9c30"
+      },
+      {
+        "path": "scripts/verify-scheduling-overlap.ts",
+        "bytes": 7886,
+        "sha256": "2938644523cceaab341d60bc36f497fb3ff45e5afdf039bd2d155f5b40817d97"
+      },
+      {
+        "path": "scripts/verify-scheduling-runner.ts",
+        "bytes": 4741,
+        "sha256": "8a6698079e561cf8a8ed993fab33cab99a114b4630e5615456b08d975f0189bc"
+      },
+      {
+        "path": "scripts/verify-scheduling.ts",
+        "bytes": 41971,
+        "sha256": "2832c58523ea360c8283524bc92630cd9cad118825ee6eb76d8457fb9e71c936"
+      }
+    ],
+    "coreRuntime": {
+      "files": 222,
+      "authority": "byte-equal-complete-core-runtime-manifest",
+      "imageSourceDigest": "20354e2126cc5550fe3f9eda1d6b26c32bee3a56f0a6b5555f040ba2d6daf991"
+    },
+    "sourceFingerprint": "0343af85cc966fd35a5a0e5073136c0372301a25653868c9795d5e7ad6561c9c",
+    "selection": "all ordinary Git-visible files outside docs/artifacts, with exact reviewed operator overlay and exact image runtime",
+    "notAnExactEntireCheckoutAtHead": true,
+    "laterMainWorktreeChangesNotCovered": true
+  },
+  "releases": [
+    {
+      "revision": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+      "manifestDigest": "20354e2126cc5550fe3f9eda1d6b26c32bee3a56f0a6b5555f040ba2d6daf991",
+      "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+      "imageReceiptDigest": "c63a1111ba4e52abb56712c531a38eb0fc35fb5503373f91fac9d9dfee84ff05",
+      "manifest": {
+        "path": "/tmp/coform-subscription-recovery-7d7dc44.akUwGx/release/SOURCE-MANIFEST.json",
+        "sha256": "370b7c2b7f1953967f88441c818be86e868710ee74ebf6829954b3e1f78f4209",
+        "bytes": 382795
+      },
+      "imageReceipt": {
+        "path": "/tmp/coform-subscription-recovery-7d7dc44.akUwGx/release/IMAGE-RECEIPT.json",
+        "sha256": "7f3f85dc18eb72034101ab94a0d987b99a23f963444705688f7eb53896f8d2f7",
+        "bytes": 1549
+      }
+    },
+    {
+      "revision": "ffb0492de37176613d7181704afbcc7363eca875",
+      "manifestDigest": "f894e54063578c870180c0e41ec2226be13004ec3e8e69a429f37017e0191f1f",
+      "imageId": "sha256:07e0717b083825fa73fc368fc2e2c814345e427cd524cb99f18159da01ffe471",
+      "imageReceiptDigest": "2cdee6a138a1bcf3d3c6a2aedae90d1e7726576779f34116e9650d2d8029661e",
+      "manifest": {
+        "path": "/tmp/coform-subscription-candidate-ffb0492.DNpUe2/release/SOURCE-MANIFEST.json",
+        "sha256": "d4b02f724b39e122e233e688ca60f61d0a19fa4775f3ac773da2d2fe452c85bf",
+        "bytes": 384169
+      },
+      "imageReceipt": {
+        "path": "/tmp/coform-subscription-candidate-ffb0492.DNpUe2/release/IMAGE-RECEIPT.json",
+        "sha256": "d2efb44a8a499e8699254f3cc949281718fbd0b0fce3ef62f4887511d9ed7bbd",
+        "bytes": 1549
+      }
+    }
+  ],
+  "confirmed": [
+    "Wrong promotion acceptance refuses before authority changes; verified candidate maintenance receives no subscription credentials.",
+    "Explicit promotion permanently closes original-release restoration; explicit reopening is a separate recorded human-role decision.",
+    "Canonical SQL entity bodies, schema, files and security/account authority match before workers reopen; the forward-preservation contract deliberately excludes entities.updated_at timestamps.",
+    "All four core services use the verified candidate image; the credential host and registration reference and original Temporal namespace remain.",
+    "Original consent/admission history, consumed allowance, unknown plan usage and fixed deadline remain; the interrupted attempt is not replayed.",
+    "Current inventory captures a new 38-file archive that verifies and stages while excluding credential bytes.",
+    "Independent audit recomputes 845 source hashes, 222 original-image runtime sources, both release manifests/image receipts, live promotion proofs and exact owned resource cleanup."
+  ],
+  "result": {
+    "version": 1,
+    "passed": true,
+    "startedAt": "2026-10-08T20:41:05.343Z",
+    "timeoutMs": 1200000,
+    "sourceFingerprint": "0343af85cc966fd35a5a0e5073136c0372301a25653868c9795d5e7ad6561c9c",
+    "sourcesUnchanged": true,
+    "toolingRevision": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+    "imageRevision": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+    "runtimeSourceCorrespondence": {
+      "files": 222,
+      "authority": "byte-equal-complete-core-runtime-manifest",
+      "imageSourceDigest": "20354e2126cc5550fe3f9eda1d6b26c32bee3a56f0a6b5555f040ba2d6daf991"
+    },
+    "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+    "imageReceiptFileSha256": "7f3f85dc18eb72034101ab94a0d987b99a23f963444705688f7eb53896f8d2f7",
+    "imageReceiptDigest": "c63a1111ba4e52abb56712c531a38eb0fc35fb5503373f91fac9d9dfee84ff05",
+    "observation": "actual-docker-original-compose-private-bind-stores-with-explicit-injected-Responses-adapter",
+    "initialInventoryDigest": "35f45adcd13b04ba20299f11bc31e77c140ff9dfd38f96edcd876c52a7e25a42",
+    "recovery": {
+      "planDigest": "94d15aff285eb3cc53e81fa2cde25a823f1ef125e4a9f4cde172f6fdbc9654d0",
+      "checkpointDigest": "d64118400cca35e0085992194456db87162efc511045383f931779c1463df5e5",
+      "verificationDigest": "7cb3b4480d30887077e9a1b94dd1c53970b2e4a07371d8823a5a76f1da7feeb0",
+      "promotionDigest": "d63ee5c56b8ffc7f97999a5eff3fa7f2f41e8303fea1f9c2fecd0c266f0d0cb4",
+      "originalImageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+      "candidateImageId": "sha256:07e0717b083825fa73fc368fc2e2c814345e427cd524cb99f18159da01ffe471",
+      "candidateId": "99e9730e7a8268df4db44bc7713b52162daaffb86652b6be49a5a190e4b8c152",
+      "maintenanceApiId": "4203a04471a4bc5c19ef7994a11e3de3997c12cf5c9c32907ee9b34aff9e10a2",
+      "reopenedApiId": "9afd2e415b9a2e17f6dcdf202896ca68b8fe2fa005ed29624a526878b340c63b",
+      "promotedCoreIds": {
+        "api": "9afd2e415b9a2e17f6dcdf202896ca68b8fe2fa005ed29624a526878b340c63b",
+        "runner": "20d12a8e711272cd1d8e102cee61f43567e0fe36253ab8cd50cded3a119ce605",
+        "realtime": "0576a0d6ca82a85ff1014e93fafb83cdc4c27f4e1df3b7979e7467b2e6beeb28",
+        "workflow-worker": "a0f461d16affe0bb7bf0971550b42910953d8a7356fd665839f4ccc650504a40",
+        "postgres": "419962fa0d523ef39efea6c16152c5d0452e28f67d8afd46acdb5f9cf658dbb0",
+        "temporal": "e70c57f46d691b58dfd8862fd42fb801622bca0751a3e4e0c1dbbed4617393b6"
+      },
+      "phases": [
+        {
+          "name": "stop-and-checkpoint-subscription-promotion",
+          "elapsedMs": 59
+        },
+        {
+          "name": "verify-subscription-maintenance-candidate",
+          "elapsedMs": 109563
+        },
+        {
+          "name": "replace-subscription-api-in-maintenance",
+          "elapsedMs": 175217
+        },
+        {
+          "name": "explicitly-reopen-subscription-api",
+          "elapsedMs": 201532
+        },
+        {
+          "name": "replace-and-start-subscription-core-workers",
+          "elapsedMs": 227208
+        },
+        {
+          "name": "capture-promoted-subscription-inventory-and-archive",
+          "elapsedMs": 256404
+        }
+      ],
+      "maintenanceRoutesClosed": true,
+      "fullPreservationBeforeWorkers": true,
+      "originalRestoreBridgePermanentlyClosed": true,
+      "sameCredentialHostAndReference": true,
+      "retainedTemporalNamespace": "default",
+      "consentsAndAdmissionsUnchanged": true,
+      "originalAttemptNotReplayed": true,
+      "originalDeadline": "2026-10-08T20:44:26.150Z",
+      "planUsageRemainsUnmeasured": true,
+      "consumedRuntimeAndGenerationsRetained": true,
+      "newInventoryDigest": "82482cb7faa7ceaced6e89eb6ab1f5af191a85b1dccfb0be090001e25a3e4a8e",
+      "archiveDigest": "67e205a0e0d5e99e12c8aa9a9c6381d63a3e33bef0f8f11713a5859128adb870",
+      "archiveFiles": 38,
+      "archiveVerifiedAndStaged": true,
+      "credentialBytesExcluded": true,
+      "limitations": [
+        "Synthetic sign-in, four pre-upgrade Responses and synthetic human reopening decisions; no live account/model calls or external operator acceptance.",
+        "Foreign /proc inspection only is injected; actual selected container identity, private stores, PostgreSQL, image and archive checks remain.",
+        "Runner-only subscription promotion; no optional engineering/delivery supervisors, new inference after promotion, backward schema compatibility or restored activation claimed."
+      ],
+      "candidateCleanupConfirmed": true
+    },
+    "provider": {
+      "identity": "signed-synthetic-subscription",
+      "transport": "explicit-runner-only-preload",
+      "adapterSha256": "4785f7d656ab2c7661d91bad12a91b6e4f2e5eb5bda74cd948b737fd3e70c879",
+      "calls": 4,
+      "realProviderCalls": 0,
+      "auth": {
+        "syntheticExchanges": 1,
+        "syntheticRefreshes": 0,
+        "realAccountCalls": 0
+      }
+    },
+    "workflow": {
+      "sharedReplyId": "reply-b792efaee9b42bd179561af32e1deee0f027894003a9129757130fb34ba8fdbd",
+      "workItemId": "55100f47-8830-4f7d-9fd7-907de44a6f3a",
+      "runId": "449b78ea-031d-4820-b4d4-ff1c0c0bd03a",
+      "artifactId": "485bd064-7e26-40df-81bf-23586db63e04",
+      "artifactDigest": "2ae0e57e2c85101500b6d98fb03d116558e5c0989a35f426e323d0acfa9e8c43",
+      "evidenceId": "cdbeee48-4239-46b6-bd43-69f3a560b608",
+      "syntheticHumanAcceptance": true,
+      "revokedWorkId": "0b8b37ff-6286-4c41-95ad-b5c61243d98d",
+      "disabledConsentRevision": 2,
+      "revokedResultPublished": false,
+      "originalDeadlineAt": "2026-10-08T20:43:20.340Z",
+      "heldUntilFixedDeadline": true,
+      "finalUsageUnmeasured": true
+    },
+    "inventory": {
+      "fixtureAdapterRefused": true,
+      "cleanRunnerRecreated": true,
+      "cleanConfigurationDigest": "a6f9533f4041d49851368eefcf3621b3befd14197ce680029ab3aa8169e9d5af",
+      "currentManifestFileSha256": "4c0a7f1d7f02c8e30ac9b77d837b0baeed777329fdb024d2567466b8ad2b117d"
+    },
+    "ownedResources": {
+      "base": "/tmp/coform-subscription-installation-Lqgy2c",
+      "containers": [
+        {
+          "id": "b16aaee198257a597c8a51602cd2142fb98b82661a7ff0cf760d5bab45904748",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-api-1",
+          "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b"
+        },
+        {
+          "id": "d6d3bb37e82e25e3d498f3f8da2f6e6200b99134b7ad3c3efea598eb2b26615b",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-runner-1",
+          "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b"
+        },
+        {
+          "id": "b80a308ec6c64f418dbb949076da558046767bcef6f41f47fb56e5ba51c79ad5",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-realtime-1",
+          "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b"
+        },
+        {
+          "id": "2bcca1b1d3b207bc61d0da7e8fe72312378b363bcef842c81f64eba112c0d141",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-workflow-worker-1",
+          "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b"
+        },
+        {
+          "id": "419962fa0d523ef39efea6c16152c5d0452e28f67d8afd46acdb5f9cf658dbb0",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-postgres-1",
+          "imageId": "sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7"
+        },
+        {
+          "id": "e70c57f46d691b58dfd8862fd42fb801622bca0751a3e4e0c1dbbed4617393b6",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-temporal-1",
+          "imageId": "sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0"
+        },
+        {
+          "id": "5f65d10cf81b0abc4dcb446f2661149e87988500c29fdd2edd2314fefca4792c",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-runner-1",
+          "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b"
+        },
+        {
+          "id": "604113c9f80170de1d152ea4ed37d781bc9dbeef8ff74f9d9174183c1bef8876",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-runner-1",
+          "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b"
+        },
+        {
+          "id": "4203a04471a4bc5c19ef7994a11e3de3997c12cf5c9c32907ee9b34aff9e10a2",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-api-1",
+          "imageId": "sha256:07e0717b083825fa73fc368fc2e2c814345e427cd524cb99f18159da01ffe471"
+        },
+        {
+          "id": "9afd2e415b9a2e17f6dcdf202896ca68b8fe2fa005ed29624a526878b340c63b",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-api-1",
+          "imageId": "sha256:07e0717b083825fa73fc368fc2e2c814345e427cd524cb99f18159da01ffe471"
+        },
+        {
+          "id": "20d12a8e711272cd1d8e102cee61f43567e0fe36253ab8cd50cded3a119ce605",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-runner-1",
+          "imageId": "sha256:07e0717b083825fa73fc368fc2e2c814345e427cd524cb99f18159da01ffe471"
+        },
+        {
+          "id": "0576a0d6ca82a85ff1014e93fafb83cdc4c27f4e1df3b7979e7467b2e6beeb28",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-realtime-1",
+          "imageId": "sha256:07e0717b083825fa73fc368fc2e2c814345e427cd524cb99f18159da01ffe471"
+        },
+        {
+          "id": "a0f461d16affe0bb7bf0971550b42910953d8a7356fd665839f4ccc650504a40",
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-workflow-worker-1",
+          "imageId": "sha256:07e0717b083825fa73fc368fc2e2c814345e427cd524cb99f18159da01ffe471"
+        }
+      ],
+      "volumes": [
+        {
+          "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f_postgres-data",
+          "digest": "dba8f8c2d500843ac97ee69ce0089ddc87010aeadb6098e043c404b724198dc5"
+        }
+      ],
+      "network": {
+        "id": "025c4317e8442a5e4a239a81dd988e2b8dc8d7567ff0441f8904714e1f653dd4",
+        "name": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f_default"
+      },
+      "privateStores": [
+        "/tmp/coform-subscription-installation-Lqgy2c/stores/api",
+        "/tmp/coform-subscription-installation-Lqgy2c/stores/runner",
+        "/tmp/coform-subscription-installation-Lqgy2c/stores/temporal"
+      ]
+    },
+    "actualIdentityAccountCalls": 0,
+    "syntheticIdentityRequests": 3,
+    "installedResourcesTouched": false,
+    "operator": {
+      "uid": 1000,
+      "gid": 1000
+    },
+    "limitations": [
+      "The runner alone loads a declared read-only fixture preload. Application runtime bytes match the verified image, but Responses/catalog transport is injected; no live account or provider capability certification.",
+      "The ordinary bridge is not OS egress isolation. The preload refuses fetches outside the fixed synthetic provider URLs and the exact internal API; all credential bytes are synthetic.",
+      "Signed synthetic OIDC bootstrap runs in-process against actual disposable installed PostgreSQL; container issuer/TLS handshake and independent human acceptance remain unverified.",
+      "Review and acceptance commands are synthetic human-role protocol actions, never real stakeholder acceptance.",
+      "Recovery evidence is limited to the explicitly reported operator phases; it cannot certify live account reauthorization or independent human acceptance."
+    ],
+    "durationMs": 455701,
+    "cleanup": {
+      "completed": true,
+      "fixtureContainersAndVolumesRemoved": true,
+      "privateFilesRemoved": true,
+      "sharedInstallationTouched": false
+    }
+  },
+  "independentAudit": {
+    "file": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/root-independent-audit.json",
+    "sha256": "d782add4862503f3f1f34a89f54440689f3feb5c0e8c75bede05107a3615f4be",
+    "record": {
+      "version": 1,
+      "status": "passed",
+      "auditedAtEpoch": 1791493401.4602318,
+      "auditor": "root independent read-only verification",
+      "inputFiles": [
+        {
+          "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/promotion-final.json",
+          "sha256": "2859bd95f7a0862aa44d0f7b7ee36d9da90f4edd91ff0940a090644c8d235f5a",
+          "bytes": 11307
+        },
+        {
+          "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/promotion-final.tap",
+          "sha256": "14277220bb1852957788125d86259bbb85c45b97657b943b8b95d5898f681589",
+          "bytes": 1762
+        },
+        {
+          "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/promotion-final-sources.json",
+          "sha256": "4d447570baba4cb16421890bfa3ecb479f2c85f401cd3bff73cbde6486d36d95",
+          "bytes": 402635
+        },
+        {
+          "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/operator-overlay.json",
+          "sha256": "8037ab19ac9f607852397af0ce47363110184729dec888ec0e74c380374188f0",
+          "bytes": 9050
+        },
+        {
+          "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/live-observations.json",
+          "sha256": "cc9636199d9ea5d01944f177aad1dfc0d262951a41d19970ae41e910080b08cc",
+          "bytes": 37559
+        },
+        {
+          "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/cleanup-check.json",
+          "sha256": "011d2424008bf10d73067b80d37338deb3227577c63be931ccdbd1e481040e27",
+          "bytes": 13557
+        }
+      ],
+      "testCounts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "fixtureDurationMs": 455701,
+      "testDurationMs": 455723.314504,
+      "tapDurationMs": 457257.909866,
+      "wrapperSeconds": 471.373,
+      "sourceFiles": 845,
+      "allBeforeAfterCurrentAndGitHashesRecomputed": true,
+      "baseline": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+      "operatorDifferences": [
+        {
+          "path": "package.json",
+          "bytes": 9966,
+          "sha256": "0b6e91691ea19dd12bf93daf81b5863c2b29b87ed5ed68f1d55e469e554266fc"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-protocol.ts",
+          "bytes": 7384,
+          "sha256": "a02b1ecae007667249aa88dc5f2837d926d42428b49f5d114f71f7b585c0d5bf"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-recovery-current-fixture.ts",
+          "bytes": 10280,
+          "sha256": "f3a187cd81438f1eaca890ad07d01c1d09a2118fb1b87e58016f4bd8400a7485"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-recovery-current.test.ts",
+          "bytes": 8074,
+          "sha256": "314af8f67ae13528b6def70b814c6b71cf77a801309b969c990b3ec72aaff05a"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-recovery-plan.ts",
+          "bytes": 17470,
+          "sha256": "58a373e4a8298bf7f0889c147eb23eeeb2592ff56b684bb1577840fe1c2e94b9"
+        },
+        {
+          "path": "scripts/provider-setup/subscription-recovery-publish.ts",
+          "bytes": 18149,
+          "sha256": "995b35d9797108f4e35ea94d52fe2b7b29af99e759a2c7c250c6280df9e66e16"
+        },
+        {
+          "path": "scripts/recovery/activation-configuration.ts",
+          "bytes": 34957,
+          "sha256": "f6129ef4b2aba7048ccb6ac98822f066e6ccd462c783d731bad7855c55960091"
+        },
+        {
+          "path": "scripts/recovery/activation-plan.ts",
+          "bytes": 19980,
+          "sha256": "c43ef700dd33f6cbddea1b6c3517fab4a51e2fe5f0bcdb728965abfabce49eac"
+        },
+        {
+          "path": "scripts/recovery/activation-service.ts",
+          "bytes": 7123,
+          "sha256": "69291d04365b8aaed12c90f1207a2265f8793a592dc5067f53858f891d9183ba"
+        },
+        {
+          "path": "scripts/recovery/inventory-subscription.test.ts",
+          "bytes": 15633,
+          "sha256": "cbc6cb5f72fa67ec25d0e5c3609920e96898201d6c338e0e55c9a15c64a9b0e2"
+        },
+        {
+          "path": "scripts/recovery/inventory-successor-profile.ts",
+          "bytes": 23456,
+          "sha256": "b338257d796e677de5653bad14b5f95d4b0b94217c46b3e6b7a87a35aeb8afe6"
+        },
+        {
+          "path": "scripts/recovery/inventory-successor-targets.test.ts",
+          "bytes": 8970,
+          "sha256": "1b2bd9080a7d128488b40f91b4e58ecb794b37893fff9687f6b3be7ae7bb69d3"
+        },
+        {
+          "path": "scripts/recovery/inventory-successor-targets.ts",
+          "bytes": 6460,
+          "sha256": "c7b63d1a7f49900fb685a9333a539231f70f127aff1160cfab1f8a7615b1265a"
+        },
+        {
+          "path": "scripts/recovery/subscription-activation.ts",
+          "bytes": 14639,
+          "sha256": "4aa0cd438b84e9f9c96ff5e9c50a1252be3d4c40210d3200b9bfe6fc23379104"
+        },
+        {
+          "path": "scripts/recovery/subscription-recovery.test.ts",
+          "bytes": 29188,
+          "sha256": "37bdb81728be96da776ee7050d4ef52cf9fc72962532f2620a062df2e9ef12af"
+        },
+        {
+          "path": "scripts/release/activation-container.ts",
+          "bytes": 49503,
+          "sha256": "565042c7e3d31392df02613bca8500d983e7efb5966453262c41401006a432f3"
+        },
+        {
+          "path": "scripts/release/upgrade-plan.ts",
+          "bytes": 13775,
+          "sha256": "accf5a6f6ceb95fa071e3cc823640f54c001f69937c2616c42b6a2b909b51b99"
+        },
+        {
+          "path": "scripts/verification/subscription-engineering-recovery-certificate.ts",
+          "bytes": 4391,
+          "sha256": "fdf5de688df437001b30e37ab562197f3dd0f4539be5c943b9207b46edcf3a52"
+        },
+        {
+          "path": "scripts/verification/subscription-engineering-recovery-host.ts",
+          "bytes": 7166,
+          "sha256": "7e8b84c5e0d28b848a384a614163426195dc69812d6dc8dcd876e0b499c13b48"
+        },
+        {
+          "path": "scripts/verification/subscription-engineering-recovery-preload.ts",
+          "bytes": 852,
+          "sha256": "2a84f95bb216ce7b76c678e95d2f8a0f75b97cda9fd149d0832cc02704c09584"
+        },
+        {
+          "path": "scripts/verification/subscription-engineering-recovery-source.ts",
+          "bytes": 9861,
+          "sha256": "f0751ec366b430a70e0a65fb2bb9bfdb9f4c3f15308c61be050b88ee96b949de"
+        },
+        {
+          "path": "scripts/verification/subscription-engineering-recovery-transport.test.ts",
+          "bytes": 3500,
+          "sha256": "c222ad727df372c7f686ef61644eb02cce0ff11831f352136d3d424203bf0269"
+        },
+        {
+          "path": "scripts/verification/subscription-engineering-recovery-transport.ts",
+          "bytes": 4203,
+          "sha256": "0a4080840e7f024cfa082befdcf3ad2193d9e1292eea906c59bc8f1d17e141ce"
+        },
+        {
+          "path": "scripts/verification/subscription-engineering-recovery-work.ts",
+          "bytes": 12969,
+          "sha256": "db5ac127de5ac5fbcf2762a61a5c25776ede2d0b45a55327bda58b839a841848"
+        },
+        {
+          "path": "scripts/verification/subscription-engineering-recovery.test.ts",
+          "bytes": 2287,
+          "sha256": "04ca60adc660b19a715ee1a33670e6bad789b1712684aed95045127e133ec515"
+        },
+        {
+          "path": "scripts/verification/subscription-engineering-recovery.ts",
+          "bytes": 16793,
+          "sha256": "a2c86e9d59dbfed13644ec944a24713d30547cb9364a96951f8997cd7cb0d782"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-recovery-activate.ts",
+          "bytes": 17167,
+          "sha256": "a2f644f24cf36cb05dbaf61eab588c130bf60578b7a16f9644da8dfae024840e"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-recovery-preload.test.ts",
+          "bytes": 5510,
+          "sha256": "4b2bfb2424052fb8630534af5b9c95d84572e61ce2b07c7c58095f6df8456e11"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-recovery-preload.ts",
+          "bytes": 4403,
+          "sha256": "4785f7d656ab2c7661d91bad12a91b6e4f2e5eb5bda74cd948b737fd3e70c879"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-recovery-work.ts",
+          "bytes": 13301,
+          "sha256": "9e5b08130f3ee9bd71829d4c1b3214a257d4943c316a4ba0e628914ceff3260b"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-recovery.test.ts",
+          "bytes": 1900,
+          "sha256": "b66921ddf9f594aeca84219e3784fbc7d497b270c95e3d2dfc401e085406012b"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-recovery.ts",
+          "bytes": 12507,
+          "sha256": "85b1554453ada36907212e0cb1602a9fdcae70899a5d691d15e3aaf85b804ae0"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-workflow.ts",
+          "bytes": 22226,
+          "sha256": "4d9a1a9878159fc25e2900370a53d53a66c711fd43d1ea54f26d700c6e9bb142"
+        },
+        {
+          "path": "scripts/verification/subscription-installation.ts",
+          "bytes": 38215,
+          "sha256": "8cd2c143ac21121d375440898196e55102b50dc15fba1ddec1540da7cd7af8e0"
+        },
+        {
+          "path": "scripts/verification/subscription-upgrade-archive.ts",
+          "bytes": 11130,
+          "sha256": "b75ae83facaab89fc11844874466ed0def6279c459cb07fd6f4457b76b9b0765"
+        },
+        {
+          "path": "scripts/verification/subscription-upgrade-promotion.test.ts",
+          "bytes": 1538,
+          "sha256": "24fc1f65c2b7095b2b5eb6f02248eab06805ce2f0466db0fd9493dacf9ce44ca"
+        },
+        {
+          "path": "scripts/verification/subscription-upgrade-promotion.ts",
+          "bytes": 24501,
+          "sha256": "af03b122b01939a508c2563ff88a29f4a19609fe0ad6877825d3f9d6ae2fa06f"
+        },
+        {
+          "path": "scripts/verify-scheduling-overlap.test.ts",
+          "bytes": 11010,
+          "sha256": "af364d30e7519c29762edf94aa37ff3be38b72d552d21a7746d4e332d84d9c30"
+        },
+        {
+          "path": "scripts/verify-scheduling-overlap.ts",
+          "bytes": 7886,
+          "sha256": "2938644523cceaab341d60bc36f497fb3ff45e5afdf039bd2d155f5b40817d97"
+        },
+        {
+          "path": "scripts/verify-scheduling-runner.ts",
+          "bytes": 4741,
+          "sha256": "8a6698079e561cf8a8ed993fab33cab99a114b4630e5615456b08d975f0189bc"
+        },
+        {
+          "path": "scripts/verify-scheduling.ts",
+          "bytes": 41971,
+          "sha256": "2832c58523ea360c8283524bc92630cd9cad118825ee6eb76d8457fb9e71c936"
+        }
+      ],
+      "runtimeSourceFiles": 222,
+      "releases": [
+        {
+          "revision": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+          "manifestDigest": "20354e2126cc5550fe3f9eda1d6b26c32bee3a56f0a6b5555f040ba2d6daf991",
+          "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+          "imageReceiptDigest": "c63a1111ba4e52abb56712c531a38eb0fc35fb5503373f91fac9d9dfee84ff05",
+          "manifest": {
+            "path": "/tmp/coform-subscription-recovery-7d7dc44.akUwGx/release/SOURCE-MANIFEST.json",
+            "sha256": "370b7c2b7f1953967f88441c818be86e868710ee74ebf6829954b3e1f78f4209",
+            "bytes": 382795
+          },
+          "imageReceipt": {
+            "path": "/tmp/coform-subscription-recovery-7d7dc44.akUwGx/release/IMAGE-RECEIPT.json",
+            "sha256": "7f3f85dc18eb72034101ab94a0d987b99a23f963444705688f7eb53896f8d2f7",
+            "bytes": 1549
+          }
+        },
+        {
+          "revision": "ffb0492de37176613d7181704afbcc7363eca875",
+          "manifestDigest": "f894e54063578c870180c0e41ec2226be13004ec3e8e69a429f37017e0191f1f",
+          "imageId": "sha256:07e0717b083825fa73fc368fc2e2c814345e427cd524cb99f18159da01ffe471",
+          "imageReceiptDigest": "2cdee6a138a1bcf3d3c6a2aedae90d1e7726576779f34116e9650d2d8029661e",
+          "manifest": {
+            "path": "/tmp/coform-subscription-candidate-ffb0492.DNpUe2/release/SOURCE-MANIFEST.json",
+            "sha256": "d4b02f724b39e122e233e688ca60f61d0a19fa4775f3ac773da2d2fe452c85bf",
+            "bytes": 384169
+          },
+          "imageReceipt": {
+            "path": "/tmp/coform-subscription-candidate-ffb0492.DNpUe2/release/IMAGE-RECEIPT.json",
+            "sha256": "d2efb44a8a499e8699254f3cc949281718fbd0b0fce3ef62f4887511d9ed7bbd",
+            "bytes": 1549
+          }
+        }
+      ],
+      "liveReceiptsRecomputed": {
+        "CANDIDATE-VERIFIED.json": {
+          "version": 1,
+          "planDigest": "94d15aff285eb3cc53e81fa2cde25a823f1ef125e4a9f4cde172f6fdbc9654d0",
+          "checkpointDigest": "d64118400cca35e0085992194456db87162efc511045383f931779c1463df5e5",
+          "intentDigest": "613bb97de51339884e7aa464eb99a8432b26c9413dcbe7c1bafb42544148bf13",
+          "containerId": "99e9730e7a8268df4db44bc7713b52162daaffb86652b6be49a5a190e4b8c152",
+          "imageId": "sha256:07e0717b083825fa73fc368fc2e2c814345e427cd524cb99f18159da01ffe471",
+          "health": "maintenanceProtocol1-ready-false",
+          "routes": "auth-business-streaming-closed",
+          "forwardPreservation": "all-state-except-entity-updated-at-unchanged",
+          "postStateDigest": "5798ca598231141022a7d2a31af5d8b125745ef1da1bcabf3934a85ab7122b12",
+          "originalRestoreBridge": "refused-state-changed",
+          "reopening": "requires-explicit-human-decision-and-reviewed-service-replacement",
+          "digest": "7cb3b4480d30887077e9a1b94dd1c53970b2e4a07371d8823a5a76f1da7feeb0"
+        },
+        "PROMOTION-APPROVED.json": {
+          "version": 1,
+          "operationId": "51a24c76-be4b-48d1-bb0e-c03aec676dfe",
+          "planDigest": "94d15aff285eb3cc53e81fa2cde25a823f1ef125e4a9f4cde172f6fdbc9654d0",
+          "verificationDigest": "7cb3b4480d30887077e9a1b94dd1c53970b2e4a07371d8823a5a76f1da7feeb0",
+          "postStateDigest": "5798ca598231141022a7d2a31af5d8b125745ef1da1bcabf3934a85ab7122b12",
+          "imageId": "sha256:07e0717b083825fa73fc368fc2e2c814345e427cd524cb99f18159da01ffe471",
+          "reviewer": "Synthetic disposable operator; no customer acceptance",
+          "operatorUid": 1000,
+          "originalRestoreBridge": "permanently-closed",
+          "maintenanceOverlayDigest": "ef4c9dcf8b62987109469a8c8a179698b144d8481c06cdac4ad2d630adbe0a1c",
+          "reopenOverlayDigest": "9df2ffeaaf94dccec8c00616137f30ac30ede58f808a865e8a2165658cd315f8",
+          "action": "review-only; no-installed-container-mutation",
+          "application": "explicit-compose-api-replacement-in-maintenance; separate-human-reopening; workers-remain-stopped",
+          "digest": "d63ee5c56b8ffc7f97999a5eff3fa7f2f41e8303fea1f9c2fecd0c266f0d0cb4"
+        }
+      },
+      "completedPhases": 18,
+      "cleanup": {
+        "exactContainerIds": 14,
+        "checks": [
+          {
+            "kind": "container",
+            "identity": "0576a0d6ca82a85ff1014e93fafb83cdc4c27f4e1df3b7979e7467b2e6beeb28",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "20d12a8e711272cd1d8e102cee61f43567e0fe36253ab8cd50cded3a119ce605",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "2bcca1b1d3b207bc61d0da7e8fe72312378b363bcef842c81f64eba112c0d141",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "419962fa0d523ef39efea6c16152c5d0452e28f67d8afd46acdb5f9cf658dbb0",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "4203a04471a4bc5c19ef7994a11e3de3997c12cf5c9c32907ee9b34aff9e10a2",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "5f65d10cf81b0abc4dcb446f2661149e87988500c29fdd2edd2314fefca4792c",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "604113c9f80170de1d152ea4ed37d781bc9dbeef8ff74f9d9174183c1bef8876",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "99e9730e7a8268df4db44bc7713b52162daaffb86652b6be49a5a190e4b8c152",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "9afd2e415b9a2e17f6dcdf202896ca68b8fe2fa005ed29624a526878b340c63b",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "a0f461d16affe0bb7bf0971550b42910953d8a7356fd665839f4ccc650504a40",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "b16aaee198257a597c8a51602cd2142fb98b82661a7ff0cf760d5bab45904748",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "b80a308ec6c64f418dbb949076da558046767bcef6f41f47fb56e5ba51c79ad5",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform-upgrade-51a24c76-be4b-48d1-bb0e-c03aec676dfe",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-api-1",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-postgres-1",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-realtime-1",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-runner-1",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-temporal-1",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f-workflow-worker-1",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "d6d3bb37e82e25e3d498f3f8da2f6e6200b99134b7ad3c3efea598eb2b26615b",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "e70c57f46d691b58dfd8862fd42fb801622bca0751a3e4e0c1dbbed4617393b6",
+            "absent": true
+          },
+          {
+            "kind": "volume",
+            "identity": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f_postgres-data",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "identity": "coform_subscription_cf4ce7bea50d4acfb096f8ce973a878f_default",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "identity": "025c4317e8442a5e4a239a81dd988e2b8dc8d7567ff0441f8904714e1f653dd4",
+            "absent": true
+          }
+        ],
+        "privatePaths": [
+          {
+            "path": "/tmp/coform-subscription-installation-Lqgy2c",
+            "absent": true
+          },
+          {
+            "path": "/tmp/coform-subscription-installation-Lqgy2c/control",
+            "absent": true
+          },
+          {
+            "path": "/tmp/coform-subscription-installation-Lqgy2c/stores/api",
+            "absent": true
+          },
+          {
+            "path": "/tmp/coform-subscription-installation-Lqgy2c/stores/runner",
+            "absent": true
+          },
+          {
+            "path": "/tmp/coform-subscription-installation-Lqgy2c/stores/temporal",
+            "absent": true
+          },
+          {
+            "path": "/tmp/coform-subscription-installation-Lqgy2c/subscription-credentials",
+            "absent": true
+          }
+        ],
+        "observedPublishedPorts": [
+          34565,
+          38411,
+          40249,
+          43453
+        ],
+        "noObservedPortListeners": true,
+        "baselineIdentities": [
+          {
+            "id": "82c4998c485627b715ec650ae36d7b22e4aef1f7664b86cf6ba7cd5842e1d541",
+            "imageId": "sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "7bd02e175ada67bbca57b7e14053e080dde80f0be08ff3803b24864f67a08274",
+            "imageId": "sha256:e416eebe0dbcba50521cd983633dbbbd193b58b4ad4482f5bc8e47f55ced81a1",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "881a89e3eed158e3541e92cc958ca4647263dc22fb1d755761dc0b9228e69ae6",
+            "imageId": "sha256:1c31c2f1f46aa1352a8b01b556bf860cf761adad224cf38b1ae57edb00de94a0",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "00abdd1e3e46805bbdfc16008c2008e0b0b9bf762971646336cd1a0563279471",
+            "imageId": "sha256:1c31c2f1f46aa1352a8b01b556bf860cf761adad224cf38b1ae57edb00de94a0",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "6f3a768efc6998e43f1d19b22f4bc3832cdd873057c4d9823a2d8f3a8a04bd89",
+            "imageId": "sha256:1c31c2f1f46aa1352a8b01b556bf860cf761adad224cf38b1ae57edb00de94a0",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "25bea997bf7d0cd4951937d645f8d1d895d1da3c1088e372a09d86b686b93031",
+            "imageId": "sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "de2100f89eb64d1f4d014da008d0e2693cef39219d7360c75a27449ae998ae79",
+            "imageId": "sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "c04cfed6dfb9a5f564fd9ae0ae0fd2ebf16ff99dc0db0902fa7ea7c96c3e67bc",
+            "imageId": "sha256:085d14444714d0b95b0a27dfb4c609f54264a2b578cdd0d348d942f37be77897",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "45e0f092005027fa2d5fcdacd4a8d0fabaa6c137d03d874610ef12ce792b6f42",
+            "imageId": "sha256:79d5d7c25b1f8c983c55582caba82180241720a820f97bb708d98eeb420d219f",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "30551830dcdee1beb23ffa74be6a331165e35d8ac393a4622b4f10a277648060",
+            "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "adecfcaa191dda897f8fe06a6508c7aa8ef4ebfe795d725a31874f81763e88a2",
+            "imageId": "sha256:c84aa8e2d016ebe4259d527b25a98d0b2b27f498b90156548b40d375e3e5fbc1",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "4f35a0692d58e000cd18ee9ab0b23a162ffe256241d7d2751d4c7bb6e918f263",
+            "imageId": "sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "9064f8af831c6dd7d845177f2469c1f8faf56933e1d4004d241aa93ccff95c0b",
+            "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "13122a7dbab35a6302ea25f10f28c11bee81731962579145f2343a0f716fd7b5",
+            "imageId": "sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf",
+            "sameIdAndImage": true
+          },
+          {
+            "id": "887ff318805570c1c6f5a64e8e1ff1d421267858df458211d7c044807ef81be7",
+            "imageId": "sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e",
+            "sameIdAndImage": true
+          }
+        ]
+      },
+      "limitations": [
+        "Read-only post-run audit and retained live records; the assertion process supplies SQL/file/account behavior checks, not independent human acceptance.",
+        "Separate candidate listener port was not retained; no independent listener claim for that port.",
+        "The pre-existing development workflow worker kept its exact ID/image but continued its prior timeout/restart loop. The fixture did not target it; lifecycle state immutability is not claimed.",
+        "Both runtime images predate later frontend/auth/decommission changes; those remain separately verified source slices."
+      ]
+    }
+  },
+  "limitations": [
+    "Synthetic sign-in, four pre-upgrade Responses and synthetic human reopening decisions; no live account/model calls or external operator acceptance.",
+    "Foreign /proc inspection only is injected; actual selected container identity, private stores, PostgreSQL, image and archive checks remain.",
+    "Runner-only subscription promotion; no optional engineering/delivery supervisors, new inference after promotion, backward schema compatibility or restored activation claimed.",
+    "Read-only post-run audit and retained live records; the assertion process supplies SQL/file/account behavior checks, not independent human acceptance.",
+    "Separate candidate listener port was not retained; no independent listener claim for that port.",
+    "The pre-existing development workflow worker kept its exact ID/image but continued its prior timeout/restart loop. The fixture did not target it; lifecycle state immutability is not claimed.",
+    "Both runtime images predate later frontend/auth/decommission changes; those remain separately verified source slices.",
+    "No new inference after promotion or optional engineering/delivery supervisor upgrade is certified.",
+    "Archive verified/staged only; this result does not activate another restored generation.",
+    "Both images precede the later channel-access and subscription-decommission implementation; separate evidence covers those changes."
+  ]
+}
