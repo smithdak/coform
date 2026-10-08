@@ -19,6 +19,7 @@ import { createEngineeringWorker } from '../../apps/engineering-worker/src/worke
 import { selectAcceptedRequirement } from '../../apps/api/tests/fixtures/requirements.js';
 import { freshDeliveryTeam } from '../delivery-setup/fixture.js';
 import { syntheticSubscriptionAuth } from './subscription-fixture-auth.js';
+import { prepareSubscriptionEngineeringDelivery } from './subscription-engineering-delivery.js';
 
 const require = createRequire(new URL('../../packages/persistence/package.json', import.meta.url));
 const postgres = require('postgres') as typeof import('../../packages/persistence/node_modules/postgres');
@@ -26,14 +27,14 @@ const run = promisify(execFile), hash = (body: string) => createHash('sha256').u
 
 async function sourceSnapshot() {
   const paths = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.base.json', 'scripts/tsconfig.release.json', 'scripts/delivery-setup/fixture.ts', 'apps/api/tests/fixtures/requirements.ts',
-    'scripts/verification/subscription-fixture-auth.ts', 'scripts/verification/subscription-engineering-engagement.ts', 'scripts/verification/subscription-engineering-engagement.test.ts'];
+    'scripts/verification/subscription-engineering-delivery.ts', 'scripts/verification/subscription-fixture-auth.ts', 'scripts/verification/subscription-engineering-engagement.ts', 'scripts/verification/subscription-engineering-engagement.test.ts'];
   async function walk(path: string) {
     for (const entry of await readdir(path, { withFileTypes: true })) {
       const selected = join(path, entry.name); assert.equal(entry.isSymbolicLink(), false);
       if (entry.isDirectory()) await walk(selected); else { assert.ok(entry.isFile()); paths.push(selected); }
     }
   }
-  for (const app of ['api', 'engineering-worker']) { await walk(`apps/${app}/src`); paths.push(`apps/${app}/package.json`); }
+  for (const app of ['api', 'engineering-worker', 'delivery-worker']) { await walk(`apps/${app}/src`); paths.push(`apps/${app}/package.json`); }
   for (const entry of await readdir('packages', { withFileTypes: true })) {
     assert.ok(entry.isDirectory()); await walk(join('packages', entry.name, 'src')); paths.push(join('packages', entry.name, 'package.json'));
   }
@@ -45,13 +46,14 @@ async function sourceSnapshot() {
 /** Actual fresh-team API, protected broker and Git; account/OIDC transports and
  * account capability registration are explicitly synthetic. No Docker or live
  * provider request is allowed by this fixture's inference transport. */
-export async function verifySubscriptionEngineeringEngagement(databaseUrl: string): Promise<Record<string, unknown>> {
+export async function verifySubscriptionEngineeringEngagement(databaseUrl: string, options: { delivery?: boolean } = {}): Promise<Record<string, unknown>> {
   assert.equal(new URL(databaseUrl).hostname, '127.0.0.1', 'Use the explicit disposable loopback PostgreSQL database');
   const sources = await sourceSnapshot();
   const base = await mkdtemp(join(tmpdir(), 'coform-subscription-engagement-'));
   const schema = `subscription_engagement_${randomUUID().replaceAll('-', '')}`;
   const admin = postgres(databaseUrl, { max: 1, onnotice: () => {} });
   let oid: string | undefined, database: Database | undefined, server: ReturnType<typeof serve> | undefined;
+  let delivery: Awaited<ReturnType<typeof prepareSubscriptionEngineeringDelivery>> | undefined;
   const controller = new AbortController(); const timer = setTimeout(() => controller.abort(new Error('Synthetic engagement exceeded its three-minute bound')), 180_000);
   const requests: Array<{ path: string; method: string; status: number }> = [];
   const supervisorRequests: Array<{ path: string; method: string; status: number }> = [];
@@ -90,10 +92,11 @@ export async function verifySubscriptionEngineeringEngagement(databaseUrl: strin
     const engineering = EngineeringConfigurationSchema.parse({ repositories: [{ id: repositoryId, name: 'Disposable application', scope, revision: 1, baseCommit, pathPolicy }], runtimes: [runtime], conformance: [{
       record: { ...protocol.conformance, scope, runtimeId, adapterVersion: runtime.adapterVersion, mode: 'provider', evidenceKind: 'provider-account', provider, testedCapabilities: runtime.capabilities, recordedBy: owner }, evidence,
     }] });
+    if (options.delivery) delivery = await prepareSubscriptionEngineeringDelivery({ base, scope, repositoryId, repositoryPath, baseCommit });
     const token = randomUUID();
-    await team.configure(engineering, undefined, undefined, { engineeringServiceToken: token,
+    await team.configure(engineering, delivery?.configuration, delivery?.token, { engineeringServiceToken: token,
       subscriptionObserver: async ref => { assert.deepEqual(ref, provider.connection); return auth.auth.observe(selected); },
-      executionLimits: { limitMinor: 0, runtimeLimitSeconds: 600, generationLimit: 4, concurrencyLimit: 1 },
+      executionLimits: { limitMinor: 0, runtimeLimitSeconds: 600, generationLimit: options.delivery ? 5 : 4, concurrencyLimit: 1 },
     });
     server = serve({ fetch: async request => {
       const response = await team.fetch(request), path = new URL(request.url).pathname;
@@ -192,12 +195,15 @@ export async function verifySubscriptionEngineeringEngagement(databaseUrl: strin
     assert.ok(supervisorRequests.some(row => row.method === 'GET' && row.path.endsWith('/authority') && row.status === 200), 'Actual HTTP current authority must reach the protected local broker');
     assert.ok(supervisorRequests.some(row => row.status === 403 || row.status === 409), 'Revoked or fenced supervisor request must refuse');
     assert.equal(await git('rev-parse', 'HEAD'), baseCommit); assert.equal(hash(await readFile(join(repositoryPath, 'build.mjs'), 'utf8')), builderDigest);
-    report = { version: 1, kind: 'synthetic-subscription-engineering-engagement', passed: true, elapsedMs: performance.now() - startedAt, scope, source: { baseCommit, candidateCommit: completed.candidateCommit, protectedBuilderDigest: builderDigest, sourceUnchanged: true },
+    const deliveryResult = delivery ? await delivery.verify({ origin, request, database, candidate: completed, requirementsArtifactId: requirements.id, signal: controller.signal, git, initialScript, interruptedReservation: retained }) : undefined;
+    assert.equal(modelRequests, 5); assert.equal(paidFallbackCalls, 0);
+    report = { ...(deliveryResult ? { delivery: deliveryResult } : {}), version: 1, kind: 'synthetic-subscription-engineering-engagement', passed: true, elapsedMs: performance.now() - startedAt, scope, source: { baseCommit, candidateCommit: completed.candidateCommit, protectedBuilderDigest: builderDigest, sourceUnchanged: !deliveryResult, operatorWorkingTreeUnchanged: true, head: await git('rev-parse', 'HEAD') },
       execution: { jobs: 2, completedCandidates: 1, stoppedAfterRevocation: 1, modelRequests, catalogs, paidFallbackCalls, realAccountCalls: 0, completedUsage: completed.providerUsage, retainedInterruptedDeadline: originalDeadline, interruptedMoneyStatus: retained.moneyStatus, interruptedObservedMinor: retained.observedMinor, unknownPlanAllowance: true },
       observations, dispatched, requests, supervisorRequests, cleanup: { schema, schemaOid: oid, directory: base, apiPort: address.port, passed: false },
-      limitations: ['Signed synthetic OIDC and account transports; no live account certification', 'Subscription runtime factory transport is injected; real API HTTP, credential store, broker and Git are exercised', 'No build, delivery, installed service change or independent human acceptance', 'Consent revocation prevents subsequent effects; an explicit human stop fences the failed execution, preserving its deadline and usage'] };
+      limitations: ['Signed synthetic OIDC and account transports; no live account certification', 'Subscription runtime factory transport is injected; real API HTTP, credential store, broker and Git are exercised', deliveryResult ? 'Actual offline Docker build, independent protected browser checks, Git integration and private staging; human-role decisions are synthetic, no installed deployment or independent human acceptance' : 'No build, delivery, installed service change or independent human acceptance', 'Consent revocation prevents subsequent effects; an explicit human stop fences the failed execution, preserving its deadline and usage'] };
   } finally {
     clearTimeout(timer); controller.abort(); const errors: unknown[] = [];
+    try { await delivery?.close(); } catch (error) { errors.push(error); }
     if (server) { try { const closed = new Promise<void>((done, reject) => server!.close(error => error ? reject(error) : done())); if ('closeAllConnections' in server) server.closeAllConnections(); await closed; } catch (error) { errors.push(error); } }
     try { await database?.close(); } catch (error) { errors.push(error); }
     if (oid) { try { const current = await admin<{ oid: string }[]>`SELECT oid::text FROM pg_namespace WHERE nspname=${schema}`; assert.equal(current[0]?.oid, oid); await admin.unsafe(`DROP SCHEMA "${schema}" CASCADE`); assert.equal((await admin`SELECT oid FROM pg_namespace WHERE nspname=${schema}`).length, 0); } catch (error) { errors.push(error); } }

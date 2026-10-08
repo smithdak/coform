@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "kind": "subscription-candidate-independent-delivery-verification",
+  "status": "passed",
+  "recordedAt": "2026-10-08T18:54:40.133565+00:00",
+  "tests": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 99616.965785,
+    "tapDurationMs": 100588.88484
+  },
+  "sourceBoundary": {
+    "baseCommit": "83f86f30db3a08671e74a0bde543450498512b65",
+    "selectedSourcesUnchanged": true,
+    "selectedFileCount": 199,
+    "fingerprint": "082245599a607273034f350f8d44f3f9e354c0e5e0bffcc06382d59920cb37b5",
+    "fingerprintImplementation": "scripts/verification/subscription-engineering-engagement.ts#sourceSnapshot",
+    "uncommittedVerifiedFiles": [
+      {
+        "path": "scripts/verification/subscription-engineering-delivery.ts",
+        "sha256": "6484afbf8e5d616c1b9e0562a356f023b8d92cdaf9d578836eddcc2c8b999db1"
+      },
+      {
+        "path": "scripts/verification/subscription-engineering-engagement.test.ts",
+        "sha256": "3d44a7b59ac055b36c8d9f77b50eef2eaecf75b08f2dd3487727795c7dd9ccdc"
+      },
+      {
+        "path": "scripts/verification/subscription-engineering-engagement.ts",
+        "sha256": "679caca2dd47a5706f6cb2fc8440c3ebb037a7e675106b8fa5b668a302816927"
+      }
+    ],
+    "notAnExactEntireCheckoutAtHead": true
+  },
+  "runtime": {
+    "node": "v22.23.2",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "profile": {
+    "runtimeSeconds": 600,
+    "generationLimit": 5,
+    "concurrencyLimit": 1,
+    "planCost": "unknown",
+    "apiBillingFallback": false
+  },
+  "rawEvidence": [
+    {
+      "path": "/tmp/coform-subscription-delivery-second.json",
+      "sha256": "dfa05b42a53a083dfaf59fd76196e87802dda522f64d5042876470a12987d22a"
+    },
+    {
+      "path": "/tmp/coform-subscription-delivery-second.tap",
+      "sha256": "888bde3eae990be38b9fab58d831e72a09be24394fb235737080a7b2ea07d5b4"
+    }
+  ],
+  "developmentFinding": "Initial continuation correctly failed build admission because the interrupted run retained the sole concurrency slot. The verifier now explicitly asserts no admission before the original deadline, waits for its bounded expiry, checks unchanged subscription binding and null observed cost, and continues. The optional full delivery profile declares five generations for two engineering attempts, build, integration and staging; original basic profile remains four. No production limit or deadline changed.",
+  "delivery": {
+    "interruptedHoldBlockedBuild": true,
+    "originalDeadlinePreserved": "2026-10-08T18:52:58.686Z",
+    "unknownUsageRetained": true,
+    "buildJobId": "1d525f15-fb00-4cf6-a8bf-85aa5d618f91",
+    "candidateReceiptId": "candidate-779d68854666799d70d1910636e8f35b50603f4b6ab45f7f918bae51a9f2465f",
+    "artifactDigest": "9d96fdd87d8330569667795dde6b7067f6593f62b1f1aecafb3481f56de4215f",
+    "verifierId": "service-subscription-verifier-05c783a5-87dd-43b0-bf41-9638a176e0c4",
+    "verification": {
+      "id": "8b8139ff-0966-4ca4-932f-0c26da2c8cc5",
+      "scope": {
+        "organizationId": "org-e81c7ab8-d2dd-433b-9934-78acb0bf0c76",
+        "workspaceId": "workspace-2a2a4b49-4028-4572-a1a1-f132e87874f6",
+        "clientId": "client-31b3249e-426f-4cd4-85cb-4b2f715c4888",
+        "clientSpaceId": "space-580a73d4-f5d3-4fc4-a76b-7401cba22d7c",
+        "engagementId": "eng-cb5a9ce0-5f5e-4250-88b7-f3511110b99e"
+      },
+      "buildId": "844cd85e-50ff-4932-b09a-854628875767",
+      "candidateId": "87022d95-6ec4-415a-a043-24ebd15cdbf9",
+      "artifactDigest": "9d96fdd87d8330569667795dde6b7067f6593f62b1f1aecafb3481f56de4215f",
+      "sourceDigest": "442a4490a88e1214a1c91b59491c5aeae360fc4f8fdd1d56663127330bbe40d3",
+      "profileVersion": "browser-application-verifier@1",
+      "profileDigest": "85fab9b61500829327bfb78b1e3454d84f7afe2f95cc68070ccde09f0d48e4bd",
+      "verifier": {
+        "id": "service-subscription-verifier-05c783a5-87dd-43b0-bf41-9638a176e0c4",
+        "kind": "service"
+      },
+      "checks": [
+        {
+          "requirementVersion": "issue-lifecycle@1",
+          "result": "passed"
+        },
+        {
+          "requirementVersion": "issue-mobile-search@1",
+          "result": "passed"
+        },
+        {
+          "requirementVersion": "issue-keyboard@1",
+          "result": "passed"
+        },
+        {
+          "requirementVersion": "contained-browser-requests@1",
+          "result": "passed"
+        },
+        {
+          "requirementVersion": "browser-runtime-errors@1",
+          "result": "passed"
+        }
+      ],
+      "logDigest": "64d46a9c756a3a63c332a1f5db22e1616027ffc9a952b88373bf4ec0d56a1cd5",
+      "protectedLog": "Browser image: sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7\nPlaywright: 1.63.0\naxe-core: 4.14.0\nissue-lifecycle@1: step 1 navigate passed\nissue-lifecycle@1: step 2 fill passed\nissue-lifecycle@1: step 3 click passed\nissue-lifecycle@1: step 4 assert-text passed\nissue-lifecycle@1: step 5 click passed\nissue-lifecycle@1: step 6 fill passed\nissue-lifecycle@1: step 7 click passed\nissue-lifecycle@1: step 8 click passed\nissue-lifecycle@1: step 9 assert-text passed\nissue-lifecycle@1: step 10 reload passed\nissue-lifecycle@1: step 11 assert-checked passed\nissue-lifecycle@1: step 12 select passed\nissue-lifecycle@1: step 13 assert-count passed\nissue-lifecycle@1: step 14 select passed\nissue-lifecycle@1: step 15 assert-count passed\nissue-lifecycle@1: axe 4.14.0; 26 rules passed; 0 incomplete rules require human review\nissue-lifecycle@1: step 16 assert-accessibility passed\nissue-lifecycle@1: step 17 assert-no-overflow passed\nissue-mobile-search@1: step 1 navigate passed\nissue-mobile-search@1: step 2 fill passed\nissue-mobile-search@1: step 3 click passed\nissue-mobile-search@1: step 4 fill passed\nissue-mobile-search@1: step 5 click passed\nissue-mobile-search@1: step 6 fill passed\nissue-mobile-search@1: step 7 assert-count passed\nissue-mobile-search@1: step 8 assert-count passed\nissue-mobile-search@1: axe 4.14.0; 26 rules passed; 0 incomplete rules require human review\nissue-mobile-search@1: step 9 assert-accessibility passed\nissue-mobile-search@1: step 10 assert-no-overflow passed\nissue-keyboard@1: step 1 navigate passed\nissue-keyboard@1: step 2 fill passed\nissue-keyboard@1: step 3 press passed\nissue-keyboard@1: step 4 assert-focused passed\nissue-keyboard@1: step 5 press passed\nissue-keyboard@1: step 6 assert-focused passed\nissue-keyboard@1: step 7 press passed\nissue-keyboard@1: step 8 assert-checked passed\nissue-keyboard@1: axe 4.14.0; 26 rules passed; 0 incomplete rules require human review\nissue-keyboard@1: step 9 assert-accessibility passed\nissue-keyboard@1: step 10 assert-no-overflow passed"
+    },
+    "protectedEvidenceAcceptanceRefused": true,
+    "integrationJobId": "7522b614-4836-4477-a85d-4c93f172587d",
+    "integrationReceipt": {
+      "id": "integration-a7d3a375dae6fb88137c0b4e2dc7b765ebb7bc0e8a16215c9676877e8bfa03bf",
+      "operationId": "7522b614-4836-4477-a85d-4c93f172587d",
+      "scope": {
+        "organizationId": "org-e81c7ab8-d2dd-433b-9934-78acb0bf0c76",
+        "workspaceId": "workspace-2a2a4b49-4028-4572-a1a1-f132e87874f6",
+        "clientId": "client-31b3249e-426f-4cd4-85cb-4b2f715c4888",
+        "clientSpaceId": "space-580a73d4-f5d3-4fc4-a76b-7401cba22d7c",
+        "engagementId": "eng-cb5a9ce0-5f5e-4250-88b7-f3511110b99e"
+      },
+      "repositoryId": "repository-b31a95b5-7f1d-49bb-8c44-0546679d9846",
+      "repositoryRevision": 1,
+      "baseCommit": "8a07c1863158028aa2257f0438e3b2186e6bb26a",
+      "candidateCommit": "df2a5a1a05df4621c8622e7e954b43c979c61bee",
+      "candidateReceiptId": "candidate-779d68854666799d70d1910636e8f35b50603f4b6ab45f7f918bae51a9f2465f",
+      "checkpointDigest": "13759e0c60b94b667cb1c4c96e06fb794d49696d8c6213e55effd96253b871f6",
+      "sourceDigest": "442a4490a88e1214a1c91b59491c5aeae360fc4f8fdd1d56663127330bbe40d3",
+      "authorizationId": "18725bc4-95c3-4dba-8ca8-b88797e2fd5d",
+      "buildId": "844cd85e-50ff-4932-b09a-854628875767",
+      "verificationId": "8b8139ff-0966-4ca4-932f-0c26da2c8cc5",
+      "artifactDigest": "9d96fdd87d8330569667795dde6b7067f6593f62b1f1aecafb3481f56de4215f",
+      "status": "confirmed",
+      "observedAt": "2026-10-08T18:53:14.540Z"
+    },
+    "releaseJobId": "ac0d802a-a765-47ad-af0b-12f4d0a643ca",
+    "releaseReceipt": {
+      "operationId": "ac0d802a-a765-47ad-af0b-12f4d0a643ca",
+      "scope": {
+        "organizationId": "org-e81c7ab8-d2dd-433b-9934-78acb0bf0c76",
+        "workspaceId": "workspace-2a2a4b49-4028-4572-a1a1-f132e87874f6",
+        "clientId": "client-31b3249e-426f-4cd4-85cb-4b2f715c4888",
+        "clientSpaceId": "space-580a73d4-f5d3-4fc4-a76b-7401cba22d7c",
+        "engagementId": "eng-cb5a9ce0-5f5e-4250-88b7-f3511110b99e"
+      },
+      "environmentId": "subscription-staging-d117504b-9de4-4770-81ad-fc20cb5ea755",
+      "environmentRevision": 1,
+      "artifactDigest": "9d96fdd87d8330569667795dde6b7067f6593f62b1f1aecafb3481f56de4215f",
+      "authorizationId": "d793176e-33f5-4b35-8b65-1a7a5f6e63ae",
+      "previousReleaseId": null,
+      "status": "confirmed",
+      "health": "filesystem-integrity-passed",
+      "observedAt": "2026-10-08T18:53:16.792Z"
+    },
+    "distinctSyntheticHumanAuthorizations": true,
+    "preview": {
+      "port": 46015,
+      "anonymousRefused": true,
+      "exactAssetCount": 3
+    },
+    "customerAcceptance": "pending",
+    "installedDeployment": false
+  },
+  "source": {
+    "baseCommit": "8a07c1863158028aa2257f0438e3b2186e6bb26a",
+    "candidateCommit": "df2a5a1a05df4621c8622e7e954b43c979c61bee",
+    "protectedBuilderDigest": "f521e9dcfa90a9949abd2d0a037088daea07ed24c39593e5d907ee6bed2b44bd",
+    "sourceUnchanged": false,
+    "operatorWorkingTreeUnchanged": true,
+    "head": "df2a5a1a05df4621c8622e7e954b43c979c61bee"
+  },
+  "execution": {
+    "jobs": 2,
+    "completedCandidates": 1,
+    "stoppedAfterRevocation": 1,
+    "modelRequests": 5,
+    "catalogs": 2,
+    "paidFallbackCalls": 0,
+    "realAccountCalls": 0,
+    "completedUsage": {
+      "provider": {
+        "provider": "openai",
+        "authentication": "chatgpt-plan",
+        "model": "synthetic-engineering-model",
+        "connection": {
+          "id": "synthetic-owner-chatgpt",
+          "ownerId": "human-5ef2a9f2-aa31-4da8-a219-57274b5895ea",
+          "revision": 2,
+          "digest": "38bb70cba8592817e29285b1822c75d8f230578234f2f5d9ba29c90323a052ad"
+        },
+        "maxSteps": 4,
+        "maxResponseBytes": 100000
+      },
+      "steps": 3,
+      "inputTokens": 33,
+      "outputTokens": 21,
+      "costMinor": null
+    },
+    "retainedInterruptedDeadline": "2026-10-08T18:52:58.686Z",
+    "interruptedMoneyStatus": "not-applicable",
+    "interruptedObservedMinor": null,
+    "unknownPlanAllowance": true
+  },
+  "cleanup": {
+    "schema": "subscription_engagement_4faf6f3e343e4c9bb09090a25d218e0c",
+    "schemaOid": "191365",
+    "directory": "/tmp/coform-subscription-engagement-0LKRB5",
+    "apiPort": 37103,
+    "passed": true
+  },
+  "cleanupObservation": {
+    "checkedAt": "2026-10-08T18:54:40.027Z",
+    "schemaNameAndOidAbsent": true,
+    "privateDirectoryAbsent": true,
+    "apiAndPreviewListenersClosed": true,
+    "observer": "separate read-only same-agent observation; not independent human acceptance"
+  },
+  "limits": [
+    "Signed synthetic OIDC and account transports; no live account certification",
+    "Subscription runtime factory transport is injected; real API HTTP, credential store, broker and Git are exercised",
+    "Actual offline Docker build, independent protected browser checks, Git integration and private staging; human-role decisions are synthetic, no installed deployment or independent human acceptance",
+    "Consent revocation prevents subsequent effects; an explicit human stop fences the failed execution, preserving its deadline and usage"
+  ],
+  "additionalVerification": {
+    "strictReleaseTypes": "passed",
+    "ci": "Integration job now enables this continuation after pulling the existing pinned offline build/browser images; next committed CI result pending."
+  },
+  "reproductionCommand": "rtk proxy env COFORM_SUBSCRIPTION_ENGAGEMENT_TEST_DATABASE_URL=postgres://coform:DISPOSABLE_PASSWORD@127.0.0.1:PORT/coform COFORM_SUBSCRIPTION_ENGAGEMENT_DELIVERY=1 COFORM_SUBSCRIPTION_ENGAGEMENT_REPORT=/tmp/coform-subscription-delivery-report.json pnpm test:subscription-engagement",
+  "measuredReportFile": "/tmp/coform-subscription-delivery-second.json",
+  "independentReview": {
+    "reviewer": "onboarding_verification engineering agent",
+    "result": "No material correctness or cleanup blocker found; three changed source hashes and two raw evidence hashes match.",
+    "humanAcceptance": false
+  }
+}

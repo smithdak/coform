@@ -288,6 +288,17 @@
           "evidence": [
             "artifacts/subscription-installation-verification.json"
           ]
+        },
+        {
+          "id": "M1.16",
+          "title": "Independent verification and reviewed delivery of the subscription candidate",
+          "status": "completed",
+          "owner": "root",
+          "progress": "One actual PostgreSQL/HTTP/broker/Git/offline Docker/browser/staging rehearsal passes in 99.617s with 199 selected sources unchanged. All five protected browser requirement groups pass, including desktop/mobile/keyboard accessibility. A retained interrupted admission prevents build until its original deadline; unknown usage survives. Separate synthetic owner decisions authorize exact Git integration and private staging. Anonymous preview is refused and all three served assets match protected bytes. Customer acceptance remains pending.",
+          "evidence": [
+            "artifacts/subscription-delivery-verification.json"
+          ],
+          "limits": "Synthetic signed identity, account transport and human-role decisions. No live provider capability certification, installed deployment or independent human acceptance."
         }
       ]
     },
