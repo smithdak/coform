@@ -86,6 +86,18 @@ hold. The [independent audit](../artifacts/current-scheduling-b639561-independen
 binds the result to all 755 unchanged committed files and independently verifies
 owned-resource cleanup. The two earlier failures remain separate results.
 
+The new scheduling CI step at `4bb5331` [passed all 22 checks](../artifacts/scheduling-ci-verification.json)
+on Node 24.20.0 with two available CPUs and approximately 8 GB of memory. The
+measured workload took 59.253 seconds; first consideration took at most 0.567
+seconds, healthy completion at most 43.526 seconds, and source recovery 15.591
+seconds. The selected pair met the rendezvous in 935 milliseconds and both
+returned with 162 milliseconds of strict overlap. All 22 measured source hashes
+match the pushed commit. This run contains one declared synthetic-human retry
+after a proven unused reservation was released: the old attempt made zero model
+calls and its replacement made one. All 125 accounting transitions stayed within
+the caps, and the unknown 50-minor-unit hold remained. CI fixture cleanup reported
+success; the separate local run supplies independent live-resource observation.
+
 Recovery CI executes the declared workload against its disposable PostgreSQL
 service and cached Temporal image, and uploads `scheduling-current-verification`.
 The report path is separate from the retained historical report. Helper fault

@@ -545,12 +545,12 @@
           "title": "Realistic history, concurrent load, scheduling fairness and latency targets",
           "status": "completed",
           "owner": "real_engineering",
-          "progress": "Real PostgreSQL/API, two coordinator replicas, one Temporal worker and two single-slot runner processes complete the declared 32-child workload within bounds. All 21 consideration, progress, accounting and failure checks pass; 28 eligible children finish and one interrupted invocation retains its unknown hold.",
+          "progress": "Current real PostgreSQL/API, two coordinator replicas, one Temporal worker and two single-slot runner processes pass all 22 declared checks locally and in CI. All 28 eligible children finish; completed calls overlap across healthy engagements while caps and unknown-money holds remain enforced. Earlier failed profiles remain retained.",
           "completedCommit": "ca6ccab",
           "limits": "Development-host profile with injected model transport and explicit synthetic billing. Source hashes and cleanup are retained. Deployment-host capacity, live provider latency/billing and production service objectives remain R6 gates.",
           "verificationRefresh": {
-            "status": "passed_local_pending_ci",
-            "candidateCommit": "b63956191da40a3c53cbd784f9ab8364a79a7d13",
+            "status": "completed",
+            "candidateCommit": "4bb533181f1f57f6797b55b1501a2efcbf4f6418",
             "reason": "Five measured scheduling runtime/harness sources changed since the recorded development-host run. Before this refresh, CI compiled this standalone workload but did not execute it.",
             "procedure": "docs/scheduling-performance.md",
             "scope": "Existing 32-child development-host workload, all 21 original assertions and unchanged bounds, plus a bounded selected-pair overlap assertion; isolated frozen checkout, explicit disposable PostgreSQL/Temporal, synthetic model/billing, no account spending.",
@@ -562,7 +562,6 @@
               "result": "20/21 checks passed in 54.311 measured seconds; actual healthy provider peak 1, required 2. All latency, budget, interruption and once-only execution gates passed; 753 exact unchanged sources and owned cleanup independently verified.",
               "commit": "bc26b96ac8e3208a3c17e705d734a7f256c78d1a"
             },
-            "nextAction": "Push the reviewed fixture and retained evidence and require the full workload to pass in recovery CI. Live provider billing and deployment-host R6 verification remain external gates.",
             "secondAttempt": {
               "status": "failed",
               "commit": "f2ac2be29a58626b0586b133322c1586f42e38e6",
@@ -577,6 +576,15 @@
               "independentAudit": "artifacts/current-scheduling-b639561-independent-audit.json",
               "result": "All 22 checks pass in 52.754 measured seconds. 755 exact sources unchanged; completed selected calls overlap for 81ms on distinct runners/engagements/parents, rendezvous 2919ms under 10000ms. All 28 eligible children finish; 123 accounting transitions within original caps; unknown 50-minor-unit hold retained; no explicit retries.",
               "auditSha256": "0d071cc0f7cf0e3a6a608c4cda2a4281234df45f81cb57ed62b3fe8c01fb954b"
+            },
+            "ciVerification": {
+              "status": "passed",
+              "commit": "4bb533181f1f57f6797b55b1501a2efcbf4f6418",
+              "runId": 37717897904,
+              "url": "https://github.com/smithdak/coform/actions/runs/37717897904",
+              "artifact": "artifacts/scheduling-ci-verification.json",
+              "result": "All five CI jobs pass. Node24.20.0 scheduling passes all 22 checks in 59.253 seconds; selected completed overlap 162ms, rendezvous 935ms; 125 bounded accounting transitions and unknown 50-minor-unit hold retained. One explicit synthetic-human retry followed a proven unused reservation: zero old calls and one replacement call.",
+              "limits": "Synthetic transport/billing; remote cleanup is script-reported, with independent local cleanup in the b639561 audit. Live account billing and deployment-host capacity remain R6 gates."
             }
           }
         },
@@ -1694,7 +1702,20 @@
         "artifacts/current-scheduling-b639561.json",
         "artifacts/current-scheduling-b639561-independent-audit.json"
       ],
-      "limits": "Node22.23.2 development host, synthetic model latency and billing, explicit bounded simultaneous demand. Earlier bc26b96 and f2ac2be failures remain recorded. New recovery CI executes this workload; its result is pending. Real-provider billing and selected deployment capacity remain R6 gates."
+      "limits": "Node22.23.2 development host, synthetic model latency and billing, explicit bounded simultaneous demand. Earlier bc26b96 and f2ac2be failures remain recorded. Separate current CI evidence verifies Node24.20.0. Real-provider billing and selected deployment capacity remain R6 gates."
+    },
+    {
+      "scope": "Integrated CI with current concurrent scheduling workload",
+      "commit": "4bb533181f1f57f6797b55b1501a2efcbf4f6418",
+      "url": "https://github.com/smithdak/coform/actions/runs/37717897904",
+      "result": "All five CI jobs passed. Scheduling passes 22/22 in 59.253 seconds on Node24.20.0; independent trace/source review confirms 162ms completed overlap and bounded accounting. Independent packaging audit verifies all 1379 exact committed files and source/image receipts.",
+      "artifact": "artifacts/scheduling-ci-verification.json",
+      "checks": [
+        "Check/build, PostgreSQL integration, recovery, browser and packaging jobs all succeeded without a workflow rerun.",
+        "One declared synthetic-human retry after an unused reservation was released; no old provider invocation or repeated model call.",
+        "Exact source, raw report, artifact archive and receipt hashes independently checked."
+      ],
+      "limits": "No real provider account/bill, selected deployment capacity or independent human acceptance. CI cleanup is script-reported; independently observed local cleanup and full installed recovery have separate evidence. Packaging records 24 passing cases and six explicit environment/profile skips."
     }
   ]
 }
