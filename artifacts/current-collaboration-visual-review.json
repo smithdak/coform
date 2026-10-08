@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "status": "reviewed",
+  "recordedAt": "2026-10-08T00:48:59.732746+00:00",
+  "reviewer": "root implementation agent",
+  "captures": [
+    {
+      "revision": "5e04c29",
+      "path": "/tmp/coform-ui-load-5e04c29-8jsok2w0/checkout/artifacts/screenshots/channel-access-desktop.png",
+      "sha256": "8abcf8cf730b28253eecc11a011a8d49e998b2c30ab5819087b04b942d2c1fe8"
+    },
+    {
+      "revision": "5e04c29",
+      "path": "/tmp/coform-ui-load-5e04c29-8jsok2w0/checkout/artifacts/screenshots/channel-access-mobile.png",
+      "sha256": "428bf7939b5f32860216760ae1123f1370101d6d73e0e34e90f2d6e9cd4800f4"
+    },
+    {
+      "revision": "5e04c29",
+      "path": "/tmp/coform-ui-load-5e04c29-8jsok2w0/checkout/artifacts/screenshots/discipline-citation-desktop.png",
+      "sha256": "2f6073b01d8e120518ff09f9aeaaf2d6485e56d91b149e590e570e098b7306c8"
+    },
+    {
+      "revision": "5e04c29",
+      "path": "/tmp/coform-ui-load-5e04c29-8jsok2w0/checkout/artifacts/screenshots/discipline-citation-mobile.png",
+      "sha256": "a88fae7c78cd79eae261136c6948cdb626eda790219cc49f14b0e03b36013316"
+    },
+    {
+      "revision": "5e04c29",
+      "path": "/tmp/coform-ui-load-5e04c29-8jsok2w0/checkout/artifacts/screenshots/artifact-comparison-1440.png",
+      "sha256": "45cc72ff564e97d19e37bde1d2a228fe4440b696718717ca635124aa2dbd4493"
+    },
+    {
+      "revision": "5e04c29",
+      "path": "/tmp/coform-ui-load-5e04c29-8jsok2w0/checkout/artifacts/screenshots/artifact-comparison-390.png",
+      "sha256": "f5b2e51b5bb34b59f3584b7d30e36f52862ddc9e38fd8e9ffd4d034913f6af87"
+    },
+    {
+      "revision": "5e04c29",
+      "path": "/tmp/coform-ui-load-5e04c29-8jsok2w0/checkout/artifacts/screenshots/ux-journey-polish-full-work-mobile.png",
+      "sha256": "76090b858080079c5c57b8b9c48c8d77040ecdd4353c83644fa8168926a7475b"
+    },
+    {
+      "revision": "30bc6de",
+      "path": "/home/dakota/projects/coform/artifacts/screenshots/artifact-comparison-1440.png",
+      "sha256": "7314031622ca22f8501df2025990fbf22b4e6590d2d0c4345f1d3e8342fbaf83"
+    },
+    {
+      "revision": "30bc6de",
+      "path": "/home/dakota/projects/coform/artifacts/screenshots/artifact-comparison-390.png",
+      "sha256": "80a160a6e763c09c050ac3a6c10e07491fe2f222dbf66f972cda51e1d4599dca"
+    }
+  ],
+  "observations": [
+    "Desktop channel member controls, history-sharing notice and save/cancel actions are legible and contained in the dialog.",
+    "Mobile channel and citation dialogs keep close/footer actions visible and allow body scrolling; long source titles and identifiers wrap.",
+    "Exact citation reader shows readable source content and separate provenance details; script-like source text remains escaped.",
+    "Design comparison retains clear version selection, reason and explicit separate acceptance/release language at desktop/mobile widths. Mobile content scrolls to the selection action.",
+    "Private-work mobile inputs remain within the390px viewport."
+  ],
+  "limitations": [
+    "Selected screenshots and existing automated keyboard/accessibility/browser tests, not a comprehensive design audit or assistive-technology certification.",
+    "Synthetic names/content and loopback browser fixtures; no independent human stakeholder acceptance.",
+    "Wording follow-up at30bc6de is separate from frozen5e04c29 combined evidence."
+  ]
+}

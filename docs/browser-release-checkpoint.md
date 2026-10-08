@@ -63,3 +63,28 @@ were preserved; no tests were repeated to replace that diagnostic.
 This checkpoint precedes the subsequent invitation retry, existing-channel access
 and citation-reader changes. Those additions require their own targeted evidence
 and the final combined release-candidate browser pass.
+
+## Invitation, channel and citation checkpoint
+
+The [frozen `5e04c29` checkpoint](../artifacts/current-runtime-ui-load-5e04c29.json)
+passes **61 cases**: 32 critical journeys and 29 actual-PostgreSQL onboarding
+journeys. Every case passes once, with no failures, skips or retries. This includes
+invitation response loss, current private-link authority, existing channel access,
+permanent work fences and exact historical citation reading on desktop/mobile.
+All 737 measured source files match the unchanged commit. The same 240-request
+profile passes with worst p95/p99 of 645/656 ms. Fixture ports reject connections
+and the disposable PostgreSQL schemas are absent after completion.
+
+A subsequent [copy-only follow-up](../artifacts/comparison-wording-verification.json)
+replaces “these exact bytes” with “this version” in design-review confirmation,
+while keeping acceptance and release separate. Both existing desktop/mobile
+comparison journeys pass again. This follow-up measures only the two changed
+files; it is not presented as another full source checkpoint.
+
+An [independent evidence audit](../artifacts/current-runtime-ui-load-5e04c29-independent-audit.json)
+rehashes the 737 committed source files and 29 built web files, reconciles the raw
+browser/load outcomes, and confirms fixture cleanup. Four generated tracked
+screenshots changed outside the declared source closure; this is explicit in the
+audit. A [selected visual review](../artifacts/current-collaboration-visual-review.json)
+covers desktop/mobile channel controls, citations and comparison, plus mobile
+private-work inputs. Agent review does not substitute for independent human acceptance.

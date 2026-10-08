@@ -1548,6 +1548,25 @@
         "All writers stopped, current stopped inventory and second verified/staged PostgreSQL and file archive"
       ],
       "limits": "Exact35b847f original and75e8e0a candidate images;558 measured tooling sources match isolated a60eeb3 unchanged commit. Foreign-host process visibility is injected, sessions/accounting are synthetic and workers remain idle. No live provider, installed cutover or independent operator acceptance; second archive is verified/staged, not activated again. Later invitation/channel/citation runtime changes need their own image checkpoint."
+    },
+    {
+      "scope": "Integrated invitation, channel access, citation, critical browser and local request-load checkpoint",
+      "commit": "5e04c29b794008c8220a3b89893bf378df2fd706",
+      "result": "32 critical and29 PostgreSQL desktop/mobile cases pass once with no failures/skips/retries;240 correct requests, worst p95/p99 645/656ms;737 unchanged sources match the exact committed checkout; ports and schemas cleaned",
+      "artifacts": [
+        "artifacts/current-runtime-ui-load-5e04c29.json",
+        "artifacts/comparison-wording-verification.json",
+        "artifacts/current-runtime-ui-load-5e04c29-independent-audit.json",
+        "artifacts/current-collaboration-visual-review.json"
+      ],
+      "limits": "Signed synthetic identities/providers and loopback fixtures. Later copy-only comparison confirmation is separately measured with2 passing browser cases. No installed-image, deployment-host or independent human acceptance."
+    },
+    {
+      "scope": "Invitation, channel access and citation integrated checkpoint",
+      "commit": "5e04c29b794008c8220a3b89893bf378df2fd706",
+      "result": "All five CI jobs passed: check, integration, recovery, packaging and browser",
+      "url": "https://github.com/smithdak/coform/actions/runs/37708351908",
+      "limits": "Later copy-only comparison confirmation and recovered Temporal operator controls require their next integrated checkpoint. No external live-provider, deployment or independent operator acceptance."
     }
   ]
 }

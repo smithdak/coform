@@ -17,3 +17,10 @@ includes the source closure, exact commit and raw load-report digest alongside
 its browser checks. It predates the subsequent invitation, channel-access and
 citation-reader additions; the final candidate and deployment host still need
 verification within the same declared limits.
+
+The [later `5e04c29` checkpoint](../artifacts/current-runtime-ui-load-5e04c29.json)
+includes invitation recovery, channel membership and citation reading. All 240
+responses are correct; the worst per-operation p95/p99 are 645/656 ms, within the
+same 1,000/2,500 ms limits. All 737 measured application/tooling/test sources match
+the unchanged committed checkout. These results retain the declared local profile
+and its exclusions; deployment-host and live-provider measurements remain open.
