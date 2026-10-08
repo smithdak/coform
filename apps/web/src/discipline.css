@@ -13,6 +13,10 @@
 .discipline-editor-claim, .discipline-review > div { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 12px; padding: 12px 0 18px; }
 .discipline-citation-choice { display: flex !important; align-items: center; gap: 10px; min-height: 44px; padding: 5px 0; }
 .discipline-citation-choice input { flex: 0 0 16px; width: 16px; height: 16px; }
+.discipline-report li > button { margin: 8px 0; }
+.discipline-citation-reader { min-width: 0; }
+.discipline-citation-reader > h3 { overflow-wrap: anywhere; margin-top: 20px; }
+.discipline-citation-content { min-width: 0; margin: 16px 0; }
 .discipline-editor button, .discipline-editor summary, .discipline-review select { min-height: 44px; }
 .discipline-editor summary { display: flex; align-items: center; cursor: pointer; }
 @media (max-width: 760px) {

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "status": "passed",
+  "recordedAt": "2026-10-08T00:31:07.983486+00:00",
+  "change": "Explicit READ COMMITTED READ ONLY transactions for invitation receipt eligibility and exact citation reads, independent of an operator default isolation level.",
+  "command": "TEST_DATABASE_URL=<disposable-loopback-postgres> pnpm --filter @coform/api exec vitest run tests/auth.test.ts tests/discipline-citations.test.ts tests/discipline-artifacts.test.ts",
+  "counts": {
+    "filesExecuted": 2,
+    "testsPassed": 31,
+    "failed": 0,
+    "skipped": 0
+  },
+  "durationSeconds": 4.88,
+  "sourceEvidence": "Selected source hashes recorded after the passing run. The discipline-artifacts filename matched no test file; auth25 and citation6 are the31 executed cases.",
+  "sources": [
+    {
+      "path": "apps/api/src/auth.ts",
+      "sha256": "6794fb57c3e102f94d7cf21ea6e97f503bc8a72041fc42328f6595370051e764"
+    },
+    {
+      "path": "apps/api/src/discipline-citations.ts",
+      "sha256": "e6e4fa1613c18a44c547a876ecb084ce179be9706d7fcb83bac9a83df8c3ba50"
+    },
+    {
+      "path": "apps/api/tests/auth.test.ts",
+      "sha256": "aff51475a544b14e4c5d61e77a7eb9ed864ab5da8659e896c260e67a100137b3"
+    },
+    {
+      "path": "apps/api/tests/discipline-citations.test.ts",
+      "sha256": "ce3b56b8dcaa546fd954057b7e3647f4406743e6d93e9a6087672f164be8071b"
+    }
+  ],
+  "checks": [
+    "PostgreSQL paused-read logout and invitation expiry",
+    "exact historical artifact/message bytes and source revocation",
+    "final uncached citation session expiry",
+    "API TypeScript check passed"
+  ],
+  "limits": [
+    "This API-only follow-up postdates the separate invitation, citation and channel browser source snapshots. It does not repeat those browser claims.",
+    "No live issuer/provider or production data used."
+  ]
+}

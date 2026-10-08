@@ -24,3 +24,4 @@ export * from './engineering-base.js';
 export * from './portability.js';
 export * from './document-provider.js';
 export * from './budget-reconciliation.js';
+export * from './discipline-citations.js';

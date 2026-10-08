@@ -3,12 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowDownToLine, FileText } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import type { ArtifactVersion } from '@coform/contracts';
+import type { ArtifactVersion, DisciplineCitation, DisciplineCitationAddress, Scope } from '@coform/contracts';
 import { api, errorMessage, type EngagementData } from './api';
 import { dateTime, ErrorNotice, Modal } from './components';
 import { artifactContent, artifactExtension, verifiedArtifact } from './artifact-content';
 import { DesignPrototype } from './DesignPrototype';
 import { DisciplineContent } from './Discipline';
+import { DisciplineCitationReader } from './DisciplineCitationReader';
 import './artifact-preview.css';
 
 const markdownPlugins = [remarkGfm];
@@ -75,10 +76,10 @@ function MarkdownContent({ text, title }: { text: string; title?: string | undef
   }}>{text}</Markdown></div>;
 }
 
-export function ArtifactContent({ artifact, title }: { artifact: Pick<ArtifactVersion, 'body' | 'mediaType'> & Partial<Pick<ArtifactVersion, 'id' | 'digest'>>; title?: string }) {
+export function ArtifactContent({ artifact, title, onCitation }: { artifact: Pick<ArtifactVersion, 'body' | 'mediaType'> & Partial<Pick<ArtifactVersion, 'id' | 'digest'>>; title?: string; onCitation?: (citation: DisciplineCitation, address: DisciplineCitationAddress) => void }) {
   const content = useMemo(() => artifactContent(artifact), [artifact.body, artifact.mediaType]);
   switch (content.kind) {
-    case 'discipline': return <DisciplineContent report={content.report} />;
+    case 'discipline': return <DisciplineContent report={content.report} {...(onCitation ? { onCitation } : {})} />;
     case 'design-prototype': return <DesignPrototype key={`${artifact.id ?? ''}:${artifact.digest ?? ''}:${artifact.body}`} prototype={content.prototype} />;
     case 'markdown': return <MarkdownContent text={content.text} title={title} />;
     case 'html': return <ArtifactHtml text={content.text} title={title} />;
@@ -99,6 +100,13 @@ export function ArtifactContent({ artifact, title }: { artifact: Pick<ArtifactVe
   }
 }
 
+/** Shared by the exact-version modal and both comparison panes. */
+export function ArtifactReadingContent({ artifact, title, scope, onCitationState }: { artifact: ArtifactVersion; title: string; scope: Scope; onCitationState?: (open: boolean) => void }) {
+  const [selected, setSelected] = useState<{ citation: DisciplineCitation; address: DisciplineCitationAddress }>();
+  return selected ? <DisciplineCitationReader parent={artifact} scope={scope} {...selected} onBack={() => { setSelected(undefined); onCitationState?.(false); }} renderContent={source => <ArtifactContent artifact={{ id: source.citation.id, digest: source.citation.digest, body: source.body, mediaType: source.mediaType }} title={source.label} />} />
+    : <ArtifactContent artifact={artifact} title={title} onCitation={(citation, address) => { setSelected({ citation, address }); onCitationState?.(true); }} />;
+}
+
 function artifactTitle(artifact: ArtifactVersion, data: EngagementData): string {
   const condition = data.requirementVersions?.find(version => version.artifactVersionId === artifact.id);
   if (condition) return condition.title;
@@ -108,10 +116,11 @@ function artifactTitle(artifact: ArtifactVersion, data: EngagementData): string 
 
 export function ArtifactPreview({ artifactId, data, onClose, onDownload }: { artifactId: string; data: EngagementData; onClose: () => void; onDownload: (id: string, name: string) => Promise<void> }) {
   const [downloadError, setDownloadError] = useState('');
+  const [citationOpen, setCitationOpen] = useState(false);
   const query = useQuery({ queryKey: ['artifact-preview', data.scope, artifactId], queryFn: async ({ signal }) => {
     const { artifact } = await api<{ artifact: unknown }>(`/api/artifacts/${encodeURIComponent(artifactId)}`, { signal });
     return verifiedArtifact(artifact, artifactId, data.scope, data.artifacts.find(item => item.id === artifactId));
-  }, gcTime: 0 });
+  }, gcTime: 0, retry: false, refetchOnMount: 'always', refetchInterval: 10_000 });
   const artifact = query.data;
   const title = artifact ? artifactTitle(artifact, data) : 'Deliverable';
   const condition = artifact ? data.requirementVersions?.find(version => version.artifactVersionId === artifact.id) : undefined;
@@ -120,10 +129,10 @@ export function ArtifactPreview({ artifactId, data, onClose, onDownload }: { art
   return <Modal title={title} onClose={onClose} className="artifact-reader-modal">
     {query.isPending ? <p className="artifact-reader-loading" role="status">Loading this deliverable…</p> : query.error ? <ErrorNotice message={errorMessage(query.error)} retry={() => { void query.refetch(); }} /> : artifact ? <>
       <div className="artifact-reader-meta"><span>{condition ? 'Condition definition' : artifact.documentId && !artifact.workItemId ? 'Accepted document' : 'Deliverable'} · version {revision}</span><span>{author?.name ?? 'Former member'}{artifact.createdBy.kind === 'agent' ? ' · Agent' : artifact.createdBy.kind === 'service' ? ' · Service' : ''}</span><time dateTime={artifact.createdAt}>{dateTime(artifact.createdAt)}</time></div>
-      <div className="artifact-reader-content"><ArtifactContent artifact={artifact} title={title} /></div>
+      <div className="artifact-reader-content"><ArtifactReadingContent key={`${artifact.id}:${artifact.digest}`} artifact={artifact} title={title} scope={data.scope} onCitationState={setCitationOpen} /></div>
       <details className="artifact-reader-details"><summary>Version details & original source</summary><dl><dt>Artifact</dt><dd><code>{artifact.id}</code></dd><dt>SHA-256 fingerprint</dt><dd><code>{artifact.digest}</code></dd><dt>Format</dt><dd>{artifact.mediaType}</dd>{(artifact.contributors?.length ?? 0) > 1 ? <><dt>Contributors</dt><dd>{artifact.contributors?.map((contributor, index) => <span key={`${contributor.kind}:${contributor.id}`}>{index ? ', ' : ''}{data.members.find(member => member.id === contributor.id)?.name ?? 'Former member'}{contributor.kind === 'agent' ? ' (Agent)' : contributor.kind === 'service' ? ' (Service)' : ''}</span>)}</dd></> : null}</dl><details className="artifact-reader-source"><summary>Read original {artifact.mediaType.includes('json') ? 'JSON' : 'source'}</summary><pre className="deliverable-code"><code>{artifact.body}</code></pre></details></details>
       {downloadError ? <ErrorNotice message={downloadError} /> : null}
-      <div className="form-actions artifact-reader-actions"><button className="button secondary" type="button" onClick={onClose}>Close</button><button className="button primary" type="button" onClick={() => { setDownloadError(''); void onDownload(artifact.id, `${title}-v${revision}${artifactExtension(artifact.mediaType)}`).catch(cause => setDownloadError(errorMessage(cause))); }}><ArrowDownToLine size={15} />Download original</button></div>
+      <div className="form-actions artifact-reader-actions"><button className="button secondary" type="button" onClick={onClose}>Close</button><button className="button primary" type="button" onClick={() => { setDownloadError(''); void onDownload(artifact.id, `${title}-v${revision}${artifactExtension(artifact.mediaType)}`).catch(cause => setDownloadError(errorMessage(cause))); }}><ArrowDownToLine size={15} />{citationOpen ? 'Download deliverable' : 'Download original'}</button></div>
     </> : null}
   </Modal>;
 }

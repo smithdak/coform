@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import type { Actor, ArtifactVersion, WorkItem } from '@coform/contracts';
 import { api, errorMessage, type EngagementData } from './api';
-import { ArtifactContent } from './ArtifactPreview';
+import { ArtifactReadingContent } from './ArtifactPreview';
 import { verifiedArtifact } from './artifact-content';
 import { dateTime, ErrorNotice, Modal } from './components';
 import './artifact-comparison.css';
@@ -43,7 +43,7 @@ export function ArtifactComparison({ work, data, actor, locked, onClose, onSelec
         <label htmlFor={`${prefix}-${index}`}>{index === 0 ? 'First version' : 'Second version'}<select id={`${prefix}-${index}`} value={id} disabled={locked} onChange={event => change(index, event.target.value)}><option value="">Select a version</option>{versions.map(version => <option key={version.id} value={version.id}>Version {version.revision}{version.id === work.artifactVersionId ? ' · Current candidate' : ''} · {dateTime(version.createdAt)}</option>)}</select></label>
         {!selected[index] ? <p role="status">Choose an available version.</p> : query.isPending ? <p role="status">Loading this version…</p> : query.error ? <ErrorNotice message={errorMessage(query.error)} retry={() => { void query.refetch(); }} /> : artifact ? <>
           <p className="comparison-author">{data.members.find(member => member.id === artifact.createdBy.id)?.name ?? 'Former member'} · {artifact.createdBy.kind} · v{artifact.revision}</p>
-          <div className="comparison-content"><ArtifactContent key={artifact.id} artifact={artifact} title={work.title} /></div>
+          <div className="comparison-content"><ArtifactReadingContent key={`${artifact.id}:${artifact.digest}`} artifact={artifact} title={work.title} scope={data.scope} /></div>
           <details className="comparison-identity"><summary>Exact version & review history</summary><p>Artifact <code>{artifact.id}</code></p><p>SHA-256 <code>{artifact.digest}</code></p><p>{data.evidence.filter(evidence => evidence.workItemId === work.id && evidence.artifactVersionId === artifact.id && evidence.artifactDigest === artifact.digest).length} evidence records for these bytes. Only evidence matching the current selected conditions can support acceptance.</p>{(data.decisions ?? []).filter(decision => decision.workItemId === work.id && decision.artifactDigest === artifact.digest).map(decision => <p key={decision.id}>{decision.outcome === 'accepted' ? 'Accepted' : 'Changes requested'} at task revision {decision.workRevision}: {decision.reason}</p>)}</details>
         </> : null}
       </section>;

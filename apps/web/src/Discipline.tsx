@@ -1,5 +1,5 @@
 import { useId, useMemo } from 'react';
-import { DisciplineDeliverableDraftSchema, disciplineMaxLength, disciplineMediaType, disciplineTemplate, documentProfiles, parseDisciplineDeliverable, type DisciplineCitation, type DisciplineDeliverable, type DisciplineReview, type DocumentProfile } from '@coform/contracts';
+import { DisciplineDeliverableDraftSchema, disciplineMaxLength, disciplineMediaType, disciplineTemplate, documentProfiles, parseDisciplineDeliverable, type DisciplineCitation, type DisciplineCitationAddress, type DisciplineDeliverable, type DisciplineReview, type DocumentProfile } from '@coform/contracts';
 import './discipline.css';
 
 export type DisciplineInput = DisciplineCitation & { label: string };
@@ -10,15 +10,15 @@ export function disciplineAuthoringError(body: string, profile?: DocumentProfile
   catch { return 'Complete every required section, classify each claim, and cite supplied sources for observations before publishing.'; }
 }
 
-export function DisciplineContent({ report }: { report: DisciplineDeliverable }) {
+export function DisciplineContent({ report, onCitation }: { report: DisciplineDeliverable; onCitation?: (citation: DisciplineCitation, address: DisciplineCitationAddress) => void }) {
   const definition = documentProfiles[report.profile];
   return <section className="discipline-report" aria-label={`${definition.label}: ${report.title}`}>
     <p className="discipline-profile">{definition.label} · {report.profile}</p><p className="discipline-purpose">{definition.purpose}</p>
     <p className="field-help">This deliverable records observations and proposals. Independent evidence and human acceptance remain separate.</p>
-    {report.sections.map(section => <section key={section.id} aria-label={definition.sections.find(item => item.id === section.id)!.title}>
+    {report.sections.map((section, sectionIndex) => <section key={section.id} aria-label={definition.sections.find(item => item.id === section.id)!.title}>
       <h3>{definition.sections.find(item => item.id === section.id)!.title}</h3>
       {section.claims.map((claim, index) => <div className="discipline-claim" key={index}><span className={`discipline-kind discipline-kind-${claim.kind}`}>{claim.kind === 'unknown' ? 'Evidence missing' : claim.kind === 'observation' ? 'Source-backed observation' : claim.kind === 'assumption' ? 'Assumption' : 'Proposal'}</span><p>{claim.text}</p>
-        {claim.citations.length ? <details><summary>{claim.citations.length} source {claim.citations.length === 1 ? 'citation' : 'citations'}</summary><ul>{claim.citations.map(citation => <li key={`${citation.kind}:${citation.id}:${citation.revision}`}><span>{citation.kind} · {citation.id} · revision {citation.revision}</span><code>{citation.digest}</code></li>)}</ul></details> : null}
+        {claim.citations.length ? <details><summary>{claim.citations.length} source {claim.citations.length === 1 ? 'citation' : 'citations'}</summary><ul>{claim.citations.map((citation, citationIndex) => <li key={`${citation.kind}:${citation.id}:${citation.revision}`}><span>{citation.kind === 'message' ? 'Recorded message' : 'Immutable artifact'} · revision {citation.revision}</span>{onCitation ? <button type="button" className="button secondary" onClick={() => onCitation(citation, { section: sectionIndex, claim: index, citation: citationIndex })}>Open cited source {citationIndex + 1}</button> : null}<details><summary>Source identity</summary><code>{citation.id}</code><code>{citation.digest}</code></details></li>)}</ul></details> : null}
       </div>)}
     </section>)}
     <details className="discipline-rubric"><summary>Independent review criteria</summary><ul>{definition.checks.map(check => <li key={check.id}>{check.label}</li>)}</ul></details>

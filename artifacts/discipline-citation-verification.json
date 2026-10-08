@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "passed": true,
+  "recordedAt": "2026-10-08T00:27:44.019882+00:00",
+  "checks": {
+    "actualPostgreSQL": {
+      "passed": 13,
+      "failed": 0,
+      "files": [
+        "apps/api/tests/discipline-citations.test.ts",
+        "apps/api/tests/disciplines.test.ts"
+      ],
+      "command": "TEST_DATABASE_URL=<disposable-postgresql-url> pnpm --filter @coform/api exec vitest run tests/discipline-citations.test.ts tests/disciplines.test.ts",
+      "notes": "Six new citation authority checks and seven existing discipline checks; unique disposable schema removed."
+    },
+    "readerAndWorkspaceUpdates": {
+      "passed": 43,
+      "failed": 0,
+      "command": "pnpm --filter @coform/web exec vitest run src/DisciplineCitationReader.test.tsx src/Discipline.test.tsx src/ArtifactPreview.test.tsx src/ArtifactComparison.test.tsx src/workspace-updates.test.ts",
+      "notes": "Final footer follow-up includes parent download identity and label plus current-access cache/SSE checks."
+    },
+    "browser": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "durationMs": 7788,
+      "startedAt": "2026-10-08T00:24:34.330Z",
+      "command": "COFORM_ONBOARDING_FIXTURE_PORT=3119 COFORM_ONBOARDING_TEST_DATABASE_URL=<disposable-postgresql-url> PLAYWRIGHT_BROWSERS_PATH=<installed-chromium-directory> pnpm exec playwright test --config playwright.onboarding.config.ts e2e/discipline-citations.spec.ts",
+      "database": "actual-postgresql",
+      "identity": "signed-synthetic-oidc",
+      "source": "injected-github-http-transport",
+      "viewports": [
+        {
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "scopedAxePassed": true,
+      "keyboardNavigationPassed": true,
+      "controlBoundsPassed": true,
+      "actualSourceRevocationPassed": true,
+      "screenshotsVisuallyInspected": true,
+      "rawReportSha256": "66741b9376ef50664fc0e9ef866ee6f199d8a6c809b1101178be0548d876c5e6"
+    }
+  },
+  "sourceSnapshot": {
+    "capturedAt": "2026-10-08T00:27:44.019954+00:00",
+    "repositoryHeadAtCapture": "5c2f22480e2d1e53394cc33da7e2d19b6cb1930d",
+    "boundary": "Selected files hashed after the passing runs. No before-run hash was captured; this is not a retrospective source-stability or complete-runtime certification.",
+    "files": [
+      {
+        "path": "packages/contracts/src/discipline-citations.ts",
+        "sha256": "0ef909f96ac51fbe03eccaae1f303e7d50de6c576eadaf5ccd8df3effdcf9173"
+      },
+      {
+        "path": "packages/contracts/src/index.ts",
+        "sha256": "3a06b40d7ef56f6714bafc8905e7bca97737799aabe24af78368d374b72b27c0"
+      },
+      {
+        "path": "apps/api/src/discipline-citations.ts",
+        "sha256": "4dc39196f76efffb153ff4228ba91358c9ed08223eea5fcd7622be37956542f6"
+      },
+      {
+        "path": "apps/api/tests/discipline-citations.test.ts",
+        "sha256": "ce3b56b8dcaa546fd954057b7e3647f4406743e6d93e9a6087672f164be8071b"
+      },
+      {
+        "path": "apps/api/tests/disciplines.test.ts",
+        "sha256": "17c55229065c2a28b243d1d725c4e909b7303432d1f9f022b474d6192a8660e4"
+      },
+      {
+        "path": "apps/web/src/DisciplineCitationReader.tsx",
+        "sha256": "76515d7366e04f723208ae681ecd7ed1a3950410ff51004cd0a32b3f71ac4711"
+      },
+      {
+        "path": "apps/web/src/DisciplineCitationReader.test.tsx",
+        "sha256": "53f9aad8d38b5e5f8d829dc171a5216731a141946f2d5dc1547534da73f4b72a"
+      },
+      {
+        "path": "apps/web/src/ArtifactPreview.tsx",
+        "sha256": "964cdc10a6ee938e35e37d4a293f1a2072bc612a4d074b1d70c96e5760b10d05"
+      },
+      {
+        "path": "apps/web/src/ArtifactComparison.tsx",
+        "sha256": "38ac74a284c5db3a101a0af520e79e16e89f2e9355f0cbb21c5628fcc13ae52c"
+      },
+      {
+        "path": "apps/web/src/Discipline.tsx",
+        "sha256": "e8165ae0c4e477a19e27a0f93e88aae5cd9840246e3d2f93bdb2e22d06c00df6"
+      },
+      {
+        "path": "apps/web/src/discipline.css",
+        "sha256": "03f9a96df445a864e3e859a808819918effc9234900d907a83f7965a58c138c3"
+      },
+      {
+        "path": "apps/web/src/workspace-updates.ts",
+        "sha256": "6469508b286d957abce56c1914a7a9735bd4282a95911b3b59cf3665d82c53de"
+      },
+      {
+        "path": "apps/web/src/workspace-updates.test.ts",
+        "sha256": "9b7c2bd6ee0f02664380d4b52932107ad293e165253ce822882d180b7cb3af16"
+      },
+      {
+        "path": "e2e/discipline-citations.spec.ts",
+        "sha256": "b9cb4bac84a5f2ca1611cd28892bb5b72d25b2ba971f349d55b7d1686f1d01ce"
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "path": "artifacts/screenshots/discipline-citation-desktop.png",
+      "sha256": "4ee616d3b21145b11029c3c6ee8fc17706e983b94b4a0c7c5ff7f464c154cd48"
+    },
+    {
+      "path": "artifacts/screenshots/discipline-citation-mobile.png",
+      "sha256": "1f153948abe7a5b0200750241152e91c239715475337252b09cff86856680cd8"
+    }
+  ],
+  "limits": [
+    "No live account or paid provider calls.",
+    "No Docker operations or installed-resource changes.",
+    "API historical-message checks use a synthetic dispatched checkpoint, not a model call.",
+    "Source headings are current authorized labels; source bytes and citation identities are historical.",
+    "No professional correctness, stakeholder acceptance or independent human acceptance claim."
+  ],
+  "followUpEvidence": {
+    "artifact": "artifacts/current-read-isolation-verification.json",
+    "change": "Explicit READ COMMITTED transaction after the recorded browser/source snapshot; all6 citation+25 auth PostgreSQL cases and API types pass."
+  }
+}

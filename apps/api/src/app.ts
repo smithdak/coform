@@ -33,6 +33,7 @@ import { DocumentSuggestionApiError, registerDocumentSuggestionRoutes } from './
 import { DependencyPlanApiError, registerDependencyPlanRoutes } from './dependency-plans.js';
 import { createDispatcherStore, DispatcherError, registerDispatcherRoutes } from './dispatcher.js';
 import { WorkspaceManagementError, registerWorkspaceManagementRoutes } from './workspace-management.js';
+import { DisciplineCitationError, registerDisciplineCitations } from './discipline-citations.js';
 import { registerAgentConfiguration } from './agent-configuration.js';
 import { HarnessApiError, registerHarnessApi, type HarnessApiOptions } from './harness-api.js';
 import { DocumentAnchorError } from '@coform/document-sync/anchors';
@@ -588,6 +589,7 @@ export async function createApp(options: AppOptions) {
     if (error instanceof AuthenticationError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof HarnessApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof WorkspaceManagementError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
+    if (error instanceof DisciplineCitationError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof DispatcherError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof CanonicalDocumentError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof DocumentProposalApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
@@ -1463,6 +1465,7 @@ export async function createApp(options: AppOptions) {
   const participation = registerParticipation(app, { database, budgets, documentProvider, channel, membership, entity, command, parse });
   registerDocumentProviderSetup(app, { database, budgets, entity, membership, configured: Boolean(options.documentProvider || options.providersConfigured), session: (sql, context) => assertPublicCommandSession(context, sql) });
   registerEngagementExport(app, { database, entity, channel, membership, readArtifact, assertSession: assertPublicCommandSession });
+  registerDisciplineCitations(app, { database, entity, channel, readArtifact, assertSession: assertPublicCommandSession });
   const reporting = registerReporting(app, { database, entity, channel, membership, command, parse, authorizeWorkSnapshot, authorizeContextSources, readArtifact, recordsFor: requirements.recordsFor });
 
   if (options.webDistDir) {

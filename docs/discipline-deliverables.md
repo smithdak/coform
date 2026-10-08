@@ -31,6 +31,24 @@ Evidence is not customer acceptance. An authorized human must still make the exi
 
 New human publications retain every authorized publication source version, including the original business condition sources and explicit inputs, even when their prose has no explicit citations. Every artifact, evidence and decision read still checks current authority to those retained sources. Changing a task's later condition selection cannot restore access to an earlier private source or a derived artifact. Runtime output retains its captured context. Existing historical human artifacts without this new provenance field remain subject to their pre-existing source graph; no source lineage is invented retroactively.
 
+In **Read deliverable** or either version-comparison pane, expand a claim's source
+citations and choose **Open cited source**. The reader checks current access to
+both the deliverable and source, then displays the exact cited revision and
+verified bytes. A later message edit or document draft does not replace those
+bytes. The heading uses the currently authorized document, task, channel or
+repository label; it does not claim to preserve a historical title. Expand
+**Exact citation & original source** to inspect the full identity and bytes,
+then use **Back to deliverable** to return to the claim. Reading a source never
+accepts the claim or publishes new content.
+
+Retained publication/context provenance must support the citation. Missing,
+changed or corrupted records fail closed; the reader does not infer a source
+from a matching title or substitute a current message. Workspace events,
+periodic checks and **Check source access again** revalidate authority. Cached
+source text and labels are hidden while a new check is pending or access is
+denied. Repository outages remain visible failures; they do not grant access to
+retained private bytes.
+
 ## Reproducible evidence and limits
 
 ```sh
@@ -38,9 +56,31 @@ pnpm --filter @coform/contracts exec vitest run src/disciplines.test.ts
 pnpm --filter @coform/runtime-api test
 pnpm --filter @coform/runner test
 TEST_DATABASE_URL=<disposable-postgresql-url> pnpm --filter @coform/api exec vitest run tests/disciplines.test.ts tests/requirements.test.ts tests/dependency-plans.test.ts --maxWorkers=1 --testTimeout=20000
-pnpm --filter @coform/web exec vitest run src/Discipline.test.tsx src/ArtifactPreview.test.tsx
+TEST_DATABASE_URL=<disposable-postgresql-url> pnpm --filter @coform/api exec vitest run tests/discipline-citations.test.ts
+pnpm --filter @coform/web exec vitest run src/Discipline.test.tsx src/DisciplineCitationReader.test.tsx src/ArtifactPreview.test.tsx src/ArtifactComparison.test.tsx src/workspace-updates.test.ts
 pnpm --filter @coform/web build
 pnpm exec playwright test --config playwright.onboarding.config.ts e2e/disciplines.spec.ts
+pnpm exec playwright test --config playwright.onboarding.config.ts e2e/discipline-citations.spec.ts
 ```
 
 Runtime tests use the real AI SDK with an injected synthetic model and make no paid provider request. PostgreSQL tests exercise all four profiles, independent review, exact context, source revocation after condition reselection and reviewed prerequisite propagation. Desktop/mobile browser journeys use a fresh workspace and two signed test identities to create a task, author and read a classified draft, and record independent rubric evidence. Scoped axe checks cover creation, authoring, reading and review; screenshots are inspected separately. These tests do not establish live provider quality, professional correctness, production usability or stakeholder acceptance. Those remain release verification work.
+
+The additional citation checks passed on 2026-10-08 UTC: six authority tests on
+PGlite and PostgreSQL, all seven existing discipline API regressions on
+PostgreSQL, and 43 reader/workspace-update tests. They cover changed document
+drafts and message edits, immutable source corruption, audience/channel
+revocation, exact parent/source identity, an expired final session, hidden stale
+cached content, and independent event-driven rechecks.
+The [citation verification record](../artifacts/discipline-citation-verification.json)
+records those counts, replay commands and the desktop/mobile citation rehearsal,
+which
+passed 2/2 with no skips in 7.8 seconds using actual disposable PostgreSQL,
+signed synthetic OIDC and injected GitHub HTTP transport. Keyboard navigation,
+scoped axe, control bounds and actual source revocation passed; both screenshots
+were inspected. The verification record SHA-256 is
+`71f829d51143857bf3a576938d61389b634d24c9ff1928ece0909d96d2f40c0a`.
+Its selected source hashes were captured after the passing runs; no before-run
+hash pair was recorded, so it does not claim a measured unchanged source closure.
+The final browser report and screenshots have separate retained hashes.
+No live account, paid provider, Docker operation or human acceptance was used by
+this citation rehearsal.

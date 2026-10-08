@@ -191,6 +191,7 @@ export function registerAuthentication(app: Hono<Environment>, deps: {
     return context.json(result, 201);
   });
   app.get('/api/engagements/:id/invitations', async context => database.transaction(async sql => {
+    await sql.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED, READ ONLY');
     await sql.query("SET LOCAL statement_timeout = '10s'");
     // Writers (including invitation acceptance) take the exclusive engagement
     // lock. This read never acquires authLock, so it cannot invert that order.

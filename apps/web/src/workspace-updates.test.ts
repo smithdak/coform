@@ -100,9 +100,9 @@ describe('workspace snapshot and live event coordination', () => {
     expect(f.client.getQueryData<Snapshot>(f.key)?.items).toEqual(['created record']); expect(f.aborts).toBe(0);
   });
 
-  it('keeps detail trailing refreshes independent from explicit mutation completion', async () => {
+  it.each(['artifact', 'discipline-citation'])('keeps %s trailing refreshes independent from explicit mutation completion', async prefix => {
     const f = fixture();
-    const artifactKey: QueryKey = ['artifact', 'accepted-input'];
+    const artifactKey: QueryKey = [prefix, 'accepted-input'];
     f.client.setQueryData(artifactKey, 'initial');
     const artifactRequests: ReturnType<typeof deferred<string>>[] = [];
     const artifact = new QueryObserver(f.client, { queryKey: artifactKey, queryFn: () => { const request = deferred<string>(); artifactRequests.push(request); return request.promise; } });
