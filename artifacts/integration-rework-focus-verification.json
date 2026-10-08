@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "recordedAt": "2026-10-08T20:03:37.453264+00:00",
+  "status": "passed",
+  "ciFailure": {
+    "runId": 37834541351,
+    "jobId": 113508100059,
+    "artifact": "browser-failure-report",
+    "path": "/tmp/coform-ci-eab-browser-failure"
+  },
+  "cause": "Opening the form deferred reason-field focus to requestAnimationFrame; a later frame could steal objective focus between selection and inserted text. The pre-submit CI screenshot shows the original objective already retained.",
+  "fix": "Focus exactly one first editable field during React form mounting, with no deferred opening focus callback.",
+  "causalBefore": {
+    "startTime": "2026-10-08T20:01:19.531Z",
+    "duration": 36658.004,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  },
+  "sameRegressionAfter": {
+    "startTime": "2026-10-08T20:02:32.315Z",
+    "duration": 5153.346,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "unitTests": {
+    "command": "pnpm --filter @coform/web exec vitest run src/RepositoryBaseReview.test.tsx",
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 499
+  },
+  "build": {
+    "command": "pnpm --filter @coform/web build",
+    "exitCode": 0,
+    "includesWebTypecheck": true
+  },
+  "diffCheck": 0,
+  "independentReview": "onboarding_verification accepted focus semantics and causal held-frame regression",
+  "fixture": {
+    "kind": "isolated client-work fixture with mocked delivery presentation responses",
+    "apiPort": 3125,
+    "realtimePort": 3126,
+    "productionEffects": "none",
+    "standardPortAttempt": "3002 occupied; fixture startup refused before tests; existing process untouched"
+  },
+  "limits": [
+    "Focused two-viewport browser presentation regression; not actual Git integration or full release browser acceptance.",
+    "Existing scoped axe and reflow checks ran; no whole-product accessibility claim.",
+    "File hashes below are recorded after checks, not a retrospectively claimed whole-source before/after freeze."
+  ],
+  "files": [
+    {
+      "path": "apps/web/src/RepositoryBaseReview.tsx",
+      "bytes": 6675,
+      "sha256": "d0ea653fd82a3cfa4dbf449fa882240f5d400ebcb9c1a3dc454ff563def3cb74"
+    },
+    {
+      "path": "e2e/integration-queue.spec.ts",
+      "bytes": 11268,
+      "sha256": "dec9a2bb3ca537e970650b5457d166e0e213afbeb67454cdfbc820c26542eae8"
+    },
+    {
+      "path": "/tmp/coform-rework-before-browser.json",
+      "bytes": 15925,
+      "sha256": "d37d8b83eeca9bc896e8a666b456d4e8227df95e6f892e0c0a11bb4180b4bc62"
+    },
+    {
+      "path": "/tmp/coform-rework-before-browser.log",
+      "bytes": 7204,
+      "sha256": "bb54bf4211919614de53125069107daad2f778e8a8d89efb9dba2888a2dcc87e"
+    },
+    {
+      "path": "/tmp/coform-rework-after-browser.json",
+      "bytes": 4000,
+      "sha256": "49cf27332741b2394729022d9ce88d789e39e6cffe9c192b63ba0b4e5a4f22f0"
+    },
+    {
+      "path": "/tmp/coform-rework-after-browser.log",
+      "bytes": 652,
+      "sha256": "a6dfdb495aec9df845921b819d5cacb48079eb4dee7e20886b735456f2e25198"
+    },
+    {
+      "path": "/tmp/coform-rework-after-build.log",
+      "bytes": 2656,
+      "sha256": "ceb56ecc76c2cc4ddd7632f59a0458fde0eb10c1b5b2c5797383937eb30b5031"
+    },
+    {
+      "path": "artifacts/screenshots/integration-rework-1440.png",
+      "bytes": 160513,
+      "sha256": "82f67afff204d0a69b6139e41cabe7bd29abb8e9b4be119342b127912b5fddfa"
+    },
+    {
+      "path": "artifacts/screenshots/integration-rework-390.png",
+      "bytes": 72453,
+      "sha256": "6621384a8b3dbe712367a1825579aefb727bf9793fbe3683d0a6dbd2bf37c162"
+    }
+  ]
+}

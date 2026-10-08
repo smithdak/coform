@@ -22,9 +22,19 @@
     "allFiveJobTimeoutMinutes": 20,
     "allOtherStepsRetained": true
   },
-  "replacementCi": "pending",
+  "replacementCi": {
+    "url": "https://github.com/smithdak/coform/actions/runs/37834541351",
+    "commit": "eabdb722ec06338eef0eb3c880abdf79f858aab7",
+    "recoveryPassed": true,
+    "recoverySeconds": 873,
+    "timeoutMinutes": 20,
+    "integration": "Failed earlier in test:postgres on one whole-protocol15s test timeout; later delivery-effects step not evaluated.",
+    "check": "passed",
+    "packaging": "passed",
+    "browser": "failed; separately diagnosed rework focus race"
+  },
   "limitations": [
-    "Scheduling correction is separately verified; this record does not claim an old cancelled step passed.",
-    "New job distribution is not timed until replacement CI finishes."
+    "The formerly cancelled delivery-effects step still requires a complete successful integration job.",
+    "Recovery and moved provider-setup pass within the unchanged20-minute job limit; overall replacement CI remains failed."
   ]
 }

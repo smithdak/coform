@@ -147,7 +147,7 @@ test('retains one reviewed prerequisite receipt from engineering through build a
   expect(release.authorization?.prerequisiteBinding).toEqual(reference);
   expect(await listEntities(database, 'prerequisite-binding')).toHaveLength(1);
   expect((await getEntity<WorkItem>(database, 'work', source.work.id))!.customerAcceptance).toBe('pending');
-}, 15_000); // Public setup plus the complete engineering/build/integration/release protocol.
+}, 30_000); // Public setup plus four service stages; this bounds the whole protocol, not one request.
 
 test('direct build admission captures an explicitly reviewed prerequisite and revoked access prevents charging its claim', async () => {
   const prepared = await plannedEngineering('document');
@@ -245,7 +245,7 @@ test.each(['integration', 'staging'] as const)('recorded %s dispatch still requi
   expect((await getEntity<DeliveryJob>(database, 'delivery-job', job.id))!.status).toBe('dispatched');
   expect(await listEntities<Budget>(database, 'execution-budget')).toEqual(before);
   expect((await getEntity<BudgetReservation>(database, 'budget-reservation', job.budgetReservationId!))!.status).toBe('dispatched');
-}, 15_000); // Establish real human acceptance and every preceding service stage before revocation.
+}, 30_000); // Includes human acceptance and all preceding stages before testing the effect-time refusal.
 
 test('preserves engineering attribution and patch audience through independent verification', async () => {
   const { source, job: queued } = await queuedBuild(); const job = await claim(queued); const payload = verifiedPayload(job);

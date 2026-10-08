@@ -60,9 +60,26 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
     await page.screenshot({ path: `artifacts/screenshots/integration-queue-${viewport.width}.png`, fullPage: true });
     const withdrawal = waiting.getByRole('button', { name: 'Withdraw before execution', exact: true }); await withdrawal.focus(); await page.keyboard.press('Enter');
     await expect(waiting).toContainText('Cancelled'); expect(writes).toEqual([{ expectedRevision: 1, reason: 'Rework the candidate after reviewing the advanced branch.' }]);
+    // Hold the next app animation frame so a slow frame can arrive after the
+    // user has selected the objective. Opening a form must not later steal
+    // that focus and send the edit into the reason field instead.
+    await page.evaluate(() => {
+      const originalFrame = window.requestAnimationFrame.bind(window);
+      const frames: FrameRequestCallback[] = [];
+      window.requestAnimationFrame = callback => { frames.push(callback); return frames.length; };
+      (window as unknown as { releaseReviewFrames: () => void }).releaseReviewFrames = () => {
+        window.requestAnimationFrame = originalFrame;
+        for (const callback of frames) callback(performance.now());
+      };
+    });
     await failed.getByRole('button', { name: 'Review conflict rework', exact: true }).click();
-    await failed.getByRole('textbox', { name: 'Updated engineering objective' }).fill('Keep the integrated issue workflow and resolve the conflicting priority changes.');
+    const objective = failed.getByRole('textbox', { name: 'Updated engineering objective' });
+    await objective.focus();
+    await page.evaluate(() => (window as unknown as { releaseReviewFrames: () => void }).releaseReviewFrames());
+    await expect(objective).toBeFocused();
+    await objective.fill('Keep the integrated issue workflow and resolve the conflicting priority changes.');
     await failed.getByRole('textbox', { name: 'Reason for this base review' }).fill('Reviewed both candidates and the adopted development base.');
+    await expect(objective).toHaveValue('Keep the integrated issue workflow and resolve the conflicting priority changes.');
     expect(await failed.locator('.repository-base-review').evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
     expect(await failed.locator('.repository-base-review .form-actions button').evaluateAll(buttons => buttons.every(button => { const bounds = button.getBoundingClientRect(); return bounds.left >= 0 && bounds.right <= window.innerWidth; }))).toBe(true);
     await page.screenshot({ path: `artifacts/screenshots/integration-rework-${viewport.width}.png`, fullPage: true });

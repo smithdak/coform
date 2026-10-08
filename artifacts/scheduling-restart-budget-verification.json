@@ -260,14 +260,63 @@
   "limitations": [
     "Synthetic fixture capacity profile, not a production fairness SLA or release-host capacity certification.",
     "No live provider, external GitHub, identity tenant or actual billing.",
-    "Selected22 file hashes, not a full transitive source closure; the recorded test-only post-run change is explicit.",
-    "New CI replacement remains to run; this record does not claim the old failed job passed."
+    "Selected22 file hashes, not a full transitive source closure; the recorded test-only post-run change is explicit."
   ],
   "independentReview": {
     "agent": "real_engineering",
     "accepted": true,
     "selectedCompletedOverlapMs": 81,
     "sourceAudit": "21/22 current hashes match; reversing only the disclosed test assertion type fix reproduces the remaining measured hash.",
-    "boundaryEvidence": "The new local pair entered within10s. The30s accepted/40s refused branch is demonstrated by deterministic helper clocks; affected CI fault ordering still requires replacement CI."
+    "boundaryEvidence": "The local and replacement CI pair both entered within10s. The30s accepted/40s refused boundary is demonstrated by fixed helper clocks; no long-delay CI timing claim."
+  },
+  "replacementCi": {
+    "url": "https://github.com/smithdak/coform/actions/runs/37834541351/job/113508099920",
+    "commit": "eabdb722ec06338eef0eb3c880abdf79f858aab7",
+    "passed": true,
+    "rawReport": "/tmp/coform-ci-eabdb72-scheduling/scheduling-current-ci-report.json",
+    "sha256": "19795e9632cd48737c89a734d5aa59e94a0a2ea0ff38af6bed42905c40213d26",
+    "durationMs": 75215,
+    "checks": {
+      "initialOrderPreserved": true,
+      "everyChildConsidered": true,
+      "initialConsiderationBounded": true,
+      "everyEligibleChildCompleted": true,
+      "eligibleCompletionBounded": true,
+      "sourceRecoveryBounded": true,
+      "unrelatedProgressDuringOutage": true,
+      "sourceCallsWaitedForRecovery": true,
+      "noDuplicateInvocation": true,
+      "interruptedInvocationRetained": true,
+      "committedResultResumed": true,
+      "duplicateDispatchIdempotent": true,
+      "globalCapsHeld": true,
+      "parentCapsHeld": true,
+      "simultaneousHealthyInvocations": true,
+      "selectedCompletedInvocationsOverlap": true,
+      "supersededObservationsRetainedCurrentIntent": true,
+      "noUnexpectedResponses": true,
+      "totalDurationBounded": true,
+      "everyEligibleChildInvokedOnce": true,
+      "unknownMoneyBlockedFurtherInvocation": true,
+      "sourcesUnchanged": true
+    },
+    "environment": {
+      "node": "v24.20.0",
+      "platform": "linux",
+      "architecture": "x64",
+      "availableParallelism": 2,
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "memoryBytes": 8322932736,
+      "postgres": "PostgreSQL 18.3 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit"
+    },
+    "sourceHashesMatchedToCommit": 22,
+    "completedOverlapMs": 242,
+    "rendezvousElapsedMs": 982,
+    "accountingTransitions": 125,
+    "cleanup": {
+      "passed": true,
+      "errors": []
+    },
+    "limits": "Synthetic workload; CI cleanup is script-reported. This pair entered within the old10s interval; long restart timing remains deterministic helper coverage. Overall CI failed on unrelated integration timeout and browser focus regression."
   }
 }

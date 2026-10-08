@@ -765,11 +765,22 @@
           "title": "Account for deliberate runner restarts in the synthetic overlap deadline",
           "status": "completed",
           "owner": "root",
-          "progress": "A documented40-second fixture gate includes10 seconds coordination and two existing15-second readiness windows. All22 local checks pass in74.275 seconds, all11 focused cases and strict helper types pass, and independent review/cleanup observation pass. All other latency and accounting limits remain unchanged.",
+          "progress": "A documented40-second fixture gate includes10 seconds coordination and two existing15-second readiness windows. All22 local checks pass in74.275 seconds, all11 focused cases and strict helper types pass, and independent review/cleanup observation pass. All other latency and accounting limits remain unchanged. Replacement Node24.20.0 CI also passes22/22 in75.215 seconds with exact22 source hashes matched to its commit; recovery job passes in14m33s.",
           "evidence": [
             "artifacts/scheduling-restart-budget-verification.json"
           ],
-          "limits": "The original7d7dc44 CI10-second failure remains failed and did not evaluate final checks. New local overlap completed within10 seconds; the revised timing branch has deterministic helper coverage. Replacement CI is pending; no production SLA or live-provider capacity claim."
+          "limits": "Original failed CI evidence remains retained. Both local and replacement CI selected pairs entered within10s; longer delay boundary has fixed-clock coverage. Synthetic scheduling does not establish live-provider or deployment capacity."
+        },
+        {
+          "id": "M6.9",
+          "title": "Preserve conflict rework edits when form-opening focus is delayed",
+          "status": "completed",
+          "owner": "installation_recovery",
+          "progress": "The same deterministic delayed-frame regression fails both viewport cases before the fix and passes both afterward. Form mount focuses the first editable field without later stealing focus. Existing component checks, web build/types and scoped browser accessibility/reflow pass.",
+          "evidence": [
+            "artifacts/integration-rework-focus-verification.json"
+          ],
+          "limits": "Mocked delivery presentation browser profile; actual integration and independent release acceptance remain separate. Integrated replacement CI pending."
         }
       ]
     },

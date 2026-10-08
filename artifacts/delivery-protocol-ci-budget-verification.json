@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "recordedAt": "2026-10-08T20:04:24.259046+00:00",
+  "kind": "whole-delivery-protocol-test-budget",
+  "failedCi": {
+    "url": "https://github.com/smithdak/coform/actions/runs/37834541351/job/113508099992",
+    "commit": "eabdb722ec06338eef0eb3c880abdf79f858aab7",
+    "passed": false,
+    "passedCases": 416,
+    "failedCases": 1,
+    "error": "Recorded staging dispatch protocol exceeded15000ms (observed15069ms); adjacent full protocol passed14880ms.",
+    "logSha256": "9ab8f646c1a1d6d7d7fc1e38c5811fab4dedde98438651993404b95a8f06490d"
+  },
+  "change": "Only the two existing explicit whole-protocol test budgets increase from15s to30s. They establish human acceptance, engineering publication, build, Git integration and staging before final assertions. Generic API test15s, all assertions, production execution and performance bounds remain unchanged.",
+  "baseline": {
+    "passed": 3,
+    "filtered": 24,
+    "durationSeconds": 37.32,
+    "log": "/tmp/coform-ci-delivery-before.log",
+    "sha256": "7c7d3c74535017dc29bd5663fc5b13aae2e2fb5729e4cd41117f62b50a484680",
+    "interpretation": "Unchanged cases pass locally close to the old limit; no domain assertion failure reproduced."
+  },
+  "verification": {
+    "passed": 27,
+    "failed": 0,
+    "skipped": 0,
+    "database": "isolated PostgreSQL",
+    "node": "22.23.2",
+    "durationSeconds": 140.37,
+    "fullProtocolMs": 12662,
+    "integrationRefusalMs": 9677,
+    "stagingRefusalMs": 13993,
+    "log": "/tmp/coform-ci-delivery-after.log",
+    "sha256": "bd051cf720fc78d8ac39bbb852cba4d51c0866bf3e97b8793086b96911f20ab7",
+    "reviewedFileSha256": "3a96b6d1e2ec3946cce86a65ac75159469ff9c54541bb7dbf06b6dab5810a1bc"
+  },
+  "limitations": [
+    "Synthetic service/identity protocol; actual Docker/Git/provider evidence remains separate.",
+    "CI replacement with this change is pending. No product performance improvement or new latency guarantee is claimed."
+  ]
+}
