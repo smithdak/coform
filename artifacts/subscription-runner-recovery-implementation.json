@@ -1,0 +1,416 @@
+{
+  "version": 1,
+  "startedAt": "2026-10-08T19:23:11.823246+00:00",
+  "finishedAt": "2026-10-08T19:23:25.113814+00:00",
+  "baselineCommit": "740cad6d3466288ec0189c290cd34782ca765829",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "--test",
+    "scripts/recovery/activation-configuration.test.ts",
+    "scripts/recovery/activation-inventory.test.ts",
+    "scripts/recovery/inventory-subscription.test.ts",
+    "scripts/recovery/inventory-successor-bounds.test.ts",
+    "scripts/recovery/subscription-recovery.test.ts",
+    "scripts/recovery/subscription.test.ts"
+  ],
+  "exitCode": 0,
+  "counts": {
+    "tests": 31,
+    "pass": 31,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "tapDurationMs": 13244.86262,
+  "wallDurationMs": 14125.934,
+  "log": {
+    "path": "/tmp/coform-subscription-runner-focused-final.tap",
+    "sha256": "272532dd8de81e3074a22a48ab745ef282513273ed137a0838c787bab20eecd1",
+    "bytes": 8384
+  },
+  "sources": {
+    "scope": "Explicit selected implementation, tests and supporting auth/setup/lifecycle files; not the complete transitive import closure.",
+    "count": 51,
+    "unchanged": true,
+    "changed": [],
+    "baselineCommitDifferences": [
+      "package.json",
+      "scripts/recovery/activation-configuration.ts",
+      "scripts/recovery/activation-inventory.ts",
+      "scripts/recovery/activation-plan.ts",
+      "scripts/recovery/activation.ts",
+      "scripts/recovery/archive.ts",
+      "scripts/recovery/inventory-successor-profile.ts",
+      "scripts/recovery/inventory-successor.ts",
+      "scripts/recovery/inventory.ts",
+      "scripts/recovery/postgres.ts",
+      "scripts/recovery/subscription-activation.ts",
+      "scripts/recovery/subscription-recovery-cli.ts",
+      "scripts/recovery/subscription-recovery.test.ts",
+      "scripts/recovery/subscription-recovery.ts",
+      "scripts/recovery/subscription.test.ts",
+      "scripts/recovery/subscription.ts",
+      "scripts/release/activation-container.ts"
+    ],
+    "manifest": [
+      {
+        "path": "package.json",
+        "bytes": 9473,
+        "sha256": "e5c8339e5c7626f3c3c5d89ff141e07a126b84abc05c4cb408fa0117d7c125e8"
+      },
+      {
+        "path": "packages/contracts/src/subscription.ts",
+        "bytes": 4270,
+        "sha256": "d43c3c46c2884cc69fa22cc31e024dc02b699c57f9e930af0aa95813e5ecdfa7"
+      },
+      {
+        "path": "packages/installation/src/index.ts",
+        "bytes": 16377,
+        "sha256": "03427a902dde7c85e9e3a3904a0d706783ffb343de8b0289dda60ac47f4ad9b1"
+      },
+      {
+        "path": "packages/subscription-auth/src/index.ts",
+        "bytes": 16189,
+        "sha256": "bead1c75aed6aafb25f51163792d7669fbd7d331b36fd8f9a77a7a0261f2f478"
+      },
+      {
+        "path": "packages/subscription-auth/src/interrupted.ts",
+        "bytes": 7724,
+        "sha256": "91fdad3ef020dd07b2fe4414cbaa62a397bdaddb9fe97a32bd2708413e49fc71"
+      },
+      {
+        "path": "packages/subscription-auth/src/loopback.ts",
+        "bytes": 3873,
+        "sha256": "3a2d5b2ed0306c31b5f55b08d5f791eca0e52f3a45c16418eaa4830d73007497"
+      },
+      {
+        "path": "packages/subscription-auth/src/oauth.ts",
+        "bytes": 7253,
+        "sha256": "42b9222197cd6b136f5252561de2466b78dd72473012ffc166964cdfbcd09154"
+      },
+      {
+        "path": "packages/subscription-auth/src/records.ts",
+        "bytes": 2040,
+        "sha256": "cd6f00a8b219096addaf88c28824d35bb2f3cd8f04a9070b3aeba28412102baf"
+      },
+      {
+        "path": "packages/subscription-auth/src/recovery.ts",
+        "bytes": 24419,
+        "sha256": "7cfeb7de6ffe7defd0f304513e75ad66b6ddd0cd5416d38845a4689bf463fc06"
+      },
+      {
+        "path": "packages/subscription-auth/src/store.ts",
+        "bytes": 6993,
+        "sha256": "ce8d28d85d2704fba366764ff87248280df5440f7b3081221a5b3afe820ed5d1"
+      },
+      {
+        "path": "packages/subscription-auth/src/transfer.ts",
+        "bytes": 7735,
+        "sha256": "27f7d7932dde751b15341f7aae4ba6561bcb4bf00eba41754751055a4d3b117a"
+      },
+      {
+        "path": "packages/subscription-auth/src/types.ts",
+        "bytes": 3467,
+        "sha256": "bfd9b396dd5005096cd21da334c0a8de91166034bb75583dc55bcaa3dc7bc09c"
+      },
+      {
+        "path": "packages/subscription-worker/src/index.test.ts",
+        "bytes": 2115,
+        "sha256": "728b871aa2ed1c8e88addba1318fef04c5cce06b2d037329858a7dfc92a9cdea"
+      },
+      {
+        "path": "packages/subscription-worker/src/index.ts",
+        "bytes": 5777,
+        "sha256": "e6d99426cc8299de5b11020f84fb04fd0aa6e435dc28ea486c1ecd52f65c9ee1"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "bytes": 209506,
+        "sha256": "2c8efecda4e63c60ceed97bc75f72cdb2647d72471bb131eaefb447dc27b69d0"
+      },
+      {
+        "path": "pnpm-workspace.yaml",
+        "bytes": 2082,
+        "sha256": "e876762a945faf7b8c8a55eae08d3c74e14be2a30d3c3ec2d4844cdb8d92f0f6"
+      },
+      {
+        "path": "scripts/recovery/activation-configuration.test.ts",
+        "bytes": 26211,
+        "sha256": "0fc54e06f8748a5644236fbfa7c2bb47e2679f758d82bd161ba8d79bf9f3515c"
+      },
+      {
+        "path": "scripts/recovery/activation-configuration.ts",
+        "bytes": 32875,
+        "sha256": "233c6b07faa550087f83b9dbd88a071a96ed737ec361c187ef8e2388db4cf53e"
+      },
+      {
+        "path": "scripts/recovery/activation-inventory.test.ts",
+        "bytes": 5121,
+        "sha256": "7711f07234909670e62e06ff4f0148a3d660bee83221f5084535b9b5bbe364bc"
+      },
+      {
+        "path": "scripts/recovery/activation-inventory.ts",
+        "bytes": 5527,
+        "sha256": "cc86caffca5b995795e93cb7d72e25f8b070a633f2bcb7c438118b12d362b87a"
+      },
+      {
+        "path": "scripts/recovery/activation-plan.ts",
+        "bytes": 19237,
+        "sha256": "9b7c6e511d4300d03613f771410edba3c85a517fc621778295ff9b75c5e5d5ef"
+      },
+      {
+        "path": "scripts/recovery/activation-service.ts",
+        "bytes": 6046,
+        "sha256": "af20cd721cb09dc99c32cb47cd6493c05d26c7f3ab0feed8a6e44ee1dcaac629"
+      },
+      {
+        "path": "scripts/recovery/activation-state.ts",
+        "bytes": 36707,
+        "sha256": "f276020672c5432ac73216634766d5531efcf1560e7b249a7e295759e0356b89"
+      },
+      {
+        "path": "scripts/recovery/activation-subscription.test.ts",
+        "bytes": 16009,
+        "sha256": "5665f8bc7be6e74bbde7cda2a88ca9a9d66c7f8c78e7794bf0e78141adef85d2"
+      },
+      {
+        "path": "scripts/recovery/activation.ts",
+        "bytes": 20835,
+        "sha256": "4398cd613de7045b3d85049fd4f643d5ea2074ba6a642757c5eb8a1fa1d3ed82"
+      },
+      {
+        "path": "scripts/recovery/archive.ts",
+        "bytes": 36754,
+        "sha256": "2c0166cafff5b3f8e02463f562e92a15180816548a4ee1ffc67607f6ace169fe"
+      },
+      {
+        "path": "scripts/recovery/fixtures.ts",
+        "bytes": 5213,
+        "sha256": "4984af1b221676d59dffbd572b39c48def2f762de88990e46cfaa87c0f71ec15"
+      },
+      {
+        "path": "scripts/recovery/inventory-fixture.ts",
+        "bytes": 8550,
+        "sha256": "279db1b3a8a796e89c311abb104a1d9b8a14c79a5fe0a66b329dcc898a1b4fd0"
+      },
+      {
+        "path": "scripts/recovery/inventory-profile.ts",
+        "bytes": 27475,
+        "sha256": "ae845daa47c78f81417219bad2e152e6a0332fafee5f6b0a12de833e264a6471"
+      },
+      {
+        "path": "scripts/recovery/inventory-subscription.test.ts",
+        "bytes": 13443,
+        "sha256": "1d7fdb87e114ef5a8086762fa01cd702f41f4f0421cedaaa531500060e3cb065"
+      },
+      {
+        "path": "scripts/recovery/inventory-successor-bounds.test.ts",
+        "bytes": 7032,
+        "sha256": "bae1065aaed202e2816275fa84b9113d87cdfa12e44bb111f767ca72b004d617"
+      },
+      {
+        "path": "scripts/recovery/inventory-successor-profile.ts",
+        "bytes": 21684,
+        "sha256": "25bf05a57698749482ec17c7ce399db3512c2228d7a66772e8859943a00e5085"
+      },
+      {
+        "path": "scripts/recovery/inventory-successor.ts",
+        "bytes": 16688,
+        "sha256": "8d8b87701879862b1f947fa9ac3a652b2fc8faf262f99b63f698c271664b790b"
+      },
+      {
+        "path": "scripts/recovery/inventory.ts",
+        "bytes": 15407,
+        "sha256": "e1df9bd24daba116702af17fd07d16ce2d9abe8bce7db5dfef99fe9f258a7664"
+      },
+      {
+        "path": "scripts/recovery/postgres.ts",
+        "bytes": 11561,
+        "sha256": "b8d13ad64c7a2a3b5b400b36ab059ea604bf60a1e1d46009f1570aa231f9d477"
+      },
+      {
+        "path": "scripts/recovery/subscription-activation.ts",
+        "bytes": 10306,
+        "sha256": "706c8123dab2c3ad7762bc5a96b9f7132e465a1a7496b4a089dcda62139836f9"
+      },
+      {
+        "path": "scripts/recovery/subscription-recovery-cli.ts",
+        "bytes": 4190,
+        "sha256": "5e31e4679fe9ca69982344c4cf1b60d0135725d8406ed5b3abe9ccf3ce259b7f"
+      },
+      {
+        "path": "scripts/recovery/subscription-recovery.test.ts",
+        "bytes": 16765,
+        "sha256": "e648c70bbf8c156f213d55fc435e755789cd1aeaa19c8b0be85d44574ddb85d0"
+      },
+      {
+        "path": "scripts/recovery/subscription-recovery.ts",
+        "bytes": 25549,
+        "sha256": "a1a26e251afac994d87ac3a9fdfd6e19d865c20ce67a2d40417ccb0d71a8edfa"
+      },
+      {
+        "path": "scripts/recovery/subscription.test.ts",
+        "bytes": 9409,
+        "sha256": "2f73083bc1aeb052185b4056a83ab298b401ccfed5111adb65b64fdbc97e4460"
+      },
+      {
+        "path": "scripts/recovery/subscription.ts",
+        "bytes": 9149,
+        "sha256": "c165ba7bdf176247e048475aa669567dce28762dd8de9e1f3298100e756149d5"
+      },
+      {
+        "path": "scripts/release/activation-container.ts",
+        "bytes": 49368,
+        "sha256": "554e6a9e535ccb1640356903cfd011be5e0a12c7bb357b62037aa6af78ecfb4f"
+      },
+      {
+        "path": "scripts/release/common.ts",
+        "bytes": 5796,
+        "sha256": "8f3d72cf263ac08e4d099adbcf90b056f3d3011c2132a8f9ba175bc05dd6d7b4"
+      },
+      {
+        "path": "scripts/subscription-setup/cli.test.ts",
+        "bytes": 17348,
+        "sha256": "e611b78ee388ae5cddb919eab39f645f6cae90365e7506d24abb2e949a4dab8d"
+      },
+      {
+        "path": "scripts/subscription-setup/cli.ts",
+        "bytes": 11482,
+        "sha256": "24cf2b9c9ef4f5dc7987e74efea14c2887dfda949c93df213792b04fb36120b0"
+      },
+      {
+        "path": "scripts/subscription-setup/prepare.ts",
+        "bytes": 7065,
+        "sha256": "9faba25764e564bf272809628b5250ec8f533044f3d7d1e2ffc414edee0960c4"
+      },
+      {
+        "path": "scripts/subscription-setup/start-engineering.ts",
+        "bytes": 5806,
+        "sha256": "9d5871f8ff017e33f1d61cd9cd2296a73c76bb1252ad525fe1f4bf3aca7377bd"
+      },
+      {
+        "path": "scripts/tsconfig.recovery.json",
+        "bytes": 120,
+        "sha256": "54a3721d3cac181889fd91b54e36fd76c25c173751f8380093dafb3093c147a6"
+      },
+      {
+        "path": "scripts/tsconfig.release.json",
+        "bytes": 173,
+        "sha256": "cd486803f934a80d36403d6b5a8712c4dea9a16152f817ce1ba85f90332c2187"
+      },
+      {
+        "path": "scripts/verification/subscription-fixture-auth.ts",
+        "bytes": 3888,
+        "sha256": "586b38ac02c5e9dabeef0c3393bb636c00c0cffbe8a5e4d9727bf6d3a7b9507c"
+      },
+      {
+        "path": "tsconfig.base.json",
+        "bytes": 520,
+        "sha256": "51a9688e3deeb4248c5dd04724ef5a087ceaeaf3a64e3d0df000374f430624c0"
+      }
+    ]
+  },
+  "kind": "subscription-runner-recovery-focused-verification",
+  "recordedAt": "2026-10-08T19:24:24.434086+00:00",
+  "status": "passed-focused-only",
+  "profile": "stopped available original; registration-only archive; fresh owner runner selection",
+  "testNames": [
+    "compiles current security and credentials with remapped storage, distinct authorities and no publication",
+    "recovery compiles scoped declaration unchanged and keeps its provider credential exclusively on the runner",
+    "reads current and archived authority from an explicit standalone environment root",
+    "remaps declared container mounts without changing repository or worker identity",
+    "rejects ambiguous host-root and runtime-mount interpretation before either service compiler or dispatcher reads",
+    "rejects seed tokens, missing identity, conflicting service selections and unrecognized durable paths",
+    "supports a fresh private team without optional workers and keeps absent authorities absent",
+    "rejects post-capture physical drift, metadata rebindings, omitted workers and private-file violations",
+    "refuses native session and partial creation paths in either current or staged harness without changing bytes",
+    "engineering provider credentials must come from its explicit current service selection",
+    "cancelled or expired compilation stops before publication and before producing a credential plan",
+    "activation verifies every staged byte and private mode before allowing any mutation",
+    "caller cancellation and overall deadline interrupt the read-only inventory passes",
+    "activation retry inventory omits only declared Temporal contents and still pins its directory and every other byte",
+    "effective subscription inventory archives only current registration metadata, never rotating credentials",
+    "subscription capture rejects unrelated roles, nonexact credential binds and credential file roots",
+    "metadata omission, root overlap and authority changes during dump cannot certify an archive",
+    "excluded credential root is still inspected for live writers and activation remains explicitly unavailable",
+    "observed optional engineering supervisor shares exactly the selected private subscription store",
+    "observed host source files share the generation count, byte, identity and time limits",
+    "20,000 authority records remain admissible while record 20,001 and lower caller limits refuse",
+    "retained manifest enforces current caller record limits before source reads or infrastructure inspection",
+    "host observations cannot exceed the absolute 100MB read budget even with a larger capture budget",
+    "reviewed prelude retries lost effects, leaves source generation active and requires actual target sign-in",
+    "wrong acceptance, changed source accounting or changed artifact bytes refuse before retirement",
+    "exact partial retirement intent resumes, while target physical replacement cannot supply recovery context",
+    "subscription inventory captures registration metadata only and rechecks current authority",
+    "excluded subscription credentials cannot be inside any archive root or contain a captured root",
+    "effective subscription selections require one exact store and agreed connection authority",
+    "only the exact completed retirement can inspect a fenced source and deadlines cannot publish metadata",
+    "pending retirement inspection requires the retained exact operation and never permits ordinary capture"
+  ],
+  "typechecks": {
+    "runs": [
+      {
+        "command": [
+          "pnpm",
+          "exec",
+          "tsc",
+          "--noEmit",
+          "-p",
+          "scripts/tsconfig.recovery.json"
+        ],
+        "exitCode": 0,
+        "durationMs": 1767.983,
+        "log": {
+          "path": "/tmp/coform-subscription-runner-recovery-types.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      },
+      {
+        "command": [
+          "pnpm",
+          "exec",
+          "tsc",
+          "--noEmit",
+          "-p",
+          "scripts/tsconfig.release.json"
+        ],
+        "exitCode": 0,
+        "durationMs": 2068.272,
+        "log": {
+          "path": "/tmp/coform-subscription-runner-release-types.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      }
+    ],
+    "selectedSourcesUnchanged": true
+  },
+  "environment": {
+    "platform": "Linux",
+    "node": "v22.23.2",
+    "effects": "Disposable filesystem/private-lock/subprocess fixtures; synthetic signed OAuth; no Docker, live account, model request or installed data changes."
+  },
+  "checks": [
+    "Exact archive, source metadata, pristine restored bytes and source database snapshot are pinned before credential retirement.",
+    "Wrong acceptance, stale source accounting, conflicting retained phase records and staged-byte drift refuse before retirement effects.",
+    "Interrupted retirement/restoration retries retain exact operation/destination lineage; original installation generation remains active until normal activation.",
+    "Target credentials begin disconnected on a distinct physical host; actual fresh signed synthetic owner login supplies the ready successor reference.",
+    "Prepared runner selection cannot broaden retained owner, scope, agent, purpose or model; disconnect/reconnect invalidates the pinned selection.",
+    "Compilation gives only the runner the fresh declaration/store, keeps the old connection out of compiled output and performs no publication.",
+    "Subscription archive metadata excludes credentials; pending retirement is readonly retry authority, never ordinary capture authority.",
+    "Successor authority-record count, byte and time bounds remain enforced."
+  ],
+  "limitations": [
+    "This is selected working-tree source evidence relative to the stated baseline commit. It is not an exact committed-tree run or the complete transitive dependency closure; baseline differences are listed explicitly.",
+    "The prelude unit fixtures use explicit application-attestation, PostgreSQL-snapshot and stopped-writer observation seams. They do not certify actual installed source quiescence, PostgreSQL restoration, container startup or successor inventory.",
+    "Normal activation, runner-only credential mounts and source-retirement context hooks are implemented and typechecked, but the full installed subscription restore and second-backup rehearsal has not yet run.",
+    "Synthetic signed OAuth establishes protocol and identity checks only; no real ChatGPT account, consent, catalog or model call was used.",
+    "The engineering recovery certificate is a separately tested pre-activation component. Compiler/launcher integration and installed engineering recovery remain pending; this runner profile explicitly refuses engineering selection.",
+    "Subscription upgrade, failed-upgrade recovery and decommission remain outside this evidence and refused by the current supported profile.",
+    "No lost-source recovery, archived-token restoration, automatic sign-in, old-request replay, external operator acceptance or live-account capacity claim is made."
+  ]
+}

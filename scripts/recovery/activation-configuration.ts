@@ -15,6 +15,10 @@ import { InstallationBindingSchema } from '../../packages/installation/src/index
 import { canonical, RecoveryConfigurationSchema, type RecoveryConfiguration } from './archive.js';
 import { replacementDispatcher } from './activation-dispatcher.js';
 import { validateDocumentProviderEnvironments } from './document-provider.js';
+import { SubscriptionWorkerConfigurationSchema } from '../../packages/subscription-worker/src/index.js';
+import { assertSubscriptionActivationCurrent, assertSubscriptionRunnerNarrowing, SubscriptionActivationEvidenceSchema } from './subscription-activation.js';
+import { readSubscriptionRecoveryPlan } from './subscription-recovery.js';
+import { activationDigest } from './activation-state.js';
 
 const absolute = z.string().max(4096).refine(path => isAbsolute(path) && resolve(path) === path && path !== '/' && !/[\x00-\x1f]/.test(path), 'Use a canonical absolute path');
 const endpoint = z.string().refine(value => {
@@ -28,6 +32,7 @@ export const RecoveryConfigurationInputSchema = z.strictObject({
   replacementDatabaseUrl: z.string().min(1).max(8192), temporalAddress: z.string().regex(/^127\.0\.0\.1:[1-9][0-9]{0,4}$/), dispatcher: DispatcherBindingSchema,
   endpoints: z.strictObject({ api: endpoint, runner: endpoint, realtime: endpoint, harness: endpoint.optional() }),
   environmentFiles: z.strictObject({ api: environmentFiles, runner: environmentFiles, workflow: environmentFiles, realtime: environmentFiles, harness: environmentFiles.optional(), engineering: environmentFiles.optional(), delivery: environmentFiles.optional() }),
+  subscription: SubscriptionActivationEvidenceSchema.optional(),
 });
 export type RecoveryConfigurationInput = z.infer<typeof RecoveryConfigurationInputSchema>;
 const payloadSchema = z.strictObject({
@@ -87,7 +92,7 @@ function selectedDispatcher(current: Record<string, string>, source: RecoveryCon
 }
 
 /** Read only the explicit current workflow selection; no tokens, target creation or configuration publication. */
-export async function readRecoveryDispatcher(sourceConfiguration: RecoveryConfiguration, files: string[], limits?: ConfigurationReadLimits): Promise<DispatcherBinding> {
+export async function readRecoveryServiceEnvironment(sourceConfiguration: RecoveryConfiguration, files: string[], limits?: ConfigurationReadLimits): Promise<Record<string, string>> {
   checkLimits(limits);
   const source = parse(RecoveryConfigurationSchema, sourceConfiguration, 'source recovery configuration');
   const effective: ConfigurationReadLimits = { deadline: Math.min(limits?.deadline ?? Infinity, Date.now() + source.limits.timeoutMs), ...(limits?.signal ? { signal: limits.signal } : {}) };
@@ -104,13 +109,14 @@ export async function readRecoveryDispatcher(sourceConfiguration: RecoveryConfig
       if (value !== undefined) current[key] = value;
     }
   }
-  return selectedDispatcher(current, source);
+  return current;
 }
+export async function readRecoveryDispatcher(sourceConfiguration: RecoveryConfiguration, files: string[], limits?: ConfigurationReadLimits): Promise<DispatcherBinding> { return selectedDispatcher(await readRecoveryServiceEnvironment(sourceConfiguration, files, limits), sourceConfiguration); }
 
 /** Read current stopped-source authority, compile once into an immutable private plan, and publish nothing. */
 export async function compileRecoveryConfiguration(input: RecoveryConfigurationInput, operationLimits?: ConfigurationReadLimits): Promise<CompiledRecoveryConfiguration> {
   const options = parse(RecoveryConfigurationInputSchema, input, 'recovery configuration request');
-  requireCondition(!options.sourceConfiguration.subscription, 'Subscription restoration requires the separately reviewed fresh-sign-in configuration protocol; activation is not yet supported');
+  requireCondition(Boolean(options.sourceConfiguration.subscription) === Boolean(options.subscription), 'Subscription restoration requires the separately reviewed fresh-sign-in configuration protocol');
   const limits: ConfigurationReadLimits = { deadline: Math.min(operationLimits?.deadline ?? Infinity, Date.now() + options.sourceConfiguration.limits.timeoutMs), ...(operationLimits?.signal ? { signal: operationLimits.signal } : {}) }; checkLimits(limits);
   await canonical(options.webDistDirectory, true); await canonical(join(options.webDistDirectory, 'index.html'), false);
   const source = options.sourceConfiguration; const oldBinding = source.lifecycle?.binding;
@@ -138,7 +144,7 @@ export async function compileRecoveryConfiguration(input: RecoveryConfigurationI
     reads.set(path, pending); return pending;
   }
   const selected = new Map<ServiceName, Record<string, string>>(); const archived = new Map<ServiceName, Record<string, string>>();
-  const knownPaths = new Set(["COFORM_DOCUMENT_PROVIDER_CONFIG", 'COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_DATA_DIR', 'COFORM_HARNESS_CONFIG', 'COFORM_ENGINEERING_CONFIG', 'COFORM_DELIVERY_CONFIG', 'COFORM_OIDC_CONFIG', 'COFORM_INSTALLATION_CONTROL_DIRECTORY']);
+  const knownPaths = new Set(["COFORM_DOCUMENT_PROVIDER_CONFIG", 'COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_DATA_DIR', 'COFORM_HARNESS_CONFIG', 'COFORM_ENGINEERING_CONFIG', 'COFORM_DELIVERY_CONFIG', 'COFORM_OIDC_CONFIG', 'COFORM_INSTALLATION_CONTROL_DIRECTORY', 'COFORM_SUBSCRIPTION_CONFIG', 'COFORM_SUBSCRIPTION_DATA_DIR']);
   for (const name of serviceName.options) {
     const files = options.environmentFiles[name]; if (!files) continue;
     const current: Record<string, string> = {}; const prior: Record<string, string> = {};
@@ -162,6 +168,18 @@ export async function compileRecoveryConfiguration(input: RecoveryConfigurationI
     selected.set(name, current); archived.set(name, prior);
   }
   const api = selected.get('api')!; const runner = selected.get('runner')!; const workflow = selected.get('workflow')!;
+  const subscriptionEnvironment: Record<string, string> = {};
+  if (options.subscription) {
+    const evidence = options.subscription, reviewed = await readSubscriptionRecoveryPlan(evidence.recovery);
+    requireCondition(reviewed.plan.request.staged === options.staged && activationDigest(reviewed.plan.sourceConfiguration) === activationDigest(source), 'Fresh subscription preparation belongs to another source or quarantine');
+    requireCondition([...selected].every(([name, values]) => name === 'runner' || !values['COFORM_SUBSCRIPTION_CONFIG'] && !values['COFORM_SUBSCRIPTION_DATA_DIR']), 'Subscription engineering recovery requires its separately reviewed fresh conformance certificate');
+    requireCondition(runner['COFORM_SUBSCRIPTION_DATA_DIR'] === source.subscription!.credentialDirectory, 'Captured runner subscription store differs');
+    const previous = parse(SubscriptionWorkerConfigurationSchema, json(runner['COFORM_SUBSCRIPTION_CONFIG'], 'captured runner subscription selection'), 'captured runner subscription selection');
+    assertSubscriptionRunnerNarrowing(previous, evidence.runner.configuration);
+    await assertSubscriptionActivationCurrent(evidence, { ...limits, maxEntities: source.limits.maxEntries, maxBytes: source.limits.maxBytes });
+    subscriptionEnvironment['COFORM_SUBSCRIPTION_CONFIG'] = JSON.stringify(evidence.runner.configuration);
+    subscriptionEnvironment['COFORM_SUBSCRIPTION_DATA_DIR'] = evidence.restoration.destination.directory;
+  } else requireCondition([...selected.values()].every(values => !values['COFORM_SUBSCRIPTION_CONFIG'] && !values['COFORM_SUBSCRIPTION_DATA_DIR']), 'Subscription environment lacks explicit recovery authority');
   requireCondition(api['COFORM_INSTALLATION_PROFILE'] === 'private-team', 'Private-team API configuration is required');
   let sourceDatabase: URL; try { sourceDatabase = new URL(api['DATABASE_URL'] ?? ''); } catch { throw new Error('Source database URL is missing or invalid'); }
   requireCondition(['postgres:', 'postgresql:'].includes(sourceDatabase.protocol) && ['127.0.0.1', 'localhost', 'postgres'].includes(sourceDatabase.hostname) && sourceDatabase.pathname.slice(1) === source.database.name && decodeURIComponent(sourceDatabase.username) === source.database.user && !sourceDatabase.search && !sourceDatabase.hash && (sourceDatabase.hostname === 'postgres' || Number(sourceDatabase.port || 5432) === source.database.port), 'Current API database differs from the declared source database');
@@ -230,7 +248,7 @@ export async function compileRecoveryConfiguration(input: RecoveryConfigurationI
     }
   }
   add('api', apiEnvironment);
-  add('runner', { ...copy(runner, ['COFORM_DOCUMENT_PROVIDER_CONFIG', 'COFORM_DOCUMENT_OPENAI_API_KEY', 'OPENAI_API_KEY', 'OPENAI_MODEL']), COFORM_API_URL: options.endpoints.api, COFORM_SERVICE_TOKEN: tokens['service']!, COFORM_RUNNER_DATA_DIR: remap(runner['COFORM_RUNNER_DATA_DIR'] ?? '', 'runner'), COFORM_RUNNER_HOST: '127.0.0.1', COFORM_RUNNER_PORT: new URL(options.endpoints.runner).port });
+  add('runner', { ...copy(runner, ['COFORM_DOCUMENT_PROVIDER_CONFIG', 'COFORM_DOCUMENT_OPENAI_API_KEY', 'OPENAI_API_KEY', 'OPENAI_MODEL']), ...subscriptionEnvironment, COFORM_API_URL: options.endpoints.api, COFORM_SERVICE_TOKEN: tokens['service']!, COFORM_RUNNER_DATA_DIR: remap(runner['COFORM_RUNNER_DATA_DIR'] ?? '', 'runner'), COFORM_RUNNER_HOST: '127.0.0.1', COFORM_RUNNER_PORT: new URL(options.endpoints.runner).port });
   add('workflow', { COFORM_API_URL: options.endpoints.api, COFORM_RUNNER_URL: options.endpoints.runner, COFORM_SERVICE_TOKEN: tokens['service']!, TEMPORAL_ADDRESS: options.temporalAddress, TEMPORAL_NAMESPACE: options.dispatcher.namespace, COFORM_DISPATCHER_BINDINGS: JSON.stringify([options.dispatcher]), COFORM_DISPATCHER_CONSUMER_ID: options.dispatcher.consumerId });
   add('realtime', { COFORM_API_URL: options.endpoints.api, COFORM_SERVICE_TOKEN: tokens['service']!, WEB_ORIGIN: api['WEB_ORIGIN']!, REALTIME_HOST: '127.0.0.1', REALTIME_PORT: new URL(options.endpoints.realtime).port });
   const payload = payloadSchema.parse({ files, services, dispatcher: options.dispatcher });

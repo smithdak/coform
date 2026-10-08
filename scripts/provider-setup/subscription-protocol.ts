@@ -13,7 +13,14 @@ const owners = ['packages/runtime-api', 'packages/domain', 'packages/runtime-eng
 const bodySchema = z.strictObject({ version: z.literal(1), kind: z.literal('injected-subscription-protocol-only'), planDigest: sha, sourceFingerprint: sha, checkedAt: z.iso.datetime(), suites: z.array(z.string()), passedTests: z.number().int().positive(), testReportDigest: sha, accountCalls: z.literal(0) });
 export const SubscriptionProtocolSchema = bodySchema.extend({ digest: sha }).refine(value => { const { digest: expected, ...body } = value; return digest(body) === expected && digest(value.suites) === digest(subscriptionProtocolSuites); }, 'Subscription protocol identity mismatch');
 export async function verifySubscriptionProtocol(directory: string) {
-  const plan = await readSubscriptionPlan(directory), reports: unknown[] = [];
+  return verifySubscriptionProtocolForPlan(directory, await readSubscriptionPlan(directory));
+}
+/** A caller must first validate its own immutable preparation authority. This
+ * runner proves only the fixed local suites, never account or admission rights. */
+export async function verifySubscriptionProtocolForPlan(directory: string, plan: { digest: string; sourceFingerprint: string }) {
+  sha.parse(plan.digest); sha.parse(plan.sourceFingerprint);
+  if (plan.sourceFingerprint !== await subscriptionSetupSourceFingerprint()) throw new Error('Current source-bound subscription preparation is required');
+  const reports: unknown[] = [];
   try {
     for (const owner of owners) {
       const privateReport = join(directory, `protocol-${owner.replaceAll('/', '-')}.json`);
@@ -33,7 +40,12 @@ export async function verifySubscriptionProtocol(directory: string) {
   await writePrivate(join(directory, 'protocol.json'), JSON.stringify(proof, null, 2) + '\n'); return proof;
 }
 export async function readSubscriptionProtocol(directory: string) {
-  const plan = await readSubscriptionPlan(directory), proof = SubscriptionProtocolSchema.parse(JSON.parse(await readPrivate(join(directory, 'protocol.json'), 100_000)));
+  return readSubscriptionProtocolForPlan(directory, await readSubscriptionPlan(directory));
+}
+export async function readSubscriptionProtocolForPlan(directory: string, plan: { digest: string; sourceFingerprint: string }) {
+  sha.parse(plan.digest); sha.parse(plan.sourceFingerprint);
+  if (plan.sourceFingerprint !== await subscriptionSetupSourceFingerprint()) throw new Error('Current source-bound subscription preparation is required');
+  const proof = SubscriptionProtocolSchema.parse(JSON.parse(await readPrivate(join(directory, 'protocol.json'), 100_000)));
   if (proof.planDigest !== plan.digest || proof.sourceFingerprint !== plan.sourceFingerprint || Date.now() - Date.parse(proof.checkedAt) > 86_400_000) throw new Error('Current source-bound subscription protocol evidence is required');
   const report = JSON.parse(await readPrivate(join(directory, 'protocol-tests.json'), 12_000_000)) as unknown;
   if (digest(report) !== proof.testReportDigest) throw new Error('Retained subscription protocol evidence changed');

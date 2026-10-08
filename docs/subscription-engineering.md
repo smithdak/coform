@@ -238,6 +238,15 @@ evidence. No provider account, installed configuration or real allowance is used
 
 The [recorded setup rehearsal](../artifacts/subscription-engineering-setup-verification.json)
 passed 7 setup checks and 226 protocol tests across 10 suites in 116.9 seconds.
+
+## Recover an existing engineering registration
+
+Existing account-bound conformance cannot be rebound to a new sign-in by editing
+its connection reference. Use the separate
+[recovered engineering certificate procedure](subscription-engineering-recovery.md)
+before compiling the reviewed activation plan. It preserves the previous
+runtime's evidence and creates a new runtime identity. First-registration commands
+above continue to refuse existing registrations.
 It pins its measured source fingerprint and explicitly excludes the subsequent
 auth lock-order cleanup; current CI executes the protocol against its own source.
 The result is synthetic capability-path verification, not live account certification.

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "kind": "synthetic-subscription-recovery-engineering-certificate",
+  "passed": true,
+  "observedGitHead": "740cad6d3466288ec0189c290cd34782ca765829",
+  "provenance": "Measured working tree including the new certificate modules; selected source-byte fingerprint, not a claim that every measured file was already committed",
+  "command": "COFORM_SUBSCRIPTION_RECOVERY_ENGINEERING_TEST_DATABASE_URL=<explicit disposable loopback PostgreSQL URL> node --import tsx scripts/provider-setup/subscription-recovery.test.ts",
+  "runtime": { "node": "v22.23.2", "profile": "Linux development host with actual disposable PostgreSQL 18" },
+  "tests": { "passed": 7, "failed": 0, "skipped": 0, "cancelled": 0, "durationMs": 106984.918049 },
+  "protocol": {
+    "passedTests": 226,
+    "suites": 10,
+    "accountCalls": 0,
+    "sourceFingerprint": "bae51de8b485b3ea905e672f4db3cf353a2d3a60f4572225db19d86c1f0d7420",
+    "sourceUnchanged": true,
+    "independentImmediatePostRunFingerprint": "bae51de8b485b3ea905e672f4db3cf353a2d3a60f4572225db19d86c1f0d7420",
+    "closure": "The existing subscriptionSetupSourceFingerprint and providerSetupSourceFingerprint plus engineeringSourceFingerprint: fixed executed suites, provider/recovery/setup code, contracts/domain/broker/delivery/engineering, subscription runtime/auth/worker, API, package/configuration inputs and lockfile"
+  },
+  "log": { "path": "/tmp/coform-subscription-recovery-engineering-final-2.log", "sha256": "748b1cc1a817d7d599a2111542551f8686853755c686c6e6b25e273732af7500" },
+  "checks": [
+    "Absent subscription quota opt-in refuses before credential, file or network access; paid authorization cannot substitute",
+    "Positive synthetic certificate output passes actual configuration, engineering domain and API validation without creating ordinary work, reservations or consent",
+    "Old runtime evidence and unrelated registrations remain unchanged; only the selected old runtime is disabled and a fresh exact account-bound runtime is added",
+    "Actual fresh signed-OIDC PostgreSQL identities, administrator/agent memberships and current shared-channel access are read at every authority boundary",
+    "Changed identity, membership revision, channel, recovery context, current account or captured worker configuration refuses",
+    "Intent-before-dispatch loss, partial SSE, lost final report and unavailable catalog cannot redispatch",
+    "Completed synthetic account observations retain 36 input tokens, 24 output tokens, null monetary price and unreported plan allowance, but cannot publish actual conformance",
+    "Account loss during a completed response prevents the next broker action and remains nonreplayable after authority returns"
+  ],
+  "cleanup": {
+    "passed": true,
+    "method": "Test-owned database name and original OID compared before DROP DATABASE, followed by absence query; only the created private temporary directory removed; cleanup failures aggregate and fail the test",
+    "sharedPostgresRemoved": false,
+    "dockerWrites": false
+  },
+  "otherVerification": {
+    "providerSetupStrictTypecheck": "passed",
+    "existingFirstRegistrationDefaultTests": { "passed": 2, "failed": 0, "expectedExplicitPostgresSkips": 1 },
+    "independentReadOnlyReview": "onboarding_verification reviewed the certificate boundaries, CLI, fixture distinctions and guide; no remaining blocker reported"
+  },
+  "priorOutcomes": [
+    { "sha256": "a1b7a135a6c3f3d3d60003ef9bcd9791b4106e7f038e6c583f7008306cbbcebf", "result": "failed", "cause": "Fresh onboarding installation body scope disagreed with its retained SQL indexes; production repair preserves the strict snapshot invariant and is exercised by the passing run" },
+    { "sha256": "8052eabf69e76a19ddb91fb0e678435b11b1aa19a6203185d203ea1dfbf1bdaa", "result": "failed", "cause": "Synthetic source OIDC environment omitted required bootstrapEmail; fixture corrected without weakening the configuration schema" }
+  ],
+  "selectedSourceHashes": {
+    "scripts/provider-setup/cli.ts": "65c97d4136dab4b70e8a4d3eade64cc5dc7c8dc23c26df6bfa0a90df097adb54",
+    "scripts/provider-setup/subscription-protocol.ts": "961eaad70fe33064fc8d7cf5c169acd65082d95ce661852de9e045adc42e4ca8",
+    "scripts/provider-setup/subscription-recovery-schema.ts": "043d165307fdae26d7bb0e5124078cb9ce8559e86e28bd8667bc72b4c22b39b5",
+    "scripts/provider-setup/subscription-recovery-plan.ts": "8662304e88e990882ae789648eeaaff1db3d030383976d0d925541cde3899e28",
+    "scripts/provider-setup/subscription-recovery-probe.ts": "b3f69986285a071388828bffda5cdb64a76a89c16cb1a2b4e74a6c93ff292740",
+    "scripts/provider-setup/subscription-recovery-publish.ts": "f043a121c96af7951b6120f9dea7a7a67258e20042c7746a32e9d25376d39ea7",
+    "scripts/provider-setup/subscription-recovery.test.ts": "96b01861e44dfd70933b2065d33dd25d7622b110788f31b4601f012565b986c1"
+  },
+  "limitations": [
+    "Prelude/archive/lifecycle authority and account/catalog/SSE are injected; only source identity/membership/channel and complete database snapshots are actual fresh PostgreSQL",
+    "No live sign-in, subscription inference, paid API call, installed configuration change, new business acceptance or delivery decision",
+    "Pure assembly is formatting validation; injected account or context results cannot reach real certificate publication",
+    "The installed preactivation compiler and subsequent engineering execution require separate integration evidence",
+    "Repeated full archive/application/pristine authority checks have not yet been timed against the probe deadline on an installed recovery",
+    "This is the source-available, same owner/account/model, single selected runtime/repository binding profile; source-unavailable recovery and broadening account authority are unsupported"
+  ]
+}

@@ -2,21 +2,28 @@ import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { ArtifactVersion, Budget, BudgetReservation, Channel, DocumentRun, Evidence, ParticipationJob, SubscriptionConsent, WorkItem } from '../../packages/contracts/src/index.js';
+import type { ArtifactVersion, Budget, BudgetReservation, Channel, DocumentRun, Evidence, ParticipationJob, SubscriptionConsent, SubscriptionConnectionRef, WorkItem } from '../../packages/contracts/src/index.js';
 import { listEntities, type Database } from '../../packages/persistence/src/index.js';
 import { selectAcceptedRequirement } from '../../apps/api/tests/fixtures/requirements.js';
 import { prepareSubscriptionWorker } from '../subscription-setup/prepare.js';
 import { validateRecoveryInspection, writeComposeInventory } from '../recovery/inventory.js';
 import type { ComposeInventorySelection } from '../recovery/inventory-profile.js';
+import type { RecoveryConfiguration } from '../recovery/archive.js';
 import { syntheticSubscriptionAuth } from './subscription-fixture-auth.js';
 import type { bootstrapDocumentInstallationTeam } from './document-provider-installation-identity.js';
 
 const model = 'synthetic-installation-model';
 const sha = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 type Team = Awaited<ReturnType<typeof bootstrapDocumentInstallationTeam>>;
+export type SubscriptionRecoveryFixtureSource = {
+  credentialDirectory: string; connection: SubscriptionConnectionRef; preparedDirectory: string;
+  selection: ComposeInventorySelection; configuration: RecoveryConfiguration;
+  interrupted: { job: ParticipationJob; reservation: BudgetReservation };
+};
 type Input = { base: string; origin: string; team: Team; signal: AbortSignal; deadline: number; progress: (phase: string) => void;
   selection: ComposeInventorySelection; database: Database; docker: (args: string[]) => Promise<string>;
-  installOverlay: (path: string) => Promise<Record<string, string>>; startWorkflow: () => Promise<void>; stopWriters: () => Promise<void> };
+  installOverlay: (path: string, start?: boolean) => Promise<Record<string, string>>; startWorkflow: () => Promise<void>; stopWriters: () => Promise<void>;
+  recovery?: { capture: (source: SubscriptionRecoveryFixtureSource) => Promise<Record<string, unknown>> } };
 
 /** Public authenticated commands exercise actual installed services. Fixture
  * identity and provider transport are explicit and confer no real acceptance. */
@@ -44,8 +51,9 @@ export async function subscriptionInstallationWorkflow(input: Input) {
   await writeFile(selectionFile, JSON.stringify({ version: 1, ownerId: team.owner.id, scope: team.scope, agentIds: [team.agent.id] }), { mode: 0o600 });
   await prepareSubscriptionWorker({ auth: synthetic.auth, directory: authDirectory, connectionId: ready.connection.id, selectionFile, model, purposes: ['document', 'participation'], output: prepared }, async () => [{ id: model, label: 'Synthetic installation model' }]);
   const fixture = join(base, 'synthetic-runner-adapter'); await mkdir(fixture, { mode: 0o700 });
-  const preload = await readFile('scripts/verification/subscription-installation-preload.ts');
+  const preload = await readFile(input.recovery ? 'scripts/verification/subscription-installation-recovery-preload.ts' : 'scripts/verification/subscription-installation-preload.ts');
   await writeFile(join(fixture, 'subscription-installation-preload.ts'), preload, { mode: 0o600 });
+  if (input.recovery) await writeFile(join(fixture, 'profile.json'), JSON.stringify({ version: 1, phase: 'source', apiOrigin: 'http://api:3001', maximumResponses: 4 }), { mode: 0o600 });
   const ordinary = JSON.parse(await readFile(join(prepared, 'compose.subscription.json'), 'utf8')) as { services: { runner: { env_file: string[]; volumes: unknown[]; environment?: Record<string, string> } } };
   const injected = structuredClone(ordinary);
   injected.services.runner.environment = { NODE_OPTIONS: '--import tsx --import /coform-subscription-fixture/subscription-installation-preload.ts' };
@@ -126,9 +134,27 @@ export async function subscriptionInstallationWorkflow(input: Input) {
   assert.equal(budget.subscriptionAttempts, 3); assert.equal(budget.budget.limitMinor, 0); assert.equal(budget.budget.observedMinor, 0);
   const report = await json<{ provider: { subscriptionAttempts: number; observedMinor: number | null } }>(endpoint + '/report');
   assert.equal(report.provider.subscriptionAttempts, 3); assert.equal(report.provider.observedMinor, null);
+  let interrupted: SubscriptionRecoveryFixtureSource['interrupted'] | undefined;
+  if (input.recovery) {
+    input.progress('interrupt-fourth-response-before-recovery');
+    await json(`/api/channels/${room.id}/messages`, 'POST', { body: 'Recovery interrupted response: retain this exact attempt without replay.', mentions: [team.agent.id] });
+    await waitFor('fourth held recovery response', async () => (await input.docker(['logs', executionIds.runner!])).includes('"interrupted":true') ? true : undefined);
+    const job = (await listEntities<ParticipationJob>(input.database, 'participation-job', team.scope.engagementId)).find(value => value.id !== reply.id && value.status === 'running')!;
+    assert.ok(job?.budgetReservationId && job.subscription);
+    const reservation = (await listEntities<BudgetReservation>(input.database, 'budget-reservation', team.scope.engagementId)).find(value => value.id === job.budgetReservationId)!;
+    assert.equal(reservation.status, 'dispatched'); assert.equal(reservation.observedMinor, null); assert.equal(reservation.observedRuntimeSeconds, null);
+    assert.ok(reservation.deadlineAt && Date.parse(reservation.deadlineAt) > Date.now());
+    await input.docker(['kill', '--signal', 'KILL', executionIds.runner!]);
+    const [killed] = JSON.parse(await input.docker(['inspect', executionIds.runner!])) as { Id: string; State: { Running: boolean; ExitCode: number } }[];
+    assert.equal(killed!.Id, executionIds.runner); assert.equal(killed!.State.Running, false); assert.equal(killed!.State.ExitCode, 137);
+    assert.deepEqual((await listEntities<BudgetReservation>(input.database, 'budget-reservation', team.scope.engagementId)).find(value => value.id === reservation.id), reservation);
+    const calls = (await input.docker(['logs', executionIds.runner!])).split('\n').filter(line => line.startsWith('{')).map(line => { try { return JSON.parse(line) as { event: string; sequence: number }; } catch { return undefined; } }).filter(value => value?.event === 'subscription.fixture.response');
+    assert.deepEqual(calls.map(value => value!.sequence), [1, 2, 3, 4]);
+    interrupted = { job, reservation };
+  }
   input.progress('remove-fixture-transport-and-inspect-clean-runner');
   await input.stopWriters();
-  const cleanIds = await input.installOverlay(join(prepared, 'compose.subscription.json'));
+  const cleanIds = await input.installOverlay(join(prepared, 'compose.subscription.json'), !input.recovery);
   assert.notEqual(cleanIds.runner, executionIds.runner);
   const [clean] = JSON.parse(await input.docker(['inspect', cleanIds.runner!])) as { Config: { Env: string[] }; Mounts: { Type: string; Source: string; Destination: string; RW: boolean }[] }[];
   assert.ok(!clean!.Config.Env.some(value => value.startsWith('NODE_OPTIONS=')));
@@ -136,10 +162,11 @@ export async function subscriptionInstallationWorkflow(input: Input) {
   const mountAuthority = (values: { Type: string; Source: string; Destination: string; RW: boolean }[]) => values.map(({ Type, Source, Destination, RW }) => ({ Type, Source, Destination, RW })).sort((a, b) => a.Destination.localeCompare(b.Destination));
   assert.deepEqual(mountAuthority(clean!.Mounts), mountAuthority(runner!.Mounts.filter(value => value.Destination !== '/coform-subscription-fixture')), 'Only the declared fixture mount changes');
   assert.ok(!clean!.Mounts.some(value => value.Source === fixture || value.Destination === '/coform-subscription-fixture'));
-  await waitFor('clean runner readiness', () => input.docker(['exec', cleanIds.runner!, 'node', '-e', "fetch('http://127.0.0.1:3003/ready').then(r=>console.log(r.status))"]).then(value => value.trim() === '200' ? true : undefined).catch(() => undefined));
+  if (!input.recovery) await waitFor('clean runner readiness', () => input.docker(['exec', cleanIds.runner!, 'node', '-e', "fetch('http://127.0.0.1:3003/ready').then(r=>console.log(r.status))"]).then(value => value.trim() === '200' ? true : undefined).catch(() => undefined));
   const cleanSelection = { ...input.selection, directory: join(base, 'clean-subscription-inventory'), containers: { ...input.selection.containers, runner: cleanIds.runner!, workflow: cleanIds['workflow-worker']! }, operatorConfigurationFiles: [...(input.selection.operatorConfigurationFiles ?? []), selectionFile, ...['PREPARED.json', 'configuration.json', 'runner.env', 'engineering.env', 'compose.subscription.json'].map(name => join(prepared, name))] };
   const currentInventory = await writeComposeInventory(cleanSelection, 'generate'); await validateRecoveryInspection(currentInventory.configuration);
-  return { provider: { identity: 'signed-synthetic-subscription', transport: 'explicit-runner-only-preload', adapterSha256: sha(preload), calls: observations.length, realProviderCalls: 0, auth: synthetic.counts() },
+  const recovery = input.recovery ? await input.recovery.capture({ credentialDirectory: authDirectory, connection: ready.connection, preparedDirectory: prepared, selection: cleanSelection, configuration: currentInventory.configuration, interrupted: interrupted! }) : undefined;
+  return { ...(recovery ? { recovery } : {}), provider: { identity: 'signed-synthetic-subscription', transport: 'explicit-runner-only-preload', adapterSha256: sha(preload), calls: observations.length + (interrupted ? 1 : 0), realProviderCalls: 0, auth: synthetic.counts() },
     workflow: { sharedReplyId: reply.id, workItemId: first.work.id, runId: produced.runs[0]!.id, artifactId: produced.artifact.id, artifactDigest: produced.artifact.digest, evidenceId: evidence.id, syntheticHumanAcceptance: true, revokedWorkId: second.work.id, disabledConsentRevision: disabled.revision, revokedResultPublished: false, originalDeadlineAt: heldReservation.deadlineAt, heldUntilFixedDeadline: true, finalUsageUnmeasured: true },
     inventory: { fixtureAdapterRefused: true, cleanRunnerRecreated: true, cleanConfigurationDigest: sha(JSON.stringify(currentInventory.configuration)), currentManifestFileSha256: sha(await readFile(currentInventory.configuration.inspection!.manifestFile)) },
   };

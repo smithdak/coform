@@ -77,3 +77,19 @@ test('only the exact completed retirement can inspect a fenced source and deadli
     assert.deepEqual(await readdir(f.credentialDirectory), before); assert.equal(await readFile(f.source.metadataFile, 'utf8'), bytes);
   } finally { await rm(f.base, { recursive: true, force: true }); }
 });
+test('pending retirement inspection requires the retained exact operation and never permits ordinary capture', async () => {
+  const f = await fixture();
+  try {
+    const { metadata, bytes } = await captureSubscriptionMetadata(f); await writeFile(f.source.metadataFile, bytes, { mode: 0o600 });
+    const retirement = { operationId: randomUUID(), destinationDirectory: join(f.base, 'restored'), metadataDigest: metadata.digest, allowPending: true as const };
+    await assert.rejects(inspectSubscriptionRecoverySource({ ...f, retirement }), /ENOENT/);
+    await assert.rejects(f.auth.retireForRecovery({ metadata, acceptedMetadataDigest: metadata.digest, operationId: retirement.operationId, destinationDirectory: retirement.destinationDirectory }, { afterIntent: async () => { throw new Error('intent interrupted'); } }), /intent interrupted/);
+    assert.deepEqual(await inspectSubscriptionRecoverySource({ ...f, retirement }), metadata);
+    for (const changed of [{ ...retirement, operationId: randomUUID() }, { ...retirement, destinationDirectory: join(f.base, 'another-target') }, { ...retirement, metadataDigest: '0'.repeat(64) }]) {
+      await assert.rejects(inspectSubscriptionRecoverySource({ ...f, retirement: changed }), /differs from the reviewed/);
+    }
+    await assert.rejects(inspectSubscriptionRecoverySource(f), /SUBSCRIPTION_STORE_RETIRED/);
+    const { allowPending: _pending, ...completedOnly } = retirement;
+    await assert.rejects(inspectSubscriptionRecoverySource({ ...f, retirement: completedOnly }), /differs from the reviewed/);
+  } finally { await rm(f.base, { recursive: true, force: true }); }
+});

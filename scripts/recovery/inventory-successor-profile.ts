@@ -19,6 +19,7 @@ import { assertSuccessorPostgresContinuity } from './inventory-successor-postgre
 import { inspectSuccessorTargetConfigurations } from './inventory-successor-targets.js';
 import { maximumSuccessorAuthorityFiles, successorAuthorityCollector } from './inventory-successor-bounds.js';
 import { inspectTemporalOperationJournal } from './temporal-operations.js';
+import { captureSubscriptionMetadata, selectedSubscriptionConnections } from './subscription.js';
 
 export const successorCore = ['api', 'runner', 'realtime', 'workflow'] as const;
 export const RecoveryContainerInventorySelectionSchema = z.strictObject({
@@ -69,7 +70,7 @@ export async function inspectSuccessorDatabase(url: string, limits: InspectionLi
 export async function prepareSuccessorInventory(raw: RecoveryContainerInventorySelection, limits: InspectionLimits, dependencies: SuccessorInventoryDependencies = {}) {
   const input = inventoryParse(RecoveryContainerInventorySelectionSchema, raw, 'successor inventory selection'); inventoryBounded(limits);
   const { plan } = await validatedActivatedService(input.staged, 'api', limits), planDigest = activationDigest(plan);
-  if (inside(input.staged, input.directory) || inside(input.directory, input.staged) || inside(plan.replacement.controlDirectory, input.directory) || inside(input.directory, plan.replacement.controlDirectory)) throw new Error('Successor inspection needs a separate private configuration directory');
+  if (inside(input.staged, input.directory) || inside(input.directory, input.staged) || inside(plan.replacement.controlDirectory, input.directory) || inside(input.directory, plan.replacement.controlDirectory) || plan.subscription && (inside(plan.subscription.restoration.destination.directory, input.directory) || inside(input.directory, plan.subscription.restoration.destination.directory))) throw new Error('Successor inspection needs a separate private configuration directory');
   if (plan.configuration.services.some(service => service.name === 'harness')) throw new Error('Native harness successor inventory requires a dedicated supported profile');
   const optional = plan.configuration.services.filter(service => service.name === 'engineering' || service.name === 'delivery');
   if (optional.length !== input.hostSupervisors.length || optional.some(service => !input.hostSupervisors.some(host => host.service === service.name))) throw new Error('Every installed successor supervisor requires its exact current process observation');
@@ -78,6 +79,7 @@ export async function prepareSuccessorInventory(raw: RecoveryContainerInventoryS
   const roots: InspectedRecoveryConfiguration['roots'] = [];
   async function addRoot(path: string, components: InspectedRecoveryConfiguration['roots'][number]['components']) {
     await canonical(path);
+    if (plan.subscription && [plan.subscription.retirement.source.directory, plan.subscription.restoration.destination.directory].some(credentials => inside(path, credentials) || inside(credentials, path))) throw new Error('Successor capture cannot include excluded subscription credentials');
     if (inside(path, plan.replacement.controlDirectory) || inside(plan.replacement.controlDirectory, path) || inside(path, plan.application.directory) || inside(plan.application.directory, path) || path.split('/').includes('node_modules')) throw new Error('Successor capture cannot include runtime source, dependencies or lifecycle authority');
     const existing = roots.find(root => inside(root.path, path));
     if (existing) { existing.components = [...new Set([...existing.components, ...components])]; return; }
@@ -85,6 +87,16 @@ export async function prepareSuccessorInventory(raw: RecoveryContainerInventoryS
     roots.push({ id: 'temporary', path, components: [...new Set([...components, ...children.flatMap(child => child.components)])] });
   }
   await sourceFile(join(input.staged, 'ACTIVATION-PLAN.json')); await sourceFile(join(input.staged, 'ACTIVATION-VERIFIED.json'));
+  if (plan.subscription) {
+    const records = [
+      { directory: plan.subscription.recovery.directory, names: ['SUBSCRIPTION-RECOVERY-PLAN.json', 'SUBSCRIPTION-RETIRED.json', 'SUBSCRIPTION-RESTORED.json'], locks: ['subscription-recovery.lock'] },
+      { directory: plan.subscription.runner.directory, names: ['PREPARED.json', 'configuration.json', 'runner.env', 'engineering.env', 'compose.subscription.json'], locks: [] },
+    ];
+    for (const record of records) {
+      if ((await readdir(record.directory)).some(name => !record.names.includes(name) && !record.locks.includes(name))) throw new Error('Subscription recovery evidence contains interrupted or unclassified files');
+      await addRoot(record.directory, ['configuration']); for (const name of record.names) await sourceFile(join(record.directory, name));
+    }
+  }
   const temporalJournal = await inspectTemporalOperationJournal(input.staged, limits);
   if (temporalJournal) {
     await addRoot(temporalJournal.directory, ['configuration']);
@@ -150,7 +162,10 @@ export async function prepareSuccessorInventory(raw: RecoveryContainerInventoryS
   await addRoot(input.directory, ['configuration']);
   const sorted = roots.sort((a, b) => a.path.localeCompare(b.path)).map((root, index) => ({ ...root, id: `root-${index + 1}`, components: [...root.components].sort() }));
   if (sorted.find(root => inside(root.path, plan.temporalDirectory))?.components.join(',') !== 'temporal' || sorted.find(root => inside(root.path, input.directory))?.path !== input.directory) throw new Error('Temporal and inspection require separate complete capture roots');
-  const resolved = RecoveryConfigurationSchema.parse({ version: 1, installationId: plan.sourceConfiguration.installationId, lifecycle: { bindingFile: plan.bindingFile, binding: plan.replacement }, inspection: { manifestFile: join(input.directory, 'inspection.json') }, roots: sorted, mounts: [], database: { host: '127.0.0.1', port: Number(databaseUrl.port || 5432), user: decodeURIComponent(databaseUrl.username), name: database.name, passwordEnvironment: input.databasePasswordEnvironment }, temporal: { directory: plan.temporalDirectory, address: plan.request.temporalAddress, namespace: plan.configuration.dispatcher.namespace, databaseFile: 'temporal.db' }, absent: plan.sourceConfiguration.absent, configuration, stoppedContainers: containers.filter(container => container.service !== 'postgres').map(container => container.id), limits: input.limits });
+  const subscription = selectedSubscriptionConnections(plan.configuration.services.map(service => service.environment));
+  if (Boolean(subscription) !== Boolean(plan.subscription) || subscription && subscription.credentialDirectory !== plan.subscription!.restoration.destination.directory) throw new Error('Successor subscription store differs from its exact activated authority');
+  if (subscription) files['subscription-registration.json'] = (await captureSubscriptionMetadata({ ...subscription, assertActive: () => createInstallationGuard(plan.replacement).assertActive() }, limits)).bytes;
+  const resolved = RecoveryConfigurationSchema.parse({ version: 1, installationId: plan.sourceConfiguration.installationId, lifecycle: { bindingFile: plan.bindingFile, binding: plan.replacement }, inspection: { manifestFile: join(input.directory, 'inspection.json') }, ...(subscription ? { subscription: { version: 1, mode: 'registration-only', credentialDirectory: subscription.credentialDirectory, metadataFile: join(input.directory, 'subscription-registration.json') } } : {}), roots: sorted, mounts: [], database: { host: '127.0.0.1', port: Number(databaseUrl.port || 5432), user: decodeURIComponent(databaseUrl.username), name: database.name, passwordEnvironment: input.databasePasswordEnvironment }, temporal: { directory: plan.temporalDirectory, address: plan.request.temporalAddress, namespace: plan.configuration.dispatcher.namespace, databaseFile: 'temporal.db' }, absent: plan.sourceConfiguration.absent, configuration, stoppedContainers: containers.filter(container => container.service !== 'postgres').map(container => container.id), limits: input.limits });
   files['recovery.json'] = JSON.stringify(resolved, null, 2) + '\n';
   await createInstallationGuard(plan.replacement).assertActive();
   const authority = SuccessorAuthoritySchema.parse({ activationPlanDigest: planDigest, generationId: plan.replacement.generationId, sourceRevision: plan.application.revision, database, containers, roots: await Promise.all(sorted.map(root => successorPhysicalRoot(root.path))), sourceFiles: [...new Map(sourceFiles.map(file => [file.path, file])).values()].sort((a, b) => a.path.localeCompare(b.path)), hosts });

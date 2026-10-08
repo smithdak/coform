@@ -10,7 +10,7 @@ import { HarnessConfigurationSchema } from '../../apps/harness/src/config.js';
 import { EngineeringConfigurationSchema } from '../../packages/contracts/src/index.js';
 import { DeliveryConfigurationSchema } from '../../packages/delivery/src/index.js';
 import { InstallationBindingSchema, installationFromEnvironment } from '../../packages/installation/src/index.js';
-import { SubscriptionRecoverySourceSchema, assertSubscriptionCaptureLayout, inspectSubscriptionRecoverySource, selectedSubscriptionConnections } from './subscription.js';
+import { SubscriptionRecoverySourceSchema, assertSubscriptionCaptureLayout, inspectSubscriptionRecoverySource, selectedSubscriptionConnections, type SubscriptionRetirementInspection } from './subscription.js';
 
 const identifier = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
 const absolute = z.string().max(4096).refine(value => isAbsolute(value) && resolve(value) === value && value !== '/', 'Use a canonical, non-root absolute path');
@@ -197,9 +197,9 @@ export async function captureActivationFileInventory(configuration: RecoveryConf
 }
 
 /** Check actual worker configs so a repository or journal outside declared roots cannot disappear. */
-export async function validateBindings(config: RecoveryConfiguration, limits: RecoveryInspectionLimits = {}): Promise<void> {
+export async function validateBindings(config: RecoveryConfiguration, limits: RecoveryInspectionLimits = {}, options: { subscriptionRetirement?: SubscriptionRetirementInspection } = {}): Promise<void> {
   const bounded = () => checkTime(limits.deadline ?? Infinity, limits.signal); bounded();
-  if (config.inspection) await import('./inventory.js').then(module => module.validateRecoveryInspection(config, limits));
+  if (config.inspection) await import('./inventory.js').then(module => module.validateRecoveryInspection(config, limits, options));
   const configured = new Set<string>();
   const requirePath = async (path: string, kind?: z.infer<typeof component>) => {
     bounded();
@@ -237,7 +237,7 @@ export async function validateBindings(config: RecoveryConfiguration, limits: Re
   if (Boolean(subscription) !== Boolean(config.subscription)) failure('Subscription workers require explicit registration-only recovery metadata');
   if (subscription && config.subscription) {
     if (subscription.credentialDirectory !== config.subscription.credentialDirectory) failure('Subscription credential directory differs from recovery metadata');
-    await inspectSubscriptionRecoverySource({ source: config.subscription, roots: config.roots, connections: subscription.connections }, limits);
+    await inspectSubscriptionRecoverySource({ source: config.subscription, roots: config.roots, connections: subscription.connections, ...(options.subscriptionRetirement ? { retirement: options.subscriptionRetirement } : {}) }, limits);
   }
   const guarded = environments.some(value => value['COFORM_INSTALLATION_PROFILE'] === 'private-team' || value['NODE_ENV'] === 'production' || value['COFORM_OIDC_CONFIG'] || value['COFORM_INSTALLATION_BINDING']);
   if (guarded && !config.lifecycle) failure('Private-team capture requires its explicit external installation lifecycle binding');

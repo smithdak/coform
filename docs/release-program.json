@@ -370,6 +370,18 @@
             "artifacts/channel-access-postgres-verification.json",
             "artifacts/channel-access-browser-verification.json"
           ]
+        },
+        {
+          "id": "M2.7",
+          "title": "Keep fresh onboarding scope indexes recoverable and repair the known legacy defect",
+          "status": "completed",
+          "owner": "root",
+          "implementationCommit": "740cad6",
+          "progress": "Two causal PostgreSQL regressions fail before the fix and pass afterward. All26 authentication and all18 persistence cases pass on PostgreSQL. Entity indexes now follow the stored body atomically; only the authenticated original owner may repair both-empty historical installation indexes, without changing records, timestamps or events.",
+          "evidence": [
+            "artifacts/onboarding-scope-index-verification.json"
+          ],
+          "limits": "Synthetic signed identity transport. Strict recovery snapshot validation is unchanged; nonempty scope corruption is not repaired."
         }
       ]
     },
@@ -617,11 +629,13 @@
           "title": "Subscription installation inventory, credential-safe backup and fresh-sign-in recovery",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "progress": "Registration-only recovery metadata, exclusive retirement/redaction and fresh disconnected-host restoration are implemented; 28 auth cases pass after the final lock-order correction. Three actual PostgreSQL activation cases preserve current global admission/consent history and append disabled consent without resetting usage. Five actual network-isolated probes in the exact 6c52748 image prove old credentials cannot be reused after retirement. Archive/inventory/compiler integration and complete installed rehearsal remain in progress. The final real SIGKILL regression preserves staged bytes on a wrong operation, then resumes the original retirement; eight registrations retire in324ms. Seven CLI cases cover exact private quarantine of unknown partial files; the separate registration-only inventory helper passes4/4. Capture-only inventory/archive support is committed at b8ee7b6: registration metadata is captured, credential roots remain excluded, current authority and quiescence are checked, and unsupported activation/upgrade/disposal refuse explicitly. Final five focused cases pass after42 preceding capture/compiler/inventory regressions.",
-          "limits": "Source-available recovery only. Previous-image proof uses the recorded pre-lock-cleanup host helper; the later correction has focused auth verification. No copied rotating tokens, remote revocation or complete installed subscription restore is claimed. Fresh owner sign-in, exact observed configuration and fresh consent remain required.",
+          "progress": "Registration-only capture is committed. Reviewed original-source retirement, fresh owner sign-in selection, runner activation compilation, source authority checks at launch/restart and successor inventory are implemented. Additive engineering recovery preparation and a separate certificate pass actual PostgreSQL/current-authority checks; engineering activation integration remains pending. Full installed runner recovery and repeat backup are ready for execution against the corrected onboarding image.",
+          "limits": "Synthetic account/protocol tests; no live sign-in or account inference. Full installed subscription restore remains unverified. Engineering activation integration, supported subscription upgrade and decommission are still open; unsupported paths refuse.",
           "evidence": [
             "artifacts/subscription-recovery-primitives-verification.json",
-            "artifacts/subscription-atomic-recovery-verification.json"
+            "artifacts/subscription-atomic-recovery-verification.json",
+            "artifacts/subscription-recovery-engineering-verification.json",
+            "artifacts/subscription-runner-recovery-implementation.json"
           ],
           "remaining": [
             "Reviewed source-available retirement prelude and fresh owner sign-in with exact observed successor declaration",

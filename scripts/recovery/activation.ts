@@ -15,6 +15,7 @@ import { prepareRestoredTemporalNamespace } from './activation-temporal.js';
 import { inspectRecoveryTemporalContainer, startRecoveryTemporalContainer, stopRecoveryTemporalContainer, type RecoveryTemporalContainer } from './activation-temporal-container.js';
 import { authorizeOfflineTargets, inspectCommittedTargets, withRecoveryLocks, type SourceProgressionReview } from './authorize-targets.js';
 import { postgresAdapter, assertNoOpenSourceFiles } from './postgres.js';
+import { assertSubscriptionActivationCurrent } from './subscription-activation.js';
 
 const checksum = z.string().regex(/^[a-f0-9]{64}$/);
 const TargetsReceiptSchema = z.strictObject({ version: z.literal(1), planDigest: checksum, targets: z.number().int().nonnegative(), planFingerprint: checksum.nullable(), stableInventoryDigest: checksum });
@@ -30,7 +31,7 @@ function sourceReview(plan: InstallationActivationPlan, planDigest: string): Sou
 }
 function targetConfiguration(plan: InstallationActivationPlan): RecoveryConfiguration {
   const { inspection: _sourceInspection, ...source } = plan.sourceConfiguration;
-  return { ...source, mounts: [], roots: plan.sourceConfiguration.roots.map(root => ({ ...root, path: restoredPath(plan.sourceConfiguration, plan.request.staged, root.path) })), temporal: { ...plan.sourceConfiguration.temporal, directory: plan.temporalDirectory }, configuration: Object.fromEntries(Object.entries(plan.sourceConfiguration.configuration).map(([key, paths]) => [key, paths.map(path => restoredPath(plan.sourceConfiguration, plan.request.staged, path))])) as RecoveryConfiguration['configuration'] };
+  return { ...source, ...(source.subscription ? { subscription: { ...source.subscription, credentialDirectory: plan.subscription!.restoration.destination.directory, metadataFile: restoredPath(plan.sourceConfiguration, plan.request.staged, source.subscription.metadataFile) } } : {}), mounts: [], roots: plan.sourceConfiguration.roots.map(root => ({ ...root, path: restoredPath(plan.sourceConfiguration, plan.request.staged, root.path) })), temporal: { ...plan.sourceConfiguration.temporal, directory: plan.temporalDirectory }, configuration: Object.fromEntries(Object.entries(plan.sourceConfiguration.configuration).map(([key, paths]) => [key, paths.map(path => restoredPath(plan.sourceConfiguration, plan.request.staged, path))])) as RecoveryConfiguration['configuration'] };
 }
 export function temporalContainerBinding(plan: InstallationActivationPlan, planDigest: string): RecoveryTemporalContainer {
   return { name: `coform-recovery-${plan.replacement.generationId}`, directory: plan.temporalDirectory, directoryIdentity: plan.temporalDirectoryIdentity, address: plan.request.temporalAddress, generationId: plan.replacement.generationId, operationId: plan.operationId, planDigest };
@@ -93,9 +94,11 @@ export async function applyInstallationActivation(input: { staged: string; accep
       const stagedInfo = await lstat(input.staged);
       if (`${stagedInfo.dev}:${stagedInfo.ino}` !== plan.pristine.stagedIdentity || stagedInfo.uid !== process.getuid?.() || (stagedInfo.mode & 0o077) !== 0) throw new Error('Reviewed quarantine directory changed');
       await assertExactApplication(plan, limits);
-      const adapter = postgresAdapter({ configuration: plan.sourceConfiguration, password: options.password, limits, ...(plan.request.postgresContainer ? { container: plan.request.postgresContainer } : {}) }, { inspectProcesses: (roots, bounds) => (options.inspectProcesses ?? assertNoOpenSourceFiles)([...roots, plan.sourceApplication.directory], bounds) });
+      if (Boolean(plan.sourceConfiguration.subscription) !== Boolean(plan.subscription)) throw new Error('Activation lost its exact subscription recovery authority');
+      if (plan.subscription) await assertSubscriptionActivationCurrent(plan.subscription, limits);
+      const adapter = postgresAdapter({ configuration: plan.sourceConfiguration, password: options.password, limits, ...(plan.request.postgresContainer ? { container: plan.request.postgresContainer } : {}), ...(plan.subscription ? { subscriptionRetirement: { operationId: plan.subscription.retirement.operationId, metadataDigest: plan.subscription.retirement.metadataDigest, destinationDirectory: plan.subscription.restoration.destination.directory } } : {}) }, { inspectProcesses: (roots, bounds) => (options.inspectProcesses ?? assertNoOpenSourceFiles)([...roots, plan.sourceApplication.directory], bounds) });
       await adapter.checkQuiescence(plan.sourceConfiguration);
-      await (options.inspectProcesses ?? assertNoOpenSourceFiles)(targetConfiguration(plan).roots.filter(root => !root.components.includes('temporal')).map(root => root.path), limits);
+      await (options.inspectProcesses ?? assertNoOpenSourceFiles)([...targetConfiguration(plan).roots.filter(root => !root.components.includes('temporal')).map(root => root.path), ...(plan.subscription ? [plan.subscription.restoration.destination.directory] : [])], limits);
       await sourceSnapshot(plan, options.password, limits);
       const retired = await record(join(plan.previous.controlDirectory, 'generations', plan.previous.generationId, 'retired.json'));
       if (retired === undefined) {
@@ -157,6 +160,7 @@ export async function applyInstallationActivation(input: { staged: string; accep
       const finalTarget = openActivationDatabase({ url: plan.replacementDatabaseUrl, role: 'replacement', limits });
       try { await assertExclusiveReplacement(finalTarget); if (activationDigest(await captureActivationSnapshot(finalTarget, limits)) !== databaseStateDigest) throw new Error('Replacement authority changed before activation'); } finally { await finalTarget.close(); }
       await assertRetiredGeneration(plan.previous, receipt); await createInstallationGuard(plan.replacement).assertStartupAllowed(); assertHeld();
+      if (plan.subscription) await assertSubscriptionActivationCurrent(plan.subscription, limits);
       const evidence = VerifiedReceiptSchema.parse({ version: 1, operationId: plan.operationId, planDigest, databaseStateDigest, configurationDigest: plan.configuration.digest, targetReceiptDigest: activationDigest(targets), temporal: { ...container, ...namespace } });
       await writeImmutableRecoveryRecord(verifiedPath, evidence); await options.afterPhase?.('verified'); assertHeld();
       await activateGeneration(plan.replacement, { version: 1, operationId: plan.operationId, evidenceDigest: activationDigest(evidence) }); activated = true;

@@ -10,7 +10,7 @@ import { OidcConfigurationSchema } from '../../apps/api/src/auth.js';
 
 import { createDatabase, type Database } from '../../packages/persistence/src/index.js';
 import { subscriptionSetupSourceFingerprint } from '../provider-setup/subscription-plan.js';
-import { subscriptionInstallationWorkflow } from './subscription-installation-workflow.js';
+import { subscriptionInstallationWorkflow, type SubscriptionRecoveryFixtureSource } from './subscription-installation-workflow.js';
 
 import { writeComposeInventory, validateRecoveryInspection } from '../recovery/inventory.js';
 import type { ComposeInventorySelection } from '../recovery/inventory-profile.js';
@@ -22,12 +22,24 @@ import { setupTeam } from '../setup-team.js';
 import { assertTeamStorageOperator, TEAM_STORAGE_MANIFEST, TEAM_STORAGE_OVERLAY, TeamStorageManifestSchema } from '../team-storage.js';
 import { bootstrapDocumentInstallationTeam } from './document-provider-installation-identity.js';
 import { removeRecordedFixtureContainer } from './owned-container-cleanup.js';
+import type { ReleaseManifest } from '../release/package.js';
+import type { ReleaseImageReceiptSchema } from '../release/image.js';
+import type { z } from 'zod';
 
 const execute = promisify(execFile);
 const temporalImage = 'temporalio/temporal:1.6.1@sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0';
 const sha = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 type Container = { Id: string; Name: string; Image: string; Config: { Env: string[]; Labels: Record<string, string> }; State: { Running: boolean; Status: string; ExitCode: number }; NetworkSettings: { Ports: Record<string, { HostIp: string; HostPort: string }[] | null> } };
 const environment = (value: Container) => Object.fromEntries(value.Config.Env.map(entry => { const index = entry.indexOf('='); assert.ok(index > 0); return [entry.slice(0, index), entry.slice(index + 1)]; }));
+export type SubscriptionInstallationRecoveryContext = {
+  base: string; packageDirectory: string; manifest: ReleaseManifest; receipt: z.infer<typeof ReleaseImageReceiptSchema>;
+  source: SubscriptionRecoveryFixtureSource; sourceDatabaseUrl: string;
+  team: Awaited<ReturnType<typeof bootstrapDocumentInstallationTeam>>; origin: string; oidc: ReturnType<typeof OidcConfigurationSchema.parse>;
+  signal: AbortSignal; deadline: number; progress: (phase: string) => void;
+  docker: (args: string[], cleanup?: boolean, maximum?: number) => Promise<string>;
+  stopSource: () => Promise<void>;
+  retainForInspection: (reason: string) => void;
+};
 
 export async function subscriptionInstallationSourceFingerprint() {
   const hash = createHash('sha256').update(await subscriptionSetupSourceFingerprint());
@@ -46,14 +58,15 @@ async function freePort() {
 
 /** Actual disposable installation using a declared test-only Responses adapter.
  * Signed identities and review decisions are synthetic, not real acceptance. */
-export async function rehearseSubscriptionInstallation(input: { packageDirectory: string; signal?: AbortSignal; onProgress?: (phase: string) => void }) {
+export async function rehearseSubscriptionInstallation(input: { packageDirectory: string; signal?: AbortSignal; onProgress?: (phase: string) => void; recovery?: (context: SubscriptionInstallationRecoveryContext) => Promise<Record<string, unknown>> }) {
   assertTeamStorageOperator();
   const base = await mkdtemp(join(tmpdir(), 'coform-subscription-installation-')), packageDirectory = resolve(input.packageDirectory);
   const baseIdentity = await lstat(base);
   const installation = join(base, 'installation'), environmentFile = join(installation, '.env'), composeFile = join(base, 'compose.yaml'), fixtureFile = join(base, 'fixture.yaml');
-  const project = `coform_subscription_${randomUUID().replaceAll('-', '')}`, startedAt = new Date().toISOString(), started = performance.now(), deadline = Date.now() + 360_000;
+  const project = `coform_subscription_${randomUUID().replaceAll('-', '')}`, startedAt = new Date().toISOString(), started = performance.now(), deadline = Date.now() + (input.recovery ? 1_200_000 : 360_000);
   let expectedApplicationImage: string | undefined;
   let phase = 'prepare', database: Database | undefined, result: Record<string, unknown> | undefined;
+  const retentionReasons = new Set<string>();
   const interrupted = new AbortController();
   const signal = input.signal ? AbortSignal.any([input.signal, interrupted.signal]) : interrupted.signal;
   const stop = () => interrupted.abort(new Error('Disposable installation rehearsal interrupted'));
@@ -186,14 +199,18 @@ export async function rehearseSubscriptionInstallation(input: { packageDirectory
     const session = await json<{ actor: { id: string } }>(origin, '/api/session', team.cookie); assert.equal(session.actor.id, team.owner.id);
     const hostRevision = (await execute('git', ['rev-parse', '--verify', 'HEAD'], { timeout: 5000, maxBuffer: 1000, env: { PATH: process.env['PATH'], GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' } })).stdout.trim();
     const operatorFiles = [environmentFile, oidcFile, composeFile, fixtureFile, ...[TEAM_STORAGE_MANIFEST, TEAM_STORAGE_OVERLAY, '.coform-team-storage.intent.json'].map(name => join(installation, name))];
-    const selection: ComposeInventorySelection = { version: 1, installationId: 'subscription-installation-fixture', project, directory: join(base, 'inventory'), sourceCheckoutDirectory: process.cwd(), sourceRevision: hostRevision, sourceReleaseAttestation: 'operator-reviewed-image-correspondence', containers: { api: beforeIds['api']!, runner: beforeIds['runner']!, realtime: beforeIds['realtime']!, workflow: beforeIds['workflow-worker']!, postgres: beforeIds['postgres']!, temporal: beforeIds['temporal']! }, hostSupervisors: [], operatorConfigurationFiles: operatorFiles, databasePasswordEnvironment: 'COFORM_BACKUP_PASSWORD', limits: { maxBytes: 100_000_000, maxEntries: 10_000, timeoutMs: 60_000 } };
+    const selection: ComposeInventorySelection = { version: 1, installationId: 'subscription-installation-fixture', project, directory: join(base, 'inventory'), sourceCheckoutDirectory: input.recovery ? join(packageDirectory, 'source') : process.cwd(), sourceRevision: input.recovery ? manifest.revision : hostRevision, sourceReleaseAttestation: 'operator-reviewed-image-correspondence', containers: { api: beforeIds['api']!, runner: beforeIds['runner']!, realtime: beforeIds['realtime']!, workflow: beforeIds['workflow-worker']!, postgres: beforeIds['postgres']!, temporal: beforeIds['temporal']! }, hostSupervisors: [], operatorConfigurationFiles: operatorFiles, databasePasswordEnvironment: 'COFORM_BACKUP_PASSWORD', limits: { maxBytes: 100_000_000, maxEntries: 10_000, timeoutMs: 60_000 } };
     progress('observe-unconfigured-inventory');
     const firstInventory = await writeComposeInventory(selection, 'generate'); await validateRecoveryInspection(firstInventory.configuration);
     const workflow = await subscriptionInstallationWorkflow({ base, origin, team, signal, deadline, progress, selection, database,
       docker: async args => docker(args),
-      installOverlay: async (file) => { overlay = file; await compose('up', '-d', '--no-build', '--pull', 'never', '--force-recreate', '--no-deps', 'runner'); const current = await ids(); await retainContainers(current); return current; },
+      installOverlay: async (file, start = true) => { overlay = file; if (start) await compose('up', '-d', '--no-build', '--pull', 'never', '--force-recreate', '--no-deps', 'runner'); else await compose('create', '--no-build', '--pull', 'never', '--force-recreate', '--no-deps', 'runner'); const current = await ids(); await retainContainers(current); return current; },
       startWorkflow: async () => { await compose('up', '-d', '--no-build', '--pull', 'never', '--no-deps', 'workflow-worker'); const current = await ids(); await retainContainers(current); },
       stopWriters: async () => { await compose('stop', 'workflow-worker', 'runner'); },
+      ...(input.recovery ? { recovery: { capture: async (source: SubscriptionRecoveryFixtureSource) => input.recovery!({ base, packageDirectory, manifest, receipt, source, sourceDatabaseUrl: connection.href, team, origin, oidc: OidcConfigurationSchema.parse(JSON.parse(settings['COFORM_OIDC_CONFIG']!)), signal, deadline, progress, docker,
+        stopSource: async () => { await compose('stop', 'api', 'runner', 'realtime', 'workflow-worker', 'temporal'); await database?.close(); database = undefined; },
+        retainForInspection: reason => { assert.match(reason, /^[a-z][a-z0-9-]{0,119}$/); retentionReasons.add(reason); },
+      }) } } : {}),
     });
     assert.equal(await subscriptionInstallationSourceFingerprint(), sourceFingerprint);
     assert.equal(await assertInstalledRuntimeSources(manifest), runtimeSource.files);
@@ -202,7 +219,7 @@ export async function rehearseSubscriptionInstallation(input: { packageDirectory
       ownedResources: { base, containers: [...containers].map(([id, name]) => ({ id, name })), volumes, network: networkIdentity, privateStores: Object.values(storage.roots).map(value => value.path) },
       actualIdentityAccountCalls: 0, syntheticIdentityRequests: team.issuerRequests, installedResourcesTouched: false,
       operator: { uid: process.getuid!(), gid: process.getgid!() },
-      limitations: ['The runner alone loads a declared read-only fixture preload. Application runtime bytes match the verified image, but Responses/catalog transport is injected; no live account or provider capability certification.', 'The ordinary bridge is not OS egress isolation. The preload refuses fetches outside the fixed synthetic provider URLs and the exact internal API; all credential bytes are synthetic.', 'Signed synthetic OIDC bootstrap runs in-process against actual disposable installed PostgreSQL; container issuer/TLS handshake and independent human acceptance remain unverified.', 'Review and acceptance commands are synthetic human-role protocol actions, never real stakeholder acceptance.', 'This slice exercises installed document/participation execution only. Complete coordinated subscription recovery is a separate follow-on.'] };
+      limitations: ['The runner alone loads a declared read-only fixture preload. Application runtime bytes match the verified image, but Responses/catalog transport is injected; no live account or provider capability certification.', 'The ordinary bridge is not OS egress isolation. The preload refuses fetches outside the fixed synthetic provider URLs and the exact internal API; all credential bytes are synthetic.', 'Signed synthetic OIDC bootstrap runs in-process against actual disposable installed PostgreSQL; container issuer/TLS handshake and independent human acceptance remain unverified.', 'Review and acceptance commands are synthetic human-role protocol actions, never real stakeholder acceptance.', input.recovery ? 'Recovery evidence is limited to the explicitly reported operator phases; it cannot certify live account reauthorization or independent human acceptance.' : 'This slice exercises installed document/participation execution only. Complete coordinated subscription recovery is a separate follow-on.'] };
 
   } catch (error) {
     failure = true;
@@ -219,6 +236,10 @@ export async function rehearseSubscriptionInstallation(input: { packageDirectory
     const cleanupErrors: string[] = [];
     try { await database?.close(); } catch { cleanupErrors.push('database-pool'); }
     try {
+      // A nested verified fixture may own a process/container outside Compose.
+      // Never delete its database, credentials or mounts if identity/exit could
+      // not be confirmed. The operator receives the exact private evidence path.
+      assert.equal(retentionReasons.size, 0, 'Nested recovery resources require inspection');
       for (const probe of probes) await removeProbe(probe);
       const remaining = (await docker(['container', 'ls', '--all', '--no-trunc', '--filter', `label=com.docker.compose.project=${project}`, '--format', '{{.ID}}'], true)).trim().split('\n').filter(Boolean);
       assert.ok(remaining.every(id => containers.has(id)), 'Unrecorded UUID project container must be retained');
@@ -256,7 +277,7 @@ export async function rehearseSubscriptionInstallation(input: { packageDirectory
         assert.equal(await byId(), ''); assert.equal(await byName(), '');
       }
       assert.equal((await docker(['container', 'ls', '--all', '--filter', `label=com.docker.compose.project=${project}`, '--format', '{{.ID}}'], true)).trim(), '');
-    } catch { cleanupErrors.push('owned-docker-resources'); }
+    } catch { cleanupErrors.push(...(retentionReasons.size ? [...retentionReasons] : ['owned-docker-resources'])); }
     if (!cleanupErrors.length && !failure) try { const current = await lstat(base); assert.equal(current.dev, baseIdentity.dev); assert.equal(current.ino, baseIdentity.ino); assert.equal(current.uid, process.getuid!()); await rm(base, { recursive: true }); await assert.rejects(lstat(base), { code: 'ENOENT' }); } catch { cleanupErrors.push('fixture-files'); }
     process.removeListener('SIGINT', stop); process.removeListener('SIGTERM', stop);
     if (cleanupErrors.length) throw new Error(`Subscription installation cleanup unconfirmed (${cleanupErrors.join(',')}); private fixture retained at ${base}`);

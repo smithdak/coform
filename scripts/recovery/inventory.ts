@@ -7,7 +7,7 @@ import { withRecoveryLocks } from './authorize-targets.js';
 import { composeContainerDigest, inspectComposeContainer, type InspectionLimits } from './inventory-compose.js';
 import { HostProcessEvidenceSchema, HostSupervisorSelectionSchema, inspectHostSupervisor, validateHostProcessEvidence } from './inventory-host.js';
 import { ComposeInventorySelectionSchema, prepareComposeInventory, type ComposeInventorySelection, type InventoryDependencies, type InspectedRecoveryConfiguration } from './inventory-profile.js';
-import { inspectSubscriptionRecoverySource, selectedSubscriptionConnections } from './subscription.js';
+import { inspectSubscriptionRecoverySource, selectedSubscriptionConnections, type SubscriptionRetirementInspection } from './subscription.js';
 import { InventoryDigestSchema, InventoryPathSchema, inventoryBounded, inventoryDigest, inventoryObjectDigest, inventoryParse, parseInventoryEnvironment, privateInventoryDirectory, readInventoryFile, replaceInventoryFile, syncInventoryDirectory } from './inventory-common.js';
 
 const file = z.strictObject({ path: InventoryPathSchema, digest: InventoryDigestSchema });
@@ -34,7 +34,7 @@ async function filesUnchanged(files: { path: string; digest: string }[], limits:
 
 /** Always reads the current private manifest. Archive configuration deliberately
  * pins its path, so old captured credentials do not become current authority. */
-export async function validateRecoveryInspection(configuration: RecoveryConfiguration, limits: RecoveryInspectionLimits = {}, options: { requireStopped?: boolean; sourceRevision?: string; dependencies?: InventoryDependencies } = {}): Promise<void> {
+export async function validateRecoveryInspection(configuration: RecoveryConfiguration, limits: RecoveryInspectionLimits = {}, options: { requireStopped?: boolean; sourceRevision?: string; dependencies?: InventoryDependencies; subscriptionRetirement?: SubscriptionRetirementInspection } = {}): Promise<void> {
   const pointer = (configuration as RecoveryConfiguration & { inspection?: { manifestFile: string } }).inspection;
   if (!pointer) return;
   const bounded = bounds(configuration, limits), directory = dirname(pointer.manifestFile); inventoryBounded(bounded);
@@ -67,7 +67,7 @@ export async function validateRecoveryInspection(configuration: RecoveryConfigur
     const environments = await Promise.all(configuration.configuration.environment.map(async path => parseInventoryEnvironment(await readInventoryFile(path, bounded))));
     const selected = selectedSubscriptionConnections(environments);
     if (!selected || selected.credentialDirectory !== configuration.subscription.credentialDirectory || configuration.subscription.metadataFile !== join(directory, 'subscription-registration.json')) throw new Error('Current subscription registration inventory differs from inspected service authority');
-    await inspectSubscriptionRecoverySource({ source: configuration.subscription, roots: configuration.roots, connections: selected.connections }, bounded);
+    await inspectSubscriptionRecoverySource({ source: configuration.subscription, roots: configuration.roots, connections: selected.connections, ...(options.subscriptionRetirement ? { retirement: options.subscriptionRetirement } : {}) }, bounded);
   }
   await noPending(directory);
   if (inventoryObjectDigest(await readManifest(directory, bounded)) !== inventoryObjectDigest(manifest)) throw new Error('Current inspection manifest changed during validation');

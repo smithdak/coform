@@ -18,6 +18,7 @@ import { ReleaseManifestSchema } from './package.js';
 import { readUpgradeRecord, writeUpgradeRecord } from './upgrade-record.js';
 import { ContainerExecutionSchema, ContainerVerificationSchema, ContainerRestartPlanSchema, ContainerRestartIntentSchema, ContainerRestartLaunchedSchema, ContainerRestartVerifiedSchema, containerEpochPath, readContainerExecutionHistory, timestampNanoseconds } from './activation-container-epochs.js';
 import { ContainerStartGuardSchema, ContainerGuardProofSchema, assertGuardedStartProof, eventSince, guardPath, proveGuardedContainerStart, readContainerEventInterval, readRetainedContainerEventCursor, readContainerStartGuards, type ContainerGuardProof, type ContainerStartGuard } from './activation-container-guards.js';
+import { assertSubscriptionActivationCurrent } from '../recovery/subscription-activation.js';
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const absolute = z.string().refine(path => isAbsolute(path) && resolve(path) === path && path !== '/' && !/[,\x00-\x1f\x7f]/.test(path));
@@ -42,6 +43,9 @@ const tmpfs = { '/tmp': 'rw,noexec,nosuid,nodev,size=16m,mode=1777' };
 const within = (parent: string, path: string) => path === parent || path.startsWith(parent + '/');
 const selection = (plan: ContainerActivationPlan) => ({ version: 1, service: plan.service, activationPlanDigest: plan.activationPlanDigest, planDigest: plan.digest, directory: plan.request.directory });
 const selectionPath = (plan: ContainerActivationPlan) => join(plan.request.staged, `CONTAINER-SELECTED-${plan.service}.json`);
+function sourceInspectionOptions(activation: InstallationActivationPlan) {
+  return { requireStopped: true, ...(activation.subscription ? { subscriptionRetirement: { operationId: activation.subscription.retirement.operationId, metadataDigest: activation.subscription.retirement.metadataDigest, destinationDirectory: activation.subscription.restoration.destination.directory } } : {}) };
+}
 async function assertSelected(plan: ContainerActivationPlan, limits: Limits) {
   if (digest(JSON.parse((await readUpgradeRecord(selectionPath(plan), 100_000, limits)).toString())) !== digest(selection(plan))) throw new Error('This generation selected a different container launch for the service');
 }
@@ -73,7 +77,7 @@ async function hostWebDigest(directory: string, limits: Limits) {
   await visit(directory); return digest(entries.sort((a, b) => a.path.localeCompare(b.path)));
 }
 function assertEvidenceLocation(request: ContainerActivationRequest, plan: InstallationActivationPlan) {
-  const forbidden = [...plan.sourceConfiguration.roots.map(root => root.path), ...plan.sourceConfiguration.roots.map(root => restoredPath(plan.sourceConfiguration, request.staged, root.path)), request.releasePackage, plan.sourceApplication.directory, plan.previous.controlDirectory, plan.application.webDistDirectory];
+  const forbidden = [...plan.sourceConfiguration.roots.map(root => root.path), ...plan.sourceConfiguration.roots.map(root => restoredPath(plan.sourceConfiguration, request.staged, root.path)), request.releasePackage, plan.sourceApplication.directory, plan.previous.controlDirectory, plan.application.webDistDirectory, ...(plan.subscription ? [plan.subscription.restoration.destination.directory, plan.subscription.retirement.source.directory, plan.subscription.recovery.directory, plan.subscription.runner.directory] : [])];
   if (forbidden.some(path => within(path, request.directory) || within(request.directory, path))) throw new Error('Container launch evidence must be separate from source, release, control and restored runtime roots');
 }
 async function expectedPlan(request: ContainerActivationRequest, operationId: string, limits: Limits) {
@@ -91,6 +95,14 @@ async function expectedPlan(request: ContainerActivationRequest, operationId: st
     mounts.push(await mount(data, true));
   }
   if (request.service === 'api') mounts.push(await mount(plan.application.webDistDirectory, false));
+  const credentialDirectory = selected.environment['COFORM_SUBSCRIPTION_DATA_DIR'];
+  if (credentialDirectory || selected.environment['COFORM_SUBSCRIPTION_CONFIG']) {
+    if (request.service !== 'runner' || !plan.subscription || credentialDirectory !== plan.subscription.restoration.destination.directory || activationDigest(JSON.parse(selected.environment['COFORM_SUBSCRIPTION_CONFIG'] ?? 'null')) !== activationDigest(plan.subscription.runner.configuration)) throw new Error('Container subscription authority differs from reviewed fresh owner selection');
+    await assertSubscriptionActivationCurrent(plan.subscription, { ...limits, maxBytes: plan.request.maxDatabaseBytes, maxEntities: plan.request.maxDatabaseEntries });
+    const privateStore = await mount(credentialDirectory, true);
+    if (privateStore.mode & 0o077) throw new Error('Subscription credentials require a private operator-owned mount');
+    mounts.push(privateStore);
+  }
   for (const selected of mounts) if (mounts.some(other => other !== selected && (within(other.source, selected.source) || within(selected.source, other.source)))) throw new Error('Container runtime mounts overlap');
   assertEvidenceLocation(request, plan);
   const environment: Record<string, string> = { ...await imageEnvironment(request.directory, release.imageId, limits), ...selected.environment, TSX_DISABLE_CACHE: '1' };
@@ -179,7 +191,7 @@ export async function startContainerActivation(input: { directory: string; accep
     await assertContainerActivationPlan(plan, options.limits);
     const { plan: activation } = await validatedActivatedService(plan.request.staged, plan.service, options.limits);
     async function quiescent() {
-      await validateRecoveryInspection(activation.sourceConfiguration, options.limits, { requireStopped: true });
+      await validateRecoveryInspection(activation.sourceConfiguration, options.limits, sourceInspectionOptions(activation));
       await (options.inspectProcesses ?? assertNoOpenSourceFiles)(plan.mounts.filter(mount => mount.writable).map(mount => mount.source), options.limits);
       if (plan.endpoint) await listenerUnused(plan.endpoint);
     }
@@ -325,7 +337,7 @@ async function restartPreflight(plan: ContainerActivationPlan, options: Options)
   await assertTemporalServiceLaunchAllowed(plan.request.staged, options.limits);
   await assertContainerActivationPlan(plan, options.limits);
   const { plan: activation } = await validatedActivatedService(plan.request.staged, plan.service, options.limits);
-  await validateRecoveryInspection(activation.sourceConfiguration, options.limits, { requireStopped: true });
+  await validateRecoveryInspection(activation.sourceConfiguration, options.limits, sourceInspectionOptions(activation));
   await (options.inspectProcesses ?? assertNoOpenSourceFiles)(plan.mounts.filter(mount => mount.writable).map(mount => mount.source), options.limits);
   if (plan.endpoint) await listenerUnused(plan.endpoint);
 }
@@ -420,7 +432,7 @@ export async function observeContainerStart(input: { directory: string; accepted
     // first, then certify only after all current authority/execution checks.
     await assertContainerActivationPlan(plan, limits);
     const { plan: activation } = await validatedActivatedService(plan.request.staged, plan.service, limits);
-    await validateRecoveryInspection(activation.sourceConfiguration, limits, { requireStopped: true });
+    await validateRecoveryInspection(activation.sourceConfiguration, limits, sourceInspectionOptions(activation));
     await ownedContainer(plan, limits, true);
     if (await observedStart(plan, actual.Id, limits) !== startedAt) throw new Error('Container changed before its observation could be published');
     const observed = { version: 1, planDigest: plan.digest, containerId: actual.Id, ...(epoch ? { epochPlanDigest: epoch.plan.digest } : {}), proof };

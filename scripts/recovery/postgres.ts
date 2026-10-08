@@ -3,6 +3,7 @@ import { constants } from 'node:fs';
 import { lstat, open, readdir, readlink } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import type { RecoveryAdapter, RecoveryConfiguration, RecoveryInspectionLimits } from './archive.js';
+import type { SubscriptionRetirementInspection } from './subscription.js';
 import { LOCAL_RECOVERY_DOCKER } from './docker-transport.js';
 
 /** All subprocess errors are deliberately generic: stderr can contain connection secrets. */
@@ -52,7 +53,7 @@ export async function assertNoOpenSourceFiles(roots: string[], limits: RecoveryI
   }
 }
 
-export function postgresAdapter(options: { configuration: RecoveryConfiguration; container?: string; password: string; limits?: RecoveryInspectionLimits }, dependencies: { inspectProcesses?: typeof assertNoOpenSourceFiles } = {}): RecoveryAdapter {
+export function postgresAdapter(options: { configuration: RecoveryConfiguration; container?: string; password: string; limits?: RecoveryInspectionLimits; subscriptionRetirement?: SubscriptionRetirementInspection }, dependencies: { inspectProcesses?: typeof assertNoOpenSourceFiles } = {}): RecoveryAdapter {
   if (options.container && !/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/.test(options.container)) throw new Error('Invalid PostgreSQL client container identity');
   const { configuration: config } = options;
   const environment = { PATH: process.env['PATH'], LANG: 'C', PGCONNECT_TIMEOUT: '5', PGAPPNAME: 'coform-recovery', PGPASSWORD: options.password };
@@ -64,7 +65,7 @@ export function postgresAdapter(options: { configuration: RecoveryConfiguration;
   const connection = ['--host=127.0.0.1', `--port=${options.container ? 5432 : config.database.port}`, `--username=${config.database.user}`, `--dbname=${config.database.name}`, '--no-password'];
   return {
     async checkQuiescence() {
-      if (config.inspection) await import('./inventory.js').then(module => module.validateRecoveryInspection(config, options.limits, { requireStopped: true }));
+      if (config.inspection) await import('./inventory.js').then(module => module.validateRecoveryInspection(config, options.limits, { requireStopped: true, ...(options.subscriptionRetirement ? { subscriptionRetirement: options.subscriptionRetirement } : {}) }));
       if (options.container) {
         const published = (await execute('docker', ['port', options.container, '5432/tcp'], { ...(options.limits ? { limits: options.limits } : {}) })).trim().split('\n');
         if (!published.includes(`127.0.0.1:${config.database.port}`)) throw new Error('PostgreSQL container does not match the configured loopback database endpoint');

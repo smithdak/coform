@@ -9,7 +9,10 @@ import { readPrivateRecoveryRecord, recoverInterruptedRecoveryPublication, write
 import { createInstallationGuard, InstallationBindingSchema } from '../../packages/installation/src/index.js';
 import { captureSourceInventory, RecoveryConfigurationSchema, RecoveryInventoryEntrySchema, validateBindings, verifyArchive, type RecoveryConfiguration } from './archive.js';
 import { ApplicationEvidenceSchema, inspectRecoveryApplication } from './activation-application.js';
-import { CompiledRecoveryConfigurationSchema, compileRecoveryConfiguration, readRecoveryDispatcher, RecoveryConfigurationInputSchema } from './activation-configuration.js';
+import { CompiledRecoveryConfigurationSchema, compileRecoveryConfiguration, readRecoveryDispatcher, readRecoveryServiceEnvironment, RecoveryConfigurationInputSchema } from './activation-configuration.js';
+import { SubscriptionWorkerConfigurationSchema } from '../../packages/subscription-worker/src/index.js';
+import { inspectSubscriptionRecoveryContext } from './subscription-recovery.js';
+import { assertSubscriptionActivationCurrent, prepareSubscriptionActivation, SubscriptionActivationEvidenceSchema } from './subscription-activation.js';
 import { openActivationDatabase } from './activation-database.js';
 import { replacementDispatcher } from './activation-dispatcher.js';
 import { restoredPath, verifyPristineRestore } from './activation-inventory.js';
@@ -25,6 +28,7 @@ export const InstallationActivationRequestSchema = z.strictObject({
   applicationDirectory: absolute, webDistDirectory: absolute, sourceApplicationDirectory: absolute, sourceWebDistDirectory: absolute,
   temporalAddress: RecoveryConfigurationInputSchema.shape.temporalAddress,
   endpoints: RecoveryConfigurationInputSchema.shape.endpoints, environmentFiles: RecoveryConfigurationInputSchema.shape.environmentFiles,
+  subscription: z.strictObject({ recovery: z.strictObject({ directory: absolute, acceptedPlanDigest: checksum }), runnerPreparedDirectory: absolute }).optional(),
   timeoutMs: z.number().int().min(1000).max(3_600_000), maxDatabaseEntries: z.number().int().positive().max(100_000), maxDatabaseBytes: z.number().int().positive().max(8_000_000),
 });
 export type InstallationActivationRequest = z.infer<typeof InstallationActivationRequestSchema>;
@@ -37,6 +41,7 @@ export const InstallationActivationPlanSchema = z.strictObject({
   application: ApplicationEvidenceSchema, sourceApplication: ApplicationEvidenceSchema, configuration: CompiledRecoveryConfigurationSchema,
   previousDispatcher: RecoveryConfigurationInputSchema.shape.dispatcher,
   temporalDirectory: absolute, temporalDirectoryIdentity: z.string(),
+  subscription: SubscriptionActivationEvidenceSchema.optional(),
 });
 export type InstallationActivationPlan = z.infer<typeof InstallationActivationPlanSchema>;
 const DatabaseRestorationSchema = z.strictObject({ version: z.literal(1), archiveDigest: checksum, snapshot: ActivationSnapshotSchema });
@@ -64,21 +69,27 @@ async function prepareInstallationActivationUnlocked(input: InstallationActivati
   }
   const manifest = await verifyArchive(request.archive, request.checksum, limits);
   const sourceConfiguration = manifest.configuration;
-  if (sourceConfiguration.subscription) throw new Error('Subscription restoration requires the separately reviewed fresh-sign-in configuration protocol; activation is not yet supported');
+  if (Boolean(sourceConfiguration.subscription) !== Boolean(request.subscription)) throw new Error('Subscription restoration requires the separately reviewed fresh-sign-in configuration protocol');
+  const context = request.subscription ? await inspectSubscriptionRecoveryContext(request.subscription.recovery, { password: options.password, limits, ...(options.inspectProcesses ? { inspectProcesses: options.inspectProcesses } : {}) }) : undefined;
+  if (context && (context.plan.request.archive !== request.archive || context.plan.request.checksum !== request.checksum || context.plan.request.staged !== request.staged || context.plan.request.sourceApplicationDirectory !== request.sourceApplicationDirectory || context.plan.request.sourceWebDistDirectory !== request.sourceWebDistDirectory || activationDigest(context.plan.sourceConfiguration) !== activationDigest(sourceConfiguration))) throw new Error('Subscription prelude belongs to another archive, quarantine or source authority');
+  const subscriptionRetirement = context ? { operationId: context.plan.operationId, destinationDirectory: context.plan.request.targetCredentialDirectory, metadataDigest: context.plan.metadata.digest } : undefined;
   const previous = sourceConfiguration.lifecycle?.binding;
   const temporalRoot = sourceConfiguration.roots.find(root => root.components.length === 1 && root.components[0] === 'temporal');
   if (!temporalRoot || restoredPath(sourceConfiguration, request.staged, sourceConfiguration.temporal.directory) !== restoredPath(sourceConfiguration, request.staged, temporalRoot.path)) throw new Error('Activation requires Temporal in its own exact declared directory root');
   if (!previous || request.targetDatabase === sourceConfiguration.database.name) throw new Error('Activation requires the original external installation authority and a distinct replacement database');
-  await createInstallationGuard(previous).assertActive(); await validateBindings(sourceConfiguration);
+  await createInstallationGuard(previous).assertActive(); await validateBindings(sourceConfiguration, limits, subscriptionRetirement ? { subscriptionRetirement } : {});
   const pristine = await verifyPristineRestore({ archive: request.archive, manifestSha256: request.checksum, staged: request.staged, limits });
-  const adapter = postgresAdapter({ configuration: sourceConfiguration, password: options.password, limits, ...(request.postgresContainer ? { container: request.postgresContainer } : {}) }, { inspectProcesses: (roots, bounds) => (options.inspectProcesses ?? assertNoOpenSourceFiles)([...roots, request.sourceApplicationDirectory], bounds) });
+  const adapter = postgresAdapter({ configuration: sourceConfiguration, password: options.password, limits, ...(request.postgresContainer ? { container: request.postgresContainer } : {}), ...(subscriptionRetirement ? { subscriptionRetirement } : {}) }, { inspectProcesses: (roots, bounds) => (options.inspectProcesses ?? assertNoOpenSourceFiles)([...roots, request.sourceApplicationDirectory], bounds) });
   await adapter.checkQuiescence(sourceConfiguration);
-  await (options.inspectProcesses ?? assertNoOpenSourceFiles)(sourceConfiguration.roots.map(root => restoredPath(sourceConfiguration, request.staged, root.path)), limits);
+  await (options.inspectProcesses ?? assertNoOpenSourceFiles)([...sourceConfiguration.roots.map(root => restoredPath(sourceConfiguration, request.staged, root.path)), ...(context ? [context.plan.request.targetCredentialDirectory] : [])], limits);
   const sourceInventory = await captureSourceInventory(sourceConfiguration, limits);
   const sourceInventoryDigest = activationDigest(sourceInventory);
   const source = openActivationDatabase({ url: activationDatabaseUrl(sourceConfiguration, options.password), role: 'source', limits });
   let sourceSnapshot;
   try { sourceSnapshot = await captureActivationSnapshot(source, limits); } finally { await source.close(); }
+  if (context && activationDigest(sourceSnapshot) !== context.plan.sourceSnapshotDigest) throw new Error('Current source authority or accounting differs from the accepted subscription prelude');
+  const sourceRunner = context ? await readRecoveryServiceEnvironment(sourceConfiguration, request.environmentFiles.runner, limits) : undefined;
+  const subscription = context ? await prepareSubscriptionActivation(context, { runnerPreparedDirectory: request.subscription!.runnerPreparedDirectory, sourceRunner: SubscriptionWorkerConfigurationSchema.parse(JSON.parse(sourceRunner!['COFORM_SUBSCRIPTION_CONFIG'] ?? 'null')), limits }) : undefined;
   const replacementDatabaseUrl = activationDatabaseUrl(sourceConfiguration, options.password, request.targetDatabase);
   const restorePath = join(request.staged, 'DATABASE-RESTORED.json'); await recoverInterruptedRecoveryPublication(restorePath);
   const previousRestore = await readPrivateRecoveryRecord(restorePath);
@@ -93,7 +104,7 @@ async function prepareInstallationActivationUnlocked(input: InstallationActivati
   const replacement = InstallationBindingSchema.parse({ ...previous, generationId });
   const bindingFile = join(previous.controlDirectory, `recovery-${generationId}.binding.json`);
   const previousDispatcher = await readRecoveryDispatcher(sourceConfiguration, request.environmentFiles.workflow, limits);
-  const configuration = await compileRecoveryConfiguration({ sourceConfiguration, staged: request.staged, binding: replacement, bindingFile, webDistDirectory: request.webDistDirectory, replacementDatabaseUrl, temporalAddress: request.temporalAddress, dispatcher: replacementDispatcher(previousDispatcher, generationId), endpoints: request.endpoints, environmentFiles: request.environmentFiles }, limits);
+  const configuration = await compileRecoveryConfiguration({ sourceConfiguration, staged: request.staged, binding: replacement, bindingFile, webDistDirectory: request.webDistDirectory, replacementDatabaseUrl, temporalAddress: request.temporalAddress, dispatcher: replacementDispatcher(previousDispatcher, generationId), endpoints: request.endpoints, environmentFiles: request.environmentFiles, ...(subscription ? { subscription } : {}) }, limits);
   const database = planDatabaseActivation({ source: sourceSnapshot, restored, operationId, createdAt, archiveDigest: request.checksum });
   const apiEnvironment = configuration.services.find(service => service.name === 'api')!.environment;
   const oidc = OidcConfigurationSchema.parse(JSON.parse(apiEnvironment['COFORM_OIDC_CONFIG']!));
@@ -106,13 +117,14 @@ async function prepareInstallationActivationUnlocked(input: InstallationActivati
   if (application.revision !== manifest.sourceRevision || sourceApplication.revision !== manifest.sourceRevision) throw new Error('Recovery requires the exact archived application release; upgrade it after verified recovery');
   const temporalDirectory = restoredPath(sourceConfiguration, request.staged, sourceConfiguration.temporal.directory);
   const temporal = await lstat(temporalDirectory);
-  const plan = InstallationActivationPlanSchema.parse({ version: 1, operationId, createdAt, request, sourceConfiguration, previous, replacement, bindingFile, sourceInventory, sourceInventoryDigest, pristine, database, replacementDatabaseUrl, application, sourceApplication, configuration, previousDispatcher, temporalDirectory, temporalDirectoryIdentity: `${temporal.dev}:${temporal.ino}` });
+  const plan = InstallationActivationPlanSchema.parse({ version: 1, operationId, createdAt, request, sourceConfiguration, previous, replacement, bindingFile, sourceInventory, sourceInventoryDigest, pristine, database, replacementDatabaseUrl, application, sourceApplication, configuration, previousDispatcher, temporalDirectory, temporalDirectoryIdentity: `${temporal.dev}:${temporal.ino}`, ...(subscription ? { subscription } : {}) });
   if (Buffer.byteLength(JSON.stringify(plan)) > 15_000_000) throw new Error('Activation review plan exceeds its private publication bound');
   await adapter.checkQuiescence(sourceConfiguration);
   if (activationDigest(await captureSourceInventory(sourceConfiguration, limits)) !== sourceInventoryDigest) throw new Error('Current source files changed during preparation');
   const finalSource = openActivationDatabase({ url: activationDatabaseUrl(sourceConfiguration, options.password), role: 'source', limits });
   try { if (activationDigest(await captureActivationSnapshot(finalSource, limits)) !== database.sourceSnapshotDigest) throw new Error('Current source authority or accounting changed during preparation'); } finally { await finalSource.close(); }
   await createInstallationGuard(previous).assertActive(); limits.signal?.throwIfAborted();
+  if (subscription) await assertSubscriptionActivationCurrent(subscription, limits);
   if (Date.now() >= limits.deadline) throw new Error('Activation preparation deadline expired');
   await writeImmutableRecoveryRecord(join(request.staged, 'ACTIVATION-PLAN.json'), plan);
   await preflightActivationTargets(plan, options, limits);
@@ -131,8 +143,10 @@ export async function prepareInstallationActivation(input: InstallationActivatio
  * operator can retire the installation. The preview writes only its private plan. */
 export async function preflightActivationTargets(plan: InstallationActivationPlan, options: { password: string; inspectProcesses?: typeof assertNoOpenSourceFiles }, limits: ActivationLimits): Promise<void> {
   const planDigest = activationDigest(plan);
+  if (Boolean(plan.sourceConfiguration.subscription) !== Boolean(plan.subscription)) throw new Error('Activation lost its reviewed subscription authority');
+  if (plan.subscription) await assertSubscriptionActivationCurrent(plan.subscription, limits);
   if (!plan.sourceConfiguration.configuration.engineering.length && !plan.sourceConfiguration.configuration.delivery.length) return;
-  const adapter = postgresAdapter({ configuration: plan.sourceConfiguration, password: options.password, limits, ...(plan.request.postgresContainer ? { container: plan.request.postgresContainer } : {}) }, options.inspectProcesses ? { inspectProcesses: options.inspectProcesses } : {});
+  const adapter = postgresAdapter({ configuration: plan.sourceConfiguration, password: options.password, limits, ...(plan.request.postgresContainer ? { container: plan.request.postgresContainer } : {}), ...(plan.subscription ? { subscriptionRetirement: { operationId: plan.subscription.retirement.operationId, metadataDigest: plan.subscription.retirement.metadataDigest, destinationDirectory: plan.subscription.restoration.destination.directory } } : {}) }, options.inspectProcesses ? { inspectProcesses: options.inspectProcesses } : {});
   await authorizeOfflineTargets({ archive: plan.request.archive, manifestSha256: plan.request.checksum, staged: plan.request.staged, quiesced: true, prepareOnly: true, limits, sourceReview: { version: 1, operationId: plan.operationId, activationPlanDigest: planDigest, archiveDigest: plan.request.checksum, binding: plan.previous, inventory: plan.sourceInventory, inventoryDigest: digest(JSON.stringify(plan.sourceInventory)) }, checkQuiescence: configuration => adapter.checkQuiescence(configuration) });
 }
 

@@ -33,7 +33,7 @@ export async function verifyPristineRestore(input: { archive: string; manifestSh
   if (!marker) throw new Error('Staged restore lacks its original quarantine marker');
   const parsed = JSON.parse(marker.toString('utf8')) as { archiveId?: string; manifestSha256?: string; sourceRevision?: string };
   if (parsed.archiveId !== manifest.archiveId || parsed.manifestSha256 !== input.manifestSha256 || parsed.sourceRevision !== manifest.sourceRevision) throw new Error('Staged restore is bound to another archive');
-  const configuration = { ...manifest.configuration, roots: manifest.configuration.roots.map(root => ({ ...root, path: restoredPath(manifest.configuration, input.staged, root.path) })) };
+  const configuration = { ...manifest.configuration, ...(manifest.configuration.subscription ? { subscription: { ...manifest.configuration.subscription, metadataFile: restoredPath(manifest.configuration, input.staged, manifest.configuration.subscription.metadataFile) } } : {}), roots: manifest.configuration.roots.map(root => ({ ...root, path: restoredPath(manifest.configuration, input.staged, root.path) })) };
   const actual = await captureSourceInventory(configuration, input.limits);
   const expected = manifest.entries.filter(entry => entry.path !== 'postgres.dump');
   const bytes = (entry: (typeof actual)[number]) => ({ path: entry.path, type: entry.type, size: entry.size, sha256: entry.sha256, executable: Boolean(entry.mode & 0o111) });
