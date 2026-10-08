@@ -1,7 +1,7 @@
 # Private-team browser checkpoint
 
-The 7 October checkpoint passes **51 distinct browser cases** on the current
-frontend: 19 signed-identity PostgreSQL journeys and 32 isolated collaboration,
+The original 7 October checkpoint passed **51 distinct browser cases** at its
+frozen frontend revision: 19 signed-identity PostgreSQL journeys and 32 isolated collaboration,
 private-session, task, design and delivery cases. Three history cases were then
 rerun with additional task-detail accessibility checks; they are not counted as
 three new journeys. [The compact evidence record](../artifacts/private-team-browser-checkpoint.json)
@@ -43,3 +43,23 @@ These checks do not establish production capacity, live identity/provider
 conformance, full assistive-technology usability or independent operator
 acceptance. Repeat them after later frontend changes and on the selected release
 candidate before closing the release criteria.
+
+## Updated frozen runtime checkpoint
+
+The [8 October UTC checkpoint at `da04d83`](../artifacts/current-runtime-ui-load-da04d83.json)
+passes **55 cases**:32 critical collaboration/private-session checks and23
+signed-identity PostgreSQL onboarding checks, including the newer administrator
+provider-receipt journeys. All pass once with no retries, failures or skips.
+Scoped axe assertions cover the selected rendered states. All723 measured source
+files matched the exact commit before and after execution. The240-request local
+workload also passes its five operation limits (worst p95/p99:642/676ms against
+1000/2500ms).
+
+The evidence retains the wrapper’s original cleanup diagnostic: a bare socket
+bind mistook four TIME_WAIT sockets for a running listener. Independent listener,
+connection, process and PostgreSQL schema checks confirmed cleanup. Test outcomes
+were preserved; no tests were repeated to replace that diagnostic.
+
+This checkpoint precedes the subsequent invitation retry, existing-channel access
+and citation-reader changes. Those additions require their own targeted evidence
+and the final combined release-candidate browser pass.

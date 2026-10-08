@@ -11,14 +11,14 @@ below.
 
 | Area | Initial boundary |
 | --- | --- |
-| Installation | One Linux host, PostgreSQL, the pinned single-host Temporal profile and private installation authority |
+| Installation | One Linux/amd64 host, local Docker Engine, stock PostgreSQL 18/schema 4, the pinned single-host Temporal profile and private installation authority; the fresh bind-store profile requires UID/GID 1000:1000 |
 | Human identity | One configured OIDC issuer, verified email, invitation-only membership, HTTPS outside loopback |
 | Source integration | GitHub, exact Markdown path/commit imports, current scoped source authorization |
 | Coding | One operator-configured OpenAI engineering runtime through the protected file broker; live account conformance and spending approval required |
 | Application | Dependency-free offline Node build of a static browser application; the representative issue tracker uses browser-local persistence |
 | Verification | Independent protected Chromium scenarios and exact output digests, plus attributed human evidence |
 | Delivery | Explicit human development integration and a separate private staging promotion |
-| Recovery | Original source/control authority remains available; immutable archive, current permissions/accounting, physical target checks and successor generation |
+| Recovery | Original source/control authority remains available; same-release replacement, immutable archive, current permissions/accounting, physical target checks and successor generation; a second archive is not certification of second-generation activation |
 
 Additional coding providers, Azure DevOps, Windows, CMS certification, external
 hosting and backend application profiles remain extensions. Native account
@@ -33,13 +33,15 @@ Use a clean, separately authorized evaluation installation. Record:
 - Exact Git commit, clean/dirty status, lockfile digest, built application identity
   and cached image digests; retain the corresponding CI URL.
 - Host/Node/pnpm/PostgreSQL versions, declared profile, installation/generation
-  identities and private configuration locations. Keep secrets out of the report.
+  identities and private configuration locations. Verify matching ownership and
+  complete Linux process visibility before scheduling recovery; the production
+  tools refuse unreadable `/proc` state. Keep secrets out of the report.
 - Identity issuer, GitHub repository identity and exact permitted source revision,
   provider/runtime/model/conformance identity, evaluation allowance and actual
   spending authorization.
 - Named operator and reviewer, their responsibilities, date, and the person who
-  will make required delivery/customer decisions. A development agent's fixture
-  result does not substitute for independent operator acceptance.
+  will make required delivery and stakeholder acceptance decisions. A development
+  agent's fixture result does not substitute for independent operator acceptance.
 
 For each step retain the actual result, record IDs/revisions/digests, command or
 browser procedure, redacted evidence location, and any deviation or failure.
@@ -57,7 +59,11 @@ published artifacts.
    storage overlay in every Compose invocation after the verified image overlay.
    Existing named-volume installations require a separate reviewed migration.
    Configure the approved HTTPS endpoint and exact OIDC callback using
-   [private team onboarding](team-onboarding.md).
+   [private team onboarding](team-onboarding.md). Keep the release package's
+   `source/` unchanged. Prepare a separate clean host checkout at the same commit,
+   with frozen dependencies and built web assets, for provider and recovery tools.
+   Keep setup credentials, storage and lifecycle control in their separately
+   owned private directories, outside both checkouts.
 2. Sign in through the real issuer as the configured first owner. Create the
    workspace, client and engagement. Record their generated identifiers. Confirm
    that local seed-token login is unavailable and no sample human membership was
@@ -66,12 +72,27 @@ published artifacts.
    session, contribute to shared work, and revoke that access while the session
    remains open. Verify current access denial, including streams and documents.
 4. Create an engagement agent and verify its visible responsibility and channels.
-   Connect only the approved provider/runtime and repository registrations using
-   the actual new engagement identifiers. Agent membership alone must not start
-   execution or supply a paid allowance.
+   Retain the complete generated scope and human/agent IDs for the registration
+   procedures below. Agent membership alone must not start execution or supply
+   a paid allowance.
 5. Exercise desktop and mobile sign-in, navigation, keyboard focus, forms, errors
    and reconnect behavior. Retain screenshots and accessibility results against
    this exact application build.
+6. Generate and review the [effective recovery inventory](recovery-inventory.md)
+   while the six exact core containers are observable. Bind its source revision
+   and `sourceCheckoutDirectory` to the separate host checkout. Retain each
+   actual service environment and selected operator configuration; the shared
+   setup `.env` is not a substitute for these effective snapshots. Registration
+   tools require this current inventory. After installing new provider/source
+   files or host supervisors, generate a new inventory directory for the changed
+   topology and include every configured worker's actual Node PID and private
+   environment files. A stopped, previously unobserved worker cannot be inferred
+   from files alone.
+
+For this verified-image/bind-store installation, use the exact project,
+environment and ordered Compose overlays for rendering, startup and maintenance.
+Do not use the abbreviated `pnpm private:up`, development setup, seed-token
+helpers or `--build`: those select a different installation procedure.
 
 Live OIDC/TLS deployment remains external evidence to collect. The automated
 onboarding suite uses signed synthetic identities and a disposable workspace.
@@ -82,23 +103,38 @@ operator's issuer, trusted certificate, DNS or network perimeter.
 
 ## Complete a representative engagement
 
-1. Import an authorized [GitHub Markdown source](github-sources.md) at an exact
-   commit. Verify that another member outside its audience cannot retrieve it.
-   Capture the request and its measurable acceptance conditions; accept an exact
-   condition version as a separate human decision.
-2. Before agent-assisted discovery, complete [document-provider registration](document-provider.md) for the generated engagement and selected agents. Review installation separately, then explicitly set the engagement allowance and any shared-participation policy. Create discovery, strategy and architecture work using the
-   [discipline profiles](discipline-deliverables.md). Review exact citations,
+1. Configure the API-only [GitHub source integration](github-sources.md), import
+   an authorized Markdown source at an exact commit, and verify that another
+   member outside its audience cannot retrieve it. Write the team's requirements
+   in a shared document, save and accept its exact version, then publish and
+   separately accept an observable business-condition definition from that
+   accepted document. Definition acceptance does not accept an implementation.
+   Keep the original source available to the owner, assigned agent and intended
+   reviewers.
+2. Before agent-assisted discovery, complete [document-provider registration](document-provider.md)
+   for the generated engagement and selected agents while monetary allowances
+   remain zero and work is idle. Review and install its generated API/runner
+   configuration separately, regenerate the changed inventory, then explicitly
+   set the engagement allowance. Enable a channel's shared-participation policy
+   only if shared replies are intended; a human mention or assignment is a
+   chargeable request once enabled. Create discovery, strategy, architecture and
+   delivery-plan work using the [discipline profiles](discipline-deliverables.md).
+   Review exact citations,
    distinguish observations from assumptions/proposals, and have another eligible
    person record the profile's evidence. Preserve any accepted handoff versions.
 3. Create at least two [interactive design alternatives](design-review.md),
    compare their behavior with another person, and accept the selected immutable
    version. Bind implementation work to that accepted design and conditions.
-4. Complete the separately authorized live provider conformance for the exact
-   runtime/model/limits before admitting provider engineering. Record actual
-   provider session and usage evidence. Fixture or injected SDK results cannot
-   supply the live conformance record. Follow
-   [first provider registration](provider-engineering.md)
-   and the [browser application profile](browser-application-profile.md). Then
+4. Follow [first provider registration](provider-engineering.md): prepare the
+   disabled registration and protocol evidence first, then obtain the separate
+   account/model/conformance allowance decision before its live account probe.
+   Review the actual account result and independent billing receipt before
+   publishing and installing that exact registration. Fixture or injected SDK
+   results cannot supply the live account record. Its seven-day conformance
+   lifetime is a separate limit; the account probe alone does not establish live
+   cancellation, resumed sessions or useful application delivery. Review the
+   [browser application profile](browser-application-profile.md) and its protected
+   builder/file paths before choosing the repository registration. Then
    prepare [first delivery registration](provider-delivery.md) from that installed
    engineering worker and its exact candidate journal. Review the separate
    [HTTPS staging origin](private-delivery-proxy.md) before remote teammates open
@@ -120,9 +156,15 @@ operator's issuer, trusted certificate, DNS or network perimeter.
    internal human acceptance roles alone do not certify customer identity or
    business impact. Guest access currently supports scoped client conversations;
    a guest cannot accept an internal deliverable.
-9. In **Settings → Agents & execution → Provider receipts**, review the original authorized work and record its actual provider receipt using the [receipt workflow](execution-limits.md). Keep missing
-   amounts unknown and their holds reserved. Record attempts, rework and operator
-   effort separately from fixed charged runtime allowances.
+9. Reconcile after each chargeable attempt, not only at the end of the engagement.
+   In **Settings → Agents & execution → Provider receipts**, review the original
+   authorized work and record its actual provider receipt using the
+   [receipt workflow](execution-limits.md). An unknown amount keeps its hold and
+   blocks another chargeable dispatch in the engagement; do not substitute zero
+   or infer money from token counts. Use [engagement reporting](engagement-reporting.md)
+   to record attempts, rework and explicit self-reported operator effort separately
+   from fixed charged runtime allowances. The registration probe's billing
+   settlement is a separate operator record from these ordinary work receipts.
 
 The live provider account/run, representative human engagement and stakeholder
 acceptance remain open release gates. Existing automatic tests establish the
@@ -146,32 +188,77 @@ the exact original operation authority and receipts throughout.
 | Revoked membership/source access | Subsequent reads, shared updates, tools and publication lose authority |
 | Conflicting development branch | Conflict evidence names the actual source state; reviewed rework preserves history |
 | Failed or interrupted schema upgrade | Pending DDL and migration versions roll back together; exact retry preserves records |
-| Failed application candidate startup | Exact image and checkpoint retained; changed original state refuses old-release recovery; unchanged-state proof still requires fenced successor activation |
+| Failed application candidate startup | Exact image and checkpoint retained; the original-release bridge requires unchanged complete state before promotion approval, then fenced same-release successor activation; changed state needs forward repair |
 | Backup and restored installation | Current revocations/identity/accounting survive older data; old generation stays retired; new dispatcher cannot replay archived ready events |
 | Interrupted activation | Resume the same immutable plan and phase receipts; no fresh tokens or successor are invented on retry |
 | Missing original control/intent | Recovery remains blocked and original data is preserved |
 
 Use [schema upgrades](supported-upgrade.md), [application upgrades](application-upgrade.md), [coordinated backup](local-recovery.md)
 and [recovery activation](recovery-activation.md) for the actual supported commands
-and their current implementation limits. The [delivery failure matrix](failure-matrix.md)
+and their current implementation limits. The schema-4 application upgrade is a
+reviewed exact release pair, not a rolling upgrade or general downgrade. Its
+promotion command emits overrides without executing Compose. Reopen by replacing
+the maintenance override with the ordinary reopening override, never appending
+both; keep workers stopped until the promoted API and current data pass review.
+The [delivery failure matrix](failure-matrix.md)
 maps each failure group to its executable checks, including lost Git/staging
-settlement and public authority revocation after dispatch. The complete same-release activation
-plan and interruption checks pass against isolated PostgreSQL and Temporal.
-Full installed-service recovery, application upgrade/rollback, source-image
-correspondence and independent operator acceptance still require evidence.
+settlement and public authority revocation after dispatch.
+
+Keep these existing evidence scopes distinct:
+
+| Implemented and rehearsed | Boundary still requiring acceptance |
+| --- | --- |
+| [Release source/image verification](release-packaging.md) pins Git source, Node bytes, built web inventory and actual immutable image | Operator review of the selected release and dependency trust; no claim that every dependency or OS byte was independently certified |
+| [Promotion and reopening](upgrade-promotion-verification.md) replaces the maintenance API, reopens it, starts all four core roles and captures a new archive for its recorded exact release pair | No optional host workers, live issuer/provider or real operator decision in that fixture; not every future release pair is compatible |
+| [Initial core successor](container-recovery-launch.md#evidence-boundary) retires the source, launches all four core services, and captures, verifies and stages a second archive | Optional engineering/delivery plus all-role restart/realtime-reconnect evidence remains pending until the current full-run report passes; staging the next archive does not activate another generation |
+| [Worker interruption checks](worker-restart-authority.md) preserve attempts, deadlines, permissions and unknown charges with synthetic transport | Live cancellation/billing and the operator's complete installed engagement remain unaccepted |
+
 [Effective inventory capture](recovery-inventory.md) is implemented for the supported
 Compose core and optional observed host supervisors. Its current-authority proof
-must validate before capture and activation. The checkout's `.env` can be captured as an explicit
-private configuration file root, without traversing `node_modules` or sibling
-symlinks. Keep each effective service configuration and actual Compose mapping
-explicit in the private recovery inventory.
+must validate before capture and activation. Each retained `.env` or operator
+configuration file can be a standalone capture root without traversing its parent
+directory, `node_modules` or sibling symlinks. Keep each effective service
+configuration and actual Compose mapping explicit in the private recovery inventory.
 
-For activated core containers, use the [reviewed image launcher](container-recovery-launch.md)
-and the distinct [successor inventory](recovery-successor-inventory.md). Record a
-second verified archive from the restored installation. All installed optional
-engineering/delivery supervisors must also be observed; an API-only health check
-does not establish repeatable recovery. Routine service restart has a separate
-reviewed continuation contract and remains an open implementation slice.
+For the same-release recovery rehearsal, follow this order:
+
+1. Observe all current services before stopping them. Stop all writers and
+   Temporal while retaining their exact objects; leave PostgreSQL running.
+   Validate current inventory and complete database/process quiescence checks.
+   Capture, verify and separately retain the archive checksum. `--quiesced` is
+   the operator's assertion, not a command that stops services.
+2. Stage into a new private destination and prepare a distinct empty
+   `coform_restore_*` database. Use current per-service environment snapshots,
+   the exact same-release host checkout/web assets and the original external
+   lifecycle authority in the activation request. Review the complete immutable
+   plan, including lost work and retained monetary uncertainty, before `apply`.
+   Full activation owns the coordinated target cutover; do not run the standalone
+   `authorize-targets` operation first as an extra preparatory step.
+3. After activation succeeds, use the [reviewed image launcher](container-recovery-launch.md)
+   for the four core roles, API first. Use the activation `service` command only
+   for configured host engineering/delivery supervisors in this Compose profile;
+   do not launch duplicate host API/runner/realtime/workflow processes. Check new
+   OIDC sign-in and current access, and verify old sessions/service tokens fail.
+4. Generate the distinct [successor inventory](recovery-successor-inventory.md)
+   with all four verified launch directories, original exact PostgreSQL object,
+   recovered Temporal and every configured host supervisor. Then stop the writers,
+   explicitly refresh the stopped inventory, and capture, verify and stage the
+   next archive. An API-only health check cannot establish repeatable recovery.
+
+Routine recovered-core restart is implemented through reviewed `restart-plan`,
+`restart`, `verify`, and observation-only `observe-start` commands. Preserve the
+exact container/image/configuration and epoch receipts. A missing Docker event
+cursor cannot be replaced by guessing from health or manually restarting the
+container. Serialize history-destructive verification workloads away from restart
+critical windows on the same daemon. The current all-role installed rehearsal
+must pass before extending its evidence beyond the recorded core checks.
+
+One operator-command gap remains in the stop/backup/reopen sequence: the recovered
+Temporal service has guarded internal start/stop functions and tests, but no
+documented activation CLI action for reviewing and reopening that exact service
+after the second backup. Do not assume completed activation `apply` restarts it;
+that call is a status check. Plan the rehearsal's stopping point accordingly until
+the supported Temporal operator procedure and its evidence are supplied.
 
 The [production-worker interruption checks](worker-restart-verification.md) and
 [authority/deadline extension](worker-restart-authority.md) retain 12 actual-process
@@ -203,10 +290,21 @@ COFORM_ONBOARDING_TEST_DATABASE_URL=postgres://USER:PASSWORD@127.0.0.1:PORT/cofo
 COFORM_ONBOARDING_TEST_DATABASE_URL=postgres://USER:PASSWORD@127.0.0.1:PORT/coform_test pnpm test:browser:proxy
 ```
 
-The PostgreSQL URL must identify disposable verification state. Docker-dependent
+Run these checks in the separate candidate tooling checkout, with Chromium and
+the required Linux browser dependencies installed. Keep measured source files and
+built web assets unchanged throughout each browser/load run. The PostgreSQL URL
+must explicitly identify disposable verification state: without it,
+`test:postgres` can fall back to the checkout's local installation environment.
+Never run that fallback against a team installation. Docker-dependent
 recovery and protected-browser tests require the explicit fixture flags and cached
 images documented in their guides; the HTTPS check also requires its pinned
-Nginx image. A skipped test is not release evidence.
+Nginx image. Configure free isolated fixture ports when other tests are running,
+and retain owned-resource cleanup outcomes. `pnpm check` alone does not enable
+every PostgreSQL/Docker fixture. A skipped test is not release evidence. Historical
+[browser checkpoints](browser-release-checkpoint.md) identify their exact source
+boundaries; later invitation/channel/citation changes need their own evidence and
+the final integrated candidate run.
+
 Run the [declared load profile](performance.md) on the candidate and record the
 host, dataset, concurrency, operation latency/error limits and budget behavior.
 The [declared scheduling workload](scheduling-performance.md) separately exercises

@@ -9,3 +9,11 @@ The first run found workspace snapshots at 1,704 ms p95. Each task repeated read
 The measured follow-up passed all five operation limits. The report records per-operation latency, errors, response sizes, throughput, runtime and hardware, and hashes of the measured read-path sources. Tests additionally verify that a 200-task snapshot stays below 100 database queries, filters work after channel removal, and denies a later request after membership revocation.
 
 This is a development API benchmark, not a production capacity guarantee. The profile excludes browser rendering, external network and identity-provider latency, provider execution, scheduling fairness, and monetary reconciliation. The [concurrent scheduling rehearsal](scheduling-performance.md) now supplies separate bounded agent, interruption, and accounting evidence. Live provider and deployment-host capacity remain separate release gates. Repeat the profile on the final supported deployment, alongside concurrent bounded agent workloads, before certifying release criterion R6. Larger histories still need pagination and broader measurements; these results do not imply unlimited history support.
+
+The frozen `da04d83` checkpoint on 8 October UTC repeats this workload: all240
+responses were correct, all five operation limits passed, and the worst measured
+p95/p99 were642/676ms. The [combined evidence record](../artifacts/current-runtime-ui-load-da04d83.json)
+includes the source closure, exact commit and raw load-report digest alongside
+its browser checks. It predates the subsequent invitation, channel-access and
+citation-reader additions; the final candidate and deployment host still need
+verification within the same declared limits.

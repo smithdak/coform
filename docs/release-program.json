@@ -233,18 +233,27 @@
         {
           "id": "M2.5",
           "title": "Recover invitation creation after committed response loss",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "onboarding_verification",
-          "progress": "Independent code audit found retry generates a fresh command key. Retain exact original invitation intent across Settings navigation and recheck current administrator/channel authority before URL replay.",
-          "limits": "Private invitation receipt must remain actor/scope-bound; accepted, expired, revoked or inaccessible invitations cannot disclose a saved URL."
+          "progress": "Exact actor/engagement invitation retry retains its original key, body and expiry across Settings navigation. Fresh read-only receipt eligibility checks original creator, live invitation, current channel authority, shared engagement lock and final uncached session.25 actual PostgreSQL tests,6 UI tests and4 desktop/mobile browser journeys pass; browser evidence explicitly predates the final API-only logout/expiry race guard.",
+          "limits": "Private invitation receipt must remain actor/scope-bound; accepted, expired, revoked or inaccessible invitations cannot disclose a saved URL.",
+          "implementationCommit": "5c2f224",
+          "evidence": [
+            "artifacts/invitation-recovery-verification.json"
+          ]
         },
         {
           "id": "M2.6",
           "title": "Review and adjust existing human and agent channel access",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "root",
-          "progress": "Implement bounded existing-channel human/agent membership changes with current human administrator authority, both ACL halves in one transaction, source audience checks and irreversible execution fences. Independent review covers remove/restore and retained agent replies.",
-          "limits": "Guest access stays client-only; no role escalation, private-session sharing or automatic job restart."
+          "progress": "Current human administrators can adjust existing channel members with atomic dual ACLs, CAS and exact retries. Current graph/context tracing permanently fences affected document/engineering/delivery/reply/delegated work while retaining unknown charges. Historical assignment reply disclosure remains guarded.103 actual PostgreSQL cases and2 desktop/mobile axe journeys pass; removal of still-admin channel access hides retained form on live refresh/remount.",
+          "limits": "Guest access stays client-only; no role escalation, private-session sharing or automatic job restart.",
+          "implementationCommit": "7325ca3",
+          "evidence": [
+            "artifacts/channel-access-postgres-verification.json",
+            "artifacts/channel-access-browser-verification.json"
+          ]
         }
       ]
     },
@@ -338,10 +347,15 @@
         {
           "id": "M4.5",
           "title": "Open exact authorized discipline citations during review",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "real_engineering",
-          "progress": "Discovery/strategy/architecture reader currently exposes opaque source IDs and digests without navigation. Add exact-version authorized source inspection and explicit unavailable states.",
-          "limits": "No broad source audience expansion; current permission and immutable digest must agree."
+          "progress": "Deliverable and comparison readers open exact authorized citation bytes using immutable parent/source tuple and historical message revisions; fresh source/session checks and SSE invalidation remove revoked bytes.13 PostgreSQL,43 UI and2 desktop/mobile browser cases pass. Explicit READ COMMITTED follow-up passes31 auth/citation PostgreSQL cases and API types.",
+          "limits": "No broad source audience expansion; current permission and immutable digest must agree.",
+          "implementationCommit": "71a99d7",
+          "evidence": [
+            "artifacts/discipline-citation-verification.json",
+            "artifacts/current-read-isolation-verification.json"
+          ]
         }
       ]
     },
@@ -445,8 +459,16 @@
           "title": "Installed runner/workflow restart epochs and realtime reconnection evidence",
           "status": "in_progress",
           "owner": "root",
-          "progress": "35b847f realtime shutdown has six actual PostgreSQL and14 transport regression passes. da04d83 implements reviewed restart epochs for all four roles,20k/100MB recovery inventory bounds and exact runtime-source correspondence. Full a60eeb3 isolated rehearsal uses35b847f/75e8e0a immutable images and all194 core runtime bytes match.",
+          "progress": "Full current-image rehearsal has passed reviewed API1/2 and runner/workflow/realtime1 epochs plus durable WebSocket reconnect and retained revocation/holds. Optional successor supervisors are ready. Final inventory/second archive/cleanup report is still running; do not yet treat this as a complete full-run pass.",
           "limits": "Full installed all-role/reconnect/repeat-backup pass pending. No live provider billing or human acceptance in this infrastructure rehearsal."
+        },
+        {
+          "id": "M5.11",
+          "title": "Reviewed recovered Temporal stop, backup and reopen operator path",
+          "status": "in_progress",
+          "owner": "onboarding_verification",
+          "progress": "Independent runbook audit found only internal guarded Temporal start/stop functions: completed activation apply cannot reopen it after a second backup. Implement a supported review/intent/observation CLI for the exact already activated container, complete launch authority, existing namespace identity and current-generation inventory.",
+          "limits": "No new container, credentials, installation generation or namespace; no blind restart on uncertain outcome. Actual isolated Docker verification must wait for the current full recovery critical window to finish."
         }
       ]
     },
@@ -1459,6 +1481,40 @@
       "result": "32 critical+23 PostgreSQL onboarding browser cases pass with0fail/skip/retry;240/240 request responses correct with maxp95=642ms/maxp99=676ms;723 sourcefiles unchanged",
       "artifact": "artifacts/current-runtime-ui-load-da04d83.json",
       "limits": "Original bind/TIME_WAIT wrapper diagnostic retained with independent listener/process/schema cleanup verification. Predates later invitation/channel/citation changes; automated scoped axe checks do not constitute manual assistive-technology or final-host acceptance."
+    },
+    {
+      "scope": "Realtime shutdown integrated checkpoint",
+      "commit": "75e8e0ad3497ed3d08e98906d71aeb5842362912",
+      "result": "All five CI jobs passed: check, integration, recovery, packaging and browser",
+      "url": "https://github.com/smithdak/coform/actions/runs/37705727469",
+      "limits": "Later all-role installed restart, first-provider installation, invitation retry, channel membership and citation reader work retain their own evidence and await another integrated checkpoint."
+    },
+    {
+      "scope": "Invitation exact retry and current private-link access",
+      "commit": "5c2f224",
+      "result": "25 actual PostgreSQL auth cases and6 UI tests pass;4 PostgreSQL desktop/mobile browser journeys with scoped axe pass in20.035s",
+      "artifact": "artifacts/invitation-recovery-verification.json",
+      "limits": "Synthetic identity and loopback HTTP. Browser source hashes precede final API-only lock/expiry/session guard; two paused-read PostgreSQL regressions cover that follow-up. Memory-only recovery ends on page reload/sign-out."
+    },
+    {
+      "scope": "Existing channel access with durable work fences",
+      "commit": "7325ca3",
+      "result": "103 actual PostgreSQL cases across7 suites and2 desktop/mobile browser journeys pass;143 backend and641 browser closure sourcefiles unchanged during their respective runs",
+      "artifacts": [
+        "artifacts/channel-access-postgres-verification.json",
+        "artifacts/channel-access-browser-verification.json"
+      ],
+      "limits": "Frozen working-tree evidence explicitly records its baseline differences. Historical assignment replies without unchanged original work provenance restrict audience additions. Synthetic identities; final integrated/operator acceptance remains separate."
+    },
+    {
+      "scope": "Exact authorized discipline citation reader",
+      "commit": "71a99d7",
+      "result": "13 PostgreSQL,43UI and2 desktop/mobile cases pass;31 further PostgreSQL auth/citation cases verify explicit READ COMMITTED read routes",
+      "artifacts": [
+        "artifacts/discipline-citation-verification.json",
+        "artifacts/current-read-isolation-verification.json"
+      ],
+      "limits": "Citation source hashes were recorded after testing, not as a retrospective before/after closure. Browser checks precede the explicit read-isolation follow-up. Final commit-bound CI and operator acceptance remain separate."
     }
   ]
 }
