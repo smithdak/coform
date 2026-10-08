@@ -5,11 +5,12 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { completedSelectedOverlap, createSchedulingOverlap, waitForSchedulingOverlap, type OverlapArrival, type OverlapEvent } from './verify-scheduling-overlap.js';
 
 const selected = [{ workItemId: 'work-a', engagementId: 'eng-a' }, { workItemId: 'work-b', engagementId: 'eng-b' }];
+const candidates = selected.map(row => ({ ...row, parentAllocationId: `parent-${row.engagementId}` }));
 const arrival = (index: number): OverlapArrival => ({ workItemId: selected[index]!.workItemId, runId: `run-${index}`, runner: index, at: new Date().toISOString() });
 
 test('both actual entered callbacks stay pending until two exact distinct arrivals release them', async () => {
   const failures: string[] = [], events: OverlapEvent[] = [];
-  const gate = createSchedulingOverlap({ selected, deadlineMs: 1000, onFailure: message => failures.push(message) });
+  const gate = createSchedulingOverlap({ candidates, deadlineMs: 1000, onFailure: message => failures.push(message) });
   const buses = [new EventEmitter(), new EventEmitter()];
   let completed = 0;
   const invoke = async (index: number) => {
@@ -35,7 +36,7 @@ test('both actual entered callbacks stay pending until two exact distinct arriva
 
 test('a serialized invocation cannot satisfy the rendezvous and cannot recover through a late entry', async () => {
   const failures: string[] = [], releases: unknown[] = [];
-  const gate = createSchedulingOverlap({ selected, deadlineMs: 20, onFailure: message => failures.push(message) });
+  const gate = createSchedulingOverlap({ candidates, deadlineMs: 20, onFailure: message => failures.push(message) });
   try {
     gate.enter(arrival(0), value => releases.push(value)); await pause(40);
     gate.enter(arrival(1), value => releases.push(value));
@@ -43,10 +44,40 @@ test('a serialized invocation cannot satisfy the rendezvous and cannot recover t
   } finally { gate.close(); }
 });
 
+test('first actual cohort entrants select the pair regardless of creation order and same-cohort callers continue immediately', () => {
+  const cohort = [...candidates, ...candidates.map(row => ({ ...row, workItemId: `${row.workItemId}-created-later` }))];
+  const failures: string[] = [], decisions: Array<{ workItemId: string; decision: string }> = [];
+  const gate = createSchedulingOverlap({ candidates: cohort, deadlineMs: 1000, onFailure: message => failures.push(message) });
+  const release = (message: { workItemId: string; decision: string }) => decisions.push(message);
+  try {
+    gate.enter({ ...arrival(0), workItemId: 'work-a-created-later', runId: 'actual-first-a' }, release);
+    assert.equal(decisions.length, 0);
+    gate.enter({ ...arrival(0), runner: 1 }, release);
+    assert.deepEqual(decisions.map(row => [row.workItemId, row.decision]), [['work-a', 'continue']]);
+    assert.deepEqual(gate.snapshot().selected.map(row => row.workItemId), ['work-a-created-later']);
+    gate.enter({ ...arrival(1), workItemId: 'work-b-created-later', runId: 'actual-first-b' }, release);
+    gate.enter(arrival(1), release);
+    assert.deepEqual(gate.snapshot().selected.map(row => row.workItemId), ['work-a-created-later', 'work-b-created-later']);
+    assert.deepEqual(decisions.map(row => [row.workItemId, row.decision]), [['work-a', 'continue'], ['work-a-created-later', 'selected'], ['work-b-created-later', 'selected'], ['work-b', 'continue']]);
+    assert.deepEqual(failures, []);
+  } finally { gate.close(); }
+});
+
+test('a same-cohort continuation cannot reset the original rendezvous deadline', async () => {
+  const failures: string[] = [], decisions: unknown[] = [];
+  const gate = createSchedulingOverlap({ candidates: [...candidates, { ...candidates[0]!, workItemId: 'later-a' }], deadlineMs: 30, onFailure: message => failures.push(message) });
+  try {
+    gate.enter(arrival(0), value => decisions.push(value)); await pause(10);
+    gate.enter({ ...arrival(0), workItemId: 'later-a', runId: 'later-run', runner: 1 }, value => decisions.push(value));
+    assert.equal(decisions.length, 1); await pause(35);
+    assert.equal(failures.length, 1); assert.equal(gate.snapshot().releasedAt, null);
+  } finally { gate.close(); }
+});
+
 test('duplicate work, run, or runner identity cannot impersonate a second provider invocation', () => {
   for (const second of [arrival(0), { ...arrival(1), runId: 'run-0' }, { ...arrival(1), runner: 0 }]) {
     const failures: string[] = [], releases: unknown[] = [];
-    const gate = createSchedulingOverlap({ selected, deadlineMs: 1000, onFailure: message => failures.push(message) });
+    const gate = createSchedulingOverlap({ candidates, deadlineMs: 1000, onFailure: message => failures.push(message) });
     try {
       gate.enter(arrival(0), value => releases.push(value)); gate.enter(second, value => releases.push(value));
       assert.equal(failures.length, 1); assert.deepEqual(releases, []); assert.equal(gate.snapshot().releasedAt, null);
@@ -56,7 +87,7 @@ test('duplicate work, run, or runner identity cannot impersonate a second provid
 
 test('unrelated work does not open the gate and a failed release remains failed', () => {
   const failures: string[] = [];
-  const gate = createSchedulingOverlap({ selected, deadlineMs: 1000, onFailure: message => failures.push(message) });
+  const gate = createSchedulingOverlap({ candidates, deadlineMs: 1000, onFailure: message => failures.push(message) });
   try {
     gate.enter({ ...arrival(0), workItemId: 'unrelated' }, () => assert.fail('Unrelated work was released'));
     assert.equal(gate.snapshot().arrivals.length, 0);
@@ -72,17 +103,17 @@ test('child waits ignore wrong identity and remove listeners on timeout or abort
       subscribe(listener) { bus.on('message', listener); return () => bus.removeListener('message', listener); },
     });
     const refused = assert.rejects(held, action === 'timeout' ? /timed out/ : /aborted/);
-    bus.emit('message', { type: 'scheduling-overlap-release', runId: 'wrong-run', workItemId: entry.workItemId });
-    bus.emit('message', { type: 'scheduling-overlap-release', runId: entry.runId, workItemId: 'wrong-work' });
+    bus.emit('message', { type: 'scheduling-overlap-release', decision: 'selected', runId: 'wrong-run', workItemId: entry.workItemId });
+    bus.emit('message', { type: 'scheduling-overlap-release', decision: 'selected', runId: entry.runId, workItemId: 'wrong-work' });
     if (action === 'abort') controller.abort();
     await refused; assert.equal(bus.listenerCount('message'), 0);
-    bus.emit('message', { type: 'scheduling-overlap-release', runId: entry.runId, workItemId: entry.workItemId });
+    bus.emit('message', { type: 'scheduling-overlap-release', decision: 'selected', runId: entry.runId, workItemId: entry.workItemId });
   }
 });
 
 test('a child failure remains fatal after parent release publication', () => {
   const failures: string[] = [];
-  const gate = createSchedulingOverlap({ selected, deadlineMs: 1000, onFailure: message => failures.push(message) });
+  const gate = createSchedulingOverlap({ candidates, deadlineMs: 1000, onFailure: message => failures.push(message) });
   try {
     gate.enter(arrival(0), () => {}); gate.enter(arrival(1), () => {});
     assert.notEqual(gate.snapshot().releasedAt, null);
@@ -98,7 +129,7 @@ test('a late IPC release is refused even if it beats a delayed timer callback', 
     subscribe(listener) { bus.on('message', listener); return () => bus.removeListener('message', listener); },
   });
   const until = Date.now() + 20; while (Date.now() < until) { /* Deliberately block this fixture event loop past its deadline. */ }
-  bus.emit('message', { type: 'scheduling-overlap-release', runId: entry.runId, workItemId: entry.workItemId });
+  bus.emit('message', { type: 'scheduling-overlap-release', decision: 'selected', runId: entry.runId, workItemId: entry.workItemId });
   await assert.rejects(held, /late overlap release/); assert.equal(bus.listenerCount('message'), 0);
 });
 

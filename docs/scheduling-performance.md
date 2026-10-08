@@ -10,10 +10,14 @@ Four synthetic engagements contain eight human-reviewed delegation mandates, eac
 
 Two real dispatcher coordinator replicas consume the PostgreSQL outbox. One real Temporal worker runs the production workflow with two activity slots; an explicit transport pool sends execution to two real, single-slot runner subprocesses. The installed AI SDK and document runtime use an injected model transport with fixed 80/160/240 ms delays and structured discovery output. The interruption target delays 30 seconds so the harness can kill its process after receiving the invocation-start signal. No provider account or internet GitHub request is used.
 
-The current profile additionally coordinates two preselected healthy tasks, one
-from each healthy engagement, to test capacity under simultaneous demand. The
-first actual model invocation waits for the second actual invocation to enter on
-a distinct runner. Both then perform their ordinary synthetic delay. This
+The current profile additionally coordinates the first observed actual invocation from
+each of two predefined healthy engagement cohorts to test capacity under
+simultaneous demand. All 24 candidate task IDs and their engagement identities
+are fixed before dispatch. Selection latches each cohort's first invocation when
+its entry signal arrives, before its result is known. The first selected invocation waits for the
+other cohort's first invocation to enter on a distinct runner. Later invocations
+from an already represented cohort continue immediately. Both selected calls
+then perform their ordinary synthetic delay. This
 rendezvous has a ten-second deadline from the first entry; timeout or cancellation
 fails the run. It changes no task ordering, admission policy, worker capacity or
 allowance. Arrival, release and return evidence distinguish the added wait from
@@ -57,6 +61,18 @@ once-only execution and interruption bound. The [independent audit](../artifacts
 confirms 753 unchanged committed files and exact cleanup. This failed result is
 retained; the coordinated profile above must establish its own measured result
 and does not turn that earlier run into a pass.
+
+The first coordinated attempt at `f2ac2be` also [failed](../artifacts/current-scheduling-f2ac2be.json).
+It selected the first *created* task in each healthy engagement, but that task
+need not be the first to execute under normal concurrent admission. One selected
+call waited while the other runner completed unselected calls; the second
+selected task did not enter before the ten-second deadline. The harness aborted
+after 16.261 measured seconds, before evaluating the final 22 checks. The
+[independent audit](../artifacts/current-scheduling-f2ac2be-independent-audit.json)
+records unchanged sources and cleanup. Selecting the first actual entry per
+predefined cohort removes this task-order assumption without changing dispatch
+order, capacity, allowances or the deadline. That revised profile requires a new
+measured result.
 
 Recovery CI executes the declared workload against its disposable PostgreSQL
 service and cached Temporal image, and uploads `scheduling-current-verification`.

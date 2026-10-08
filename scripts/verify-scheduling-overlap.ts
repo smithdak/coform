@@ -1,21 +1,25 @@
 import assert from 'node:assert/strict';
 
 export type OverlapSelection = { workItemId: string; engagementId: string };
+export type OverlapCandidate = OverlapSelection & { parentAllocationId: string };
 export type OverlapArrival = { workItemId: string; runId: string; at: string; runner: number };
-export type OverlapRelease = { type: 'scheduling-overlap-release'; workItemId: string; runId: string };
+export type OverlapRelease = { type: 'scheduling-overlap-release'; decision: 'selected' | 'continue'; workItemId: string; runId: string };
 export type OverlapEvent = OverlapArrival & { type: string };
 
 /** Fixture coordination only. Neither arrival nor release supplies execution authority. */
 export function createSchedulingOverlap(input: {
-  selected: OverlapSelection[];
+  candidates: OverlapCandidate[];
   deadlineMs: number;
   onFailure(message: string): void;
 }) {
-  assert.equal(input.selected.length, 2);
-  assert.equal(new Set(input.selected.map(row => row.workItemId)).size, 2);
-  assert.equal(new Set(input.selected.map(row => row.engagementId)).size, 2);
+  assert.ok(input.candidates.length >= 2 && input.candidates.length <= 24);
+  assert.equal(new Set(input.candidates.map(row => row.workItemId)).size, input.candidates.length);
+  assert.equal(new Set(input.candidates.map(row => row.engagementId)).size, 2);
   assert.ok(Number.isSafeInteger(input.deadlineMs) && input.deadlineMs > 0 && input.deadlineMs <= 10_000);
-  const arrivals: OverlapArrival[] = [];
+  const candidates = input.candidates.map(row => ({ ...row }));
+  const selected: OverlapCandidate[] = [], arrivals: OverlapArrival[] = [];
+  const continued: Array<OverlapCandidate & OverlapArrival> = [];
+  const seenWork = new Set<string>(), seenRuns = new Set<string>();
   const releases: Array<() => void> = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   let firstObservedAt: number | undefined;
@@ -28,17 +32,28 @@ export function createSchedulingOverlap(input: {
   }
   return {
     enter(arrival: OverlapArrival, release: (message: OverlapRelease) => void) {
-      if (!input.selected.some(row => row.workItemId === arrival.workItemId) || failure) return;
-      if (releasedAt || arrivals.some(row => row.workItemId === arrival.workItemId || row.runId === arrival.runId || row.runner === arrival.runner)) {
-        fail('The overlap rendezvous did not receive two distinct selected invocations and runners.'); return;
+      const candidate = candidates.find(row => row.workItemId === arrival.workItemId);
+      if (!candidate || failure) return;
+      if (seenWork.has(arrival.workItemId) || seenRuns.has(arrival.runId)) {
+        fail('The overlap rendezvous received a duplicate candidate invocation.'); return;
       }
+      seenWork.add(arrival.workItemId); seenRuns.add(arrival.runId);
+      if (!releasedAt && firstObservedAt !== undefined && Date.now() - firstObservedAt >= input.deadlineMs) { fail('The overlap rendezvous deadline expired before the second engagement entered.'); return; }
+      // Creation order is not admission order. A later same-engagement arrival
+      // must continue normally, freeing its runner for the other engagement.
+      if (selected.some(row => row.engagementId === candidate.engagementId)) {
+        continued.push({ ...candidate, ...arrival });
+        try { release({ type: 'scheduling-overlap-release', decision: 'continue', workItemId: arrival.workItemId, runId: arrival.runId }); }
+        catch { fail('A candidate provider process could not receive its immediate continuation.'); }
+        return;
+      }
+      if (arrivals.some(row => row.runner === arrival.runner)) { fail('The selected invocations did not enter on distinct runners.'); return; }
       if (firstObservedAt === undefined) {
         firstObservedAt = Date.now();
         timer = setTimeout(() => fail('The selected second provider invocation did not enter within the declared overlap deadline.'), input.deadlineMs);
       }
-      if (Date.now() - firstObservedAt >= input.deadlineMs) { fail('The overlap rendezvous deadline expired before the second invocation entered.'); return; }
-      arrivals.push({ ...arrival });
-      releases.push(() => release({ type: 'scheduling-overlap-release', workItemId: arrival.workItemId, runId: arrival.runId }));
+      selected.push({ ...candidate }); arrivals.push({ ...arrival });
+      releases.push(() => release({ type: 'scheduling-overlap-release', decision: 'selected', workItemId: arrival.workItemId, runId: arrival.runId }));
       if (arrivals.length === 2) {
         elapsedMs = Date.now() - firstObservedAt; releasedAt = new Date().toISOString(); clearTimeout(timer);
         try { for (const releaseSelected of releases) releaseSelected(); }
@@ -46,7 +61,7 @@ export function createSchedulingOverlap(input: {
       }
     },
     fail,
-    snapshot: () => ({ selected: input.selected.map(row => ({ ...row })), deadlineMs: input.deadlineMs, arrivals: arrivals.map(row => ({ ...row })), releasedAt: releasedAt ?? null, elapsedMs: elapsedMs ?? null, failure: failure ?? null }),
+    snapshot: () => ({ selectionRule: 'first-observed-actual-provider-entry-per-predeclared-healthy-engagement', candidates: candidates.map(row => ({ ...row })), selected: selected.map(row => ({ ...row })), continued: continued.map(row => ({ ...row })), deadlineMs: input.deadlineMs, arrivals: arrivals.map(row => ({ ...row })), releasedAt: releasedAt ?? null, elapsedMs: elapsedMs ?? null, failure: failure ?? null }),
     close: () => clearTimeout(timer),
   };
 }
@@ -75,7 +90,7 @@ export function waitForSchedulingOverlap(input: {
     unsubscribe = input.subscribe(message => {
       if (typeof message !== 'object' || message === null) return;
       const value = message as Partial<OverlapRelease>;
-      if (value.type === 'scheduling-overlap-release' && value.runId === input.arrival.runId && value.workItemId === input.arrival.workItemId) {
+      if (value.type === 'scheduling-overlap-release' && (value.decision === 'selected' || value.decision === 'continue') && value.runId === input.arrival.runId && value.workItemId === input.arrival.workItemId) {
         if (Date.now() >= deadline) finish(new Error('The selected provider invocation received a late overlap release.'));
         else finish();
       }

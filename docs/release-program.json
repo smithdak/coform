@@ -550,7 +550,7 @@
           "limits": "Development-host profile with injected model transport and explicit synthetic billing. Source hashes and cleanup are retained. Deployment-host capacity, live provider latency/billing and production service objectives remain R6 gates.",
           "verificationRefresh": {
             "status": "in_progress",
-            "candidateCommit": "bc26b96ac8e3208a3c17e705d734a7f256c78d1a",
+            "candidateCommit": "f2ac2be29a58626b0586b133322c1586f42e38e6",
             "reason": "Five measured scheduling runtime/harness sources changed since the recorded development-host run. Before this refresh, CI compiled this standalone workload but did not execute it.",
             "procedure": "docs/scheduling-performance.md",
             "scope": "Existing 32-child development-host workload, all 21 original assertions and unchanged bounds, plus a bounded selected-pair overlap assertion; isolated frozen checkout, explicit disposable PostgreSQL/Temporal, synthetic model/billing, no account spending.",
@@ -559,9 +559,17 @@
               "status": "failed",
               "artifact": "artifacts/current-scheduling-bc26b96.json",
               "independentAudit": "artifacts/current-scheduling-bc26b96-independent-audit.json",
-              "result": "20/21 checks passed in 54.311 measured seconds; actual healthy provider peak 1, required 2. All latency, budget, interruption and once-only execution gates passed; 753 exact unchanged sources and owned cleanup independently verified."
+              "result": "20/21 checks passed in 54.311 measured seconds; actual healthy provider peak 1, required 2. All latency, budget, interruption and once-only execution gates passed; 753 exact unchanged sources and owned cleanup independently verified.",
+              "commit": "bc26b96ac8e3208a3c17e705d734a7f256c78d1a"
             },
-            "nextAction": "Measure the independently reviewed fixture at an exact committed checkpoint, with a separate resource/source/result audit. Eight helper fault tests and strict engineering type checking pass. Require distinct actual entries and closed overlapping start/return intervals; keep the earlier failed report. Recovery CI now executes and uploads this workload."
+            "nextAction": "Measure the independently reviewed first-observed actual-entry selection from two predefined healthy engagement cohorts. All 24 candidate IDs/scopes/parents are fixed before dispatch; latch exact work/run/runner identities at entry and immediately continue later same-engagement invocations. Preserve ten-second deadline, original routing/workload/bounds and both failed reports. Require completed selected overlap, never queued work or unmatched starts.",
+            "secondAttempt": {
+              "status": "failed",
+              "commit": "f2ac2be29a58626b0586b133322c1586f42e38e6",
+              "artifact": "artifacts/current-scheduling-f2ac2be.json",
+              "independentAudit": "artifacts/current-scheduling-f2ac2be-independent-audit.json",
+              "result": "The fixed first-created task pair did not rendezvous within 10 seconds. The first selected call was held while another runner completed other calls; selected second task never entered. Aborted after 16.261 measured seconds; final 22 checks were not evaluated. 755 exact sources unchanged; exact cleanup audit retained separately."
+            }
           }
         },
         {

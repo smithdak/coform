@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-current-scheduling-audit",
+  "recordedAt": "2026-10-08T02:17:39.209625+00:00",
+  "candidateCommit": "f2ac2be29a58626b0586b133322c1586f42e38e6",
+  "auditCompleted": true,
+  "workloadPassed": false,
+  "result": "bounded-selected-overlap-timeout-confirmed",
+  "input": {
+    "path": "artifacts/current-scheduling-f2ac2be.json",
+    "sha256": "1dd3f63334257b6d40f8011a7d401956ba30a0b74bfbc15acf819c43d4047f49",
+    "rawReportSha256": "199a9971ba9e02c30d0f86da835ce3850de6882049496d315acce2194b09332a",
+    "logSha256": "05f37dd0bbc6d5565567456523405a22a298912123e75c5b81398180f704d452",
+    "isolatedCheckout": "/tmp/coform-current-scheduling-f2ac2be-f_mhboao/checkout"
+  },
+  "sourceVerification": {
+    "passed": true,
+    "exactCommittedTrackedFiles": 755,
+    "independentlyPinnedBeforeAfterFiles": 755,
+    "beforeAfterManifestEqual": true,
+    "currentBytesAndExecutableModesMatchGitBlobs": true,
+    "selectedFileSetMatchesCommit": true,
+    "checkoutClean": true,
+    "scriptDeclaredSourceHashesVerified": 22,
+    "sourceManifestSha256": "36d6d4494389dfe278c6104054d659ce388bf137fc8a22f2a9795bdf0157cc54"
+  },
+  "resultVerification": {
+    "consoleMatchesRawReport": true,
+    "exitCode": 1,
+    "finalChecksEvaluated": false,
+    "expectedFinalChecks": 22,
+    "measuredDurationMs": 16261,
+    "wrapperWallDurationMs": 37444,
+    "selectedDistinctEngagements": 2,
+    "selectedArrivals": 1,
+    "selectedReturns": 0,
+    "declaredRendezvousDeadlineMs": 10000,
+    "rendezvousReleased": false,
+    "failure": "The selected second provider invocation did not enter within the declared overlap deadline.",
+    "strictCompletedSelectedPairOverlap": false,
+    "providerStartsBeforeAbort": 7,
+    "providerReturnsBeforeAbort": 5,
+    "maximumObservedInvocationsPerRun": 1,
+    "causalFaultsBeforeAbort": [
+      "provider-interrupted",
+      "duplicate-dispatch-confirmed"
+    ]
+  },
+  "fixtureAttribution": {
+    "observerReadyBeforeInvocation": true,
+    "initialSchedulingSchemas": 0,
+    "exactReportContainerObserved": true,
+    "exactReportSchemaObserved": true,
+    "liveWorkloadBudgets": [
+      {
+        "id": "budget-43af3271f09fea314226c8095827068c1be64267a0ed756baee0bdbc7ad96fd9",
+        "engagement_id": "schedule-unknown-1a817d9b-8c22-4c4c-91a7-be53d3f8d653"
+      },
+      {
+        "id": "budget-c627559619cea68a5d42ad8958258c865b04d1a5c3a2658cc5c32cd07fdf6115",
+        "engagement_id": "schedule-healthy-a-fc466ab7-25f8-47c8-be49-0956bce1f4b9"
+      },
+      {
+        "id": "budget-dd882329bdf214a91b9dc2c5885a28f6a38655e64c1664cbc0d54a58a2c40195",
+        "engagement_id": "schedule-healthy-b-1c7bbfc0-ee20-4173-a1c0-3ac6ba1f6e5b"
+      },
+      {
+        "id": "budget-fc8a03d2e77f7bc23f9ea7575e336ef978cd786c71946b9eb24e43b2aef45228",
+        "engagement_id": "schedule-source-d71181bb-1960-43d7-9ffb-ea5af810f610"
+      }
+    ],
+    "schemaObservedAt": "2026-10-08T02:14:32.484Z",
+    "selectedEngagementsMatchLiveSchema": true,
+    "reportedRunnerGenerations": [
+      {
+        "index": 1,
+        "generation": 1,
+        "processId": 555416,
+        "workerId": "a8a480bd-e05e-4d90-9073-c8968f793bf3",
+        "port": 44703
+      },
+      {
+        "index": 0,
+        "generation": 1,
+        "processId": 555415,
+        "workerId": "7b928153-90cd-4d76-8272-21e32f2d4252",
+        "port": 35389
+      },
+      {
+        "index": 1,
+        "generation": 2,
+        "processId": 556333,
+        "workerId": "4bea05b3-40fd-4c97-a57e-5f9828530526",
+        "port": 44703
+      }
+    ]
+  },
+  "cleanupVerification": {
+    "passed": true,
+    "checkedAt": "2026-10-08T02:15:46.823332+00:00",
+    "containers": [
+      {
+        "id": "cc4104b8d1dafda99bc0b2a84b5252e5f25d015b1ef9c2c97d4047289aa0beef",
+        "name": "coform-scheduling-ccc97500-f844-46fb-b9c6-bc156577c6e0",
+        "mounts": [
+          {
+            "type": "bind",
+            "source": "/tmp/coform-scheduling-kXu8Gz/temporal",
+            "target": "/recovery",
+            "rw": true
+          }
+        ],
+        "idAbsent": true,
+        "nameAbsent": true,
+        "bindPathsAbsent": true
+      }
+    ],
+    "base": "/tmp/coform-scheduling-kXu8Gz",
+    "baseAbsent": true,
+    "processes": [
+      {
+        "pid": 555157,
+        "startTime": "20676393",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 555158,
+        "startTime": "20676394",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 555415,
+        "startTime": "20676974",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 555416,
+        "startTime": "20676974",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 556333,
+        "startTime": "20678502",
+        "sameProcessAbsent": true
+      }
+    ],
+    "allReportedRunnerGenerationsObserved": true,
+    "ports": [
+      35389,
+      39825,
+      44703
+    ],
+    "remainingListeners": [],
+    "sharedPostgres": {
+      "id": "82c4998c485627b715ec650ae36d7b22e4aef1f7664b86cf6ba7cd5842e1d541",
+      "running": true,
+      "unchangedIdentity": true
+    },
+    "observedSchema": {
+      "checkedAt": "2026-10-08T02:15:45.463Z",
+      "schema": "coform_scheduling_7b1e6fba2f11486c8d680b70fc1957b2",
+      "oid": "178279",
+      "absent": true,
+      "remaining": []
+    }
+  },
+  "limits": {
+    "totalMeasuredMs": 180000,
+    "initialConsiderationMaxMs": 15000,
+    "eligibleCompletionMaxMs": 120000,
+    "sourceRecoveryMaxMs": 60000,
+    "providerInvocationsPerRun": 1,
+    "unexpectedErrors": 0,
+    "overlapRendezvousMaxMs": 10000
+  },
+  "limitations": [
+    "This is a separate coordinated-demand profile, not a retry that makes the earlier uncoordinated bc26 result pass. Both failed reports are retained.",
+    "The 10-second rendezvous aborted after only one selected invocation entered. No strict completed selected overlap was demonstrated; the 22 final workload checks were not evaluated. Other provider calls during the held interval do not replace the predeclared selected-pair proof.",
+    "Only synthetic provider/GitHub/billing and disposable team data were used; no account, paid call, installed data, deployment-host capacity or live-service acceptance claim.",
+    "The independent observer began before fixture creation with zero scheduling schemas, captured its exact OID/name and live four-budget scoped workload identity, and matched the retained report resource identities after execution.",
+    "No Docker writes, event-history queries, image verification or fixture cleanup mutations were performed by the independent auditor. Shared disposable PostgreSQL remains intact."
+  ]
+}
