@@ -97,6 +97,19 @@ beforeEach(async () => {
 });
 afterAll(async () => { if (process.env['TEST_DATABASE_URL']) await database.query(`DROP SCHEMA "${schema}" CASCADE`); await database.close(); });
 
+test('source-channel membership changes preserve a dispatched staging operation as uncertain and revoke its old grant', async () => {
+  const released = await dispatchedRelease();
+  const artifact = (await getEntity<ArtifactVersion>(database, 'artifact', released.requirementsArtifactId))!;
+  const source = (await getEntity<SharedDocument>(database, 'document', artifact.documentId!))!;
+  await putEntity(database, 'document', { ...source, workItemId: 'work-discovery' });
+  await expectJson(await request('/channels/channel-discovery/members', 'PATCH', { expectedRevision: 1, memberIds: ['human-alex', 'agent-analyst'] }));
+  expect(await getEntity(database, 'delivery-job', released.id)).toMatchObject({ status: 'uncertain', operationId: released.operationId, authorization: released.authorization, fencingGeneration: released.fencingGeneration + 1 });
+  expect(await getEntity(database, 'delivery-grant', released.grantId)).toMatchObject({ revokedAt: expect.any(String), fencingGeneration: released.fencingGeneration + 1 });
+  await expectJson(await request('/channels/channel-discovery/members', 'PATCH', { expectedRevision: 2, memberIds: ['human-alex', 'human-jordan', 'agent-analyst'] }));
+  expect((await internal(`/jobs/${released.id}/checkpoint`, { ...fence(released), status: 'succeeded', summary: 'Old effect cannot assert a new delivery decision.', receipt: receipt(released) })).status).toBe(409);
+  expect((await internal(`/jobs/${released.id}/dispatch`, fence(released))).status).toBe(409);
+}, 20_000);
+
 test('requires the isolated supervisor credential and prevents browser or model service self-certification', async () => {
   const { job } = await queuedBuild();
   expect((await internal('/jobs', undefined, randomUUID(), modelToken)).status).toBe(401);

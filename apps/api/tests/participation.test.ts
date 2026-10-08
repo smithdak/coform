@@ -100,6 +100,63 @@ test('assignment responses use the human-assigned source thread and stop after a
   await json(await dispatch(job)); await putEntity(database, 'work', { ...work, revision: 2, assignee: { kind: 'human', id: owner.id } });
   expect((await publish(job)).status).toBe(409); expect(await listEntities(database, 'message')).toHaveLength(1);
 });
+test('an ACL remove-and-restore cancels active replies immediately and retains dispatched unknown costs', async () => {
+  await json(await settings()); await mention(); const job = await queued(); await json(await dispatch(job));
+  const before = (await getEntity<ParticipationJob>(database, 'participation-job', job.id))!;
+  const reserved = (await getEntity<BudgetReservation>(database, 'budget-reservation', before.budgetReservationId!))!;
+  await json(await request('/channels/shared/members', 'PATCH', { expectedRevision: 1, memberIds: [owner.id, agent.id] }));
+  await json(await request('/channels/shared/members', 'PATCH', { expectedRevision: 2, memberIds: [owner.id, member.id, agent.id] }));
+  expect(await getEntity(database, 'participation-job', job.id)).toMatchObject({ status: 'cancelled', executionDeadlineAt: before.executionDeadlineAt, attemptId: before.attemptId });
+  expect(await getEntity(database, 'budget-reservation', reserved.id)).toMatchObject({ status: 'uncertain', moneyStatus: 'unknown', costMinor: reserved.costMinor, deadlineAt: reserved.deadlineAt, attemptId: reserved.attemptId });
+  expect((await publish(job)).status).toBeGreaterThanOrEqual(400);
+  expect((await dispatch(job, 'new-worker')).status).toBeGreaterThanOrEqual(400);
+  expect((await json<{ jobs: unknown[] }>(await request('/internal/participation/poll', 'POST', { workerId: 'new-worker' }))).jobs).toEqual([]);
+  expect(await listEntities(database, 'message')).toHaveLength(1);
+  expect((await listEntities<Budget>(database, 'execution-budget'))[0]).toMatchObject({ reservedMinor: 50, unknownUsage: true, consumedGenerations: 1, consumedRuntimeSeconds: 60 });
+});
+test('changing a different source room immediately cancels its dependent assignment response', async () => {
+  const room = (await json<{ channel: Channel }>(await request(`/engagements/${scope.engagementId}/channels`, 'POST', { name: 'source-room', description: '', visibility: 'internal', memberIds: [member.id, agent.id] }), 201)).channel;
+  const sourceMessage = (await json<{ message: MessageRevision }>(await request(`/channels/${room.id}/messages`, 'POST', { body: 'Separate restricted source', mentions: [] }), 201)).message;
+  const sourceWork = (await json<{ workItem: WorkItem }>(await request(`/engagements/${scope.engagementId}/work-items`, 'POST', { title: 'Source work', assigneeId: owner.id, sourceMessageId: sourceMessage.id, sourceMessageRevision: 1 }), 201)).workItem;
+  const created = await json<{ document: { id: string; scope: Scope } }>(await request(`/engagements/${scope.engagementId}/documents`, 'POST', { title: 'Source content', content: '<p>Scoped source.</p>' }), 201);
+  const accepted = await json<{ artifact: { id: string }; document: { id: string; scope: Scope } }>(await request(`/documents/${created.document.id}/accept`, 'POST', { expectedRevision: 1 }));
+  await putEntity(database, 'document', { ...accepted.document, workItemId: sourceWork.id });
+  await json(await settings({ respondToMentions: false })); const source = await mention();
+  const work = (await json<{ workItem: WorkItem }>(await request(`/engagements/${scope.engagementId}/work-items`, 'POST', { title: 'Dependent shared assignment', assigneeId: agent.id, sourceMessageId: source.id, sourceMessageRevision: 1, inputArtifactIds: [accepted.artifact.id] }), 201)).workItem;
+  const job = await queued(); await json(await dispatch(job));
+  await json(await request(`/channels/${room.id}/members`, 'PATCH', { expectedRevision: 1, memberIds: [owner.id, agent.id] }));
+  expect(await getEntity(database, 'participation-job', job.id)).toMatchObject({ status: 'cancelled', channelId: 'shared' });
+  expect(await getEntity(database, 'work', work.id)).toMatchObject({ status: 'blocked' });
+  expect((await listEntities<BudgetReservation>(database, 'budget-reservation'))[0]).toMatchObject({ status: 'uncertain', moneyStatus: 'unknown', costMinor: 50 });
+  await json(await request(`/channels/${room.id}/members`, 'PATCH', { expectedRevision: 2, memberIds: room.memberIds }));
+  expect((await publish(job)).status).toBeGreaterThanOrEqual(400);
+});
+test.each(['unchanged', 'edited-after-reply', 'restricted-source'] as const)('adds readers only with provable historical assignment authority: %s', async variant => {
+  await json(await settings({ respondToMentions: false })); const source = await mention();
+  let inputArtifactIds: string[] = [];
+  if (variant === 'restricted-source') {
+    const created = await json<{ document: { id: string } }>(await request(`/engagements/${scope.engagementId}/documents`, 'POST', { title: 'Restricted source', content: '<p>Original members only.</p>' }), 201);
+    const accepted = await json<{ artifact: { id: string } }>(await request(`/documents/${created.document.id}/accept`, 'POST', { expectedRevision: 1 }));
+    inputArtifactIds = [accepted.artifact.id];
+  }
+  const work = (await json<{ workItem: WorkItem }>(await request(`/engagements/${scope.engagementId}/work-items`, 'POST', { title: 'Historical assignment', assigneeId: agent.id, sourceMessageId: source.id, sourceMessageRevision: source.revision, inputArtifactIds }), 201)).workItem;
+  const job = await queued(); await json(await dispatch(job)); await json(await publish(job));
+  if (variant === 'edited-after-reply') await putEntity(database, 'work', { ...work, revision: work.revision + 1, inputArtifactIds: [], objective: 'Later task omits all former source context.' });
+  const newcomer: Actor = { ...member, id: 'new-reader' };
+  await putEntity(database, 'actor', newcomer);
+  await putEntity(database, 'membership', { id: 'new-reader-membership', actorId: newcomer.id, scope, role: 'member', revision: 1, channelIds: [] });
+  const beforeRoom = await getEntity(database, 'channel', 'shared');
+  const beforeMemberships = await listEntities(database, 'membership');
+  const response = await request('/channels/shared/members', 'PATCH', { expectedRevision: 1, memberIds: [owner.id, member.id, agent.id, newcomer.id] });
+  if (variant === 'unchanged') expect(response.status).toBe(200);
+  else {
+    expect(response.status).toBe(409); expect(await response.json()).toMatchObject({ error: { code: 'CHANNEL_HISTORY_RESTRICTED' } });
+    expect(await getEntity(database, 'channel', 'shared')).toEqual(beforeRoom);
+    expect(await listEntities(database, 'membership')).toEqual(beforeMemberships);
+    expect(await getEntity(database, 'work', work.id)).toMatchObject({ status: 'proposed' });
+  }
+  expect(await getEntity(database, 'participation-job', job.id)).toMatchObject({ status: 'replied' });
+});
 test('revoked former members do not block a current authorized assignment audience', async () => {
   await json(await settings({ respondToMentions: false })); const source = await mention();
   const permission = (await getEntity<Membership>(database, 'membership', `${member.id}-membership`))!; await putEntity(database, 'membership', { ...permission, revokedAt: new Date().toISOString() });

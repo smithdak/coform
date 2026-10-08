@@ -10,7 +10,7 @@ import {
   type DelegationDetail, type DelegationProposal, type DocumentRun, type DocumentRunGrant,
   type Membership, type Scope, type WorkItem,
 } from '@coform/contracts';
-import { assertDelegatedGrant, assertDelegationCapacity, assertDelegationChildSelection, assertDelegationMandate, assertRevision, assertScope, delegatedExecutionGrant, delegationUsage } from '@coform/domain';
+import { assertDelegatedGrant, assertDelegationCapacity, assertDelegationChildSelection, assertDelegationMandate, assertHumanAdministrator, assertRevision, assertScope, delegatedExecutionGrant, delegationUsage } from '@coform/domain';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 import type { ExecutionBudgets } from './budgets.js';
 
@@ -114,10 +114,15 @@ export function registerDelegationRoutes(app: Hono<{ Variables: { actor: Actor }
     }
     return parent;
   }
-  async function revoke(sql: SqlConnection, mandateId: string, actor: ActorRef, reason: string) {
+  async function revoke(sql: SqlConnection, mandateId: string, actor: ActorRef, reason: string, channelAdministration?: Scope) {
     const mandate = DelegationMandateSchema.parse(await get(sql, 'delegation-mandate', mandateId));
     const selected = DelegationProposalSchema.parse(await get(sql, 'delegation-proposal', mandate.proposalId));
-    await services.workContainer(sql, selected.parent.id, selected.scope, actor, true);
+    if (channelAdministration) {
+      // An engagement administrator may only remove execution authority here.
+      // Their channel edit can invalidate a parent they cannot themselves read.
+      assertScope(channelAdministration, selected.scope); assertScope(channelAdministration, mandate.scope);
+      assertHumanAdministrator(actor, await membership(sql, actor, channelAdministration, true));
+    } else await services.workContainer(sql, selected.parent.id, selected.scope, actor, true);
     if (mandate.id !== mandateId) return fail('DELEGATION_INTEGRITY', 'The stop request identifies a different retained mandate.', 503);
     const allocation = DelegationAllocationSchema.parse(await get(sql, 'delegation-allocation', mandate.allocationId));
     await assertDelegationMandate(selected, mandate, allocation, mandate.createdAt);
@@ -134,8 +139,9 @@ export function registerDelegationRoutes(app: Hono<{ Variables: { actor: Actor }
       if (child.delegationBinding?.mandateId !== mandate.id || child.delegationBinding.mandateDigest !== mandate.digest) return fail('DELEGATION_INTEGRITY', 'A descendant no longer identifies its original mandate.', 503);
       assertScope(mandate.scope, child.scope);
       await services.fenceChild(sql, child, reason);
-      if (['proposed', 'ready', 'running', 'rework'].includes(child.status)) {
-        const blocked = { ...child, revision: child.revision + 1, status: 'blocked' as const, updatedAt: now() };
+      const latest = WorkItemSchema.parse(await get(sql, 'work', child.id));
+      if (['proposed', 'ready', 'running', 'rework'].includes(latest.status)) {
+        const blocked = { ...latest, revision: latest.revision + 1, status: 'blocked' as const, updatedAt: now() };
         await putEntity(sql, 'work', blocked); await appendEvent(sql, { type: 'work.updated', scope: child.scope, aggregateId: child.id, payload: { workItem: blocked } });
       }
     }
@@ -242,6 +248,11 @@ export function registerDelegationRoutes(app: Hono<{ Variables: { actor: Actor }
     async fenceParent(sql: SqlConnection, work: WorkItem, actor: ActorRef, reason: string) {
       const pointer = await getEntity<{ mandateId: string }>(sql, 'delegation-parent', work.id);
       if (pointer) await revoke(sql, pointer.mandateId, actor, reason);
+    },
+    async fenceChannelWork(sql: SqlConnection, work: WorkItem, actor: ActorRef, scope: Scope, reason: string) {
+      assertScope(scope, work.scope);
+      const pointer = await getEntity<{ mandateId: string }>(sql, 'delegation-parent', work.id);
+      for (const mandateId of new Set([pointer?.mandateId, work.delegationBinding?.mandateId].filter((id): id is string => Boolean(id)))) await revoke(sql, mandateId, actor, reason, scope);
     },
   };
 }

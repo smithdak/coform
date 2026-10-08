@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { AttentionInboxSchema, AttentionReceiptSchema, ChannelManagementSchema, ChannelReceiptSchema, type AttentionItem, type Channel, type Membership, type MessageRevision, type WorkItem } from '@coform/contracts';
-import { createDatabase, getEntity, listEntities, putEntity, type Database } from '@coform/persistence';
+import { createDatabase, getEntity, listEntities, putEntity, type Database, type Row } from '@coform/persistence';
 import { createApp } from '../src/app.js';
 import { northstarScope } from '../src/seed.js';
 
@@ -73,6 +73,83 @@ describe('channel management and personal attention without execution', () => {
     expect(attempts.map((response) => response.status).sort()).toEqual([200, 409]);
     expect((await getEntity<Channel>(database, 'channel', 'channel-general'))?.revision).toBe(2);
     expect((await request('/api/channels/channel-general', 'PATCH', { expectedRevision: 2, name: 'design' })).status).toBe(409);
+  });
+
+  it('changes both member ACL halves atomically, replays exactly, and keeps unrelated work unchanged', async () => {
+    const room = await createChannel('editable-members');
+    const before = (await getEntity<Membership>(database, 'membership', 'membership-jordan'))!;
+    const workBefore = await listEntities(database, 'work');
+    const key = randomUUID(); const input = { expectedRevision: room.revision, memberIds: ['human-alex', 'agent-analyst'] };
+    const response = await request(`/api/channels/${room.id}/members`, 'PATCH', input, alex, key);
+    expect(response.status).toBe(200); const receipt = ChannelReceiptSchema.parse(await response.json());
+    expect(receipt.channel).toMatchObject({ revision: 2, memberIds: input.memberIds, visibility: room.visibility });
+    expect((await getEntity<Membership>(database, 'membership', 'membership-jordan'))).toMatchObject({ revision: before.revision + 1, channelIds: before.channelIds.filter(id => id !== room.id) });
+    expect((await getEntity<Membership>(database, 'membership', 'membership-atlas'))?.channelIds).toContain(room.id);
+    expect(await (await request(`/api/channels/${room.id}/members`, 'PATCH', input, alex, key)).json()).toEqual(receipt);
+    expect(await listEntities(database, 'work')).toEqual(workBefore);
+    expect((await request(`/api/channels/${room.id}/messages`, 'GET', undefined, jordan)).status).toBe(403);
+    expect((await request(`/api/channels/${room.id}/members`, 'PATCH', { expectedRevision: 2, memberIds: input.memberIds })).status).toBe(200);
+    expect((await getEntity<Channel>(database, 'channel', room.id))?.revision).toBe(2);
+    const competing = await Promise.all([
+      request(`/api/channels/${room.id}/members`, 'PATCH', { expectedRevision: 2, memberIds: ['human-alex'] }),
+      request(`/api/channels/${room.id}/members`, 'PATCH', { expectedRevision: 2, memberIds: ['human-alex', 'human-jordan'] }),
+    ]);
+    expect(competing.map(value => value.status).sort()).toEqual([200, 409]);
+    const admin = (await getEntity<Membership>(database, 'membership', 'membership-alex'))!;
+    await putEntity(database, 'membership', { ...admin, role: 'member', revision: admin.revision + 1 });
+    expect((await request(`/api/channels/${room.id}/members`, 'PATCH', input, alex, key)).status).toBe(403);
+  });
+
+  it('rejects excluded caller, duplicate, foreign, revoked and visibility-ineligible members without partial mutation', async () => {
+    const room = await createChannel('guarded-members');
+    await putEntity(database, 'membership', { id: 'membership-morgan-guest', actorId: 'human-morgan', scope: northstarScope, role: 'guest', revision: 1, channelIds: [] });
+    const baseline = await listEntities(database, 'membership');
+    for (const memberIds of [['human-jordan'], ['human-alex', 'human-alex'], ['human-alex', 'human-morgan'], ['human-alex', 'not-an-actor']]) {
+      expect((await request(`/api/channels/${room.id}/members`, 'PATCH', { expectedRevision: 1, memberIds })).status).toBeGreaterThanOrEqual(400);
+      expect(await getEntity(database, 'channel', room.id)).toEqual(room);
+      expect(await listEntities(database, 'membership')).toEqual(baseline);
+    }
+    expect((await request(`/api/channels/${room.id}/members`, 'PATCH', { expectedRevision: 1, memberIds: room.memberIds }, jordan)).status).toBe(403);
+    const permission = (await getEntity<Membership>(database, 'membership', 'membership-jordan'))!;
+    await putEntity(database, 'membership', { ...permission, revokedAt: new Date().toISOString() });
+    expect((await request(`/api/channels/${room.id}/members`, 'PATCH', { expectedRevision: 1, memberIds: room.memberIds })).status).toBe(403);
+    expect(await getEntity(database, 'channel', room.id)).toEqual(room);
+    const client = await createChannel('editable-client', [], 'client');
+    const added = await request(`/api/channels/${client.id}/members`, 'PATCH', { expectedRevision: 1, memberIds: ['human-alex', 'human-morgan'] });
+    expect(added.status).toBe(200);
+    expect((await request(`/api/channels/${client.id}/messages`, 'GET', undefined, morgan)).status).toBe(200);
+    expect((await request(`/api/channels/${client.id}/messages`, 'POST', { body: 'Guest still cannot write.' }, morgan)).status).toBe(403);
+  });
+
+  it.skipIf(!process.env['TEST_DATABASE_URL'])('rechecks room authority after waiting for the command lock, including a cached member receipt', async () => {
+    const room = await createChannel('cached-acl-race');
+    const key = randomUUID(); const input = { expectedRevision: 1, memberIds: ['human-alex'] };
+    expect((await request(`/api/channels/${room.id}/members`, 'PATCH', input, alex, key)).status).toBe(200);
+    let entered!: () => void; let release!: () => void; let armed = false;
+    const waiting = new Promise<void>(resolve => { entered = resolve; });
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const delayed: Database = { ...database, transaction: action => database.transaction(sql => action({
+      async query<T extends Row>(statement: string, parameters?: unknown[]) {
+        if (armed && statement.includes('pg_advisory_xact_lock(hashtext')) { armed = false; entered(); await gate; }
+        return sql.query<T>(statement, parameters);
+      },
+    })) };
+    app = await createApp({ database: delayed, sessionTokens: tokens, webOrigin: origin, providersConfigured: false });
+    armed = true; const pending = request(`/api/channels/${room.id}/members`, 'PATCH', input, alex, key);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([waiting, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Channel edit did not reach command lock gate.')), 2000); })]);
+      await database.transaction(async sql => {
+        await sql.query('SELECT pg_advisory_xact_lock(hashtext($1))', [room.scope.engagementId]);
+        const current = (await getEntity<Channel>(sql, 'channel', room.id))!;
+        await putEntity(sql, 'channel', { ...current, memberIds: ['human-jordan'], revision: current.revision! + 1 });
+        const admin = (await getEntity<Membership>(sql, 'membership', 'membership-alex'))!;
+        await putEntity(sql, 'membership', { ...admin, revision: admin.revision + 1, channelIds: admin.channelIds.filter(id => id !== room.id) });
+      });
+    } finally { if (timer) clearTimeout(timer); release(); }
+    const denied = await pending;
+    expect(denied.status).toBe(403);
+    expect(await denied.json()).not.toHaveProperty('channel');
   });
 
   it('archives messages without removing history or work-source access, and restores the room explicitly', async () => {

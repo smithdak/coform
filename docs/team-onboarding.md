@@ -76,6 +76,11 @@ Client reviewers can be invited only to client-visible channels. Create a client
 
 Invitations cannot silently replace or elevate an existing membership. An administrator must first remove an existing membership before inviting that person with a different role. Existing authored work and decisions retain attribution. Removing the membership revokes access to the engagement and fences assigned runs using the existing revocation path.
 
+To change an existing person's or agent's channels while keeping their current
+engagement role, use [Manage channels → Manage access](channel-access.md).
+Review the existing history being shared and any dependent work that must stop.
+This does not require removing and reinviting the engagement member.
+
 The provider’s access and ID tokens are used only during sign-in and are not sent to the browser or retained. Browser sessions last 12 hours and logout deletes the session server-side. Sessions and login state use HttpOnly cookies. State and PKCE transactions expire after ten minutes and are consumed once; authorization codes and invitation secrets are not stored in browser local storage. Invitations keep a hashed secret in their authority table; the originating administrator’s durable command receipt includes the generated link for idempotent delivery and must remain private with the database.
 
 ## Add your first engagement agent

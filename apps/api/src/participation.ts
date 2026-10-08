@@ -220,5 +220,41 @@ export function registerParticipation(app: Hono<Environment>, services: Services
       return { job: await save(sql, { ...current, ...(current.budgetReservationId && input.reason !== 'uncertain' ? { reservationClosedAt: now() } : {}), status: current.status === 'cancelled' ? 'cancelled' : 'blocked', summary: input.reason === 'unconfigured' ? 'The shared response provider is not configured. Ask the installation administrator, then make a new request.' : input.reason === 'uncertain' ? 'An earlier provider invocation has an uncertain outcome. It will not be repeated automatically.' : 'The provider response did not complete with publishable authority. Review unknown usage before a new request.', updatedAt: now() }) };
     }));
   });
-  return { messageCreated, workAssigned };
+  return { messageCreated, workAssigned,
+    async assertAddedReaders(sql: SqlConnection, room: Channel, readers: Actor[]) {
+      if (!readers.length) return;
+      for (const job of await listEntities<ParticipationJob>(sql, 'participation-job', room.scope.engagementId)) {
+        if (job.channelId !== room.id || job.source.kind !== 'assignment' || !job.responseMessageId) continue;
+        const work = await getEntity<WorkItem>(sql, 'work', job.source.workItemId);
+        // Legacy replies retain a work revision, not an immutable work graph.
+        // Never reconstruct its old sources from a later, narrower task.
+        if (!sameScope(job.scope, room.scope) || !work || !sameScope(work.scope, room.scope) || work.revision !== job.source.workRevision) return false;
+        for (const reader of readers) {
+          try { await entity(sql, 'work', work.id, reader); }
+          catch (error) {
+            if (error instanceof DomainError && ['ACCESS_DENIED', 'AUDIENCE_MISMATCH'].includes(error.code) || error instanceof Error && 'status' in error && [403, 404].includes(Number(error.status))) return false;
+            throw error;
+          }
+        }
+      }
+      return true;
+    },
+    async fenceChannel(sql: SqlConnection, room: Channel, reason: string) {
+      for (const job of await listEntities<ParticipationJob>(sql, 'participation-job', room.scope.engagementId)) if (job.channelId === room.id && active(job)) {
+        if (!sameScope(job.scope, room.scope)) return denied('The retained response belongs to another channel scope.');
+        await budgets.fence(sql, job);
+        await save(sql, { ...job, status: 'cancelled', summary: reason, updatedAt: now() });
+      }
+    },
+    async activeAssignmentWorkIds(sql: SqlConnection, scope: Scope) {
+      return new Set((await listEntities<ParticipationJob>(sql, 'participation-job', scope.engagementId)).filter(job => active(job) && sameScope(job.scope, scope) && job.source.kind === 'assignment').map(job => job.source.kind === 'assignment' ? job.source.workItemId : ''));
+    },
+    async fenceWork(sql: SqlConnection, work: WorkItem, reason: string) {
+      for (const job of await listEntities<ParticipationJob>(sql, 'participation-job', work.scope.engagementId)) if (active(job) && job.source.kind === 'assignment' && job.source.workItemId === work.id) {
+        if (!sameScope(job.scope, work.scope)) return denied('The retained response belongs to another work scope.');
+        await budgets.fence(sql, job);
+        await save(sql, { ...job, status: 'cancelled', summary: reason, updatedAt: now() });
+      }
+    },
+  };
 }

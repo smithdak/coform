@@ -6,13 +6,13 @@ import { streamSSE } from 'hono/streaming';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { z } from 'zod';
 import {
-  HarnessWorkUpdateSchema, ArtifactVersionSchema, ContextBundleSchema, DecisionSchema, EvidenceSchema, MessageRevisionSchema,
+  HarnessWorkUpdateSchema, ArtifactVersionSchema, ContextBundleSchema, DecisionSchema, EvidenceSchema, MessageRevisionSchema, EngineeringSpecSchema,
   SharedDocumentSchema, WorkItemSchema, WorkStatusSchema, RequirementVersionSchema, RequirementAcceptanceSchema, BusinessBindingSchema, ScopeSchema,
   DocumentSuggestionCheckpointSchema, DocumentSuggestionTargetSchema,
   PrerequisiteAcceptanceBindingRefSchema, DigestSchema, EffortEntrySchema, EffortRevisionSchema,
   requirementMediaType, requirementPayload, businessBindingPayload, validateDesignArtifact, sameDelegationBinding,
   type HarnessWorkUpdate, type Actor, type ActorRef, type ArtifactVersion, type Channel, type Decision, type Evidence,
-  type EngineeringConfiguration, type ContextBundle, type ContextSource, type Membership, type MessageRevision, type Scope, type SharedDocument, type WorkItem,
+  type EngineeringConfiguration, type EngineeringJob, type ContextBundle, type ContextSource, type Membership, type MessageRevision, type Scope, type SharedDocument, type WorkItem,
   type RequirementVersion, type RequirementAcceptance, type BusinessBinding,
   type LiveDocumentProposal, type DocumentRun, type DocumentSuggestionTarget,
   type PrerequisiteAcceptanceBindingRef, type DispatcherBinding, type GitHubSourceConfiguration,
@@ -38,7 +38,7 @@ import { registerAgentConfiguration } from './agent-configuration.js';
 import { HarnessApiError, registerHarnessApi, type HarnessApiOptions } from './harness-api.js';
 import { DocumentAnchorError } from '@coform/document-sync/anchors';
 import { CanonicalDocumentError } from '@coform/document-sync/canonical';
-import { DeliveryError, DeliveryJobSchema, type DeliveryConfiguration } from '@coform/delivery';
+import { DeliveryError, DeliveryJobSchema, type DeliveryJob, type DeliveryConfiguration } from '@coform/delivery';
 import { AuthenticationError, registerAuthentication, publicAuthenticationPath, onboardingState, type OidcConfiguration, type OidcFetch } from './auth.js';
 import { registerParticipation } from './participation.js';
 import { createDocumentProviderPolicy, registerDocumentProviderSetup } from './document-provider.js';
@@ -49,6 +49,7 @@ import { registerEngagementExport, EngagementExportError } from './engagement-ex
 import { entitySnapshotReader } from './snapshot.js';
 import { assertDisciplinePublication } from './discipline-artifacts.js';
 import { clientWorkspaceProjection } from './client-visibility.js';
+import { observeAuthorizedChannel, traceChannelAuthority } from './channel-access.js';
 import { refreshSourcePublication, registerSourceIngestion, withSourceRequest } from './source-ingestion.js';
 import { SourceIngestionError, type GitHubFetch } from './github-source.js';
 
@@ -420,6 +421,7 @@ export async function createApp(options: AppOptions) {
   }
 
   async function channel(sql: SqlConnection, id: string, actor: ActorRef, write = false): Promise<Channel> {
+    observeAuthorizedChannel(sql, id);
     const result = await entity<Channel>(sql, 'channel', id, actor, write);
     assertChannelAccess(actor, await listEntities<Membership>(sql, 'membership', result.scope.engagementId), result);
     return result;
@@ -820,6 +822,70 @@ export async function createApp(options: AppOptions) {
       count += 1;
     }
     return count;
+  }
+  async function channelMembersChanged(sql: SqlConnection, room: Channel, actor: Actor, added: Actor[]) {
+    if (await participation.assertAddedReaders(sql, room, added) === false) throw new WorkspaceManagementError(409, 'CHANNEL_HISTORY_RESTRICTED', 'This channel contains assignment replies whose original sources cannot be shared with the selected members. Create a separate channel for the new audience.');
+    const reason = 'Channel access or its source audience changed. Review the work before starting a new execution.';
+    await participation.fenceChannel(sql, room, reason);
+    const runs = (await listEntities<Run>(sql, 'run', room.scope.engagementId)).filter(run => run.status === 'running');
+    const engineeringJobs = (await listEntities<EngineeringJob>(sql, 'engineering-job', room.scope.engagementId)).filter(job => ['queued', 'running'].includes(job.status));
+    const deliveryJobs = (await listEntities<DeliveryJob>(sql, 'delivery-job', room.scope.engagementId)).filter(job => ['queued', 'running', 'dispatched'].includes(job.status));
+    const assignmentWork = await participation.activeAssignmentWorkIds(sql, room.scope);
+    const affected: WorkItem[] = [];
+    // Reuse the same graph walkers as ordinary reads, including immutable input,
+    // prerequisite, proposal, business-condition and delegation provenance.
+    // A changed channel anywhere in a retained execution context freezes the
+    // old audience, even if its current assignee still has access.
+    for (const work of await listEntities<WorkItem>(sql, 'work', room.scope.engagementId)) {
+      const workRuns = runs.filter(run => run.workItemId === work.id);
+      const workEngineering = engineeringJobs.filter(job => job.workItemId === work.id);
+      const workDelivery = deliveryJobs.filter(job => job.workItemId === work.id);
+      if (!['proposed', 'ready', 'running', 'rework'].includes(work.status) && !workRuns.length && !workEngineering.length && !workDelivery.length && !assignmentWork.has(work.id)) continue;
+      assertScope(room.scope, work.scope);
+      let changed = work.origin?.channelId === room.id;
+      const checks: Array<(reader: SqlConnection) => Promise<unknown>> = [work.accountableOwner, work.assignee].map(participant => reader => entity(reader, 'work', work.id, participant));
+      for (const run of workRuns) {
+        assertScope(room.scope, run.scope);
+        checks.push(reader => entity(reader, 'run', run.id, run.actor));
+        if (run.contextBundleId) checks.push(async reader => {
+          const bundle = await recordedContext(reader, run);
+          for (const participant of [run.actor, bundle.issuedBy, work.accountableOwner]) await authorizeContextSources(reader, bundle.id, run.scope, participant, new Set(), new Set());
+        });
+      }
+      for (const job of workEngineering) {
+        assertScope(room.scope, job.scope);
+        for (const participant of [job.requestedBy, work.accountableOwner, work.assignee]) checks.push(async reader => {
+          await entity(reader, 'engineering-job', job.id, participant);
+          const spec = EngineeringSpecSchema.parse(await getEntity(reader, 'engineering-spec', job.specId));
+          assertScope(job.scope, spec.scope);
+          if (spec.work.id !== work.id || spec.work.revision !== job.workRevision) throw new HttpError(503, 'CONTEXT_INTEGRITY_FAILURE', 'The retained engineering work identity changed.');
+          await authorizeContextSources(reader, spec.contextBundleId, job.scope, participant, new Set(), new Set());
+        });
+      }
+      for (const job of workDelivery) {
+        assertScope(room.scope, job.scope);
+        for (const participant of [job.requestedBy, work.accountableOwner, work.assignee]) checks.push(reader => entity(reader, 'delivery-job', job.id, participant));
+      }
+      for (const check of checks) {
+        if (changed) break;
+        const observed = await traceChannelAuthority(sql, async reader => { await check(reader); });
+        changed = !observed.authorized || observed.channels.has(room.id);
+      }
+      if (changed) affected.push(work);
+    }
+    // Finish discovery before mutating work. A parent's revocation may fence
+    // several descendants, so reread each work after the existing fencers.
+    for (const work of affected) {
+      await delegation.fenceChannelWork(sql, work, actor, room.scope, reason);
+      await participation.fenceWork(sql, work, reason);
+      await fenceRuns(sql, work, reason);
+      const latest = WorkItemSchema.parse(await getEntity(sql, 'work', work.id));
+      if (['proposed', 'ready', 'running', 'rework'].includes(latest.status)) {
+        const blocked = WorkItemSchema.parse({ ...latest, status: 'blocked', revision: latest.revision + 1, updatedAt: now() });
+        await putEntity(sql, 'work', blocked);
+        await appendEvent(sql, { type: 'work.updated', scope: blocked.scope, aggregateId: blocked.id, payload: { workItem: blocked } });
+      }
+    }
   }
   app.patch('/api/work-items/:id', async (context) => {
     const original = await entity<WorkItem>(database, 'work', context.req.param('id'), context.get('actor'), true);
@@ -1460,7 +1526,7 @@ export async function createApp(options: AppOptions) {
   const delivery = registerDeliveryRoutes(app, { database, entity, command, parse, authorizedInputs, artifactAudience, persistArtifact, budgets, prerequisites, currentBusinessBinding: requirements.currentBusinessBinding, assertBusinessBinding: requirements.assertBusinessBinding }, options.delivery, allowedOrigins);
   registerDispatcherRoutes(app, { store: dispatchers, parse });
   const harnessApi = registerHarnessApi(app, { database, budgets, entity, membership, authorizeWorkSnapshot, assertSession: assertPublicCommandSession, command, parse }, options.harness);
-  registerWorkspaceManagementRoutes(app, { database, entity, channel, membership, visible, command, parse, nativeAttention: harnessApi.attention });
+  registerWorkspaceManagementRoutes(app, { database, entity, channel, membership, visible, command, parse, nativeAttention: harnessApi.attention, channelMembersChanged });
   registerAgentConfiguration(app, { database, entity, channel, membership, command, parse }, options.engineering);
   const participation = registerParticipation(app, { database, budgets, documentProvider, channel, membership, entity, command, parse });
   registerDocumentProviderSetup(app, { database, budgets, entity, membership, configured: Boolean(options.documentProvider || options.providersConfigured), session: (sql, context) => assertPublicCommandSession(context, sql) });

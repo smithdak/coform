@@ -1,0 +1,1413 @@
+{
+  "version": 1,
+  "status": "passed",
+  "startedAt": "2026-10-08T00:26:25.997954+00:00",
+  "durationMs": 87747.514,
+  "baselineCommit": "5c2f22480e2d1e53394cc33da7e2d19b6cb1930d",
+  "gitRevisionAfter": "5c2f22480e2d1e53394cc33da7e2d19b6cb1930d",
+  "sourceKind": "measured working-tree source, including uncommitted reviewed channel and citation changes",
+  "sourceUnchanged": true,
+  "baselineCommitDifferences": [
+    "apps/api/src/app.ts",
+    "apps/api/src/channel-access.ts",
+    "apps/api/src/delegation.ts",
+    "apps/api/src/discipline-citations.ts",
+    "apps/api/src/participation.ts",
+    "apps/api/src/workspace-management.ts",
+    "apps/api/tests/channel-access.test.ts",
+    "apps/api/tests/context.test.ts",
+    "apps/api/tests/delegation.test.ts",
+    "apps/api/tests/delivery.test.ts",
+    "apps/api/tests/engineering.test.ts",
+    "apps/api/tests/participation.test.ts",
+    "apps/api/tests/workspace-management.test.ts",
+    "packages/contracts/src/discipline-citations.ts",
+    "packages/contracts/src/index.ts",
+    "packages/contracts/src/workspace-management.ts"
+  ],
+  "sourceFiles": [
+    {
+      "path": "apps/api/package.json",
+      "bytes": 811,
+      "sha256": "7a151e7aeed1eb0e21fb9c6a2b82f4979feb1b9d36cffda620c9f7c915d312b6"
+    },
+    {
+      "path": "apps/api/src/agent-configuration.ts",
+      "bytes": 5629,
+      "sha256": "56998aca9f73a6be7a443ab28d329d27aa821d9ad02c3f671506d75f569dbc8a"
+    },
+    {
+      "path": "apps/api/src/app.ts",
+      "bytes": 142447,
+      "sha256": "36fee301bb598ee9024a5fc71baa1eee319f8f2f4ad773aa8b4b245fefdc0944"
+    },
+    {
+      "path": "apps/api/src/auth.ts",
+      "bytes": 21840,
+      "sha256": "20f754ef37ce42d1a642f0e28f6d688ab29fd8ecb95efb58603c885f4fd72305"
+    },
+    {
+      "path": "apps/api/src/budget-reconciliation.ts",
+      "bytes": 13042,
+      "sha256": "9d0563ce184beb5e889b64fbb543213eb1c9c49209545b8288b61826be99a08f"
+    },
+    {
+      "path": "apps/api/src/budgets.ts",
+      "bytes": 20178,
+      "sha256": "eb7f9df5d2d897d0b88fa864238078e3e604b8ff1bd705c9be5d9bd3b3d33e1a"
+    },
+    {
+      "path": "apps/api/src/channel-access.ts",
+      "bytes": 1347,
+      "sha256": "3f7d83c420221e06c163439073988827c14482cf5a5e2c3b5b1fe89f3ec2dabb"
+    },
+    {
+      "path": "apps/api/src/client-visibility.ts",
+      "bytes": 2049,
+      "sha256": "1fb040ae67be3cc6d0af637b04d17b0a5bf4c07bde3f350e01afb30e3577672c"
+    },
+    {
+      "path": "apps/api/src/context.ts",
+      "bytes": 1974,
+      "sha256": "01c168aac7741be42c3c8fa0d07205e87d34aa30087928287f62dd71c1063c43"
+    },
+    {
+      "path": "apps/api/src/delegation.ts",
+      "bytes": 27796,
+      "sha256": "35dc8816dc494819a055b0475913635ba1542206861ed69eb684345d5231cbcb"
+    },
+    {
+      "path": "apps/api/src/delivery-integration.ts",
+      "bytes": 19506,
+      "sha256": "b0468d8639662caa760b20de37d8d8eaae50b7ef83ba01880c3d51f44dafc937"
+    },
+    {
+      "path": "apps/api/src/delivery.ts",
+      "bytes": 54917,
+      "sha256": "5eb6ff6c9bf9e6f5cfe917df72bd5fd2b05b5b06b67eb59bd9915459dbfd480e"
+    },
+    {
+      "path": "apps/api/src/dependency-plans.ts",
+      "bytes": 34972,
+      "sha256": "bf80f471e07ba0f8dd2418651c1459b4c9ca1d42a6acc74d54b259526d2b55f5"
+    },
+    {
+      "path": "apps/api/src/discipline-artifacts.ts",
+      "bytes": 1156,
+      "sha256": "06bf1b1c499db5eb799a7b2f8ce933ba8d2f67f0c829de0f35a5f619f4ee6806"
+    },
+    {
+      "path": "apps/api/src/discipline-citations.ts",
+      "bytes": 7594,
+      "sha256": "4dc39196f76efffb153ff4228ba91358c9ed08223eea5fcd7622be37956542f6"
+    },
+    {
+      "path": "apps/api/src/dispatcher.ts",
+      "bytes": 14479,
+      "sha256": "3eb1feb18c17bed1bc4e13ced4860c77bc57dcbe49c5f39cacc763f00e65f661"
+    },
+    {
+      "path": "apps/api/src/document-proposals.ts",
+      "bytes": 30032,
+      "sha256": "74d5ec2e815d6931e2a615714d8cffe23e57c5d7249b401c4863e27dba26ec09"
+    },
+    {
+      "path": "apps/api/src/document-provider.ts",
+      "bytes": 5012,
+      "sha256": "63864a02cc327905d536d449e482414749aed8be4a718332361c8c07d5ac636f"
+    },
+    {
+      "path": "apps/api/src/document-state.ts",
+      "bytes": 11271,
+      "sha256": "4b454631befb2c45b9ea81413ebf104428ac2fdb93ab30668bbfca5a22ad84c5"
+    },
+    {
+      "path": "apps/api/src/document-suggestions.ts",
+      "bytes": 25583,
+      "sha256": "50deae6a2103781063db9fc87f9df1b9d04268c7b5e66d06ed77a42c5933cca0"
+    },
+    {
+      "path": "apps/api/src/engagement-export.ts",
+      "bytes": 9187,
+      "sha256": "805f6acdb1899eb20010f58ecdb0f958aad51338d4c98938f36d43016712e395"
+    },
+    {
+      "path": "apps/api/src/engineering-base.ts",
+      "bytes": 14274,
+      "sha256": "1ade47b95cb1dd26afad5fb245e5dbe3d1537527d2370267aad770d5bbd868a3"
+    },
+    {
+      "path": "apps/api/src/engineering.ts",
+      "bytes": 58776,
+      "sha256": "73a79b93b0014c65f34f8da6618c9af345c02fc7b9ff9f6eca31a730fa2097b6"
+    },
+    {
+      "path": "apps/api/src/github-source.ts",
+      "bytes": 9830,
+      "sha256": "8974e83daf8fa0ac4485c1d968f464c88f647c94d79e7c2bc3904f39935e6eaf"
+    },
+    {
+      "path": "apps/api/src/harness-api.ts",
+      "bytes": 34435,
+      "sha256": "22d63b310ed93b4f80eff8c995239f295155efb4ed712b094be9482972555c64"
+    },
+    {
+      "path": "apps/api/src/harness-work.ts",
+      "bytes": 10729,
+      "sha256": "b8f288531ea772e1a2e9256967a563c5223c6de0b5601c2dba2ec09cefb9344c"
+    },
+    {
+      "path": "apps/api/src/maintenance.ts",
+      "bytes": 358,
+      "sha256": "d47e35711270a6f9f0a66d993bce5adb7100d658e4d4c9cb325271adf3a4ae30"
+    },
+    {
+      "path": "apps/api/src/participation.ts",
+      "bytes": 27886,
+      "sha256": "98cc4c00b5fa2b0ea3d6431f967e24bb22d5d2d46177d19fe5db94a458931071"
+    },
+    {
+      "path": "apps/api/src/reporting.ts",
+      "bytes": 24292,
+      "sha256": "b1ee69b283a3efc75bdcf434e9d327be4ae5589b3ee7a69c8469646f12d9344c"
+    },
+    {
+      "path": "apps/api/src/requirements.ts",
+      "bytes": 16906,
+      "sha256": "85bf2f50c92b512e7fb85c679f85365282b060ed6d8e2c1200853ce7d17ce51a"
+    },
+    {
+      "path": "apps/api/src/seed.ts",
+      "bytes": 7782,
+      "sha256": "6e0774a84e3348cb1374d1d392fe9bc915fcf418a4af7267e1d417c8de7d9abc"
+    },
+    {
+      "path": "apps/api/src/server.ts",
+      "bytes": 5100,
+      "sha256": "236a97f8999add705c5c489c7d252a80e9b6539a11bf263b0270c2f7034f8ebd"
+    },
+    {
+      "path": "apps/api/src/snapshot.ts",
+      "bytes": 1738,
+      "sha256": "bcfac84056c4db0790d9b9548ac3f56244b6b9910eefb84d4338babdd5bdc86f"
+    },
+    {
+      "path": "apps/api/src/source-ingestion.ts",
+      "bytes": 19408,
+      "sha256": "e513d6a986f0451ff7ece3263c8381fd677277535f130e48e1f8828da5a72319"
+    },
+    {
+      "path": "apps/api/src/workspace-management.ts",
+      "bytes": 18007,
+      "sha256": "698ce0250dd6480d5f771a14d0edd28a364c567d37bd49217b9962be6bcf50d8"
+    },
+    {
+      "path": "apps/api/tests/channel-access.test.ts",
+      "bytes": 1535,
+      "sha256": "f415fcbd45d8de700cfbd81699beff009f3f1b3390450858a839a0c5fc55761e"
+    },
+    {
+      "path": "apps/api/tests/context.test.ts",
+      "bytes": 25137,
+      "sha256": "5bbffa47299fca78971664be1a30f934b3a3eadbcaea466a94777721ec293164"
+    },
+    {
+      "path": "apps/api/tests/delegation.test.ts",
+      "bytes": 21601,
+      "sha256": "0625ff58fab222f2b5d153cfa7e876558ac80a0d485fd590eb50e5e58736b398"
+    },
+    {
+      "path": "apps/api/tests/delivery.test.ts",
+      "bytes": 40043,
+      "sha256": "5c34736c9c0e2a0e59072ffbf04b13abc08ad8d707eb0fd34965ae6ca95840fe"
+    },
+    {
+      "path": "apps/api/tests/engineering.test.ts",
+      "bytes": 47931,
+      "sha256": "25e67e4c2f2833342f9fafb0e8a43957aea791ffb39a8babb7c71bed96f12eca"
+    },
+    {
+      "path": "apps/api/tests/fixtures/document-state.ts",
+      "bytes": 988,
+      "sha256": "ffb88cb1c9d74c046e9e6fde17616507a17562e18f58c67ee8a72792a82f1698"
+    },
+    {
+      "path": "apps/api/tests/fixtures/document-suggestions.ts",
+      "bytes": 2857,
+      "sha256": "271a6e9307ade2e0ba10cf3db12b37118f6e8e5a0495a15320e243478012b5e3"
+    },
+    {
+      "path": "apps/api/tests/fixtures/engineering-protocol.ts",
+      "bytes": 11531,
+      "sha256": "5078b9d6154422f515e20410e15d7116ce3c66db763b95c54ef463b95c6a0564"
+    },
+    {
+      "path": "apps/api/tests/fixtures/github-source.ts",
+      "bytes": 2649,
+      "sha256": "4c45f8cbd43627c137db7739d1e7e0e1f4cd1e92425e8e70bf2fc53095c2ec4a"
+    },
+    {
+      "path": "apps/api/tests/fixtures/proposals.ts",
+      "bytes": 1959,
+      "sha256": "de2b44cc4e577f2aacd2582c2c09e07a0a631faf1a33a183586899ac23f4fd3b"
+    },
+    {
+      "path": "apps/api/tests/fixtures/requirements.ts",
+      "bytes": 2777,
+      "sha256": "d13d94efe11904426914e0c8a20bf4c073968211af4668a528fb2191c8d7f4e6"
+    },
+    {
+      "path": "apps/api/tests/participation.test.ts",
+      "bytes": 26003,
+      "sha256": "60cbe2470e6f9d35959e2fc532d1f55faaa67bf83451fed7b3f5efaba7b18054"
+    },
+    {
+      "path": "apps/api/tests/workspace-management.test.ts",
+      "bytes": 22355,
+      "sha256": "ec27d1dfdb3305b97c3f825ef22bfdd318f14d65d81629568c23b7c54b1c09fa"
+    },
+    {
+      "path": "apps/api/tsconfig.json",
+      "bytes": 129,
+      "sha256": "7235bd94535a02b3567aad545f209a93218eee4ecaa3a1b804dd2cd5bd35e1aa"
+    },
+    {
+      "path": "package.json",
+      "bytes": 7706,
+      "sha256": "0d410ff5daa2d89f996044a16b85976a2c2c892ef4f03b705a11f36840845a17"
+    },
+    {
+      "path": "packages/contracts/src/artifacts.ts",
+      "bytes": 5208,
+      "sha256": "ac017505c414bf068dca4148617d1b179cab48b0d6f2167011e7e857bf37e3c9"
+    },
+    {
+      "path": "packages/contracts/src/budget-reconciliation.ts",
+      "bytes": 2056,
+      "sha256": "dd1870ca02d6fee1f85581331d479e60f85036a44f2de3285e55dcb27ea1e8c3"
+    },
+    {
+      "path": "packages/contracts/src/collaboration.ts",
+      "bytes": 2529,
+      "sha256": "176948877b67ff6f4d209f31c375a9073406d1bc4e03a795add90da06ba49f3c"
+    },
+    {
+      "path": "packages/contracts/src/context.ts",
+      "bytes": 1971,
+      "sha256": "c97543fe77c9bfb3f758d7dae2b0634d2bed57ab70f096fc05c98e69ddb18ea9"
+    },
+    {
+      "path": "packages/contracts/src/core.ts",
+      "bytes": 2628,
+      "sha256": "076db02d8555c01485bed5a29f1e9812ac79dad3fde928a4f9f1cdb2a57424b4"
+    },
+    {
+      "path": "packages/contracts/src/delegation-refs.ts",
+      "bytes": 589,
+      "sha256": "4713534341951ce87be8748172abbcda863d87e6117f06ec0188c9e153c649b3"
+    },
+    {
+      "path": "packages/contracts/src/delegation.ts",
+      "bytes": 6679,
+      "sha256": "26843475cb52e029f878c35706f8079f9d6a1ad25e2a572ff0e75d834ff60208"
+    },
+    {
+      "path": "packages/contracts/src/design.test.ts",
+      "bytes": 2847,
+      "sha256": "12cfee3870695266f9fd7a03075231e8d8fe9aa52c9c3f35e5c4e97d80ff9b70"
+    },
+    {
+      "path": "packages/contracts/src/design.ts",
+      "bytes": 7947,
+      "sha256": "170890e2af3f0783f6b813afd3ce207fe2831681f6261a6b8d6850819d1d54c9"
+    },
+    {
+      "path": "packages/contracts/src/discipline-citations.ts",
+      "bytes": 811,
+      "sha256": "0ef909f96ac51fbe03eccaae1f303e7d50de6c576eadaf5ccd8df3effdcf9173"
+    },
+    {
+      "path": "packages/contracts/src/disciplines.test.ts",
+      "bytes": 3728,
+      "sha256": "f0b6ce9d1530ed73adfb43a3cb122c64ccb54ca8863556c5726134716bfa85f0"
+    },
+    {
+      "path": "packages/contracts/src/disciplines.ts",
+      "bytes": 11288,
+      "sha256": "5a751415e34653aeb093efbf6de2ceca0e72be366a5f5366bb2b2f24b4ee570f"
+    },
+    {
+      "path": "packages/contracts/src/dispatcher.ts",
+      "bytes": 7955,
+      "sha256": "fa324c8f271901dc452f066bca30053cbb6711e23271539f5431d70729b7d6ef"
+    },
+    {
+      "path": "packages/contracts/src/document-proposals.ts",
+      "bytes": 13133,
+      "sha256": "b3369e13ed6ce3da16997a77675fb36b3c08572d28305ed5b03cda8b96773c65"
+    },
+    {
+      "path": "packages/contracts/src/document-provider.ts",
+      "bytes": 1550,
+      "sha256": "42fab372a5f47df04a82d5169f1be059de7932aa65dd6845221c5b6dabdc3cad"
+    },
+    {
+      "path": "packages/contracts/src/document-suggestions.ts",
+      "bytes": 11089,
+      "sha256": "ff6c3353b8dc661b0fe3f99af9c679a2dd7a165bdcd4880fc0956750161fcbd8"
+    },
+    {
+      "path": "packages/contracts/src/engineering-base.ts",
+      "bytes": 1879,
+      "sha256": "7f8a0424ee5f0d3329e87dc06b694afb44949a3cd937fd63aebe157ae9cf11b7"
+    },
+    {
+      "path": "packages/contracts/src/engineering.ts",
+      "bytes": 17634,
+      "sha256": "e3b79cc25a2260f2186ef7716291adda971914cbf723ef0cf755a2500088b91b"
+    },
+    {
+      "path": "packages/contracts/src/execution.ts",
+      "bytes": 8503,
+      "sha256": "cd048109f34f12643216ce741703592aa4ce625679e929b7b7b237f777c501b7"
+    },
+    {
+      "path": "packages/contracts/src/harness.ts",
+      "bytes": 10583,
+      "sha256": "31be25cde9c7a0447409da3c8dc8793187ab2a1afe6bf0b90f7eea95c687ffbd"
+    },
+    {
+      "path": "packages/contracts/src/index.ts",
+      "bytes": 948,
+      "sha256": "3a06b40d7ef56f6714bafc8905e7bca97737799aabe24af78368d374b72b27c0"
+    },
+    {
+      "path": "packages/contracts/src/participation.ts",
+      "bytes": 3428,
+      "sha256": "8677719a9992fb0c7c264b14c43f4faf9b679b9f13181e7346cfc54f39c4f28f"
+    },
+    {
+      "path": "packages/contracts/src/planning-refs.ts",
+      "bytes": 1303,
+      "sha256": "36a32c63887d1a762bb83352cc8c3ffa3b93545def45b315f7411050b938170a"
+    },
+    {
+      "path": "packages/contracts/src/portability.ts",
+      "bytes": 2870,
+      "sha256": "d244d7410b2d3b8826bfa613ddcae3dbe4ab43413d95942d5571d4a80945930c"
+    },
+    {
+      "path": "packages/contracts/src/reporting.ts",
+      "bytes": 4890,
+      "sha256": "a1243856998d49e6084d30277b2eb80f708e9f73585ce9228252228118e065b1"
+    },
+    {
+      "path": "packages/contracts/src/requirements.ts",
+      "bytes": 4642,
+      "sha256": "afe8ee0e9f157c1d1d0d2325fad0b2c4018baf2d7cc4f22ef24aa5c3a76b85fa"
+    },
+    {
+      "path": "packages/contracts/src/reviewed-plans.ts",
+      "bytes": 12200,
+      "sha256": "1755e3279c5ad513d47e997934f80fa4e9fd782b3efcdedabf9986aeb97fb5e9"
+    },
+    {
+      "path": "packages/contracts/src/sources.ts",
+      "bytes": 3227,
+      "sha256": "6ce30ad06932b85eb30f912670b8651e0f3c6caefbae1cdd7dff704b11af6110"
+    },
+    {
+      "path": "packages/contracts/src/work.ts",
+      "bytes": 4576,
+      "sha256": "4e54e191d6d1f44c505b05666b0c6114057dc2e3f45d6f1fded29103250d6f0e"
+    },
+    {
+      "path": "packages/contracts/src/workspace-management.ts",
+      "bytes": 3135,
+      "sha256": "ec29527700fb5b9a4d4609afb8873a2f2bea8a2d8ac75518e89451e5fc4b715e"
+    },
+    {
+      "path": "packages/delivery/src/browser-driver.ts",
+      "bytes": 8730,
+      "sha256": "25306c3083f1246186c595fcaf9f459672266cc153e6db732379e4ed0098dabc"
+    },
+    {
+      "path": "packages/delivery/src/browser-profile.ts",
+      "bytes": 4777,
+      "sha256": "a16bfa5ed836573726a277ab2ef405469e5c95932293abe8e4b4cea5df56151b"
+    },
+    {
+      "path": "packages/delivery/src/browser-seccomp.LICENSE",
+      "bytes": 11399,
+      "sha256": "7fab1461b41970ff376f1c9303a637076bfaaeb71cd12dd3a1c44aaf59a1a2b9"
+    },
+    {
+      "path": "packages/delivery/src/browser-seccomp.NOTICE",
+      "bytes": 580,
+      "sha256": "05f84c36f93bbbd7a7d191b4d6b3f0b8f43842dc6653cbf67bed341996dbd4db"
+    },
+    {
+      "path": "packages/delivery/src/browser-seccomp.json",
+      "bytes": 16085,
+      "sha256": "d5fca02e250e5ffb60bc7c272008a3f41944fac4cae16d8588e5bcf68dced34a"
+    },
+    {
+      "path": "packages/delivery/src/browser-verification.ts",
+      "bytes": 7765,
+      "sha256": "ba8183191540360dd53be3ec0008b57014d5b3f0ef20de4d0664938a4f4ecc6f"
+    },
+    {
+      "path": "packages/delivery/src/build-driver.ts",
+      "bytes": 4977,
+      "sha256": "d2965343c03d5812442bd70f8530c518f82e83dc1e2c965c44236698ca39dafd"
+    },
+    {
+      "path": "packages/delivery/src/build.ts",
+      "bytes": 5463,
+      "sha256": "c2d4150e9998bb061176161e3d0a0e5bb4ef93bffb892c2f35ea44091a4d94f3"
+    },
+    {
+      "path": "packages/delivery/src/contracts.ts",
+      "bytes": 4387,
+      "sha256": "271827aee5162edc5deab6396daa43c8504a27ef78e24b618d4ec77f21347cfc"
+    },
+    {
+      "path": "packages/delivery/src/engineering-base.test.ts",
+      "bytes": 4552,
+      "sha256": "40e9a45c3471bc4b448288d61b11990ada0275aa324f6a440af47203fcd954c5"
+    },
+    {
+      "path": "packages/delivery/src/engineering-base.ts",
+      "bytes": 3044,
+      "sha256": "1b18571853fe133f5549cd48827abc657464e13bea97b14b3bbd149a9d3293bb"
+    },
+    {
+      "path": "packages/delivery/src/engineering-candidates.ts",
+      "bytes": 39459,
+      "sha256": "64f517f5656f3a2136a77c61fd78fc9aac1ff238a2beb9833ea4189938b0eca4"
+    },
+    {
+      "path": "packages/delivery/src/engineering-git.ts",
+      "bytes": 13171,
+      "sha256": "3d242cec8e1c63f4af0eff07d3db68aafa2f56b48e6b6f5b8f9ff36b54bdd78a"
+    },
+    {
+      "path": "packages/delivery/src/index.ts",
+      "bytes": 562,
+      "sha256": "acd8d7000e78993e66d286a9aeeca3f6beafc73b850c4fc5ba08060afd0a0696"
+    },
+    {
+      "path": "packages/delivery/src/integration-conflict.ts",
+      "bytes": 4675,
+      "sha256": "476f96e29f4509561482fb264e4fbe36967182a4f832b85ea5f44ae208e62b5f"
+    },
+    {
+      "path": "packages/delivery/src/integration-queue.test.ts",
+      "bytes": 2607,
+      "sha256": "95332723f0740dff280c3b59bb8d12363bd3ebfda3f8d01ef38bf045a7852271"
+    },
+    {
+      "path": "packages/delivery/src/integration-queue.ts",
+      "bytes": 2643,
+      "sha256": "b2177295ca7cf2dfa583824acf467e1dae7f0a5c49ae5ca86a1322746357395d"
+    },
+    {
+      "path": "packages/delivery/src/issue-tracker-profile.ts",
+      "bytes": 4043,
+      "sha256": "17c3067efe8417e0a094c0226a514db279ba68c8648fde862d77653a558393e5"
+    },
+    {
+      "path": "packages/delivery/src/jobs.ts",
+      "bytes": 6080,
+      "sha256": "aabed47623c8b66f1f6b8fa14c598ebcec188bfba9d472f6aba709eb0526730d"
+    },
+    {
+      "path": "packages/delivery/src/lock.ts",
+      "bytes": 2271,
+      "sha256": "f4a841cb20520f01dfdba08ffc1bc6ed00cdb05bb2d3c036b51bac68ee58d03c"
+    },
+    {
+      "path": "packages/delivery/src/policy.ts",
+      "bytes": 3107,
+      "sha256": "9dac092d5d1a4c83446ba44c9138dde421b1893891cd5d2a9a4db7bbc00158c5"
+    },
+    {
+      "path": "packages/delivery/src/repository.ts",
+      "bytes": 7317,
+      "sha256": "2a142fda6c22c6046b0cd1e127a5a432f536e817744b527691e6d2c77b11b4eb"
+    },
+    {
+      "path": "packages/delivery/src/restore-authority.ts",
+      "bytes": 14684,
+      "sha256": "ff51eed6a15547ea7d73778aaad20f02a046e5693fce3a8be659d00024be6a5a"
+    },
+    {
+      "path": "packages/delivery/src/shared.ts",
+      "bytes": 6267,
+      "sha256": "c5783e6f42b68412e7a2f98266a2deecb9338a186fe3132074c50d309d05f2ba"
+    },
+    {
+      "path": "packages/delivery/src/staging.ts",
+      "bytes": 13829,
+      "sha256": "9f82d8b558a1ef7a30b3c15a067e9df5e76c1d1dee5513f2342b8ac8359056f2"
+    },
+    {
+      "path": "packages/delivery/src/verification.ts",
+      "bytes": 4279,
+      "sha256": "fedfab1db200dd7d3894e4ae52ddd00d6e3d1ac25ba1312e22cbee35f3efbf0e"
+    },
+    {
+      "path": "packages/document-sync/src/anchors.test.ts",
+      "bytes": 14797,
+      "sha256": "99fc421f061d36c82b18f68ac3061858c5f051434c9ed76917496e769ffff509"
+    },
+    {
+      "path": "packages/document-sync/src/anchors.ts",
+      "bytes": 9296,
+      "sha256": "600acfc8a06de70aff9ee81c1809bea41cf57cf259ae3a4b69c37d6548b5e23e"
+    },
+    {
+      "path": "packages/document-sync/src/canonical.ts",
+      "bytes": 11855,
+      "sha256": "c280096536dd0f423056d5fab667af44242b7f8e0617af93952d9fcdaaf51e97"
+    },
+    {
+      "path": "packages/document-sync/src/frontier.ts",
+      "bytes": 433,
+      "sha256": "f19d3e9ba4345dfb4048ce45bf8cba5cf907c56b219b14657d88e6fe79bc0b29"
+    },
+    {
+      "path": "packages/domain/src/acceptance.ts",
+      "bytes": 5339,
+      "sha256": "4b6b1076da7f6546897423ddbe5ff2f216d2fb5d5fabe3f1745b71b39eeb620b"
+    },
+    {
+      "path": "packages/domain/src/authorization.ts",
+      "bytes": 6015,
+      "sha256": "b7af2b52c6b482a2cad8e393a1949cecf5f92ad451191a02fab0976f5631e72b"
+    },
+    {
+      "path": "packages/domain/src/budget.ts",
+      "bytes": 13836,
+      "sha256": "4223a56c27033148672d02959405a195059359b96dd12d78096dff58085cc364"
+    },
+    {
+      "path": "packages/domain/src/delegation.ts",
+      "bytes": 9202,
+      "sha256": "9fafea97c6d350cc8e6a073a7e374936a50d12c4607dae5661dfb89af6c3c179"
+    },
+    {
+      "path": "packages/domain/src/dispatcher.ts",
+      "bytes": 7139,
+      "sha256": "7d4af33ae06ff29991584ab026dbeb96c8f13b6eb793d7dd4895b57cd8940703"
+    },
+    {
+      "path": "packages/domain/src/document-provider.ts",
+      "bytes": 2040,
+      "sha256": "d1f0a08b42dafabdfd778b8f34a2ec9dcdb0d9a22d65bc1270986123502275e5"
+    },
+    {
+      "path": "packages/domain/src/document-suggestions-fixture.ts",
+      "bytes": 6041,
+      "sha256": "cda8da58b2e9d86487ee729c45d13f4e28c14f17f317b00cadeb1eb7aa6254c8"
+    },
+    {
+      "path": "packages/domain/src/document-suggestions.ts",
+      "bytes": 12980,
+      "sha256": "207095bd7e92c985a1afa67e9839c65237ceaaefb6d830a605d205cb262821c2"
+    },
+    {
+      "path": "packages/domain/src/documents.ts",
+      "bytes": 3899,
+      "sha256": "031bae3c440f8f30325389505800a433f297bef1de701548d98ab7ff4e6791f0"
+    },
+    {
+      "path": "packages/domain/src/engineering-fixture.ts",
+      "bytes": 10142,
+      "sha256": "b85c47c5731e90fcdc536a322aceba18b04dbd330da1741571c800b5a957cd0c"
+    },
+    {
+      "path": "packages/domain/src/engineering.ts",
+      "bytes": 26287,
+      "sha256": "34e3a282ad311ff3c0ae0f5bdb9241c77035690e5d7672c6dd3e47b15c580e76"
+    },
+    {
+      "path": "packages/domain/src/errors.ts",
+      "bytes": 959,
+      "sha256": "905ca69e02dd07df7de77988d20619cba1225a089a810a6e6f233749cd91939a"
+    },
+    {
+      "path": "packages/domain/src/index.ts",
+      "bytes": 587,
+      "sha256": "1c40302905cfc52dfad510ba7b6e71d24fcaa451f8cd9c8f43087ac374b7391b"
+    },
+    {
+      "path": "packages/domain/src/operations.ts",
+      "bytes": 972,
+      "sha256": "029c5cdea11f8f11c6d87e4ba2c0a5a9f17440a349c2ef5d49cb6fe83f33161f"
+    },
+    {
+      "path": "packages/domain/src/participation.ts",
+      "bytes": 1543,
+      "sha256": "703933b9b6b2f69b5bb78e31a7399d27d7fc9d3f67cb9faa1af5f8d366d0834e"
+    },
+    {
+      "path": "packages/domain/src/planning.ts",
+      "bytes": 2699,
+      "sha256": "2849b18242f15518b154fb7a4aa375ba4068fef20bf3515b9526591f4b6152f9"
+    },
+    {
+      "path": "packages/domain/src/prerequisite-references.ts",
+      "bytes": 1011,
+      "sha256": "ceac985ab1477c7a1b7514ee2e94aff3b73a3ad3463e1913149d006fe0ef2a3f"
+    },
+    {
+      "path": "packages/domain/src/requirements-fixture.ts",
+      "bytes": 2965,
+      "sha256": "581af9777ca8e04f419f0f355144738349b3f82ef37a312fd93a1c2eb2d2b1dc"
+    },
+    {
+      "path": "packages/domain/src/requirements.ts",
+      "bytes": 11844,
+      "sha256": "3ff18c6628fd59009f5d21f95a16c4aefec2611caa1c4e9821422b5c634d6423"
+    },
+    {
+      "path": "packages/domain/src/reviewed-plans.ts",
+      "bytes": 17619,
+      "sha256": "dc916451b1509dfd38c5175c00f7902934d085fe4bccdd88791c650a71ecc60c"
+    },
+    {
+      "path": "packages/domain/src/work.ts",
+      "bytes": 5416,
+      "sha256": "afeda4b32f4bc0bbfc6c2945c35b86ed097865ad1800fdeb86c6774bebdc4259"
+    },
+    {
+      "path": "packages/installation/src/index.ts",
+      "bytes": 16377,
+      "sha256": "03427a902dde7c85e9e3a3904a0d706783ffb343de8b0289dda60ac47f4ad9b1"
+    },
+    {
+      "path": "packages/persistence/migrations/0001_foundation.sql",
+      "bytes": 2186,
+      "sha256": "33ed7a5789e224b8a0ad0ab8591399a95ba32bce2dc05aebece987d05750af99"
+    },
+    {
+      "path": "packages/persistence/migrations/0002_document_state.sql",
+      "bytes": 155,
+      "sha256": "3a8d17cd02f6329f32b3dfda0635ba9c51da257b5a26074983a5b5687dfe01dd"
+    },
+    {
+      "path": "packages/persistence/migrations/0003_dispatcher.sql",
+      "bytes": 1886,
+      "sha256": "7c7f418c80e091fcdcb85d943ac8e0d9cf43fc481c9a5eab95da3cc69250aa99"
+    },
+    {
+      "path": "packages/persistence/migrations/0004_identity.sql",
+      "bytes": 1248,
+      "sha256": "aa43281004753207678bc3aee5b954c2c50472a7871263f886ccdea4fbdb501a"
+    },
+    {
+      "path": "packages/persistence/src/blob-store.ts",
+      "bytes": 8563,
+      "sha256": "ea67f5b4e01796c38aaa47b2b9ccbf3abc5b2c25a0d6747e8fa1eeda76da7bb0"
+    },
+    {
+      "path": "packages/persistence/src/dispatcher.ts",
+      "bytes": 5819,
+      "sha256": "fd59014883f08f0ccd9195d3d798259059ccfe9c735e4992ad42dc5825b7117f"
+    },
+    {
+      "path": "packages/persistence/src/index.ts",
+      "bytes": 7703,
+      "sha256": "60175ffbba6cbbf3613c7e49481ffe9d5ff5df2e2bb9cb5c53a344257f2fb375"
+    },
+    {
+      "path": "packages/persistence/src/schema.ts",
+      "bytes": 1375,
+      "sha256": "b21b0fa89b59c44443436b7714effeb411238dac8789a5db0a40751048c71fa9"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "bytes": 207256,
+      "sha256": "c1113d469e0621fe638e967ffe84574476c9f8967b18089c26314730a26a8e08"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "bytes": 2082,
+      "sha256": "e876762a945faf7b8c8a55eae08d3c74e14be2a30d3c3ec2d4844cdb8d92f0f6"
+    },
+    {
+      "path": "vitest.config.ts",
+      "bytes": 189,
+      "sha256": "8eaa60865c3b04d50abcd0e5c672c2f599f372457b71e11f96bec3f0d6391d20"
+    }
+  ],
+  "sourceDigest": "529c815fcb593fd1e983c365bb8ad0f873a67d6ee9c9ca41e2aff61d48629803",
+  "command": [
+    "pnpm",
+    "--filter",
+    "@coform/api",
+    "exec",
+    "vitest",
+    "run",
+    "tests/channel-access.test.ts",
+    "tests/workspace-management.test.ts",
+    "tests/participation.test.ts",
+    "tests/context.test.ts",
+    "tests/delegation.test.ts",
+    "tests/engineering.test.ts",
+    "tests/delivery.test.ts",
+    "--fileParallelism=false",
+    "--testTimeout=15000",
+    "--reporter=json",
+    "--outputFile=/tmp/coform-channel-access-postgres-results.json"
+  ],
+  "environment": {
+    "TEST_DATABASE_URL": "explicit disposable loopback PostgreSQL18; credentials omitted"
+  },
+  "counts": {
+    "files": 7,
+    "passed": 103,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0
+  },
+  "cases": [
+    {
+      "file": "apps/api/tests/channel-access.test.ts",
+      "name": "channel dependency observations remain local to one authority walk and are removed on denial or failure",
+      "status": "passed",
+      "durationMs": 2.861725000000007
+    },
+    {
+      "file": "apps/api/tests/context.test.ts",
+      "name": "pins selected accepted artifacts and the exact conversation revision without ambient room history",
+      "status": "passed",
+      "durationMs": 776.522653
+    },
+    {
+      "file": "apps/api/tests/context.test.ts",
+      "name": "channel audience changes fence running and queued document work without reviving it after access returns",
+      "status": "passed",
+      "durationMs": 1044.2916810000002
+    },
+    {
+      "file": "apps/api/tests/context.test.ts",
+      "name": "a retained omitted context source still fences execution after its current input link is removed",
+      "status": "passed",
+      "durationMs": 770.6824890000003
+    },
+    {
+      "file": "apps/api/tests/context.test.ts",
+      "name": "broken retained provenance rolls back channel, membership and earlier participation fences together",
+      "status": "passed",
+      "durationMs": 1079.8397759999998
+    },
+    {
+      "file": "apps/api/tests/context.test.ts",
+      "name": "records whole-source budget omissions without silently clipping accepted evidence",
+      "status": "passed",
+      "durationMs": 622.5963629999997
+    },
+    {
+      "file": "apps/api/tests/context.test.ts",
+      "name": "does not serve a context bundle whose stored body no longer matches the run digest",
+      "status": "passed",
+      "durationMs": 494.7719479999996
+    },
+    {
+      "file": "apps/api/tests/context.test.ts",
+      "name": "authorizes shared dependency ancestors without exponential reads and rechecks access on the next request",
+      "status": "passed",
+      "durationMs": 472.99034699999993
+    },
+    {
+      "file": "apps/api/tests/context.test.ts",
+      "name": "rejects unaccepted inputs, cross-client references, and wider publication audiences",
+      "status": "passed",
+      "durationMs": 151.82405799999924
+    },
+    {
+      "file": "apps/api/tests/context.test.ts",
+      "name": "rechecks source access before context retrieval, heartbeat receipt replay, and output publication",
+      "status": "passed",
+      "durationMs": 572.0646960000004
+    },
+    {
+      "file": "apps/api/tests/context.test.ts",
+      "name": "persists an attributed editable draft, preserves its original artifact, and submits accepted human edits as a new candidate",
+      "status": "passed",
+      "durationMs": 922.8449960000007
+    },
+    {
+      "file": "apps/api/tests/context.test.ts",
+      "name": "retains every coauthor across human edits and does not attribute unchanged CRDT initialization to its viewer",
+      "status": "passed",
+      "durationMs": 1034.3985070000008
+    },
+    {
+      "file": "apps/api/tests/context.test.ts",
+      "name": "does not turn incomplete legacy author history into independent-review eligibility after a new edit",
+      "status": "passed",
+      "durationMs": 813.073112
+    },
+    {
+      "file": "apps/api/tests/delegation.test.ts",
+      "name": "a human-reviewed mandate creates proposed children without execution or upfront spending entitlement",
+      "status": "passed",
+      "durationMs": 2587.643
+    },
+    {
+      "file": "apps/api/tests/delegation.test.ts",
+      "name": "concurrent child admissions share the parent cap and roll back rejected global reservations",
+      "status": "passed",
+      "durationMs": 1595.6801979999996
+    },
+    {
+      "file": "apps/api/tests/delegation.test.ts",
+      "name": "parent takeover fences running descendants, preserves unknown holds and prevents stale result publication",
+      "status": "passed",
+      "durationMs": 1998.5852560000003
+    },
+    {
+      "file": "apps/api/tests/delegation.test.ts",
+      "name": "a channel source change revokes the whole retained mandate and blocks descendants after access is restored",
+      "status": "passed",
+      "durationMs": 1550.1945270000006
+    },
+    {
+      "file": "apps/api/tests/delegation.test.ts",
+      "name": "changed child source or reservation lineage cannot bypass the mandate at dispatch",
+      "status": "passed",
+      "durationMs": 1210.9308280000005
+    },
+    {
+      "file": "apps/api/tests/delegation.test.ts",
+      "name": "a parent mandate can be stopped after source revocation, without reviving cached child admission",
+      "status": "passed",
+      "durationMs": 1101.605705
+    },
+    {
+      "file": "apps/api/tests/delegation.test.ts",
+      "name": "stale proposal acceptance and changed source access cannot create child work or reserve capacity",
+      "status": "passed",
+      "durationMs": 402.5171500000015
+    },
+    {
+      "file": "apps/api/tests/delegation.test.ts",
+      "name": "parent source revocation still hides a completed child artifact after mutable work ancestry is removed",
+      "status": "passed",
+      "durationMs": 1442.2376889999996
+    },
+    {
+      "file": "apps/api/tests/delegation.test.ts",
+      "name": "expiry prevents both first dispatch and later publication without refunding a dispatched hold",
+      "status": "passed",
+      "durationMs": 1769.6809519999988
+    },
+    {
+      "file": "apps/api/tests/delegation.test.ts",
+      "name": "reported provider overage consumes the parent allowance before another child can start",
+      "status": "passed",
+      "durationMs": 1992.1992959999989
+    },
+    {
+      "file": "apps/api/tests/delegation.test.ts",
+      "name": "a corrupted parent input cycle fails closed without recursively authorizing its own child output",
+      "status": "passed",
+      "durationMs": 1454.5943290000032
+    },
+    {
+      "file": "apps/api/tests/delegation.test.ts",
+      "name": "human replacement output retains the original delegated parent source graph",
+      "status": "passed",
+      "durationMs": 563.1391999999978
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "source-channel membership changes preserve a dispatched staging operation as uncertain and revoke its old grant",
+      "status": "passed",
+      "durationMs": 1710.212075
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "requires the isolated supervisor credential and prevents browser or model service self-certification",
+      "status": "passed",
+      "durationMs": 363.06273599999986
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "accepts operator identifiers only, rejects cross-client bindings and stale requests without durable jobs",
+      "status": "passed",
+      "durationMs": 440.9490599999999
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "rejects a selected accepted draft that would make its own work input graph cyclic",
+      "status": "passed",
+      "durationMs": 337.9165290000001
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "rechecks source audience before heartbeat replay, job reads, listing, and result publication",
+      "status": "passed",
+      "durationMs": 637.2343449999994
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "fences the former build worker before ownership handoff",
+      "status": "passed",
+      "durationMs": 600.0764899999995
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "validates actual output and protected profile bindings before persisting immutable verification",
+      "status": "passed",
+      "durationMs": 880.3017250000003
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "pins browser scenarios at admission and retains exact observed logs without granting customer acceptance",
+      "status": "passed",
+      "durationMs": 921.4979399999993
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "preserves business conditions and policy while protected checks cannot establish customer acceptance",
+      "status": "passed",
+      "durationMs": 817.9363860000003
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "explicit replacement selection fences an active build while retaining its original conditions and charged reservation",
+      "status": "passed",
+      "durationMs": 625.274101
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "binds human release authority to current work, environment revision, evidence, and durable dispatch",
+      "status": "passed",
+      "durationMs": 1379.4578330000004
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "reconciles an uncertain external effect under a new lease without repeating promotion",
+      "status": "passed",
+      "durationMs": 1545.4783119999993
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "records observed deployment truth after work changes without reusing a stale human acceptance decision",
+      "status": "passed",
+      "durationMs": 1405.0618860000013
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "preview tickets use a separate host and recheck a revoked requester on every asset authorization",
+      "status": "passed",
+      "durationMs": 1443.687511
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "preview tickets use a separate host and recheck a guest requester on every asset authorization",
+      "status": "passed",
+      "durationMs": 1476.3056479999996
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "rejects operator preview metadata that shares the application cookie hostname",
+      "status": "passed",
+      "durationMs": 69.7950550000005
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "an expired reconciliation attempt does not block a later conclusive inspection or new staging authorization",
+      "status": "passed",
+      "durationMs": 2015.1793939999989
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "embedded build bytes and preview requests honor the produced artifact audience",
+      "status": "passed",
+      "durationMs": 1306.873399
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "keeps legacy previews and original-operation observation readable while denying fresh unbound release authority",
+      "status": "passed",
+      "durationMs": 1581.5250420000011
+    },
+    {
+      "file": "apps/api/tests/delivery.test.ts",
+      "name": "does not queue a reviewed downstream build before its prerequisite has a customer-accepted outcome",
+      "status": "passed",
+      "durationMs": 843.0984190000017
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "channel changes stop an indirect engineering source while keeping its original uncertain effect intent",
+      "status": "passed",
+      "durationMs": 1515.4518950000001
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "isolates the supervisor credential and categorically rejects native configuration",
+      "status": "passed",
+      "durationMs": 78.38843999999972
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "keeps engineering work out of the document dispatcher and requires legacy document work to select conditions",
+      "status": "passed",
+      "durationMs": 574.3555890000002
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "reserves once, charges once at dispatch, and preserves the worker and absolute deadline",
+      "status": "passed",
+      "durationMs": 899.4116319999998
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "source outage omits the queued job without fencing or charging it, permits unrelated dispatch, and resumes only with current access",
+      "status": "passed",
+      "durationMs": 1641.3643180000004
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "a final source-publication outage rolls back dispatch before issuing proof of an unused reservation",
+      "status": "passed",
+      "durationMs": 885.8104870000006
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "revoked source access remains terminal and never produces a retryable dispatch rejection",
+      "status": "passed",
+      "durationMs": 633.7798110000003
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "serves the exact recorded engineering condition context under current original source access",
+      "status": "passed",
+      "durationMs": 649.4354589999994
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "rejects stale, cross-client, unaccepted, and cyclic sources before creating an attempt",
+      "status": "passed",
+      "durationMs": 688.5162160000009
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "rechecks source audience before authority, checkpoint, queued-job reads, and cached heartbeat",
+      "status": "passed",
+      "durationMs": 1207.3172410000006
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "broker requests bind current file action digest, path policy, and real reservation ownership",
+      "status": "passed",
+      "durationMs": 1026.1655250000003
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "checks immutable patch attribution and anchors while keeping intermediate execution active",
+      "status": "passed",
+      "durationMs": 1628.1281940000008
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "requires full durable Git intent before candidate effect and validates its exact receipt",
+      "status": "passed",
+      "durationMs": 2370.008231
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "holds a fenced worker slot and prevents a new attempt until candidate observation resolves uncertainty",
+      "status": "passed",
+      "durationMs": 2046.1512459999994
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "records recovered candidate truth without repeating publication after lease expiry",
+      "status": "passed",
+      "durationMs": 1688.0589579999978
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "fences engineering on handoff and rejects prior worker replay",
+      "status": "passed",
+      "durationMs": 715.5933549999972
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "candidate observation has a separate bounded reservation and cannot reuse another observer worker",
+      "status": "passed",
+      "durationMs": 1976.9239530000013
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "an authorized observer can restore the original private intent without restoring publication authority",
+      "status": "passed",
+      "durationMs": 1780.4830999999976
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "original candidate observation remains available to its requester after the executing agent loses membership",
+      "status": "passed",
+      "durationMs": 1707.5281460000006
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "provider admission requires a monetary limit, preserves configured reservation, and rejects browser overrides",
+      "status": "passed",
+      "durationMs": 1440.9430229999998
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "a successful provider candidate retains unknown money until a separate provider receipt settles it",
+      "status": "passed",
+      "durationMs": 1567.5476940000008
+    },
+    {
+      "file": "apps/api/tests/engineering.test.ts",
+      "name": "fixture reports cannot authorize provider execution even with money configured",
+      "status": "passed",
+      "durationMs": 487.4606470000035
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "requires explicit administrator opt-in and durably deduplicates a human mention before any provider reservation",
+      "status": "passed",
+      "durationMs": 241.1909770000001
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "serializes dispatch, publishes exactly one attributed thread response, and retains unknown monetary usage without triggering peers",
+      "status": "passed",
+      "durationMs": 291.814877
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "fails closed before provider dispatch with unconfigured monetary admission",
+      "status": "passed",
+      "durationMs": 166.100641
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "fails closed before provider dispatch with no-reservation monetary admission",
+      "status": "passed",
+      "durationMs": 162.58333500000003
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "fails closed before provider dispatch with no-limit monetary admission",
+      "status": "passed",
+      "durationMs": 171.43339000000014
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "rechecks disabled-policy before publishing and does not restore authority by replaying dispatch",
+      "status": "passed",
+      "durationMs": 232.21342500000014
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "rechecks requester-revoked before publishing and does not restore authority by replaying dispatch",
+      "status": "passed",
+      "durationMs": 199.14961099999982
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "rechecks agent-revoked before publishing and does not restore authority by replaying dispatch",
+      "status": "passed",
+      "durationMs": 194.0409749999999
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "rechecks source-edited before publishing and does not restore authority by replaying dispatch",
+      "status": "passed",
+      "durationMs": 199.37332199999992
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "rechecks archived-channel before publishing and does not restore authority by replaying dispatch",
+      "status": "passed",
+      "durationMs": 196.82583000000022
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "human cancellation fences a dispatched response and never gives the same trigger another attempt",
+      "status": "passed",
+      "durationMs": 263.3009380000003
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "cancelling an already posted response reports its terminal state and never redirects to another queued human request",
+      "status": "passed",
+      "durationMs": 350.35813499999995
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "assignment responses use the human-assigned source thread and stop after a task handoff or source access change",
+      "status": "passed",
+      "durationMs": 261.3976110000003
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "an ACL remove-and-restore cancels active replies immediately and retains dispatched unknown costs",
+      "status": "passed",
+      "durationMs": 285.3245280000001
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "changing a different source room immediately cancels its dependent assignment response",
+      "status": "passed",
+      "durationMs": 512.7157869999996
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "adds readers only with provable historical assignment authority: unchanged",
+      "status": "passed",
+      "durationMs": 357.1837949999999
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "adds readers only with provable historical assignment authority: edited-after-reply",
+      "status": "passed",
+      "durationMs": 353.26273299999957
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "adds readers only with provable historical assignment authority: restricted-source",
+      "status": "passed",
+      "durationMs": 427.41505099999995
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "revoked former members do not block a current authorized assignment audience",
+      "status": "passed",
+      "durationMs": 241.26957200000015
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "fixed deadline recovery blocks an interrupted attempt without refunding generations or replaying provider work",
+      "status": "passed",
+      "durationMs": 213.9813549999999
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "oversized escaped context blocks only the reply, preserving the original valid human message",
+      "status": "passed",
+      "durationMs": 137.41180299999996
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "keeps private channels and unrelated threads outside the provider context",
+      "status": "passed",
+      "durationMs": 130.99456399999963
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "retained assignment status does not expose source identifiers after the task becomes inaccessible to a channel reader",
+      "status": "passed",
+      "durationMs": 210.3066920000001
+    },
+    {
+      "file": "apps/api/tests/participation.test.ts",
+      "name": "cancelled uncertain jobs release runtime capacity at the fixed deadline while money remains unknown",
+      "status": "passed",
+      "durationMs": 215.4093069999999
+    },
+    {
+      "file": "apps/api/tests/workspace-management.test.ts",
+      "name": "channel management and personal attention without execution creates a scoped channel and both ACL halves atomically, with exact idempotent replay and admin authority",
+      "status": "passed",
+      "durationMs": 171.54586100000006
+    },
+    {
+      "file": "apps/api/tests/workspace-management.test.ts",
+      "name": "channel management and personal attention without execution normalizes legacy channel revisions and rejects competing rename/archive commands",
+      "status": "passed",
+      "durationMs": 133.33494499999995
+    },
+    {
+      "file": "apps/api/tests/workspace-management.test.ts",
+      "name": "channel management and personal attention without execution changes both member ACL halves atomically, replays exactly, and keeps unrelated work unchanged",
+      "status": "passed",
+      "durationMs": 243.08975099999998
+    },
+    {
+      "file": "apps/api/tests/workspace-management.test.ts",
+      "name": "channel management and personal attention without execution rejects excluded caller, duplicate, foreign, revoked and visibility-ineligible members without partial mutation",
+      "status": "passed",
+      "durationMs": 248.37687499999993
+    },
+    {
+      "file": "apps/api/tests/workspace-management.test.ts",
+      "name": "channel management and personal attention without execution rechecks room authority after waiting for the command lock, including a cached member receipt",
+      "status": "passed",
+      "durationMs": 154.61456399999997
+    },
+    {
+      "file": "apps/api/tests/workspace-management.test.ts",
+      "name": "channel management and personal attention without execution archives messages without removing history or work-source access, and restores the room explicitly",
+      "status": "passed",
+      "durationMs": 200.57166600000005
+    },
+    {
+      "file": "apps/api/tests/workspace-management.test.ts",
+      "name": "channel management and personal attention without execution rechecks cached channel creation authority after the creator loses room access",
+      "status": "passed",
+      "durationMs": 93.049804
+    },
+    {
+      "file": "apps/api/tests/workspace-management.test.ts",
+      "name": "channel management and personal attention without execution derives personal mentions and thread replies and keeps read acknowledgements durable across API reopen",
+      "status": "passed",
+      "durationMs": 350.195741
+    },
+    {
+      "file": "apps/api/tests/workspace-management.test.ts",
+      "name": "channel management and personal attention without execution keeps per-user read state independent from unresolved work and another recipient",
+      "status": "passed",
+      "durationMs": 148.02339800000027
+    },
+    {
+      "file": "apps/api/tests/workspace-management.test.ts",
+      "name": "channel management and personal attention without execution hides source-revoked items, replays and private acknowledgement events from other members",
+      "status": "passed",
+      "durationMs": 187.41863699999976
+    },
+    {
+      "file": "apps/api/tests/workspace-management.test.ts",
+      "name": "channel management and personal attention without execution aggregates authorized engagements within one full client space and never another client’s work",
+      "status": "passed",
+      "durationMs": 78.91530899999998
+    },
+    {
+      "file": "apps/api/tests/workspace-management.test.ts",
+      "name": "channel management and personal attention without execution lets a client guest acknowledge their own visible attention without granting channel or message writes",
+      "status": "passed",
+      "durationMs": 155.19012999999995
+    }
+  ],
+  "rawReport": {
+    "path": "/tmp/coform-channel-access-postgres-results.json",
+    "sha256": "c00edb4ca8f31dac4c418de15768f0bfa1ad697cec441781638ecae923c3690b"
+  },
+  "limits": [
+    "Isolated PostgreSQL schemas using production API/domain code; synthetic fixture sessions and protocol responses.",
+    "No Docker commands, image checks, provider/network model requests, installed data changes, or external delivery effects.",
+    "Engineering and staging tests verify authority/intent protocol behavior, not actual Git or deployment execution.",
+    "Legacy assignment replies permit added readers only while retained work revision remains exact and current source graph authorizes them; otherwise create a separate channel.",
+    "This backend checkpoint does not replace browser, current release image, or independent operator acceptance.",
+    "Host Node and installed dependencies are trusted test infrastructure; this report hashes selected source and lockfile, not the dependency or runtime binary tree."
+  ],
+  "cleanup": {
+    "checkedAt": "2026-10-08T00:28:57.265Z",
+    "postgresVersion": "18.3",
+    "remainingSelectedTestSchemas": 0,
+    "method": "Independent read-only pg_namespace query over exact six UUID schema prefixes after all seven suites completed."
+  }
+}

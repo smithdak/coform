@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
 import { createDatabase, getEntity, listEntities, putEntity, type Database } from '@coform/persistence';
-import type { ArtifactVersion, ContextBundle, SharedDocument, WorkItem } from '@coform/contracts';
+import type { ArtifactVersion, BudgetReservation, Channel, ContextBundle, DocumentRun, SharedDocument, WorkItem } from '@coform/contracts';
 import { selectAcceptedRequirement } from './fixtures/requirements.js';
 import { createApp } from '../src/app.js';
 import { replaceCanonicalContent } from './fixtures/document-state.js';
@@ -75,6 +75,66 @@ test('pins selected accepted artifacts and the exact conversation revision witho
   expect(JSON.stringify(result.bundle)).not.toMatch(/UNACCEPTED_SOURCE_SENTINEL|AMENDED_MESSAGE_SENTINEL|AMBIENT_HISTORY_SENTINEL/);
   expect(await (await request(`/runs/${run.id}/context`)).json()).toEqual({ bundle: result.bundle });
   expect(await listEntities(database, 'context-bundle')).toHaveLength(1);
+});
+
+test('channel audience changes fence running and queued document work without reviving it after access returns', async () => {
+  const executing = await start(await createWork([], true));
+  const queued = await createWork([], true);
+  expect((await request(`/work-items/${queued.id}`, 'PATCH', { expectedRevision: queued.revision, status: 'ready' })).status).toBe(200);
+  const ready = (await getEntity<WorkItem>(database, 'work', queued.id))!;
+  const unrelated = await createWork();
+  const before = (await getEntity<DocumentRun>(database, 'run', executing.run.id))!;
+  const reservation = (await getEntity<BudgetReservation>(database, 'budget-reservation', before.budgetReservationId!))!;
+  const room = (await getEntity<Channel>(database, 'channel', 'channel-discovery'))!;
+  const response = await request('/channels/channel-discovery/members', 'PATCH', { expectedRevision: room.revision ?? 1, memberIds: room.memberIds.filter(id => id !== 'human-jordan') });
+  expect(response.status, JSON.stringify(await response.json())).toBe(200);
+  expect((await getEntity<DocumentRun>(database, 'run', before.id))).toMatchObject({ status: 'cancelled', fencingGeneration: before.fencingGeneration + 1, executionDeadlineAt: before.executionDeadlineAt, attemptId: before.attemptId });
+  expect(await getEntity(database, 'work', ready.id)).toMatchObject({ status: 'blocked', revision: ready.revision + 1 });
+  expect(await getEntity(database, 'work', unrelated.id)).toEqual(unrelated);
+  expect(await getEntity(database, 'budget-reservation', reservation.id)).toMatchObject({ status: 'uncertain', moneyStatus: 'unknown', costMinor: reservation.costMinor, deadlineAt: reservation.deadlineAt });
+  expect((await request('/channels/channel-discovery/members', 'PATCH', { expectedRevision: 2, memberIds: room.memberIds })).status).toBe(200);
+  expect((await internal('/runs', { workItemId: ready.id, expectedRevision: ready.revision })).status).toBe(409);
+  expect((await internal(`/runs/${before.id}/checkpoint`, { fencingGeneration: before.fencingGeneration, status: 'running', summary: 'Old captured audience must remain fenced.' })).status).toBe(409);
+  expect(await listEntities(database, 'run')).toHaveLength(1);
+});
+
+test('a retained omitted context source still fences execution after its current input link is removed', async () => {
+  const first = await acceptedDocument(`<p>${'a'.repeat(39_000)}</p>`);
+  const second = await acceptedDocument(`<p>${'b'.repeat(39_000)}</p>`);
+  const sourceWork = (await getEntity<WorkItem>(database, 'work', 'work-discovery'))!;
+  await putEntity(database, 'document', { ...second.document, workItemId: sourceWork.id });
+  const executing = await start(await createWork([first.artifact.id, second.artifact.id]));
+  const bundle = (await getEntity<ContextBundle>(database, 'context-bundle', executing.run.contextBundleId))!;
+  expect(bundle.omissions.some(source => source.id === second.artifact.id)).toBe(true);
+  const current = (await getEntity<WorkItem>(database, 'work', executing.work.id))!;
+  await putEntity(database, 'work', { ...current, inputArtifactIds: current.inputArtifactIds!.filter(id => id !== second.artifact.id) });
+  const response = await request('/channels/channel-discovery/members', 'PATCH', { expectedRevision: 1, memberIds: ['human-alex', 'agent-analyst'] });
+  expect(response.status, JSON.stringify(await response.json())).toBe(200);
+  expect(await getEntity(database, 'run', executing.run.id)).toMatchObject({ status: 'cancelled' });
+  expect(await getEntity(database, 'work', current.id)).toMatchObject({ status: 'blocked' });
+});
+
+test('broken retained provenance rolls back channel, membership and earlier participation fences together', async () => {
+  const first = await start(await createWork([], true));
+  const second = await start(await createWork());
+  const context = (await getEntity<ContextBundle>(database, 'context-bundle', second.run.contextBundleId))!;
+  expect((await request('/channels/channel-discovery/participation/agent-analyst', 'PUT', { expectedRevision: 0, enabled: true, respondToMentions: true, respondToAssignments: false })).status).toBe(200);
+  expect((await request('/channels/channel-discovery/messages', 'POST', { body: 'Please discuss the channel sources.', mentions: ['agent-analyst'] })).status).toBe(201);
+  const participation = await listEntities(database, 'participation-job');
+  expect(participation).toHaveLength(1);
+  await putEntity(database, 'context-bundle', { ...context, objective: 'Broken immutable context integrity.' });
+  const room = await getEntity(database, 'channel', 'channel-discovery');
+  const memberships = await listEntities(database, 'membership');
+  const runs = await listEntities(database, 'run');
+  const reservations = await listEntities(database, 'budget-reservation');
+  const response = await request('/channels/channel-discovery/members', 'PATCH', { expectedRevision: 1, memberIds: ['human-alex', 'agent-analyst'] });
+  expect(response.status).toBe(503);
+  expect(await getEntity(database, 'channel', 'channel-discovery')).toEqual(room);
+  expect(await listEntities(database, 'membership')).toEqual(memberships);
+  expect(await listEntities(database, 'run')).toEqual(runs);
+  expect(await listEntities(database, 'budget-reservation')).toEqual(reservations);
+  expect(await listEntities(database, 'participation-job')).toEqual(participation);
+  expect(await getEntity(database, 'work', first.work.id)).toMatchObject({ status: 'running' });
 });
 
 test('records whole-source budget omissions without silently clipping accepted evidence', async () => {

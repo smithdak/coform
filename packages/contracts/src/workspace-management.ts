@@ -10,6 +10,10 @@ export const UpdateChannelSchema = z.strictObject({
   expectedRevision: RevisionSchema, name: z.string().trim().min(1).max(100).optional(),
   description: z.string().trim().max(2_000).optional(), archived: z.boolean().optional(),
 }).refine((value) => value.name !== undefined || value.description !== undefined || value.archived !== undefined, 'Choose a channel change');
+export const UpdateChannelMembersSchema = z.strictObject({
+  expectedRevision: RevisionSchema,
+  memberIds: z.array(IdSchema).min(1).max(200).refine((ids) => new Set(ids).size === ids.length, 'Choose each member once'),
+});
 export const ChannelManagementSchema = z.strictObject({ channels: z.array(ChannelSchema), canManage: z.boolean(), members: z.array(ActorSchema), clientMembers: z.array(ActorSchema) });
 export const ChannelReceiptSchema = z.strictObject({ channel: ChannelSchema });
 

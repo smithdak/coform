@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { Context, Hono } from 'hono';
 import type { z } from 'zod';
-import { ActorSchema, AttentionInboxSchema, AttentionItemSchema, ChannelManagementSchema, ChannelSchema, CreateChannelSchema, MembershipSchema, PersonalAttentionSchema, ResolveAttentionSchema, UpdateChannelSchema, type Actor, type ActorRef, type AttentionItem, type Channel, type Membership, type MessageRevision, type Scope, type WorkItem } from '@coform/contracts';
-import { assertRevision, assertScope } from '@coform/domain';
+import { ActorSchema, AttentionInboxSchema, AttentionItemSchema, ChannelManagementSchema, ChannelSchema, CreateChannelSchema, MembershipSchema, PersonalAttentionSchema, ResolveAttentionSchema, UpdateChannelSchema, UpdateChannelMembersSchema, type Actor, type ActorRef, type AttentionItem, type Channel, type Membership, type MessageRevision, type Scope, type WorkItem } from '@coform/contracts';
+import { assertRevision, assertScope, sameScope } from '@coform/domain';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 import type { NativeAttentionLoader } from './harness-api.js';
 import { entitySnapshotReader } from './snapshot.js';
@@ -20,6 +20,7 @@ type Services = {
   membership: (sql: SqlConnection, actor: ActorRef, scope: Scope, write?: boolean) => Promise<Membership>;
   visible: (sql: SqlConnection, actor: ActorRef, kind: string, id: string) => Promise<boolean>;
   nativeAttention?: NativeAttentionLoader;
+  channelMembersChanged(sql: SqlConnection, channel: Channel, actor: Actor, added: Actor[]): Promise<void>;
 };
 export class WorkspaceManagementError extends Error {
   constructor(readonly status: 403 | 404 | 409 | 422, readonly code: string, message: string) { super(message); }
@@ -89,6 +90,38 @@ export function registerWorkspaceManagementRoutes(app: Hono<Environment>, servic
       const result = ChannelSchema.parse(changed);
       await putEntity(sql, 'channel', result);
       await appendEvent(sql, { type: input.archived === true ? 'channel.archived' : input.archived === false ? 'channel.restored' : 'channel.updated', scope: result.scope, aggregateId: result.id, payload: { channelId: result.id } });
+      return { channel: result };
+    }, (sql) => administrator(sql, actor, original.scope)));
+  });
+  app.patch('/api/channels/:id/members', async (context) => {
+    const actor = context.get('actor');
+    const original = await channel(database, context.req.param('id'), actor, true);
+    const input = await parse(context, UpdateChannelMembersSchema);
+    return context.json(await command(context, original.scope, input, async (sql) => {
+      const current = normalizedChannel(await channel(sql, original.id, actor, true));
+      assertRevision(current.revision!, input.expectedRevision);
+      if (!input.memberIds.includes(actor.id)) throw new WorkspaceManagementError(422, 'CHANNEL_ADMIN_REQUIRED', 'Keep yourself in this channel while changing its members.');
+      const selected: Actor[] = [];
+      for (const id of input.memberIds) {
+        const value = await getEntity(sql, 'actor', id);
+        if (!value) throw new WorkspaceManagementError(422, 'INVALID_CHANNEL_MEMBER', 'Choose active people or agents eligible for this channel’s visibility.');
+        const member = ActorSchema.parse(value);
+        const permission = await membership(sql, member, current.scope);
+        assertScope(current.scope, permission.scope);
+        if (member.kind === 'service' || permission.role === 'service' || (current.visibility === 'internal' && permission.role === 'guest')) throw new WorkspaceManagementError(422, 'INVALID_CHANNEL_MEMBER', 'Choose active people or agents eligible for this channel’s visibility.');
+        selected.push(member);
+      }
+      const changed = current.memberIds.length !== input.memberIds.length || current.memberIds.some(id => !input.memberIds.includes(id));
+      // Repair a stale ACL half in the same command, including revoked members.
+      const permissions = (await listEntities<Membership>(sql, 'membership', current.scope.engagementId)).filter(permission => sameScope(permission.scope, current.scope));
+      const updates = permissions.filter(permission => permission.channelIds.includes(current.id) !== (!permission.revokedAt && input.memberIds.includes(permission.actorId)));
+      if (!changed && !updates.length) return { channel: current };
+      const result = ChannelSchema.parse({ ...current, memberIds: input.memberIds, revision: current.revision! + 1, updatedAt: now() });
+      await putEntity(sql, 'channel', result);
+      for (const permission of updates) await putEntity(sql, 'membership', MembershipSchema.parse({ ...permission, revision: permission.revision + 1,
+        channelIds: !permission.revokedAt && input.memberIds.includes(permission.actorId) ? [...permission.channelIds, current.id] : permission.channelIds.filter(id => id !== current.id) }));
+      await services.channelMembersChanged(sql, current, actor, selected.filter(member => !current.memberIds.includes(member.id) || updates.some(permission => permission.actorId === member.id && !permission.channelIds.includes(current.id))));
+      await appendEvent(sql, { type: 'channel.updated', scope: result.scope, aggregateId: result.id, payload: { channelId: result.id } });
       return { channel: result };
     }, (sql) => administrator(sql, actor, original.scope)));
   });

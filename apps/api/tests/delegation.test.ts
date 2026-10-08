@@ -83,6 +83,22 @@ test('parent takeover fences running descendants, preserves unknown holds and pr
   expect((await internal(`/runs/${second.run.id}/dispatch`, { workerId: 'specialist-worker', fencingGeneration: second.run.fencingGeneration })).status).toBe(409);
 }, 20_000);
 
+test('a channel source change revokes the whole retained mandate and blocks descendants after access is restored', async () => {
+  const f = await accepted(); const first = await admitted(f.children[0]!); const running = await dispatch(first.run);
+  const source = (await getEntity<ArtifactVersion>(database, 'artifact', f.selected.sourceArtifactId))!;
+  const document = (await getEntity<{ id: string; scope: WorkItem['scope'] }>(database, 'document', source.documentId!))!;
+  await putEntity(database, 'document', { ...document, workItemId: 'work-discovery' });
+  await json(request('/channels/channel-discovery/members', 'PATCH', { expectedRevision: 1, memberIds: ['human-alex', 'agent-analyst'] }));
+  expect(await getEntity(database, 'delegation-revocation', f.delegation.mandate!.id)).toBeDefined();
+  for (const child of f.children) expect(await getEntity(database, 'work', child.id)).toMatchObject({ status: 'blocked' });
+  expect(await getEntity(database, 'run', running.run.id)).toMatchObject({ status: 'cancelled' });
+  expect(await getEntity(database, 'budget-reservation', first.reservation.id)).toMatchObject({ status: 'uncertain', moneyStatus: 'unknown', costMinor: 50, parentAllocationId: first.reservation.parentAllocationId });
+  await json(request('/channels/channel-discovery/members', 'PATCH', { expectedRevision: 2, memberIds: ['human-alex', 'human-jordan', 'agent-analyst'] }));
+  const blocked = (await getEntity<WorkItem>(database, 'work', f.children[1]!.id))!;
+  expect((await request(`/work-items/${blocked.id}`, 'PATCH', { expectedRevision: blocked.revision, status: 'ready' })).status).toBe(409);
+  expect((await internal(`/runs/${running.run.id}/checkpoint`, { workerId: 'specialist-worker', fencingGeneration: running.run.fencingGeneration, status: 'running', summary: 'Old authority stays revoked.' })).status).toBe(409);
+}, 20_000);
+
 test('changed child source or reservation lineage cannot bypass the mandate at dispatch', async () => {
   const f = await accepted(); const first = await admitted(f.children[0]!);
   const child = (await getEntity<WorkItem>(database, 'work', first.work.id))!;

@@ -92,6 +92,21 @@ beforeEach(async () => {
 afterEach(() => { vi.useRealTimers(); });
 afterAll(async () => { if (process.env['TEST_DATABASE_URL']) await database.query(`DROP SCHEMA "${schema}" CASCADE`); await database.close(); });
 
+test('channel changes stop an indirect engineering source while keeping its original uncertain effect intent', async () => {
+  const prepared = await preparedCandidate(); await dispatchCandidate(prepared);
+  await putEntity(database, 'document', { ...prepared.accepted.document, workItemId: 'work-discovery' });
+  const intent = await getEntity(database, 'engineering-candidate-intent', prepared.intent.operationId);
+  expect(intent).toMatchObject({ intent: prepared.intent });
+  const changed = await request('/channels/channel-discovery/members', { expectedRevision: 1, memberIds: ['human-alex', 'agent-analyst'] }, 'PATCH');
+  await json(changed);
+  expect(await getEntity(database, 'engineering-job', prepared.job.id)).toMatchObject({ status: 'blocked', fencingGeneration: prepared.job.fencingGeneration + 1 });
+  expect(await getEntity(database, 'engineering-attempt', prepared.job.attemptId)).toMatchObject({ status: 'uncertain' });
+  expect(await getEntity(database, 'work', prepared.workItem.id)).toMatchObject({ status: 'blocked' });
+  expect(await getEntity(database, 'engineering-candidate-intent', prepared.intent.operationId)).toEqual(intent);
+  await json(await request('/channels/channel-discovery/members', { expectedRevision: 2, memberIds: ['human-alex', 'human-jordan', 'agent-analyst'] }, 'PATCH'));
+  expect((await internal(`/jobs/${prepared.job.id}/candidate-dispatch`, { ...fence(prepared.job), operationId: prepared.intent.operationId, intent: prepared.intent })).status).toBeGreaterThanOrEqual(400);
+}, 20_000);
+
 test('isolates the supervisor credential and categorically rejects native configuration', async () => {
   expect((await internal('/jobs', undefined, randomUUID(), 'general-service-test-token')).status).toBe(401);
   expect((await internal('/jobs', undefined, randomUUID(), 'delivery-service-test-token')).status).toBe(401);
