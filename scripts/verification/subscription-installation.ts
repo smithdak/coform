@@ -10,7 +10,7 @@ import { OidcConfigurationSchema } from '../../apps/api/src/auth.js';
 
 import { createDatabase, type Database } from '../../packages/persistence/src/index.js';
 import { subscriptionSetupSourceFingerprint } from '../provider-setup/subscription-plan.js';
-import { subscriptionInstallationWorkflow, type SubscriptionRecoveryFixtureSource } from './subscription-installation-workflow.js';
+import { subscriptionInstallationWorkflow, type SubscriptionRecoveryFixtureSource, type SubscriptionSettledFixtureSource } from './subscription-installation-workflow.js';
 
 import { writeComposeInventory, validateRecoveryInspection } from '../recovery/inventory.js';
 import type { ComposeInventorySelection } from '../recovery/inventory-profile.js';
@@ -52,10 +52,12 @@ export type SubscriptionInstallationRecoveryContext = {
   retainForInspection: (reason: string) => void;
 };
 
+export type SubscriptionInstallationSettledContext = Omit<SubscriptionInstallationRecoveryContext, 'source'> & { source: SubscriptionSettledFixtureSource };
+
 export async function subscriptionInstallationSourceFingerprint() {
   const hash = createHash('sha256').update(await subscriptionSetupSourceFingerprint());
   const files = ['scripts/setup-team.ts', 'scripts/team-storage.ts', 'scripts/local-dispatcher-config.ts', 'scripts/installation-setup.ts', 'deploy/compose.yaml', 'scripts/verification/installed-runtime-source.ts', 'scripts/verification/owned-container-cleanup.ts'];
-  for (const entry of await readdir('scripts/verification')) if (entry.startsWith('subscription-installation') || entry.startsWith('subscription-engineering-recovery') || entry.startsWith('subscription-upgrade') || entry === 'subscription-fixture-auth.ts' || entry === 'document-provider-installation-identity.ts') files.push(join('scripts/verification', entry));
+  for (const entry of await readdir('scripts/verification')) if (entry.startsWith('subscription-installation') || entry.startsWith('subscription-engineering-recovery') || entry.startsWith('subscription-upgrade') || entry.startsWith('subscription-decommission') || entry === 'subscription-fixture-auth.ts' || entry === 'document-provider-installation-identity.ts') files.push(join('scripts/verification', entry));
   for (const entry of await readdir('scripts/release', { withFileTypes: true })) { assert.ok(entry.isFile()); files.push(join('scripts/release', entry.name)); }
   async function walk(path: string) { for (const entry of await readdir(path, { withFileTypes: true })) { assert.equal(entry.isSymbolicLink(), false); const child = join(path, entry.name); if (entry.isDirectory()) await walk(child); else { assert.ok(entry.isFile()); files.push(child); } } }
   await walk('examples/issue-tracker');
@@ -71,13 +73,14 @@ async function freePort() {
 
 /** Actual disposable installation using a declared test-only Responses adapter.
  * Signed identities and review decisions are synthetic, not real acceptance. */
-export async function rehearseSubscriptionInstallation(input: { packageDirectory: string; signal?: AbortSignal; recoveryTimeoutMs?: 1_200_000 | 1_800_000; onProgress?: (phase: string) => void; extendSource?: (context: SubscriptionSourceExtensionContext) => Promise<ComposeInventorySelection>; recovery?: (context: SubscriptionInstallationRecoveryContext) => Promise<Record<string, unknown>> }) {
+export async function rehearseSubscriptionInstallation(input: { packageDirectory: string; signal?: AbortSignal; recoveryTimeoutMs?: 1_200_000 | 1_800_000; onProgress?: (phase: string) => void; settledMaintenance?: (context: SubscriptionInstallationSettledContext) => Promise<Record<string, unknown>>; extendSource?: (context: SubscriptionSourceExtensionContext) => Promise<ComposeInventorySelection>; recovery?: (context: SubscriptionInstallationRecoveryContext) => Promise<Record<string, unknown>> }) {
   assertTeamStorageOperator();
+  assert.ok(!input.settledMaintenance || !input.recovery && !input.extendSource && input.recoveryTimeoutMs === undefined, 'Settled decommission is a separate fixture profile');
   assert.ok(input.recoveryTimeoutMs === undefined || Boolean(input.recovery) && [1_200_000, 1_800_000].includes(input.recoveryTimeoutMs), 'Select only a declared recovery fixture timeout');
   const base = await mkdtemp(join(tmpdir(), 'coform-subscription-installation-')), packageDirectory = resolve(input.packageDirectory);
   const baseIdentity = await lstat(base);
   const installation = join(base, 'installation'), environmentFile = join(installation, '.env'), composeFile = join(base, 'compose.yaml'), fixtureFile = join(base, 'fixture.yaml');
-  const project = `coform_subscription_${randomUUID().replaceAll('-', '')}`, startedAt = new Date().toISOString(), started = performance.now(), timeoutMs = input.recovery ? input.recoveryTimeoutMs ?? 1_200_000 : 360_000, deadline = Date.now() + timeoutMs;
+  const project = `coform_subscription_${randomUUID().replaceAll('-', '')}`, startedAt = new Date().toISOString(), started = performance.now(), timeoutMs = input.recovery ? input.recoveryTimeoutMs ?? 1_200_000 : input.settledMaintenance ? 600_000 : 360_000, deadline = Date.now() + timeoutMs;
   let expectedApplicationImage: string | undefined;
   const expectedCoreImages = new Map<string, string>(), containerImages = new Map<string, string>();
   let phase = 'prepare', database: Database | undefined, result: Record<string, unknown> | undefined;
@@ -244,9 +247,22 @@ export async function rehearseSubscriptionInstallation(input: { packageDirectory
     const session = await json<{ actor: { id: string } }>(origin, '/api/session', team.cookie); assert.equal(session.actor.id, team.owner.id);
     const hostRevision = (await execute('git', ['rev-parse', '--verify', 'HEAD'], { timeout: 5000, maxBuffer: 1000, env: { PATH: process.env['PATH'], GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' } })).stdout.trim();
     const operatorFiles = [environmentFile, oidcFile, composeFile, fixtureFile, ...[TEAM_STORAGE_MANIFEST, TEAM_STORAGE_OVERLAY, '.coform-team-storage.intent.json'].map(name => join(installation, name))];
-    const selection: ComposeInventorySelection = { version: 1, installationId: 'subscription-installation-fixture', project, directory: join(base, 'inventory'), sourceCheckoutDirectory: input.recovery ? join(packageDirectory, 'source') : process.cwd(), sourceRevision: input.recovery ? manifest.revision : hostRevision, sourceReleaseAttestation: 'operator-reviewed-image-correspondence', containers: { api: beforeIds['api']!, runner: beforeIds['runner']!, realtime: beforeIds['realtime']!, workflow: beforeIds['workflow-worker']!, postgres: beforeIds['postgres']!, temporal: beforeIds['temporal']! }, hostSupervisors: [], operatorConfigurationFiles: operatorFiles, databasePasswordEnvironment: 'COFORM_BACKUP_PASSWORD', limits: { maxBytes: 100_000_000, maxEntries: 10_000, timeoutMs: 60_000 } };
+    const selection: ComposeInventorySelection = { version: 1, installationId: 'subscription-installation-fixture', project, directory: join(base, 'inventory'), sourceCheckoutDirectory: input.recovery || input.settledMaintenance ? join(packageDirectory, 'source') : process.cwd(), sourceRevision: input.recovery || input.settledMaintenance ? manifest.revision : hostRevision, sourceReleaseAttestation: 'operator-reviewed-image-correspondence', containers: { api: beforeIds['api']!, runner: beforeIds['runner']!, realtime: beforeIds['realtime']!, workflow: beforeIds['workflow-worker']!, postgres: beforeIds['postgres']!, temporal: beforeIds['temporal']! }, hostSupervisors: [], operatorConfigurationFiles: operatorFiles, databasePasswordEnvironment: 'COFORM_BACKUP_PASSWORD', limits: { maxBytes: 100_000_000, maxEntries: 10_000, timeoutMs: 60_000 } };
     progress('observe-unconfigured-inventory');
     const firstInventory = await writeComposeInventory(selection, 'generate'); await validateRecoveryInspection(firstInventory.configuration);
+    const initialInventoryDigest = sha(await readFile(firstInventory.configuration.inspection!.manifestFile));
+    const stopSource = async () => {
+      const current = await ids(), before = await inspect(current); assertRetainedTopology(before);
+      // Stop only the exact captured writers. In particular PostgreSQL is
+      // retained and a same-name replacement cannot receive the effect.
+      const writers = ['workflow-worker', 'runner', 'realtime', 'api', 'temporal'];
+      await docker(['stop', ...writers.map(service => current[service]!)]);
+      assert.deepEqual(await ids(), current);
+      const after = await inspect(current); assertRetainedTopology(after);
+      for (const service of writers) { assert.equal(after[service]!.State.Running, false); assert.ok(['created', 'exited'].includes(after[service]!.State.Status)); }
+      assert.equal(after.postgres!.State.Running, before.postgres!.State.Running); assert.equal(after.postgres!.State.StartedAt, before.postgres!.State.StartedAt);
+      await database?.close(); database = undefined;
+    };
     const workflow = await subscriptionInstallationWorkflow({ base, origin, team, signal, deadline, progress, selection, database,
       docker: async args => docker(args),
       installOverlay: async (file, start = true) => {
@@ -272,31 +288,24 @@ export async function rehearseSubscriptionInstallation(input: { packageDirectory
           return current;
         },
       }) } : {}),
+      ...(input.settledMaintenance ? { settled: { capture: async (source: SubscriptionSettledFixtureSource) => input.settledMaintenance!({ base, packageDirectory, manifest, receipt, source, sourceDatabaseUrl: connection.href, team, origin, oidc: OidcConfigurationSchema.parse(JSON.parse(settings['COFORM_OIDC_CONFIG']!)), signal, deadline, progress, docker,
+        replaceCoreServices, startSelectedServices: services => selectedEffect(services, 'start'), stopSelectedServices: services => selectedEffect(services, 'stop'), stopSource,
+        retainForInspection: reason => { assert.match(reason, /^[a-z][a-z0-9-]{0,119}$/); retentionReasons.add(reason); },
+      }) } } : {}),
       ...(input.recovery ? { recovery: { capture: async (source: SubscriptionRecoveryFixtureSource) => input.recovery!({ base, packageDirectory, manifest, receipt, source, sourceDatabaseUrl: connection.href, team, origin, oidc: OidcConfigurationSchema.parse(JSON.parse(settings['COFORM_OIDC_CONFIG']!)), signal, deadline, progress, docker,
         replaceCoreServices, startSelectedServices: services => selectedEffect(services, 'start'), stopSelectedServices: services => selectedEffect(services, 'stop'),
-        stopSource: async () => {
-          const current = await ids(), before = await inspect(current); assertRetainedTopology(before);
-          // Stop only the exact captured writers. In particular PostgreSQL is
-          // retained and a same-name replacement cannot receive the effect.
-          const writers = ['workflow-worker', 'runner', 'realtime', 'api', 'temporal'];
-          await docker(['stop', ...writers.map(service => current[service]!)]);
-          assert.deepEqual(await ids(), current);
-          const after = await inspect(current); assertRetainedTopology(after);
-          for (const service of writers) { assert.equal(after[service]!.State.Running, false); assert.ok(['created', 'exited'].includes(after[service]!.State.Status)); }
-          assert.equal(after.postgres!.State.Running, before.postgres!.State.Running); assert.equal(after.postgres!.State.StartedAt, before.postgres!.State.StartedAt);
-          await database?.close(); database = undefined;
-        },
+        stopSource,
         retainForInspection: reason => { assert.match(reason, /^[a-z][a-z0-9-]{0,119}$/); retentionReasons.add(reason); },
       }) } } : {}),
     });
     assert.equal(await subscriptionInstallationSourceFingerprint(), sourceFingerprint);
     assert.equal(await assertInstalledRuntimeSources(manifest), runtimeSource.files);
     result = { version: 1, passed: true, startedAt, timeoutMs, sourceFingerprint, sourcesUnchanged: true, toolingRevision: hostRevision, imageRevision: receipt.verification.revision, runtimeSourceCorrespondence: runtimeSource, imageId: receipt.imageId, imageReceiptFileSha256: sha(await readFile(join(packageDirectory, 'IMAGE-RECEIPT.json'))), imageReceiptDigest: receipt.digest,
-      observation: 'actual-docker-original-compose-private-bind-stores-with-explicit-injected-Responses-adapter', initialInventoryDigest: sha(await readFile(firstInventory.configuration.inspection!.manifestFile)), ...workflow,
+      observation: 'actual-docker-original-compose-private-bind-stores-with-explicit-injected-Responses-adapter', initialInventoryDigest, ...workflow,
       ownedResources: { base, containers: [...containers].map(([id, name]) => ({ id, name, imageId: containerImages.get(id)! })), volumes, network: networkIdentity, privateStores: Object.values(storage.roots).map(value => value.path) },
       actualIdentityAccountCalls: 0, syntheticIdentityRequests: team.issuerRequests, installedResourcesTouched: false,
       operator: { uid: process.getuid!(), gid: process.getgid!() },
-      limitations: ['The runner alone loads a declared read-only fixture preload. Application runtime bytes match the verified image, but Responses/catalog transport is injected; no live account or provider capability certification.', 'The ordinary bridge is not OS egress isolation. The preload refuses fetches outside the fixed synthetic provider URLs and the exact internal API; all credential bytes are synthetic.', 'Signed synthetic OIDC bootstrap runs in-process against actual disposable installed PostgreSQL; container issuer/TLS handshake and independent human acceptance remain unverified.', 'Review and acceptance commands are synthetic human-role protocol actions, never real stakeholder acceptance.', input.recovery ? 'Recovery evidence is limited to the explicitly reported operator phases; it cannot certify live account reauthorization or independent human acceptance.' : 'This slice exercises installed document/participation execution only. Complete coordinated subscription recovery is a separate follow-on.'] };
+      limitations: ['The runner alone loads a declared read-only fixture preload. Application runtime bytes match the verified image, but Responses/catalog transport is injected; no live account or provider capability certification.', 'The ordinary bridge is not OS egress isolation. The preload refuses fetches outside the fixed synthetic provider URLs and the exact internal API; all credential bytes are synthetic.', 'Signed synthetic OIDC bootstrap runs in-process against actual disposable installed PostgreSQL; container issuer/TLS handshake and independent human acceptance remain unverified.', 'Review and acceptance commands are synthetic human-role protocol actions, never real stakeholder acceptance.', input.settledMaintenance ? 'Settled decommission is limited to two completed synthetic executions; it does not authorize deletion of unfinished journals or remote/account/retained copies.' : input.recovery ? 'Recovery evidence is limited to the explicitly reported operator phases; it cannot certify live account reauthorization or independent human acceptance.' : 'This slice exercises installed document/participation execution only. Complete coordinated subscription recovery is a separate follow-on.'] };
 
   } catch (error) {
     failure = true;

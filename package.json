@@ -10,7 +10,7 @@
     "dev": "tsx scripts/with-env.ts turbo run dev --filter=@coform/web --filter=@coform/api",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck && tsc --project scripts/tsconfig.engineering.json && tsc --project scripts/tsconfig.recovery.json && tsc --project scripts/tsconfig.release.json && tsc --project scripts/tsconfig.provider-setup.json && tsc --project scripts/tsconfig.delivery-setup.json && tsc --project scripts/tsconfig.document-provider-setup.json && tsc --project scripts/tsconfig.subscription-setup.json",
-    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts && node --import tsx scripts/installation-setup.test.ts && node --import tsx scripts/setup-team.test.ts && node --import tsx scripts/team-storage.test.ts && pnpm test:recovery && pnpm test:release && pnpm test:provider-setup && pnpm test:delivery-setup && pnpm test:worker-restarts && pnpm test:document-provider-setup && pnpm test:realtime-restarts && pnpm test:scheduling-overlap && pnpm test:subscription-setup && pnpm test:subscription-engagement && pnpm test:subscription-installation && pnpm test:subscription-installation-recovery && pnpm test:subscription-engineering-recovery && pnpm test:subscription-upgrade-promotion",
+    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts && node --import tsx scripts/installation-setup.test.ts && node --import tsx scripts/setup-team.test.ts && node --import tsx scripts/team-storage.test.ts && pnpm test:recovery && pnpm test:release && pnpm test:provider-setup && pnpm test:delivery-setup && pnpm test:worker-restarts && pnpm test:document-provider-setup && pnpm test:realtime-restarts && pnpm test:scheduling-overlap && pnpm test:subscription-setup && pnpm test:subscription-engagement && pnpm test:subscription-installation && pnpm test:subscription-installation-recovery && pnpm test:subscription-engineering-recovery && pnpm test:subscription-upgrade-promotion && pnpm test:subscription-decommission",
     "test:e2e": "playwright test",
     "test:browser:ci": "node --import tsx scripts/verify-browser.ts",
     "test:browser:onboarding": "playwright test --config playwright.onboarding.config.ts",
@@ -74,7 +74,8 @@
     "recovery:subscription": "node --import tsx scripts/recovery/subscription-recovery-cli.ts",
     "test:subscription-installation-recovery": "node --import tsx --test scripts/verification/subscription-installation-recovery-preload.test.ts scripts/verification/subscription-installation-recovery.test.ts",
     "test:subscription-engineering-recovery": "node --import tsx --test scripts/verification/subscription-engineering-recovery-transport.test.ts scripts/verification/subscription-engineering-recovery.test.ts",
-    "test:subscription-upgrade-promotion": "node --import tsx --test scripts/verification/subscription-upgrade-promotion.test.ts"
+    "test:subscription-upgrade-promotion": "node --import tsx --test scripts/verification/subscription-upgrade-promotion.test.ts",
+    "test:subscription-decommission": "node --import tsx --test scripts/verification/subscription-decommission.test.ts"
   },
   "devDependencies": {
     "zod": "catalog:",

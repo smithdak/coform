@@ -20,10 +20,12 @@ export type SubscriptionRecoveryFixtureSource = {
   selection: ComposeInventorySelection; configuration: RecoveryConfiguration;
   interrupted: { job: ParticipationJob; reservation: BudgetReservation };
 };
+export type SubscriptionSettledFixtureSource = Omit<SubscriptionRecoveryFixtureSource, 'interrupted'>;
 type Input = { base: string; origin: string; team: Team; signal: AbortSignal; deadline: number; progress: (phase: string) => void;
   selection: ComposeInventorySelection; database: Database; docker: (args: string[]) => Promise<string>;
   installOverlay: (path: string, start?: boolean) => Promise<Record<string, string>>; startWorkflow: () => Promise<void>; stopWriters: () => Promise<void>;
   beforeCleanInventory?: (selection: ComposeInventorySelection, source: { credentialDirectory: string; connection: SubscriptionConnectionRef; preparedDirectory: string }) => Promise<ComposeInventorySelection>;
+  settled?: { capture: (source: SubscriptionSettledFixtureSource) => Promise<Record<string, unknown>> };
   recovery?: { capture: (source: SubscriptionRecoveryFixtureSource) => Promise<Record<string, unknown>> } };
 
 /** Public authenticated commands exercise actual installed services. Fixture
@@ -108,33 +110,37 @@ export async function subscriptionInstallationWorkflow(input: Input) {
   const evidence = (await json<{ evidence: Evidence }>(`/api/work-items/${first.work.id}/evidence`, 'POST', { artifactVersionId: produced.artifact.id, requirementVersion: first.version.id, environment: 'Actual installed runner with explicit synthetic Responses preload', evaluatorVersion: 'human-review@1', result: 'passed', summary: 'Synthetic human-role fixture read the exact immutable output and observed Ready for independent review. This is not actual stakeholder acceptance.' })).evidence;
   const accepted = await json<{ workItem: WorkItem }>(`/api/work-items/${first.work.id}/decisions`, 'POST', { expectedRevision: produced.work.revision, artifactVersionId: produced.artifact.id, evidenceIds: [evidence.id], outcome: 'accepted', reason: 'Synthetic human-role protocol accepts this exact fixture output only.' });
   assert.equal(accepted.workItem.status, 'completed'); assert.equal(accepted.workItem.customerAcceptance, 'accepted');
-  input.progress('revoke-during-installed-subscription-response');
-  const second = await readyWork('Hold for revocation');
-  await waitFor('held provider request', async () => (await input.docker(['logs', executionIds.runner!])).includes('"held":true') ? true : undefined);
-  const heldRun = (await snapshot()).runs.find(value => value.workItemId === second.work.id)!;
-  assert.ok(heldRun.executionDeadlineAt);
-  const original = consents.find(value => value.purpose === 'document')!;
-  const disabled = (await json<{ consent: SubscriptionConsent }>(endpoint + '/subscription-consents', 'POST', { connection: original.connection, agentId: original.agentId, purpose: original.purpose, model: original.model, limits: original.limits, expiresAt: original.expiresAt, enabled: false, expectedRevision: original.revision })).consent;
-  assert.ok(!(await snapshot()).artifacts.some(value => value.workItemId === second.work.id));
-  const heldReservation = (await listEntities<BudgetReservation>(input.database, 'budget-reservation', team.scope.engagementId)).find(value => value.id === heldRun.budgetReservationId)!;
-  assert.equal(heldReservation.status, 'dispatched'); assert.equal(heldReservation.deadlineAt, heldRun.executionDeadlineAt); assert.equal(heldReservation.observedMinor, null);
-  assert.equal((await json<{ budget: Budget }>(endpoint + '/budget')).budget.activeReservations, 1);
-  await writeFile(join(fixture, 'release'), 'release\n', { mode: 0o600 });
-  const blocked = await waitFor('revoked result refusal', async () => {
-    const state = await snapshot(), work = state.workItems.find(value => value.id === second.work.id);
-    return work?.status === 'blocked' || work?.status === 'cancelled' ? { work, state } : undefined;
-  }, 75_000);
-  assert.equal(blocked.state.runs.find(value => value.id === heldRun.id)?.executionDeadlineAt, heldRun.executionDeadlineAt);
-  const finalReservation = (await listEntities<BudgetReservation>(input.database, 'budget-reservation', team.scope.engagementId)).find(value => value.id === heldReservation.id)!;
-  assert.equal(finalReservation.status, 'reconciled'); assert.equal(finalReservation.deadlineAt, heldReservation.deadlineAt); assert.equal(finalReservation.observedMinor, null); assert.equal(finalReservation.observedRuntimeSeconds, null);
-  assert.ok(Date.now() >= Date.parse(heldReservation.deadlineAt!));
-  assert.equal(blocked.work.artifactVersionId, undefined); assert.ok(!blocked.state.artifacts.some(value => value.workItemId === second.work.id));
+  let revocation: { revokedWorkId: string; disabledConsentRevision: number; revokedResultPublished: false; originalDeadlineAt: string | null | undefined; heldUntilFixedDeadline: true; finalUsageUnmeasured: true } | undefined;
+  if (!input.settled) {
+    input.progress('revoke-during-installed-subscription-response');
+    const second = await readyWork('Hold for revocation');
+    await waitFor('held provider request', async () => (await input.docker(['logs', executionIds.runner!])).includes('"held":true') ? true : undefined);
+    const heldRun = (await snapshot()).runs.find(value => value.workItemId === second.work.id)!;
+    assert.ok(heldRun.executionDeadlineAt);
+    const original = consents.find(value => value.purpose === 'document')!;
+    const disabled = (await json<{ consent: SubscriptionConsent }>(endpoint + '/subscription-consents', 'POST', { connection: original.connection, agentId: original.agentId, purpose: original.purpose, model: original.model, limits: original.limits, expiresAt: original.expiresAt, enabled: false, expectedRevision: original.revision })).consent;
+    assert.ok(!(await snapshot()).artifacts.some(value => value.workItemId === second.work.id));
+    const heldReservation = (await listEntities<BudgetReservation>(input.database, 'budget-reservation', team.scope.engagementId)).find(value => value.id === heldRun.budgetReservationId)!;
+    assert.equal(heldReservation.status, 'dispatched'); assert.equal(heldReservation.deadlineAt, heldRun.executionDeadlineAt); assert.equal(heldReservation.observedMinor, null);
+    assert.equal((await json<{ budget: Budget }>(endpoint + '/budget')).budget.activeReservations, 1);
+    await writeFile(join(fixture, 'release'), 'release\n', { mode: 0o600 });
+    const blocked = await waitFor('revoked result refusal', async () => {
+      const state = await snapshot(), work = state.workItems.find(value => value.id === second.work.id);
+      return work?.status === 'blocked' || work?.status === 'cancelled' ? { work, state } : undefined;
+    }, 75_000);
+    assert.equal(blocked.state.runs.find(value => value.id === heldRun.id)?.executionDeadlineAt, heldRun.executionDeadlineAt);
+    const finalReservation = (await listEntities<BudgetReservation>(input.database, 'budget-reservation', team.scope.engagementId)).find(value => value.id === heldReservation.id)!;
+    assert.equal(finalReservation.status, 'reconciled'); assert.equal(finalReservation.deadlineAt, heldReservation.deadlineAt); assert.equal(finalReservation.observedMinor, null); assert.equal(finalReservation.observedRuntimeSeconds, null);
+    assert.ok(Date.now() >= Date.parse(heldReservation.deadlineAt!));
+    assert.equal(blocked.work.artifactVersionId, undefined); assert.ok(!blocked.state.artifacts.some(value => value.workItemId === second.work.id));
+    revocation = { revokedWorkId: second.work.id, disabledConsentRevision: disabled.revision, revokedResultPublished: false, originalDeadlineAt: heldReservation.deadlineAt, heldUntilFixedDeadline: true, finalUsageUnmeasured: true };
+  }
   const observations = (await input.docker(['logs', executionIds.runner!])).split('\n').filter(line => line.startsWith('{')).map(line => { try { return JSON.parse(line) as { event: string; sequence: number; held: boolean }; } catch { return undefined; } }).filter(value => value?.event === 'subscription.fixture.response');
-  assert.equal(observations.length, 3); assert.deepEqual(observations.map(value => value!.sequence), [1, 2, 3]);
+  assert.equal(observations.length, input.settled ? 2 : 3); assert.deepEqual(observations.map(value => value!.sequence), input.settled ? [1, 2] : [1, 2, 3]);
   const budget = await json<{ budget: Budget; subscriptionAttempts: number }>(endpoint + '/budget');
-  assert.equal(budget.subscriptionAttempts, 3); assert.equal(budget.budget.limitMinor, 0); assert.equal(budget.budget.observedMinor, 0);
+  assert.equal(budget.subscriptionAttempts, input.settled ? 2 : 3); assert.equal(budget.budget.limitMinor, 0); assert.equal(budget.budget.observedMinor, 0);
   const report = await json<{ provider: { subscriptionAttempts: number; observedMinor: number | null } }>(endpoint + '/report');
-  assert.equal(report.provider.subscriptionAttempts, 3); assert.equal(report.provider.observedMinor, null);
+  assert.equal(report.provider.subscriptionAttempts, input.settled ? 2 : 3); assert.equal(report.provider.observedMinor, null);
   let interrupted: SubscriptionRecoveryFixtureSource['interrupted'] | undefined;
   if (input.recovery) {
     input.progress('interrupt-fourth-response-before-recovery');
@@ -155,22 +161,24 @@ export async function subscriptionInstallationWorkflow(input: Input) {
   }
   input.progress('remove-fixture-transport-and-inspect-clean-runner');
   await input.stopWriters();
-  const cleanIds = await input.installOverlay(join(prepared, 'compose.subscription.json'), !input.recovery);
+  const cleanIds = await input.installOverlay(join(prepared, 'compose.subscription.json'), !(input.recovery || input.settled));
   assert.notEqual(cleanIds.runner, executionIds.runner);
   const [clean] = JSON.parse(await input.docker(['inspect', cleanIds.runner!])) as { State: { Status: string; Running: boolean; StartedAt: string }; Config: { Env: string[] }; Mounts: { Type: string; Source: string; Destination: string; RW: boolean }[] }[];
-  if (input.recovery) { assert.equal(clean!.State.Status, 'created'); assert.equal(clean!.State.Running, false); assert.match(clean!.State.StartedAt, /^0001-01-01T00:00:00/); }
+  if (input.recovery || input.settled) { assert.equal(clean!.State.Status, 'created'); assert.equal(clean!.State.Running, false); assert.match(clean!.State.StartedAt, /^0001-01-01T00:00:00/); }
   assert.ok(!clean!.Config.Env.some(value => value.startsWith('NODE_OPTIONS=')));
   assert.deepEqual([...clean!.Config.Env].sort(), runner!.Config.Env.filter(value => !value.startsWith('NODE_OPTIONS=')).sort(), 'Only the declared fixture preload environment changes');
   const mountAuthority = (values: { Type: string; Source: string; Destination: string; RW: boolean }[]) => values.map(({ Type, Source, Destination, RW }) => ({ Type, Source, Destination, RW })).sort((a, b) => a.Destination.localeCompare(b.Destination));
   assert.deepEqual(mountAuthority(clean!.Mounts), mountAuthority(runner!.Mounts.filter(value => value.Destination !== '/coform-subscription-fixture')), 'Only the declared fixture mount changes');
   assert.ok(!clean!.Mounts.some(value => value.Source === fixture || value.Destination === '/coform-subscription-fixture'));
-  if (!input.recovery) await waitFor('clean runner readiness', () => input.docker(['exec', cleanIds.runner!, 'node', '-e', "fetch('http://127.0.0.1:3003/ready').then(r=>console.log(r.status))"]).then(value => value.trim() === '200' ? true : undefined).catch(() => undefined));
+  if (!input.recovery && !input.settled) await waitFor('clean runner readiness', () => input.docker(['exec', cleanIds.runner!, 'node', '-e', "fetch('http://127.0.0.1:3003/ready').then(r=>console.log(r.status))"]).then(value => value.trim() === '200' ? true : undefined).catch(() => undefined));
   let cleanSelection: ComposeInventorySelection = { ...input.selection, directory: join(base, 'clean-subscription-inventory'), containers: { ...input.selection.containers, runner: cleanIds.runner!, workflow: cleanIds['workflow-worker']! }, operatorConfigurationFiles: [...(input.selection.operatorConfigurationFiles ?? []), selectionFile, ...['PREPARED.json', 'configuration.json', 'runner.env', 'engineering.env', 'compose.subscription.json'].map(name => join(prepared, name))] };
   if (input.beforeCleanInventory) cleanSelection = await input.beforeCleanInventory(cleanSelection, { credentialDirectory: authDirectory, connection: ready.connection, preparedDirectory: prepared });
   const currentInventory = await writeComposeInventory(cleanSelection, 'generate'); await validateRecoveryInspection(currentInventory.configuration);
+  const currentManifestFileSha256 = sha(await readFile(currentInventory.configuration.inspection!.manifestFile));
   const recovery = input.recovery ? await input.recovery.capture({ credentialDirectory: authDirectory, connection: ready.connection, preparedDirectory: prepared, selection: cleanSelection, configuration: currentInventory.configuration, interrupted: interrupted! }) : undefined;
-  return { ...(recovery ? { recovery } : {}), provider: { identity: 'signed-synthetic-subscription', transport: 'explicit-runner-only-preload', adapterSha256: sha(preload), calls: observations.length + (interrupted ? 1 : 0), realProviderCalls: 0, auth: synthetic.counts() },
-    workflow: { sharedReplyId: reply.id, workItemId: first.work.id, runId: produced.runs[0]!.id, artifactId: produced.artifact.id, artifactDigest: produced.artifact.digest, evidenceId: evidence.id, syntheticHumanAcceptance: true, revokedWorkId: second.work.id, disabledConsentRevision: disabled.revision, revokedResultPublished: false, originalDeadlineAt: heldReservation.deadlineAt, heldUntilFixedDeadline: true, finalUsageUnmeasured: true },
-    inventory: { fixtureAdapterRefused: true, cleanRunnerRecreated: true, cleanConfigurationDigest: sha(JSON.stringify(currentInventory.configuration)), currentManifestFileSha256: sha(await readFile(currentInventory.configuration.inspection!.manifestFile)) },
+  const maintenance = input.settled ? await input.settled.capture({ credentialDirectory: authDirectory, connection: ready.connection, preparedDirectory: prepared, selection: cleanSelection, configuration: currentInventory.configuration }) : undefined;
+  return { ...(recovery ? { recovery } : {}), ...(maintenance ? { maintenance } : {}), provider: { identity: 'signed-synthetic-subscription', transport: 'explicit-runner-only-preload', adapterSha256: sha(preload), calls: observations.length + (interrupted ? 1 : 0), realProviderCalls: 0, auth: synthetic.counts() },
+    workflow: { sharedReplyId: reply.id, workItemId: first.work.id, runId: produced.runs[0]!.id, artifactId: produced.artifact.id, artifactDigest: produced.artifact.digest, evidenceId: evidence.id, syntheticHumanAcceptance: true, ...(revocation ?? { settledProfile: 'completed-reply-and-document-only' as const, noUnfinishedAttemptCreated: true }) },
+    inventory: { fixtureAdapterRefused: true, cleanRunnerRecreated: true, cleanConfigurationDigest: sha(JSON.stringify(currentInventory.configuration)), currentManifestFileSha256 },
   };
 }
