@@ -210,7 +210,7 @@ Keep these existing evidence scopes distinct:
 | --- | --- |
 | [Release source/image verification](release-packaging.md) pins Git source, Node bytes, built web inventory and actual immutable image | Operator review of the selected release and dependency trust; no claim that every dependency or OS byte was independently certified |
 | [Promotion and reopening](upgrade-promotion-verification.md) replaces the maintenance API, reopens it, starts all four core roles and captures a new archive for its recorded exact release pair | No optional host workers, live issuer/provider or real operator decision in that fixture; not every future release pair is compatible |
-| [Initial core successor](container-recovery-launch.md#evidence-boundary) retires the source, launches all four core services, and captures, verifies and stages a second archive | Optional engineering/delivery plus all-role restart/realtime-reconnect evidence remains pending until the current full-run report passes; staging the next archive does not activate another generation |
+| [Current-image successor rehearsal](container-recovery-launch.md#current-runtime-installed-rehearsal) retires the source, launches and restarts all four core roles, verifies editor reconnect and optional engineering/delivery supervisors, and captures a second archive | Exact `35b847f`/`75e8e0a` images with unchanged `a60eeb3` tooling; later runtime additions need another image checkpoint. Staging the next archive does not activate another generation; no live-provider or independent installed acceptance |
 | [Worker interruption checks](worker-restart-authority.md) preserve attempts, deadlines, permissions and unknown charges with synthetic transport | Live cancellation/billing and the operator's complete installed engagement remain unaccepted |
 
 [Effective inventory capture](recovery-inventory.md) is implemented for the supported
@@ -250,8 +250,8 @@ Routine recovered-core restart is implemented through reviewed `restart-plan`,
 exact container/image/configuration and epoch receipts. A missing Docker event
 cursor cannot be replaced by guessing from health or manually restarting the
 container. Serialize history-destructive verification workloads away from restart
-critical windows on the same daemon. The current all-role installed rehearsal
-must pass before extending its evidence beyond the recorded core checks.
+critical windows on the same daemon. The [all-role installed rehearsal](../artifacts/installed-core-restart-verification.json)
+passed in 1424.667 seconds with an [independent source and cleanup audit](../artifacts/installed-core-restart-independent-audit.json).
 
 One operator-command gap remains in the stop/backup/reopen sequence: the recovered
 Temporal service has guarded internal start/stop functions and tests, but no

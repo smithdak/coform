@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "status": "passed",
+  "checkedAt": "2026-10-08T00:36:07.602947+00:00",
+  "report": {
+    "path": "/tmp/coform-current-core-qidjsm9a/checkout/artifacts/installed-core-restart-verification.json",
+    "sha256": "fd934cbae3f280ff42b3860fd7abfa4e69644db8cfb2986f4318df28e553b98c"
+  },
+  "expectedCommit": "a60eeb32da97922c5e83df3e41ae59b10aedad48",
+  "testCounts": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "skipped": 0
+  },
+  "measuredSourceFiles": 558,
+  "selectedCommittedFileSetMatches": true,
+  "recordedCurrentAndCommittedSourceHashesMatch": true,
+  "baselineDifferences": 0,
+  "recordedPhaseSequence": [
+    "source-services-observed",
+    "original-release-restore-certified",
+    "replacement-generation-active",
+    "all-core-restarts-and-realtime-reconnect-verified",
+    "all-successor-services-ready",
+    "complete-successor-inventory",
+    "successor-inventory-rehearsed",
+    "all-writers-stopped",
+    "stopped-inventory-refreshed",
+    "second-archive-verified"
+  ],
+  "imageReceiptsMatchRetainedReleasePackages": true,
+  "cleanup": {
+    "exactObservedContainerIdsAbsent": [
+      "5af1ca9848cb6a1b92f72d2eff58f12202f7726df6dda7e6665ca60cddff0461",
+      "991dbe1d98da04d104e7cfc2a535074bb156fb3a4b4eace80f732e5a2efa56ac",
+      "89c64e12109882f5f532cebea3818ef038c4ceb4d86d27f7fc14b6041196bedd",
+      "19b0c29add4bd432ece219f7c034be3097c6a9d2fae3ae3a9957295f077f6310",
+      "54f9dfb37af92f99344480af6ca54e23115660e5a86dff105384fcf73294fe24",
+      "b973c7337afd044efd8b4f21f253bdfd737e3dfd210d69d07cd7dc48c1e461aa",
+      "29252cc763430562914d968e533c189aa2025282a70114eb1b8ceb09bbe0c2ef",
+      "9397a96c859ba77a0dd8ae624f010075dc5f68e58d80aebaeca71b824aab43ca",
+      "6058118ff3f7f67e916c5b5185affef607bd57655254f6d72a00c6d6769f5fc0",
+      "69c66bde5687ad5d46e1fbd1207e922a80fe67517b94a76dce7fde4499a824b2",
+      "7b85b41ffd8839a1247188ed3ca434cf91b01d8bea412d692bbfc9e52d57d31f",
+      "748b2948e9e42d3dd7ba6814408449673519f652e3df64a71db56a69c1e339b8"
+    ],
+    "sourceComposeProjectEmpty": "coform_successor_cc580ccb4c96",
+    "fixtureDirectoryAbsent": "/tmp/coform-recovery-oik2e5",
+    "observedBindMountPathsAbsent": [
+      "/tmp/coform-recovery-oik2e5/api-volume",
+      "/tmp/coform-recovery-oik2e5/control",
+      "/tmp/coform-recovery-oik2e5/original-web",
+      "/tmp/coform-recovery-oik2e5/postgres-volume",
+      "/tmp/coform-recovery-oik2e5/replacement/roots/root-1/artifacts",
+      "/tmp/coform-recovery-oik2e5/replacement/roots/root-12/runner",
+      "/tmp/coform-recovery-oik2e5/replacement/roots/root-13",
+      "/tmp/coform-recovery-oik2e5/runner-volume",
+      "/tmp/coform-recovery-oik2e5/state/temporal"
+    ]
+  },
+  "limits": [
+    "Read-only audit; no image build/verification, event queries, service start/stop, or cleanup mutations.",
+    "Checks package correspondence to retained previously verified receipts; does not rerun independent image byte verification.",
+    "Retains the rehearsal limitations: fixture-only foreign-process inspection, synthetic issuer/domain/accounting, idle workers and no live provider invocation; independent installed operator acceptance remains pending."
+  ]
+}

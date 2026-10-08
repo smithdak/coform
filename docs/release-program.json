@@ -430,19 +430,29 @@
         {
           "id": "M5.7",
           "title": "Reviewed routine service restart and lost-start-response observation",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "installation_recovery",
-          "progress": "Reviewed API/realtime restart epochs, immutable guarded start observations and explicit zero-effect continuation are implemented. Obsolete unused tolerance proof removed;9 actual Docker guard cases pass. Three failed combined attempts remain recorded. Full current-image all-role rehearsal runs in isolated a60eeb3 with Docker history fault tests excluded.",
-          "limits": "Initial launch currently refuses restart. A service crash does not inherently require database restoration. Old runner attempts retain their unknown holds and deadlines rather than being silently reclaimed.",
-          "implementationCommit": "0218f21"
+          "progress": "Reviewed lost first-start response, two API restart epochs, lost restart response and explicit guarded zero-effect continuation passed in the complete1424.667-second exact-image rehearsal. All core identities remain fixed; missing engine-history proof still refuses. Three prior failed attempts remain recorded.",
+          "limits": "Exact35b847f original and75e8e0a candidate images;558 measured tooling sources match isolated a60eeb3 unchanged commit. Foreign-host process visibility is injected, sessions/accounting are synthetic and workers remain idle. No live provider, installed cutover or independent operator acceptance; second archive is verified/staged, not activated again. Later invitation/channel/citation runtime changes need their own image checkpoint.",
+          "implementationCommit": "0218f21",
+          "completedCommit": "a60eeb32da97922c5e83df3e41ae59b10aedad48",
+          "evidence": [
+            "artifacts/installed-core-restart-verification.json",
+            "artifacts/installed-core-restart-independent-audit.json"
+          ]
         },
         {
           "id": "M5.8",
           "title": "Complete recovered engineering and delivery supervisor inventory and second backup",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "root",
-          "progress": "Actual source and activated engineering/delivery supervisors, exact compiled authority and complete target/configuration inventory are implemented. Three combined rehearsal failures remain recorded; latest was deliberate concurrent global Docker history eviction and failed closed. Full isolated current-image all-role/repeat-archive verification is running with exclusive Docker test ownership.",
-          "limits": "Process observer fixtures alone do not certify complete optional-worker recovery. No provider dispatch or business acceptance in this infrastructure rehearsal."
+          "progress": "Actual source and recovered engineering/delivery supervisors, exact compiled authority, repository/staging/configuration stores, interrupted inventory refresh, post-observation mutation refusal and second complete PostgreSQL/file archive passed together. Independent audit confirmed558 exact committed source hashes, all12 observed containers absent and fixture/private bind cleanup.",
+          "limits": "Exact35b847f original and75e8e0a candidate images;558 measured tooling sources match isolated a60eeb3 unchanged commit. Foreign-host process visibility is injected, sessions/accounting are synthetic and workers remain idle. No live provider, installed cutover or independent operator acceptance; second archive is verified/staged, not activated again. Later invitation/channel/citation runtime changes need their own image checkpoint.",
+          "completedCommit": "a60eeb32da97922c5e83df3e41ae59b10aedad48",
+          "evidence": [
+            "artifacts/installed-core-restart-verification.json",
+            "artifacts/installed-core-restart-independent-audit.json"
+          ]
         },
         {
           "id": "M5.9",
@@ -457,10 +467,15 @@
         {
           "id": "M5.10",
           "title": "Installed runner/workflow restart epochs and realtime reconnection evidence",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "root",
-          "progress": "Full current-image rehearsal has passed reviewed API1/2 and runner/workflow/realtime1 epochs plus durable WebSocket reconnect and retained revocation/holds. Optional successor supervisors are ready. Final inventory/second archive/cleanup report is still running; do not yet treat this as a complete full-run pass.",
-          "limits": "Full installed all-role/reconnect/repeat-backup pass pending. No live provider billing or human acceptance in this infrastructure rehearsal."
+          "progress": "One actual installed-image rehearsal passed with zero skips in1424.667seconds: API epochs1/2 plus runner/workflow/realtime epoch1, actual API document save, existing WebSocket reconnect and fresh durable reload. Revoked access, original attempts/deadlines/unknown holds and dormant old workflow remain; full successor inventory and second archive pass.",
+          "limits": "Exact35b847f original and75e8e0a candidate images;558 measured tooling sources match isolated a60eeb3 unchanged commit. Foreign-host process visibility is injected, sessions/accounting are synthetic and workers remain idle. No live provider, installed cutover or independent operator acceptance; second archive is verified/staged, not activated again. Later invitation/channel/citation runtime changes need their own image checkpoint.",
+          "completedCommit": "a60eeb32da97922c5e83df3e41ae59b10aedad48",
+          "evidence": [
+            "artifacts/installed-core-restart-verification.json",
+            "artifacts/installed-core-restart-independent-audit.json"
+          ]
         },
         {
           "id": "M5.11",
@@ -468,7 +483,7 @@
           "status": "in_progress",
           "owner": "onboarding_verification",
           "progress": "Independent runbook audit found only internal guarded Temporal start/stop functions: completed activation apply cannot reopen it after a second backup. Implement a supported review/intent/observation CLI for the exact already activated container, complete launch authority, existing namespace identity and current-generation inventory.",
-          "limits": "No new container, credentials, installation generation or namespace; no blind restart on uncertain outcome. Actual isolated Docker verification must wait for the current full recovery critical window to finish."
+          "limits": "No new container, credentials, installation generation or namespace; no blind restart on uncertain outcome. Targeted actual Docker verification is now unblocked after the independently audited all-role rehearsal cleanup."
         }
       ]
     },
@@ -556,7 +571,7 @@
           "title": "Supported release packaging and complete operator documentation",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "progress": "Exact committed-source staging, pinned Linux image build, trusted-host image verification and immutable Compose overlay are implemented. Twelve release cases pass locally including seven malicious derivative images; dedicated packaging CI is registered. Full operator upgrade/recovery documentation and acceptance remain pending.",
+          "progress": "Exact committed-source staging, pinned Linux image build, trusted-host verification and immutable Compose overlay are implemented with dedicated passing packaging CI. The private-team runbook now links supported setup, provider registration, engagement, upgrade, archive and recovery procedures. Fresh-reader review identified the remaining recovered-Temporal operator gap tracked as M5.11; final release source and independent operator acceptance remain pending.",
           "implementationCommit": "4cc3099"
         },
         {
@@ -564,7 +579,7 @@
           "title": "Representative engagement and full applicable failure matrix",
           "status": "in_progress",
           "owner": "real_engineering",
-          "progress": "Executable failure map includes 21 groups, now adding 12 causal production-worker crash, pre-journal, current authority and real deadline checks. Core recovery, repeat backup, physical delivery and HTTPS staging retain their separate evidence. The original-Compose candidate promotion/reopening fixture also passes with complete preservation and a new archive. Final optional/restart and independent installed/live-account gates remain open. Realtime shutdown adds six PostgreSQL interruption/reconnect cases and14 existing protocol regressions."
+          "progress": "Executable failure map now contains 22 groups. Current-image full recovery passes1424.667seconds, covering all core restart roles, connected realtime editor, actual optional supervisors and second complete archive;558 unchanged committed sources and cleanup independently verified. Existing causal worker, deadline, upgrade promotion, physical delivery and HTTPS evidence retain their scopes. Final integrated source, Temporal operator continuation, installed/live-account and independent human gates remain open."
         },
         {
           "id": "M7.3",
@@ -1515,6 +1530,24 @@
         "artifacts/current-read-isolation-verification.json"
       ],
       "limits": "Citation source hashes were recorded after testing, not as a retrospective before/after closure. Browser checks precede the explicit read-isolation follow-up. Final commit-bound CI and operator acceptance remain separate."
+    },
+    {
+      "scope": "Current-image all-role restart, realtime reconnect, optional supervisors and repeat backup",
+      "commit": "a60eeb32da97922c5e83df3e41ae59b10aedad48",
+      "result": "One actual installed-image PostgreSQL/Temporal case passed1424.667seconds with zero skips;558 measured files match unchanged committed source; independent package/TAP/hash/12-container and bind-path cleanup audit passed",
+      "procedure": "docs/container-recovery-launch.md",
+      "artifacts": [
+        "artifacts/installed-core-restart-verification.json",
+        "artifacts/installed-core-restart-independent-audit.json"
+      ],
+      "checks": [
+        "Two reviewed API epochs and one runner/workflow/realtime epoch with guarded uncertain-response observation",
+        "Actual API-created document, existing WebSocket reconnect and durable reload with revoked member refused",
+        "Original attempts, deadlines, valid unknown hold, revoked sessions/service tokens and dormant old workflow retained",
+        "Actual engineering/delivery supervisors and complete recovered inventory, interrupted refresh and publication-race refusal",
+        "All writers stopped, current stopped inventory and second verified/staged PostgreSQL and file archive"
+      ],
+      "limits": "Exact35b847f original and75e8e0a candidate images;558 measured tooling sources match isolated a60eeb3 unchanged commit. Foreign-host process visibility is injected, sessions/accounting are synthetic and workers remain idle. No live provider, installed cutover or independent operator acceptance; second archive is verified/staged, not activated again. Later invitation/channel/citation runtime changes need their own image checkpoint."
     }
   ]
 }

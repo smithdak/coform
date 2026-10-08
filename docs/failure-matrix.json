@@ -504,6 +504,33 @@
       "recordedReports": [
         "artifacts/realtime-shutdown-verification.json"
       ]
+    },
+    {
+      "id": "installed-core-epochs-reconnect-and-optional-repeat-backup",
+      "faults": [
+        "Lost first-start response",
+        "Lost accepted restart response and pre-effect interruption",
+        "Missing or extra Docker start history",
+        "Stale restart acceptance or interrupted inventory refresh",
+        "Snapshot mutation after current observation",
+        "Revoked client reconnect after installed realtime restart"
+      ],
+      "commands": [
+        "COFORM_OPTIONAL_RECOVERY_WORKERS=1 COFORM_CONTAINER_RESTART_TEST=1 COFORM_WORKER_CONTAINER_RESTART_TEST=1 COFORM_OPTIONAL_RECOVERY_PNPM_STORE=<explicit-store> COFORM_UPGRADE_CURRENT_PACKAGE=<verified-original> COFORM_UPGRADE_CANDIDATE_PACKAGE=<verified-candidate> node --import tsx --test scripts/release/upgrade-successor.test.ts"
+      ],
+      "expect": [
+        "Exact container/image/generation preserved across two API epochs and one runner/workflow/realtime epoch",
+        "Guarded response observation performs no second start; missing proof refuses",
+        "Existing WebSocket reconnects and fresh client reloads API-created durable document; revoked member refused",
+        "Original unknown charge, attempt/deadline, dormant history and revoked credentials preserved",
+        "Actual engineering/delivery supervisors, complete inventory, stopped refresh and second verified/staged archive",
+        "Exact owned container and private path cleanup independently confirmed"
+      ],
+      "boundary": "One actual Docker/PostgreSQL/Temporal case passed1424.667seconds, zero skips,558 measured files match unchanged a60eeb3 commit. Original35b847f andcandidate75e8e0a images predate later invitation/channel/citation changes. Synthetic sessions/accounting, idle provider queues, foreign-process visibility injected; no independent installed acceptance or second full generation activation.",
+      "recordedReports": [
+        "artifacts/installed-core-restart-verification.json",
+        "artifacts/installed-core-restart-independent-audit.json"
+      ]
     }
   ],
   "externalGates": [

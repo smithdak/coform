@@ -15,3 +15,5 @@ pnpm exec playwright test e2e/realtime-access.spec.ts
 ```
 
 The fixture covers actual transport reconnect, durable reload, revoked membership, pending initialization before commit, committed initialization with a lost response, failed initialization, and an installation check that outlives the real shutdown deadline. Provider calls and installed service restarts are absent. These protocol checks complement the separately reviewed container restart procedure; they do not themselves certify an installed image or independent operator acceptance.
+
+The later [installed current-image rehearsal](../artifacts/installed-core-restart-verification.json) also passes a reviewed restart of the exact realtime container with an API-created document, an existing WebSocket client, automatic reconnect, fresh durable reload and revoked-member refusal. It runs `35b847f` application bytes with `a60eeb3` tooling alongside all core-role epochs and a complete second backup. Its [independent audit](../artifacts/installed-core-restart-independent-audit.json) confirms source and cleanup evidence; later runtime changes and independent installed acceptance remain separate.
