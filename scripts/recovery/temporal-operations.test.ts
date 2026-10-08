@@ -158,6 +158,24 @@ test('complete supported Docker policy rejects extra capabilities, mounts, envir
   }
   assert.throws(() => assertTemporalContainerPolicy({ ...actual, HostConfig: { ...actual.HostConfig, FuturePrivilege: true } }, input), /complete/);
   assert.throws(() => assertTemporalContainerPolicy({ ...actual, Config: { ...actual.Config, Env: [...actual.Config.Env, 'EVIL=1'] } }, input), /complete/);
+  assert.throws(() => assertTemporalContainerPolicy({ ...actual, Config: { ...actual.Config, OnBuild: null } }, input), /Config\.OnBuild/);
+  assert.throws(() => assertTemporalContainerPolicy({ ...actual, HostConfig: { ...actual.HostConfig, Init: false } }, input), /HostConfig\.Init/);
+  const privateValue = 'private-example-do-not-disclose';
+  assert.throws(() => assertTemporalContainerPolicy({ ...actual,
+    Config: { ...actual.Config, Env: [...actual.Config.Env, `TOKEN=${privateValue}`], [privateValue]: true },
+    HostConfig: { ...actual.HostConfig, OomKillDisable: null, Mounts: [{ Source: `/private/${privateValue}` }] },
+  }, input), error => {
+    assert.ok(error instanceof Error);
+    assert.match(error.message, /Config\.Env/);
+    assert.match(error.message, /Config\.<unexpected-field>/);
+    assert.match(error.message, /HostConfig\.OomKillDisable/);
+    assert.match(error.message, /HostConfig\.Mounts/);
+    assert.equal(error.message.includes(privateValue), false);
+    return true;
+  });
+  const missingPolicyField: Record<string, unknown> = structuredClone(actual.HostConfig);
+  delete missingPolicyField['CpuRealtimePeriod'];
+  assert.throws(() => assertTemporalContainerPolicy({ ...actual, HostConfig: missingPolicyField }, input), /HostConfig\.CpuRealtimePeriod/);
   assert.throws(() => assertTemporalContainerPolicy({ ...actual, Id: 'f'.repeat(64) }, input), /complete/);
   assert.equal(digest(actual.HostConfig), digest(expectedTemporalHostConfig(binding, 'host', null, [])));
 });

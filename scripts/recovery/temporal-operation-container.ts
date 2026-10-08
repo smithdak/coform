@@ -42,6 +42,14 @@ const inspectSchema = z.object({
   Config: z.record(z.string(), z.unknown()), HostConfig: z.record(z.string(), z.unknown()), Mounts: z.array(z.record(z.string(), z.unknown())),
   NetworkSettings: z.object({ Networks: z.record(z.string(), z.record(z.string(), z.unknown())) }),
 });
+function policyDifferences(prefix: string, actual: Record<string, unknown>, expected: Record<string, unknown>, diagnosticOnlyFields: readonly string[]): string[] {
+  // Only static, locally defined field names are disclosed. Values and unknown
+  // remote field names may contain credentials or private paths.
+  const differences = Object.keys(expected).filter(key => !Object.hasOwn(actual, key) || digest(actual[key]) !== digest(expected[key])).map(key => `${prefix}.${key}`);
+  differences.push(...diagnosticOnlyFields.filter(key => Object.hasOwn(actual, key) && !Object.hasOwn(expected, key)).map(key => `${prefix}.${key}`));
+  if (Object.keys(actual).some(key => !Object.hasOwn(expected, key) && !diagnosticOnlyFields.includes(key))) differences.push(`${prefix}.<unexpected-field>`);
+  return differences;
+}
 export function assertTemporalContainerPolicy(raw: unknown, input: { binding: RecoveryTemporalContainer; containerId: string; imageId: string; imageConfig: Record<string, unknown>; uid: number; gid: number }) {
   const actual = inspectSchema.parse(raw), { binding } = input, host = actual.HostConfig;
   const cgroupns = host['CgroupnsMode'];
@@ -57,7 +65,16 @@ export function assertTemporalContainerPolicy(raw: unknown, input: { binding: Re
     Labels: { ...image.Labels, 'coform.recovery.plan': binding.planDigest, 'coform.recovery.operation': binding.operationId, 'coform.recovery.generation': binding.generationId },
   };
   const networks = Object.entries(actual.NetworkSettings.Networks);
-  if (actual.Id !== input.containerId || actual.Image !== input.imageId || actual.Name !== '/' + binding.name || digest(actual.Config) !== digest(expectedConfig) || digest(host) !== digest(expectedHost) || actual.Mounts.length !== 1 || actual.Mounts[0]!['Type'] !== 'bind' || actual.Mounts[0]!['Source'] !== binding.directory || actual.Mounts[0]!['Destination'] !== '/recovery' || actual.Mounts[0]!['RW'] !== true || actual.Mounts[0]!['Propagation'] !== 'rprivate' || networks.length !== 1 || networks[0]![0] !== 'bridge' || networks[0]![1]['Aliases'] !== null || networks[0]![1]['DriverOpts'] !== null) throw new Error('Temporal container differs from the complete supported image, process, network or host policy');
+  // These optional/legacy Docker schema keys are named only to explain a
+  // refusal. Their presence still fails the complete policy comparison.
+  const differences = [
+    ...policyDifferences('Config', actual.Config, expectedConfig, ['Healthcheck', 'ArgsEscaped', 'NetworkDisabled', 'MacAddress', 'OnBuild', 'StopSignal', 'StopTimeout', 'Shell']),
+    ...policyDifferences('HostConfig', host, expectedHost, ['Annotations', 'KernelMemory', 'KernelMemoryTCP', 'StorageOpt', 'Tmpfs', 'Sysctls', 'Init']),
+  ];
+  if (actual.Id !== input.containerId || actual.Image !== input.imageId || actual.Name !== '/' + binding.name) differences.push('Identity');
+  if (actual.Mounts.length !== 1 || actual.Mounts[0]!['Type'] !== 'bind' || actual.Mounts[0]!['Source'] !== binding.directory || actual.Mounts[0]!['Destination'] !== '/recovery' || actual.Mounts[0]!['RW'] !== true || actual.Mounts[0]!['Propagation'] !== 'rprivate') differences.push('Mounts');
+  if (networks.length !== 1 || networks[0]![0] !== 'bridge' || networks[0]![1]['Aliases'] !== null || networks[0]![1]['DriverOpts'] !== null) differences.push('NetworkSettings');
+  if (differences.length) throw new Error(`Temporal container differs from the complete supported image, process, network or host policy: ${differences.join(', ')}`);
   const execution = TemporalExecutionSchema.parse({ containerId: actual.Id, createdAt: actual.Created, restarted: actual.RestartCount, state: actual.State });
   if (execution.state.Running !== (execution.state.Status === 'running') || execution.state.Status === 'exited' && execution.state.Pid !== 0 || execution.state.Status === 'running' && execution.state.Pid <= 0) throw new Error('Temporal execution state is inconsistent');
   return { execution, authorityDigest: digest({ Id: actual.Id, Name: actual.Name, Image: actual.Image, Config: actual.Config, HostConfig: host, Mounts: actual.Mounts }), imageId: actual.Image };

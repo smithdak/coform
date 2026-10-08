@@ -112,6 +112,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: docker pull node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e
       - run: docker pull "$COFORM_TEMPORAL_RECOVERY_IMAGE"
+      - run: node --import tsx --test scripts/recovery/temporal-operator.test.ts
+        env:
+          COFORM_TEMPORAL_OPERATOR_TEST: '1'
+          COFORM_RECOVERY_TEST_CONTAINER: ${{ job.services.postgres.id }}
+          COFORM_RECOVERY_TEST_PASSWORD: isolated-ci-only
+          COFORM_ACTIVATION_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
       - run: pnpm test:realtime-restarts
         env:
           COFORM_REALTIME_RESTART_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
@@ -136,7 +142,6 @@ jobs:
           COFORM_RECOVERY_TEST_PASSWORD: isolated-ci-only
           COFORM_ACTIVATION_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
           COFORM_TEMPORAL_RECOVERY_TEST: '1'
-          COFORM_TEMPORAL_OPERATOR_TEST: '1'
           COFORM_INVENTORY_COMPOSE_TEST: '1'
       - run: node --import tsx --test scripts/release/upgrade-state.test.ts
         env:
