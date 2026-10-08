@@ -52,6 +52,20 @@ const retirementBody = z.object({ version: z.literal(1), operationId: z.string()
 }).strict();
 export const SubscriptionRetirementReceiptSchema = retirementBody.extend({ digest: sha }).refine(({ digest, ...body }) => canonicalDigest(body) === digest, 'Invalid subscription retirement receipt');
 export type SubscriptionRetirementReceipt = z.infer<typeof SubscriptionRetirementReceiptSchema>;
+// This is deliberately not a recovery receipt: no destination authority can be
+// extracted from a decommission operation, even with an otherwise valid digest.
+const decommissionBody = retirementBody.omit({ destinationDirectory: true }).extend({
+  purpose: z.literal('decommission'), retentionDirectory: absolute, planDigest: sha,
+}).strict();
+export const SubscriptionDecommissionReceiptSchema = decommissionBody.extend({ digest: sha }).refine(({ digest, ...body }) => canonicalDigest(body) === digest, 'Invalid subscription decommission receipt');
+export type SubscriptionDecommissionReceipt = z.infer<typeof SubscriptionDecommissionReceiptSchema>;
+type RetirementReceipt = SubscriptionRetirementReceipt | SubscriptionDecommissionReceipt;
+type RetirementBinding = { destinationDirectory: string } | { purpose: 'decommission'; retentionDirectory: string; planDigest: string };
+function retirementBinding(receipt: RetirementReceipt): RetirementBinding {
+  return 'purpose' in receipt ? { purpose: receipt.purpose, retentionDirectory: receipt.retentionDirectory, planDigest: receipt.planDigest } : { destinationDirectory: receipt.destinationDirectory };
+}
+type RetirementInput = { metadata: RegistrationRecoveryMetadata; acceptedMetadataDigest: string; operationId: string; signal?: AbortSignal };
+type RetirementHooks = { afterIntent?: () => Promise<void>; afterRedaction?: (index: number) => Promise<void> };
 const restoreBody = z.object({ version: z.literal(1), operationId: z.string().uuid(), metadataDigest: sha, source: physicalStore,
   destination: physicalStore, registrations: z.array(registration).min(1).max(128),
   status: z.literal('disconnected'), requiresOwnerSignIn: z.literal(true),
@@ -93,7 +107,7 @@ function disconnected(record: Registration): Registration {
 }
 const stagedWrite = /^\.write-([a-f0-9]{64})-([0-9a-f-]{36})$/;
 /** Never adopts an orphan. Removes only complete, exact receipt/redaction bytes for this accepted operation. */
-async function recoverRetirementWrites(directory: string, metadata: RegistrationRecoveryMetadata, operationId: string, destinationDirectory: string, check: () => void) {
+async function recoverRetirementWrites(directory: string, metadata: RegistrationRecoveryMetadata, operationId: string, binding: RetirementBinding, schema: z.ZodType<RetirementReceipt>, check: () => void) {
   const expected = new Map<string, Registration>();
   for (const entry of metadata.registrations) {
     check(); const selected = { ownerId: entry.connection.ownerId, connectionId: entry.connection.id };
@@ -112,8 +126,8 @@ async function recoverRetirementWrites(directory: string, metadata: Registration
     if (expected.has(target)) {
       const parsed = RecordSchema.safeParse(value); recognized = parsed.success && equal(parsed.data, expected.get(target));
     } else {
-      const parsed = SubscriptionRetirementReceiptSchema.safeParse(value);
-      recognized = parsed.success && parsed.data.operationId === operationId && parsed.data.metadataDigest === metadata.digest && parsed.data.destinationDirectory === destinationDirectory && equal(parsed.data.source, metadata.source);
+      const parsed = schema.safeParse(value);
+      recognized = parsed.success && parsed.data.operationId === operationId && parsed.data.metadataDigest === metadata.digest && equal(retirementBinding(parsed.data), binding) && equal(parsed.data.source, metadata.source);
     }
     if (!recognized) continue;
     const after = await lstat(path, { bigint: true });
@@ -122,12 +136,12 @@ async function recoverRetirementWrites(directory: string, metadata: Registration
   }
 }
 /** Only called with the store's exclusive authority lock held. No bearer-bearing bytes leave this function. */
-async function capture(directory: string, check: () => void): Promise<RegistrationRecoveryMetadata> {
+async function capture(directory: string, check: () => void, receiptSchema: z.ZodType<RetirementReceipt> = SubscriptionRetirementReceiptSchema): Promise<RegistrationRecoveryMetadata> {
   const host = await readHost(directory), source = await storeIdentity(directory, host), entries: RecoveryRegistration[] = [];
   const names = await readdir(directory); if (names.length > 512) fail('SUBSCRIPTION_RECOVERY_STORE_TOO_LARGE');
   for (const name of names.sort()) {
     check();
-    if (name === 'retired.json' || name === 'retirement-intent.json') { parse(SubscriptionRetirementReceiptSchema, parsePrivateJson(await readPrivate(join(directory, name)))); continue; }
+    if (name === 'retired.json' || name === 'retirement-intent.json') { parse(receiptSchema, parsePrivateJson(await readPrivate(join(directory, name)))); continue; }
     if (name === 'recovery-origin.json') {
       const origin = parse(SubscriptionRestoreReceiptSchema, parsePrivateJson(await readPrivate(join(directory, name))));
       if (!equal(origin.destination, source)) fail('SUBSCRIPTION_RECOVERY_ORIGIN_CHANGED');
@@ -157,15 +171,17 @@ export function recoveryOperations(options: Options) {
       });
     }, false);
   }
-  async function inspectRecoveryRetirement(operation: Limits = {}): Promise<SubscriptionRetirementReceipt | undefined> {
+  async function inspectRetirement<T extends RetirementReceipt>(schema: z.ZodType<T>, operation: Limits = {}): Promise<T | undefined> {
     await privateDirectory(options.directory);
     return withStoreLock(options.directory, AUTHORITY_LOCK, operation.signal, async (check) => {
       let raw: string;
       try { raw = await readPrivate(join(options.directory, 'retired.json')); }
       catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return; throw error; }
-      const receipt = parse(SubscriptionRetirementReceiptSchema, parsePrivateJson(raw));
+      const receipt = parse(schema, parsePrivateJson(raw));
+      const intent = parse(schema, parsePrivateJson(await readPrivate(join(options.directory, 'retirement-intent.json'))));
+      if (!equal(intent, receipt)) fail('SUBSCRIPTION_RECOVERY_RETIREMENT_MISMATCH');
       if (!equal(receipt.source, await storeIdentity(options.directory, await readHost(options.directory)))) fail('SUBSCRIPTION_RECOVERY_SOURCE_CHANGED');
-      const metadata = await capture(options.directory, check);
+      const metadata = await capture(options.directory, check, schema);
       if (metadata.digest !== receipt.metadataDigest) fail('SUBSCRIPTION_RECOVERY_AUTHORITY_CHANGED');
       for (const entry of metadata.registrations) {
         const record = await readRegistration(options.directory, { ownerId: entry.connection.ownerId, connectionId: entry.connection.id }, receipt.source.hostId);
@@ -174,17 +190,16 @@ export function recoveryOperations(options: Options) {
       check(); return receipt;
     }, false, 'shared');
   }
-  async function retireForRecovery(input: { metadata: RegistrationRecoveryMetadata; acceptedMetadataDigest: string; operationId: string; destinationDirectory: string; signal?: AbortSignal },
-    hooks: { afterIntent?: () => Promise<void>; afterRedaction?: (index: number) => Promise<void> } = {}): Promise<SubscriptionRetirementReceipt> {
+  async function retire<T extends RetirementReceipt>(schema: z.ZodType<T>, input: RetirementInput, binding: RetirementBinding, hooks: RetirementHooks): Promise<T> {
     const metadata = parse(RegistrationRecoveryMetadataSchema, input.metadata); parse(z.string().uuid(), input.operationId);
     if (input.acceptedMetadataDigest !== metadata.digest || metadata.source.directory !== options.directory) fail('SUBSCRIPTION_RECOVERY_AUTHORITY_CHANGED');
-    disjoint(options.directory, input.destinationDirectory);
+    disjoint(options.directory, 'purpose' in binding ? binding.retentionDirectory : binding.destinationDirectory);
     return withStoreLock(options.directory, AUTHORITY_LOCK, input.signal, async (check, signal) => {
       const source = await storeIdentity(options.directory, await readHost(options.directory));
       if (!equal(source, metadata.source)) fail('SUBSCRIPTION_RECOVERY_SOURCE_CHANGED');
       const path = join(options.directory, 'retired.json');
-      const matches = (prior: SubscriptionRetirementReceipt) => {
-        if (prior.operationId !== input.operationId || prior.metadataDigest !== metadata.digest || prior.destinationDirectory !== input.destinationDirectory || !equal(prior.source, source)) fail('SUBSCRIPTION_RECOVERY_ALREADY_RETIRED');
+      const matches = (prior: RetirementReceipt) => {
+        if (prior.operationId !== input.operationId || prior.metadataDigest !== metadata.digest || !equal(retirementBinding(prior), binding) || !equal(prior.source, source)) fail('SUBSCRIPTION_RECOVERY_ALREADY_RETIRED');
       };
       const selections = metadata.registrations.map(entry => SelectionSchema.parse({ ownerId: entry.connection.ownerId, connectionId: entry.connection.id }));
       const redacted = async () => {
@@ -195,22 +210,22 @@ export function recoveryOperations(options: Options) {
       };
       return withLegacyRegistrationLocks(options.directory, metadata, signal, async () => {
         const readReceipt = async (file: string) => {
-          try { const receipt = parse(SubscriptionRetirementReceiptSchema, parsePrivateJson(await readPrivate(file))); matches(receipt); return receipt; }
+          try { const receipt = parse(schema, parsePrivateJson(await readPrivate(file))); matches(receipt); return receipt; }
           catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; return undefined; }
         };
         const intentPath = join(options.directory, 'retirement-intent.json');
         const prior = await readReceipt(path), intent = await readReceipt(intentPath);
         if (!prior && !intent) await options.assertActive?.(); check();
-        await recoverRetirementWrites(options.directory, metadata, input.operationId, input.destinationDirectory, check);
+        await recoverRetirementWrites(options.directory, metadata, input.operationId, binding, schema, check);
         if (prior) {
           await redacted();
-          if ((await capture(options.directory, check)).digest !== metadata.digest) fail('SUBSCRIPTION_RECOVERY_AUTHORITY_CHANGED');
+          if ((await capture(options.directory, check, schema)).digest !== metadata.digest) fail('SUBSCRIPTION_RECOVERY_AUTHORITY_CHANGED');
           check(); return prior;
         }
-        if ((await capture(options.directory, check)).digest !== metadata.digest) fail('SUBSCRIPTION_RECOVERY_AUTHORITY_CHANGED');
-        const body = { version: 1 as const, operationId: input.operationId, metadataDigest: metadata.digest, source, destinationDirectory: input.destinationDirectory,
+        if ((await capture(options.directory, check, schema)).digest !== metadata.digest) fail('SUBSCRIPTION_RECOVERY_AUTHORITY_CHANGED');
+        const body = { version: 1 as const, operationId: input.operationId, metadataDigest: metadata.digest, source, ...binding,
           retiredAt: new Date((options.now ?? Date.now)()).toISOString(), remoteRevocation: 'not-requested' as const };
-        const receipt = intent ?? parse(SubscriptionRetirementReceiptSchema, { ...body, digest: canonicalDigest(body) });
+        const receipt = intent ?? parse(schema, { ...body, digest: canonicalDigest(body) });
         if (!intent) await atomicPrivate(intentPath, receipt, check);
         await hooks.afterIntent?.(); check();
         for (const [index, selected] of selections.entries()) {
@@ -219,12 +234,20 @@ export function recoveryOperations(options: Options) {
           await hooks.afterRedaction?.(index); check();
         }
         await redacted();
-        if ((await capture(options.directory, check)).digest !== metadata.digest) fail('SUBSCRIPTION_RECOVERY_AUTHORITY_CHANGED');
+        if ((await capture(options.directory, check, schema)).digest !== metadata.digest) fail('SUBSCRIPTION_RECOVERY_AUTHORITY_CHANGED');
         await atomicPrivate(path, receipt, check); check(); return receipt;
       });
     }, false);
   }
-  return { captureRecoveryMetadata, inspectRecoveryRetirement, retireForRecovery };
+  const inspectRecoveryRetirement = (operation: Limits = {}) => inspectRetirement(SubscriptionRetirementReceiptSchema, operation);
+  const inspectDecommissionRetirement = (operation: Limits = {}) => inspectRetirement(SubscriptionDecommissionReceiptSchema, operation);
+  const retireForRecovery = (input: RetirementInput & { destinationDirectory: string }, hooks: RetirementHooks = {}) =>
+    retire(SubscriptionRetirementReceiptSchema, input, { destinationDirectory: input.destinationDirectory }, hooks);
+  const retireForDecommission = (input: RetirementInput & { retentionDirectory: string; planDigest: string }, hooks: RetirementHooks = {}) => {
+    parse(sha, input.planDigest);
+    return retire(SubscriptionDecommissionReceiptSchema, input, { purpose: 'decommission', retentionDirectory: input.retentionDirectory, planDigest: input.planDigest }, hooks);
+  };
+  return { captureRecoveryMetadata, inspectRecoveryRetirement, retireForRecovery, inspectDecommissionRetirement, retireForDecommission };
 }
 
 /** Publishes a new disconnected store. This never reads or writes installed target credentials. */

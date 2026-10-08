@@ -104,7 +104,7 @@ export const DatabaseActivationPlanSchema = z.strictObject({
 });
 export type DatabaseActivationPlan = z.infer<typeof DatabaseActivationPlanSchema>;
 
-function validateSubscriptionHistory(entities: readonly Entity[]) {
+export function validateSubscriptionHistory(entities: readonly Entity[]) {
   const versions = new Map<string, SubscriptionConsent>();
   const grouped = new Map<string, SubscriptionConsent[]>();
   for (const value of entities.filter(value => value.kind === 'subscription-consent-version')) {

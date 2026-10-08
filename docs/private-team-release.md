@@ -309,13 +309,15 @@ The complete download must reflect current permissions or fail. This JSON copy
 does not restore an installation or grant another person access to its contents.
 For a separately reviewed whole-installation removal, follow
 [retention and decommissioning](retention-and-decommission.md) only within its
-supported profile. Its planner currently refuses subscription configurations:
-credential-safe decommission is remaining implementation, not a procedure to
-bypass by omitting the credential store or removing its inventory descriptor.
-Keep the installation stopped and its records retained until that extension is
-reviewed and rehearsed. For supported non-subscription removal, rehearse with
-disposable targets, confirm the retained archive and delivered outputs survive,
-and record interrupted retry results. No retained copy expires automatically.
+supported profile. Subscription decommission now has a reviewed implementation
+and [focused auth/PostgreSQL evidence](../artifacts/subscription-decommission-verification.json):
+it retains token-free metadata, permanently redacts the exact local credential
+store and preserves its distinct decommission tombstone. Keep the complete
+subscription inventory descriptor; omitting it is not a supported shortcut.
+The full installed subscription decommission rehearsal remains pending, so the
+focused tests do not close that release gate. Rehearse only disposable targets,
+confirm retained archives and delivered outputs survive, and record interrupted
+retry results. No retained copy expires automatically.
 
 ## Verify the release candidate
 

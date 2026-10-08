@@ -10,14 +10,16 @@ import { assertNoOpenSourceFiles, postgresAdapter } from './postgres.js';
 import { assertDisposalRoot, removeDisposalRoot, type DisposalFilePhase } from './disposal-files.js';
 import { disposalDatabaseAction, inspectDisposalContainer, removeDisposalContainer } from './disposal-host.js';
 import { captureDisposalDatabase, disposalLimits, physicalIdentity, readDisposalPlan, type DisposalOptions, type DisposalPlan } from './disposal-plan.js';
+import { assertDisposalSubscriptionRelation, assertDisposalSubscriptionCurrent, inspectDisposalSubscriptionRetirement, retireDisposalSubscription } from './disposal-subscription.js';
 import { classifyDisposalStorage, disposalBounded, disposalEnsure, inside } from './disposal-state.js';
 
-export type DisposalPhase = 'retired' | 'effect-tombstones' | 'database-quarantine-intent' | 'database-quarantined' | 'container-removed' | DisposalFilePhase | 'database-removed' | 'completed';
-const DisposalReceiptSchema = z.strictObject({ version: z.literal(1), operationId: z.string().uuid(), planDigest: z.string().regex(/^[a-f0-9]{64}$/), status: z.literal('operational-copies-removed'), completedAt: z.iso.datetime(), archiveDigest: z.string().regex(/^[a-f0-9]{64}$/), retainedTargets: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)).max(100), limits: z.literal('not-secure-erasure-not-retained-or-remote-copy-deletion') });
+export type DisposalPhase = 'retired' | 'subscription-intent' | 'subscription-redacted-record' | 'subscription-retired' | 'effect-tombstones' | 'database-quarantine-intent' | 'database-quarantined' | 'container-removed' | DisposalFilePhase | 'database-removed' | 'completed';
+const DisposalReceiptSchema = z.strictObject({ version: z.literal(1), operationId: z.string().uuid(), planDigest: z.string().regex(/^[a-f0-9]{64}$/), status: z.literal('operational-copies-removed'), completedAt: z.iso.datetime(), archiveDigest: z.string().regex(/^[a-f0-9]{64}$/), subscriptionRetirementDigest: z.string().regex(/^[a-f0-9]{64}$/).optional(), retainedCredentialDirectory: z.string().max(4096).optional(), retainedTargets: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)).max(100), limits: z.literal('not-secure-erasure-not-retained-or-remote-copy-deletion') });
 export type DisposalReceipt = z.infer<typeof DisposalReceiptSchema>;
 
 function validatePlanRelations(plan: DisposalPlan) {
   const config = plan.request.configuration;
+  assertDisposalSubscriptionRelation(plan, plan.targets.map(target => target.quarantine));
   disposalEnsure(config.lifecycle && plan.archive === join(plan.request.directory, 'retained-archive') && plan.quarantinedDatabase === `coform_dispose_${plan.operationId.replaceAll('-', '')}` && plan.database.name === config.database.name, 'Immutable disposal locations do not match the original request');
   disposalEnsure(activationDigest(plan.sourceInventory) === plan.sourceInventoryDigest && new Set(plan.sourceInventory.map(entry => entry.path)).size === plan.sourceInventory.length, 'Immutable source inventory no longer matches its digest');
   const inventoryPaths = new Set(plan.sourceInventory.map(entry => entry.path));
@@ -43,7 +45,7 @@ export async function applyDisposal(input: { directory: string; acceptedPlanDige
   const archive = async () => { const manifest = await verifyArchive(plan.archive, plan.archiveDigest, limits); disposalEnsure(manifest.archiveId === plan.archiveId && activationDigest(manifest.configuration) === activationDigest(config), 'Retained archive does not match the reviewed installation'); };
   async function writers(allowRemoved: boolean): Promise<void> {
     for (const target of plan.containers) { const status = await inspectDisposalContainer(target, limits); disposalEnsure(status === 'present' || allowRemoved && await recorded(`container-${target.id}-removal-intent`), 'An unrecorded container disappeared before disposal'); }
-    await (options.inspectProcesses ?? assertNoOpenSourceFiles)(plan.targets.flatMap(target => [target.path, target.quarantine]), limits);
+    await (options.inspectProcesses ?? assertNoOpenSourceFiles)([...plan.targets.flatMap(target => [target.path, target.quarantine]), ...(plan.subscription ? [plan.subscription.metadata.source.directory] : [])], limits);
   }
   return withRecoveryLocks([join(plan.request.directory, 'disposal.lock')], async held => {
     await archive();
@@ -52,6 +54,11 @@ export async function applyDisposal(input: { directory: string; acceptedPlanDige
       const parsed = DisposalReceiptSchema.safeParse(JSON.parse(finished.toString('utf8'))); disposalEnsure(parsed.success, 'Invalid final decommission receipt'); const receipt = parsed.data;
       disposalEnsure(receipt.operationId === plan.operationId && receipt.planDigest === digest && receipt.archiveDigest === plan.archiveDigest && activationDigest(receipt.retainedTargets) === activationDigest(plan.targets.filter(target => target.disposition === 'retain-delivered-target-or-effect-authority').map(target => target.id)), 'Final disposal receipt differs from the accepted plan');
       await assertRetiredGeneration(binding, lifecycle);
+      if (plan.subscription) {
+        await writers(true);
+        const retirement = await inspectDisposalSubscriptionRetirement(plan, digest, limits);
+        disposalEnsure(retirement && retirement.digest === receipt.subscriptionRetirementDigest && receipt.retainedCredentialDirectory === plan.subscription.metadata.source.directory, 'Completed disposal lost its permanent credential redaction proof');
+      } else disposalEnsure(!receipt.subscriptionRetirementDigest && !receipt.retainedCredentialDirectory, 'Unexpected credential retirement receipt');
       for (const effect of plan.effects) { const bytes = await readPrivateRecoveryRecord(effect.fencePath); disposalEnsure(bytes?.toString('utf8') === JSON.stringify(effect.fence) + '\n', 'A permanent effect tombstone was removed or changed'); }
       return receipt;
     }
@@ -61,7 +68,7 @@ export async function applyDisposal(input: { directory: string; acceptedPlanDige
       await createInstallationGuard(binding).assertActive();
     }
     if (!retired) {
-      await validateBindings(config, limits); await writers(false);
+      await validateBindings(config, limits); await assertDisposalSubscriptionCurrent(plan, limits); await writers(false);
       const adapter = postgresAdapter({ configuration: config, password: options.password, limits, ...(plan.request.postgresContainer ? { container: plan.request.postgresContainer } : {}) }, options.inspectProcesses ? { inspectProcesses: options.inspectProcesses } : {});
       await adapter.checkQuiescence(config);
       const current = await captureDisposalDatabase(config, options.password, limits, checkpoint);
@@ -76,10 +83,35 @@ export async function applyDisposal(input: { directory: string; acceptedPlanDige
         // Permanent generation fencing precedes all container, database and file removal.
         await retireGeneration(binding, lifecycle);
         await options.afterPhase?.('retired');
-        for (const effect of plan.effects) { effectHeld(); await writeImmutableRecoveryRecord(effect.fencePath, effect.fence); }
+        if (!plan.subscription) for (const effect of plan.effects) { effectHeld(); await writeImmutableRecoveryRecord(effect.fencePath, effect.fence); }
       }, limits);
     }
     await assertRetiredGeneration(binding, lifecycle); disposalEnsure(await recorded('OPERATOR-ACCEPTED'), 'Retired installation lacks this exact operator acceptance');
+    // Auth retirement is irreversible local redaction. Recheck the complete
+    // untouched operational source on every retry until that proof exists,
+    // including a crash after lifecycle retirement but before auth intent.
+    let subscriptionRetirementDigest: string | undefined;
+    if (plan.subscription) {
+      await writers(true);
+      let retirement = await inspectDisposalSubscriptionRetirement(plan, digest, limits);
+      if (!retirement) {
+        const current = await captureDisposalDatabase(config, options.password, limits, checkpoint);
+        disposalEnsure(current.digest === plan.databaseSnapshotDigest, 'Source database changed before credential retirement');
+        disposalEnsure(activationDigest(await captureSourceInventory(config, limits)) === plan.sourceInventoryDigest, 'Source files changed before credential retirement');
+        for (const target of plan.targets) {
+          disposalEnsure(physicalIdentity(await lstat(dirname(target.path))) === target.parentIdentity && physicalIdentity(await lstat(target.path)) === target.identity, 'Source roots changed before credential retirement');
+          await assertDisposalRoot(plan, target, target.path, limits, false);
+        }
+        await writers(true); held();
+        retirement = await retireDisposalSubscription(plan, digest, limits, {
+          afterIntent: async () => { await options.afterPhase?.('subscription-intent'); },
+          afterRedaction: async index => { await options.afterPhase?.('subscription-redacted-record', String(index)); },
+        });
+      }
+      disposalEnsure(retirement, 'Subscription credential retirement is incomplete');
+      subscriptionRetirementDigest = retirement.digest;
+      await record('SUBSCRIPTION-RETIRED'); await options.afterPhase?.('subscription-retired');
+    }
     // Interrupted tombstone publication resumes only this immutable operation.
     if (!await recorded('EFFECTS-RETIRED')) {
       await withRecoveryLocks(plan.effects.map(effect => effect.lockPath), async effectHeld => { for (const effect of plan.effects) { effectHeld(); await writeImmutableRecoveryRecord(effect.fencePath, effect.fence); } }, limits);
@@ -111,8 +143,10 @@ export async function applyDisposal(input: { directory: string; acceptedPlanDige
     for (const target of targets) { held(); await removeDisposalRoot(plan, target, limits, options.afterPhase); }
     await writers(true); held(); await record('DATABASE-REMOVAL-INTENT');
     await disposalDatabaseAction(plan, options.password, limits, 'remove'); await record('DATABASE-REMOVED'); await options.afterPhase?.('database-removed');
-    await archive(); await assertRetiredGeneration(binding, lifecycle); held();
-    const receipt: DisposalReceipt = { version: 1, operationId: plan.operationId, planDigest: digest, status: 'operational-copies-removed', completedAt: new Date().toISOString(), archiveDigest: plan.archiveDigest, retainedTargets: plan.targets.filter(target => target.disposition === 'retain-delivered-target-or-effect-authority').map(target => target.id), limits: 'not-secure-erasure-not-retained-or-remote-copy-deletion' };
+    await archive(); await assertRetiredGeneration(binding, lifecycle);
+    if (plan.subscription) disposalEnsure((await inspectDisposalSubscriptionRetirement(plan, digest, limits))?.digest === subscriptionRetirementDigest, 'Credential retirement changed before completion');
+    held();
+    const receipt: DisposalReceipt = { version: 1, operationId: plan.operationId, planDigest: digest, status: 'operational-copies-removed', completedAt: new Date().toISOString(), archiveDigest: plan.archiveDigest, ...(subscriptionRetirementDigest ? { subscriptionRetirementDigest, retainedCredentialDirectory: plan.subscription!.metadata.source.directory } : {}), retainedTargets: plan.targets.filter(target => target.disposition === 'retain-delivered-target-or-effect-authority').map(target => target.id), limits: 'not-secure-erasure-not-retained-or-remote-copy-deletion' };
     await writeImmutableRecoveryRecord(finishedPath, receipt); await options.afterPhase?.('completed'); return receipt;
   }, limits);
 }

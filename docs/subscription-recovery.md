@@ -7,9 +7,12 @@ prepared runner declaration. The installed runner-only rehearsal below passed
 with synthetic accounts and Responses, including a second clean archive.
 Subscription engineering requires its separate fresh conformance certificate
 and installed rehearsal. Subscription upgrade evidence is separate and pending;
-its extension excludes optional host supervisors. Subscription decommission
-remains refused. No fixture result certifies live account access or independent
-human acceptance.
+its extension excludes optional host supervisors. The separate
+[subscription decommission procedure](retention-and-decommission.md) now has a
+reviewed implementation and [focused proof](../artifacts/subscription-decommission-verification.json);
+its full installed rehearsal remains pending. Decommission's permanent local
+credential fence cannot be used as this recovery procedure's retirement receipt.
+No fixture result certifies live account access or independent human acceptance.
 
 Use the existing [archive and activation procedure](recovery-activation.md) for
 private configuration, exact release checks, source process visibility, a fresh

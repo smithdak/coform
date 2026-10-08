@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { promisify } from 'node:util';
 import type { ActivationLimits } from './activation-state.js';
 import { activationDatabaseUrl } from './activation-plan.js';
+import { RecoveryConfigurationSchema } from './archive.js';
 import { composeContainerDigest, inspectComposeContainer } from './inventory-compose.js';
 import { LOCAL_RECOVERY_DOCKER } from './docker-transport.js';
 import { disposalBounded, disposalEnsure } from './disposal-state.js';
@@ -39,11 +40,11 @@ const postgres = require('postgres') as typeof import('../../packages/persistenc
  * a newly created database at either name is never adopted. */
 export async function disposalDatabaseAction(plan: DisposalPlan, password: string, limits: ActivationLimits, action: 'inspect' | 'quarantine' | 'remove'): Promise<'original' | 'quarantined' | 'absent'> {
   disposalBounded(limits);
+  const name = plan.database.name, quarantine = plan.quarantinedDatabase;
+  disposalEnsure(RecoveryConfigurationSchema.shape.database.shape.name.safeParse(name).success && !['postgres', 'template0', 'template1'].includes(name), 'Refusing an unsupported source database identity');
   const client = postgres(activationDatabaseUrl(plan.request.configuration, password, 'postgres'), { max: 1, connect_timeout: 5, idle_timeout: 5, onnotice: () => {}, connection: { application_name: 'coform-decommission', statement_timeout: Math.min(10_000, Math.max(1, limits.deadline - Date.now())), lock_timeout: 2000 } });
   let aborted = false;
   const stop = () => { aborted = true; void client.end({ timeout: 0 }).catch(() => {}); }; const timer = setTimeout(stop, Math.max(1, limits.deadline - Date.now())); timer.unref(); limits.signal?.addEventListener('abort', stop, { once: true });
-  const name = plan.database.name, quarantine = plan.quarantinedDatabase;
-  disposalEnsure(/^[a-z][a-z0-9-]{0,63}$/.test(name) && !['postgres', 'template0', 'template1'].includes(name), 'Refusing an unsupported source database identity');
   const quote = (value: string) => `"${value.replaceAll('"', '""')}"`;
   try {
     const identity = await client.unsafe<{ system: string; owner: boolean }[]>("SELECT system_identifier::text AS system,(SELECT rolsuper FROM pg_roles WHERE rolname=current_user) AS owner FROM pg_control_system()");

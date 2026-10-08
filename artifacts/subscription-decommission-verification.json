@@ -1,0 +1,571 @@
+{
+  "version": 1,
+  "recordedAt": "2026-10-08T21:12:05.856621+00:00",
+  "status": "focused-verification-passed-with-explicit-follow-ups",
+  "scope": "Reviewed local subscription decommission implementation; agent-run signed-synthetic auth and disposable PostgreSQL 18/schema-4 tests, not an installed team or real-account acceptance record.",
+  "conclusions": {
+    "finalAuth": "passed",
+    "disposalPostgresBeforeFinalIntentHardening": "passed",
+    "finalPostgresRepeat": "passed",
+    "installedSubscriptionDecommission": "pending-separate-installed-profile",
+    "releaseR5": "not-concluded-by-this-record",
+    "independentHumanAcceptance": "not-performed",
+    "supportedRestoredDatabaseNames": "passed-causal-SQL-only-regression"
+  },
+  "auth": {
+    "command": "rtk proxy pnpm --filter @coform/subscription-auth test",
+    "tests": 37,
+    "passed": 37,
+    "failed": 0,
+    "skipped": 0,
+    "vitestDurationSeconds": 14.59,
+    "wrapperSeconds": 15.229,
+    "rawLog": {
+      "path": "/tmp/coform-decommission-auth-final.log",
+      "sha256": "31a6830db7d14c748dfe2e663e07d872c72fa5d62770dfa5cc0adbb0166b3729",
+      "bytes": 219
+    },
+    "measurement": {
+      "path": "/tmp/coform-decommission-auth-final.json",
+      "sha256": "72ddeeb28ce0f453ed3b9f6ebb29d8429a97ef48a597dbbf606298969c17b468",
+      "bytes": 3403
+    },
+    "sourceScope": "Auth package src/*.ts, test/*.ts, package.json and the signed synthetic OAuth fixture helper; not a claim of complete transitive source closure.",
+    "sourceCount": 13,
+    "sourcesUnchanged": true,
+    "sourceHashes": {
+      "packages/subscription-auth/package.json": "317ca7c5914f089f2684fc414b8d896828cc90601384bfdfa309db6f93a475d3",
+      "packages/subscription-auth/src/index.ts": "0429acc043988e9743d14d2bda65adb5691e37fd00bb52c80c945fd9c2dc1bb4",
+      "packages/subscription-auth/src/interrupted.ts": "91fdad3ef020dd07b2fe4414cbaa62a397bdaddb9fe97a32bd2708413e49fc71",
+      "packages/subscription-auth/src/loopback.ts": "3a2d5b2ed0306c31b5f55b08d5f791eca0e52f3a45c16418eaa4830d73007497",
+      "packages/subscription-auth/src/oauth.ts": "42b9222197cd6b136f5252561de2466b78dd72473012ffc166964cdfbcd09154",
+      "packages/subscription-auth/src/records.ts": "cd6f00a8b219096addaf88c28824d35bb2f3cd8f04a9070b3aeba28412102baf",
+      "packages/subscription-auth/src/recovery.ts": "433d99fe4c1547a3f7bc0c99245c18f8c1edb6fabe7d0b6179951c5f8889bc4c",
+      "packages/subscription-auth/src/store.ts": "ce8d28d85d2704fba366764ff87248280df5440f7b3081221a5b3afe820ed5d1",
+      "packages/subscription-auth/src/transfer.ts": "27f7d7932dde751b15341f7aae4ba6561bcb4bf00eba41754751055a4d3b117a",
+      "packages/subscription-auth/src/types.ts": "bfd9b396dd5005096cd21da334c0a8de91166034bb75583dc55bcaa3dc7bc09c",
+      "packages/subscription-auth/test/auth.test.ts": "2107260ad2bcb362f9ffd56661b9f6b9a5ed83ce255c5197bb91e8523fcbc6c6",
+      "packages/subscription-auth/test/decommission.test.ts": "375fc480f4e15f84d93b004bf56aa82642c022732a87e3faff1368904e2a4eaa",
+      "scripts/verification/subscription-fixture-auth.ts": "586b38ac02c5e9dabeef0c3393bb636c00c0cffbe8a5e4d9727bf6d3a7b9507c"
+    },
+    "coverage": [
+      "Existing 28 authentication/registration recovery cases preserve legacy receipt schema, field sequence and behavior.",
+      "Nine decommission cases cover purpose separation, exact intent retry, legacy credential and pending-authorization redaction, stale metadata, token/new-registration/root replacement refusal, and missing/conflicting completed intent.",
+      "A schema-valid ordinary recovery object cannot authorize restore against a decommission-purpose on-disk marker."
+    ],
+    "causalLastFix": {
+      "before": "Differing valid operation/plan intent was incorrectly accepted by completed inspection; one focused case failed.",
+      "after": "Common inspection now requires strict parsed retained intent equality with the completed receipt. The same test passes, including missing intent.",
+      "receiptFormatChanged": false
+    }
+  },
+  "postgres": {
+    "command": "rtk proxy env COFORM_ACTIVATION_TEST_DATABASE_URL=<disposable-loopback-PG18> COFORM_RECOVERY_TEST_CONTAINER=coform-release-postgres-20261007 node --import tsx --test scripts/recovery/disposal-subscription.test.ts",
+    "databaseEndpoint": "127.0.0.1:32768; existing disposable fixture database coform retained",
+    "clientContainer": "coform-release-postgres-20261007",
+    "tests": 3,
+    "actualPostgresCases": 2,
+    "pureClassificationCases": 1,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "tapDurationMs": 22975.003468,
+    "wrapperSeconds": 23.083,
+    "rawLog": {
+      "path": "/tmp/coform-decommission-subscription-pg-final.tap",
+      "sha256": "25a2e829bcda7b29f7f4318aaa8eefcb2f930e2b3c9e35b8d69387f7a79b1b10",
+      "bytes": 1722
+    },
+    "measurement": {
+      "path": "/tmp/coform-decommission-subscription-pg-final.json",
+      "sha256": "51dc10492edae09e4882fa80e8d0e8f35a00fb7863cf138264ee510a6fa26434",
+      "bytes": 103380
+    },
+    "sourceCount": 455,
+    "sourcesUnchanged": true,
+    "sourceScope": "All .ts files under apps, packages, scripts/recovery, scripts/release, scripts/provider-setup and scripts/subscription-setup excluding node_modules/dist/.git, plus fixture auth helper, package.json and pnpm-lock.yaml; selected-source evidence, no runtime image certification.",
+    "selectedImplementationHashes": {
+      "packages/subscription-auth/src/index.ts": "0429acc043988e9743d14d2bda65adb5691e37fd00bb52c80c945fd9c2dc1bb4",
+      "packages/subscription-auth/src/recovery.ts": "433d99fe4c1547a3f7bc0c99245c18f8c1edb6fabe7d0b6179951c5f8889bc4c",
+      "packages/subscription-auth/test/decommission.test.ts": "375fc480f4e15f84d93b004bf56aa82642c022732a87e3faff1368904e2a4eaa",
+      "scripts/recovery/activation-state.ts": "d819061a54f615e5163e67714a74b9be7e64c94f22b34f2c19f530f925a65aea",
+      "scripts/recovery/disposal-plan.ts": "c9bf007e3e93e496a0b63ecf1ad4b28049d4a159538af27055aceb68617a55e2",
+      "scripts/recovery/disposal-state.ts": "31cd3b9dd4c82da5cbdc743691c3531a3c7a928981fcd09ac902f4649dc9355a",
+      "scripts/recovery/disposal.ts": "4ccea3380780c7523b779c22a507ce2c697b8b81012bdce2168b4a9be6b79112",
+      "scripts/recovery/disposal-cli.ts": "7c9ca95515e981ce7fc3652be8f5095042e0d38736236383a619c610e8c6a155",
+      "scripts/recovery/disposal-subscription.ts": "e26edf7a9e5f8c4ffa76841a259571e170a84cec0f37a10ae4bbd5ded23f23d9",
+      "scripts/recovery/disposal-subscription.test.ts": "046c64a0eb62c10738d0e5faca6f93e3c419f7ca4670daaf785b937f4791cba1"
+    },
+    "sourceChangesAfterRun": [
+      {
+        "path": "scripts/recovery/disposal-host.ts",
+        "change": "Subsequent narrow supported-database-name fix, verified by databaseNameRegression."
+      },
+      {
+        "path": "scripts/recovery/disposal-subscription.test.ts",
+        "change": "Only trimmed one blank line at EOF after the measured run."
+      }
+    ],
+    "coverage": [
+      "Lifecycle is permanently retired before auth intent; the same plan resumes without reissuing authority.",
+      "Interrupted auth intent, per-record redaction, receipt publication, database quarantine and partial file/root removal resume one exact operation.",
+      "Token-free archive preserves exact consent versions/admissions, explicit human decision and settled subscription observedMinor:null; null is never relabelled zero.",
+      "Completion remains verifiable after operational metadata deletion, and refuses restored tokens, unclassified new files or copied replacement credential roots.",
+      "Every recorded quiescence call includes the excluded credential root.",
+      "Incomplete immutable consent history, uncertain subscription reservation, changed admission binding, changed current auth and overlapping retained roots refuse."
+    ],
+    "fixtureCleanup": {
+      "observedBy": "test assertions plus independent agent read-only exact SQL/path audit",
+      "resources": [
+        {
+          "databases": [
+            {
+              "name": "coform-disposal-b8e15ac292fd4c6995d436a41e976dea",
+              "oid": "201220",
+              "absent": true
+            },
+            {
+              "name": "coform_dispose_00bb010213bc4f7aa417043b0004713b",
+              "oid": "201220",
+              "absent": true
+            },
+            {
+              "name": "coform_restore_88d4018566ed4fb98a4dd1ff102637a4",
+              "oid": "201431",
+              "absent": true
+            }
+          ],
+          "directory": "/tmp/coform-disposal-fixture-wuZMWU",
+          "absent": true,
+          "containerLifecycleActions": 0
+        },
+        {
+          "databases": [
+            {
+              "name": "coform-disposal-5079eb5c4c614668ad25040a64147dce",
+              "oid": "201642",
+              "absent": true
+            },
+            {
+              "name": "coform_dispose_c008e277eed744ea8dbe1767566d7da0",
+              "oid": "201642",
+              "absent": true
+            }
+          ],
+          "directory": "/tmp/coform-disposal-fixture-tcVXbo",
+          "absent": true,
+          "containerLifecycleActions": 0
+        }
+      ],
+      "method": "Only newly created UUID-named databases with remembered exact OIDs may be dropped; each name is rechecked absent. Private fixture roots are removed only after database disposition is known, then rechecked absent.",
+      "sharedPostgresServerOrFixtureDatabaseRemoved": false,
+      "dockerContainerLifecycleActions": 0,
+      "independentAudit": {
+        "path": "/tmp/coform-decommission-subscription-pg-final-independent-cleanup.json",
+        "sha256": "0923f0e682246a1cc39e38c2639f8ece7741bd147e9af306e62561538a59686e",
+        "bytes": 1644,
+        "record": {
+          "version": 1,
+          "status": "passed",
+          "scope": "Read-only exact PostgreSQL name/OID and private-root absence; no Docker invocation",
+          "sourceFiles": 455,
+          "sourceBeforeAfterEqual": true,
+          "tests": {
+            "passed": 3,
+            "failed": 0,
+            "skipped": 0
+          },
+          "tapSha256": "25a2e829bcda7b29f7f4318aaa8eefcb2f930e2b3c9e35b8d69387f7a79b1b10",
+          "evidenceSha256": "51dc10492edae09e4882fa80e8d0e8f35a00fb7863cf138264ee510a6fa26434",
+          "resources": [
+            {
+              "databases": [
+                {
+                  "name": "coform-disposal-b8e15ac292fd4c6995d436a41e976dea",
+                  "oid": "201220",
+                  "absent": true
+                },
+                {
+                  "name": "coform_dispose_00bb010213bc4f7aa417043b0004713b",
+                  "oid": "201220",
+                  "absent": true
+                },
+                {
+                  "name": "coform_restore_88d4018566ed4fb98a4dd1ff102637a4",
+                  "oid": "201431",
+                  "absent": true
+                }
+              ],
+              "directory": "/tmp/coform-disposal-fixture-wuZMWU",
+              "absent": true,
+              "containerLifecycleActions": 0
+            },
+            {
+              "databases": [
+                {
+                  "name": "coform-disposal-5079eb5c4c614668ad25040a64147dce",
+                  "oid": "201642",
+                  "absent": true
+                },
+                {
+                  "name": "coform_dispose_c008e277eed744ea8dbe1767566d7da0",
+                  "oid": "201642",
+                  "absent": true
+                }
+              ],
+              "directory": "/tmp/coform-disposal-fixture-tcVXbo",
+              "absent": true,
+              "containerLifecycleActions": 0
+            }
+          ],
+          "limits": [
+            "This audit binds the final measured PostgreSQL fixture report; it does not establish an installed six-service decommission rehearsal."
+          ]
+        }
+      }
+    },
+    "sourceCheckpoint": "Includes final exact retained-intent equality guard and ninth auth regression."
+  },
+  "retainedFailedAttempt": {
+    "status": "failed-fixture-assertion",
+    "tests": 3,
+    "passed": 2,
+    "failed": 1,
+    "skipped": 0,
+    "wrapperSeconds": 13.164,
+    "rawLog": {
+      "path": "/tmp/coform-decommission-subscription-pg-1.tap",
+      "sha256": "97ff82c42cd69cae2566eedb9df363382058cf460786abeac4509e6edc77efe8",
+      "bytes": 3113
+    },
+    "measurement": {
+      "path": "/tmp/coform-decommission-subscription-pg-1.json",
+      "sha256": "4b3f6e27161ec9d028ed1c04b310462849654e203859198a541e81672b937729",
+      "bytes": 103376
+    },
+    "sourcesUnchanged": true,
+    "cause": "A broad /credentials/ regexp matched the required token-free metadata.source.directory pathname.",
+    "correction": "Match forbidden JSON property names plus the synthetic refresh token value; production implementation unchanged for the next passing PG run."
+  },
+  "otherChecks": [
+    {
+      "command": "rtk proxy pnpm exec tsc --noEmit -p scripts/tsconfig.recovery.json",
+      "exitCode": 0,
+      "timing": "After final intent equality fix",
+      "capture": "Tool result; no separate raw stdout file"
+    },
+    {
+      "command": "rtk proxy pnpm --filter @coform/subscription-auth typecheck",
+      "exitCode": 0,
+      "timing": "Initial refactor; final imported auth code also covered by subsequent recovery typecheck"
+    },
+    {
+      "command": "rtk proxy env COFORM_ACTIVATION_TEST_DATABASE_URL=<disposable-loopback-PG18> node --import tsx --test scripts/recovery/activation-subscription.test.ts",
+      "tests": 2,
+      "passed": 2,
+      "skipped": 0,
+      "durationMs": 3397.651525,
+      "capture": "Tool TAP result; no standalone raw log retained",
+      "scope": "Existing SQL-only subscription history recovery regression after export-only validator reuse"
+    },
+    {
+      "command": "rtk git diff --check",
+      "exitCode": 0
+    }
+  ],
+  "reviewedImplementationHashes": {
+    "packages/subscription-auth/src/index.ts": "0429acc043988e9743d14d2bda65adb5691e37fd00bb52c80c945fd9c2dc1bb4",
+    "packages/subscription-auth/src/recovery.ts": "433d99fe4c1547a3f7bc0c99245c18f8c1edb6fabe7d0b6179951c5f8889bc4c",
+    "packages/subscription-auth/test/decommission.test.ts": "375fc480f4e15f84d93b004bf56aa82642c022732a87e3faff1368904e2a4eaa",
+    "scripts/recovery/activation-state.ts": "d819061a54f615e5163e67714a74b9be7e64c94f22b34f2c19f530f925a65aea",
+    "scripts/recovery/disposal-plan.ts": "c9bf007e3e93e496a0b63ecf1ad4b28049d4a159538af27055aceb68617a55e2",
+    "scripts/recovery/disposal-state.ts": "31cd3b9dd4c82da5cbdc743691c3531a3c7a928981fcd09ac902f4649dc9355a",
+    "scripts/recovery/disposal.ts": "4ccea3380780c7523b779c22a507ce2c697b8b81012bdce2168b4a9be6b79112",
+    "scripts/recovery/disposal-cli.ts": "7c9ca95515e981ce7fc3652be8f5095042e0d38736236383a619c610e8c6a155",
+    "scripts/recovery/disposal-subscription.ts": "e26edf7a9e5f8c4ffa76841a259571e170a84cec0f37a10ae4bbd5ded23f23d9",
+    "scripts/recovery/disposal-subscription.test.ts": "3a190ee92b5cf74c0d604cefa81129175d72bbff6bfad9c495f91ee88ed8cd0e",
+    "scripts/recovery/disposal-host.ts": "41baa337dcb710bf2269407105bcb38bc762924373da39c4e8f8c927c5456cf7",
+    "scripts/recovery/disposal-host.test.ts": "8a9957417663fe6102e6c4f2976e52074a5bffc4384d037f2f9c85d07f2e9409"
+  },
+  "limits": [
+    "No live ChatGPT account, OpenAI/provider call, model invocation or remote credential revocation occurred.",
+    "Auth transport is signed synthetic OAuth. No real OIDC tenant, independent operator or customer/human acceptance is established.",
+    "The PG fixture uses seeded application records, a confirmed synthetic runner journal and an opaque Temporal file. Foreign-process /proc inspection is injected while asserting credential-root inclusion.",
+    "No application/Temporal container is created, started, stopped or removed by these PG cases; PG18 client tools use the existing disposable server container.",
+    "Full installed source inventory, actual Temporal, service-container removal and retained Git/staging outputs require the separate installed profile.",
+    "Local redaction retains permanent auth/lifecycle/effect authority; it is not secure erasure, remote revocation, deletion of retained archives/outputs, or recall of exported credential transfers.",
+    "This is uncommitted working-tree source evidence. No exact release image or all-criteria release completion is claimed.",
+    "Final auth and PostgreSQL checks include the exact retained-intent equality guard. The earlier passing pre-hardening checkpoint and fixture-only failed attempt remain separately retained.",
+    "The complete three-case PostgreSQL/archive suite precedes the separately measured supported-database-name correction; the subsequent SQL-only causal regression is recorded explicitly rather than rewriting that proof."
+  ],
+  "retainedPreHardeningPostgres": {
+    "command": "rtk proxy env COFORM_ACTIVATION_TEST_DATABASE_URL=<disposable-loopback-PG18> COFORM_RECOVERY_TEST_CONTAINER=coform-release-postgres-20261007 node --import tsx --test scripts/recovery/disposal-subscription.test.ts",
+    "databaseEndpoint": "127.0.0.1:32768; existing disposable fixture database coform retained",
+    "clientContainer": "coform-release-postgres-20261007",
+    "tests": 3,
+    "actualPostgresCases": 2,
+    "pureClassificationCases": 1,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "tapDurationMs": 21758.17656,
+    "wrapperSeconds": 21.833,
+    "rawLog": {
+      "path": "/tmp/coform-decommission-subscription-pg-2.tap",
+      "sha256": "2c9dfaae22abd8384c02068276a03a54012f3b54e926a640b36dda825f626b94",
+      "bytes": 1720
+    },
+    "measurement": {
+      "path": "/tmp/coform-decommission-subscription-pg-2.json",
+      "sha256": "31deab5081f8cb12ea76e7f0acb005018e5d74e772ebb74191829ae427745995",
+      "bytes": 103376
+    },
+    "sourceCount": 455,
+    "sourcesUnchanged": true,
+    "sourceScope": "All .ts files under apps, packages, scripts/recovery, scripts/release, scripts/provider-setup and scripts/subscription-setup excluding node_modules/dist/.git, plus fixture auth helper, package.json and pnpm-lock.yaml; selected-source evidence, no runtime image certification.",
+    "selectedImplementationHashes": {
+      "packages/subscription-auth/src/index.ts": "0429acc043988e9743d14d2bda65adb5691e37fd00bb52c80c945fd9c2dc1bb4",
+      "packages/subscription-auth/src/recovery.ts": "ffb28427124947e8dc4781dc8039466be5348e69563a237887be760e683fec0d",
+      "packages/subscription-auth/test/decommission.test.ts": "e64751b20a0744368bc5293fe76c554f9c08a44d201f6c4df839b6992a1ca638",
+      "scripts/recovery/activation-state.ts": "d819061a54f615e5163e67714a74b9be7e64c94f22b34f2c19f530f925a65aea",
+      "scripts/recovery/disposal-plan.ts": "c9bf007e3e93e496a0b63ecf1ad4b28049d4a159538af27055aceb68617a55e2",
+      "scripts/recovery/disposal-state.ts": "31cd3b9dd4c82da5cbdc743691c3531a3c7a928981fcd09ac902f4649dc9355a",
+      "scripts/recovery/disposal.ts": "4ccea3380780c7523b779c22a507ce2c697b8b81012bdce2168b4a9be6b79112",
+      "scripts/recovery/disposal-cli.ts": "7c9ca95515e981ce7fc3652be8f5095042e0d38736236383a619c610e8c6a155",
+      "scripts/recovery/disposal-subscription.ts": "e26edf7a9e5f8c4ffa76841a259571e170a84cec0f37a10ae4bbd5ded23f23d9",
+      "scripts/recovery/disposal-subscription.test.ts": "046c64a0eb62c10738d0e5faca6f93e3c419f7ca4670daaf785b937f4791cba1"
+    },
+    "sourceChangesAfterRun": [
+      {
+        "path": "package.json",
+        "measuredSha256": "0b6e91691ea19dd12bf93daf81b5863c2b29b87ed5ed68f1d55e469e554266fc",
+        "reviewedSha256": "8a8f8ee13e4948e587672dd61ff2b520943be92b3d25892a773360ced8e175a0",
+        "reason": "Root added default recovery test registration"
+      },
+      {
+        "path": "packages/subscription-auth/src/recovery.ts",
+        "measuredSha256": "ffb28427124947e8dc4781dc8039466be5348e69563a237887be760e683fec0d",
+        "reviewedSha256": "433d99fe4c1547a3f7bc0c99245c18f8c1edb6fabe7d0b6179951c5f8889bc4c",
+        "reason": "Final intent/receipt equality hardening"
+      },
+      {
+        "path": "packages/subscription-auth/test/decommission.test.ts",
+        "measuredSha256": "e64751b20a0744368bc5293fe76c554f9c08a44d201f6c4df839b6992a1ca638",
+        "reviewedSha256": "375fc480f4e15f84d93b004bf56aa82642c022732a87e3faff1368904e2a4eaa",
+        "reason": "Regression for differing/missing retained intent"
+      }
+    ],
+    "coverage": [
+      "Lifecycle is permanently retired before auth intent; the same plan resumes without reissuing authority.",
+      "Interrupted auth intent, per-record redaction, receipt publication, database quarantine and partial file/root removal resume one exact operation.",
+      "Token-free archive preserves exact consent versions/admissions, explicit human decision and settled subscription observedMinor:null; null is never relabelled zero.",
+      "Completion remains verifiable after operational metadata deletion, and refuses restored tokens, unclassified new files or copied replacement credential roots.",
+      "Every recorded quiescence call includes the excluded credential root.",
+      "Incomplete immutable consent history, uncertain subscription reservation, changed admission binding, changed current auth and overlapping retained roots refuse."
+    ],
+    "fixtureCleanup": {
+      "observedBy": "test assertions",
+      "resources": [
+        {
+          "databases": [
+            {
+              "name": "coform-disposal-150f39c9af204afc8eb228dfd2380dcc",
+              "oid": "199743",
+              "absent": true
+            },
+            {
+              "name": "coform_dispose_3f26c0f77a674dc6818a2aee69164bd1",
+              "oid": "199743",
+              "absent": true
+            },
+            {
+              "name": "coform_restore_103c18c28746421ab2fc108ae82b3100",
+              "oid": "199954",
+              "absent": true
+            }
+          ],
+          "directory": "/tmp/coform-disposal-fixture-0vLtib",
+          "absent": true,
+          "containerLifecycleActions": 0
+        },
+        {
+          "databases": [
+            {
+              "name": "coform-disposal-5536e45802de46ef84862591de5f0f4f",
+              "oid": "200165",
+              "absent": true
+            },
+            {
+              "name": "coform_dispose_fa11f0a3a5984d10af67723deb233d97",
+              "oid": "200165",
+              "absent": true
+            }
+          ],
+          "directory": "/tmp/coform-disposal-fixture-nBLE27",
+          "absent": true,
+          "containerLifecycleActions": 0
+        }
+      ],
+      "method": "Only newly created UUID-named databases with remembered exact OIDs may be dropped; each name is rechecked absent. Private fixture roots are removed only after database disposition is known, then rechecked absent.",
+      "sharedPostgresServerOrFixtureDatabaseRemoved": false,
+      "dockerContainerLifecycleActions": 0,
+      "independentAudit": {
+        "file": {
+          "path": "/tmp/coform-decommission-subscription-pg-2-independent-cleanup.json",
+          "sha256": "32ba6e085263b73ac9a22232fe4c76f5a14a7fcdd0c530af9b21708cd8cf30d3",
+          "bytes": 1648
+        },
+        "result": {
+          "version": 1,
+          "status": "passed",
+          "scope": "Read-only exact PostgreSQL name/OID and private-root absence; no Docker invocation",
+          "sourceFiles": 455,
+          "sourceBeforeAfterEqual": true,
+          "tests": {
+            "passed": 3,
+            "failed": 0,
+            "skipped": 0
+          },
+          "tapSha256": "2c9dfaae22abd8384c02068276a03a54012f3b54e926a640b36dda825f626b94",
+          "evidenceSha256": "31deab5081f8cb12ea76e7f0acb005018e5d74e772ebb74191829ae427745995",
+          "resources": [
+            {
+              "databases": [
+                {
+                  "name": "coform-disposal-150f39c9af204afc8eb228dfd2380dcc",
+                  "oid": "199743",
+                  "absent": true
+                },
+                {
+                  "name": "coform_dispose_3f26c0f77a674dc6818a2aee69164bd1",
+                  "oid": "199743",
+                  "absent": true
+                },
+                {
+                  "name": "coform_restore_103c18c28746421ab2fc108ae82b3100",
+                  "oid": "199954",
+                  "absent": true
+                }
+              ],
+              "directory": "/tmp/coform-disposal-fixture-0vLtib",
+              "absent": true,
+              "containerLifecycleActions": 0
+            },
+            {
+              "databases": [
+                {
+                  "name": "coform-disposal-5536e45802de46ef84862591de5f0f4f",
+                  "oid": "200165",
+                  "absent": true
+                },
+                {
+                  "name": "coform_dispose_fa11f0a3a5984d10af67723deb233d97",
+                  "oid": "200165",
+                  "absent": true
+                }
+              ],
+              "directory": "/tmp/coform-disposal-fixture-nBLE27",
+              "absent": true,
+              "containerLifecycleActions": 0
+            }
+          ],
+          "limits": [
+            "This is the measured pre-intent-linkage-followup PG fixture checkpoint, not the later source bytes or an installed six-service rehearsal."
+          ]
+        }
+      }
+    }
+  },
+  "databaseNameRegression": {
+    "scope": "Actual disposable PostgreSQL SQL-only database adapter, no Docker calls, lifecycle retirement, credential actions, archives or filesystem targets.",
+    "fix": "The disposal adapter reuses RecoveryConfigurationSchema.database.name before allocating a database client. The existing supported character/63-byte bound and system-database exclusion remain; all SQL identifiers remain quoted.",
+    "command": "rtk proxy env COFORM_ACTIVATION_TEST_DATABASE_URL=<disposable-loopback-PG18> node --import tsx --test scripts/recovery/disposal-host.test.ts",
+    "before": {
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "reason": "A valid coform_restore_UUID was rejected by the stale no-underscore regex before inspection.",
+      "measurement": {
+        "path": "/tmp/coform-disposal-database-name-red.json",
+        "sha256": "4135e6e6965f26457a7f7c9b6422c1be35bf45e0d3bec3e91d147bdbd0317889",
+        "bytes": 103547
+      },
+      "rawLog": {
+        "path": "/tmp/coform-disposal-database-name-red.tap",
+        "sha256": "240a67b57ea142de8ab835d3e0ee8f9c028f38271b56df1e5ab28e563cd6ad7b",
+        "bytes": 1390
+      },
+      "sourceCount": 456,
+      "sourcesUnchanged": true,
+      "wrapperSeconds": 0.866
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "measurement": {
+        "path": "/tmp/coform-disposal-database-name-green.json",
+        "sha256": "9dedb01f6cee8854c13df075e0656251905eb5b9185936e3b719b9c28808b294",
+        "bytes": 103549
+      },
+      "rawLog": {
+        "path": "/tmp/coform-disposal-database-name-green.tap",
+        "sha256": "8c5351133bb4f401bf5fb6ccfd2e89588c2bbed8c4f06f46cbd94dbea338b65b",
+        "bytes": 658
+      },
+      "sourceCount": 456,
+      "sourcesUnchanged": true,
+      "wrapperSeconds": 1.317,
+      "tapDurationMs": 1256.364049,
+      "sourceHashes": {
+        "scripts/recovery/archive.ts": "2c0166cafff5b3f8e02463f562e92a15180816548a4ee1ffc67607f6ace169fe",
+        "scripts/recovery/disposal-host.ts": "41baa337dcb710bf2269407105bcb38bc762924373da39c4e8f8c927c5456cf7",
+        "scripts/recovery/disposal-host.test.ts": "8a9957417663fe6102e6c4f2976e52074a5bffc4384d037f2f9c85d07f2e9409"
+      },
+      "cleanup": {
+        "databases": [
+          {
+            "name": "coform_restore_5d1f9881a06745c594be632879f9fd05",
+            "oid": "201855",
+            "absent": true
+          },
+          {
+            "name": "coform_dispose_12385a3247f3446e8aa0f0cc1eea77fa",
+            "oid": "201854",
+            "absent": true
+          }
+        ],
+        "dockerCalls": 0,
+        "filesystemTargets": 0
+      },
+      "independentCleanup": {
+        "path": "/tmp/coform-disposal-database-name-green-independent-cleanup.json",
+        "sha256": "4bc0772e5f78bcdea716533343c94c920b809b6a34fb72ec0d0b296caffce0e9",
+        "bytes": 460,
+        "record": {
+          "version": 1,
+          "status": "passed",
+          "scope": "Independent read-only exact name/OID absence after database-identifier regression; no Docker calls",
+          "inputSha256": "9dedb01f6cee8854c13df075e0656251905eb5b9185936e3b719b9c28808b294",
+          "resources": [
+            {
+              "name": "coform_restore_5d1f9881a06745c594be632879f9fd05",
+              "oid": "201855"
+            },
+            {
+              "name": "coform_dispose_12385a3247f3446e8aa0f0cc1eea77fa",
+              "oid": "201854"
+            }
+          ]
+        }
+      }
+    },
+    "coverage": [
+      "Valid recovered database inspect and exact cluster/OID-bound quarantine disable connections.",
+      "A separately created same-name database cannot be adopted or removed by the original plan.",
+      "After explicit cleanup of that test-owned replacement, original quarantine removal and completed retry succeed.",
+      "System databases, overlength names, path separators and SQL metacharacters remain rejected."
+    ],
+    "evidenceBoundary": "The retained three-case archive/credential suite predates this narrow name fix; the new causal SQL test verifies its changed path. The corrected test also adds explicit unsupported-name assertions. No full installed decommission outcome is claimed."
+  }
+}

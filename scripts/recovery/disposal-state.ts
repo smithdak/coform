@@ -12,7 +12,7 @@ import { gitRetirementPath, stagingRetirementPath, stagingPhysicalLocation, type
 import { createRetiredTarget } from '../../packages/delivery/src/restore-authority.js';
 import { digest, scopeDigest } from '../../packages/delivery/src/shared.js';
 import { canonical, type RecoveryConfiguration, type RecoveryInventoryEntrySchema } from './archive.js';
-import { activationDigest, ActivationSnapshotSchema, type ActivationSnapshot, type ActivationLimits } from './activation-state.js';
+import { activationDigest, ActivationSnapshotSchema, validateSubscriptionHistory, type ActivationSnapshot, type ActivationLimits } from './activation-state.js';
 import type { Database } from '../../packages/persistence/src/index.js';
 
 export const inside = (parent: string, child: string) => child === parent || child.startsWith(`${parent}/`);
@@ -21,12 +21,13 @@ export function disposalEnsure(value: unknown, message: string): asserts value {
 export type DisposalInventory = z.infer<typeof RecoveryInventoryEntrySchema>[];
 // Deliberately explicit. New persisted kinds need a retention review before this
 // profile can remove an installation containing them.
-const knownKinds = new Set(`actor amendment artifact budget-ledger-entry budget-legacy-hold budget-provider-receipt budget-reservation channel client context-bundle decision delegation-allocation delegation-decision delegation-execution delegation-mandate delegation-parent delegation-proposal delegation-revocation delivery-active delivery-authorization delivery-grant delivery-integration-authorization delivery-integration-cancellation delivery-integration-conflict delivery-integration-intent delivery-integration-queue delivery-integration-receipt delivery-job delivery-preview-ticket delivery-receipt dependency-plan dependency-plan-decision dependency-plan-head document document-acceptance document-proposal document-proposal-application document-proposal-decision document-suggestion-execution document-suggestion-target effort effort-revision engagement engineering-attempt engineering-base-adoption engineering-base-pointer engineering-candidate engineering-candidate-intent engineering-candidate-observation engineering-checkpoint engineering-grant engineering-job engineering-observation engineering-observation-grant engineering-publication-grant engineering-rework engineering-spec evidence execution-budget grant handoff installation membership message message-revision organization participation-job participation-policy personal-attention prerequisite-binding requirement-acceptance requirement-version run source-binding-revocation source-import source-revocation work workspace`.split(' '));
+const knownKinds = new Set(`actor amendment artifact budget-ledger-entry budget-legacy-hold budget-provider-receipt budget-reservation channel client context-bundle decision delegation-allocation delegation-decision delegation-execution delegation-mandate delegation-parent delegation-proposal delegation-revocation delivery-active delivery-authorization delivery-grant delivery-integration-authorization delivery-integration-cancellation delivery-integration-conflict delivery-integration-intent delivery-integration-queue delivery-integration-receipt delivery-job delivery-preview-ticket delivery-receipt dependency-plan dependency-plan-decision dependency-plan-head document document-acceptance document-proposal document-proposal-application document-proposal-decision document-suggestion-execution document-suggestion-target effort effort-revision engagement engineering-attempt engineering-base-adoption engineering-base-pointer engineering-candidate engineering-candidate-intent engineering-candidate-observation engineering-checkpoint engineering-grant engineering-job engineering-observation engineering-observation-grant engineering-publication-grant engineering-rework engineering-spec evidence execution-budget grant handoff installation membership message message-revision organization participation-job participation-policy personal-attention prerequisite-binding requirement-acceptance requirement-version run source-binding-revocation source-import source-revocation subscription-connection subscription-consent subscription-consent-version subscription-admission work workspace`.split(' '));
 
 /** No time allowance, deadline, cancellation request or terminal task label is
  * accepted as proof that provider/effect accounting has settled. */
 export function classifyDisposalSnapshot(raw: ActivationSnapshot): { entities: number; accountingDigest: string; approvalDigest: string } {
   const snapshot = ActivationSnapshotSchema.parse(raw);
+  validateSubscriptionHistory(snapshot.entities);
   const candidates = new Set(snapshot.entities.filter(value => value.kind === 'engineering-job' && ['confirmed', 'not-published'].includes(String(value.body['candidateOutcome']))).map(value => value.body['candidateOperationId']));
   const integrations = new Set(snapshot.entities.filter(value => value.kind === 'delivery-job' && (value.body['reconciliation'] === 'not-integrated' || value.body['status'] === 'succeeded' && value.body['integrationReceipt'])).map(value => value.body['operationId']));
   const unresolved = () => { throw new Error('Unresolved execution, effect or monetary state must be reconciled before decommissioning'); };
@@ -54,8 +55,8 @@ export function classifyDisposalSnapshot(raw: ActivationSnapshot): { entities: n
       }
     } catch (error) { if (error instanceof z.ZodError) throw new Error('Unclassified or malformed execution state prevents decommissioning'); throw error; }
   }
-  const accounting = snapshot.entities.filter(value => value.kind.startsWith('budget-') || value.kind === 'execution-budget' || value.kind.startsWith('delegation-'));
-  const approvals = snapshot.entities.filter(value => /decision|acceptance|authorization|receipt|revocation|candidate-intent|integration-intent/.test(value.kind));
+  const accounting = snapshot.entities.filter(value => value.kind.startsWith('budget-') || value.kind === 'execution-budget' || value.kind.startsWith('delegation-') || value.kind === 'subscription-admission');
+  const approvals = snapshot.entities.filter(value => /decision|acceptance|authorization|receipt|revocation|candidate-intent|integration-intent/.test(value.kind) || value.kind.startsWith('subscription-'));
   return { entities: snapshot.entities.length, accountingDigest: activationDigest(accounting), approvalDigest: activationDigest(approvals) };
 }
 

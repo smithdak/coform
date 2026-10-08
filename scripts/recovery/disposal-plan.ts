@@ -16,12 +16,13 @@ import { inspectComposeContainer, composeContainerDigest } from './inventory-com
 import { captureUpgradeTransactionState } from '../release/upgrade-state.js';
 import { capturePostgresSchemaFingerprint } from './postgres-schema.js';
 import { assertStockPostgresAuthority } from './postgres-authority.js';
+import { DisposalSubscriptionSchema, assertDisposalSubscriptionLayout, captureDisposalSubscription } from './disposal-subscription.js';
 
 const absolute = z.string().max(4096).refine(value => isAbsolute(value) && resolve(value) === value && value !== '/');
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const fileIdentity = z.string().regex(/^\d+:\d+:\d+(?:\.\d+)?$/);
 export const DisposalRequestSchema = z.strictObject({
-  version: z.literal(1), configuration: RecoveryConfigurationSchema.refine(value => !value.subscription, 'Subscription decommission requires a separately reviewed credential-retirement profile'), directory: absolute,
+  version: z.literal(1), configuration: RecoveryConfigurationSchema, directory: absolute,
   sourceRevision: z.string().regex(/^[a-f0-9]{40,64}$/), postgresContainer: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/).optional(),
   retention: z.strictObject({ reason: z.string().trim().min(10).max(2000), custodian: z.string().trim().min(1).max(200), reviewAfter: z.iso.datetime(), holds: z.literal('none-confirmed-by-operator'), archiveDisposition: z.literal('retain-until-separately-reviewed') }),
   maxDatabaseBytes: z.number().int().min(10_000).max(200_000_000), maxDatabaseEntries: z.number().int().min(100).max(100_000), timeoutMs: z.number().int().min(1000).max(3_600_000),
@@ -30,7 +31,7 @@ export type DisposalRequest = z.infer<typeof DisposalRequestSchema>;
 export const DisposalTargetSchema = z.strictObject({ id: z.string(), path: absolute, identity: fileIdentity, parentIdentity: fileIdentity, type: z.enum(['file', 'directory']), disposition: z.enum(['remove-operational-copy', 'retain-delivered-target-or-effect-authority']), quarantine: absolute });
 export const DisposalPlanSchema = z.strictObject({
   version: z.literal(1), profile: z.literal('coform-operational-decommission@1'), operationId: z.string().uuid(), createdAt: z.iso.datetime(), operatorUid: z.number().int().nonnegative(),
-  request: DisposalRequestSchema, archive: absolute, archiveDigest: hash, archiveId: z.string().uuid(),
+  request: DisposalRequestSchema, subscription: DisposalSubscriptionSchema.optional(), archive: absolute, archiveDigest: hash, archiveId: z.string().uuid(),
   database: ActivationSnapshotSchema.shape.database, databaseSnapshotDigest: hash, quarantinedDatabase: z.string().regex(/^coform_dispose_[a-f0-9]{32}$/),
   sourceInventory: z.array(RecoveryInventoryEntrySchema).max(1_000_000), sourceInventoryDigest: hash,
   entryIdentities: z.array(z.strictObject({ path: RecoveryInventoryEntrySchema.shape.path, identity: fileIdentity })).max(1_000_000),
@@ -57,7 +58,9 @@ export async function captureDisposalDatabase(configuration: RecoveryConfigurati
     await assertStockPostgresAuthority(sql, configuration.database.user);
     const snapshot = await captureActivationTransactionSnapshot(sql, limits);
     const complete = await captureUpgradeTransactionState(sql, { ...limits, maxRows: limits.maxEntities });
-    classifyDisposalSnapshot(snapshot); disposalBounded(limits);
+    classifyDisposalSnapshot(snapshot);
+    disposalEnsure(configuration.subscription || !snapshot.entities.some(entity => entity.kind.startsWith('subscription-')), 'Subscription history requires complete credential-retirement inventory');
+    disposalBounded(limits);
     return { snapshot, digest: activationDigest({ snapshot, completeStateDigest: complete.digest }) };
   }); } finally { await database.close(); } })();
   // Full trusted pg_dump DDL complements the same-transaction row/catalog
@@ -84,6 +87,7 @@ export async function prepareDisposal(raw: DisposalRequest, options: DisposalOpt
   disposalEnsure(options.quiesced, 'Decommission preparation requires explicit stopped-writer attestation');
   disposalEnsure(config.lifecycle && config.lifecycle.binding.controlDirectory !== request.directory, 'Decommissioning requires the external installation lifecycle authority');
   disposalEnsure(!config.roots.some(root => inside(root.path, request.directory) || inside(request.directory, root.path)) && !inside(request.directory, config.lifecycle.binding.controlDirectory) && !inside(config.lifecycle.binding.controlDirectory, request.directory), 'Retention directory must be separate from every source root and lifecycle authority');
+  assertDisposalSubscriptionLayout(config, request.directory);
   await privateDisposalDirectory(dirname(request.directory));
   try { await mkdir(request.directory, { mode: 0o700 }); await syncDirectory(dirname(request.directory)); } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
   await privateDisposalDirectory(request.directory);
@@ -97,6 +101,7 @@ export async function prepareDisposal(raw: DisposalRequest, options: DisposalOpt
     await createInstallationGuard(config.lifecycle!.binding).assertActive(); await validateBindings(config, limits);
     const adapter = postgresAdapter({ configuration: config, password: options.password, limits, ...(request.postgresContainer ? { container: request.postgresContainer } : {}) }, options.inspectProcesses ? { inspectProcesses: options.inspectProcesses } : {});
     await adapter.checkQuiescence(config);
+    const subscription = await captureDisposalSubscription(config, request.directory, limits);
     const checkpoint = { operationId, ...(request.postgresContainer ? { postgresContainer: request.postgresContainer } : {}) };
     const before = await captureDisposalDatabase(config, options.password, limits, checkpoint), inventory = await captureSourceInventory(config, limits);
     disposalEnsure(!['postgres', 'template0', 'template1'].includes(before.snapshot.database.name), 'System PostgreSQL databases cannot be decommissioned');
@@ -121,7 +126,9 @@ export async function prepareDisposal(raw: DisposalRequest, options: DisposalOpt
     }
     const entryIdentities = [];
     for (const entry of inventory) { disposalBounded(limits); const root = config.roots.find(root => inside(`roots/${root.id}`, entry.path))!; const path = join(root.path, entry.path.slice(`roots/${root.id}`.length)); entryIdentities.push({ path: entry.path, identity: physicalIdentity(await lstat(path)) }); }
-    const plan = DisposalPlanSchema.parse({ version: 1, profile: 'coform-operational-decommission@1', operationId, createdAt, operatorUid: process.getuid!(), request, archive, archiveDigest: captured.manifestSha256, archiveId: captured.archiveId, database: after.snapshot.database, databaseSnapshotDigest: after.digest, quarantinedDatabase: `coform_dispose_${operationId.replaceAll('-', '')}`, sourceInventory: inventory, sourceInventoryDigest: activationDigest(inventory), entryIdentities, containers, targets, effects: classified.effects, journalDigest: classified.journalDigest, retentionEvidence: classifyDisposalSnapshot(after.snapshot), removal: 'operational-copies-only', retained: 'archive-lifecycle-authority-delivered-targets-and-effect-tombstones' });
+    const plan = DisposalPlanSchema.parse({ version: 1, profile: 'coform-operational-decommission@1', operationId, createdAt, operatorUid: process.getuid!(), request, ...(subscription ? { subscription } : {}), archive, archiveDigest: captured.manifestSha256, archiveId: captured.archiveId, database: after.snapshot.database, databaseSnapshotDigest: after.digest, quarantinedDatabase: `coform_dispose_${operationId.replaceAll('-', '')}`, sourceInventory: inventory, sourceInventoryDigest: activationDigest(inventory), entryIdentities, containers, targets, effects: classified.effects, journalDigest: classified.journalDigest, retentionEvidence: classifyDisposalSnapshot(after.snapshot), removal: 'operational-copies-only', retained: 'archive-lifecycle-authority-delivered-targets-and-effect-tombstones' });
+    assertDisposalSubscriptionLayout(config, request.directory, targets.map(target => target.quarantine));
+    disposalEnsure(activationDigest((await captureDisposalSubscription(config, request.directory, limits)) ?? null) === activationDigest(subscription ?? null), 'Subscription authority changed while preparing retained archive');
     disposalEnsure(Buffer.byteLength(JSON.stringify(plan)) <= 15_000_000, 'Decommission review plan exceeds its private publication bound');
     await adapter.checkQuiescence(config); await createInstallationGuard(config.lifecycle!.binding).assertActive(); disposalBounded(limits); held();
     await writeImmutableRecoveryRecord(join(request.directory, 'DISPOSAL-PLAN.json'), plan);

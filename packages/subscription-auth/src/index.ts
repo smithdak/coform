@@ -8,8 +8,8 @@ import { CALLBACK_PATH, ISSUER, RESOURCE, SCOPES, RecordSchema, SelectionSchema,
   type Registration, type Selection, type SubscriptionConnectionRef, type SubscriptionObservation, type OperationOptions } from './types.js';
 import { transferOperations } from './transfer.js';
 import { recoveryOperations } from './recovery.js';
-export { RegistrationRecoveryMetadataSchema, SubscriptionRetirementReceiptSchema, SubscriptionRestoreReceiptSchema, restoreSubscriptionRegistrationMetadata } from './recovery.js';
-export type { RegistrationRecoveryMetadata, SubscriptionRetirementReceipt, SubscriptionRestoreReceipt } from './recovery.js';
+export { RegistrationRecoveryMetadataSchema, SubscriptionRetirementReceiptSchema, SubscriptionDecommissionReceiptSchema, SubscriptionRestoreReceiptSchema, restoreSubscriptionRegistrationMetadata } from './recovery.js';
+export type { RegistrationRecoveryMetadata, SubscriptionRetirementReceipt, SubscriptionDecommissionReceipt, SubscriptionRestoreReceipt } from './recovery.js';
 export { SubscriptionAuthError } from './types.js';
 export type { Selection, SubscriptionConnectionRef, SubscriptionObservation, OperationOptions } from './types.js';
 export { startSubscriptionLoopback } from './loopback.js';

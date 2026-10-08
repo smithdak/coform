@@ -15,7 +15,7 @@ import { inventoryFixture } from './inventory-fixture.js';
 import { encodeInventoryEnvironment, parseInventoryEnvironment } from './inventory-common.js';
 import { validateRecoveryInspection, writeComposeInventory } from './inventory.js';
 import { postgresAdapter } from './postgres.js';
-import { DisposalRequestSchema } from './disposal-plan.js';
+import { DisposalRequestSchema, prepareDisposal } from './disposal-plan.js';
 import { upgradeInspection } from '../release/upgrade-plan.js';
 
 async function fixture() {
@@ -108,7 +108,10 @@ test('excluded credential root is still inspected for live writers and activatio
   try {
     const generated = await writeComposeInventory(f.selection, 'generate', f.dependencies);
     const { inspection: _inspection, ...configuration } = generated.configuration; configuration.stoppedContainers = [];
-    assert.equal(DisposalRequestSchema.safeParse({ version: 1, configuration, directory: join(f.base, 'disposal'), sourceRevision: f.sourceRevision, retention: { reason: 'Synthetic retention review', custodian: 'fixture', reviewAfter: new Date(Date.now() + 86_400_000).toISOString(), holds: 'none-confirmed-by-operator', archiveDisposition: 'retain-until-separately-reviewed' }, maxDatabaseBytes: 1_000_000, maxDatabaseEntries: 1000, timeoutMs: 30_000 }).success, false);
+    const disposal = DisposalRequestSchema.parse({ version: 1, configuration, directory: join(f.base, 'disposal'), sourceRevision: f.sourceRevision, retention: { reason: 'Synthetic retention review', custodian: 'fixture', reviewAfter: new Date(Date.now() + 86_400_000).toISOString(), holds: 'none-confirmed-by-operator', archiveDisposition: 'retain-until-separately-reviewed' }, maxDatabaseBytes: 1_000_000, maxDatabaseEntries: 1000, timeoutMs: 30_000 });
+    // Accepting metadata-only configuration never bypasses the stopped-writer
+    // boundary or grants the separate destructive plan acceptance.
+    await assert.rejects(prepareDisposal(disposal, { password: 'synthetic-unused', quiesced: true, inspectProcesses: async roots => { assert.ok(roots.includes(f.directory)); throw new Error('fixture disposal process-boundary before database access'); } }), /fixture disposal process-boundary/);
     await assert.rejects(upgradeInspection(configuration, { deadline: Date.now() + 1000 }), /separately reviewed registration recovery/);
     const adapter = postgresAdapter({ configuration, password: 'synthetic-unused' }, { inspectProcesses: async roots => { assert.ok(roots.includes(f.directory)); throw new Error('fixture process-boundary reached before any database call'); } });
     await assert.rejects(adapter.checkQuiescence(configuration), /fixture process-boundary/);

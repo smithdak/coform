@@ -215,6 +215,10 @@ credential retirement, a tokenless target and fresh sign-in before activation.
 Its installed runner-only rehearsal includes a second clean archive; account and
 Responses transport are synthetic, and human acceptance is still pending.
 Engineering recovery and subscription upgrade need their own installed evidence;
-upgrade excludes optional host supervisors, and subscription decommission remains
-refused. Staging an archive never restores a usable subscription. Do not copy old
+upgrade excludes optional host supervisors. [Subscription decommission](retention-and-decommission.md)
+now consumes this complete descriptor through a reviewed implementation with
+[focused auth/PostgreSQL proof](../artifacts/subscription-decommission-verification.json);
+its full installed rehearsal remains pending. The credential root stays excluded
+from archives and removal targets, and its redacted decommission tombstone is
+permanently retained. Staging an archive never restores a usable subscription. Do not copy old
 rotating token files into a replacement or attempt an automatic refresh.
