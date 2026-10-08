@@ -94,11 +94,37 @@ it('onboards a fresh verified owner through signed OIDC and persists a real work
   expect(await json(first, 201)).toEqual(await json(replay, 201));
   const session = await json<{ actor: Actor; memberships: Membership[]; workspaces: { name: string }[] }>(await request('/api/session', 'GET', undefined, owner));
   expect(session.workspaces[0]?.name).toBe('Delivery'); expect(session.memberships[0]?.role).toBe('admin');
+  const scope = session.memberships[0]!.scope;
+  expect(await database.query("SELECT client_id,engagement_id FROM entities WHERE kind='installation' AND id='private-team'"))
+    .toEqual([{ client_id: scope.clientId, engagement_id: scope.engagementId }]);
+  expect(await listEntities(database, 'installation', scope.engagementId)).toEqual([await getEntity(database, 'installation', 'private-team')]);
   expect(await listEntities(database, 'engagement')).toHaveLength(1); expect(await listEntities(database, 'channel')).toHaveLength(5);
   expect(await listEntities(database, 'actor')).toHaveLength(1); expect(await listEntities(database, 'work')).toEqual([]);
   expect((await database.query<{ count: number }>('SELECT count(*)::int AS count FROM identities'))[0]?.count).toBe(1);
   expect((await database.query<{ token_hash: string }>('SELECT token_hash FROM sessions'))[0]?.token_hash).not.toContain(owner.split('=')[1]);
   expect((await request('/api/auth/session', 'POST', { token: 'anything-at-least-sixteen-characters' })).status).toBe(401);
+});
+
+it('an authenticated owner can replay onboarding to repair only empty legacy installation indexes without changing retained records', async () => {
+  const { owner, scope } = await boot();
+  await database.query("UPDATE entities SET client_id='',engagement_id='' WHERE kind='installation' AND id='private-team'");
+  const retained = await database.query("SELECT body,revision,created_at::text,updated_at::text FROM entities WHERE kind='installation' AND id='private-team'");
+  const events = await database.query('SELECT * FROM outbox ORDER BY sequence');
+  const input = { organizationName: 'Ignored replacement', workspaceName: 'Ignored replacement', clientName: 'Ignored replacement', engagementName: 'Ignored replacement' };
+  expect((await request('/api/onboarding', 'POST', input)).status).toBe(401);
+  expect(await database.query("SELECT client_id,engagement_id FROM entities WHERE kind='installation' AND id='private-team'"))
+    .toEqual([{ client_id: '', engagement_id: '' }]);
+  expect(await json(await request('/api/onboarding', 'POST', input, owner), 201)).toEqual({ scope });
+  expect(await database.query("SELECT client_id,engagement_id FROM entities WHERE kind='installation' AND id='private-team'"))
+    .toEqual([{ client_id: scope.clientId, engagement_id: scope.engagementId }]);
+  expect(await database.query("SELECT body,revision,created_at::text,updated_at::text FROM entities WHERE kind='installation' AND id='private-team'"))
+    .toEqual(retained);
+  expect(await database.query('SELECT * FROM outbox ORDER BY sequence')).toEqual(events);
+  expect(await listEntities(database, 'engagement')).toHaveLength(1);
+  // A different nonempty scope is corruption, not the known bootstrap defect.
+  await database.query("UPDATE entities SET client_id='unexpected-client' WHERE kind='installation' AND id='private-team'");
+  expect(await json(await request('/api/onboarding', 'POST', input, owner), 201)).toEqual({ scope });
+  expect((await database.query("SELECT client_id FROM entities WHERE kind='installation' AND id='private-team'"))[0]?.client_id).toBe('unexpected-client');
 });
 
 it.each([

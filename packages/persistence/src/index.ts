@@ -128,7 +128,7 @@ export async function putEntity<T extends {
   await sql.query(
     `INSERT INTO entities (kind,id,client_id,engagement_id,revision,body)
      VALUES ($1,$2,$3,$4,$5,$6::jsonb)
-     ${immutable ? '' : 'ON CONFLICT (kind,id) DO UPDATE SET revision = EXCLUDED.revision, body = EXCLUDED.body, updated_at = now()'}`,
+     ${immutable ? '' : 'ON CONFLICT (kind,id) DO UPDATE SET client_id = EXCLUDED.client_id, engagement_id = EXCLUDED.engagement_id, revision = EXCLUDED.revision, body = EXCLUDED.body, updated_at = now()'}`,
     [kind, value.id, value.scope?.clientId ?? '', value.scope?.engagementId ?? '', value.revision ?? 1, JSON.stringify(value)]);
 }
 

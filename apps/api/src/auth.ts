@@ -174,7 +174,16 @@ export function registerAuthentication(app: Hono<Environment>, deps: {
       const installation = await getEntity<Installation>(sql, 'installation', 'private-team');
       const actor = context.get('actor');
       if (!installation || installation.ownerId !== actor.id) throw new AuthenticationError(403, 'OWNER_REQUIRED', 'Only the initial installation owner can complete setup.');
-      if (installation.configuredAt) return { scope: installation.scope };
+      if (installation.configuredAt) {
+        // Older bootstrap upserts retained empty scope indexes. An explicit
+        // initial-owner replay may repair that exact defect without rewriting
+        // the record, timestamps, events, or another installation's authority.
+        if (installation.scope) await sql.query(
+          "UPDATE entities SET client_id=$1,engagement_id=$2 WHERE kind='installation' AND id='private-team' AND client_id='' AND engagement_id='' AND body=$3::jsonb",
+          [installation.scope.clientId, installation.scope.engagementId, JSON.stringify(installation)],
+        );
+        return { scope: installation.scope };
+      }
       const scope: Scope = { organizationId: `org-${randomUUID()}`, workspaceId: `workspace-${randomUUID()}`, clientId: `client-${randomUUID()}`, clientSpaceId: `space-${randomUUID()}`, engagementId: `eng-${randomUUID()}` };
       await putEntity(sql, 'organization', { id: scope.organizationId, name: input.organizationName }, true);
       await putEntity(sql, 'workspace', { id: scope.workspaceId, organizationId: scope.organizationId, name: input.workspaceName }, true);

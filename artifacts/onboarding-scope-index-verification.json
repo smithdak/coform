@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "kind": "onboarding-scope-index-regression",
+  "recordedAt": "2026-10-08T19:19:21.524830+00:00",
+  "passed": true,
+  "baseCommit": "6837fe13f2835e3523bf880474d17ec7692c2f95",
+  "defect": "Mutable entity upsert replaced the installation body but retained empty client and engagement indexes; strict recovery correctly refused the inconsistent snapshot.",
+  "checks": [
+    "Fresh signed-OIDC onboarding stores scope indexes atomically with its entity body and appears in scoped lookup",
+    "Authenticated original-owner replay repairs only both-empty historical indexes with the same body, revision, timestamps and events",
+    "Anonymous replay is refused and nonempty mismatched indexes remain untouched",
+    "Recovery snapshot validation is unchanged"
+  ],
+  "runs": [
+    {
+      "profile": "before",
+      "passed": 0,
+      "failed": 2,
+      "skipped": 24,
+      "durationSeconds": 1.58,
+      "command": "TEST_DATABASE_URL=<disposable-PostgreSQL> pnpm --filter @coform/api exec vitest run tests/auth.test.ts -t 'onboards a fresh verified owner|an authenticated owner can replay onboarding' --maxWorkers=1",
+      "rawLog": "/tmp/coform-onboarding-index-before.log",
+      "rawLogSha256": "a45ef0ec89e20f94d6e53d5d08d02f8fdc9a4c9f6088bdbdc1659f087e76db9b"
+    },
+    {
+      "profile": "postgres",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 4.52,
+      "command": "TEST_DATABASE_URL=<disposable-PostgreSQL> pnpm --filter @coform/api exec vitest run tests/auth.test.ts --maxWorkers=1",
+      "rawLog": "/tmp/coform-onboarding-index-postgres.log",
+      "rawLogSha256": "db815f20d794a834d9ab4c367d1f10f51236977fecdfac3d3963f05c93979c8a"
+    },
+    {
+      "profile": "pglite",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 2,
+      "durationSeconds": 3.64,
+      "command": "pnpm --filter @coform/api exec vitest run tests/auth.test.ts --maxWorkers=1",
+      "rawLog": "/tmp/coform-onboarding-index-pglite.log",
+      "rawLogSha256": "75855c3afa8ae121bed8e4c1859a3922aff0f044c33e45aa13a08ae089fe0b81"
+    },
+    {
+      "profile": "persistence",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 10,
+      "durationSeconds": 2.06,
+      "command": "pnpm --filter @coform/persistence test",
+      "rawLog": "/tmp/coform-onboarding-index-persistence.log",
+      "rawLogSha256": "0bc89dbf473cdda810612c48c84a3929252bd82ed21b6b8a4f8a2eab31654006"
+    },
+    {
+      "profile": "persistence-postgres",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 3.71,
+      "command": "TEST_DATABASE_URL=<disposable-PostgreSQL> pnpm --filter @coform/persistence test",
+      "rawLog": "/tmp/coform-onboarding-index-persistence-postgres.log",
+      "rawLogSha256": "12b54150759e402f1a31a27891f1dc2b5411712e0d5dd30b44404679c591a910"
+    }
+  ],
+  "independentReview": "installation_recovery accepted persistence contract, original-owner authorization and exact historical repair boundary",
+  "sourceEvidence": {
+    "timing": "Selected post-verification file hashes; no full dependency-closure claim",
+    "files": [
+      {
+        "path": "packages/persistence/src/index.ts",
+        "sha256": "ae8257c0bcc673c7ed1805d7561d051c11e50d5bc14cb94cfef92744a6c4b461"
+      },
+      {
+        "path": "apps/api/src/auth.ts",
+        "sha256": "409f4f9c5335887cc448839bb5eed8733835ffcd4504f34767023bb0e27d3b18"
+      },
+      {
+        "path": "apps/api/tests/auth.test.ts",
+        "sha256": "21cae3e9ed61c0d3ae87a97e305167f5b2d42d5ef8f2495f2b1802fecdc4891c"
+      }
+    ]
+  },
+  "limitations": [
+    "Signed synthetic OIDC transport; no live identity provider or customer account",
+    "Only the known both-empty legacy defect is repaired; other corrupt state remains refused"
+  ],
+  "typecheck": {
+    "command": "pnpm --filter @coform/api --filter @coform/persistence typecheck",
+    "passed": true,
+    "logSha256": "1f9af0b37a0394a8200f61617918299da9682a74260752fc683904a5ff1a38e1"
+  }
+}

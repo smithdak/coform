@@ -91,6 +91,18 @@ The same screen lists the repositories and coding runtimes configured for this e
 
 ## Verification and recovery
 
+Fresh onboarding stores the installation's client and engagement indexes with its
+scoped record. An earlier pre-release version left both indexes empty, which the
+strict recovery snapshot correctly rejects. After updating to the corrected
+release, the original installation owner can repair this specific condition by
+repeating the authenticated `POST /api/onboarding` request with the four setup
+names. It returns the original scope and ignores replacement names; it preserves
+the installation record, timestamps, events and memberships. This repair requires
+the original owner's current session and applies only when both indexes are
+empty. A nonempty mismatch still requires investigation; recovery validation is
+not relaxed. [Regression evidence](../artifacts/onboarding-scope-index-verification.json)
+records the failing checks before the fix and the passing database suites.
+
 Run the same integration suite against disposable PostgreSQL. The setup launch rehearsal additionally requires permission to create and drop its uniquely named temporary database:
 
 ```sh
