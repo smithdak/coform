@@ -36,6 +36,41 @@
   },
   "limitations": [
     "Synthetic service/identity protocol; actual Docker/Git/provider evidence remains separate.",
-    "CI replacement with this change is pending. No product performance improvement or new latency guarantee is claimed."
-  ]
+    "Replacement integration passes, including the complete delivery-effects step. Overall CI remains failed on a separate browser race. No product performance improvement or new latency guarantee is claimed."
+  ],
+  "subsequentCi": {
+    "url": "https://github.com/smithdak/coform/actions/runs/37836791659",
+    "commit": "98db2288cc50e4b45ea696625e7f87be8fc10596",
+    "overallConclusion": "failure",
+    "raw": "/tmp/coform-ci-98db228-completed.json",
+    "sha256": "5b54474c05d1d3382d25ac51a5a9f9986f16bb5fcdafe2053b1f5f2099506ce0",
+    "jobs": {
+      "check": {
+        "conclusion": "success",
+        "seconds": 901
+      },
+      "packaging": {
+        "conclusion": "success",
+        "seconds": 211
+      },
+      "integration": {
+        "conclusion": "success",
+        "seconds": 534
+      },
+      "recovery": {
+        "conclusion": "success",
+        "seconds": 795
+      },
+      "browser": {
+        "conclusion": "failure",
+        "seconds": 444
+      }
+    },
+    "browserFailure": "Critical browser suite passes; one mobile channel review click lost during background refresh. Separate causal regression/fix recorded in channel-access-review-race-verification.json.",
+    "formerlyCancelledDeliveryEffects": {
+      "conclusion": "success",
+      "startedAt": "2026-10-08T20:13:10Z",
+      "completedAt": "2026-10-08T20:14:00Z"
+    }
+  }
 }

@@ -97,7 +97,26 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
       const beforeRace = (await (await context.request.get(`/api/engagements/${engagementId}/channels`)).json()).channels.find((channel: { id: string }) => channel.id === design.id);
       expect((await context.request.patch(`/api/channels/${design.id}`, { headers: headers(), data: { expectedRevision: beforeRace.revision, description: 'Another administrator reviewed this channel.' } })).status()).toBe(200);
       await dialog.getByRole('button', { name: 'Save channel access', exact: true }).click();
-      await dialog.getByRole('button', { name: 'Review current channel access', exact: true }).click();
+      const review = dialog.getByRole('button', { name: 'Review current channel access', exact: true });
+      await expect(review).toBeEnabled(); await review.scrollIntoViewIfNeeded();
+      // A live refresh may begin between pointerdown and pointerup. It must not
+      // disable the explicit review control and silently consume this click.
+      let releaseRefresh!: () => void, sawRefresh!: () => void;
+      const refreshHeld = new Promise<void>(resolve => { releaseRefresh = resolve; });
+      const refreshStarted = new Promise<void>(resolve => { sawRefresh = resolve; });
+      await page.route(`**/api/engagements/${engagementId}/channels`, async route => {
+        const response = await route.fetch(); sawRefresh(); await refreshHeld; await route.fulfill({ response });
+      });
+      const box = await review.boundingBox(); expect(box).not.toBeNull();
+      await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2); await page.mouse.down();
+      try {
+        const revision = (await (await context.request.get(`/api/engagements/${engagementId}/channels`)).json()).channels.find((channel: { id: string }) => channel.id === design.id).revision;
+        expect((await context.request.patch(`/api/channels/${design.id}`, { headers: headers(), data: { expectedRevision: revision, description: 'Live channel refresh during an explicit review click.' } })).status()).toBe(200);
+        await refreshStarted;
+        await page.mouse.up();
+      } finally { releaseRefresh(); }
+      await expect(dialog.getByText('Current access loaded. Review the selected members before saving.', { exact: true })).toBeVisible();
+      await page.unroute(`**/api/engagements/${engagementId}/channels`);
       await expect(person).not.toBeChecked(); await person.check();
       await dialog.getByRole('button', { name: 'Save channel access', exact: true }).click();
       await expect(dialog.getByText('Channel access updated.', { exact: true })).toBeVisible();

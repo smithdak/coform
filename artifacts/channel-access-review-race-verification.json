@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "kind": "channel-access-explicit-review-race-verification",
+  "status": "passed",
+  "source": "agent-authored causal regression and actual browser verification; not human acceptance",
+  "ciFailure": {
+    "runId": 37836791659,
+    "jobId": 113515747176,
+    "artifactId": 11575808809,
+    "revision": "98db228",
+    "failure": "mobile Review current channel access click left Morgan selected and stale revision error visible",
+    "traceObservation": "Original click began at16650.187ms, background channel GET started16651.049ms before click completed16658.498ms. GET returned current revision 4 with Morgan absent; review action did not update the draft.",
+    "log": {
+      "path": "/tmp/coform-ci-98db228-browser.log",
+      "sha256": "0bcc22737948ca9cbb457e1ed89551849da65f03bb07008405d78b0762cfa941"
+    }
+  },
+  "cause": "Disabling the explicit review button with unrelated query.isFetching can disable it between pointerdown and pointerup, suppressing the native click. Background data refreshed correctly while the saved form remained stale.",
+  "correction": "Use explicit review pending state for the review control and form/save lock, start a fresh query after the known conflict, and retain a visible retry/error path if review fails. Existing command intent and server revision checks stay intact.",
+  "controlledRegression": "Hold the pointer down on Review, commit a second administrator channel change through the actual API, hold its SSE-triggered GET, release the pointer, then release the GET. The original code loses the click on both viewports; the corrected code loads current members and completes the subsequent save and revocation journey.",
+  "commands": {
+    "build": "rtk proxy pnpm --filter @coform/web build",
+    "browser": "rtk proxy env COFORM_ONBOARDING_FIXTURE_PORT=3121 COFORM_ONBOARDING_TEST_DATABASE_URL=<explicit-disposable-postgres-url> COFORM_CHROMIUM_PATH=/tmp/coform-playwright-browsers/chromium-1243/chrome-linux64/chrome PLAYWRIGHT_JSON_OUTPUT_NAME=<raw-report> pnpm exec playwright test --config playwright.onboarding.config.ts e2e/channel-access.spec.ts --reporter=list,json --output=<isolated-output>"
+  },
+  "before": {
+    "stats": {
+      "startTime": "2026-10-08T20:18:22.106Z",
+      "duration": 44197.748,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 2,
+      "flaky": 0
+    },
+    "raw": {
+      "path": "/tmp/coform-channel-access-review-before.json",
+      "sha256": "03f48c77bc135d561e7b5c63f0be85e264137c4bc5ef40415d01524457d9f95b"
+    },
+    "sourceManifest": {
+      "path": "/tmp/coform-channel-access-review-before-sources.json",
+      "sha256": "19f35ca44cd1797b8910d29e5a18892562bace5b0c8fd257580dba85f721bb2d"
+    }
+  },
+  "after": {
+    "stats": {
+      "startTime": "2026-10-08T20:20:18.168Z",
+      "duration": 17012.947,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "raw": {
+      "path": "/tmp/coform-channel-access-review-after.json",
+      "sha256": "6eac5fd37cb520e36bc09a27366873308c067dfbbd3242b4f620d26af98c56ed"
+    },
+    "sourceManifest": {
+      "path": "/tmp/coform-channel-access-review-after-sources.json",
+      "sha256": "7b9e27d136e0c2132fd682ad5dd81249814640a59289071301bb065e690319d5"
+    },
+    "selectedSources": [
+      {
+        "path": "apps/web/src/ChannelManager.tsx",
+        "sha256": "1878715e328744ad62bec5594cbee57b36b29070061fbadabd63718cba8be0cf"
+      },
+      {
+        "path": "e2e/channel-access.spec.ts",
+        "sha256": "0ff304d4ce2bbbc7e4b360c94d491d5d3deb69021b8cfcb7e4e1e38578189ce3"
+      },
+      {
+        "path": "apps/web/src/workspace-command.ts",
+        "sha256": "1c343bd185ff5d39b2c8a9ba32f36f0d3b511f0609aa54fee963be6318b53cfb"
+      },
+      {
+        "path": "apps/web/src/workspace-updates.ts",
+        "sha256": "6469508b286d957abce56c1914a7a9735bd4282a95911b3b59cf3665d82c53de"
+      },
+      {
+        "path": "scripts/onboarding-fixture.ts",
+        "sha256": "a75c799070028dfbea55c8b41d948eb439f98cdc6389d78f987dcec09064d121"
+      },
+      {
+        "path": "playwright.onboarding.config.ts",
+        "sha256": "b96f8ccf76bb82beafd4e39fd7a50ceaea67528a87f2ff4c84c8a5bfe26ef2dc"
+      }
+    ],
+    "sourceHashesUnchangedThroughRun": true,
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 1000
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "database": "actual PostgreSQL with a unique fixture schema",
+    "identity": "signed synthetic OIDC",
+    "providerCalls": 0,
+    "checks": [
+      "lost committed response exact retry",
+      "existing people and agents add/remove",
+      "background refresh during pointer click",
+      "exact current membership after conflict",
+      "second administrator revocation hides retained draft",
+      "remount privacy and later restored access",
+      "scoped axe WCAG2A/AA, 2.1AA and 2.2AA",
+      "mobile reflow",
+      "zero page errors"
+    ]
+  },
+  "screenshots": [
+    {
+      "path": "artifacts/screenshots/channel-access-desktop.png",
+      "sha256": "542a22cc5f222e030a6e33ddcb521d58760c357e6786c83bc7ba1d5230f146b9"
+    },
+    {
+      "path": "artifacts/screenshots/channel-access-mobile.png",
+      "sha256": "127d6c9117db1c5a1b758359fc7a948e5d57e166c963848359f7da9ed534fbb0"
+    }
+  ],
+  "limits": [
+    "The deterministic interleaving is test controlled; all channel/OIDC/PostgreSQL commands remain real product paths.",
+    "No timeout/retry increase, live accounts, provider calls or unrelated installed resources.",
+    "Screenshots/axe cover the channel access form during the full journey; no independent human usability acceptance."
+  ],
+  "beforeAfterSourceDifferences": [
+    "apps/web/src/ChannelManager.tsx"
+  ],
+  "controlledTestUnchangedBetweenRuns": true
+}

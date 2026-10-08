@@ -24,6 +24,7 @@ function ChannelManagerContent({ engagementId, actorId, onClose, onChanged, onOp
   const [search, setSearch] = useState('');
   const [memberSearch, setMemberSearch] = useState('');
   const [validation, setValidation] = useState('');
+  const [reviewingAccess, setReviewingAccess] = useState(false);
   const recoveryKey = { actorId, engagementId, form: 'channel-management' };
   const [command] = useState(() => creationRecovery(recoveryKey, () => workspaceCommand<Draft, { channel: Channel }>(null)));
   const state = useSyncExternalStore(command.subscribe, command.read, command.read);
@@ -65,14 +66,17 @@ function ChannelManagerContent({ engagementId, actorId, onClose, onChanged, onOp
     edit({ mode, channel, name: channel?.name ?? '', description: channel?.description ?? '', visibility: channel?.visibility ?? 'internal', memberIds: channel?.memberIds.filter(id => mode !== 'access' || eligible.has(id)) ?? [actorId] });
   }
   function back() {
-    if (state.pending || state.intent) return;
+    if (state.pending || state.intent || reviewingAccess) return;
     command.clear(null); releaseCreationRecovery(recoveryKey, command); setValidation('');
   }
   async function reviewCurrentAccess() {
-    if (state.pending || state.intent || !draft?.channel || draft.mode !== 'access') return;
+    if (state.pending || state.intent || reviewingAccess || !draft?.channel || draft.mode !== 'access') return;
     const selectedId = draft.channel.id;
+    setReviewingAccess(true); setValidation('');
     try {
-      const result = await refetch({ cancelRefetch: false, throwOnError: true });
+      // A background refresh must not disable this action during its pointer
+      // sequence. Once requested, start a fresh read after the known conflict.
+      const result = await refetch({ cancelRefetch: true, throwOnError: true });
       if (!mounted.current || command.read().draft?.channel?.id !== selectedId) return;
       const current = result.data?.channels.find(channel => channel.id === selectedId);
       if (!current || !result.data?.canManage) return;
@@ -80,11 +84,12 @@ function ChannelManagerContent({ engagementId, actorId, onClose, onChanged, onOp
       edit({ mode: 'access', channel: current, name: current.name, description: current.description, visibility: current.visibility, memberIds: current.memberIds.filter(id => eligible.has(id)) });
       setNotice('Current access loaded. Review the selected members before saving.');
       formRef.current?.querySelector<HTMLElement>('h3[tabindex]')?.focus();
-    } catch { /* The fresh query displays its authorization or network error. */ }
+    } catch (cause) { if (mounted.current) setValidation(`Current access could not be loaded. ${errorMessage(cause)}`); }
+    finally { if (mounted.current) setReviewingAccess(false); }
   }
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (!draft || !draftAvailable || !data?.canManage || state.pending) return;
+    if (!draft || !draftAvailable || !data?.canManage || state.pending || reviewingAccess) return;
     const path = draft.mode === 'create' ? `/api/engagements/${engagementId}/channels` : `/api/channels/${draft.channel?.id}${draft.mode === 'access' ? '/members' : ''}`;
     const parsed = draft.mode === 'create' ? CreateChannelSchema.safeParse({ name: draft.name, description: draft.description, visibility: draft.visibility, memberIds: draft.memberIds })
       : draft.mode === 'access' ? UpdateChannelMembersSchema.safeParse({ expectedRevision: draft.channel?.revision, memberIds: draft.memberIds })
@@ -106,7 +111,7 @@ function ChannelManagerContent({ engagementId, actorId, onClose, onChanged, onOp
       if (draft.mode !== 'edit' && draft.mode !== 'access') { setArchived(draft.mode === 'archive'); setSearch(''); }
     }
   }
-  const locked = state.pending || Boolean(state.intent);
+  const locked = state.pending || Boolean(state.intent) || reviewingAccess;
   const options = draft?.visibility === 'client' ? data?.clientMembers : data?.members;
   const memberSearchTerm = memberSearch.trim().toLocaleLowerCase();
   const visibleMembers = options?.filter((member) => !memberSearchTerm || `${member.name} ${member.kind === 'agent' ? 'Agent' : member.role}`.toLocaleLowerCase().includes(memberSearchTerm));
@@ -138,10 +143,10 @@ function ChannelManagerContent({ engagementId, actorId, onClose, onChanged, onOp
       </>}
       {state.intent ? <div className="channel-manager-recovery" role="status"><strong>{state.pending ? 'Saving this exact change…' : state.intent.saved ? 'The channel change is saved.' : 'This change is not yet confirmed.'}</strong><p>{state.intent.saved ? 'Refresh the channel list to continue. The saved command will not be sent again.' : 'You can close this panel and return to the same request. Its details stay fixed while the result is being checked.'}</p></div> : null}
       {state.error ? <ErrorNotice message={state.error} /> : null}
-      {state.error && draft.mode === 'access' && !state.intent ? <button type="button" className="button secondary" disabled={query.isFetching} onClick={() => { void reviewCurrentAccess(); }}>Review current channel access</button> : null}
+      {state.error && draft.mode === 'access' && !state.intent ? <button type="button" className="button secondary" disabled={reviewingAccess} onClick={() => { void reviewCurrentAccess(); }}>{reviewingAccess ? 'Checking current channel access…' : 'Review current channel access'}</button> : null}
       {notice ? <p role="status" className="channel-management-help">{notice}</p> : null}
       {validation ? <ErrorNotice message={validation} /> : null}
-      <div className="form-actions"><button type="button" className="button secondary" onClick={onClose}>Close</button><button type="submit" className="button primary" disabled={state.pending || (!state.intent && (draft.mode === 'create' || draft.mode === 'edit') && !draft.name.trim())}>{state.pending ? 'Saving…' : state.intent?.saved ? 'Refresh channels' : state.intent?.uncertain ? 'Retry same change' : label}</button></div>
+      <div className="form-actions"><button type="button" className="button secondary" onClick={onClose}>Close</button><button type="submit" className="button primary" disabled={state.pending || reviewingAccess || (!state.intent && (draft.mode === 'create' || draft.mode === 'edit') && !draft.name.trim())}>{state.pending ? 'Saving…' : state.intent?.saved ? 'Refresh channels' : state.intent?.uncertain ? 'Retry same change' : label}</button></div>
     </form> : <>
       {!data.canManage ? <p className="channel-management-help">An engagement admin can create channels, manage access, rename, archive, or restore them.</p> : null}
       <div className="channel-manager-toolbar"><label className="channel-manager-search"><Search size={16} aria-hidden="true" /><input ref={searchRef} type="search" aria-label="Search channels" placeholder="Search channels" value={search} onChange={(event) => setSearch(event.target.value)} /></label>{data.canManage ? <button ref={newButton} type="button" className="button secondary small" onClick={() => open('create')}><Plus size={14} />Create channel</button> : null}</div>

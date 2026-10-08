@@ -781,7 +781,18 @@
           "evidence": [
             "artifacts/integration-rework-focus-verification.json"
           ],
-          "limits": "Mocked delivery presentation browser profile; actual integration and independent release acceptance remain separate. Integrated replacement CI pending."
+          "limits": "Mocked delivery presentation browser profile; actual integration and independent release acceptance remain separate. Integrated critical browser CI passes at98db228; a separate onboarding channel-review race keeps that overall run failed."
+        },
+        {
+          "id": "M6.10",
+          "title": "Preserve explicit channel access review during background refresh",
+          "status": "completed",
+          "owner": "onboarding_verification",
+          "progress": "The exact pointerdown/background-refresh regression fails desktop and mobile before the fix and passes both afterward on actual PostgreSQL and signed synthetic OIDC. Explicit review owns its pending state, reads fresh membership after conflict, and locks form changes until complete. Existing exact retry, revocation, accessibility and reflow assertions pass; web types/build pass.",
+          "evidence": [
+            "artifacts/channel-access-review-race-verification.json"
+          ],
+          "limits": "Synthetic identities and controlled event ordering, zero provider calls. Full replacement CI and independent human acceptance remain separate."
         }
       ]
     },
