@@ -158,12 +158,22 @@ test('complete supported Docker policy rejects extra capabilities, mounts, envir
   }
   assert.throws(() => assertTemporalContainerPolicy({ ...actual, HostConfig: { ...actual.HostConfig, FuturePrivilege: true } }, input), /complete/);
   assert.throws(() => assertTemporalContainerPolicy({ ...actual, Config: { ...actual.Config, Env: [...actual.Config.Env, 'EVIL=1'] } }, input), /complete/);
-  assert.throws(() => assertTemporalContainerPolicy({ ...actual, Config: { ...actual.Config, OnBuild: null } }, input), /Config\.OnBuild/);
+  const docker28 = { ...actual, Config: { ...actual.Config, OnBuild: null }, HostConfig: { ...actual.HostConfig, OomKillDisable: null, MaskedPaths: ['/proc/asound', '/proc/acpi', '/proc/interrupts', '/proc/kcore', '/proc/keys', '/proc/latency_stats', '/proc/timer_list', '/proc/timer_stats', '/proc/sched_debug', '/proc/scsi', '/sys/firmware', '/sys/devices/virtual/powercap'] } };
+  const modernObservation = assertTemporalContainerPolicy(actual, input), legacyObservation = assertTemporalContainerPolicy(docker28, input);
+  assert.notEqual(modernObservation.authorityDigest, legacyObservation.authorityDigest, 'accepted stock representations retain their distinct raw authority');
+  assert.notEqual(assertTemporalContainerPolicy({ ...actual, Config: docker28.Config }, input).authorityDigest, modernObservation.authorityDigest, 'OnBuild null remains distinct from omitted metadata');
+  assert.notEqual(assertTemporalContainerPolicy({ ...actual, HostConfig: { ...actual.HostConfig, OomKillDisable: null } }, input).authorityDigest, modernObservation.authorityDigest, 'unspecified OOM policy remains distinct from explicit false');
+  assert.notEqual(assertTemporalContainerPolicy({ ...actual, HostConfig: { ...actual.HostConfig, MaskedPaths: [...actual.HostConfig.MaskedPaths].reverse() } }, input).authorityDigest, modernObservation.authorityDigest, 'even order-only changes remain bound by the retained raw authority');
+  for (const paths of [docker28.HostConfig.MaskedPaths.slice(1), [...docker28.HostConfig.MaskedPaths, '/private/additional-mask'], [...docker28.HostConfig.MaskedPaths.slice(1), docker28.HostConfig.MaskedPaths[1]], [...docker28.HostConfig.MaskedPaths.slice(1), null]]) {
+    assert.throws(() => assertTemporalContainerPolicy({ ...docker28, HostConfig: { ...docker28.HostConfig, MaskedPaths: paths } }, input), /HostConfig\.MaskedPaths/);
+  }
+  assert.throws(() => assertTemporalContainerPolicy({ ...docker28, HostConfig: { ...docker28.HostConfig, OomKillDisable: true } }, input), /HostConfig\.OomKillDisable/);
+  for (const OnBuild of [[], ['RUN unapproved'], false]) assert.throws(() => assertTemporalContainerPolicy({ ...docker28, Config: { ...docker28.Config, OnBuild } }, input), /Config\.OnBuild/);
   assert.throws(() => assertTemporalContainerPolicy({ ...actual, HostConfig: { ...actual.HostConfig, Init: false } }, input), /HostConfig\.Init/);
   const privateValue = 'private-example-do-not-disclose';
   assert.throws(() => assertTemporalContainerPolicy({ ...actual,
     Config: { ...actual.Config, Env: [...actual.Config.Env, `TOKEN=${privateValue}`], [privateValue]: true },
-    HostConfig: { ...actual.HostConfig, OomKillDisable: null, Mounts: [{ Source: `/private/${privateValue}` }] },
+    HostConfig: { ...actual.HostConfig, OomKillDisable: true, Mounts: [{ Source: `/private/${privateValue}` }] },
   }, input), error => {
     assert.ok(error instanceof Error);
     assert.match(error.message, /Config\.Env/);

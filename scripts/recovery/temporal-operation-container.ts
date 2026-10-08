@@ -19,6 +19,12 @@ export const temporalDocker = (args: string[], limits: Limits) => command('docke
 
 const masked = ['/proc/acpi', '/proc/asound', '/proc/interrupts', '/proc/kcore', '/proc/keys', '/proc/latency_stats', '/proc/sched_debug', '/proc/scsi', '/proc/timer_list', '/proc/timer_stats', '/sys/devices/virtual/powercap', '/sys/firmware'];
 const readonly = ['/proc/bus', '/proc/fs', '/proc/irq', '/proc/sys', '/proc/sysrq-trigger'];
+function supportedMaskedPaths(value: unknown): value is string[] {
+  // Docker 28 lists this same stock set in a different order:
+  // https://github.com/moby/moby/blob/v28.0.4/oci/defaults.go#L190-L204
+  // Missing, duplicate, additional, or non-string entries remain unsupported.
+  return Array.isArray(value) && value.length === masked.length && new Set(value).size === masked.length && value.every(path => typeof path === 'string' && masked.includes(path));
+}
 /** Enumerate the complete supported Docker policy. Unknown keys fail closed;
  * an operator cannot bless additional mounts, capabilities, namespaces or devices
  * merely by recording whatever happens to be installed. */
@@ -54,7 +60,15 @@ export function assertTemporalContainerPolicy(raw: unknown, input: { binding: Re
   const actual = inspectSchema.parse(raw), { binding } = input, host = actual.HostConfig;
   const cgroupns = host['CgroupnsMode'];
   if (!['host', 'private'].includes(String(cgroupns)) || host['Dns'] !== null && digest(host['Dns']) !== digest([]) || host['Ulimits'] !== null && digest(host['Ulimits']) !== digest([])) throw new Error('Temporal container uses an unsupported Docker host policy');
-  const expectedHost = expectedTemporalHostConfig(binding, cgroupns as 'host' | 'private', host['Dns'] as null | [], host['Ulimits'] as null | []);
+  const expectedHost = {
+    ...expectedTemporalHostConfig(binding, cgroupns as 'host' | 'private', host['Dns'] as null | [], host['Ulimits'] as null | []),
+    // Docker 28 uses a nullable *bool; unspecified and false both leave the
+    // kernel OOM killer enabled. True and every other representation fail.
+    // https://github.com/moby/moby/blob/v28.0.4/daemon/daemon_unix.go#L349-L352
+    // https://github.com/moby/moby/blob/v28.0.4/daemon/daemon_unix.go#L439-L445
+    OomKillDisable: host['OomKillDisable'] === null ? null : false,
+    MaskedPaths: supportedMaskedPaths(host['MaskedPaths']) ? host['MaskedPaths'] : masked,
+  };
   const image = z.object({ Env: z.array(z.string()), Entrypoint: z.array(z.string()), WorkingDir: z.string(), Labels: z.record(z.string(), z.string()) }).parse(input.imageConfig);
   const expectedConfig = {
     Hostname: input.containerId.slice(0, 12), Domainname: '', User: `${input.uid}:${input.gid}`, AttachStdin: false, AttachStdout: true, AttachStderr: true,
@@ -63,10 +77,14 @@ export function assertTemporalContainerPolicy(raw: unknown, input: { binding: Re
     Cmd: ['--disable-config-file', '--disable-config-env', 'server', 'start-dev', '--ip', '0.0.0.0', '--db-filename', '/recovery/temporal.db', '--headless'],
     Image: RECOVERY_TEMPORAL_IMAGE, Volumes: null, WorkingDir: image.WorkingDir, Entrypoint: image.Entrypoint,
     Labels: { ...image.Labels, 'coform.recovery.plan': binding.planDigest, 'coform.recovery.operation': binding.operationId, 'coform.recovery.generation': binding.generationId },
+    // Docker 28 emits this unused build metadata as null; newer versions omit
+    // it. No build instructions (including an empty array) are adopted here.
+    // https://github.com/moby/moby/blob/v28.0.4/api/types/container/config.go#L62
+    ...(actual.Config['OnBuild'] === null ? { OnBuild: null } : {}),
   };
   const networks = Object.entries(actual.NetworkSettings.Networks);
-  // These optional/legacy Docker schema keys are named only to explain a
-  // refusal. Their presence still fails the complete policy comparison.
+  // Optional/legacy keys absent from the expected shape are named only to
+  // explain a refusal; this diagnostic list grants no additional allowance.
   const differences = [
     ...policyDifferences('Config', actual.Config, expectedConfig, ['Healthcheck', 'ArgsEscaped', 'NetworkDisabled', 'MacAddress', 'OnBuild', 'StopSignal', 'StopTimeout', 'Shell']),
     ...policyDifferences('HostConfig', host, expectedHost, ['Annotations', 'KernelMemory', 'KernelMemoryTCP', 'StorageOpt', 'Tmpfs', 'Sysctls', 'Init']),
