@@ -53,6 +53,9 @@ jobs:
         env:
           COFORM_PROVIDER_SETUP_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
           COFORM_SUBSCRIPTION_SETUP_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
+      - run: pnpm test:subscription-engagement
+        env:
+          COFORM_SUBSCRIPTION_ENGAGEMENT_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
       - run: pnpm test:document-provider-setup
         env:
           COFORM_DOCUMENT_PROVIDER_SETUP_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import type { Actor, Channel, EngineeringConfiguration, Membership, Scope } from '../../packages/contracts/src/index.js';
 import type { DeliveryConfiguration } from '../../packages/delivery/src/index.js';
-import { createApp } from '../../apps/api/src/app.js';
+import { createApp, type AppOptions } from '../../apps/api/src/app.js';
 import type { OidcFetch } from '../../apps/api/src/auth.js';
 import { listEntities, type Database } from '../../packages/persistence/src/index.js';
 
@@ -37,7 +37,8 @@ export async function freshDeliveryTeam(database: Database) {
   assert.notEqual(scope.engagementId, 'eng-northstar'); assert.notEqual(session.actor.id, 'human-alex'); assert.equal((await listEntities(database, 'actor')).length, 2);
   return { origin, scope, cookie, owner: session.actor, agent,
     transport: async (url: string, init: RequestInit) => { const target = new URL(url); assert.equal(target.origin, origin); assert.equal(init.method, 'GET'); assert.equal(init.redirect, 'error'); return app.request(target.pathname, init); },
-    configure: async (engineering: EngineeringConfiguration, delivery?: DeliveryConfiguration, deliveryServiceToken?: string) => { app = await createApp({ ...options, engineering, ...(delivery ? { delivery } : {}), ...(deliveryServiceToken ? { deliveryServiceToken } : {}) }); },
+    configure: async (engineering: EngineeringConfiguration, delivery?: DeliveryConfiguration, deliveryServiceToken?: string, runtime: Pick<AppOptions, 'engineeringServiceToken' | 'subscriptionObserver' | 'executionLimits'> = {}) => { app = await createApp({ ...options, engineering, ...(delivery ? { delivery } : {}), ...(deliveryServiceToken ? { deliveryServiceToken } : {}), ...runtime }); },
     request: (path: string, init?: RequestInit) => app.request(path, init),
+    fetch: (request: Request) => app.fetch(request),
   };
 }
