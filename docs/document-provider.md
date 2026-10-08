@@ -203,3 +203,36 @@ report SHA-256 is
 `9e57ddf5ea983884efc172a21c627f92934fa582d7c7be77687c9b304b63533b`.
 Separate focused regressions passed: 45 document/shared/delegation API tests on
 PostgreSQL, 52 runner tests, and 37 recovery archive/inventory/compiler tests.
+
+## Rehearse installation with a verified image
+
+The optional installation fixture requires Linux UID/GID 1000, local Docker,
+the cached pinned PostgreSQL/Temporal images, and a previously verified private
+release package. Run it from the exact checked-out tooling revision with frozen
+dependencies. The fixture compares every core runtime source path and byte with
+the image manifest before creating a disposable installation:
+
+```sh
+COFORM_TEST_DOCUMENT_PROVIDER_INSTALLATION=1 \
+COFORM_DOCUMENT_PROVIDER_INSTALLATION_PACKAGE=/absolute/path/to/verified-release \
+  node --import tsx --test scripts/verification/document-provider-installation.test.ts
+```
+
+This creates a UUID Compose project with private bind stores and the supported bridge
+network, generates a fresh team and scoped agent, and exercises the actual
+container API, effective Docker inventory, setup plan/publication, generated
+overlay installation, readiness and refreshed inventory. The key is synthetic
+and reaches only the runner. This bridge does not isolate outbound network
+traffic. The monetary allowance remains zero; no work,
+participation policy, reservation or provider invocation is created. Exact
+container identities are retained before startup and after API/runner
+recreation; cleanup refuses unknown or replaced resources.
+
+Signed synthetic OIDC onboarding runs in-process against the fixture's installed
+PostgreSQL. Subsequent authenticated configuration requests reach the actual
+immutable API image over loopback HTTP. This does not prove the container's real
+issuer/TLS handshake, a live provider account, HTTPS operation, worker execution,
+or independent human acceptance. The fixture remains disabled without its
+explicit opt-in; an enabled failure retains private coded diagnostics and fails
+if resource cleanup cannot be confirmed. Installation evidence is pending its
+first complete recorded run.

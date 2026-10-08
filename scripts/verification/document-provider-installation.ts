@@ -25,7 +25,7 @@ import { removeRecordedFixtureContainer } from './owned-container-cleanup.js';
 const execute = promisify(execFile);
 const temporalImage = 'temporalio/temporal:1.6.1@sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0';
 const sha = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
-type Container = { Id: string; Name: string; Image: string; Config: { Env: string[]; Labels: Record<string, string> }; State: { Running: boolean }; NetworkSettings: { Ports: Record<string, { HostIp: string; HostPort: string }[] | null> } };
+type Container = { Id: string; Name: string; Image: string; Config: { Env: string[]; Labels: Record<string, string> }; State: { Running: boolean; Status: string; ExitCode: number }; NetworkSettings: { Ports: Record<string, { HostIp: string; HostPort: string }[] | null> } };
 const environment = (value: Container) => Object.fromEntries(value.Config.Env.map(entry => { const index = entry.indexOf('='); assert.ok(index > 0); return [entry.slice(0, index), entry.slice(index + 1)]; }));
 
 export async function documentInstallationSourceFingerprint() {
@@ -108,7 +108,7 @@ export async function rehearseDocumentProviderInstallation(input: { packageDirec
       assert.equal(value!.Name, name); assert.equal(value!.Labels['com.docker.compose.project'], project); volumes.push({ name, digest: sha(JSON.stringify(value)) });
     }
     const [network] = JSON.parse(await docker(['network', 'inspect', project + '_default'])) as { Id: string; Name: string; Internal: boolean; Labels: Record<string, string> }[];
-    assert.equal(network!.Name, project + '_default'); assert.equal(network!.Internal, true); assert.equal(network!.Labels['com.docker.compose.project'], project);
+    assert.equal(network!.Name, project + '_default'); assert.equal(network!.Internal, false); assert.equal(network!.Labels['com.docker.compose.project'], project);
     networkIdentity = { id: network!.Id, name: network!.Name };
     await writeFile(join(base, 'infrastructure-identities.json'), JSON.stringify({ volumes, network: networkIdentity }), { mode: 0o600 });
   }
@@ -145,7 +145,7 @@ export async function rehearseDocumentProviderInstallation(input: { packageDirec
     await setupTeam({ repositoryRoot: installation, configurationFile: oidcFile, controlDirectory: join(base, 'control'), dataDirectory: join(base, 'stores') });
     const storage = TeamStorageManifestSchema.parse(JSON.parse(await readFile(join(installation, TEAM_STORAGE_MANIFEST), 'utf8')));
     await writeFile(composeFile, await readFile('deploy/compose.yaml'), { mode: 0o600 });
-    await writeFile(fixtureFile, `services:\n  postgres:\n    ports: !override ["127.0.0.1:${ports[0]}:5432"]\n  temporal:\n    environment:\n      USER: coform-recovery\n    ports: !override ["127.0.0.1:${ports[1]}:7233", "127.0.0.1:${ports[2]}:8233"]\n  api:\n    ports: !override ["127.0.0.1:${ports[3]}:3001"]\n  realtime:\n    ports: !override ["127.0.0.1:${ports[4]}:3002"]\nnetworks:\n  default:\n    internal: true\n`, { mode: 0o600 });
+    await writeFile(fixtureFile, `services:\n  postgres:\n    ports: !override ["127.0.0.1:${ports[0]}:5432"]\n  temporal:\n    environment:\n      USER: coform-recovery\n    ports: !override ["127.0.0.1:${ports[1]}:7233", "127.0.0.1:${ports[2]}:8233"]\n  api:\n    ports: !override ["127.0.0.1:${ports[3]}:3001"]\n  realtime:\n    ports: !override ["127.0.0.1:${ports[4]}:3002"]\nnetworks:\n  default:\n    internal: false\n`, { mode: 0o600 });
     type Rendered = { services: Record<string, { image: string; environment: Record<string, string>; volumes: { type: string; source: string; target: string; bind?: { create_host_path: boolean } }[] }> };
     const rendered = JSON.parse(await compose('config', '--format', 'json')) as Rendered;
     for (const name of ['api', 'runner', 'realtime', 'workflow-worker']) assert.equal(rendered.services[name]!.image, receipt.imageId);
@@ -160,12 +160,13 @@ export async function rehearseDocumentProviderInstallation(input: { packageDirec
     progress('start-owned-services');
     await compose('up', '-d', '--no-build', '--pull', 'never', 'postgres', 'temporal', 'api', 'runner');
     const beforeIds = await ids(), before = await inspect(beforeIds);
+    await writeFile(join(base, 'startup-status.json'), JSON.stringify(Object.fromEntries(Object.entries(before).map(([name, value]) => [name, { running: value.State.Running, status: value.State.Status, exitCode: value.State.ExitCode, ports: value.NetworkSettings.Ports }]))), { mode: 0o600 });
     assert.deepEqual(beforeIds, createdIds, 'Starting the exact created topology must not replace container identities');
     for (const [name, innerPort, hostPort] of [['api', '3001/tcp', ports[3]], ['postgres', '5432/tcp', ports[0]]] as const) {
       const bindings = before[name]!.NetworkSettings.Ports[innerPort]; assert.equal(bindings?.length, 1); assert.equal(bindings![0]!.HostIp, '127.0.0.1'); assert.equal(bindings![0]!.HostPort, String(hostPort));
     }
     const network = JSON.parse(await docker(['network', 'inspect', project + '_default'])) as { Internal: boolean; Labels: Record<string, string> }[];
-    assert.equal(network[0]!.Internal, true); assert.equal(network[0]!.Labels['com.docker.compose.project'], project);
+    assert.equal(network[0]!.Internal, false); assert.equal(network[0]!.Labels['com.docker.compose.project'], project);
     await waitFor('API', async () => (await json<{ status: string }>(origin, '/api/health')).status === 'healthy');
     await waitFor('runner', async () => (await docker(['exec', beforeIds['runner']!, 'node', '-e', "fetch('http://127.0.0.1:3003/ready').then(async r=>console.log(JSON.stringify({status:r.status,body:await r.json()})))"])).includes('"status":503'));
     assert.equal(before['realtime']!.State.Running, false); assert.equal(before['workflow-worker']!.State.Running, false);
@@ -212,7 +213,7 @@ export async function rehearseDocumentProviderInstallation(input: { packageDirec
       assert.ok((values['COFORM_DOCUMENT_OPENAI_API_KEY'] === 'synthetic-invalid-no-account-document-key') === (name === 'runner'));
       assert.equal(values['COFORM_DOCUMENT_PROVIDER_CONFIG'], ['api', 'runner'].includes(name) ? JSON.stringify(configuration) : undefined);
     }
-    await waitFor('configured API', async () => (await json<{ providers: { status: string } }>(origin, '/api/readiness')).providers.status === 'configured');
+    await waitFor('configured API', async () => (await json<{ providers: { status: string } }>(origin, '/api/readiness', team.cookie)).providers.status === 'configured');
     await waitFor('configured runner', async () => (await docker(['exec', afterIds['runner']!, 'node', '-e', "fetch('http://127.0.0.1:3003/ready').then(async r=>console.log(JSON.stringify({status:r.status,body:await r.json()})))"])).includes('"status":200'));
     const readiness = await json<{ configured: boolean; eligibleForFirstRegistration: boolean }>(origin, endpoint + '/document-provider-setup', team.cookie);
     assert.equal(readiness.configured, true); assert.equal(readiness.eligibleForFirstRegistration, false);
@@ -228,7 +229,7 @@ export async function rehearseDocumentProviderInstallation(input: { packageDirec
       assert.equal(values['COFORM_DOCUMENT_PROVIDER_CONFIG'], ['api', 'runner'].includes(name) ? JSON.stringify(configuration) : undefined);
     }
     assert.equal(await documentInstallationSourceFingerprint(), sourceFingerprint);
-    result = { version: 1, passed: true, startedAt, sourceFingerprint, sourcesUnchanged: true, toolingRevision: hostRevision, imageRevision: receipt.verification.revision, runtimeSourceCorrespondence: runtimeSource, imageId: receipt.imageId, imageReceiptDigest: sha(await readFile(join(packageDirectory, 'IMAGE-RECEIPT.json'))), observation: 'actual-docker-original-compose-private-bind-stores', providerConfigurationDigest: publication.configurationDigest, overlayDigest: publication.overlayDigest, initialInventoryDigest: plan.installation.inspectionDigest, currentInventoryDigest: sha(await readFile(currentInventory.configuration.inspection!.manifestFile)), apiRecreated: true, runnerRecreated: true, unrelatedContainersPreserved: true, providerCredentialRecipients: ['runner'], initialAllowanceMinor: 0, finalAllowanceMinor: 0, createdWorkOrExecutionRecords: 0, externalProviderNetwork: 'blocked-by-fixture-internal-docker-network', paidProviderCalls: 0, actualIdentityAccountCalls: 0, syntheticIdentityRequests: team.issuerRequests, installedResourcesTouched: false, operator: { uid: process.getuid!(), gid: process.getgid!() }, limitations: ['Signed synthetic OIDC bootstrap runs in-process against the disposable installed PostgreSQL; container issuer/TLS handshake remains unverified.', 'Authenticated configuration/readiness/install/inventory paths use actual immutable Docker containers over loopback HTTP; HTTPS is separate evidence.', 'Realtime/workflow remain created and stopped; no agent execution, live account conformance or independent human acceptance is claimed.'] };
+    result = { version: 1, passed: true, startedAt, sourceFingerprint, sourcesUnchanged: true, toolingRevision: hostRevision, imageRevision: receipt.verification.revision, runtimeSourceCorrespondence: runtimeSource, imageId: receipt.imageId, imageReceiptDigest: sha(await readFile(join(packageDirectory, 'IMAGE-RECEIPT.json'))), observation: 'actual-docker-original-compose-private-bind-stores', providerConfigurationDigest: publication.configurationDigest, overlayDigest: publication.overlayDigest, initialInventoryDigest: plan.installation.inspectionDigest, currentInventoryDigest: sha(await readFile(currentInventory.configuration.inspection!.manifestFile)), apiRecreated: true, runnerRecreated: true, unrelatedContainersPreserved: true, providerCredentialRecipients: ['runner'], initialAllowanceMinor: 0, finalAllowanceMinor: 0, createdWorkOrExecutionRecords: 0, externalProviderNetwork: 'ordinary-supported-bridge-no-egress-isolation', paidProviderCalls: 0, actualIdentityAccountCalls: 0, syntheticIdentityRequests: team.issuerRequests, installedResourcesTouched: false, operator: { uid: process.getuid!(), gid: process.getgid!() }, limitations: ['The supported bridge has no OS egress isolation; synthetic invalid credentials, zero allowance and verified empty execution queues prevent provider dispatch in this fixture.', 'Signed synthetic OIDC bootstrap runs in-process against the disposable installed PostgreSQL; container issuer/TLS handshake remains unverified.', 'Authenticated configuration/readiness/install/inventory paths use actual immutable Docker containers over loopback HTTP; HTTPS is separate evidence.', 'Realtime/workflow remain created and stopped; no agent execution, live account conformance or independent human acceptance is claimed.'] };
   } catch (error) {
     failure = true;
     const detail = (value: unknown, depth = 0): Record<string, unknown> => {
