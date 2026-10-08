@@ -64,6 +64,7 @@ async function prepareInstallationActivationUnlocked(input: InstallationActivati
   }
   const manifest = await verifyArchive(request.archive, request.checksum, limits);
   const sourceConfiguration = manifest.configuration;
+  if (sourceConfiguration.subscription) throw new Error('Subscription restoration requires the separately reviewed fresh-sign-in configuration protocol; activation is not yet supported');
   const previous = sourceConfiguration.lifecycle?.binding;
   const temporalRoot = sourceConfiguration.roots.find(root => root.components.length === 1 && root.components[0] === 'temporal');
   if (!temporalRoot || restoredPath(sourceConfiguration, request.staged, sourceConfiguration.temporal.directory) !== restoredPath(sourceConfiguration, request.staged, temporalRoot.path)) throw new Error('Activation requires Temporal in its own exact declared directory root');

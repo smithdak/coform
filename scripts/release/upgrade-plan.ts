@@ -54,6 +54,7 @@ export function unchangedSchemaFourMigrations(current: ReleaseManifest, candidat
   return before;
 }
 export async function upgradeInspection(configuration: RecoveryConfiguration, limits: Limits): Promise<RecoveryInspectionManifest> {
+  if (configuration.subscription) throw new Error('Subscription upgrade requires the separately reviewed registration recovery and fresh-sign-in protocol');
   if (!configuration.inspection || !configuration.lifecycle) throw new Error('Upgrade requires the current effective installation inventory and original lifecycle binding');
   await validateRecoveryInspection(configuration, limits);
   return RecoveryInspectionManifestSchema.parse(JSON.parse((await readRegular(configuration.inspection.manifestFile, 10_000_000, limits)).toString()));

@@ -73,7 +73,7 @@ export function postgresAdapter(options: { configuration: RecoveryConfiguration;
         const state = (await execute('docker', ['inspect', '--format={{.State.Status}}', container], { ...(options.limits ? { limits: options.limits } : {}) })).trim();
         if (!['exited', 'created', 'dead'].includes(state)) throw new Error('A configured source service container is not stopped');
       }
-      await (dependencies.inspectProcesses ?? assertNoOpenSourceFiles)(config.roots.map(root => root.path), options.limits);
+      await (dependencies.inspectProcesses ?? assertNoOpenSourceFiles)([...config.roots.map(root => root.path), ...(config.subscription ? [config.subscription.credentialDirectory] : [])], options.limits);
       // Require visibility of every client and a maintenance owner capable of seeing the entire dump.
       const query = "SELECT current_database() || '|' || current_user || '|' || (SELECT rolsuper::text FROM pg_roles WHERE rolname = current_user) || '|' || (SELECT count(*)::text FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() AND backend_type = 'client backend') || '|' || current_setting('server_version_num')";
       const result = (await pg('psql', [...connection, '-X', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-c', query])).trim().split('|');

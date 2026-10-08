@@ -12,6 +12,7 @@ import { assertComposeService, composeContainerDigest, containerEnvironment, ins
 import { HostSupervisorSelectionSchema, inspectHostSupervisor, type HostProcessEvidence } from './inventory-host.js';
 import { InventoryPathSchema, encodeInventoryEnvironment, inventoryDigest, inventoryObjectDigest, inventoryParse, readInventoryFile } from './inventory-common.js';
 import { validateDocumentProviderEnvironments } from './document-provider.js';
+import { assertSubscriptionCaptureLayout, captureSubscriptionMetadata, selectedSubscriptionConnections } from './subscription.js';
 
 const identity = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/);
 export const ComposeInventorySelectionSchema = z.strictObject({
@@ -27,10 +28,11 @@ export type InventoryPreparation = { configuration: InspectedRecoveryConfigurati
 export type InventoryDependencies = { inspectContainer?: typeof inspectComposeContainer; inspectHost?: typeof inspectHostSupervisor };
 const inside = (root: string, path: string) => root === path || path.startsWith(root + '/');
 const core = ['api', 'runner', 'realtime', 'workflow'] as const;
+const subscriptionKeys = ['COFORM_SUBSCRIPTION_CONFIG', 'COFORM_SUBSCRIPTION_DATA_DIR'];
 const lifecycleKeys = ['COFORM_INSTALLATION_PROFILE', 'COFORM_INSTALLATION_BINDING', 'COFORM_INSTALLATION_CONTROL_DIRECTORY'];
 const serviceKeys = {
   api: ['COFORM_DOCUMENT_PROVIDER_CONFIG', 'DATABASE_URL', 'WEB_ORIGIN', 'WEB_DIST_DIR', 'API_HOST', 'API_PORT', 'COFORM_SERVICE_TOKEN', 'COFORM_OIDC_CONFIG', 'COFORM_SECURE_COOKIES', 'COFORM_SESSION_TOKENS', 'COFORM_EXECUTION_LIMITS', 'COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_URL', 'COFORM_HARNESS_URL', 'COFORM_HARNESS_TOKEN', 'COFORM_ENGINEERING_CONFIG', 'COFORM_ENGINEERING_SERVICE_TOKEN', 'COFORM_DELIVERY_BINDINGS', 'COFORM_DELIVERY_SERVICE_TOKEN', 'COFORM_GITHUB_SOURCES', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'TEMPORAL_ADDRESS', 'TEMPORAL_NAMESPACE', 'COFORM_DISPATCHER_BINDINGS'],
-  runner: ['COFORM_DOCUMENT_PROVIDER_CONFIG', 'COFORM_DOCUMENT_OPENAI_API_KEY', 'COFORM_API_URL', 'COFORM_SERVICE_TOKEN', 'COFORM_RUNNER_HOST', 'COFORM_RUNNER_PORT', 'COFORM_RUNNER_DATA_DIR', 'OPENAI_API_KEY', 'OPENAI_MODEL'],
+  runner: [...subscriptionKeys, 'COFORM_DOCUMENT_PROVIDER_CONFIG', 'COFORM_DOCUMENT_OPENAI_API_KEY', 'COFORM_API_URL', 'COFORM_SERVICE_TOKEN', 'COFORM_RUNNER_HOST', 'COFORM_RUNNER_PORT', 'COFORM_RUNNER_DATA_DIR', 'OPENAI_API_KEY', 'OPENAI_MODEL'],
   workflow: ['COFORM_API_URL', 'COFORM_RUNNER_URL', 'COFORM_SERVICE_TOKEN', 'TEMPORAL_ADDRESS', 'TEMPORAL_NAMESPACE', 'COFORM_DISPATCHER_BINDINGS', 'COFORM_DISPATCHER_CONSUMER_ID'],
   realtime: ['COFORM_API_URL', 'COFORM_SERVICE_TOKEN', 'WEB_ORIGIN', 'REALTIME_HOST', 'REALTIME_PORT'],
 };
@@ -63,6 +65,11 @@ export async function prepareComposeInventory(raw: ComposeInventorySelection, li
     if (environments[service]['COFORM_INSTALLATION_PROFILE'] !== 'private-team') throw new Error('Compose service is not configured as a private team');
   }
   const api = environments.api, workflow = environments.workflow;
+  if ([api, workflow, environments.realtime, containerEnvironment(observed.postgres), containerEnvironment(observed.temporal)].some(environment => subscriptionKeys.some(key => environment[key] !== undefined))) throw new Error('Subscription declarations and credentials belong only to the runner or engineering worker');
+  const subscriptionEnvironments = [environments.runner];
+  const runnerSubscription = selectedSubscriptionConnections(subscriptionEnvironments);
+  const subscriptionMount = runnerSubscription ? observed.runner.Mounts.find(mount => mount.Destination === runnerSubscription.credentialDirectory) : undefined;
+  if (runnerSubscription && (!subscriptionMount || subscriptionMount.Type !== 'bind' || subscriptionMount.Source !== runnerSubscription.credentialDirectory || !subscriptionMount.RW || observed.runner.Mounts.filter(mount => mount.Destination === runnerSubscription.credentialDirectory).length !== 1)) throw new Error('Subscription runner requires its exact separate writable credential bind');
   // Legacy capture retains effective bytes, including partial configurations;
   // the activation compiler still validates its exact legacy key/model pair.
   if (['COFORM_DOCUMENT_PROVIDER_CONFIG', 'COFORM_DOCUMENT_OPENAI_API_KEY'].some(key => api[key] || environments.runner[key])) validateDocumentProviderEnvironments(api, environments.runner);
@@ -106,7 +113,7 @@ export async function prepareComposeInventory(raw: ComposeInventorySelection, li
   const apiCwd = posix.join(observed.api.Config.WorkingDir, 'apps/api'), runnerCwd = posix.join(observed.runner.Config.WorkingDir, 'apps/runner');
   const artifactStore = resolveContainerStore(observed.api, posix.resolve(apiCwd, api['COFORM_ARTIFACT_DIR'] ?? '../../data/artifacts'));
   const runnerStore = resolveContainerStore(observed.runner, posix.resolve(runnerCwd, environments.runner['COFORM_RUNNER_DATA_DIR'] ?? '../../data/runner'));
-  for (const service of core) if (observed[service].Mounts.some(mount => mount.Destination !== control && mount !== (service === 'api' ? artifactStore.mount : service === 'runner' ? runnerStore.mount : undefined))) throw new Error('Compose service has an unaccounted mount');
+  for (const service of core) if (observed[service].Mounts.some(mount => mount.Destination !== control && !(service === 'runner' && mount === subscriptionMount) && mount !== (service === 'api' ? artifactStore.mount : service === 'runner' ? runnerStore.mount : undefined))) throw new Error('Compose service has an unaccounted mount');
   const roots: RecoveryConfiguration['roots'] = [];
   const addRoot = async (path: string, components: RecoveryConfiguration['roots'][number]['components'], file = false) => {
     inventoryParse(InventoryPathSchema, path, 'capture path'); await canonical(path, !file);
@@ -131,7 +138,7 @@ export async function prepareComposeInventory(raw: ComposeInventorySelection, li
   if (api['COFORM_HARNESS_URL'] || api['COFORM_HARNESS_TOKEN']) throw new Error('Native harness requires a separately reviewed effective inventory profile');
   for (const selection of input.hostSupervisors) {
     const actual = await (dependencies.inspectHost ?? inspectHostSupervisor)(selection, limits); supportedEnvironment(actual.environment);
-    const allowed = new Set([...lifecycleKeys, 'NODE_ENV', 'COFORM_API_URL', `COFORM_${selection.service.toUpperCase()}_CONFIG`, `COFORM_${selection.service.toUpperCase()}_SERVICE_TOKEN`, ...(selection.service === 'engineering' ? ['COFORM_ENGINEERING_OPENAI_API_KEY'] : [])]);
+    const allowed = new Set([...lifecycleKeys, 'NODE_ENV', 'COFORM_API_URL', `COFORM_${selection.service.toUpperCase()}_CONFIG`, `COFORM_${selection.service.toUpperCase()}_SERVICE_TOKEN`, ...(selection.service === 'engineering' ? ['COFORM_ENGINEERING_OPENAI_API_KEY', ...subscriptionKeys] : [])]);
     if (Object.keys(actual.environment).some(key => !allowed.has(key))) throw new Error('Host supervisor has settings outside its supported isolated service environment');
     if (actual.environment['COFORM_API_URL'] !== `http://127.0.0.1:${loopbackContainerPort(observed.api, apiPort)}`) throw new Error('Host supervisor does not select the inspected API loopback endpoint');
     if (actual.environment['COFORM_INSTALLATION_BINDING'] !== bindingFile || actual.environment['COFORM_INSTALLATION_CONTROL_DIRECTORY'] !== control) throw new Error('Host supervisor belongs to another installation authority');
@@ -141,6 +148,7 @@ export async function prepareComposeInventory(raw: ComposeInventorySelection, li
     for (const source of actual.sourceFiles) await addRoot(source.path, ['configuration'], true);
     await addRoot(path, ['configuration'], true); configuration[selection.service].push(path);
     if (selection.service === 'engineering') {
+      subscriptionEnvironments.push(actual.environment);
       const worker = parsedJson(EngineeringWorkerConfigSchema, content, 'engineering worker configuration'); engineeringRepositories.push(...worker.repositories);
       await addRoot(worker.dataRoot, ['engineering']); await addRoot(worker.candidateJournalRoot, ['engineering']);
       for (const repository of worker.repositories) { await addRoot(repository.rootPath, ['repositories']); await canonical(repository.effectLockPath, false); await addRoot(dirname(repository.effectLockPath), ['engineering']); }
@@ -162,8 +170,15 @@ export async function prepareComposeInventory(raw: ComposeInventorySelection, li
     if (service === 'workflow') effective['TEMPORAL_ADDRESS'] = temporalAddress;
     files[`${service}.env`] = encodeInventoryEnvironment(effective);
   }
+  const selectedSubscription = selectedSubscriptionConnections(subscriptionEnvironments);
+  const subscription = selectedSubscription ? { version: 1 as const, mode: 'registration-only' as const, credentialDirectory: selectedSubscription.credentialDirectory, metadataFile: join(input.directory, 'subscription-registration.json') } : undefined;
+  if (subscription && selectedSubscription) {
+    assertSubscriptionCaptureLayout(subscription, roots);
+    if (inside(subscription.credentialDirectory, control) || inside(control, subscription.credentialDirectory) || inside(subscription.credentialDirectory, input.sourceCheckoutDirectory) || inside(input.sourceCheckoutDirectory, subscription.credentialDirectory)) throw new Error('Subscription credential store must be separate from lifecycle authority and the source checkout');
+    files['subscription-registration.json'] = (await captureSubscriptionMetadata({ ...selectedSubscription, assertActive: () => installed.assertActive() }, limits)).bytes;
+  }
   const covered = new Set(roots.flatMap(root => root.components));
-  const result = inventoryParse(RecoveryConfigurationSchema, { version: 1, installationId: input.installationId, lifecycle: { bindingFile, binding }, database: { host: '127.0.0.1', port: databasePort, name: databaseEnvironment['POSTGRES_DB'], user: databaseEnvironment['POSTGRES_USER'], passwordEnvironment: input.databasePasswordEnvironment }, roots: roots.sort((a, b) => a.path.localeCompare(b.path)).map((root, index) => ({ ...root, id: `root-${index + 1}`, components: [...root.components].sort() })), mounts: [], temporal: { directory: temporalStore.path, address: temporalAddress, namespace, databaseFile: 'temporal.db' }, absent: ['harness', 'engineering', 'delivery', 'repositories'].filter(kind => !covered.has(kind as typeof roots[number]['components'][number])).map(component => ({ component, reason: 'not-installed' })), configuration, stoppedContainers: [...core, 'temporal'].map(service => input.containers[service as keyof typeof input.containers]), limits: input.limits }, 'resolved recovery inventory');
+  const result = inventoryParse(RecoveryConfigurationSchema, { version: 1, installationId: input.installationId, ...(subscription ? { subscription } : {}), lifecycle: { bindingFile, binding }, database: { host: '127.0.0.1', port: databasePort, name: databaseEnvironment['POSTGRES_DB'], user: databaseEnvironment['POSTGRES_USER'], passwordEnvironment: input.databasePasswordEnvironment }, roots: roots.sort((a, b) => a.path.localeCompare(b.path)).map((root, index) => ({ ...root, id: `root-${index + 1}`, components: [...root.components].sort() })), mounts: [], temporal: { directory: temporalStore.path, address: temporalAddress, namespace, databaseFile: 'temporal.db' }, absent: ['harness', 'engineering', 'delivery', 'repositories'].filter(kind => !covered.has(kind as typeof roots[number]['components'][number])).map(component => ({ component, reason: 'not-installed' })), configuration, stoppedContainers: [...core, 'temporal'].map(service => input.containers[service as keyof typeof input.containers]), limits: input.limits }, 'resolved recovery inventory');
   if (result.roots.find(root => inside(root.path, temporalStore.path))?.components.join(',') !== 'temporal') throw new Error('Temporal state cannot share a capture root with another component');
   if (result.roots.find(root => inside(root.path, input.directory))?.path !== input.directory) throw new Error('Generated inspection configuration requires its own dedicated private root');
   const configured = { ...result, inspection: { manifestFile: join(input.directory, 'inspection.json') } };

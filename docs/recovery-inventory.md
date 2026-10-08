@@ -181,3 +181,37 @@ It removes only its fixture project. It does not start the application or call a
 provider, and is not installed-service/operator acceptance. Native session
 physical migration, hard-loss recovery, arbitrary Compose overlays and remote
 storage remain outside this profile.
+
+## Subscription registration capture
+
+For a configured ChatGPT subscription, the generator accepts the runner's exact
+`COFORM_SUBSCRIPTION_CONFIG` and `COFORM_SUBSCRIPTION_DATA_DIR` together, plus an
+optional observed engineering worker using that same store. The runner must have
+one writable bind whose source and destination both equal the private credential
+directory. API, realtime, workflow, delivery, PostgreSQL and Temporal must not
+receive these settings or an extra credential mount.
+
+Keep the credential directory separate from every captured root, lifecycle
+control directory and source checkout. Do not select credential files in
+`operatorConfigurationFiles`. Select the nonsecret prepared declaration,
+`PREPARED.json`, service environment files and Compose overlay instead. The
+generator adds a private `subscription-registration.json` snapshot and an explicit
+`subscription` descriptor to `recovery.json`. The snapshot retains registration
+identity and authority references; it excludes access tokens, refresh tokens, ID
+tokens, pending login state and email. The metadata still contains private account
+identifiers and must remain in the private archive.
+
+Token refresh within the same authority does not invalidate the snapshot. A
+connection change, disconnect or reconnection does: perform a complete explicit
+inventory refresh before capture. Archive capture rechecks current registration
+metadata before and after the database dump. The Linux process preflight also
+checks the excluded credential directory for live writers. Generation and capture
+never retire the source or change its registrations.
+
+This slice supports metadata-only capture, checksum verification and quarantine
+staging. **Subscription activation, application upgrade and decommission remain
+refused** until their reviewed credential-retirement and fresh-sign-in protocols
+are integrated. Staging an archive does not restore a usable subscription. Never
+copy old rotating token files into a replacement or attempt an automatic refresh.
+The existing non-subscription installed recovery evidence does not certify this
+extension; retain that limitation in the release acceptance record.

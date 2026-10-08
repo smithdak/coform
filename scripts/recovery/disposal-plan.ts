@@ -21,7 +21,7 @@ const absolute = z.string().max(4096).refine(value => isAbsolute(value) && resol
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const fileIdentity = z.string().regex(/^\d+:\d+:\d+(?:\.\d+)?$/);
 export const DisposalRequestSchema = z.strictObject({
-  version: z.literal(1), configuration: RecoveryConfigurationSchema, directory: absolute,
+  version: z.literal(1), configuration: RecoveryConfigurationSchema.refine(value => !value.subscription, 'Subscription decommission requires a separately reviewed credential-retirement profile'), directory: absolute,
   sourceRevision: z.string().regex(/^[a-f0-9]{40,64}$/), postgresContainer: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/).optional(),
   retention: z.strictObject({ reason: z.string().trim().min(10).max(2000), custodian: z.string().trim().min(1).max(200), reviewAfter: z.iso.datetime(), holds: z.literal('none-confirmed-by-operator'), archiveDisposition: z.literal('retain-until-separately-reviewed') }),
   maxDatabaseBytes: z.number().int().min(10_000).max(200_000_000), maxDatabaseEntries: z.number().int().min(100).max(100_000), timeoutMs: z.number().int().min(1000).max(3_600_000),

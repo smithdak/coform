@@ -10,6 +10,7 @@ import { HarnessConfigurationSchema } from '../../apps/harness/src/config.js';
 import { EngineeringConfigurationSchema } from '../../packages/contracts/src/index.js';
 import { DeliveryConfigurationSchema } from '../../packages/delivery/src/index.js';
 import { InstallationBindingSchema, installationFromEnvironment } from '../../packages/installation/src/index.js';
+import { SubscriptionRecoverySourceSchema, assertSubscriptionCaptureLayout, inspectSubscriptionRecoverySource, selectedSubscriptionConnections } from './subscription.js';
 
 const identifier = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
 const absolute = z.string().max(4096).refine(value => isAbsolute(value) && resolve(value) === value && value !== '/', 'Use a canonical, non-root absolute path');
@@ -20,6 +21,7 @@ export const RecoveryConfigurationSchema = z.strictObject({
   version: z.literal(1), installationId: identifier,
   lifecycle: z.strictObject({ bindingFile: absolute, binding: InstallationBindingSchema }).optional(),
   inspection: z.strictObject({ manifestFile: absolute }).optional(),
+  subscription: SubscriptionRecoverySourceSchema.optional(),
   database: z.strictObject({ host: z.literal('127.0.0.1'), port: z.number().int().min(1).max(65535), name: z.string().regex(/^[a-z][a-z0-9_-]{0,62}$/), user: z.string().regex(/^[a-z_][a-z0-9_]{0,62}$/), passwordEnvironment: z.string().regex(/^[A-Z][A-Z0-9_]+$/) }),
   roots: z.array(rootSchema).min(1).max(100),
   mounts: z.array(z.strictObject({ runtimePath: absolute, hostPath: absolute })).max(100),
@@ -30,6 +32,10 @@ export const RecoveryConfigurationSchema = z.strictObject({
   stoppedContainers: z.array(z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/)).max(100),
   limits: z.strictObject({ maxBytes: z.number().int().positive().max(1_000_000_000_000), maxEntries: z.number().int().positive().max(1_000_000), timeoutMs: z.number().int().min(1000).max(3_600_000) }),
 }).superRefine((value, context) => {
+  if (value.subscription) {
+    try { assertSubscriptionCaptureLayout(value.subscription, value.roots); }
+    catch { context.addIssue({ code: 'custom', message: 'Subscription registration metadata must be captured separately from every excluded credential path' }); }
+  }
   const covered = new Set(value.roots.flatMap(root => root.components));
   const absent = value.absent.map(entry => entry.component);
   if (new Set(value.roots.map(root => root.id)).size !== value.roots.length || new Set(absent).size !== absent.length) context.addIssue({ code: 'custom', message: 'Root and absent component identities must be unique' });
@@ -227,6 +233,12 @@ export async function validateBindings(config: RecoveryConfiguration, limits: Re
     const parsed = parseEnv((await readRegular(file, 5_000_000)).toString('utf8'));
     environments.push(parsed); Object.assign(environment, parsed);
   }
+  const subscription = selectedSubscriptionConnections(environments);
+  if (Boolean(subscription) !== Boolean(config.subscription)) failure('Subscription workers require explicit registration-only recovery metadata');
+  if (subscription && config.subscription) {
+    if (subscription.credentialDirectory !== config.subscription.credentialDirectory) failure('Subscription credential directory differs from recovery metadata');
+    await inspectSubscriptionRecoverySource({ source: config.subscription, roots: config.roots, connections: subscription.connections }, limits);
+  }
   const guarded = environments.some(value => value['COFORM_INSTALLATION_PROFILE'] === 'private-team' || value['NODE_ENV'] === 'production' || value['COFORM_OIDC_CONFIG'] || value['COFORM_INSTALLATION_BINDING']);
   if (guarded && !config.lifecycle) failure('Private-team capture requires its explicit external installation lifecycle binding');
   if (config.lifecycle) {
@@ -250,7 +262,7 @@ export async function validateBindings(config: RecoveryConfiguration, limits: Re
   if (!environment['TEMPORAL_ADDRESS'] || !environment['TEMPORAL_NAMESPACE']) failure('Recovery requires explicit Temporal target and namespace bindings');
   if (environment['TEMPORAL_ADDRESS'] !== config.temporal.address || environment['TEMPORAL_NAMESPACE'] !== config.temporal.namespace) failure('Temporal storage identity differs from the installed workflow binding');
   // Unknown durable-path variables must be made explicit before expanding this recovery profile.
-  const known = new Set(['COFORM_DOCUMENT_PROVIDER_CONFIG', 'COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_DATA_DIR', 'COFORM_HARNESS_CONFIG', 'COFORM_DELIVERY_CONFIG', 'COFORM_ENGINEERING_CONFIG', 'COFORM_OIDC_CONFIG']);
+  const known = new Set(['COFORM_SUBSCRIPTION_CONFIG', 'COFORM_SUBSCRIPTION_DATA_DIR', 'COFORM_DOCUMENT_PROVIDER_CONFIG', 'COFORM_ARTIFACT_DIR', 'COFORM_RUNNER_DATA_DIR', 'COFORM_HARNESS_CONFIG', 'COFORM_DELIVERY_CONFIG', 'COFORM_ENGINEERING_CONFIG', 'COFORM_OIDC_CONFIG']);
   for (const key of Object.keys(environment)) if ((/^COFORM_.*_(DIR|ROOT|PATH|CONFIG)$/.test(key) || key === 'PGLITE_DATA_DIR') && !known.has(key)) failure('An unrecognized durable-path setting requires an updated recovery profile');
   for (const file of config.configuration.harness) {
     const value = HarnessConfigurationSchema.parse(JSON.parse((await readRegular(file, 5_000_000)).toString('utf8')));
@@ -302,7 +314,7 @@ export async function captureArchive(input: { configuration: unknown; destinatio
   const limits = { deadline, ...(signal ? { signal } : {}) }; checkTime(deadline, signal);
   if (!/^[a-f0-9]{40,64}$/.test(input.sourceRevision)) failure('Capture requires the exact installed source revision');
   await destinationAbsent(input.destination);
-  if (config.roots.some(root => within(root.path, input.destination) || within(input.destination, root.path))) failure('Archive destination overlaps installed data');
+  if (config.roots.some(root => within(root.path, input.destination) || within(input.destination, root.path)) || config.subscription && (within(config.subscription.credentialDirectory, input.destination) || within(input.destination, config.subscription.credentialDirectory))) failure('Archive destination overlaps installed data');
   await validateBindings(config, limits);
   if (config.inspection) await import('./inventory.js').then(module => module.validateRecoveryInspection(config, limits, { sourceRevision: input.sourceRevision }));
   checkTime(deadline, signal);
@@ -326,7 +338,7 @@ export async function captureArchive(input: { configuration: unknown; destinatio
     await input.adapter.checkQuiescence(config);
     // The fencing authority deliberately is not copied. Recheck its external
     // binding so a concurrent retirement cannot silently produce an active archive.
-    if (config.lifecycle) await validateBindings(config, limits);
+    if (config.lifecycle || config.subscription) await validateBindings(config, limits);
     const after = await inventory(config, deadline, undefined, signal);
     if (JSON.stringify(before) !== JSON.stringify(after)) failure('Installed state changed during database capture');
     checkTime(deadline, signal);
@@ -391,6 +403,8 @@ export async function verifyArchive(path: string, expectedManifestSha256: string
 export async function stageRestore(input: { archive: string; destination: string; manifestSha256: string }): Promise<{ archiveId: string; files: number; activation: 'blocked' }> {
   const manifest = await verifyArchive(input.archive, input.manifestSha256);
   await destinationAbsent(input.destination);
+  const subscriptionRoot = manifest.configuration.subscription?.credentialDirectory;
+  if (subscriptionRoot && (within(subscriptionRoot, input.destination) || within(input.destination, subscriptionRoot))) failure('Restore destination overlaps excluded subscription credentials');
   if (within(input.archive, input.destination) || within(input.destination, input.archive) || manifest.configuration.roots.some(root => within(root.path, input.destination) || within(input.destination, root.path))) failure('Restore destination overlaps archive or installed data');
   const temporary = join(dirname(input.destination), `.coform-restore-${randomUUID()}`);
   const deadline = Date.now() + manifest.configuration.limits.timeoutMs;

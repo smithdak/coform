@@ -110,6 +110,7 @@ export async function readRecoveryDispatcher(sourceConfiguration: RecoveryConfig
 /** Read current stopped-source authority, compile once into an immutable private plan, and publish nothing. */
 export async function compileRecoveryConfiguration(input: RecoveryConfigurationInput, operationLimits?: ConfigurationReadLimits): Promise<CompiledRecoveryConfiguration> {
   const options = parse(RecoveryConfigurationInputSchema, input, 'recovery configuration request');
+  requireCondition(!options.sourceConfiguration.subscription, 'Subscription restoration requires the separately reviewed fresh-sign-in configuration protocol; activation is not yet supported');
   const limits: ConfigurationReadLimits = { deadline: Math.min(operationLimits?.deadline ?? Infinity, Date.now() + options.sourceConfiguration.limits.timeoutMs), ...(operationLimits?.signal ? { signal: operationLimits.signal } : {}) }; checkLimits(limits);
   await canonical(options.webDistDirectory, true); await canonical(join(options.webDistDirectory, 'index.html'), false);
   const source = options.sourceConfiguration; const oldBinding = source.lifecycle?.binding;

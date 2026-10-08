@@ -7,6 +7,7 @@ import { withRecoveryLocks } from './authorize-targets.js';
 import { composeContainerDigest, inspectComposeContainer, type InspectionLimits } from './inventory-compose.js';
 import { HostProcessEvidenceSchema, HostSupervisorSelectionSchema, inspectHostSupervisor, validateHostProcessEvidence } from './inventory-host.js';
 import { ComposeInventorySelectionSchema, prepareComposeInventory, type ComposeInventorySelection, type InventoryDependencies, type InspectedRecoveryConfiguration } from './inventory-profile.js';
+import { inspectSubscriptionRecoverySource, selectedSubscriptionConnections } from './subscription.js';
 import { InventoryDigestSchema, InventoryPathSchema, inventoryBounded, inventoryDigest, inventoryObjectDigest, inventoryParse, parseInventoryEnvironment, privateInventoryDirectory, readInventoryFile, replaceInventoryFile, syncInventoryDirectory } from './inventory-common.js';
 
 const file = z.strictObject({ path: InventoryPathSchema, digest: InventoryDigestSchema });
@@ -46,7 +47,7 @@ export async function validateRecoveryInspection(configuration: RecoveryConfigur
   }
   const manifest = await readManifest(directory, bounded);
   if (manifest.selection.directory !== directory || manifest.configurationDigest !== inventoryObjectDigest(configuration) || options.sourceRevision && options.sourceRevision !== manifest.selection.sourceRevision) throw new Error('Current inspection does not match the selected source inventory or release attestation');
-  const expectedSnapshots = ['recovery.json', ...['api', 'runner', 'realtime', 'workflow'].map(name => `${name}.env`), ...manifest.containers.map(container => `container-${container.service}.json`), ...manifest.hosts.map(host => `${host.selection.service}.env`)];
+  const expectedSnapshots = ['recovery.json', ...['api', 'runner', 'realtime', 'workflow'].map(name => `${name}.env`), ...manifest.containers.map(container => `container-${container.service}.json`), ...manifest.hosts.map(host => `${host.selection.service}.env`), ...(configuration.subscription ? ['subscription-registration.json'] : [])];
   if (inventoryObjectDigest(manifest.snapshots.map(file => file.path).sort()) !== inventoryObjectDigest(expectedSnapshots.map(name => join(directory, name)).sort()) || manifest.hosts.length !== manifest.selection.hostSupervisors.length) throw new Error('Current inspection has incomplete service snapshots');
   if ((manifest.selection.operatorConfigurationFiles ?? []).some(path => !manifest.sourceFiles.some(file => file.path === path) || !configuration.roots.some(root => root.components.includes('configuration') && (root.path === path || path.startsWith(root.path + '/'))))) throw new Error('Current inspection omitted selected operator configuration');
   for (const container of manifest.containers) {
@@ -61,6 +62,12 @@ export async function validateRecoveryInspection(configuration: RecoveryConfigur
     if (inventoryObjectDigest(selected) !== inventoryObjectDigest(host.selection) || host.selection.pid !== host.evidence.pid) throw new Error('Host supervisor observation differs from the selected identity');
     const status = await validateHostProcessEvidence(host.selection, host.evidence, bounded);
     if (options.requireStopped && status !== 'stopped') throw new Error('An explicitly observed host supervisor is still running');
+  }
+  if (configuration.subscription) {
+    const environments = await Promise.all(configuration.configuration.environment.map(async path => parseInventoryEnvironment(await readInventoryFile(path, bounded))));
+    const selected = selectedSubscriptionConnections(environments);
+    if (!selected || selected.credentialDirectory !== configuration.subscription.credentialDirectory || configuration.subscription.metadataFile !== join(directory, 'subscription-registration.json')) throw new Error('Current subscription registration inventory differs from inspected service authority');
+    await inspectSubscriptionRecoverySource({ source: configuration.subscription, roots: configuration.roots, connections: selected.connections }, bounded);
   }
   await noPending(directory);
   if (inventoryObjectDigest(await readManifest(directory, bounded)) !== inventoryObjectDigest(manifest)) throw new Error('Current inspection manifest changed during validation');
@@ -77,7 +84,7 @@ export async function writeComposeInventory(raw: ComposeInventorySelection, mode
   return withRecoveryLocks([join(input.directory, 'inventory.lock')], async assertHeld => {
     const prior = await absent(join(input.directory, manifestName)) ? undefined : await readManifest(input.directory, limits);
     if (mode === 'generate' && prior) throw new Error('Inventory already exists; use explicit refresh');
-    const permitted = /^(?:inventory\.lock|refresh\.pending\.json|inspection\.json|recovery\.json|(?:api|runner|workflow|realtime|engineering|delivery)\.env|container-(?:api|runner|workflow|realtime|postgres|temporal)\.json)(?:\.pending-[a-f0-9-]{36})?$/;
+    const permitted = /^(?:inventory\.lock|refresh\.pending\.json|inspection\.json|recovery\.json|subscription-registration\.json|(?:api|runner|workflow|realtime|engineering|delivery)\.env|container-(?:api|runner|workflow|realtime|postgres|temporal)\.json)(?:\.pending-[a-f0-9-]{36})?$/;
     if ((await readdir(input.directory)).some(name => !permitted.test(name))) throw new Error('Inventory directory contains unrecognized data; use a dedicated private directory');
     const inspectionId = randomUUID(); await replaceInventoryFile(join(input.directory, pendingName), JSON.stringify({ version: 1, inspectionId }) + '\n');
     const inspectHost = async (selection: Parameters<typeof inspectHostSupervisor>[0], limits: InspectionLimits) => {
@@ -103,7 +110,7 @@ export async function writeComposeInventory(raw: ComposeInventorySelection, mode
     await filesUnchanged(prepared.sourceFiles, limits);
     for (const host of prepared.hosts) { const observed = await inspectHost(host.selection, limits); if (inventoryObjectDigest(observed.evidence) !== inventoryObjectDigest(host.evidence)) throw new Error('Host supervisor changed during inventory refresh'); }
     const { inspection: _inspection, ...withoutInspection } = prepared.configuration;
-    await validateBindings(RecoveryConfigurationSchema.parse(withoutInspection));
+    await validateBindings(RecoveryConfigurationSchema.parse(withoutInspection), limits);
     const manifest = inventoryParse(RecoveryInspectionManifestSchema, { version: 1, profile: 'linux-compose-private-team@1', inspectionId, observedAt: new Date().toISOString(), selection: input, configurationDigest: inventoryObjectDigest(prepared.configuration), snapshots: Object.entries(prepared.files).map(([name, content]) => ({ path: join(input.directory, name), digest: inventoryDigest(content) })), sourceFiles: prepared.sourceFiles, containers: prepared.containers, hosts: prepared.hosts }, 'effective inspection manifest');
     assertHeld(); await replaceInventoryFile(join(input.directory, manifestName), JSON.stringify(manifest, null, 2) + '\n');
     // Only generator-owned abandoned atomic-write temporaries are discarded.
