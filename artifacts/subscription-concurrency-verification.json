@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "kind": "subscription-concurrency-regression",
+  "recordedAt": "2026-10-08T18:15:03.501747+00:00",
+  "passed": true,
+  "profile": {
+    "engagements": 4,
+    "queuedJobs": 8,
+    "connectionOwners": 1,
+    "connectionConcurrencyLimit": 1,
+    "consentAttemptsPerEngagement": 2,
+    "simultaneousInitialDispatchRequests": 8,
+    "acceptedInitialDispatchRequests": 1,
+    "capacityRejections": 7
+  },
+  "checks": [
+    "Independent engagement transaction locks still share one global subscription account limit",
+    "Concurrent exact-key dispatch replays retain one reservation and its original deadline; a new key is refused",
+    "Completion releases capacity and a second race admits exactly one further job",
+    "Eight immutable admissions remain; two completed reservations consume two generations without creating API monetary charges"
+  ],
+  "runs": [
+    {
+      "database": "PostgreSQL",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 7.73,
+      "command": "TEST_DATABASE_URL=<disposable-loopback-PostgreSQL-URL> pnpm --filter @coform/api exec vitest run tests/subscription.test.ts --maxWorkers=1",
+      "rawLog": "/tmp/coform-subscription-concurrency.log",
+      "rawLogSha256": "541f0346070f0610ae1f90c21d7c2a8da04451301129660a52b1bc404c9e5927"
+    },
+    {
+      "database": "PGlite",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 6.43,
+      "command": "env -u TEST_DATABASE_URL pnpm --filter @coform/api exec vitest run tests/subscription.test.ts --maxWorkers=1",
+      "rawLog": "/tmp/coform-subscription-concurrency-pglite.log",
+      "rawLogSha256": "0cf2ad7246ec9c7c63dc5d1d86a0126a74563784742c98cd052ee079db6454ee"
+    }
+  ],
+  "typecheck": "API strict TypeScript passed",
+  "sourceEvidence": {
+    "timing": "Selected post-verification file hashes; no complete dependency-closure or before/after claim",
+    "files": [
+      {
+        "path": "apps/api/tests/subscription.test.ts",
+        "sha256": "48e4083a5e40b4d13fca630a78388f382b44e2985c1ddc95e7516fcf803b593f"
+      },
+      {
+        "path": "apps/api/src/subscription.ts",
+        "sha256": "0a115c1222aaed8071e52a647d40dcaa32e46b3a4ed02ac14d602d0403dc783c"
+      },
+      {
+        "path": "apps/api/src/participation.ts",
+        "sha256": "4df8f73608d13624378280de8fde623edff8bcd09b07a6462fe2b5df0ce8eae0"
+      },
+      {
+        "path": "apps/api/src/budgets.ts",
+        "sha256": "25adff6902bdecdcc111318d3883f11d4d69cd4122aaf5b1709e89d683b460eb"
+      },
+      {
+        "path": "packages/contracts/src/subscription.ts",
+        "sha256": "d43c3c46c2884cc69fa22cc31e024dc02b699c57f9e930af0aa95813e5ecdfa7"
+      },
+      {
+        "path": "packages/contracts/src/participation.ts",
+        "sha256": "123e0f9278eae8c99c58744a57c6abc9861a352bed42972f55a9bba96e9a8dab"
+      },
+      {
+        "path": "packages/domain/src/subscription.ts",
+        "sha256": "10166b49a4a90a1c0ce4817332a0086234a7e6c63ad09acd47d50777a4f6f22b"
+      }
+    ]
+  },
+  "limitations": [
+    "Seeded synthetic identities and account observation; no live sign-in or inference",
+    "Actual PostgreSQL pooled transactions; in-process API requests, no network latency or independent worker throughput measurement",
+    "This is a concurrency and accounting regression, not selected-deployment performance certification",
+    "Earlier draft failed an incorrect expectation that a new idempotency key may replay dispatch; runtime correctly refused. The corrected test distinguishes exact-key replay from new-key refusal."
+  ]
+}

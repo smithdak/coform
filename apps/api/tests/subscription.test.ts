@@ -99,6 +99,49 @@ test('reservation enforces owner-scoped concurrency for multiple already queued 
   await json(await result(one)); await json(await dispatch(two));
   expect((await listEntities<Budget>(database, 'execution-budget'))[0]).toMatchObject({ consumedGenerations: 2, activeReservations: 1 });
 });
+test('concurrent dispatch in four engagements shares one account allowance and retries cannot duplicate reservations', async () => {
+  const scopes = Array.from({ length: 4 }, (_, index) => ({ ...scope, engagementId: `concurrent-subscription-${index}` }));
+  const originalRoom = (await getEntity<Channel>(database, 'channel', 'shared'))!;
+  for (const selected of scopes) {
+    const channelId = `${selected.engagementId}-shared`;
+    await putEntity(database, 'engagement', { id: selected.engagementId, scope: selected, name: 'Synthetic concurrent subscription engagement' }, true);
+    await putEntity(database, 'channel', { ...originalRoom, id: channelId, scope: selected, memberIds: [owner.id, agent.id] }, true);
+    for (const actor of [owner, agent]) {
+      const permission = (await getEntity<Membership>(database, 'membership', `${actor.id}-membership`))!;
+      await putEntity(database, 'membership', { ...permission, id: `${selected.engagementId}-${actor.id}`, scope: selected, channelIds: [channelId] }, true);
+    }
+    await json(await request(`/engagements/${selected.engagementId}/subscription-connections`, 'POST', registration()), 201);
+    await json(await request(`/engagements/${selected.engagementId}/subscription-consents`, 'POST', consentInput('participation', { limits: { runtimeSeconds: 60, attempts: 2, concurrency: 1 } })), 201);
+    await json(await request(`/channels/${channelId}/participation/${agent.id}`, 'PUT', { expectedRevision: 0, enabled: true, respondToMentions: true, respondToAssignments: false }));
+    for (let index = 0; index < 2; index++) await json(await request(`/channels/${channelId}/messages`, 'POST', { body: 'Compare these proposed designs.', mentions: [agent.id] }), 201);
+  }
+  const jobs = await listEntities<ParticipationJob>(database, 'participation-job');
+  expect(jobs).toHaveLength(8); expect(await listEntities(database, 'subscription-admission')).toHaveLength(8);
+  // Different engagement transaction locks cannot substitute for the global
+  // account lock. Actual PostgreSQL CI supplies independent pooled connections.
+  const raced = await Promise.all(jobs.map(async job => { const key = randomUUID(); return { job, key, response: await dispatch(job, key) }; }));
+  expect(raced.map(row => row.response.status).sort()).toEqual([200, 409, 409, 409, 409, 409, 409, 409]);
+  const winning = raced.find(row => row.response.ok)!; const winner = winning.job;
+  const held = await listEntities<BudgetReservation>(database, 'budget-reservation');
+  expect(held).toHaveLength(1); expect(held[0]).toMatchObject({ executionId: winner.id, status: 'dispatched', moneyStatus: 'not-applicable', observedMinor: null });
+  const deadline = (await getEntity<ParticipationJob>(database, 'participation-job', winner.id))!.executionDeadlineAt;
+  expect(deadline).toBeDefined();
+  await Promise.all(Array.from({ length: 4 }, async () => { await json(await dispatch(winner, winning.key)); }));
+  expect((await dispatch(winner)).status).toBe(409);
+  expect(await listEntities(database, 'budget-reservation')).toHaveLength(1);
+  expect((await getEntity<ParticipationJob>(database, 'participation-job', winner.id))!.executionDeadlineAt).toBe(deadline);
+  await json(await result(winner));
+  const pending = jobs.filter(job => job.id !== winner.id);
+  const second = await Promise.all(pending.map(async job => ({ job, response: await dispatch(job) })));
+  expect(second.map(row => row.response.status).sort()).toEqual([200, 409, 409, 409, 409, 409, 409]);
+  const next = second.find(row => row.response.ok)!.job; await json(await result(next));
+  const reservations = await listEntities<BudgetReservation>(database, 'budget-reservation');
+  expect(reservations).toHaveLength(2); expect(reservations.every(row => row.status === 'reconciled' && row.moneyStatus === 'not-applicable')).toBe(true);
+  const budgets = await listEntities<Budget>(database, 'execution-budget');
+  expect(budgets.reduce((sum, row) => sum + row.activeReservations, 0)).toBe(0);
+  expect(budgets.reduce((sum, row) => sum + row.consumedGenerations, 0)).toBe(2);
+  expect(await listEntities(database, 'subscription-admission')).toHaveLength(8);
+}, 15_000);
 test('identical opaque connection IDs from different owners do not share registration or concurrency authority', async () => {
   await connect(); await shared(); const first = await mention(); await json(await dispatch(first));
   await json(await request(`${base}/subscription-connections`, 'POST', registration(reference(other.id)), otherCookie), 201);
