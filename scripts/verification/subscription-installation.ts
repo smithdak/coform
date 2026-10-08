@@ -204,7 +204,13 @@ export async function rehearseSubscriptionInstallation(input: { packageDirectory
     const firstInventory = await writeComposeInventory(selection, 'generate'); await validateRecoveryInspection(firstInventory.configuration);
     const workflow = await subscriptionInstallationWorkflow({ base, origin, team, signal, deadline, progress, selection, database,
       docker: async args => docker(args),
-      installOverlay: async (file, start = true) => { overlay = file; if (start) await compose('up', '-d', '--no-build', '--pull', 'never', '--force-recreate', '--no-deps', 'runner'); else await compose('create', '--no-build', '--pull', 'never', '--force-recreate', '--no-deps', 'runner'); const current = await ids(); await retainContainers(current); return current; },
+      installOverlay: async (file, start = true) => {
+        const prior = await ids(); overlay = file;
+        await compose('up', ...(start ? ['-d'] : ['--no-start']), '--no-build', '--pull', 'never', '--force-recreate', '--no-deps', 'runner');
+        const current = await ids(); await retainContainers(current);
+        for (const [service, id] of Object.entries(prior)) if (service !== 'runner') assert.equal(current[service], id, 'Runner replacement cannot replace a dependency');
+        return current;
+      },
       startWorkflow: async () => { await compose('up', '-d', '--no-build', '--pull', 'never', '--no-deps', 'workflow-worker'); const current = await ids(); await retainContainers(current); },
       stopWriters: async () => { await compose('stop', 'workflow-worker', 'runner'); },
       ...(input.recovery ? { recovery: { capture: async (source: SubscriptionRecoveryFixtureSource) => input.recovery!({ base, packageDirectory, manifest, receipt, source, sourceDatabaseUrl: connection.href, team, origin, oidc: OidcConfigurationSchema.parse(JSON.parse(settings['COFORM_OIDC_CONFIG']!)), signal, deadline, progress, docker,

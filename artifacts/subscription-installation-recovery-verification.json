@@ -1,0 +1,746 @@
+{
+  "version": 1,
+  "kind": "installed-runner-subscription-recovery-verification",
+  "status": "passed",
+  "scope": "Disposable Linux/PostgreSQL18 document and participation subscription recovery with synthetic account/Responses; actual backup, retirement, fresh authority, activation, clean core launch, new consent/work and second archive.",
+  "verifiedBy": "agent-run verification; independent agent evidence/cleanup audit separate; not independent human or stakeholder acceptance",
+  "test": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "testDurationMs": 955404.316059,
+    "tapDurationMs": 956540.035602,
+    "wrapperSeconds": 979.646,
+    "ordinaryProfileDeadlineSeconds": 1200,
+    "testCeilingSeconds": 1260,
+    "perRecoveryOperationMaximumSeconds": 120,
+    "node": "v22.23.2"
+  },
+  "reproduction": {
+    "checkout": "/tmp/coform-recovery-checkout-7d7dc44.dtOgdk/checkout",
+    "package": "/tmp/coform-subscription-recovery-7d7dc44.akUwGx/release",
+    "command": "rtk proxy env COFORM_TEST_SUBSCRIPTION_INSTALLATION_RECOVERY=1 COFORM_SUBSCRIPTION_INSTALLATION_PACKAGE=/tmp/coform-subscription-recovery-7d7dc44.akUwGx/release COFORM_SUBSCRIPTION_INSTALLATION_RECOVERY_REPORT=/tmp/coform-subscription-recovery-final.json node --import tsx --test scripts/verification/subscription-installation-recovery.test.ts",
+    "wrapper": {
+      "path": "/tmp/coform-subscription-recovery-evidence.py",
+      "sha256": "08b0a93c05cbf6d9d03bb70c7918cabfc632d2bc0f2f5c67519a4617268c2003",
+      "bytes": 3584
+    }
+  },
+  "rawEvidence": [
+    {
+      "path": "/tmp/coform-subscription-recovery-final.json",
+      "sha256": "b2757bad6ce88128d00b8dcab7f0163c76add11995cfb1dca90cc31dd3ee74b5",
+      "bytes": 12191
+    },
+    {
+      "path": "/tmp/coform-subscription-recovery-final.tap",
+      "sha256": "ab6acfc5a99adab55c80d3b9812482cd61d91345b618f7f609cc92eb05645e7c",
+      "bytes": 2127
+    },
+    {
+      "path": "/tmp/coform-subscription-recovery-final-sources.json",
+      "sha256": "e41641c01de432af5432ce23a04f95f84aa186299b6fabab65db1ea0e6b67dd2",
+      "bytes": 344053
+    }
+  ],
+  "sourceBoundary": {
+    "head": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+    "selectedFiles": 736,
+    "unchangedBeforeAfter": true,
+    "committedByteEqualFiles": 730,
+    "fixtureOnlyDifferences": [
+      {
+        "path": "scripts/verification/subscription-installation-recovery-activate.ts",
+        "bytes": 17106,
+        "sha256": "cd11b0d775186fa1b5ddf37941e1d46a8e35e457995341f142b8a6f8258a434e"
+      },
+      {
+        "path": "scripts/verification/subscription-installation-recovery-preload.test.ts",
+        "bytes": 5510,
+        "sha256": "4b2bfb2424052fb8630534af5b9c95d84572e61ce2b07c7c58095f6df8456e11"
+      },
+      {
+        "path": "scripts/verification/subscription-installation-recovery-preload.ts",
+        "bytes": 4403,
+        "sha256": "4785f7d656ab2c7661d91bad12a91b6e4f2e5eb5bda74cd948b737fd3e70c879"
+      },
+      {
+        "path": "scripts/verification/subscription-installation-recovery-work.ts",
+        "bytes": 13301,
+        "sha256": "9e5b08130f3ee9bd71829d4c1b3214a257d4943c316a4ba0e628914ceff3260b"
+      },
+      {
+        "path": "scripts/verification/subscription-installation-workflow.ts",
+        "bytes": 21791,
+        "sha256": "5c3178890f1136581698fdabd714ea38c243fa04a148b0bf53e7c3a8e1dcf763"
+      },
+      {
+        "path": "scripts/verification/subscription-installation.ts",
+        "bytes": 30128,
+        "sha256": "5a4cbb4643a0a5b389d86f51cbff9f1a510a254671b117ec9ccc3fb5014616da"
+      }
+    ],
+    "notAnExactEntireCheckoutAtHead": true,
+    "coreRuntime": {
+      "files": 222,
+      "authority": "byte-equal-complete-core-runtime-manifest",
+      "imageSourceDigest": "20354e2126cc5550fe3f9eda1d6b26c32bee3a56f0a6b5555f040ba2d6daf991"
+    },
+    "sourceFingerprint": "e9b5176abeb52d8aca2c47e15c53f474ec80565e79e513bcd271dc4aca421aa9",
+    "selection": "selected runtime, configuration, host tooling and fixture assertions; documentation/artifacts and unselected subscription-upgrade-archive.ts excluded",
+    "selectionImplementation": "wrapper selected(path): root package/lock/workspace/tsconfig/turbo/vitest; scripts .ts/.json; deploy .yaml/.json; apps/packages src/tests/migrations/package.json/tsconfig.json; excludes subscription-upgrade-archive.ts",
+    "perFileManifest": {
+      "path": "/tmp/coform-subscription-recovery-final-sources.json",
+      "sha256": "e41641c01de432af5432ce23a04f95f84aa186299b6fabab65db1ea0e6b67dd2",
+      "bytes": 344053
+    },
+    "laterMainWorktreeChangesNotCovered": true
+  },
+  "image": {
+    "imageRevision": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+    "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+    "imageReceiptFileSha256": "7f3f85dc18eb72034101ab94a0d987b99a23f963444705688f7eb53896f8d2f7",
+    "imageReceiptDigest": "c63a1111ba4e52abb56712c531a38eb0fc35fb5503373f91fac9d9dfee84ff05"
+  },
+  "confirmed": [
+    "Actual signed-synthetic OIDC fresh owner onboarding against installed PostgreSQL; no seed session tokens.",
+    "Source shared response and document publish/review, consent revocation preserving original deadline, then a fourth actual synthetic response interrupted by killing its exact runner before completion.",
+    "Stopped refreshed effective inventory, actual PostgreSQL/files archive verify/stage with credential root excluded.",
+    "Source auth retirement and per-selection token redaction; tokenless target registration on fresh physical host; old source/disconnected refs reject; fresh synthetic owner sign-in changes authority.",
+    "Normal reviewed activation carries four admissions, immutable consent history and interrupted attempt binding/deadline/unmeasured usage; source generation retires and old sessions reject.",
+    "Four clean exact-image core launch/readiness receipts and production successor inventory precede separate test transport injection.",
+    "Restored disabled consent causes exact Temporal preparation failure after five denied attempts, with no execution/run/reservation/admission; explicit human-role blocked revision fences that probe.",
+    "Fresh connection registration and explicit fresh document consent authorize exactly one new artifact, still pending human acceptance; original interrupted job has no response/replay and original deadline remains unchanged.",
+    "Synthetic runner is removed, original clean runner restarts through reviewed epoch; services/Temporal stop, inventory refreshes, and second token-free archive verifies/stages."
+  ],
+  "result": {
+    "version": 1,
+    "passed": true,
+    "startedAt": "2026-10-08T19:54:20.693Z",
+    "sourceFingerprint": "e9b5176abeb52d8aca2c47e15c53f474ec80565e79e513bcd271dc4aca421aa9",
+    "sourcesUnchanged": true,
+    "toolingRevision": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+    "imageRevision": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+    "runtimeSourceCorrespondence": {
+      "files": 222,
+      "authority": "byte-equal-complete-core-runtime-manifest",
+      "imageSourceDigest": "20354e2126cc5550fe3f9eda1d6b26c32bee3a56f0a6b5555f040ba2d6daf991"
+    },
+    "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+    "imageReceiptFileSha256": "7f3f85dc18eb72034101ab94a0d987b99a23f963444705688f7eb53896f8d2f7",
+    "imageReceiptDigest": "c63a1111ba4e52abb56712c531a38eb0fc35fb5503373f91fac9d9dfee84ff05",
+    "observation": "actual-docker-original-compose-private-bind-stores-with-explicit-injected-Responses-adapter",
+    "initialInventoryDigest": "b25753aa281fb2bb94a9638cc7d384eb5071e4155bdc03711a3565c0a9952c39",
+    "recovery": {
+      "prelude": {
+        "archiveId": "2a7cf983-c64d-4e35-9ee0-383cd18f3efe",
+        "archiveDigest": "afda96a2101fb0f4d34451f36d601566c6950e7b1b55f6f96227e227899fb6e7",
+        "archiveFiles": 37,
+        "sourceSnapshotDigest": "634ff30d50f485e26ba3929f19162dce7a4fae573fa6fa7794571d12b03adc86",
+        "immutableAdmissions": 4,
+        "interruptedReservationId": "786802c5-dbb6-44a2-aeed-ed8949e67319",
+        "interruptedOriginalDeadline": "2026-10-08T19:57:40.298Z",
+        "interruptedOutcome": "dispatched-without-completion",
+        "credentialBytesExcluded": true,
+        "sourceCredentialsRetired": true,
+        "targetDisconnected": true,
+        "freshPhysicalHostAndAuthority": true,
+        "preludePlanDigest": "3d0a01751155b860f6d008fe2a9d80e479b0466d2d323e1d049f95fd05b7638b",
+        "contextDigest": "91e6772047e68ff9d41a0eb42b72ddf53d92b0c017e5a427a044a4903e76894f",
+        "sourceInstallationStillActive": true,
+        "processInspection": "foreign-/proc-only injection; actual stopped container IDs and exclusive PostgreSQL clients enforced"
+      },
+      "freshSignIn": {
+        "freshSyntheticExchanges": 1,
+        "realAccountCalls": 0,
+        "oldSourceAndDisconnectedRefsRejected": true,
+        "productConsentGranted": false,
+        "contextDigestUnchanged": true
+      },
+      "activation": {
+        "planDigest": "cf4de6c5485d7b544faf454702d1191e66a48eed078fe9ec16093919a6229bc0",
+        "evidenceDigest": "7d3edf07b702730f581950508ace4a03756920cd19ab1f3687ffac2d8ca6c9e7",
+        "generationId": "35df67e3-831c-4298-9a85-b7191c9ae4b3",
+        "sourceGenerationRetired": true,
+        "targetDatabase": "coform_restore_ad2c4718389248ae8720b0981fee5968",
+        "targetDatabaseOid": 16639
+      },
+      "standaloneResources": [
+        {
+          "name": "coform-recovery-35df67e3-831c-4298-9a85-b7191c9ae4b3",
+          "id": "1cf922e22503c712a30aec6bf215a359a5bb8158271e9ef9944ed86b444feb2e"
+        },
+        {
+          "name": "coform-recovered-api-bcaa9507-aa27-46bc-8bb0-b0fc971d3f6c",
+          "id": "0ee5743b13b55a8894bc91372094b8cca0dbfaad2c31a0e225314cd01f942174"
+        },
+        {
+          "name": "coform-recovered-runner-f953070d-9caf-4012-9e95-444c97cecc8f",
+          "id": "fbcb5042e515674cf1a6f840b33de4066cfe406ce326322615aa079a0373406b"
+        },
+        {
+          "name": "coform-recovered-realtime-be9d0b9e-90fe-449f-a761-2cf8017b8ec8",
+          "id": "85887494dee17e683a68de4bf3245faf52a4ffb9f844f7bfe9ed729b9eb6c78b"
+        },
+        {
+          "name": "coform-recovered-workflow-87cd81d5-b65f-494c-9296-bbd6620649f8",
+          "id": "4cd4935b75371cc612cdb44b893e364ba9e6e038a3cf0878de21c3998097546a"
+        }
+      ],
+      "cleanCoreLaunches": [
+        {
+          "service": "api",
+          "planDigest": "e0b5ba27e6b38af63e76359296381e3a96034727897117cfb43f63a9c6d762c9",
+          "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+          "name": "coform-recovered-api-bcaa9507-aa27-46bc-8bb0-b0fc971d3f6c"
+        },
+        {
+          "service": "runner",
+          "planDigest": "2233d5ff55d09b29975eecd071a52945c67f3af48571cec131b6359bc8c33a02",
+          "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+          "name": "coform-recovered-runner-f953070d-9caf-4012-9e95-444c97cecc8f"
+        },
+        {
+          "service": "realtime",
+          "planDigest": "b8889df895b8adc02b39f4aeeaa76d4f60429ca6b2552d51f7a45b03afa4d23e",
+          "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+          "name": "coform-recovered-realtime-be9d0b9e-90fe-449f-a761-2cf8017b8ec8"
+        },
+        {
+          "service": "workflow",
+          "planDigest": "54e21ca4b37c0bc8367b3d7145cdef720f5f1120dd312f8a993a3c8801c955e6",
+          "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+          "name": "coform-recovered-workflow-87cd81d5-b65f-494c-9296-bbd6620649f8"
+        }
+      ],
+      "cleanInventory": {
+        "configurationDigest": "ea713a8907b373e98813a3c210fe935267d72ecc38a21b78110818f5efff3829",
+        "credentialBytesExcluded": true
+      },
+      "syntheticRestoredWork": {
+        "immutableHistoryPreserved": 7,
+        "disabledConsentDeniedWorkId": "ae4b95c1-f5f7-4eb0-abda-2eabd6e97cce",
+        "failedAdmission": {
+          "workflowId": "prepare:ae4b95c1-f5f7-4eb0-abda-2eabd6e97cce:3",
+          "runId": "01a11d1e-4730-7e2b-8a27-f048b5ae1466",
+          "attempts": 5,
+          "scheduledActivities": [
+            "prepareRun"
+          ]
+        },
+        "deniedWorkExplicitlyBlockedByHuman": true,
+        "oldSourceRegistrationRefused": true,
+        "originalAttemptReplayed": false,
+        "originalDeadlineAt": "2026-10-08T19:57:40.298Z",
+        "freshConsentRevision": 4,
+        "freshWorkId": "4081bff7-b9f5-460e-a567-cb37f77e137d",
+        "freshArtifactId": "d02f7109-c47f-4f05-b2e8-13c6c19aa19d",
+        "freshArtifactDigest": "2ae0e57e2c85101500b6d98fb03d116558e5c0989a35f426e323d0acfa9e8c43",
+        "freshProviderCalls": 1,
+        "historicalAdmissions": 4,
+        "finalAdmissions": 5,
+        "customerAcceptance": "pending",
+        "humanCommands": "synthetic-role-protocol-only"
+      },
+      "fixtureRunner": {
+        "name": "coform-subscription-fixture-74239ee0-17a5-48bf-b89c-b4ca47d8dd15",
+        "id": "c45ef60f459ede9c2a03788e4f365ac529bc9c3dc715e6308315bb27d95d8b8a",
+        "authorityDigest": "e8555f2e90519f836fa55855fe633c63243da2a9990658d6e51d02741ab8df43",
+        "productionLaunchReceipt": false,
+        "adapter": "declared-synthetic-Responses-only"
+      },
+      "restoredOidc": {
+        "syntheticRequests": 3,
+        "realIssuerCalls": 0
+      },
+      "cleanRunnerRestored": true,
+      "repeatBackup": {
+        "manifestDigest": "a051b19c126cd8c79ef04c5532eb1b076b44beac0c9869c12e15a29793cc4d49",
+        "files": 133,
+        "bytes": 1308028,
+        "verifiedAndStaged": true,
+        "credentialBytesExcluded": true
+      },
+      "limitations": [
+        "Synthetic account/catalog/Responses and human-role commands; no real account, spending, stakeholder or independent operator acceptance.",
+        "Foreign-process /proc inspection is explicitly injected; actual container authority, source stop state, PostgreSQL clients, lifecycle, immutable receipt and credential checks are production.",
+        "Runner-only subscription recovery; no subscription engineering certificate or second-generation activation claimed."
+      ],
+      "standaloneCleanupConfirmed": true
+    },
+    "provider": {
+      "identity": "signed-synthetic-subscription",
+      "transport": "explicit-runner-only-preload",
+      "adapterSha256": "4785f7d656ab2c7661d91bad12a91b6e4f2e5eb5bda74cd948b737fd3e70c879",
+      "calls": 4,
+      "realProviderCalls": 0,
+      "auth": {
+        "syntheticExchanges": 1,
+        "syntheticRefreshes": 0,
+        "realAccountCalls": 0
+      }
+    },
+    "workflow": {
+      "sharedReplyId": "reply-444b74c051ceb9f7de11d136f9f588efb7f47aeb2d7f5b2af61c2e067012036c",
+      "workItemId": "1ca68df7-8941-409b-b3e3-a9961aac63b2",
+      "runId": "59555f25-81db-4b20-add5-f20a2da202de",
+      "artifactId": "e80dad4c-8aa2-483a-96da-2c6622260fa4",
+      "artifactDigest": "2ae0e57e2c85101500b6d98fb03d116558e5c0989a35f426e323d0acfa9e8c43",
+      "evidenceId": "bf0facc8-7d0b-4bab-b742-7c8ff46616cf",
+      "syntheticHumanAcceptance": true,
+      "revokedWorkId": "fc91e463-e088-4af8-abdc-f15bc20a9c0c",
+      "disabledConsentRevision": 2,
+      "revokedResultPublished": false,
+      "originalDeadlineAt": "2026-10-08T19:56:35.282Z",
+      "heldUntilFixedDeadline": true,
+      "finalUsageUnmeasured": true
+    },
+    "inventory": {
+      "fixtureAdapterRefused": true,
+      "cleanRunnerRecreated": true,
+      "cleanConfigurationDigest": "03fc21173bb242e8febf47c2e0d703745898f97fc4317e83a2398cf8010f4fe2",
+      "currentManifestFileSha256": "791a57c308578d003c2f1afbee1c16850efabbffdecb5e4627b39dbda4e2109f"
+    },
+    "ownedResources": {
+      "base": "/tmp/coform-subscription-installation-Og5FEv",
+      "containers": [
+        {
+          "id": "29a32a967a0c58ae4874cb24dcf4b22fa265dfd005296edf89e8b9d363e12242",
+          "name": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-api-1"
+        },
+        {
+          "id": "9ab2ee2639d3d6524d5bb19f95a1cdca480a356bd87c879d6492bd1e50281f05",
+          "name": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-runner-1"
+        },
+        {
+          "id": "48d5d67ae7f960ef650a59d49a46677976e3321a9b9bd1a79af2d22b1efdae80",
+          "name": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-realtime-1"
+        },
+        {
+          "id": "ef350145b70347abfcebcb6b112c305d16861331426c3e1d6d4f1c363af6f471",
+          "name": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-workflow-worker-1"
+        },
+        {
+          "id": "aa131bd03233b0ecf1c0e024f9662ea185c2ae05bf442d1d2d2031298b1efd20",
+          "name": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-postgres-1"
+        },
+        {
+          "id": "246d647b0a56ff81ba811875539890eded98b9356bb4c8b6c0b10a44f5874f42",
+          "name": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-temporal-1"
+        },
+        {
+          "id": "5827e6422fa908a17eae9e1f744a6ef9128a602ff474f748ce67bc21ce9d0327",
+          "name": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-runner-1"
+        },
+        {
+          "id": "c7b414c9bd1c34280684b21d5f190252fc5aa37d7d3cb034be6e8c6589772622",
+          "name": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-runner-1"
+        }
+      ],
+      "volumes": [
+        {
+          "name": "coform_subscription_0af54a35e2794404ba128a82eb398fe5_postgres-data",
+          "digest": "ce1a5ab0b0331c38602f38285e8dd535833f5ed6c6ac970377f91db4a501fb76"
+        }
+      ],
+      "network": {
+        "id": "295268a755b7cc2768746c04d6ef97893170bc6357f798dc42e87498c4447e35",
+        "name": "coform_subscription_0af54a35e2794404ba128a82eb398fe5_default"
+      },
+      "privateStores": [
+        "/tmp/coform-subscription-installation-Og5FEv/stores/api",
+        "/tmp/coform-subscription-installation-Og5FEv/stores/runner",
+        "/tmp/coform-subscription-installation-Og5FEv/stores/temporal"
+      ]
+    },
+    "actualIdentityAccountCalls": 0,
+    "syntheticIdentityRequests": 3,
+    "installedResourcesTouched": false,
+    "operator": {
+      "uid": 1000,
+      "gid": 1000
+    },
+    "limitations": [
+      "The runner alone loads a declared read-only fixture preload. Application runtime bytes match the verified image, but Responses/catalog transport is injected; no live account or provider capability certification.",
+      "The ordinary bridge is not OS egress isolation. The preload refuses fetches outside the fixed synthetic provider URLs and the exact internal API; all credential bytes are synthetic.",
+      "Signed synthetic OIDC bootstrap runs in-process against actual disposable installed PostgreSQL; container issuer/TLS handshake and independent human acceptance remain unverified.",
+      "Review and acceptance commands are synthetic human-role protocol actions, never real stakeholder acceptance.",
+      "Recovery evidence is limited to the explicitly reported operator phases; it cannot certify live account reauthorization or independent human acceptance."
+    ],
+    "durationMs": 955392,
+    "cleanup": {
+      "completed": true,
+      "fixtureContainersAndVolumesRemoved": true,
+      "privateFilesRemoved": true,
+      "sharedInstallationTouched": false
+    }
+  },
+  "priorAttempts": [
+    {
+      "status": "failed",
+      "scope": "fixture correction; no production relaxation",
+      "cause": "Mounted TypeScript outside the ESM package compiled as CommonJS and rejected a new top-level await before runner readiness.",
+      "correction": "Read the bounded profile synchronously and exercise the actual copied/mounted preload in a child-process test.",
+      "exitCode": 1,
+      "wallSeconds": 116.835,
+      "selectedSources": 736,
+      "sourcesUnchanged": true,
+      "evidence": [
+        {
+          "path": "/tmp/coform-subscription-recovery-failed-preload-sources.json",
+          "sha256": "46ba7518f393f4c8744bcb35b6715b2ec428a3e1f91ab959fe05d2cc415dc4cd",
+          "bytes": 343959
+        },
+        {
+          "path": "/tmp/coform-subscription-recovery-failed-preload.tap",
+          "sha256": "762332f76d5b915171ba4562752f90dc2cd27fbf934251b8d62de87306b6df65",
+          "bytes": 1764
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "scope": "fixture correction; no production relaxation",
+      "cause": "Docker Compose create rejected unsupported --no-deps after the interrupted source attempt.",
+      "correction": "Use up --no-start --no-deps, verify all dependency IDs unchanged, and prove clean runner never started.",
+      "exitCode": 1,
+      "wallSeconds": 162.448,
+      "selectedSources": 736,
+      "sourcesUnchanged": true,
+      "evidence": [
+        {
+          "path": "/tmp/coform-subscription-recovery-failed-create-sources.json",
+          "sha256": "b08ca69fa02de2622ceab62092c485da7821efde270a09a57d9d37570c53c999",
+          "bytes": 343961
+        },
+        {
+          "path": "/tmp/coform-subscription-recovery-failed-create.tap",
+          "sha256": "b2a2e9e0a8909d53c917980693aad88abf3af0d9d90620fd44053b931f2ef1a6",
+          "bytes": 2038
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "scope": "fixture correction; no production relaxation",
+      "cause": "The fixture incorrectly expected admission denial to change ready work to blocked. API preparation refuses before work/run mutation.",
+      "correction": "Observe actual terminal Temporal prepareRun403 after five attempts with no executeRun/run/admission; explicitly human-block the probe before fresh consent.",
+      "exitCode": 1,
+      "wallSeconds": 719.524,
+      "selectedSources": 736,
+      "sourcesUnchanged": true,
+      "evidence": [
+        {
+          "path": "/tmp/coform-subscription-recovery-failed-disabled-dispatch-sources.json",
+          "sha256": "bd27f52274cb8fad189a9a9508667afe51b87d60a0f392e27a458119bfcde6f3",
+          "bytes": 343963
+        },
+        {
+          "path": "/tmp/coform-subscription-recovery-failed-disabled-dispatch.tap",
+          "sha256": "1bf5410b345eeea28d26088edd87680ebf06064cd48fdfd283d99ef1ea5d1297",
+          "bytes": 2738
+        }
+      ]
+    }
+  ],
+  "priorFailureIndependentAudit": {
+    "path": "/tmp/coform-subscription-recovery-third-independent-audit.json",
+    "sha256": "28c4d7b87e283791e9da52b1fa250da6ea6b1ce8c96948f81cb1ed9f1c8eb294",
+    "bytes": 14263
+  },
+  "independentAudit": {
+    "file": "/tmp/coform-subscription-recovery-fourth-independent-audit.json",
+    "sha256": "0cf1e5b90d63a5142ca59399ee71e4e96db1c4f26ec1ef68bf4157ac62f00f61",
+    "record": {
+      "version": 1,
+      "status": "passed",
+      "auditedAt": "2026-10-08T20:14:59.789347+00:00",
+      "inputFiles": [
+        {
+          "path": "/tmp/coform-subscription-recovery-final.json",
+          "sha256": "b2757bad6ce88128d00b8dcab7f0163c76add11995cfb1dca90cc31dd3ee74b5"
+        },
+        {
+          "path": "/tmp/coform-subscription-recovery-final-sources.json",
+          "sha256": "e41641c01de432af5432ce23a04f95f84aa186299b6fabab65db1ea0e6b67dd2"
+        },
+        {
+          "path": "/tmp/coform-subscription-recovery-final.tap",
+          "sha256": "ab6acfc5a99adab55c80d3b9812482cd61d91345b618f7f609cc92eb05645e7c"
+        }
+      ],
+      "testCounts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "tapDurationMs": 956540.035602,
+      "wrapperWallSeconds": 979.646,
+      "baseline": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+      "measuredSourceFiles": 736,
+      "allBeforeAfterAndCurrentHashesMatch": true,
+      "baselineDifferences": [
+        {
+          "path": "scripts/verification/subscription-installation-recovery-activate.ts",
+          "bytes": 17106,
+          "sha256": "cd11b0d775186fa1b5ddf37941e1d46a8e35e457995341f142b8a6f8258a434e"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-recovery-preload.test.ts",
+          "bytes": 5510,
+          "sha256": "4b2bfb2424052fb8630534af5b9c95d84572e61ce2b07c7c58095f6df8456e11"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-recovery-preload.ts",
+          "bytes": 4403,
+          "sha256": "4785f7d656ab2c7661d91bad12a91b6e4f2e5eb5bda74cd948b737fd3e70c879"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-recovery-work.ts",
+          "bytes": 13301,
+          "sha256": "9e5b08130f3ee9bd71829d4c1b3214a257d4943c316a4ba0e628914ceff3260b"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-workflow.ts",
+          "bytes": 21791,
+          "sha256": "5c3178890f1136581698fdabd714ea38c243fa04a148b0bf53e7c3a8e1dcf763"
+        },
+        {
+          "path": "scripts/verification/subscription-installation.ts",
+          "bytes": 30128,
+          "sha256": "5a4cbb4643a0a5b389d86f51cbff9f1a510a254671b117ec9ccc3fb5014616da"
+        }
+      ],
+      "runtimeSourceFiles": 222,
+      "runtimeImageSourceCorrespondence": true,
+      "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+      "imageReceiptDigest": "c63a1111ba4e52abb56712c531a38eb0fc35fb5503373f91fac9d9dfee84ff05",
+      "completedPhases": [
+        "verify-release-image",
+        "provision-private-team",
+        "start-owned-services",
+        "synthetic-signed-oidc-bootstrap",
+        "observe-unconfigured-inventory",
+        "prepare-synthetic-owner-subscription",
+        "install-declared-injected-runner",
+        "shared-subscription-participation",
+        "temporal-subscription-document-delivery",
+        "revoke-during-installed-subscription-response",
+        "interrupt-fourth-response-before-recovery",
+        "remove-fixture-transport-and-inspect-clean-runner",
+        "stop-and-refresh-subscription-source",
+        "capture-and-stage-subscription-archive",
+        "review-source-subscription-retirement",
+        "retire-source-and-restore-disconnected-registration",
+        "fresh-synthetic-sign-in-for-restored-owner",
+        "prepare-subscription-installation-activation",
+        "launch-clean-subscription-successor-services",
+        "verify-clean-subscription-successor-inventory",
+        "prove-disabled-restored-consent-prevents-dispatch",
+        "fresh-restored-owner-consent-and-new-work",
+        "restore-clean-successor-runner",
+        "capture-second-clean-subscription-backup"
+      ],
+      "fourLiveReadinessReceiptsMatch": true,
+      "liveTargetDatabaseObservation": {
+        "observedAt": "2026-10-08T20:09:29.589974+00:00",
+        "postgresContainerId": "aa131bd03233b0ecf1c0e024f9662ea185c2ae05bf442d1d2d2031298b1efd20",
+        "databaseName": "coform_restore_ad2c4718389248ae8720b0981fee5968",
+        "databaseOid": 16639,
+        "generationId": "35df67e3-831c-4298-9a85-b7191c9ae4b3",
+        "planDigest": "cf4de6c5485d7b544faf454702d1191e66a48eed078fe9ec16093919a6229bc0"
+      },
+      "cleanup": {
+        "knownContainerIds": 14,
+        "exactContainerIdsAndNamesAbsent": true,
+        "checks": [
+          {
+            "kind": "container",
+            "identity": "0ee5743b13b55a8894bc91372094b8cca0dbfaad2c31a0e225314cd01f942174",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "1cf922e22503c712a30aec6bf215a359a5bb8158271e9ef9944ed86b444feb2e",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "246d647b0a56ff81ba811875539890eded98b9356bb4c8b6c0b10a44f5874f42",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "29a32a967a0c58ae4874cb24dcf4b22fa265dfd005296edf89e8b9d363e12242",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "48d5d67ae7f960ef650a59d49a46677976e3321a9b9bd1a79af2d22b1efdae80",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "4cd4935b75371cc612cdb44b893e364ba9e6e038a3cf0878de21c3998097546a",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "5827e6422fa908a17eae9e1f744a6ef9128a602ff474f748ce67bc21ce9d0327",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "85887494dee17e683a68de4bf3245faf52a4ffb9f844f7bfe9ed729b9eb6c78b",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "9ab2ee2639d3d6524d5bb19f95a1cdca480a356bd87c879d6492bd1e50281f05",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "aa131bd03233b0ecf1c0e024f9662ea185c2ae05bf442d1d2d2031298b1efd20",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "c45ef60f459ede9c2a03788e4f365ac529bc9c3dc715e6308315bb27d95d8b8a",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "c7b414c9bd1c34280684b21d5f190252fc5aa37d7d3cb034be6e8c6589772622",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform-recovered-api-bcaa9507-aa27-46bc-8bb0-b0fc971d3f6c",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform-recovered-realtime-be9d0b9e-90fe-449f-a761-2cf8017b8ec8",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform-recovered-runner-f953070d-9caf-4012-9e95-444c97cecc8f",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform-recovered-workflow-87cd81d5-b65f-494c-9296-bbd6620649f8",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform-recovery-35df67e3-831c-4298-9a85-b7191c9ae4b3",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform-subscription-fixture-74239ee0-17a5-48bf-b89c-b4ca47d8dd15",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-api-1",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-postgres-1",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-realtime-1",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-runner-1",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-temporal-1",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "coform_subscription_0af54a35e2794404ba128a82eb398fe5-workflow-worker-1",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "ef350145b70347abfcebcb6b112c305d16861331426c3e1d6d4f1c363af6f471",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "identity": "fbcb5042e515674cf1a6f840b33de4066cfe406ce326322615aa079a0373406b",
+            "absent": true
+          },
+          {
+            "kind": "volume",
+            "identity": "coform_subscription_0af54a35e2794404ba128a82eb398fe5_postgres-data",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "identity": "295268a755b7cc2768746c04d6ef97893170bc6357f798dc42e87498c4447e35",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "identity": "coform_subscription_0af54a35e2794404ba128a82eb398fe5_default",
+            "absent": true
+          }
+        ],
+        "knownPrivatePathsAbsent": [
+          "/tmp/coform-subscription-installation-Og5FEv",
+          "/tmp/coform-subscription-installation-Og5FEv/control",
+          "/tmp/coform-subscription-installation-Og5FEv/restored-subscription-credentials",
+          "/tmp/coform-subscription-installation-Og5FEv/stores/api",
+          "/tmp/coform-subscription-installation-Og5FEv/stores/runner",
+          "/tmp/coform-subscription-installation-Og5FEv/stores/temporal",
+          "/tmp/coform-subscription-installation-Og5FEv/subscription-credentials",
+          "/tmp/coform-subscription-installation-Og5FEv/subscription-original-web",
+          "/tmp/coform-subscription-installation-Og5FEv/subscription-staged/roots/root-10/runner",
+          "/tmp/coform-subscription-installation-Og5FEv/subscription-staged/roots/root-11",
+          "/tmp/coform-subscription-installation-Og5FEv/subscription-staged/roots/root-9/artifacts"
+        ],
+        "baseAbsent": true,
+        "originalPostgresContainerAndVolumeAbsent": true
+      },
+      "limitations": [
+        "Exact 7d7dc44 production sources plus six explicitly hashed fixture corrections; not newer shared checkout implementation.",
+        "Synthetic OAuth/OIDC/Responses and synthetic human-role decisions; no live account, provider capability or stakeholder acceptance.",
+        "Only foreign /proc visibility injected; does not establish full host operator visibility.",
+        "Runner-only subscription recovery; no engineering certificate, second-generation activation or upgrade proof.",
+        "Live observer did not retain TCP port numbers; no independent listener-by-port assertion. Exact recorded containers and private bind roots are absent.",
+        "Image receipt/source correspondence checked read-only; image filesystem verification was performed by the rehearsal, not repeated by this audit."
+      ]
+    }
+  },
+  "limitations": [
+    "The runner alone loads a declared read-only fixture preload. Application runtime bytes match the verified image, but Responses/catalog transport is injected; no live account or provider capability certification.",
+    "The ordinary bridge is not OS egress isolation. The preload refuses fetches outside the fixed synthetic provider URLs and the exact internal API; all credential bytes are synthetic.",
+    "Signed synthetic OIDC bootstrap runs in-process against actual disposable installed PostgreSQL; container issuer/TLS handshake and independent human acceptance remain unverified.",
+    "Review and acceptance commands are synthetic human-role protocol actions, never real stakeholder acceptance.",
+    "Recovery evidence is limited to the explicitly reported operator phases; it cannot certify live account reauthorization or independent human acceptance.",
+    "Synthetic account/catalog/Responses and human-role commands; no real account, spending, stakeholder or independent operator acceptance.",
+    "Foreign-process /proc inspection is explicitly injected; actual container authority, source stop state, PostgreSQL clients, lifecycle, immutable receipt and credential checks are production.",
+    "Runner-only subscription recovery; no subscription engineering certificate or second-generation activation claimed.",
+    "No installed or unrelated resources mutated. Private failure diagnostics from earlier attempts remain intentionally retained.",
+    "The second archive is verified and staged; a second-generation activation is not exercised.",
+    "No subscription engineering recovery, application-upgrade variant, live account, external tenant handshake, stakeholder decision or independent human acceptance is claimed."
+  ]
+}

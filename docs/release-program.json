@@ -629,20 +629,21 @@
           "title": "Subscription installation inventory, credential-safe backup and fresh-sign-in recovery",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "progress": "Registration-only capture and runner activation are committed. The actual installed runner rehearsal has passed normal activation and all four clean service launches; final consent/repeat-backup/cleanup evidence is pending. Engineering activation integration and phase-aware historical proof pass26 focused checks, retain original target receipts and require new explicit consent. Complete installed engineering remains unverified.",
-          "limits": "Synthetic account/protocol tests; no live sign-in or account inference. Final installed runner evidence and installed engineering are pending. Supported subscription upgrade and decommission remain refused.",
+          "progress": "The complete installed runner subscription recovery passes in955.392 seconds: exact7d image, four admissions and interrupted usage retained, credential retirement, fresh synthetic sign-in, normal activation of four clean services, old consent refusal, one freshly consented result, clean runner restart and second verified/staged archive. Independent audit verifies736 unchanged sources,222 image-runtime files and exact owned-resource/private-path cleanup. Engineering compiler proof passes26 focused cases; installed engineering and subscription upgrade variants are in progress.",
+          "limits": "Synthetic account/model/identity and human-role commands; foreign-process visibility injected. No live-account capability, real tenant sign-in or independent operator acceptance. Engineering/upgrade variants remain unverified; decommission remains refused.",
           "evidence": [
             "artifacts/subscription-recovery-primitives-verification.json",
             "artifacts/subscription-atomic-recovery-verification.json",
             "artifacts/subscription-recovery-engineering-verification.json",
             "artifacts/subscription-runner-recovery-implementation.json",
-            "artifacts/subscription-engineering-recovery-integration.json"
+            "artifacts/subscription-engineering-recovery-integration.json",
+            "artifacts/subscription-installation-recovery-verification.json"
           ],
           "remaining": [
-            "Reviewed source-available retirement prelude and fresh owner sign-in with exact observed successor declaration",
-            "Runner activation and disabled consent carry-forward without predicting future connection authority",
-            "Engineering recovery with new reviewed account conformance and immutable old delivery receipts",
-            "Complete installed subscription backup/restore/interruption/reopening rehearsal and independent acceptance"
+            "Installed engineering recovery with reviewed conformance and newly consented protected candidate",
+            "Interrupted subscription upgrade through ordinary fresh-sign-in recovery",
+            "Successful subscription promotion and new verified backup",
+            "Independent real-account and operator acceptance; separately reviewed decommission extension"
           ]
         }
       ]

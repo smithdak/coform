@@ -156,7 +156,8 @@ export async function subscriptionInstallationWorkflow(input: Input) {
   await input.stopWriters();
   const cleanIds = await input.installOverlay(join(prepared, 'compose.subscription.json'), !input.recovery);
   assert.notEqual(cleanIds.runner, executionIds.runner);
-  const [clean] = JSON.parse(await input.docker(['inspect', cleanIds.runner!])) as { Config: { Env: string[] }; Mounts: { Type: string; Source: string; Destination: string; RW: boolean }[] }[];
+  const [clean] = JSON.parse(await input.docker(['inspect', cleanIds.runner!])) as { State: { Status: string; Running: boolean; StartedAt: string }; Config: { Env: string[] }; Mounts: { Type: string; Source: string; Destination: string; RW: boolean }[] }[];
+  if (input.recovery) { assert.equal(clean!.State.Status, 'created'); assert.equal(clean!.State.Running, false); assert.match(clean!.State.StartedAt, /^0001-01-01T00:00:00/); }
   assert.ok(!clean!.Config.Env.some(value => value.startsWith('NODE_OPTIONS=')));
   assert.deepEqual([...clean!.Config.Env].sort(), runner!.Config.Env.filter(value => !value.startsWith('NODE_OPTIONS=')).sort(), 'Only the declared fixture preload environment changes');
   const mountAuthority = (values: { Type: string; Source: string; Destination: string; RW: boolean }[]) => values.map(({ Type, Source, Destination, RW }) => ({ Type, Source, Destination, RW })).sort((a, b) => a.Destination.localeCompare(b.Destination));

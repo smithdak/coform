@@ -100,6 +100,7 @@ export async function recoverInstalledSubscription(input: SubscriptionInstallati
     const runnerPlan = launches.find(plan => plan.service === 'runner')!;
     synthetic = await prepareSyntheticRecoveredRunner(input, runnerPlan);
     const work = await verifyRestoredSubscriptionWork({ installation: input, database, sourceSnapshot: captured.sourceSnapshot, apiOrigin: endpoints.api, cookie: login.cookie, connection: fresh.ready.connection,
+      temporal: { address: request.temporalAddress, namespace: prepared.plan.configuration.dispatcher.namespace },
       switchToSyntheticRunner: async () => {
         await stopContainerActivation(launchDirectories.runner, inspectionLimits());
         assert.equal((await inspectRecordedContainerActivation(launchDirectories.runner, inspectionLimits())).actual.State.Status, 'exited');

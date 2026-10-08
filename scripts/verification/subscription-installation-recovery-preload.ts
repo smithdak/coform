@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
 /** Test-only transport mounted read-only on one explicitly selected runner.
  * A recovery fixture is never accepted as a production launch receipt. */
-const profile = JSON.parse(await readFile(process.env['COFORM_SYNTHETIC_SUBSCRIPTION_PROFILE'] ?? '/coform-subscription-fixture/profile.json', 'utf8')) as {
+// Mounted outside a package.json, tsx loads this .ts preload as CommonJS.
+// Read its tiny fixture profile before registration without top-level await.
+const profile = JSON.parse(readFileSync(process.env['COFORM_SYNTHETIC_SUBSCRIPTION_PROFILE'] ?? '/coform-subscription-fixture/profile.json', 'utf8')) as {
   version: number; phase: 'source' | 'restored'; apiOrigin: string; maximumResponses: number;
 };
 assert.deepEqual(Object.keys(profile).sort(), ['apiOrigin', 'maximumResponses', 'phase', 'version']);
