@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "kind": "ci-workload-balance",
+  "failedRun": "https://github.com/smithdak/coform/actions/runs/37831759986",
+  "commit": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+  "observed": {
+    "integrationStartedAt": "2026-10-08T19:24:57Z",
+    "providerSetupStartedAt": "2026-10-08T19:32:39Z",
+    "providerSetupCompletedAt": "2026-10-08T19:39:45Z",
+    "providerSetupPassed": true,
+    "providerSetupSeconds": 426,
+    "deliveryEffectsStartedAt": "2026-10-08T19:43:53Z",
+    "deliveryEffectsCancelledAt": "2026-10-08T19:45:10Z",
+    "cause": "Integration job exhausted its20-minute budget while final delivery effects were still running. Recovery separately failed its former overlap fixture budget."
+  },
+  "change": "Move the unchanged provider-setup step, including allthree disposable PostgreSQL test bindings, from integration to recovery. Existing jobs now run this work in parallel.",
+  "validation": {
+    "yamlParsed": true,
+    "movedStepByteEquivalent": true,
+    "postgresServiceIdentical": true,
+    "databaseUrlIdentical": true,
+    "allFiveJobTimeoutMinutes": 20,
+    "allOtherStepsRetained": true
+  },
+  "replacementCi": "pending",
+  "limitations": [
+    "Scheduling correction is separately verified; this record does not claim an old cancelled step passed.",
+    "New job distribution is not timed until replacement CI finishes."
+  ]
+}

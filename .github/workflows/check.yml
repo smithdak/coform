@@ -49,11 +49,6 @@ jobs:
       - run: node --import tsx scripts/setup-team.test.ts
         env:
           COFORM_TEAM_TEST_COMPOSE: 'true'
-      - run: pnpm test:provider-setup
-        env:
-          COFORM_PROVIDER_SETUP_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
-          COFORM_SUBSCRIPTION_SETUP_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
-          COFORM_SUBSCRIPTION_RECOVERY_ENGINEERING_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
       - run: pnpm test:document-provider-setup
         env:
           COFORM_DOCUMENT_PROVIDER_SETUP_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
@@ -168,6 +163,11 @@ jobs:
         env:
           COFORM_SCHEMA_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
           COFORM_RECOVERY_TEST_CONTAINER: ${{ job.services.postgres.id }}
+      - run: pnpm test:provider-setup
+        env:
+          COFORM_PROVIDER_SETUP_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
+          COFORM_SUBSCRIPTION_SETUP_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
+          COFORM_SUBSCRIPTION_RECOVERY_ENGINEERING_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
   packaging:
     runs-on: ubuntu-latest
     timeout-minutes: 20
