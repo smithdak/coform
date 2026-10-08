@@ -5,12 +5,14 @@ ID-token, authorization and transfer files never enter the archive. Its current
 implementation supports a stopped, available original installation and a newly
 prepared runner declaration. The installed runner-only rehearsal below passed
 with synthetic accounts and Responses, including a second clean archive.
-Subscription engineering requires its separate fresh conformance certificate
-and installed rehearsal. Subscription upgrade evidence is separate and pending;
-its extension excludes optional host supervisors. The separate
-[subscription decommission procedure](retention-and-decommission.md) now has a
-reviewed implementation and [focused proof](../artifacts/subscription-decommission-verification.json);
-its full installed rehearsal remains pending. Decommission's permanent local
+Subscription engineering requires its separate fresh conformance certificate;
+its [installed synthetic rehearsal](../artifacts/subscription-engineering-installation-recovery-verification.json)
+now passes. Both [interrupted upgrade recovery](../artifacts/subscription-interrupted-upgrade-verification.json)
+and [successful promotion](../artifacts/subscription-upgrade-promotion-verification.json)
+pass for the runner profile, excluding optional host supervisors. The separate
+[subscription decommission procedure](retention-and-decommission.md) has
+[focused proof](../artifacts/subscription-decommission-verification.json) and a
+[passing installed rehearsal](../artifacts/subscription-installed-decommission-verification.json). Decommission's permanent local
 credential fence cannot be used as this recovery procedure's retirement receipt.
 No fixture result certifies live account access or independent human acceptance.
 

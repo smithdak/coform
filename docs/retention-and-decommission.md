@@ -68,8 +68,21 @@ The tests exercise interrupted retirement, effect fencing, database quarantine i
 
 The subscription extension adds `scripts/recovery/disposal-subscription.test.ts`, using the same explicit PostgreSQL fixture variables, a signed synthetic auth transport and no service-container lifecycle operations. Its targeted branches cover lifecycle retirement before auth intent, partial redaction, deleted operational metadata, retained consent/admission/accounting records, null monetary observations and final retry refusal after token or physical-root replacement. `pnpm --filter @coform/subscription-auth test` also checks the unchanged recovery receipt behavior and the separate decommission purpose. These tests do not establish a real account, remote revocation or an independently accepted team decommission.
 
-[Focused verification](../artifacts/subscription-decommission-verification.json) records 37 final auth cases and three disposable PostgreSQL/classification cases against the final intent-to-receipt equality guard. The final PostgreSQL repeat passed in 22.975 seconds with unchanged selected sources; the earlier passing checkpoint and corrected fixture assertion remain separately recorded. The full installed subscription decommission rehearsal remains pending. This focused evidence alone does not complete R5 or independent operator acceptance.
+[Focused verification](../artifacts/subscription-decommission-verification.json) records 37 final auth cases and three disposable PostgreSQL/classification cases against the final intent-to-receipt equality guard. The final PostgreSQL repeat passed in 22.975 seconds with unchanged selected sources; the earlier passing checkpoint and corrected fixture assertion remain separately recorded. The separate installed rehearsal below supplies the actual service/container/archive proof. Neither profile establishes independent operator acceptance.
 
 A later SQL-only regression reproduces and fixes a disposal adapter mismatch for supported recovered database names such as `coform_restore_<id>`. It verifies exact-OID quarantine and removal, refusal to adopt a same-name replacement, and completed retry, without Docker or filesystem operations. The earlier archive/redaction proof remains a separate checkpoint; database naming now uses the same validator as recovery configuration.
+
+The [installed subscription decommission record](../artifacts/subscription-installed-decommission-verification.json) passes all 16 phases in 186.436 seconds with 771 unchanged exact-commit sources and 222 matching runtime files at `c0062df`. After two completed synthetic invocations, it stops the real installation, refuses an incorrect accepted digest, interrupts after permanent credential retirement, resumes removal of five writer containers and the selected database, and retries successfully after operational metadata has been removed. The PostgreSQL server survives production removal. The retained archive verifies, stages and restores to a separate audit database with the same consent, admission, accounting and approval history.
+
+Independent review retained 92 live JSON proofs and recomputed the plan, archive, credential intent/final retirement, lifecycle and final receipt links. Exact container, process, path, port, network and volume cleanup was checked independently. Production removal retains the archive and permanent fences; the outer disposable fixture then removes its own private base and PostgreSQL server. That outer cleanup is not an operator purge procedure. Unfinished jobs, journals and unknown holds still refuse decommission; no bearer rollback, remote revocation or retained-copy deletion is inferred.
+
+From a frozen tooling checkout with a matching verified release package:
+
+```sh
+COFORM_TEST_SUBSCRIPTION_DECOMMISSION=1 \
+COFORM_SUBSCRIPTION_INSTALLATION_PACKAGE=/PRIVATE/VERIFIED_RELEASE \
+COFORM_SUBSCRIPTION_DECOMMISSION_REPORT=/PRIVATE/subscription-decommission.json \
+  pnpm test:subscription-decommission
+```
 
 Per-engagement hard erasure remains deferred because accepted inputs, immutable evidence, accounting, delegation and shared artifacts have cross-engagement/source dependencies. The supported portability boundary is the permission-checked readable export. A later purge profile needs explicit dependency-aware retention rules and separate evidence; deleting individual JSON entity rows is not supported.

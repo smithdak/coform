@@ -22,7 +22,7 @@
   "invariants": [
     "Current permissions and source audience remain authoritative at every read, command, and external effect.",
     "Private native sessions and protected engineering delivery remain separate until an explicitly certified adapter connects them.",
-    "Execution and monetary limits are persisted; unknown usage retains its hold.",
+    "Execution and applicable monetary limits are persisted. Interrupted subscription work preserves original deadlines and consumed allowance with unmeasured money; metered API work retains unknown monetary holds.",
     "Interrupted operations reconcile without blind provider or external-effect replay.",
     "Requirement acceptance, implementation verification, integration, release, and customer acceptance remain distinct decisions."
   ],
@@ -82,7 +82,7 @@
     {
       "id": "R5",
       "requirement": "Upgrade, backup, restore, cancellation, and interrupted-operation recovery pass rehearsals.",
-      "status": "unverified",
+      "status": "passed",
       "requiredEvidence": [
         "coordinated PostgreSQL and file-state backup",
         "verified restore and failed-upgrade rehearsal",
@@ -90,14 +90,13 @@
         "export/deletion/retention coverage"
       ],
       "verification": {
-        "candidateCommit": "7522e317ef4b773bff7cea8c7dc3f6b7025178e7",
-        "reviewArtifact": "artifacts/release-gate-review.json",
-        "reviewer": "onboarding_verification (independent engineering-agent evidence review)",
-        "scope": "Supported disposable upgrade/backup/restore/cancellation/interruption rehearsals with distinct source/image boundaries retained.",
+        "candidateCommit": "c0062dfc8bf747780319b877021c2f2b564ce2fe",
+        "reviewArtifact": "artifacts/subscription-recovery-gate-review.json",
+        "reviewer": "installation_recovery (independent engineering-agent evidence review)",
+        "scope": "Supported disposable synthetic Linux/PostgreSQL recovery profile, including subscription runner and engineering restore, runner-only upgrade and settled runner-only decommission. Exact older installed image/operator overlays and newer auth/decommission regression boundaries remain explicit in the review.",
         "releaseApproval": false,
         "independentHumanAcceptance": false
-      },
-      "pendingVerification": "Subscription credential lifecycle and installed recovery extend the supported profile; prior passed recovery verification is retained below and does not certify this new path."
+      }
     },
     {
       "id": "R6",
@@ -108,6 +107,12 @@
         "parent-child budget and scheduling fairness tests",
         "provider usage reconciliation",
         "operator-time and outcome reporting"
+      ],
+      "progress": "Declared local request-load, original scheduling and subscription scheduling profiles pass. The latest subscription workload has 29/29 checks with source and cleanup audit; actual selected deployment capacity and live-account behavior remain unverified.",
+      "evidence": [
+        "artifacts/subscription-scheduling-verification.json",
+        "artifacts/scheduling-ci-verification.json",
+        "artifacts/current-runtime-ui-load-5e04c29.json"
       ]
     },
     {
@@ -159,10 +164,10 @@
         {
           "id": "M1.4",
           "title": "Subscription-backed shared execution and live condition-to-preview journey",
-          "status": "in_progress",
+          "status": "awaiting_external_input",
           "dependency": "Live sign-in to Coform and scoped owner consent remain required for account verification; no separate API billing account is presumed.",
           "owner": "coordinated subscription implementation team",
-          "progress": "Core Coform-owned sign-in, subscription transport, scoped consent, workers and browser setup are implemented at 6c52748. Fresh-team subscription engineering registration passes seven PostgreSQL setup cases and 226 protocol cases with no live calls. Installed subscription recovery is in progress; real owner sign-in, useful inference and human delivery remain separate gates."
+          "progress": "Coform-owned sign-in, subscription transport, scoped consent, shared and engineering workers, reviewed registration and browser setup are implemented. Installed runner/engineering recovery, runner upgrade/decommission, independent candidate build/delivery and concurrent subscription execution now pass their recorded synthetic profiles. Actual owner sign-in, account conformance/publication, useful live inference and human delivery decisions remain required."
         },
         {
           "id": "M1.5",
@@ -650,17 +655,16 @@
         {
           "id": "M5.13",
           "title": "Subscription-aware retained archive and reviewed operational decommission",
-          "status": "in_progress",
+          "status": "awaiting_external_input",
           "owner": "onboarding_verification",
-          "progress": "Reviewed implementation preserves metadata-only archives, permanently retires and redacts local credential authority before operational removal, and rechecks exact intent, physical root, lifecycle and plan authority on retries. Final auth37/37, actual PostgreSQL/classifier3/3 and existing history2/2 pass; source hashes and exact disposable database/root cleanup are recorded. Operator documentation is corrected. A separate settled installed profile is implemented and awaiting its matching committed image and rehearsal.",
-          "limits": "Focused tests use synthetic account/SQL state; installed five-writer-container removal is not yet established. No live installation removal, remote account revocation, retained-copy deletion, secure-erasure or independent human acceptance claim. Unfinished journals and unknown holds remain conservatively refused.",
+          "progress": "Reviewed implementation and focused auth 37/37, PostgreSQL/classifier 3/3, history 2/2 and causal database-name regression pass. Exact c0062df installed decommission now passes 16 phases in 186.436s with 771 unchanged sources and 222 image-runtime matches. It interrupts after credential retirement, resumes five-writer/service-database removal, validates completed retry after metadata deletion and restores the retained archive with selected consent, admission, accounting and approval history. Independent audit recomputes 92 live proof links and checks exact eight-container/process/path/port/network/volume cleanup.",
+          "limits": "Completed synthetic runner reply/document source only; no unfinished invocation is created or cleared. Unresolved jobs/journals/holds remain refused. Production retains archive/lifecycle/credential tombstones; outer disposable-fixture cleanup removes its own stores. No remote account revocation, retained-copy deletion, secure erasure, live account capability or independent human acceptance claim.",
           "remaining": [
-            "Rehearse accepted removal and interrupted redaction on disposable installed state using the matching committed image",
-            "Independently audit retained history, permanent fences and exact cleanup",
-            "Independent real operator acceptance"
+            "Independent real operator acceptance of the documented supported profile"
           ],
           "evidence": [
-            "artifacts/subscription-decommission-verification.json"
+            "artifacts/subscription-decommission-verification.json",
+            "artifacts/subscription-installed-decommission-verification.json"
           ]
         }
       ]
@@ -815,20 +819,18 @@
         {
           "id": "M6.11",
           "title": "Measure concurrent subscription execution through coordinator, Temporal and runner",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "onboarding_verification",
-          "progress": "Independent gap review found that the measured scheduling workload uses the paid runtime, while subscription concurrency proof directly posts API results and installed subscription execution is sequential. Implementing a separate declared synthetic Responses workload through actual subscription runtime and Temporal execution, with independent owner accounts and shared-account competition. Existing paid workload and production limits remain unchanged.",
-          "remaining": [
-            "Declare representative workload, latency thresholds and unchanged local attempts/runtime/parent limits before running",
-            "Measure independent-account overlap, shared-account serialization and interrupted-attempt non-replay through actual execution",
-            "Verify retained null money, reported tokens and immutable reservations/history",
-            "Independently audit source provenance, resource cleanup and truthful capacity limits"
-          ],
-          "limits": "Synthetic account/provider transport only. Does not establish actual plan throughput, remaining quota, selected deployment capacity or independent human release acceptance.",
+          "progress": "First complete measurement passes 29/29 checks in 158.946s against the prospectively fixed 180s bound. Actual coordinator/Temporal/subscription runners execute 29 invocations: 28 completed and one interrupted without replay; three siblings remain unstarted. Independent accounts overlap 240ms; shared-account serialization, original-deadline recovery, exact parent/consent bindings, null monetary observations and reported tokens pass. All 631 measured source/configuration/profile files match the unchanged commit; independent report-bound source and cleanup audit passes.",
+          "limits": "Synthetic account observations/catalog/Responses only; bounded overlap rendezvous and sampled account occupancy are explicit. The independent resource audit is post-run, not a contemporaneous live observation. No real plan capacity, provider latency, selected deployment capacity, substantive output quality or independent human acceptance; R6 remains unverified.",
           "priorEvidence": [
             "artifacts/subscription-concurrency-verification.json",
             "artifacts/scheduling-ci-verification.json",
             "artifacts/subscription-installation-verification.json"
+          ],
+          "implementationCommit": "8f933383a5fa06f59840c0c9d097efd40c778878",
+          "evidence": [
+            "artifacts/subscription-scheduling-verification.json"
           ]
         }
       ]
@@ -867,7 +869,7 @@
           "title": "Representative engagement and full applicable failure matrix",
           "status": "awaiting_external_input",
           "owner": "real_engineering",
-          "progress": "All 23 documented failure groups have scoped executable evidence. The current full installed cycle passes 1551.058 seconds with all core restart roles, realtime reconnect, optional supervisors, second archive and reviewed Temporal reopen. Independent audit verifies 574 unchanged committed sources and exact cleanup. Docker compatibility passes the actual CI operator test. Existing causal worker, deadline, upgrade, delivery, disposal and HTTPS evidence retain their scopes; the representative live-account engagement remains external.",
+          "progress": "All 23 documented failure groups have scoped executable evidence. The current full installed cycle passes 1551.058 seconds with all core restart roles, realtime reconnect, optional supervisors, second archive and reviewed Temporal reopen. Independent audit verifies 574 unchanged committed sources and exact cleanup. Docker compatibility passes the actual CI operator test. Existing causal worker, deadline, upgrade, delivery, disposal and HTTPS evidence retain their scopes; the representative live-account engagement remains external. The subscription recovery gate review now also passes all four R5 evidence categories, with installed runner/engineering restore, both runner upgrade variants and settled runner decommission; exact source/image and synthetic-account limits remain explicit.",
           "dependency": "Authorized live provider and representative human engagement, including reviewed delivery and stakeholder decisions."
         },
         {
@@ -1945,6 +1947,29 @@
       "limits": "No live account or installed subscription recovery certification. Deadlines and assertions unchanged.",
       "repairCommit": "31280a079067386ba8ef4ae0c0874ff9151d8e33",
       "repairUrl": "https://github.com/smithdak/coform/actions/runs/37821970992"
+    },
+    {
+      "scope": "Installed subscription recovery and retention gate review",
+      "commit": "c0062dfc8bf747780319b877021c2f2b564ce2fe",
+      "result": "Independent review satisfies all four R5 evidence categories for the declared disposable synthetic profile; 25 curated artifacts and 31 raw/audit files rehashed, with all five c006 CI jobs green.",
+      "artifact": "artifacts/subscription-recovery-gate-review.json",
+      "limits": "Distinct 7d/ffb installed recovery and current c006 auth/decommission sources remain explicit. Runner-only upgrade/decommission; no live account, selected deployment or independent human acceptance."
+    },
+    {
+      "scope": "Concurrent subscription workload through actual coordinator, Temporal and runner",
+      "commit": "8f933383a5fa06f59840c0c9d097efd40c778878",
+      "result": "First measurement passes 29/29 checks in 158.946s; 28 completed invocations, one interrupted without replay and three unstarted. 631 unchanged committed files; independent report-bound cleanup/source audit passes.",
+      "artifact": "artifacts/subscription-scheduling-verification.json",
+      "procedure": "docs/subscription-scheduling.md",
+      "limits": "Synthetic transport/account refs, fixed bounded overlap rendezvous and sampled occupancy. No live provider, plan quota, selected deployment capacity, independent live resource capture or human acceptance. R6 remains unverified."
+    },
+    {
+      "scope": "Integrated subscription scheduling, recovery and delivery checkpoint",
+      "commit": "8f933383a5fa06f59840c0c9d097efd40c778878",
+      "result": "All five CI jobs passed within their unchanged 20-minute bounds: check, integration, recovery, browser and packaging.",
+      "url": "https://github.com/smithdak/coform/actions/runs/37848045511",
+      "artifact": "artifacts/integrated-ci-8f933383.json",
+      "limits": "Installed opt-in rehearsals and full local subscription workload have separate source-bound evidence. No live account, selected deployment capacity or independent human acceptance."
     }
   ]
 }

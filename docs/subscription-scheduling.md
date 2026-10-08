@@ -30,4 +30,17 @@ pnpm verify:subscription-scheduling
 
 For the full workload, omit `COFORM_SUBSCRIPTION_SCHEDULING_PREFLIGHT`. It requires the existing workspace dependencies and locally cached pinned Temporal image used by [the original scheduling rehearsal](scheduling-performance.md); it never pulls an image. Coordinate exclusive Docker use with other recovery rehearsals because their retained event-history proofs must not be disturbed. Cleanup addresses the unique schema OID, owned runner processes, Temporal fixture and private directory. Ambiguous Temporal cleanup retains its directory for inspection.
 
-The protocol and configuration preflights have passed; the complete workload has not yet been measured. No live account capability, deployment-host capacity, provider latency, human acceptance or R6 release pass follows from these preflights. Final measurements must retain the exact source/profile and cleanup evidence, including any failed attempt.
+The first complete measurement at `8f933383a5fa06f59840c0c9d097efd40c778878` passed all **29 checks** on 8 October 2026. The [retained evidence](../artifacts/subscription-scheduling-verification.json) binds 631 unchanged committed source/configuration/profile files, the raw report and the independent post-run audit. The protocol checks also passed 4/4, and the configuration preflight passed eight checks without dispatch or Docker.
+
+| Measured fact | Result | Declared bound |
+| --- | --- | --- |
+| Initial consideration | 1.154 seconds maximum | 15 seconds |
+| Initial 26 completions | 104.377 seconds maximum | 120 seconds |
+| Late probes | 49.580 seconds maximum | 60 seconds |
+| Complete measured workload | 158.946 seconds | 180 seconds |
+| Selected independent-account overlap | 240 ms; arrivals 28.937 seconds apart | Strict completed-interval overlap; 40-second rendezvous |
+| Invocations | 28 completed, one interrupted; three siblings unstarted | Exactly 29 invocations; no replay |
+
+All 29 admissions and reservations retained their exact owner, consent and parent allocation bindings. The 96 accounting transitions stayed within the declared engagement and parent limits. Account A's probe returned 37.684 seconds before the original interrupted B deadline; the B probe invoked 9.044 seconds after that deadline. The interrupted scope still reported missing input/output tokens and no monetary observation. The 28 completed synthetic responses reported 2,800 input and 1,680 output tokens; all monetary observations remained `null`. There were no explicit operator retries or unexpected API responses.
+
+Cleanup reported success. A separate agent independently recomputed source/result evidence and confirmed absence of the report-bound Temporal ID/name, schema name/OID, four runner process identities, four listening ports and private directory. That audit occurred after the run; it does not claim independent live resource observation. No live account capability, deployment-host capacity, provider latency, substantive output quality, human acceptance or R6 release pass follows from this synthetic measurement.

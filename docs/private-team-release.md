@@ -193,7 +193,7 @@ the exact original operation authority and receipts throughout.
 
 | Rehearsal | Required observation |
 | --- | --- |
-| Cancellation during provider work | Stop reaches the execution; no repeated invocation; uncertain cost stays held |
+| Cancellation during provider work | Stop reaches the execution; no repeated invocation; original subscription deadline/allowance and unmeasured money remain; metered API uncertainty retains its monetary hold |
 | Lost response or worker interruption | Observe the original attempt; no blind execution, Git integration or release replay |
 | Revoked membership/source access | Subsequent reads, shared updates, tools and publication lose authority |
 | Conflicting development branch | Conflict evidence names the actual source state; reviewed rework preserves history |
@@ -246,7 +246,7 @@ For the same-release recovery rehearsal, follow this order:
    registration, obtain fresh owner sign-in, and prepare the actual new reference.
    Include that accepted prelude and fresh runner preparation in the activation
    request. Engineering additionally needs its fresh conformance certificate
-   before plan compilation; its installed recovery evidence remains pending.
+   before plan compilation. The [installed engineering rehearsal](../artifacts/subscription-engineering-installation-recovery-verification.json) passes with synthetic conformance; actual account probing/publication remains required.
    Review the complete immutable
    plan, including lost work and retained monetary uncertainty, before `apply`.
    Full activation owns the coordinated target cutover; do not run the standalone
@@ -314,10 +314,12 @@ and [focused auth/PostgreSQL evidence](../artifacts/subscription-decommission-ve
 it retains token-free metadata, permanently redacts the exact local credential
 store and preserves its distinct decommission tombstone. Keep the complete
 subscription inventory descriptor; omitting it is not a supported shortcut.
-The full installed subscription decommission rehearsal remains pending, so the
-focused tests do not close that release gate. Rehearse only disposable targets,
-confirm retained archives and delivered outputs survive, and record interrupted
-retry results. No retained copy expires automatically.
+The [installed decommission rehearsal](../artifacts/subscription-installed-decommission-verification.json)
+passes on exact `c0062df`: interrupted retirement, five writer containers removed,
+PostgreSQL server retained, selected database removed, archive restoration and permanent fences. Its
+account and operator decisions are synthetic; actual team acceptance remains
+separate. Rehearse disposable targets, confirm retained archives and delivered
+outputs survive, and record interrupted retry results. No retained copy expires automatically.
 
 ## Verify the release candidate
 
@@ -353,9 +355,11 @@ Run the [declared load profile](performance.md) on the candidate and record the
 host, dataset, concurrency, operation latency/error limits and budget behavior.
 The [declared scheduling workload](scheduling-performance.md) separately exercises
 PostgreSQL/Temporal, multiple coordinators/runners, fairness, shared budget caps
-and interrupted execution. Its model responses and billing are synthetic. These
-local workloads do not establish live-provider reconciliation or production
-deployment capacity.
+and interrupted execution. The separate [subscription workload](subscription-scheduling.md)
+checks independent-account overlap, shared-account serialization and interrupted
+calls through the subscription runner with fixed attempt/runtime limits and
+unmeasured money. Both use synthetic provider transport. These local workloads
+do not establish live-provider reconciliation or production deployment capacity.
 
 Use the [pending acceptance record](release-acceptance-record.example.json) as a
 private worksheet; its empty fields and pending decisions grant no authority.

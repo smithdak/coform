@@ -1,0 +1,667 @@
+{
+  "version": 1,
+  "kind": "independent-subscription-recovery-gate-review",
+  "recordedAt": "2026-10-08T21:44:39.027748+00:00",
+  "reviewer": "installation_recovery; separate evidence synthesis using retained independent audits and current CI",
+  "status": "scoped-evidence-review-complete",
+  "releaseApproved": false,
+  "criterion": {
+    "id": "R5",
+    "requirement": "Upgrade, backup, restore, cancellation, and interrupted-operation recovery pass rehearsals.",
+    "status": "passed",
+    "recommendation": "Return R5 to passed only within the declared supported disposable synthetic profile.",
+    "previousObservedStatus": "unverified",
+    "evidenceMapping": [
+      {
+        "requiredEvidence": "coordinated PostgreSQL and file-state backup",
+        "status": "satisfied",
+        "evidenceIds": [
+          "runner-restore",
+          "engineering-restore",
+          "promotion",
+          "installed-decommission",
+          "old-full-cycle",
+          "old-full-cycle-audit",
+          "private-storage"
+        ],
+        "reason": "Measured stopped-writer inventory, coordinated actual PostgreSQL/file archives, credential exclusion, verification/staging and repeat backup are retained. Complete installed profile is observed before archive; injected runner transport is removed before supported inventory."
+      },
+      {
+        "requiredEvidence": "verified restore and failed-upgrade rehearsal",
+        "status": "satisfied",
+        "evidenceIds": [
+          "runner-restore",
+          "interrupted-upgrade",
+          "promotion",
+          "engineering-restore",
+          "credential-primitives",
+          "engineering-certificate",
+          "engineering-compiler"
+        ],
+        "reason": "Actual ordinary restore and interrupted candidate\u2192unchanged checkpoint\u2192distinct-generation restore pass. Successful runner promotion separately proves maintenance/reopen and same-host history. Source credentials are permanently retired; target is disconnected until fresh sign-in and new explicit consent. Engineering adds immutable current certificate/config mechanics without claiming real conformance publication."
+      },
+      {
+        "requiredEvidence": "uncertain effect recovery preserves original authority",
+        "status": "satisfied",
+        "evidenceIds": [
+          "runner-restore",
+          "interrupted-upgrade",
+          "installed-cancellation",
+          "engineering-cancellation",
+          "subscription-authority",
+          "atomic-recovery",
+          "worker-interruption",
+          "worker-authority",
+          "delivery-effects",
+          "old-full-cycle"
+        ],
+        "reason": "Cancellation, process death, response loss, retirement interruption and stale identity retain original attempts/deadlines/unknown usage and current authority. No automatic model/effect replay, refund or invented cost closes ambiguity. Retained guards and exact same-operation retry are independently reviewed and exercised."
+      },
+      {
+        "requiredEvidence": "export/deletion/retention coverage",
+        "status": "satisfied",
+        "evidenceIds": [
+          "installed-decommission",
+          "decommission-focused",
+          "old-disposal",
+          "private-storage",
+          "c006-ci"
+        ],
+        "reason": "Current CI proves readable export on desktop/mobile. Actual settled subscription disposal proves accepted identity-bound operational removal, retained PG server, permanent credential/lifecycle fences and verified archive/history surviving production removal. Unresolved journals/holds and unsupported topology refuse. Retained copies and remote account revocation remain operator responsibilities."
+      }
+    ],
+    "missingUnblockedInScopeProof": []
+  },
+  "decisionBasis": "The new installed credential lifecycle is no longer supported only by primitive tests: ordinary runner recovery, interrupted runner upgrade/recovery, successful runner promotion, host engineering recovery and settled runner decommission each have actual installed results, explicit source/image provenance and independent cleanup/receipt audits. This closes the four R5 evidence categories within the bounded profile, without making a live-account or release-acceptance decision.",
+  "supportedProfile": {
+    "host": "Linux private-team same-operator private bind roots, UID/GID 1000; actual PostgreSQL 18/schema 4 and owned local Temporal. Complete production process visibility is required.",
+    "recovery": "Source-available exact original authority/history, verified archive and physical target remapping; credential metadata only, source retirement/token redaction, fresh physical host and actual fresh sign-in/ref before immutable worker configuration.",
+    "runnerUpgrade": "Schema-4 compatible migrations; exact reviewed original/candidate image/source; credential-free maintenance candidate; reviewed explicit API reopening; runner-only subscription upgrade profile.",
+    "engineeringRecovery": "Actual source/target host worker, Git and broker; synthetic shaped retained conformance records consumed by real immutable compiler/current-authority readers. Live account conformance probe/publication remains gated and unverified.",
+    "decommission": "Settled runner-only subscription source. Exact accepted plan, source quiescence, permanent purpose-specific auth/lifecycle retirement, supported local operational removal, retained verified archive and tombstones. Optional subscription engineering upgrade/decommission is not certified by these installed cases.",
+    "injectedBoundaries": [
+      "Signed synthetic OAuth/account identities and explicitly intercepted synthetic Responses/catalog; no live account/model requests.",
+      "Foreign-/proc visibility only is injected for installed recovery/disposal process inspection; actual selected container/database/writer checks still run.",
+      "Human-role review, consent, delivery and operator acceptance are synthetic protocol actions, not independent human acceptance."
+    ]
+  },
+  "evidence": [
+    {
+      "id": "prior-gate",
+      "path": "artifacts/release-gate-review.json",
+      "sha256": "b59cc74a59dc0483c5270d151d0a83ccdf1b4fc59da0f92f1d6ea81082a3bf62",
+      "bytes": 22185,
+      "recordedStatus": "scoped-evidence-review-complete",
+      "supports": "Prior scoped R5 mapping retained; no overall release approval."
+    },
+    {
+      "id": "runner-restore",
+      "path": "artifacts/subscription-installation-recovery-verification.json",
+      "sha256": "c0b5d915a22ff569567006aa812f8fd57ed9f981f54213bcc727086cce5831b9",
+      "bytes": 35881,
+      "recordedStatus": "passed",
+      "supports": "Actual source-available runner restore with source retirement, tokenless target, fresh synthetic sign-in, all four core services, disabled old consent, fresh consent and second archive.",
+      "independentAudit": {
+        "path": "/tmp/coform-subscription-recovery-fourth-independent-audit.json",
+        "sha256": "0cf1e5b90d63a5142ca59399ee71e4e96db1c4f26ec1ef68bf4157ac62f00f61",
+        "bytesRechecked": true
+      }
+    },
+    {
+      "id": "interrupted-upgrade",
+      "path": "artifacts/subscription-interrupted-upgrade-verification.json",
+      "sha256": "1122cd8219ef69f4d857f38bb3036f12e44b5239d29c44b89f0fd72c31a785a6",
+      "bytes": 52425,
+      "recordedStatus": "passed",
+      "supports": "Actual candidate interruption, unchanged-original bridge and full normal distinct-generation recovery; no blind old-image reopening.",
+      "independentAudit": {
+        "path": "/tmp/coform-subscription-interrupted-upgrade-first-independent-audit.json",
+        "sha256": "160a7e5e3314e009dc594d6235bbc12a48a10966610a2eb85466409292961a56",
+        "bytesRechecked": true
+      }
+    },
+    {
+      "id": "promotion",
+      "path": "artifacts/subscription-upgrade-promotion-verification.json",
+      "sha256": "b78ed85f99547e4761cc83de9f396b3795e35288f70825a6aad906ff2d0a8a34",
+      "bytes": 52334,
+      "recordedStatus": "passed",
+      "supports": "Actual reviewed maintenance candidate, separate explicit reopening, four core replacements, same-host authority/history preservation and verified new archive.",
+      "independentAudit": {
+        "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/root-independent-audit.json",
+        "sha256": "d782add4862503f3f1f34a89f54440689f3feb5c0e8c75bede05107a3615f4be",
+        "bytesRechecked": true
+      }
+    },
+    {
+      "id": "engineering-restore",
+      "path": "artifacts/subscription-engineering-installation-recovery-verification.json",
+      "sha256": "39ad8d89bcf1c44cb69567e803283b5a4a0c5ca17adc3202e5629d474384006d",
+      "bytes": 231367,
+      "recordedStatus": "passed",
+      "supports": "Actual host engineering recovery/broker/Git candidate and second archive; shaped retained certificate proves compiler/current-authority mechanics, not live account conformance publication.",
+      "independentAudit": {
+        "path": "/tmp/coform-engineering-third-independent-audit.json",
+        "sha256": "9a76a5f408e584c6915f6e055d2fcf124023f7d3d01c83de992450fff8d62c1b",
+        "bytesRechecked": true
+      }
+    },
+    {
+      "id": "installed-decommission",
+      "path": "artifacts/subscription-installed-decommission-verification.json",
+      "sha256": "6b09adde3755cc3bc4fd16df901f7da7e7b4a6c67967be5fc3ae49955b6d5e62",
+      "bytes": 237909,
+      "recordedStatus": "passed",
+      "supports": "Actual settled runner-only installation disposal with accepted exact plan, irreversible lifecycle/auth retirement, interrupted resume, operational removal and retained archive/history.",
+      "independentAudit": {
+        "path": "/tmp/coform-installed-decommission-independent-audit.json",
+        "sha256": "f76de7100be88058282f77d272dc1c48d2ca89e4efd6a6d08b76a792048b917d",
+        "bytesRechecked": true
+      }
+    },
+    {
+      "id": "decommission-focused",
+      "path": "artifacts/subscription-decommission-verification.json",
+      "sha256": "9ced366b3c2607ae82648d48b034a6e676a5e847a79b37e47927c4c2e55d2197",
+      "bytes": 29513,
+      "recordedStatus": "focused-verification-passed-with-explicit-follow-ups",
+      "supports": "37 auth cases; three focused disposal cases; separate causal SQL restored-name red/green. Unresolved/unknown state refuses rather than being normalized."
+    },
+    {
+      "id": "credential-primitives",
+      "path": "artifacts/subscription-recovery-primitives-verification.json",
+      "sha256": "0ba3feae8dee46d59e2b8355ce9917e6121f60c2d0b332a1d5c443af1641b2af",
+      "bytes": 17531,
+      "recordedStatus": "passed",
+      "supports": "Current DB history/disabled consent and old-image token redaction; no bearer token rollback."
+    },
+    {
+      "id": "atomic-recovery",
+      "path": "artifacts/subscription-atomic-recovery-verification.json",
+      "sha256": "cb676fcccd24aeed48c4422346dd65d2ea6b29f9e4b80e51564e6ef819e10185",
+      "bytes": 3833,
+      "recordedStatus": true,
+      "supports": "Actual SIGKILL leaves durable staged bytes; exact-operation retry cleans only matching content. Eight-registration bound measured."
+    },
+    {
+      "id": "runner-focused",
+      "path": "artifacts/subscription-runner-recovery-implementation.json",
+      "sha256": "b08e2fc2ccc247cf1cdec0e97b6d3da08c041821c6408301f0bf3419bc039ad8",
+      "bytes": 18593,
+      "recordedStatus": "passed-focused-only",
+      "supports": "31 focused prelude/compiler/current-authority checks; source/target/digest/account drift and pre-effect cancellation refusal."
+    },
+    {
+      "id": "engineering-certificate",
+      "path": "artifacts/subscription-recovery-engineering-verification.json",
+      "sha256": "a5394566f2da71bf6154e44a9f146bb6f7a331dcf0e35ee7ecbb289a76ffa40e",
+      "bytes": 5791,
+      "recordedStatus": true,
+      "supports": "Seven actual-PG cases plus 226 fixed protocol assertions, injected account/certificate nonreplay/publication gates; no live account."
+    },
+    {
+      "id": "engineering-compiler",
+      "path": "artifacts/subscription-engineering-recovery-integration.json",
+      "sha256": "14759544645ad49c422a40491e51b5f8a15414715a6ac64306d010fb29e07e60",
+      "bytes": 18456,
+      "recordedStatus": "passed",
+      "supports": "26 focused immutable compiler and phase-current checks, historical proof preserved and exact fresh credential reference required."
+    },
+    {
+      "id": "installed-cancellation",
+      "path": "artifacts/subscription-installation-verification.json",
+      "sha256": "83ad893e2946e30d236d5d37da6ef7582ac0d548e9c827c62c617bf301cfe943",
+      "bytes": 10074,
+      "recordedStatus": "passed",
+      "supports": "Installed in-response consent revocation refuses publication and retains original deadline/null usage; actual clean inventory follows fixture transport removal."
+    },
+    {
+      "id": "engineering-cancellation",
+      "path": "artifacts/subscription-engineering-engagement-verification.json",
+      "sha256": "4abd01c9520b3a6acaf172bc3bb8f0db0d08689fd5b54df8b136ed822e73ad57",
+      "bytes": 37048,
+      "recordedStatus": true,
+      "supports": "Fresh team HTTP/broker/Git path with in-response revocation, original unknown hold and no replay."
+    },
+    {
+      "id": "subscription-authority",
+      "path": "artifacts/subscription-api-verification.json",
+      "sha256": "7506bd490fce08d3942012c75169745fb701d3ff04232d4a532d70a96c8c7bc5",
+      "bytes": 7444,
+      "recordedStatus": "passed",
+      "supports": "Actual-PG consent/owner/ref/scope/admission and lifetime accounting enforcement."
+    },
+    {
+      "id": "subscription-delivery",
+      "path": "artifacts/subscription-delivery-verification.json",
+      "sha256": "e2ac585421fee41b03fa49c3cab4635a0f7bf3e4e01dbd474a1f18b16b6a634d",
+      "bytes": 12706,
+      "recordedStatus": "passed",
+      "supports": "Synthetic-provider protected candidate build/staging continuation with explicit scope and human-acceptance limit."
+    },
+    {
+      "id": "old-full-cycle",
+      "path": "artifacts/installed-temporal-cycle-verification.json",
+      "sha256": "91492efd814e4ed5d48649d3914ed183488404fdebd66e9fab701f72ae673145",
+      "bytes": 106085,
+      "recordedStatus": "passed",
+      "supports": "Earlier all-core/optional-host recovery and exact Temporal stop, second archive and same-ID namespace reopen."
+    },
+    {
+      "id": "old-full-cycle-audit",
+      "path": "artifacts/installed-temporal-cycle-independent-audit.json",
+      "sha256": "d51115fb398250a302c928e15352e480d75ce8e491ceaa47b3a0b4bf462aef1e",
+      "bytes": 4469,
+      "recordedStatus": "passed",
+      "supports": "Independent source/image/receipt/cleanup verification of the earlier complete cycle."
+    },
+    {
+      "id": "old-upgrade",
+      "path": "artifacts/application-upgrade-verification.json",
+      "sha256": "52f1f1f10375d68f12ad7d7beefcab7ab65ee8866817f0c35ceafb869560ceaf",
+      "bytes": 55006,
+      "recordedStatus": "passed",
+      "supports": "Earlier archive restoration and candidate eligibility proof, retained within its original limits."
+    },
+    {
+      "id": "old-promotion",
+      "path": "artifacts/upgrade-promotion-verification.json",
+      "sha256": "088bf0e5a84aede3f204492ffaf0f63ad27b925f4b823e6288a73865275cabd0",
+      "bytes": 39275,
+      "recordedStatus": "passed",
+      "supports": "Earlier actual supported Compose promotion/reopening profile."
+    },
+    {
+      "id": "delivery-effects",
+      "path": "artifacts/release-delivery-effects-report.json",
+      "sha256": "3e52aa167f7b70a4ff44551e30e811b0fa9559aa02dfd159e201d8631f5a46b3",
+      "bytes": 459476,
+      "recordedStatus": true,
+      "supports": "Actual Git/staging lost settlement and authority revocation preserve effects without re-execution."
+    },
+    {
+      "id": "worker-interruption",
+      "path": "artifacts/worker-restart-report.json",
+      "sha256": "892031776034c9d351e7b264bbd64dc73887d34b9daa87d4b20d256d881733b3",
+      "bytes": 21884,
+      "recordedStatus": true,
+      "supports": "Seven production-process interruption cases using synthetic Responses, fixed attempts/holds and one invocation."
+    },
+    {
+      "id": "worker-authority",
+      "path": "artifacts/worker-restart-authority-report.json",
+      "sha256": "1b19ca911d6ec8f3c394517c6eec32a35d4eaf6fd77c5604938d0020329cffac",
+      "bytes": 17853,
+      "recordedStatus": true,
+      "supports": "Five pre-journal/revocation/restoration/deadline cases preserve consumed accounting and unknown usage."
+    },
+    {
+      "id": "old-disposal",
+      "path": "artifacts/disposal-verification.json",
+      "sha256": "21df92df487ea592f21cb4ba17ccfc4a3e3c7ed2efdd4f09fc1e9e9997387284",
+      "bytes": 3855,
+      "recordedStatus": true,
+      "supports": "Earlier supported export/retention/removal proof including delivered output and permanent fences."
+    },
+    {
+      "id": "private-storage",
+      "path": "artifacts/private-storage-rehearsal.json",
+      "sha256": "1fdceeeaef6961e3bc9ecebf047e0d739e77427fffe83522f76d1ac9d1583a67",
+      "bytes": 2073,
+      "recordedStatus": true,
+      "supports": "Actual operator-owned private-root profile and retained archive/removal rehearsal."
+    }
+  ],
+  "installedProvenance": [
+    {
+      "id": "runner-restore",
+      "baseCommit": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+      "imageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+      "selectedSources": 736,
+      "explicitFixtureOverlays": 6,
+      "runtimeFiles": 222,
+      "fixtureDurationMs": 955392,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "interrupted-upgrade",
+      "baseCommit": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+      "originalImageId": "sha256:03d923cb55d77b46a7d0fdccfd7c3359ae0aa25b99b1bc48112e5aafd0f2024b",
+      "candidateImageId": "sha256:07e0717b083825fa73fc368fc2e2c814345e427cd524cb99f18159da01ffe471",
+      "selectedSources": 753,
+      "explicitOperatorOverlays": 39,
+      "runtimeFiles": 222,
+      "fixtureDurationMs": 1077777,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "promotion",
+      "baseCommit": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+      "candidateCommit": "ffb0492de37176613d7181704afbcc7363eca875",
+      "selectedSources": 845,
+      "explicitOperatorOverlays": 41,
+      "runtimeFiles": 222,
+      "fixtureDurationMs": 455701,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "stateComparisonLimit": "Canonical SQL preservation excludes entities.updated_at; this is not byte-equal database-file comparison."
+    },
+    {
+      "id": "engineering-restore",
+      "baseCommit": "ffb0492de37176613d7181704afbcc7363eca875",
+      "imageId": "sha256:07e0717b083825fa73fc368fc2e2c814345e427cd524cb99f18159da01ffe471",
+      "selectedSources": 765,
+      "explicitOperatorOverlays": 26,
+      "runtimeFiles": 222,
+      "fixtureDurationMs": 890161,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "phases": 26
+    },
+    {
+      "id": "installed-decommission",
+      "baseCommit": "c0062dfc8bf747780319b877021c2f2b564ce2fe",
+      "imageId": "sha256:30435360e5fb6adf419bd05034303181f282cac970e26ee3f400354963e4e011",
+      "selectedSources": 771,
+      "explicitOperatorOverlays": 0,
+      "allSelectedSourcesExactGit": true,
+      "runtimeFiles": 222,
+      "fixtureDurationMs": 186436,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "phases": 16
+    }
+  ],
+  "sourceBoundaryReview": {
+    "noSingleNewestImageClaim": true,
+    "description": "Older 7d/ffb restore, promotion and engineering results retain their exact runtime and explicit operator overlays. The c006 checkpoint adds decommission-purpose retirement and common exact-intent linkage, tooling guards, tests and UI corrections. Its installed decommission and 37 auth regressions/current CI supplement, rather than retrospectively relabel, the older installed proofs.",
+    "comparedCommits": [
+      "ffb0492de37176613d7181704afbcc7363eca875",
+      "c0062dfc8bf747780319b877021c2f2b564ce2fe"
+    ],
+    "changedSelectedPaths": [
+      "apps/api/tests/engineering-delivery.test.ts",
+      "apps/web/src/ChannelManager.tsx",
+      "apps/web/src/RepositoryBaseReview.tsx",
+      "packages/subscription-auth/src/index.ts",
+      "packages/subscription-auth/src/recovery.ts",
+      "packages/subscription-auth/test/decommission.test.ts",
+      "scripts/recovery/activation-plan.ts",
+      "scripts/recovery/activation-state.ts",
+      "scripts/recovery/disposal-cli.ts",
+      "scripts/recovery/disposal-host.test.ts",
+      "scripts/recovery/disposal-host.ts",
+      "scripts/recovery/disposal-plan.ts",
+      "scripts/recovery/disposal-state.ts",
+      "scripts/recovery/disposal-subscription.test.ts",
+      "scripts/recovery/disposal-subscription.ts",
+      "scripts/recovery/disposal.ts",
+      "scripts/recovery/inventory-subscription.test.ts",
+      "scripts/recovery/subscription-activation.ts",
+      "scripts/release/upgrade-plan.ts"
+    ],
+    "normalRecoveryRegression": "The current 37 auth cases comprise the retained 28 auth/recovery tests plus nine decommission cases; shared intent matching preserves receipt shapes. Current recovery suite passes119 with one explicitly skipped duplicate opt-in case, which runs separately as8/8."
+  },
+  "ci": {
+    "id": "c006-ci",
+    "runId": 37845269796,
+    "headSha": "c0062dfc8bf747780319b877021c2f2b564ce2fe",
+    "url": "https://github.com/smithdak/coform/actions/runs/37845269796",
+    "conclusion": "success",
+    "completedAt": "2026-10-08T21:29:19Z",
+    "jobs": [
+      {
+        "name": "integration",
+        "id": 113544459427,
+        "conclusion": "success",
+        "url": "https://github.com/smithdak/coform/actions/runs/37845269796/job/113544459427"
+      },
+      {
+        "name": "packaging",
+        "id": 113544459699,
+        "conclusion": "success",
+        "url": "https://github.com/smithdak/coform/actions/runs/37845269796/job/113544459699"
+      },
+      {
+        "name": "recovery",
+        "id": 113544459717,
+        "conclusion": "success",
+        "url": "https://github.com/smithdak/coform/actions/runs/37845269796/job/113544459717"
+      },
+      {
+        "name": "check",
+        "id": 113544459866,
+        "conclusion": "success",
+        "url": "https://github.com/smithdak/coform/actions/runs/37845269796/job/113544459866"
+      },
+      {
+        "name": "browser",
+        "id": 113544460046,
+        "conclusion": "success",
+        "url": "https://github.com/smithdak/coform/actions/runs/37845269796/job/113544460046"
+      }
+    ],
+    "independentlyDownloadedRecords": [
+      {
+        "path": "/tmp/coform-r5-c006-review/run.json",
+        "sha256": "36bafcd9d9c8e0c51953cbbadad7e7ea9cd89b37c9f17d7f809894081dec1ea0",
+        "bytes": 11953
+      },
+      {
+        "path": "/tmp/coform-r5-c006-review/jobs.json",
+        "sha256": "064810f7bfeedf38ab2357515b5a5a152a5fa1ca66b6d680286e3a4a586627c5",
+        "bytes": 20476
+      },
+      {
+        "path": "/tmp/coform-r5-c006-review/browser.log",
+        "sha256": "f1aad2aad75d9c7c40575d91ff237cd9f84907340a093c831580df1d5484b78f",
+        "bytes": 82878
+      },
+      {
+        "path": "/tmp/coform-r5-c006-review/recovery.log",
+        "sha256": "00b44eb9fa0d89d150eda6f560ea739a8bff0986e81ec82f2259c8c758df6e3c",
+        "bytes": 95303
+      },
+      {
+        "path": "/tmp/coform-r5-c006-review/check.log",
+        "sha256": "4b951893b7865df2b043c11fe1f9e539bc61883584506c6bb2af0a2339a89307",
+        "bytes": 160313
+      }
+    ],
+    "selectedLogChecks": {
+      "readableExportDesktopMobilePassed": 2,
+      "subscriptionAuthPassed": 37,
+      "recoveryTotal": 120,
+      "recoveryPassed": 119,
+      "recoveryFailed": 0,
+      "recoverySkipped": 1,
+      "recoverySkipName": "actual recovered Temporal operator preserves nonempty history and observes interrupted effects without replay",
+      "separateOptInTemporalOperatorPassed": 8,
+      "separateOptInTemporalOperatorSkipped": 0
+    },
+    "scope": "All five exact-c006 jobs green; installed opt-in local rehearsals are supplied separately, not inferred from skipped default checks."
+  },
+  "verificationMethod": {
+    "artifactFileHashesRecomputed": 25,
+    "retainedRawAndIndependentAuditFilesRehashed": 31,
+    "retainedInputFiles": [
+      {
+        "path": "/tmp/coform-subscription-recovery-fourth-independent-audit.json",
+        "sha256": "0cf1e5b90d63a5142ca59399ee71e4e96db1c4f26ec1ef68bf4157ac62f00f61",
+        "bytes": 10383
+      },
+      {
+        "path": "/tmp/coform-subscription-recovery-final.json",
+        "sha256": "b2757bad6ce88128d00b8dcab7f0163c76add11995cfb1dca90cc31dd3ee74b5",
+        "bytes": 12191
+      },
+      {
+        "path": "/tmp/coform-subscription-recovery-final.tap",
+        "sha256": "ab6acfc5a99adab55c80d3b9812482cd61d91345b618f7f609cc92eb05645e7c",
+        "bytes": 2127
+      },
+      {
+        "path": "/tmp/coform-subscription-recovery-final-sources.json",
+        "sha256": "e41641c01de432af5432ce23a04f95f84aa186299b6fabab65db1ea0e6b67dd2",
+        "bytes": 344053
+      },
+      {
+        "path": "/tmp/coform-subscription-interrupted-upgrade-first-independent-audit.json",
+        "sha256": "160a7e5e3314e009dc594d6235bbc12a48a10966610a2eb85466409292961a56",
+        "bytes": 19249
+      },
+      {
+        "path": "/tmp/coform-subscription-interrupted-upgrade-first.json",
+        "sha256": "6a635786fe9706fdd6330e547d33df2a2a61423e314fbfd9d96f62d14ff4607c",
+        "bytes": 16559
+      },
+      {
+        "path": "/tmp/coform-subscription-interrupted-upgrade-first.tap",
+        "sha256": "1d4f0f1c9c86a0ff2c9feb2749b7a1baaba12164c5f47c751a4787f23fe5c66a",
+        "bytes": 2433
+      },
+      {
+        "path": "/tmp/coform-subscription-interrupted-upgrade-first-sources.json",
+        "sha256": "545d5dbbd280b35f2b71298998ab793796a91a1abcde80bf34748287fa542050",
+        "bytes": 353060
+      },
+      {
+        "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/root-independent-audit.json",
+        "sha256": "d782add4862503f3f1f34a89f54440689f3feb5c0e8c75bede05107a3615f4be",
+        "bytes": 22018
+      },
+      {
+        "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/promotion-final.json",
+        "sha256": "2859bd95f7a0862aa44d0f7b7ee36d9da90f4edd91ff0940a090644c8d235f5a",
+        "bytes": 11307
+      },
+      {
+        "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/promotion-final.tap",
+        "sha256": "14277220bb1852957788125d86259bbb85c45b97657b943b8b95d5898f681589",
+        "bytes": 1762
+      },
+      {
+        "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/promotion-final-sources.json",
+        "sha256": "4d447570baba4cb16421890bfa3ecb479f2c85f401cd3bff73cbde6486d36d95",
+        "bytes": 402635
+      },
+      {
+        "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/operator-overlay.json",
+        "sha256": "8037ab19ac9f607852397af0ce47363110184729dec888ec0e74c380374188f0",
+        "bytes": 9050
+      },
+      {
+        "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/live-observations.json",
+        "sha256": "cc9636199d9ea5d01944f177aad1dfc0d262951a41d19970ae41e910080b08cc",
+        "bytes": 37559
+      },
+      {
+        "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/cleanup-check.json",
+        "sha256": "011d2424008bf10d73067b80d37338deb3227577c63be931ccdbd1e481040e27",
+        "bytes": 13557
+      },
+      {
+        "path": "/tmp/coform-subscription-promotion-7d-pmf7k0ey/docker-baseline.json",
+        "sha256": "4a9711672846a755f0cff64093f3cbacd886658dc727b16da8018f5ec0dcd56b",
+        "bytes": 5411
+      },
+      {
+        "path": "/tmp/coform-engineering-third-independent-audit.json",
+        "sha256": "9a76a5f408e584c6915f6e055d2fcf124023f7d3d01c83de992450fff8d62c1b",
+        "bytes": 7053
+      },
+      {
+        "path": "/tmp/coform-installed-decommission-independent-audit.json",
+        "sha256": "f76de7100be88058282f77d272dc1c48d2ca89e4efd6a6d08b76a792048b917d",
+        "bytes": 8828
+      },
+      {
+        "path": "/tmp/coform-subscription-decommission-c0062df-avlq80wz/evidence/report.json",
+        "sha256": "d26d055aa9c09dfda0b673fda535de792c1baa9d8d480708943abf45ff27e006",
+        "bytes": 9396
+      },
+      {
+        "path": "/tmp/coform-subscription-decommission-c0062df-avlq80wz/evidence/run.tap",
+        "sha256": "788053d3346318b2e2b98d4a3762f06d0b94af11cfe22ca30e8d769b2b0d1cc1",
+        "bytes": 1654
+      },
+      {
+        "path": "/tmp/coform-subscription-decommission-c0062df-avlq80wz/evidence/sources-before.json",
+        "sha256": "7a68eb678401c3eb7c7bfa37dbb3e3b705c123225cc62487650482ff6e948130",
+        "bytes": 187571
+      },
+      {
+        "path": "/tmp/coform-subscription-decommission-c0062df-avlq80wz/evidence/sources-after.json",
+        "sha256": "7a68eb678401c3eb7c7bfa37dbb3e3b705c123225cc62487650482ff6e948130",
+        "bytes": 187571
+      },
+      {
+        "path": "/tmp/coform-subscription-decommission-c0062df-avlq80wz/evidence/summary.json",
+        "sha256": "9924cb921080beadb2f648711c7ce60c97f07a8cf0aaa300c1d0240c78f96d22",
+        "bytes": 1341
+      },
+      {
+        "path": "/tmp/coform-subscription-decommission-c0062df-avlq80wz/evidence/wrapper-preflight.json",
+        "sha256": "5365b3638332a316ad2c3c045df6f79c8a3739a591d9e351157d70bc5b45af56",
+        "bytes": 198750
+      },
+      {
+        "path": "/tmp/coform-subscription-decommission-c0062df-avlq80wz/evidence/live-observation.json",
+        "sha256": "d797e3ec25397c33ef0332c09b89bc0ea4bdc08b038209153b3f6eead7ccf964",
+        "bytes": 86764
+      },
+      {
+        "path": "/tmp/coform-subscription-decommission-c0062df-avlq80wz/evidence/cleanup-audit.json",
+        "sha256": "2d1a00c2003111554125db8f65ebd706a3db21154f3526a074fdcccf5bee6745",
+        "bytes": 1952
+      },
+      {
+        "path": "/tmp/coform-subscription-decommission-c0062df-avlq80wz/evidence/docker-baseline.json",
+        "sha256": "b1a0f5c9b62b9798286a819f37ecc17dae7fa24750a539917f3205c97be85c58",
+        "bytes": 14184
+      },
+      {
+        "path": "/tmp/coform-subscription-installation-final.json",
+        "sha256": "bc10625b9784940e7351daefff3f37e215327107c7d243031cb13a5f3bc6f78e",
+        "bytes": 5808
+      },
+      {
+        "path": "/tmp/coform-subscription-installation-final.tap",
+        "sha256": "893177d0451ae8048e120b9dda2f9f2a9fcb4b5ab3279778b37d2bc1cfd70ed5",
+        "bytes": 1273
+      },
+      {
+        "path": "/tmp/coform-subscription-delivery-second.json",
+        "sha256": "dfa05b42a53a083dfaf59fd76196e87802dda522f64d5042876470a12987d22a",
+        "bytes": 62140
+      },
+      {
+        "path": "/tmp/coform-subscription-delivery-second.tap",
+        "sha256": "888bde3eae990be38b9fab58d831e72a09be24394fb235737080a7b2ea07d5b4",
+        "bytes": 49628
+      }
+    ],
+    "noNewTestsOrEffects": true,
+    "historicalScope": "Historical source/image claims are bound by original measured manifests and independent audits. This gate review rehashes evidence files; it does not claim a fresh rerun of every historical source or restored environment.",
+    "independentAuditRoles": "C independently audited runner/interrupted/engineering results; root independently audited C promotion/decommission results. Original artifacts retain observer timing and cleanup limitations."
+  },
+  "limitations": [
+    "No real ChatGPT account sign-in, external plan quota, provider SLA, remote cancellation/billing or live account conformance/certificate publication is established. Those require actual user authority.",
+    "No selected customer deployment, independent human engagement delivery or human operator acceptance is established; R1/R2/R7 and overall release approval remain separate.",
+    "B's concurrent subscription scheduling run is separate R6 evidence and is not used to substitute for any R5 category. This review makes no R6 decision.",
+    "Source-available same-operator Linux profile only; no source-loss bypass, arbitrary migration rollback, native/session checkpoint recovery, cross-platform recovery, second-generation activation, or automatic credential restoration.",
+    "No automatic replay of uncertain model/effect work; original attempts/deadlines/unknown holds remain. Disposal requires settled state and refuses unresolved journals/reservations.",
+    "Retained archives, credential/lifecycle tombstones and delivered outputs are intentional retention. Secure erasure, remote revocation, external copies, external retention expiry and generic per-engagement deletion are not certified.",
+    "Engineering installed recovery uses synthetic retained certificate shapes. Production account probe/publication, capability and conformance require their ordinary explicit authorization; restored work still needs fresh current consent.",
+    "Older full restore/upgrade images differ from c006 auth/decommission bytes. Exact source boundaries and supplemental regression evidence are retained; there is no blanket all-features-at-one-image certification.",
+    "Prior failed attempts remain evidence and were not relabeled; accepted fixes are fixture-only where recorded, with unchanged production authority checks."
+  ],
+  "documentationFollowUp": "Root owns updating release-program/status from this recommendation; this artifact does not itself alter those records or approve release."
+}

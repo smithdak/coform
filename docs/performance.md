@@ -24,3 +24,14 @@ responses are correct; the worst per-operation p95/p99 are 645/656 ms, within th
 same 1,000/2,500 ms limits. All 737 measured application/tooling/test sources match
 the unchanged committed checkout. These results retain the declared local profile
 and its exclusions; deployment-host and live-provider measurements remain open.
+
+The separate [subscription scheduling workload](subscription-scheduling.md) passed
+29 checks at `8f933383` using the actual coordinator, Temporal workflows and runner
+with synthetic account observations and Responses. Its 32-child profile completed
+28 results, retained one interrupted invocation without replay, and left three
+siblings unstarted. Independent accounts overlapped while a shared account stayed
+within its concurrency limit; token observations and `null` monetary usage remained
+distinct. The [source-bound evidence](../artifacts/subscription-scheduling-verification.json)
+includes the original-deadline recovery and independent post-run cleanup audit.
+This supplements the API-key workload; actual subscription plan controls,
+provider behavior and deployment-host capacity remain outside its evidence.
