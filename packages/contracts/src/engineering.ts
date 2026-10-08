@@ -6,15 +6,24 @@ import { WorkSpecSchema } from './work.js';
 import { ArtifactVersionSchema } from './artifacts.js';
 import { BusinessBindingSchema } from './requirements.js';
 import { EngineeringBaseAdoptionRefSchema } from './engineering-base.js';
+import { SubscriptionConnectionRefSchema, SubscriptionExecutionBindingSchema, SubscriptionModelSchema } from './subscription.js';
 
 export const EngineeringModeSchema = z.enum(['fixture', 'provider', 'native']);
 export const EngineeringProfileSchema = z.literal('brokered-files@1');
 /** Operator-pinned provider settings. Pricing is not inferred from token counts. */
-export const EngineeringProviderSchema = z.strictObject({
+export const EngineeringApiKeyProviderSchema = z.strictObject({
   provider: z.literal('openai'), model: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/),
   maxSteps: z.number().int().min(1).max(12), maxOutputTokens: z.number().int().min(128).max(8192),
   reservationMinor: z.number().int().positive().max(1_000_000),
 });
+export type EngineeringApiKeyProvider = z.infer<typeof EngineeringApiKeyProviderSchema>;
+export const EngineeringSubscriptionProviderSchema = z.strictObject({
+  provider: z.literal('openai'), authentication: z.literal('chatgpt-plan'), model: SubscriptionModelSchema,
+  connection: SubscriptionConnectionRefSchema,
+  maxSteps: z.number().int().min(1).max(12), maxResponseBytes: z.number().int().min(1024).max(5_000_000),
+});
+export type EngineeringSubscriptionProvider = z.infer<typeof EngineeringSubscriptionProviderSchema>;
+export const EngineeringProviderSchema = z.union([EngineeringApiKeyProviderSchema, EngineeringSubscriptionProviderSchema]);
 export type EngineeringProvider = z.infer<typeof EngineeringProviderSchema>;
 export const EngineeringOpaqueRefSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/);
 export const EngineeringCommitSchema = z.string().regex(/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/);
@@ -89,6 +98,7 @@ export const EngineeringSpecSchema = EngineeringSpecManifestSchema.extend({ dige
 export type EngineeringSpec = z.infer<typeof EngineeringSpecSchema>;
 
 const executionBinding = {
+  subscription: SubscriptionExecutionBindingSchema.optional(),
   scope: ScopeSchema, specId: EngineeringOpaqueRefSchema, specDigest: DigestSchema,
   workItemId: IdSchema, workRevision: RevisionSchema, runId: IdSchema, attemptId: IdSchema,
   actor: ActorRefSchema, runtimeId: EngineeringOpaqueRefSchema, runtimeRevision: RevisionSchema,
@@ -175,6 +185,7 @@ export const EngineeringProviderUsageSchema = z.strictObject({
 });
 export type EngineeringProviderUsage = z.infer<typeof EngineeringProviderUsageSchema>;
 export const EngineeringJobSchema = z.strictObject({
+  subscription: SubscriptionExecutionBindingSchema.optional(),
   prerequisiteBinding: PrerequisiteAcceptanceBindingRefSchema.optional(),
   id: IdSchema, scope: ScopeSchema, revision: RevisionSchema,
   workItemId: IdSchema, workRevision: RevisionSchema, requestedBy: ActorRefSchema,

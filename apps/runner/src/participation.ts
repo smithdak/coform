@@ -1,3 +1,6 @@
+import type { SubscriptionWorker } from '@coform/subscription-worker';
+import { assertRunnerSubscription } from './subscription.js';
+import { subscriptionRuntimeName } from '@coform/contracts';
 import { ParticipationJobSchema, ParticipationResultSchema, type DocumentProviderConfiguration, type ParticipationJob, type ParticipationResult } from '@coform/contracts';
 import type { ParticipationRuntime } from '@coform/runtime-api';
 import { z } from 'zod';
@@ -32,7 +35,7 @@ const journalResult = z.strictObject({ kind: z.literal('shared-response-v1'), jo
 function binding(job: ParticipationJob) { return { kind: 'shared-response-v1' as const, jobId: job.id, attemptId: job.attemptId!, contextDigest: job.contextDigest, workerId: job.workerId!, policyId: job.policyId, policyRevision: job.policyRevision }; }
 
 /** Durable API dispatch is the invocation authority. Journals only retain results; they cannot grant a repeated call. */
-export function createParticipationExecutor(config: { api: ParticipationApi; journal: Pick<RunJournal, 'claim' | 'confirm'>; runtime?: ParticipationRuntime; workerId: string; signal?: AbortSignal; heartbeatMs?: number; documentProvider?: DocumentProviderConfiguration }) {
+export function createParticipationExecutor(config: { api: ParticipationApi; journal: Pick<RunJournal, 'claim' | 'confirm'>; runtime?: ParticipationRuntime; workerId: string; signal?: AbortSignal; heartbeatMs?: number; documentProvider?: DocumentProviderConfiguration; subscriptionWorker?: SubscriptionWorker }) {
   const active = new Map<string, Promise<void>>();
   async function perform(id: string) {
     config.signal?.throwIfAborted();
@@ -40,12 +43,19 @@ export function createParticipationExecutor(config: { api: ParticipationApi; jou
     if (current.id !== id) throw new Error('Shared response identity mismatch');
     if (!['queued', 'running'].includes(current.status)) return;
     if (current.workerId && current.workerId !== config.workerId) return;
-    assertRunnerDocumentProvider(config.documentProvider, current.documentProvider, current.scope, { kind: 'agent', id: current.agentId });
-    if (!config.runtime) { if (!current.workerId) await config.api.stopped(id, config.workerId, 'unconfigured'); return; }
+    const assertProvider = (job: ParticipationJob) => {
+      if (job.subscription) {
+        if (job.documentProvider) throw new Error('A shared subscription execution cannot use API-key provider authority.');
+        assertRunnerSubscription(config.subscriptionWorker, job.subscription, job.scope, { kind: 'agent', id: job.agentId }, 'participation');
+      } else assertRunnerDocumentProvider(config.documentProvider, job.documentProvider, job.scope, { kind: 'agent', id: job.agentId });
+    };
+    assertProvider(current);
+    if (current.subscription ? !config.subscriptionWorker : !config.runtime) { if (!current.workerId) await config.api.stopped(id, config.workerId, 'unconfigured'); return; }
     const fresh = current.status === 'queued' && !current.workerId;
     // A rejected or lost dispatch response cannot be interpreted as permission to invoke.
     const dispatched = ParticipationJobSchema.parse(fresh ? await config.api.dispatch(id, config.workerId) : current);
-    assertRunnerDocumentProvider(config.documentProvider, dispatched.documentProvider, dispatched.scope, { kind: 'agent', id: dispatched.agentId });
+    assertProvider(dispatched);
+    if (JSON.stringify(dispatched.subscription) !== JSON.stringify(current.subscription)) throw new Error('The shared dispatch changed subscription consent.');
     if (JSON.stringify(dispatched.documentProvider) !== JSON.stringify(current.documentProvider)) throw new Error('The shared dispatch changed its provider identity');
     if (dispatched.id !== id || dispatched.status !== 'running' || dispatched.workerId !== config.workerId || !dispatched.attemptId || !dispatched.budgetReservationId || !dispatched.executionDeadlineAt || dispatched.contextDigest !== current.contextDigest || dispatched.policyId !== current.policyId || dispatched.policyRevision !== current.policyRevision) throw new Error('Shared response dispatch changed its execution binding');
     const remaining = Math.min(60_000, Date.parse(dispatched.executionDeadlineAt) - Date.now());
@@ -68,7 +78,12 @@ export function createParticipationExecutor(config: { api: ParticipationApi; jou
       try {
         await config.api.authorize(id, config.workerId); signal.throwIfAborted();
         if (Date.now() >= Date.parse(dispatched.executionDeadlineAt)) throw new Error('Shared response deadline expired before invocation');
-        result = ParticipationResultSchema.parse(await config.runtime.respond({ context: dispatched.context, contextDigest: dispatched.contextDigest }, signal));
+        const runtime = dispatched.subscription ? config.subscriptionWorker!.runtimes({ binding: dispatched.subscription, deadlineAt: dispatched.executionDeadlineAt, authorize: async () => {
+          signal.throwIfAborted();
+          await config.api.authorize(id, config.workerId);
+          signal.throwIfAborted();
+        } }).participation : config.runtime!;
+        result = ParticipationResultSchema.parse(await runtime.respond({ context: dispatched.context, contextDigest: dispatched.contextDigest }, signal));
         signal.throwIfAborted();
         await config.journal.confirm(key, { ...binding(dispatched), result });
       } catch {
@@ -77,6 +92,7 @@ export function createParticipationExecutor(config: { api: ParticipationApi; jou
       } finally { clearTimeout(deadline); clearInterval(timer); await heartbeat; }
     }
     config.signal?.throwIfAborted();
+    if (dispatched.subscription && result.runtime !== subscriptionRuntimeName(dispatched.subscription.model)) throw new Error('The shared response came from a different subscription model.');
     if (dispatched.documentProvider && result.runtime !== `${dispatched.documentProvider.provider}:${dispatched.documentProvider.model}`) throw new Error('The shared response came from a different model');
     await config.api.authorize(id, config.workerId);
     await config.api.publish(id, config.workerId, dispatched.contextDigest, result);

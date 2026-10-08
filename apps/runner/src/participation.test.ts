@@ -1,3 +1,5 @@
+import type { SubscriptionWorker } from '@coform/subscription-worker';
+import { SubscriptionExecutionBindingSchema, subscriptionRuntimeName } from '@coform/contracts';
 import { createHash } from 'node:crypto';
 import { expect, test, vi } from 'vitest';
 import { DocumentProviderConfigurationSchema, ParticipationJobSchema, type ParticipationJob } from '@coform/contracts';
@@ -61,4 +63,15 @@ test('changed dispatch binding or retained result cannot be used for another res
   await expect(createParticipationExecutor(f).execute('job')).rejects.toThrow('binding'); expect(f.runtime.respond).not.toHaveBeenCalled();
   const other = fixture(); await other.dispatch('job', 'worker'); other.setReceipt({ result: { kind: 'shared-response-v1', jobId: 'other-job', attemptId: 'attempt', contextDigest: other.getJob().contextDigest, workerId: 'worker', policyId: 'policy', policyRevision: 1, result } });
   await expect(createParticipationExecutor(other).execute('job')).rejects.toThrow('binding'); expect(other.publish).not.toHaveBeenCalled(); expect(other.runtime.respond).not.toHaveBeenCalled();
+});
+
+test('a shared subscription response uses scoped consent and keeps paid runtime unused', async () => {
+  const f = fixture();
+  const subscription = SubscriptionExecutionBindingSchema.parse({ version: 1, provider: 'openai', authentication: 'chatgpt-plan', connection: { id: 'connection', ownerId: 'owner', revision: 1, digest: 'a'.repeat(64) }, consentId: 'consent', consentRevision: 1, consentDigest: 'b'.repeat(64), scope: f.getJob().scope, agentId: 'agent', purpose: 'participation', model: 'synthetic', limits: { runtimeSeconds: 60, attempts: 2, concurrency: 1 }, expiresAt: new Date(Date.now() + 3600_000).toISOString() });
+  f.setJob({ subscription });
+  const respond = vi.fn(async () => ({ ...result, runtime: subscriptionRuntimeName(subscription.model) }));
+  const subscriptionWorker: SubscriptionWorker = { assertBinding: vi.fn(), observe: vi.fn(), runtimes: input => ({ participation: { respond: async () => { await input.authorize(); return respond(); } }, preparation: { prepare: async () => { throw new Error('Unexpected preparation'); } }, suggestion: { suggest: async () => { throw new Error('Unexpected suggestion'); } }, engineering: { generate: async () => { throw new Error('Unexpected engineering'); } } }) };
+  await createParticipationExecutor({ ...f, subscriptionWorker }).execute('job');
+  expect(respond).toHaveBeenCalledTimes(1); expect(f.runtime.respond).not.toHaveBeenCalled(); expect(f.publish).toHaveBeenCalledTimes(1);
+  expect(f.publish.mock.calls[0]).toBeDefined(); expect(f.getJob().status).toBe('replied');
 });

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { createHash } from 'node:crypto';
 import { ContextBundleSchema, ContextManifestSchema, DisciplineDeliverableSchema, disciplineMediaType, documentProfiles, parseDisciplineDeliverable } from '@coform/contracts';
 
-export { createDocumentSuggestionRuntime, suggestionSchema, SuggestionRuntimeResultSchema, type DocumentSuggestionRuntime, type SuggestionInput, type SuggestionRuntimeResult } from './suggestion.js';
+export { createDocumentSuggestionRuntime, suggestionSchema, suggestionPrompt, SuggestionRuntimeResultSchema, type DocumentSuggestionRuntime, type SuggestionInput, type SuggestionRuntimeResult } from './suggestion.js';
 export { createEngineeringProviderRuntime, type EngineeringProviderRuntime, type ProviderFileAction } from './engineering.js';
 export { createParticipationRuntime, type ParticipationRuntime } from './participation.js';
 

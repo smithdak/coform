@@ -9,6 +9,7 @@ import { HarnessConnections } from './HarnessConnections';
 import { TeamInvitations } from './TeamInvitations';
 import { AgentSetup } from './AgentSetup';
 import { ParticipationSettings } from './Participation';
+import { SubscriptionSettings } from './SubscriptionSettings';
 import { Sources } from './Sources';
 import { EngagementExport } from './EngagementExport';
 import './settings.css';
@@ -51,6 +52,7 @@ export function Settings({ session, data, workspaceName, collapsed, onCollapsedC
           <header className="settings-section-header"><h3 id="settings-execution-title">Agents & execution</h3><p>{data ? `Limits are shared by everyone working in ${data.engagement.name}.` : 'Choose an engagement to view its execution limits.'}</p></header>
           {data ? <ExecutionSettings engagementId={data.engagement.id} actor={session.actor} /> : null}
           {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <AgentSetup key={data.engagement.id} data={data} /> : null}
+          {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <SubscriptionSettings key={`subscription:${session.actor.id}:${data.engagement.id}`} data={data} actorId={session.actor.id} /> : null}
           {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <ParticipationSettings key={`participation:${data.engagement.id}`} data={data} /> : null}
           {data ? <HarnessConnections engagementId={data.engagement.id} actorId={session.actor.id} /> : null}
           <section className="settings-installation" aria-labelledby="settings-connections-title"><h4 id="settings-connections-title">Installation connections</h4>
@@ -59,7 +61,7 @@ export function Settings({ session, data, workspaceName, collapsed, onCollapsedC
               { label: 'Execution runner', status: readiness.data?.runner?.status },
               { label: 'Workflow service', status: readiness.data?.workflow?.status },
             ].map(({ label, status }) => <div key={label}><dt>{label}</dt><dd>{status === 'configured' ? 'Configured' : status === 'unconfigured' ? 'Not configured' : 'Unavailable'}</dd></div>)}</dl>}
-            <p>Document generation and delivery use these installation connections. Connect your personal Codex and Claude subscriptions above for Work sessions. This status shows configuration, not a completed connection test.</p>
+            <p>Shared work uses its selected subscription or installation provider. Personal Codex and Claude connections support private Work sessions. This status shows configuration; successful model execution is verified separately.</p>
           </section>
         </section>
         <section hidden={section !== 'access'} aria-labelledby="settings-access-title">

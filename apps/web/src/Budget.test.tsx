@@ -32,7 +32,7 @@ describe('read-only execution allowance', () => {
 
   it('keeps unknown provider charges and earlier unmetered activity explicit alongside reported zero', () => {
     const html = renderToStaticMarkup(<BudgetSummary projection={projection()} />);
-    expect(html).toContain('Observed provider charges</dt><dd>0 USD minor units');
+    expect(html).toContain('Observed API charges</dt><dd>0 USD minor units');
     expect(html).toContain('Monetary holds</dt><dd>300 USD minor units');
     expect(html).toContain('1 charge · amount unknown');
     expect(html).toContain('Reporting incomplete');
@@ -49,10 +49,19 @@ describe('read-only execution allowance', () => {
     input.budget.unknownUsage = false;
     input.unknownMoneyReservations = 0;
     const html = renderToStaticMarkup(<BudgetSummary projection={input} />);
-    expect(html).toContain('Observed provider charges</dt><dd>1,300 USD minor units');
+    expect(html).toContain('Observed API charges</dt><dd>1,300 USD minor units');
     expect(html).toContain('Configured monetary admission allowance</dt><dd>1,000 USD minor units');
     expect(html).toContain('Reported charges exceed the configured monetary admission allowance.');
     expect(html).not.toContain('Reporting incomplete');
+  });
+
+  it('keeps subscription attempts separate from observed API charges', () => {
+    const input = projection(); input.subscriptionAttempts = 3;
+    const html = renderToStaticMarkup(<BudgetSummary projection={input} />);
+    expect(html).toContain('3 subscription attempts were dispatched.');
+    expect(html).toContain('ChatGPT plan charges and remaining plan allowance are unreported');
+    expect(html).toContain('Observed API charges</dt><dd>0 USD minor units');
+    expect(html).toContain('Monetary holds</dt><dd>300 USD minor units');
   });
 
   it('identifies the sidebar account as shared and preserves receipts when runtime is exhausted', () => {

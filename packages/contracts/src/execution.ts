@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ActorRefSchema, DigestSchema, IdSchema, ScopeSchema, TimestampSchema } from './core.js';
 import { WorkSpecSchema } from './work.js';
+import { SubscriptionExecutionBindingSchema } from './subscription.js';
 
 export const ExecutionGrantSchema = z.strictObject({
   id: IdSchema,
@@ -56,6 +57,7 @@ export const BudgetSchema = z.strictObject({
 export type Budget = z.infer<typeof BudgetSchema>;
 
 export const BudgetReservationSchema = z.strictObject({
+  subscription: SubscriptionExecutionBindingSchema.optional(),
   parentAllocationId: IdSchema.optional(),
   id: IdSchema,
   budgetId: IdSchema,
@@ -89,7 +91,11 @@ export const BudgetReservationSchema = z.strictObject({
   if (value.generationUnits !== generationUnits) issue('Document, engineering, build, and harness attempts consume generation allowance');
   if (value.moneyStatus === 'reported' && value.observedMinor === null) issue('Reported money requires an observation');
   if (value.moneyStatus !== 'reported' && value.observedMinor !== null) issue('Only reported money may have an observation');
-  if (value.moneyStatus === 'not-applicable' && value.costMinor !== 0 && value.status !== 'released') issue('Local-only execution cannot reserve provider money');
+  if (value.moneyStatus === 'not-applicable' && value.costMinor !== 0 && value.status !== 'released') issue('Execution without API monetary accounting cannot reserve provider money');
+  if (value.subscription && (value.moneyStatus !== 'not-applicable' || value.costMinor !== 0 || value.observedMinor !== null)) issue('Subscription usage has no API monetary reservation or reported charge');
+  if (value.subscription && (!['document', 'participation', 'engineering'].includes(value.executionKind) || value.runtimeSeconds > value.subscription.limits.runtimeSeconds)) issue('Subscription execution must fit its consent purpose and runtime allowance');
+  if (value.subscription && (value.subscription.scope.engagementId !== value.scope.engagementId || Object.keys(value.scope).some(key => value.scope[key as keyof typeof value.scope] !== value.subscription!.scope[key as keyof typeof value.scope]))) issue('Subscription consent must belong to the exact reservation scope');
+  if (value.subscription && (value.executionKind === 'document' ? !['document', 'suggestion'].includes(value.subscription.purpose) : value.executionKind !== value.subscription.purpose)) issue('Subscription consent cannot fund a different execution purpose');
   if (value.status === 'reserved' && !['reserved', 'not-applicable'].includes(value.moneyStatus)) issue('An undispatched reservation cannot report provider usage');
   if (value.status === 'dispatched' && !['reserved', 'not-applicable'].includes(value.moneyStatus)) issue('Running attempts retain their original monetary reservation');
   if (value.status === 'uncertain' && !['unknown', 'not-applicable'].includes(value.moneyStatus)) issue('Uncertain provider attempts retain unknown monetary usage');
@@ -106,6 +112,7 @@ export const BudgetProjectionSchema = z.strictObject({
   availableGenerations: z.number().int().nonnegative(),
   availableConcurrency: z.number().int().nonnegative(),
   unknownMoneyReservations: z.number().int().nonnegative(),
+  subscriptionAttempts: z.number().int().nonnegative().default(0),
   activeLegacyHolds: z.number().int().nonnegative().optional(),
 });
 export type BudgetProjection = z.infer<typeof BudgetProjectionSchema>;

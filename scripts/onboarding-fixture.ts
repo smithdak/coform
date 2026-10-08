@@ -5,7 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { serve } from '@hono/node-server';
 import { createApp } from '../apps/api/src/app.js';
-import type { Channel, GitHubSourceConfiguration, Membership, MessageRevision, WorkItem } from '../packages/contracts/src/index.js';
+import type { Channel, GitHubSourceConfiguration, Membership, MessageRevision, SubscriptionConnectionObservation, WorkItem } from '../packages/contracts/src/index.js';
 import { githubFixture, sourceBinding } from '../apps/api/tests/fixtures/github-source.js';
 import type { OidcFetch } from '../apps/api/src/auth.js';
 import { createDatabase, getEntity, listEntities, putEntity } from '../packages/persistence/src/index.js';
@@ -75,6 +75,7 @@ const closeDatabase = () => databaseClosing ??= (async () => {
 const sharedReplies = process.env['COFORM_ONBOARDING_WITH_PARTICIPATION'] === 'true';
 const serviceToken = 'isolated-onboarding-participation-service';
 let providerInvocations = 0;
+const subscriptionConnections = new Map<string, SubscriptionConnectionObservation>();
 let directory: string | undefined;
 const shutdown = new AbortController();
 let server: ReturnType<typeof serve> | undefined;
@@ -106,7 +107,11 @@ directory = sharedReplies ? await mkdtemp(`${tmpdir()}/coform-onboarding-partici
 shutdown.signal.throwIfAborted();
 let githubSources: GitHubSourceConfiguration | undefined;
 let githubAccess = true; const github = githubFixture('# Imported team reference\n\nThe private project requires keyboard-accessible issue tracking.\n\n<script>window.sourceExecuted = true</script>\n');
-const buildApp = () => createApp({ database, sessionTokens: {}, webOrigin: origin, secureCookies: origin.startsWith('https:'), oidc: config, oidcFetch: transport, webDistDir: resolve('apps/web/dist'), ...(sharedReplies || realtimePort ? { serviceToken } : {}), ...(sharedReplies ? { providersConfigured: true, executionLimits: { limitMinor: 1000, providerReservationMinor: 50 } } : {}), ...(githubSources ? { githubSources, githubCredentials: () => 'synthetic-browser-github-token-no-account', githubFetch: async (url, init) => githubAccess ? github.fetch(url, init) : Response.json({}, { status: 403 }) } : {}) });
+const buildApp = () => createApp({ database, sessionTokens: {}, webOrigin: origin, secureCookies: origin.startsWith('https:'), oidc: config, oidcFetch: transport, webDistDir: resolve('apps/web/dist'), subscriptionObserver: async connection => {
+  const observation = subscriptionConnections.get(connection.id);
+  if (!observation || JSON.stringify(observation.connection) !== JSON.stringify(connection)) throw new Error('Synthetic subscription connection unavailable.');
+  return structuredClone(observation);
+}, ...(sharedReplies || realtimePort ? { serviceToken } : {}), ...(sharedReplies ? { providersConfigured: true, executionLimits: { limitMinor: 1000, providerReservationMinor: 50 } } : {}), ...(githubSources ? { githubSources, githubCredentials: () => 'synthetic-browser-github-token-no-account', githubFetch: async (url, init) => githubAccess ? github.fetch(url, init) : Response.json({}, { status: 403 }) } : {}) });
 let app = await buildApp();
 // These controls live only in this executable's loopback server, outside the
 // product router. A Playwright request supplies the selected synthetic identity.
@@ -117,10 +122,24 @@ server = serve({ hostname: '127.0.0.1', port, fetch: async request => {
   if (request.headers.get('x-coform-onboarding-fixture') !== 'isolated-browser-check') return new Response('Fixture control required', { status: 403 });
   if (path === '/__fixture__/reset' && request.method === 'POST') {
     await database.query('TRUNCATE entities,sessions,outbox,command_receipts,identities,invitations,login_transactions RESTART IDENTITY');
-    codes.clear(); exchanges = 0; providerInvocations = 0; githubSources = undefined; githubAccess = true; github.requests.length = 0; app = await buildApp();
+    codes.clear(); exchanges = 0; providerInvocations = 0; subscriptionConnections.clear(); githubSources = undefined; githubAccess = true; github.requests.length = 0; app = await buildApp();
     // The internal service identity is installation infrastructure, not a seed user.
     if (sharedReplies) await import('../packages/persistence/src/index.js').then(({ putEntity }) => putEntity(database, 'actor', { id: 'service-worker', kind: 'service', name: 'Synthetic reply worker', role: 'Isolated browser fixture service', availability: 'active' }));
     return Response.json({ reset: true });
+  }
+  if (path === '/__fixture__/subscription-connection' && request.method === 'POST') {
+    const owner = (await listEntities<Membership>(database, 'membership')).find(member => member.role === 'admin' && !member.revokedAt);
+    assert.ok(owner, 'Bootstrap a fresh team before declaring a synthetic subscription connection.');
+    const connection = { id: `browser-connection-${randomUUID()}`, ownerId: owner.actorId, revision: 1, digest: createHash('sha256').update(randomUUID()).digest('hex') };
+    subscriptionConnections.set(connection.id, { connection, status: 'ready', planUsageEnabled: true });
+    // Nonsecret metadata only. No token, live account, inference or user consent is created by this control.
+    return Response.json({ version: 1, connection, label: 'Synthetic owner ChatGPT plan', models: [{ id: 'browser-plan-model', label: 'Synthetic plan model' }] });
+  }
+  if (path === '/__fixture__/subscription-disconnect' && request.method === 'POST') {
+    const { connectionId } = await request.json() as { connectionId: string };
+    const previous = subscriptionConnections.get(connectionId); assert.ok(previous);
+    subscriptionConnections.set(connectionId, { ...previous, status: 'disconnected', planUsageEnabled: false });
+    return Response.json({ disconnected: true });
   }
   if (path === '/__fixture__/sources' && request.method === 'POST') {
     const memberships = await listEntities<Membership>(database, 'membership');

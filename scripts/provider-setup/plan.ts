@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
-import { ActorSchema, EngineeringCommitSchema, EngineeringConfigurationSchema, EngineeringOpaqueRefSchema, EngineeringPathPolicySchema, EngineeringProviderSchema, MembershipSchema, RuntimeRegistrationSchema, ScopeSchema } from '../../packages/contracts/src/index.js';
+import { ActorSchema, EngineeringCommitSchema, EngineeringConfigurationSchema, EngineeringOpaqueRefSchema, EngineeringPathPolicySchema, EngineeringApiKeyProviderSchema as EngineeringProviderSchema, MembershipSchema, RuntimeRegistrationSchema, ScopeSchema } from '../../packages/contracts/src/index.js';
 import { EngineeringWorkerConfigSchema } from '../../apps/engineering-worker/src/config.js';
 import { loadEngineeringRepositoryBase } from '../../packages/delivery/src/engineering-candidates.js';
 import { physicalRepository } from '../../packages/delivery/src/engineering-git.js';

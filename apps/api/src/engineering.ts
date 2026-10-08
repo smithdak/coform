@@ -20,6 +20,7 @@ import {
 } from '@coform/domain';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 import { CandidatePublicationIntentSchema, engineeringCandidateRefId, type CandidatePublicationIntent, type EngineeringBaseProof } from '@coform/delivery';
+import type { SubscriptionPolicy } from './subscription.js';
 import type { ExecutionBudgets } from './budgets.js';
 import { RequirementApiError } from './requirements.js';
 import { contextDigestMatches } from './context.js';
@@ -27,7 +28,7 @@ import { DependencyPlanApiError, type Prerequisites } from './dependency-plans.j
 
 type ApiContext = Context<{ Variables: { actor: Actor } }>;
 type Services = {
-  database: Database; budgets: ExecutionBudgets; prerequisites: Prerequisites;
+  database: Database; budgets: ExecutionBudgets; subscription: SubscriptionPolicy; prerequisites: Prerequisites;
   entity<T extends { scope: Scope }>(sql: SqlConnection, kind: string, id: string, actor: ActorRef, write?: boolean, lock?: boolean): Promise<T>;
   command<T>(context: ApiContext, scope: Scope, payload: unknown, action: (sql: SqlConnection, actor: Actor) => Promise<T>, precondition?: (sql: SqlConnection) => Promise<void>): Promise<T>;
   parse<T>(context: ApiContext, schema: z.ZodType<T>, maxBytes?: number): Promise<T>;
@@ -49,7 +50,7 @@ type Fence = z.infer<typeof fenceSchema>;
 const denied = (error: unknown) => error instanceof DomainError || error instanceof EngineeringApiError || error instanceof DependencyPlanApiError && error.status !== 503 || error instanceof RequirementApiError && error.status !== 503 || error instanceof Error && 'status' in error && [401, 403, 404].includes(Number(error.status));
 
 export function registerEngineeringRoutes(app: Hono<{ Variables: { actor: Actor } }>, services: Services, rawConfiguration?: EngineeringConfiguration) {
-  const { database, budgets, entity, command, parse, authorizedInputs, artifactAudience, persistArtifact, contextForRun, acceptedRequirements, prerequisites } = services;
+  const { database, budgets, subscription, entity, command, parse, authorizedInputs, artifactAudience, persistArtifact, contextForRun, acceptedRequirements, prerequisites } = services;
   const configuration = EngineeringConfigurationSchema.parse(rawConfiguration ?? { repositories: [], runtimes: [], conformance: [] });
   for (const entries of [configuration.repositories, configuration.runtimes, configuration.conformance.map((entry) => entry.record)]) {
     if (new Set(entries.map((entry) => entry.id)).size !== entries.length) throw new Error('Engineering configuration identifiers must be unique.');
@@ -92,6 +93,13 @@ export function registerEngineeringRoutes(app: Hono<{ Variables: { actor: Actor 
     const configured = bindings(job.scope, job.repositoryId, job.runtimeId);
     if ((job.mode ?? 'fixture') !== configured.runtime.mode || JSON.stringify(job.provider) !== JSON.stringify(configured.runtime.provider)) return fail('STALE_CONFIGURATION', 'The pinned engineering execution mode or provider settings changed.');
     const spec = EngineeringSpecSchema.parse(await getEntity(sql, 'engineering-spec', job.specId));
+    if (job.subscription) {
+      const owner = { kind: 'human', id: job.subscription.connection.ownerId } as const;
+      await entity(sql, 'work', job.workItemId, owner);
+      const retained = ContextBundleSchema.parse(await getEntity(sql, 'context-bundle', spec.contextBundleId));
+      for (const source of [...retained.sources, ...retained.omissions]) await entity(sql, source.kind, source.id, owner);
+      await subscription.authorize(sql, job, spec.work.assignee, 'engineering');
+    }
     if (!prerequisites.same(spec.work.prerequisiteBinding, job.prerequisiteBinding)) return fail('STALE_PREREQUISITES', 'The engineering job differs from its immutable prerequisite proof.');
     if (observation) {
       const bundle = ContextBundleSchema.parse(await getEntity(sql, 'context-bundle', spec.contextBundleId));
@@ -221,12 +229,17 @@ export function registerEngineeringRoutes(app: Hono<{ Variables: { actor: Actor 
       const id = randomUUID(); const workspaceId = randomUUID(); const grantId = randomUUID();
       const prior = await listEntities<EngineeringJob>(sql, 'engineering-job', work.scope.engagementId);
       const fencingGeneration = Math.max(0, ...prior.filter((job) => job.workItemId === work.id).map((job) => job.fencingGeneration)) + 1;
-      const reservation = await budgets.admit(sql, { scope: work.scope, workItemId: work.id, executionId: id, executionKind: 'engineering', fencingGeneration, ...(configured.runtime.provider ? { providerReservationMinor: configured.runtime.provider.reservationMinor } : {}) });
+      const subscriptionProvider = configured.runtime.provider && 'authentication' in configured.runtime.provider && configured.runtime.provider.authentication === 'chatgpt-plan';
+      const subscriptionBinding = subscriptionProvider ? await subscription.binding(sql, work.scope, work.assignee, 'engineering') : undefined;
+      if (subscriptionProvider && (!subscriptionBinding || subscriptionBinding.model !== configured.runtime.provider?.model)) return fail('SUBSCRIPTION_CONSENT_REQUIRED', 'Select the owner-consented subscription account and exact model for this engineering runtime.', 403);
+      if (subscriptionProvider && configured.runtime.provider && 'connection' in configured.runtime.provider && JSON.stringify(configured.runtime.provider.connection) !== JSON.stringify(subscriptionBinding?.connection)) return fail('SUBSCRIPTION_CONSENT_REQUIRED', 'The engineering conformance and owner consent must identify the same account connection.', 403);
+      if (subscriptionBinding) { await entity(sql, 'work', work.id, { kind: 'human', id: subscriptionBinding.connection.ownerId }); await subscription.admit(sql, { id, scope: work.scope, subscription: subscriptionBinding }, work.assignee, 'engineering'); }
+      const reservation = await budgets.admit(sql, { scope: work.scope, workItemId: work.id, executionId: id, executionKind: 'engineering', fencingGeneration, ...(subscriptionBinding ? { subscription: subscriptionBinding } : {}), ...(configured.runtime.provider && 'reservationMinor' in configured.runtime.provider ? { providerReservationMinor: configured.runtime.provider.reservationMinor } : {}) });
       const grant = ExecutionGrantSchema.parse({ id: grantId, scope: work.scope, actor: work.assignee, issuedBy: work.accountableOwner, operations: ['repository.readFiles', 'workspace.applyChanges', 'workspace.checkpoint'], targetIds: [configured.repository.id, workspaceId], environments: ['development'], maxCostMinor: reservation.costMinor, maxRuntimeSeconds: reservation.runtimeSeconds, expiresAt: new Date(Date.now() + 600_000).toISOString(), revocationGeneration: fencingGeneration, delegationDepth: 0, maxDelegationDepth: 0 });
       const bundle = await contextForRun(sql, { id, actor: work.assignee }, currentWork);
       let spec = EngineeringSpecSchema.parse({ id: randomUUID(), scope: work.scope, work: { id: work.id, revision: currentWork.revision, scope: work.scope, accountableOwner: work.accountableOwner, assignee: work.assignee, ...(work.origin ? { origin: work.origin } : {}), objective: work.objective, capabilityVersion: configured.runtime.profileVersion, inputArtifactDigests: artifacts.map((artifact) => artifact.digest), dependencyIds: work.dependencyIds, acceptanceRequirementVersions: work.acceptanceRequirementVersions, businessBinding: work.businessBinding, ...(work.dependencyPlanBinding ? { dependencyPlanBinding: work.dependencyPlanBinding } : {}), ...(prerequisiteBinding ? { prerequisiteBinding } : {}), planRevision: work.planRevision, policyVersion: work.policyVersion, executionGrantId: grantId, budgetReservationId: reservation.id }, contextBundleId: bundle.id, contextBundleDigest: bundle.digest, repositoryId: configured.repository.id, repositoryRevision: configured.repository.revision, baseCommit: configured.repository.baseCommit, ...(selectedBase.baseAdoption ? { baseAdoption: selectedBase.baseAdoption } : {}), pathPolicy: configured.repository.pathPolicy, runtimeId: configured.runtime.id, runtimeRevision: configured.runtime.revision, requiredCapabilities: configured.runtime.capabilities, outputAudience: await artifactAudience(sql, work.scope, currentWork), digest: '0'.repeat(64) });
       spec = { ...spec, digest: await engineeringDigest(engineeringSpecPayload(spec)) };
-      const job = EngineeringJobSchema.parse({ id, scope: work.scope, revision: 1, workItemId: work.id, workRevision: currentWork.revision, requestedBy: { id: actor.id, kind: actor.kind }, specId: spec.id, businessBinding: work.businessBinding, ...(prerequisiteBinding ? { prerequisiteBinding } : {}), runtimeId: spec.runtimeId, repositoryId: spec.repositoryId, mode: configured.runtime.mode, ...(configured.runtime.provider ? { provider: configured.runtime.provider } : {}), requirementsArtifactId: requirements.id, requirementsDigest: requirements.digest, status: 'queued', summary: configured.runtime.mode === 'provider' ? 'Reserved for the configured provider and bounded file tools; provider cost remains held until reconciled.' : 'Reserved for the deterministic engineering fixture; no native account invocation is authorized.', budgetReservationId: reservation.id, attemptId: reservation.attemptId, grantId, workspaceId, fencingGeneration, createdAt: now(), updatedAt: now() });
+      const job = EngineeringJobSchema.parse({ ...(subscriptionBinding ? { subscription: subscriptionBinding } : {}), id, scope: work.scope, revision: 1, workItemId: work.id, workRevision: currentWork.revision, requestedBy: { id: actor.id, kind: actor.kind }, specId: spec.id, businessBinding: work.businessBinding, ...(prerequisiteBinding ? { prerequisiteBinding } : {}), runtimeId: spec.runtimeId, repositoryId: spec.repositoryId, mode: configured.runtime.mode, ...(configured.runtime.provider ? { provider: configured.runtime.provider } : {}), requirementsArtifactId: requirements.id, requirementsDigest: requirements.digest, status: 'queued', summary: subscriptionBinding ? 'Reserved for the owner-consented ChatGPT plan and bounded file tools. Plan allowance and monetary usage remain unmeasured.' : configured.runtime.mode === 'provider' ? 'Reserved for the configured provider and bounded file tools; provider cost remains held until reconciled.' : 'Reserved for the deterministic engineering fixture; no native account invocation is authorized.', budgetReservationId: reservation.id, attemptId: reservation.attemptId, grantId, workspaceId, fencingGeneration, createdAt: now(), updatedAt: now() });
       await putEntity(sql, 'engineering-grant', grant, true); await putEntity(sql, 'context-bundle', bundle, true); await putEntity(sql, 'engineering-spec', spec, true);
       await load(sql, job);
       await publish(sql, job);
@@ -247,7 +260,7 @@ export function registerEngineeringRoutes(app: Hono<{ Variables: { actor: Actor 
       const reservation = await budgets.dispatch(sql, job, input.workerId);
       job = EngineeringJobSchema.parse({ ...job, status: 'running', revision: job.revision + 1, workerId: input.workerId, executionDeadlineAt: reservation.deadlineAt, leaseExpiresAt: new Date(Math.min(Date.now() + 60_000, Date.parse(reservation.deadlineAt!))).toISOString(), updatedAt: now() });
       const { spec, runtime, conformance, grant } = authority;
-      const attempt = EngineeringAttemptSchema.parse({ id: job.attemptId, scope: job.scope, specId: spec.id, specDigest: spec.digest, workItemId: job.workItemId, workRevision: job.workRevision, runId: job.id, attemptId: job.attemptId, actor: spec.work.assignee, runtimeId: runtime.id, runtimeRevision: runtime.revision, adapterVersion: runtime.adapterVersion, mode: runtime.mode, conformanceId: conformance.id, repositoryId: spec.repositoryId, repositoryRevision: spec.repositoryRevision, baseCommit: spec.baseCommit, ...(spec.baseAdoption ? { baseAdoption: spec.baseAdoption } : {}), contextBundleId: spec.contextBundleId, contextBundleDigest: spec.contextBundleDigest, budgetReservationId: job.budgetReservationId, grantId: grant.id, grantGeneration: grant.revocationGeneration, workspaceId: job.workspaceId, workerId: input.workerId, fencingGeneration: job.fencingGeneration, deadlineAt: reservation.deadlineAt, status: 'dispatched' });
+      const attempt = EngineeringAttemptSchema.parse({ ...(job.subscription ? { subscription: job.subscription } : {}), id: job.attemptId, scope: job.scope, specId: spec.id, specDigest: spec.digest, workItemId: job.workItemId, workRevision: job.workRevision, runId: job.id, attemptId: job.attemptId, actor: spec.work.assignee, runtimeId: runtime.id, runtimeRevision: runtime.revision, adapterVersion: runtime.adapterVersion, mode: runtime.mode, conformanceId: conformance.id, repositoryId: spec.repositoryId, repositoryRevision: spec.repositoryRevision, baseCommit: spec.baseCommit, ...(spec.baseAdoption ? { baseAdoption: spec.baseAdoption } : {}), contextBundleId: spec.contextBundleId, contextBundleDigest: spec.contextBundleDigest, budgetReservationId: job.budgetReservationId, grantId: grant.id, grantGeneration: grant.revocationGeneration, workspaceId: job.workspaceId, workerId: input.workerId, fencingGeneration: job.fencingGeneration, deadlineAt: reservation.deadlineAt, status: 'dispatched' });
       await putEntity(sql, 'engineering-attempt', attempt); await publish(sql, job);
       return { job, attempt, reservation };
     }, async (sql) => { await load(sql, await getJob(sql, original.id), input); })); }
@@ -325,6 +338,7 @@ export function registerEngineeringRoutes(app: Hono<{ Variables: { actor: Actor 
       const changed: EngineeringJob = { ...job, revision: job.revision + 1, checkpointId: input.checkpoint.id, checkpointDigest: input.checkpoint.digest, artifactVersionId: artifact.id, summary: 'The attributed source checkpoint is durable; repository publication remains pending.', updatedAt: now() };
       await publish(sql, changed);
       await appendEvent(sql, { type: 'artifact.created', scope: artifact.scope, aggregateId: artifact.id, payload: { artifactVersionId: artifact.id, workItemId: job.workItemId } });
+      if (job.subscription) await subscription.authorize(sql, job, loaded.spec.work.assignee, 'engineering');
       return { job: changed, checkpoint: input.checkpoint, artifact };
     }, async (sql) => {
       const job = await getJob(sql, original.id);
@@ -526,7 +540,10 @@ export function registerEngineeringRoutes(app: Hono<{ Variables: { actor: Actor 
       await observationAuthority(sql, job, input, Boolean(job.candidateOutcome));
     }));
   });
-  return { reconcileExpired, async fenceWork(sql: SqlConnection, work: WorkItem, reason: string) {
+  return { reconcileExpired, async authorizeSubscriptionReceipt(sql: SqlConnection, raw: unknown) {
+    const job = EngineeringJobSchema.parse(raw);
+    if (job.subscription) await currentInputs(sql, job, true);
+  }, async fenceWork(sql: SqlConnection, work: WorkItem, reason: string) {
     for (const job of (await listEntities<EngineeringJob>(sql, 'engineering-job', work.scope.engagementId)).filter((entry) => entry.workItemId === work.id && active(entry))) await stop(sql, job, reason);
   } };
 }

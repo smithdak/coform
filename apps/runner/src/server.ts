@@ -1,6 +1,9 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { guardAsyncMethods, installationFromEnvironment } from '@coform/installation';
-import { Hono } from 'hono';
+import { Hono, type MiddlewareHandler } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { SubscriptionConnectionRefSchema } from '@coform/contracts';
+import { subscriptionWorkerEnvironment } from '@coform/subscription-worker';
 import { serve } from '@hono/node-server';
 import { z } from 'zod';
 import { createPreparationRuntime, createDocumentSuggestionRuntime, createParticipationRuntime } from '@coform/runtime-api';
@@ -17,25 +20,38 @@ const { configuration: documentProvider, key, model } = documentRunnerEnvironmen
 const runtime = key && model ? guardAsyncMethods(installation, createPreparationRuntime({ apiKey: key, model })) : undefined;
 const suggestionRuntime = key && model ? guardAsyncMethods(installation, createDocumentSuggestionRuntime({ apiKey: key, model })) : undefined;
 const participationRuntime = key && model ? guardAsyncMethods(installation, createParticipationRuntime({ apiKey: key, model })) : undefined;
+const subscriptionWorker = subscriptionWorkerEnvironment(process.env, async () => { await installation?.assertActive(); });
 const journal = new RunJournal(process.env['COFORM_RUNNER_DATA_DIR'] ?? '../../data/runner');
 await journal.initialize();
 const app = new Hono();
 const inputSchema = z.object({ run: z.object({ id: z.string().min(1).max(200), fencingGeneration: z.number().int().positive() }), work: z.object({ id: z.string(), title: z.string(), objective: z.string() }) });
 const shutdown = new AbortController();
 const workerId = randomUUID();
-const executor = createPreparationExecutor({ api: guardAsyncMethods(installation, createPreparationApi({ url: api, token })), journal, ...(runtime ? { runtime } : {}), ...(suggestionRuntime ? { suggestionRuntime } : {}), ...(documentProvider ? { documentProvider } : {}), workerId, signal: shutdown.signal });
+const executor = createPreparationExecutor({ api: guardAsyncMethods(installation, createPreparationApi({ url: api, token })), journal, ...(runtime ? { runtime } : {}), ...(suggestionRuntime ? { suggestionRuntime } : {}), ...(documentProvider ? { documentProvider } : {}), workerId, signal: shutdown.signal, ...(subscriptionWorker ? { subscriptionWorker } : {}) });
 const participationApi = guardAsyncMethods(installation, createParticipationApi({ url: api, token }));
-const participation = createParticipationExecutor({ api: participationApi, journal, ...(participationRuntime ? { runtime: participationRuntime } : {}), ...(documentProvider ? { documentProvider } : {}), workerId, signal: shutdown.signal });
+const participation = createParticipationExecutor({ api: participationApi, journal, ...(participationRuntime ? { runtime: participationRuntime } : {}), ...(documentProvider ? { documentProvider } : {}), workerId, signal: shutdown.signal, ...(subscriptionWorker ? { subscriptionWorker } : {}) });
 
 app.get('/health', (c) => c.json({ status: 'healthy' }));
-app.get('/ready', (c) => c.json({ status: runtime && suggestionRuntime ? 'configured' : 'blocked', capabilities: ['prepare-document', 'suggest-document', 'shared-response'], model: model ?? null, reason: runtime && suggestionRuntime ? null : 'Configure the reviewed document provider declaration and runner credential, or the separate legacy key and model settings.' }, runtime && suggestionRuntime ? 200 : 503));
-app.use('/execute', async (c, next) => {
+const executionConfigured = Boolean(runtime && suggestionRuntime || subscriptionWorker);
+app.get('/ready', (c) => c.json({ status: executionConfigured ? 'configured' : 'blocked', capabilities: ['prepare-document', 'suggest-document', 'shared-response'], model: model ?? null, reason: executionConfigured ? null : 'Connect an authorized subscription and configure its scoped worker declaration, or configure the reviewed API provider.' }, executionConfigured ? 200 : 503));
+const authorizeWorker: MiddlewareHandler = async (c, next) => {
   await installation?.assertActive();
   const supplied = Buffer.from(c.req.header('authorization') ?? '');
   const expected = Buffer.from(`Bearer ${token}`);
   if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return c.json({ error: 'Unauthorized' }, 401);
   if (Number(c.req.header('content-length') ?? 0) > 100_000) return c.json({ error: 'Request too large' }, 413);
   await next();
+};
+app.use('/execute', authorizeWorker);
+app.use('/internal/*', authorizeWorker);
+app.use('/internal/*', bodyLimit({ maxSize: 4096, onError: c => c.json({ error: 'Request too large' }, 413) }));
+app.post('/internal/subscription/observe', async c => {
+  if (!subscriptionWorker) return c.json({ error: 'Subscription execution is not configured.' }, 503);
+  const body = await c.req.text();
+  if (body.length > 4096) return c.json({ error: 'Request too large' }, 413);
+  const connection = SubscriptionConnectionRefSchema.parse(JSON.parse(body));
+  const observed = await subscriptionWorker.observe(connection);
+  return c.json({ connection: observed.connection, status: observed.status, planUsageEnabled: observed.planUsageEnabled });
 });
 app.post('/execute', async (c) => {
   const input = inputSchema.parse(await c.req.json());
@@ -45,6 +61,6 @@ app.post('/execute', async (c) => {
 app.onError((error, c) => c.json({ error: error instanceof z.ZodError ? 'Invalid execution request' : 'Execution interrupted; the workflow will reconcile its durable state.' }, error instanceof z.ZodError ? 400 : 503));
 const server = serve({ fetch: app.fetch, port: Number(process.env['COFORM_RUNNER_PORT'] ?? 3003), hostname: process.env['COFORM_RUNNER_HOST'] ?? '127.0.0.1' });
 installation?.monitor(() => { shutdown.abort(installation.signal.reason); server.close(); });
-console.log(JSON.stringify({ event: 'runner.listening', modelConfigured: Boolean(runtime) }));
+console.log(JSON.stringify({ event: 'runner.listening', modelConfigured: executionConfigured }));
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => { shutdown.abort(new Error('Runner is shutting down')); server.close(); });
 void runParticipationLoop({ api: participationApi, executor: participation, workerId, signal: shutdown.signal, available: () => executor.activeCount + participation.activeCount === 0, onError: error => console.error(JSON.stringify({ event: 'shared-response.retry', message: error instanceof Error ? error.message : 'Worker request failed' })) }).catch(error => { console.error(error); shutdown.abort(error); server.close(); process.exitCode = 1; });

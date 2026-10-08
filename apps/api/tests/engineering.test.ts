@@ -7,7 +7,7 @@ import {
   type ArtifactVersion, type Budget, type BudgetReservation, type EngineeringAttempt,
   type EngineeringConfiguration, type EngineeringJob, type EngineeringObservation, type Membership, type SharedDocument, type WorkItem,
 } from '@coform/contracts';
-import { engineeringDigest, engineeringFileManifest, type EngineeringEligibilityInput } from '@coform/domain';
+import { assertEngineeringAttemptAuthority, engineeringDigest, engineeringFileManifest, type EngineeringEligibilityInput } from '@coform/domain';
 import { engineeringFixture } from '../../../packages/domain/src/engineering-fixture.js';
 import { CandidatePublicationIntentSchema, engineeringCandidateRefId } from '@coform/delivery';
 import { createDatabase, getEntity, listEntities, putEntity, type Database } from '@coform/persistence';
@@ -460,4 +460,44 @@ test('fixture reports cannot authorize provider execution even with money config
   expect((await request(`/work-items/${work.id}/engineering`, admission(work, accepted.artifact))).status).toBe(403);
   expect(await listEntities(database, 'budget-reservation')).toHaveLength(0);
   expect(provider.reservationMinor).toBe(50);
+});
+
+test('subscription engineering binds its real protocol authority to owner consent and leaves monetary usage unmeasured', async () => {
+  const connection = { id: 'synthetic-subscription', ownerId: 'human-alex', revision: 1, digest: 'a'.repeat(64) };
+  const provider = { provider: 'openai' as const, authentication: 'chatgpt-plan' as const, model: 'synthetic-subscription-model', connection, maxSteps: 4, maxResponseBytes: 100_000 };
+  configuration.runtimes[0] = { ...configuration.runtimes[0]!, mode: 'provider', provider };
+  const entry = configuration.conformance[0]!;
+  entry.record = { ...entry.record, mode: 'provider', evidenceKind: 'provider-account', provider };
+  for (const artifact of entry.evidence) {
+    artifact.body = JSON.stringify({ ...JSON.parse(artifact.body), mode: 'provider', evidenceKind: 'provider-account', executionSource: 'actual-provider-session', sessionRef: 'synthetic-subscription-protocol-not-live', provider });
+    artifact.digest = await engineeringDigest(artifact.body);
+  }
+  let available = true;
+  app = await createApp({ database, webOrigin: origin, engineeringServiceToken: serviceToken, engineering: configuration, sessionTokens: { 'engineering-alex-token': 'human-alex' }, subscriptionObserver: async () => ({ connection, status: available ? 'ready' : 'reauthorization-required', planUsageEnabled: available }) });
+  await login();
+  const accepted = await requirements(); const work = await newWork(); const input = admission(work, accepted.artifact); const key = randomUUID();
+  expect((await request(`/work-items/${work.id}/engineering`, input, 'POST', key)).status).toBe(403);
+  expect(await listEntities(database, 'budget-reservation')).toHaveLength(0);
+  await json(await request('/engagements/eng-northstar/subscription-connections', { connection, label: 'Synthetic protocol account', models: [{ id: provider.model, label: 'Synthetic model' }], expectedRevision: 0 }), 201);
+  await json(await request('/engagements/eng-northstar/subscription-consents', { connection, agentId: 'agent-analyst', purpose: 'engineering', model: provider.model, limits: { runtimeSeconds: 60, attempts: 3, concurrency: 1 }, expiresAt: new Date(Date.now() + 3600_000).toISOString(), enabled: true, expectedRevision: 0 }), 201);
+  const { job } = await json<{ job: EngineeringJob }>(await request(`/work-items/${work.id}/engineering`, input, 'POST', key), 201);
+  const dispatched = await json<{ attempt: EngineeringAttempt; reservation: BudgetReservation }>(await internal(`/jobs/${job.id}/dispatch`, fence(job)));
+  expect(dispatched.attempt.subscription).toEqual(job.subscription);
+  expect(dispatched.reservation).toMatchObject({ moneyStatus: 'not-applicable', observedMinor: null, runtimeSeconds: 60, subscription: job.subscription });
+  const loaded = await authority(job);
+  const { id: _id, status: _status, checkpointId: _checkpointId, checkpointDigest: _checkpointDigest, ...binding } = loaded.attempt;
+  const action = { operation: 'repository.readFiles' as const, paths: ['src/client.js'] };
+  const brokerRequest = EngineeringBrokerRequestSchema.parse({ id: randomUUID(), ...binding, operation: action.operation, expectedCheckpointDigest: null, bodyDigest: await engineeringDigest(JSON.stringify(action)) });
+  await json(await internal(`/jobs/${job.id}/authority`, { request: brokerRequest, action }));
+  const reordered = Object.fromEntries(Object.entries(loaded.reservation.subscription!).reverse());
+  await expect(assertEngineeringAttemptAuthority({ ...loaded, reservation: { ...loaded.reservation, subscription: reordered as NonNullable<typeof loaded.reservation.subscription> }, request: brokerRequest, action })).resolves.toBeUndefined();
+  const changed = { ...loaded.attempt.subscription!, consentDigest: 'b'.repeat(64) };
+  await expect(assertEngineeringAttemptAuthority({ ...loaded, attempt: { ...loaded.attempt, subscription: changed }, request: { ...brokerRequest, subscription: changed }, action })).rejects.toThrow('exact admitted subscription');
+  await json(await internal(`/jobs/${job.id}/provider-usage`, { ...fence(job), usage: { provider, steps: 1, inputTokens: 11, outputTokens: 7, costMinor: null } }));
+  const report = await json<{ provider: unknown }>(await request('/engagements/eng-northstar/report'));
+  expect(report.provider).toMatchObject({ subscriptionAttempts: 1, inputTokens: 11, outputTokens: 7, observedMinor: null });
+  available = false;
+  expect((await request(`/work-items/${work.id}/engineering`, input, 'POST', key)).status).toBe(403);
+  expect((await internal(`/jobs/${job.id}/authority`, { request: brokerRequest, action })).status).toBe(403);
+  expect((await getEntity<WorkItem>(database, 'work', job.workItemId))!.customerAcceptance).toBe('pending');
 });

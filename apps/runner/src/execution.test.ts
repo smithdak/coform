@@ -1,3 +1,5 @@
+import type { SubscriptionWorker } from '@coform/subscription-worker';
+import { SubscriptionExecutionBindingSchema, subscriptionRuntimeName } from '@coform/contracts';
 import { createHash } from 'node:crypto';
 import { afterEach, expect, test, vi } from 'vitest';
 import { DocumentProviderConfigurationSchema, disciplineMediaType, disciplineTemplate, ContextBundleSchema, ContextManifestSchema, type PrerequisiteAcceptanceBindingRef } from '@coform/contracts';
@@ -195,4 +197,43 @@ test('a retained discipline result with unsupported source citations remains blo
   expect(await createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).toEqual({ status: 'blocked' });
   expect(f.runtime.prepare).not.toHaveBeenCalled(); expect(f.checkpoint.mock.calls.at(-1)?.[1]).toMatchObject({ status: 'blocked', executionStopped: true });
   expect(f.checkpoint.mock.calls.at(-1)?.[1]).not.toHaveProperty('usage');
+});
+
+function subscriptionFixture() {
+  const f = fixture(), context = ContextBundleSchema.parse(f.state.bundle);
+  const subscription = SubscriptionExecutionBindingSchema.parse({ version: 1, provider: 'openai', authentication: 'chatgpt-plan', connection: { id: 'connection', ownerId: 'owner', revision: 1, digest: 'a'.repeat(64) }, consentId: 'consent', consentRevision: 1, consentDigest: 'b'.repeat(64), scope: context.scope, agentId: context.actor.id, purpose: 'document', model: 'synthetic-subscription', limits: { runtimeSeconds: 120, attempts: 2, concurrency: 1 }, expiresAt: new Date(Date.now() + 3600_000).toISOString() });
+  f.state.run = { ...f.state.run, scope: context.scope, actor: context.actor, subscription };
+  const prepare = vi.fn(async () => ({ ...result, runtime: subscriptionRuntimeName(subscription.model) }));
+  const runtimes = vi.fn<SubscriptionWorker['runtimes']>(input => ({ preparation: { prepare: async () => { await input.authorize(); return prepare(); } }, suggestion: { suggest: async () => { throw new Error('Unexpected suggestion'); } }, participation: { respond: async () => { throw new Error('Unexpected participation'); } }, engineering: { generate: async () => { throw new Error('Unexpected engineering'); } } }));
+  const subscriptionWorker: SubscriptionWorker = { assertBinding: vi.fn(), observe: vi.fn(), runtimes };
+  return { ...f, subscription, subscriptionWorker, subscriptionPrepare: prepare, runtimes };
+}
+test('subscription preparation uses its scoped connection and reaches independent review without an API key', async () => {
+  const f = subscriptionFixture();
+  expect(await createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).toEqual({ status: 'verifying' });
+  expect(f.subscriptionPrepare).toHaveBeenCalledTimes(1); expect(f.runtime.prepare).not.toHaveBeenCalled();
+  expect(f.runtimes.mock.calls[0]?.[0]).toMatchObject({ binding: f.subscription, deadlineAt: f.state.run.executionDeadlineAt });
+  expect(f.checkpoint.mock.calls.at(-1)?.[1]).toMatchObject({ status: 'verifying', runtime: subscriptionRuntimeName(f.subscription.model), usage: { costMinor: null } });
+});
+test('subscription selection never falls back to an available paid runtime', async () => {
+  const f = subscriptionFixture();
+  await expect(createPreparationExecutor({ api: f.api, journal: f.journal, runtime: f.runtime, workerId: 'worker-1' }).execute(f.input)).rejects.toThrow('subscription');
+  expect(f.dispatch).not.toHaveBeenCalled(); expect(f.runtime.prepare).not.toHaveBeenCalled();
+});
+test('a changed subscription consent in dispatch is rejected before invocation', async () => {
+  const f = subscriptionFixture(), dispatch = f.api.dispatch;
+  f.api.dispatch = async (...args) => { const reply = await dispatch(...args); reply.run.subscription!.consentRevision++; return reply; };
+  await expect(createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).rejects.toThrow('subscription consent');
+  expect(f.journal.claim).not.toHaveBeenCalled(); expect(f.runtimes).not.toHaveBeenCalled();
+});
+test('subscription authority changing during credential preparation prevents invocation and publication', async () => {
+  const f = subscriptionFixture(), original = f.subscriptionWorker.runtimes;
+  f.subscriptionWorker.runtimes = input => { f.state.run.subscription!.connection.revision++; return original(input); };
+  expect(await createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).toEqual({ status: 'blocked' });
+  expect(f.subscriptionPrepare).not.toHaveBeenCalled(); expect(f.runtime.prepare).not.toHaveBeenCalled(); expect(f.journal.confirm).not.toHaveBeenCalled();
+});
+test('subscription recovery does not replay a previously dispatched request', async () => {
+  const f = subscriptionFixture(); f.journal.claim.mockResolvedValue('dispatched');
+  expect(await createPreparationExecutor({ ...f, workerId: 'worker-1' }).execute(f.input)).toEqual({ status: 'blocked' });
+  expect(f.runtimes).not.toHaveBeenCalled(); expect(f.subscriptionPrepare).not.toHaveBeenCalled(); expect(f.runtime.prepare).not.toHaveBeenCalled();
 });

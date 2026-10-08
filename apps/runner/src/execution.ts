@@ -1,3 +1,6 @@
+import type { SubscriptionWorker } from '@coform/subscription-worker';
+import { assertRunnerSubscription } from './subscription.js';
+import { SubscriptionExecutionBindingSchema, subscriptionRuntimeName } from '@coform/contracts';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { preparationSchema, SuggestionRuntimeResultSchema, type PreparationResult, type PreparationRuntime, type DocumentSuggestionRuntime, type SuggestionRuntimeResult } from '@coform/runtime-api';
@@ -7,7 +10,7 @@ import type { RunJournal } from './journal.js';
 import { suggestionExecutionInput, suggestionInvocationBinding, suggestionJournalResult, readSuggestionJournalResult, type SuggestionExecutionInput } from './suggestion-binding.js';
 
 const runSchema = z.object({
-  documentProvider: DocumentProviderBindingSchema.optional(), scope: ScopeSchema.optional(), actor: ActorRefSchema.optional(),
+  subscription: SubscriptionExecutionBindingSchema.optional(), documentProvider: DocumentProviderBindingSchema.optional(), scope: ScopeSchema.optional(), actor: ActorRefSchema.optional(),
   id: z.string(), status: z.string(), fencingGeneration: z.number().int().positive(),
   contextBundleId: z.string().optional(), contextBundleDigest: z.string().optional(),
   budgetReservationId: z.string().optional(), workerId: z.string().optional(), executionDeadlineAt: z.iso.datetime().optional(),
@@ -51,6 +54,7 @@ export function createPreparationExecutor(config: {
   api: PreparationApi; journal: Pick<RunJournal, 'claim' | 'confirm'>; runtime?: PreparationRuntime; suggestionRuntime?: DocumentSuggestionRuntime;
   workerId: string; signal?: AbortSignal;
   documentProvider?: DocumentProviderConfiguration;
+  subscriptionWorker?: SubscriptionWorker;
 }) {
   const active = new Map<string, Promise<{ status: string }>>();
   async function perform(input: { id: string; fencingGeneration: number }): Promise<{ status: string }> {
@@ -64,9 +68,15 @@ export function createPreparationExecutor(config: {
     if (current.run.status !== 'running') return { status: current.run.status };
     // Another process may still be running. Its fixed deadline and API reconciler own cleanup.
     if (current.run.workerId && current.run.workerId !== config.workerId) return { status: 'blocked' };
-    assertRunnerDocumentProvider(config.documentProvider, current.run.documentProvider, current.run.scope, current.run.actor);
     const isSuggestion = current.run.documentTask?.kind === 'suggest-document';
-    if (isSuggestion ? !config.suggestionRuntime : !config.runtime) {
+    const assertProvider = (run: PreparationState['run']) => {
+      if (run.subscription) {
+        if (run.documentProvider) throw new Error('A subscription execution cannot use API-key provider authority.');
+        assertRunnerSubscription(config.subscriptionWorker, run.subscription, run.scope, run.actor, isSuggestion ? 'suggestion' : 'document');
+      } else assertRunnerDocumentProvider(config.documentProvider, run.documentProvider, run.scope, run.actor);
+    };
+    assertProvider(current.run);
+    if (current.run.subscription ? !config.subscriptionWorker : isSuggestion ? !config.suggestionRuntime : !config.runtime) {
       await checkpoint('blocked', isSuggestion ? 'Model execution is not configured. Ask the administrator to check the selected document provider configuration and runner credential, then make a new authorized suggestion request.' : 'Model execution is not configured. Ask the administrator to check the selected document provider configuration and runner credential, then create an explicit retry.', 'blocked');
       return { status: 'blocked' };
     }
@@ -96,7 +106,8 @@ export function createPreparationExecutor(config: {
     }
     if (dispatched.id !== input.id || dispatched.status !== 'running' || dispatched.fencingGeneration !== input.fencingGeneration || dispatched.workerId !== config.workerId || !dispatched.budgetReservationId || !dispatched.executionDeadlineAt) throw new Error('The dispatch did not provide this process a bounded execution reservation');
     if (dispatched.prerequisiteBinding?.id !== prerequisiteId || dispatched.prerequisiteBinding?.digest !== prerequisiteDigest) throw new Error('The dispatch changed the admitted prerequisite acceptance proof');
-    assertRunnerDocumentProvider(config.documentProvider, dispatched.documentProvider, dispatched.scope, dispatched.actor);
+    assertProvider(dispatched);
+    if (JSON.stringify(dispatched.subscription) !== JSON.stringify(current.run.subscription)) throw new Error('The dispatch changed its subscription consent.');
     if (JSON.stringify(dispatched.documentProvider) !== JSON.stringify(current.run.documentProvider)) throw new Error('The dispatch changed the admitted provider identity');
     const suggestionBinding = suggestion ? suggestionInvocationBinding(suggestion, dispatched, config.workerId) : undefined;
     const remainingMs = Math.min(120_000, Date.parse(dispatched.executionDeadlineAt) - Date.now());
@@ -132,12 +143,21 @@ export function createPreparationExecutor(config: {
       try {
         executionSignal.throwIfAborted();
         if (Date.now() >= Date.parse(dispatched.executionDeadlineAt)) throw new Error('The execution deadline expired before invocation');
-        if (suggestion && suggestionBinding && config.suggestionRuntime) {
-          const value = SuggestionRuntimeResultSchema.parse(await config.suggestionRuntime.suggest(suggestion.input, executionSignal));
+        const subscriptionRuntimes = dispatched.subscription ? config.subscriptionWorker!.runtimes({ binding: dispatched.subscription, deadlineAt: dispatched.executionDeadlineAt, authorize: async () => {
+          executionSignal.throwIfAborted();
+          const latest = (await config.api.current(input.id)).run;
+          if (latest.id !== dispatched.id || latest.status !== 'running' || latest.workerId !== config.workerId || latest.fencingGeneration !== dispatched.fencingGeneration || latest.executionDeadlineAt !== dispatched.executionDeadlineAt || JSON.stringify(latest.subscription) !== JSON.stringify(dispatched.subscription)) throw new Error('The subscription execution authority changed.');
+          assertProvider(latest);
+          executionSignal.throwIfAborted();
+        } }) : undefined;
+        const suggestionRuntime = subscriptionRuntimes?.suggestion ?? config.suggestionRuntime;
+        const runtime = subscriptionRuntimes?.preparation ?? config.runtime;
+        if (suggestion && suggestionBinding && suggestionRuntime) {
+          const value = SuggestionRuntimeResultSchema.parse(await suggestionRuntime.suggest(suggestion.input, executionSignal));
           result = { kind: 'suggest', value };
           await config.journal.confirm(runKey, suggestionJournalResult(suggestionBinding, value));
-        } else if (preparation?.success && config.runtime) {
-          const value = await config.runtime.prepare(preparation.data, executionSignal);
+        } else if (preparation?.success && runtime) {
+          const value = await runtime.prepare(preparation.data, executionSignal);
           result = { kind: 'prepare', value };
           await config.journal.confirm(runKey, value);
         } else throw new Error('No matching document runtime is available.');
@@ -151,6 +171,7 @@ export function createPreparationExecutor(config: {
       } finally { clearTimeout(deadline); clearInterval(timer); await heartbeat; }
     }
     config.signal?.throwIfAborted();
+    if (dispatched.subscription && result.value.runtime !== subscriptionRuntimeName(dispatched.subscription.model)) throw new Error('The result came from a different subscription model.');
     if (dispatched.documentProvider && result.value.runtime !== `${dispatched.documentProvider.provider}:${dispatched.documentProvider.model}`) throw new Error('The provider result differs from its admitted model');
     if (result.kind === 'prepare' && preparation?.success) {
       try {

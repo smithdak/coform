@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "recordedAt": "2026-10-08T17:44:59.187521+00:00",
+  "baselineCommit": "cbf7986c1523bd1e346d6a77360aadfd1eb42cc2",
+  "sourceBoundary": "Coordinated working-tree implementation; no full before/after transitive source comparison was captured. Commit-bound CI follows separately.",
+  "commands": [
+    {
+      "command": "pnpm typecheck",
+      "exitCode": 0,
+      "scope": "All 20 workspace packages and all operator script TypeScript configurations"
+    },
+    {
+      "command": "pnpm build",
+      "exitCode": 0,
+      "scope": "All 20 workspace packages and production web distribution"
+    },
+    {
+      "command": "pnpm test",
+      "exitCode": 0,
+      "scope": "All package and root operator test commands",
+      "packageTests": [
+        {
+          "package": "@coform/workflows",
+          "passed": 11,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/contracts",
+          "passed": 56,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/installation",
+          "passed": 10,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/persistence",
+          "passed": 8,
+          "skipped": 10
+        },
+        {
+          "package": "@coform/subscription-auth",
+          "passed": 20,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/delivery",
+          "passed": 58,
+          "skipped": 10
+        },
+        {
+          "package": "@coform/runtime-api",
+          "passed": 20,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/document-sync",
+          "passed": 36,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/domain",
+          "passed": 199,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/harness",
+          "passed": 83,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/delivery-worker",
+          "passed": 15,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/realtime",
+          "passed": 1,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/runtime-engineering",
+          "passed": 17,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/web",
+          "passed": 238,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/api",
+          "passed": 407,
+          "skipped": 8
+        },
+        {
+          "package": "@coform/workflow-worker",
+          "passed": 19,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/runtime-subscription",
+          "passed": 24,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/subscription-worker",
+          "passed": 9,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/runner",
+          "passed": 59,
+          "skipped": 0
+        },
+        {
+          "package": "@coform/engineering-worker",
+          "passed": 39,
+          "skipped": 0
+        }
+      ],
+      "operatorPassed": 139,
+      "operatorSkipped": 38,
+      "rawLogSha256": "326f3adf77a9c45b55f099e3d5c253a8879257e2a191ad72360cac7ba3ce6cde",
+      "rawLogRetainedLocally": "/tmp/coform-subscription-full-test.log"
+    }
+  ],
+  "relatedEvidence": [
+    "artifacts/subscription-api-verification.json",
+    "artifacts/subscription-browser-verification.json"
+  ],
+  "corrections": [
+    "Two uncapped full runs exceeded unchanged 5-second API test deadlines on this 32-CPU host. Limiting API Vitest to two database workers passes all 407 API cases; assertions and timeouts were not loosened.",
+    "Independent review corrected credential-lock identity ordering, cached admission source/consent checks, and acknowledgement reset on refreshed authority.",
+    "Visual review corrected clipped consent text and added browser text-range checks."
+  ],
+  "limitations": [
+    "Synthetic identity/provider transport and disposable local resources only; no real ChatGPT authorization or inference.",
+    "Optional PostgreSQL, Docker, Temporal and deployment-specific checks skipped by their existing environment guards are retained as skips; focused actual PostgreSQL and browser evidence is separate.",
+    "Engineering account registration, installed subscription recovery, live engagement and human release acceptance remain open."
+  ]
+}

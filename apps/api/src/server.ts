@@ -3,6 +3,7 @@ import { installationFromEnvironment } from '@coform/installation';
 import { createDatabase, createFileBlobStore } from '@coform/persistence';
 import { ExecutionLimitsSchema } from './budgets.js';
 import { createApp } from './app.js';
+import { createSubscriptionObserver } from './subscription.js';
 import { resolve } from 'node:path';
 import { DocumentProviderConfigurationSchema, EngineeringConfigurationSchema, DispatcherBindingsSchema, GitHubSourceConfigurationSchema } from '@coform/contracts';
 import { DeliveryConfigurationSchema } from '@coform/delivery';
@@ -26,6 +27,7 @@ if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens) || Object.ent
 const oidc = process.env['COFORM_OIDC_CONFIG'] ? OidcConfigurationSchema.parse(JSON.parse(process.env['COFORM_OIDC_CONFIG'])) : undefined;
 if (!Object.keys(tokens).length && !oidc) console.warn('No sign-in configured. Configure COFORM_OIDC_CONFIG for team sign-in or run local development setup.');
 const app = await createApp({
+  ...(process.env['COFORM_RUNNER_URL'] && process.env['COFORM_SERVICE_TOKEN'] ? { subscriptionObserver: createSubscriptionObserver({ runnerUrl: process.env['COFORM_RUNNER_URL'], token: process.env['COFORM_SERVICE_TOKEN'] }) } : {}),
   maintenance,
   ...(installation ? { installation } : {}),
   database,

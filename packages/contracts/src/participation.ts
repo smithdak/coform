@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ActorRefSchema, IdSchema, RevisionSchema, ScopeSchema, TimestampSchema } from './core.js';
 import { ParticipationPolicySchema } from './collaboration.js';
 import { DocumentProviderBindingSchema } from './document-provider.js';
+import { SubscriptionExecutionBindingSchema } from './subscription.js';
 
 /** First supported shared-response profile has no agent-to-agent or ambient triggers. */
 export const SharedParticipationPolicySchema = ParticipationPolicySchema.extend({
@@ -20,6 +21,7 @@ export const ParticipationContextSchema = z.strictObject({
 export type ParticipationContext = z.infer<typeof ParticipationContextSchema>;
 export const ParticipationJobSchema = z.strictObject({
   documentProvider: DocumentProviderBindingSchema.optional(),
+  subscription: SubscriptionExecutionBindingSchema.optional(),
   id: IdSchema, scope: ScopeSchema, channelId: IdSchema, threadId: IdSchema,
   agentId: IdSchema, requestedBy: ActorRefSchema,
   policyId: IdSchema, policyRevision: RevisionSchema,

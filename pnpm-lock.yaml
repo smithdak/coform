@@ -265,6 +265,9 @@ importers:
       '@coform/runtime-engineering':
         specifier: workspace:*
         version: link:../../packages/runtime-engineering
+      '@coform/subscription-worker':
+        specifier: workspace:*
+        version: link:../../packages/subscription-worker
       zod:
         specifier: 'catalog:'
         version: 4.5.4
@@ -358,6 +361,9 @@ importers:
       '@coform/runtime-api':
         specifier: workspace:*
         version: link:../../packages/runtime-api
+      '@coform/subscription-worker':
+        specifier: workspace:*
+        version: link:../../packages/subscription-worker
       '@hono/node-server':
         specifier: 'catalog:'
         version: 2.1.1(hono@4.13.7)
@@ -656,6 +662,72 @@ importers:
       '@coform/domain':
         specifier: workspace:*
         version: link:../domain
+      zod:
+        specifier: 'catalog:'
+        version: 4.5.4
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.10.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.0(@types/node@24.10.0)(happy-dom@20.14.0)(vite@8.2.2(@types/node@24.10.0)(esbuild@0.28.2)(terser@5.51.2)(tsx@4.23.13))
+
+  packages/runtime-subscription:
+    dependencies:
+      '@coform/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@coform/runtime-api':
+        specifier: workspace:*
+        version: link:../runtime-api
+      zod:
+        specifier: 'catalog:'
+        version: 4.5.4
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.10.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.0(@types/node@24.10.0)(happy-dom@20.14.0)(vite@8.2.2(@types/node@24.10.0)(esbuild@0.28.2)(terser@5.51.2)(tsx@4.23.13))
+
+  packages/subscription-auth:
+    dependencies:
+      '@coform/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      zod:
+        specifier: 'catalog:'
+        version: 4.5.4
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.10.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.0(@types/node@24.10.0)(happy-dom@20.14.0)(vite@8.2.2(@types/node@24.10.0)(esbuild@0.28.2)(terser@5.51.2)(tsx@4.23.13))
+
+  packages/subscription-worker:
+    dependencies:
+      '@coform/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@coform/runtime-subscription':
+        specifier: workspace:*
+        version: link:../runtime-subscription
+      '@coform/subscription-auth':
+        specifier: workspace:*
+        version: link:../subscription-auth
       zod:
         specifier: 'catalog:'
         version: 4.5.4

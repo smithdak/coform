@@ -1,3 +1,4 @@
+import { subscriptionWorkerEnvironment } from '@coform/subscription-worker';
 import { randomUUID } from 'node:crypto';
 import { guardAsyncMethods, installationFromEnvironment } from '@coform/installation';
 import { readFile } from 'node:fs/promises';
@@ -18,8 +19,9 @@ await privateDirectory(config.candidateJournalRoot);
 const workerId = `${config.installationId.slice(0, 80)}:${randomUUID()}`;
 const api = guardAsyncMethods(installation, createEngineeringApi({ apiUrl: process.env['COFORM_API_URL'] ?? 'http://127.0.0.1:3001', token, workerId }));
 const providerApiKey = process.env['COFORM_ENGINEERING_OPENAI_API_KEY'];
-if (config.providers?.length && !providerApiKey?.trim()) throw new Error('Configured engineering providers require COFORM_ENGINEERING_OPENAI_API_KEY');
-const worker = createEngineeringWorker(config, api, workerId, { ...(providerApiKey ? { providerApiKey } : {}) });
+const subscriptionWorker = subscriptionWorkerEnvironment(process.env, async () => { await installation?.assertActive(); });
+if (config.providers?.some(entry => !('authentication' in entry.provider)) && !providerApiKey?.trim()) throw new Error('Configured engineering providers require COFORM_ENGINEERING_OPENAI_API_KEY');
+const worker = createEngineeringWorker(config, api, workerId, { ...(providerApiKey ? { providerApiKey } : {}), ...(subscriptionWorker ? { subscriptionWorker } : {}) });
 const shutdown = new AbortController();
 installation?.monitor(() => { shutdown.abort(installation.signal.reason); });
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => shutdown.abort(new Error('Engineering supervisor is stopping')));

@@ -149,21 +149,21 @@ export function registerReporting(app: Hono<Environment>, services: Services) {
       } catch (error) { if (!invisible(error)) throw error; }
     }
     const budget = (await listEntities(sql, 'execution-budget', scope.engagementId))[0]; const parsedBudget = budget ? BudgetSchema.parse(budget) : undefined;
-    const provider: EngagementReport['provider'] = { attempts: 0, inputTokens: null, outputTokens: null, inputReportedAttempts: 0, outputReportedAttempts: 0, currency: parsedBudget?.currency ?? null, observedMinor: null, reportedChargeAttempts: 0, unknownChargeAttempts: 0, pendingChargeAttempts: 0, historicalUsage: parsedBudget?.historicalUsage ?? 'unavailable' };
+    const provider: EngagementReport['provider'] = { attempts: 0, subscriptionAttempts: 0, inputTokens: null, outputTokens: null, inputReportedAttempts: 0, outputReportedAttempts: 0, currency: parsedBudget?.currency ?? null, observedMinor: null, reportedChargeAttempts: 0, unknownChargeAttempts: 0, pendingChargeAttempts: 0, historicalUsage: parsedBudget?.historicalUsage ?? 'unavailable' };
     for (const raw of await records('budget-reservation', 'dispatchedAt')) {
       bounded(); const reservation = BudgetReservationSchema.parse(raw);
-      if (!['document', 'engineering', 'participation'].includes(reservation.executionKind) || reservation.moneyStatus === 'not-applicable') continue;
+      if (!['document', 'engineering', 'participation'].includes(reservation.executionKind) || reservation.moneyStatus === 'not-applicable' && !reservation.subscription) continue;
       try {
         let usage: { inputTokens?: number | undefined; outputTokens?: number | undefined } | undefined;
         if (reservation.executionKind === 'document') {
           const run = DocumentRunSchema.parse(await read('run', reservation.executionId));
-          if (run.budgetReservationId !== reservation.id || run.attemptId !== reservation.attemptId || !run.contextBundleId) continue;
+          if (JSON.stringify(run.subscription) !== JSON.stringify(reservation.subscription) || run.budgetReservationId !== reservation.id || run.attemptId !== reservation.attemptId || !run.contextBundleId) continue;
           const bundle = ContextBundleSchema.parse(await getEntity(sql, 'context-bundle', run.contextBundleId)); assertScope(scope, bundle.scope);
           if (bundle.digest !== run.contextBundleDigest || bundle.runId !== run.id || bundle.workItemId !== run.workItemId || bundle.workRevision !== run.workRevision || bundle.actor.id !== run.actor.id || bundle.actor.kind !== run.actor.kind) return fail(503, 'REPORT_CONTEXT_INVALID', 'The recorded document context is unavailable.');
           await services.authorizeContextSources(sql, bundle.id, scope, actor, new Set(), verified); usage = run.usage;
         } else if (reservation.executionKind === 'engineering') {
           const job = EngineeringJobSchema.parse(await read('engineering-job', reservation.executionId));
-          if (job.budgetReservationId !== reservation.id || job.attemptId !== reservation.attemptId || job.mode !== 'provider') continue;
+          if (JSON.stringify(job.subscription) !== JSON.stringify(reservation.subscription) || job.budgetReservationId !== reservation.id || job.attemptId !== reservation.attemptId || job.mode !== 'provider') continue;
           const spec = EngineeringSpecSchema.parse(await getEntity(sql, 'engineering-spec', job.specId)); assertScope(scope, spec.scope);
           if (createHash('sha256').update(engineeringSpecPayload(spec)).digest('hex') !== spec.digest || spec.work.id !== job.workItemId) return fail(503, 'REPORT_CONTEXT_INVALID', 'The recorded engineering context is unavailable.');
           const bundle = ContextBundleSchema.parse(await getEntity(sql, 'context-bundle', spec.contextBundleId)); assertScope(scope, bundle.scope);
@@ -171,7 +171,7 @@ export function registerReporting(app: Hono<Environment>, services: Services) {
           await services.authorizeContextSources(sql, bundle.id, scope, actor, new Set(), verified); usage = job.providerUsage;
         } else {
           const job = ParticipationJobSchema.parse(await getEntity(sql, 'participation-job', reservation.executionId)); assertScope(scope, job.scope);
-          if (job.budgetReservationId !== reservation.id || job.attemptId !== reservation.attemptId || digest(job.context) !== job.contextDigest) continue;
+          if (JSON.stringify(job.subscription) !== JSON.stringify(reservation.subscription) || job.budgetReservationId !== reservation.id || job.attemptId !== reservation.attemptId || digest(job.context) !== job.contextDigest) continue;
           await services.channel(sql, job.channelId, actor); await read('message', job.source.messageId);
           for (const message of job.context.messages) await read('message', message.id);
           if (job.source.kind === 'assignment') {
@@ -186,7 +186,8 @@ export function registerReporting(app: Hono<Environment>, services: Services) {
         provider.attempts++;
         if (usage?.inputTokens !== undefined) { provider.inputTokens = (provider.inputTokens ?? 0) + usage.inputTokens; provider.inputReportedAttempts++; }
         if (usage?.outputTokens !== undefined) { provider.outputTokens = (provider.outputTokens ?? 0) + usage.outputTokens; provider.outputReportedAttempts++; }
-        if (reservation.moneyStatus === 'reported') { provider.observedMinor = (provider.observedMinor ?? 0) + reservation.observedMinor!; provider.reportedChargeAttempts++; }
+        if (reservation.subscription) provider.subscriptionAttempts++;
+        else if (reservation.moneyStatus === 'reported') { provider.observedMinor = (provider.observedMinor ?? 0) + reservation.observedMinor!; provider.reportedChargeAttempts++; }
         else if (reservation.moneyStatus === 'unknown') provider.unknownChargeAttempts++; else provider.pendingChargeAttempts++;
       } catch (error) { if (!invisible(error)) throw error; }
     }

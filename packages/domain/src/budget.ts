@@ -1,8 +1,9 @@
-import { BudgetProjectionSchema, BudgetReservationSchema, BudgetSchema, type Budget, type BudgetProjection, type BudgetReservation } from '@coform/contracts';
+import { BudgetProjectionSchema, BudgetReservationSchema, BudgetSchema, type Budget, type BudgetProjection, type BudgetReservation, type SubscriptionExecutionBinding } from '@coform/contracts';
 import { assertScope } from './authorization.js';
 import { instant, invariant } from './errors.js';
 
 export interface ReservationInput {
+  subscription?: SubscriptionExecutionBinding;
   parentAllocationId?: string;
   id: string;
   workItemId: string;
@@ -41,7 +42,8 @@ export function reserveBudget(budget: Budget, input: ReservationInput): BudgetTr
   const validRuntime = input.executionKind === 'harness' ? input.runtimeSeconds >= 30 && input.runtimeSeconds <= 3600 : input.runtimeSeconds > 0 && input.runtimeSeconds <= 120;
   invariant(nonnegativeInteger(input.costMinor) && Number.isSafeInteger(input.runtimeSeconds) && validRuntime,
     'BUDGET_EXHAUSTED', 'Reservations require nonnegative cost and a bounded runtime allowance (harness 30–3600 seconds; other execution 1–120 seconds)');
-  invariant(input.moneyApplies || input.costMinor === 0, 'BUDGET_EXHAUSTED', 'Local execution cannot reserve provider money');
+  invariant(input.moneyApplies || input.costMinor === 0, 'BUDGET_EXHAUSTED', 'Execution without API monetary accounting cannot reserve provider money');
+  invariant(!input.subscription || !input.moneyApplies && input.costMinor === 0, 'BUDGET_EXHAUSTED', 'Subscription usage cannot be represented as an API monetary reservation');
   const generationUnits = ['document', 'participation', 'engineering', 'delivery-build', 'harness'].includes(input.executionKind) ? 1 : 0;
   if (input.moneyApplies) {
     invariant(!budget.unknownUsage, 'BUDGET_EXHAUSTED', 'Reconcile unreported usage before reserving additional spend');
@@ -60,6 +62,7 @@ export function reserveBudget(budget: Budget, input: ReservationInput): BudgetTr
       activeReservations: budget.activeReservations + 1,
     }),
     reservation: BudgetReservationSchema.parse({
+      ...(input.subscription ? { subscription: input.subscription } : {}),
       ...(input.parentAllocationId ? { parentAllocationId: input.parentAllocationId } : {}),
       id: input.id, budgetId: budget.id, revision: 1, scope: budget.scope, workItemId: input.workItemId,
       executionKind: input.executionKind, executionId: input.executionId, attemptId: input.attemptId,
@@ -144,7 +147,7 @@ export function reconcileBudget(budget: Budget, reservation: BudgetReservation, 
   invariant(input.observedRuntimeSeconds === null || Number.isFinite(input.observedRuntimeSeconds) && input.observedRuntimeSeconds >= 0,
     'BUDGET_EXHAUSTED', 'Observed runtime must be nonnegative or explicitly unknown');
   const provider = reservation.moneyStatus !== 'not-applicable';
-  invariant(provider || input.observedMinor === null, 'REVISION_CONFLICT', 'Local infrastructure costs are unmeasured, not reported provider charges');
+  invariant(provider || input.observedMinor === null, 'REVISION_CONFLICT', 'Subscription and local costs are unmeasured, not reported provider charges');
   invariant(reservation.moneyStatus !== 'unknown' || input.observedMinor === null,
     'REVISION_CONFLICT', 'Settle an existing unknown charge separately with all remaining unknown reservations');
   invariant(!provider || budget.reservedMinor >= reservation.costMinor, 'REVISION_CONFLICT', 'The ledger no longer holds the monetary reservation');
@@ -209,6 +212,7 @@ export function projectBudget(budget: Budget, reservations: readonly BudgetReser
     availableRuntimeSeconds: Math.max(0, budget.runtimeLimitSeconds - budget.consumedRuntimeSeconds - budget.reservedRuntimeSeconds),
     availableGenerations: Math.max(0, budget.generationLimit - budget.consumedGenerations - budget.reservedGenerations),
     availableConcurrency: Math.max(0, budget.concurrencyLimit - budget.activeReservations),
+    subscriptionAttempts: reservations.filter(reservation => reservation.subscription && reservation.dispatchedAt).length,
     unknownMoneyReservations: reservations.filter((reservation) => reservation.moneyStatus === 'unknown').length,
   });
 }

@@ -15,7 +15,8 @@
     "hono": "catalog:",
     "@hono/node-server": "catalog:",
     "zod": "catalog:",
-    "@coform/installation": "workspace:*"
+    "@coform/installation": "workspace:*",
+    "@coform/subscription-worker": "workspace:*"
   },
   "devDependencies": {
     "tsx": "catalog:",

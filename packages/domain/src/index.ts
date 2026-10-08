@@ -15,3 +15,4 @@ export * from './prerequisite-references.js';
 export * from './dispatcher.js';
 export * from './delegation.js';
 export * from './document-provider.js';
+export * from './subscription.js';

@@ -9,7 +9,7 @@
       "Linux",
       "PostgreSQL",
       "GitHub",
-      "one real coding provider",
+      "one real coding provider using the owner-authorized ChatGPT subscription connection",
       "one representative application and deployment profile"
     ],
     "subsequentExtensions": [
@@ -82,7 +82,7 @@
     {
       "id": "R5",
       "requirement": "Upgrade, backup, restore, cancellation, and interrupted-operation recovery pass rehearsals.",
-      "status": "passed",
+      "status": "unverified",
       "requiredEvidence": [
         "coordinated PostgreSQL and file-state backup",
         "verified restore and failed-upgrade rehearsal",
@@ -96,7 +96,8 @@
         "scope": "Supported disposable upgrade/backup/restore/cancellation/interruption rehearsals with distinct source/image boundaries retained.",
         "releaseApproval": false,
         "independentHumanAcceptance": false
-      }
+      },
+      "pendingVerification": "Subscription credential lifecycle and installed recovery extend the supported profile; prior passed recovery verification is retained below and does not certify this new path."
     },
     {
       "id": "R6",
@@ -157,9 +158,11 @@
         },
         {
           "id": "M1.4",
-          "title": "Controlled-budget live provider conformance and condition-to-preview journey",
-          "status": "awaiting_external_input",
-          "dependency": "provider account and evaluation budget"
+          "title": "Subscription-backed shared execution and live condition-to-preview journey",
+          "status": "in_progress",
+          "dependency": "Live sign-in to Coform and scoped owner consent remain required for account verification; no separate API billing account is presumed.",
+          "owner": "coordinated subscription implementation team",
+          "progress": "Core Coform-owned sign-in, shared subscription transport, scoped consent, workers and browser setup are implemented and locally verified. Seed-free engineering account conformance and installed subscription recovery are the next unblocked implementation slices; real sign-in and human delivery remain separate gates."
         },
         {
           "id": "M1.5",
@@ -200,6 +203,60 @@
           "evidence": [
             "artifacts/document-provider-installation-verification.json"
           ]
+        },
+        {
+          "id": "M1.9",
+          "title": "Coform-owned ChatGPT subscription authorization and protected credential lifecycle",
+          "owner": "installation_recovery",
+          "status": "completed",
+          "limits": "Implementation and synthetic protocol verification do not establish real account access or human release acceptance.",
+          "progress": "Protected SIWC authorization, exact owner/registration generations, rotating-refresh serialization, same-app transfer and uncertain-request non-replay implemented; 20 synthetic OAuth tests pass, including two real local processes. Live owner sign-in remains unverified.",
+          "evidence": [
+            "artifacts/subscription-local-verification.json"
+          ]
+        },
+        {
+          "id": "M1.10",
+          "title": "Subscription transport for documents, suggestions, participation and brokered engineering",
+          "owner": "real_engineering",
+          "status": "completed",
+          "limits": "Implementation and synthetic protocol verification do not establish real account access or human release acceptance.",
+          "progress": "All four shared runtime interfaces use completed subscription Responses with bounded context, deadline and tools; 24 transport cases and 39 supervisor cases pass, including six subscription cases through real broker/Git. No live model calls.",
+          "evidence": [
+            "artifacts/subscription-local-verification.json"
+          ]
+        },
+        {
+          "id": "M1.11",
+          "title": "Current scoped owner consent, immutable bindings and truthful subscription allowance semantics",
+          "owner": "onboarding_verification",
+          "status": "completed",
+          "limits": "Implementation and synthetic protocol verification do not establish real account access or human release acceptance.",
+          "progress": "Owner/admin consent, exact connection generations, immutable admission and per-account limits are implemented across shared and engineering paths. Focused actual PostgreSQL87/87 and domain199/199 pass; original source access and cached receipt authority are rechecked. Subscription observations remain separate from API charges.",
+          "evidence": [
+            "artifacts/subscription-local-verification.json",
+            "artifacts/subscription-api-verification.json"
+          ]
+        },
+        {
+          "id": "M1.12",
+          "title": "Subscription setup, shared runner integration and browser verification",
+          "owner": "root",
+          "status": "completed",
+          "limits": "Implementation and synthetic protocol verification do not establish real account access or human release acceptance.",
+          "progress": "Linux sign-in/catalog/worker preparation and metadata-only receipt/consent/revoke UI are implemented. Two fresh-team actual PostgreSQL desktop/mobile cases pass with keyboard, scoped accessibility and320px reflow checks. Full local test/typecheck/build pass; no live sign-in or model calls.",
+          "evidence": [
+            "artifacts/subscription-local-verification.json",
+            "artifacts/subscription-browser-verification.json"
+          ]
+        },
+        {
+          "id": "M1.13",
+          "title": "Seed-free subscription engineering conformance and reviewed runtime registration",
+          "status": "in_progress",
+          "owner": "real_engineering",
+          "limits": "Existing paid-provider setup remains separate. Subscription worker configuration alone does not register or certify an engineering account.",
+          "progress": "Independent design review complete: separate subscription plan/protocol/probe/publication path must pin current account/model, operator declaration, source and repository, preserve unknown usage and refuse replay. Implementation follows the core subscription checkpoint."
         }
       ]
     },
@@ -297,7 +354,7 @@
           "title": "Reviewed delegation, parent-child reservations and human takeover",
           "status": "completed",
           "owner": "real_engineering",
-          "progress": "Immutable human-reviewed one-level mandates, 1\u20134 specialist document children, parent allocation caps, explicit child Start and parent takeover/revocation are implemented.",
+          "progress": "Immutable human-reviewed one-level mandates, 1–4 specialist document children, parent allocation caps, explicit child Start and parent takeover/revocation are implemented.",
           "completedCommit": "b64b53b",
           "implementationCommit": "263b63b",
           "limits": "One dispatched attempt per child; no automatic or recursive plan generation, live provider conformance, or upfront global-capacity entitlement. Original source authority is rechecked on historical artifacts and reports."
@@ -512,6 +569,14 @@
             "artifacts/temporal-policy-compatibility.json"
           ],
           "completedCommit": "7522e317ef4b773bff7cea8c7dc3f6b7025178e7"
+        },
+        {
+          "id": "M5.12",
+          "title": "Subscription installation inventory, credential-safe backup and fresh-sign-in recovery",
+          "status": "in_progress",
+          "owner": "installation_recovery",
+          "progress": "Current recovery compiler correctly refuses unrecognized subscription credential paths. Design preserves nonsecret registration history, excludes rotating bearer credentials from runnable restore, and requires fresh owner sign-in and consent. Existing R5 evidence remains scoped to earlier supported services.",
+          "limits": "Do not treat copied rotating tokens as current authority or claim installed subscription recovery from authentication unit tests."
         }
       ]
     },
@@ -917,7 +982,7 @@
       "result": "18 persistence and 335 PostgreSQL API cases passed locally",
       "procedure": "docs/supported-upgrade.md",
       "checks": [
-        "Schema 1\u20134 preservation and concurrent startup",
+        "Schema 1–4 preservation and concurrent startup",
         "Pending DDL/ledger rollback on SQL failure and exact retry",
         "Actual startup process killed in migration 3; rollback then restart",
         "Future/gapped/invalid histories refused without data changes",

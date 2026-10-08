@@ -1,7 +1,7 @@
 import { ToolLoopAgent, stepCountIs, tool, type LanguageModel } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { z } from 'zod';
-import { ContextBundleSchema, EngineeringBrokerActionSchema, EngineeringProviderSchema, EngineeringPathSchema, EngineeringEditsSchema, type ContextBundle, type EngineeringBrokerAction, type EngineeringProvider } from '@coform/contracts';
+import { ContextBundleSchema, EngineeringBrokerActionSchema, EngineeringApiKeyProviderSchema, EngineeringPathSchema, EngineeringEditsSchema, type ContextBundle, type EngineeringBrokerAction, type EngineeringApiKeyProvider } from '@coform/contracts';
 
 export type ProviderFileAction = Exclude<EngineeringBrokerAction, { operation: 'workspace.checkpoint' }>;
 export interface EngineeringProviderRuntime {
@@ -14,9 +14,9 @@ export interface EngineeringProviderRuntime {
 }
 
 /** The injected model is for protocol tests; production uses the explicitly configured OpenAI account. */
-export function createEngineeringProviderRuntime(raw: EngineeringProvider & { apiKey: string }, options: { model?: LanguageModel } = {}): EngineeringProviderRuntime {
+export function createEngineeringProviderRuntime(raw: EngineeringApiKeyProvider & { apiKey: string }, options: { model?: LanguageModel } = {}): EngineeringProviderRuntime {
   const { apiKey, ...settings } = raw;
-  const config = EngineeringProviderSchema.parse(settings);
+  const config = EngineeringApiKeyProviderSchema.parse(settings);
   if (!apiKey.trim()) throw new Error('An explicit engineering provider credential is required');
   const model = options.model ?? createOpenAI({ apiKey })(config.model);
   return {

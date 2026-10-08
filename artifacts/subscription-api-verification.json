@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "status": "passed",
+  "kind": "agent-recorded-focused-verification",
+  "recordedAt": "2026-10-08T17:40:12.677416Z",
+  "baselineCommit": "cbf7986c1523bd1e346d6a77360aadfd1eb42cc2",
+  "sourceState": "Shared uncommitted subscription implementation on the baseline commit. This is not verification of a clean committed release.",
+  "api": {
+    "command": "rtk proxy pnpm --filter @coform/api exec vitest run tests/subscription.test.ts tests/engineering.test.ts tests/budget.test.ts tests/participation.test.ts tests/reporting.test.ts --testTimeout=15000",
+    "environment": {
+      "TEST_DATABASE_URL": "Explicit isolated PostgreSQL loopback service; credentials omitted from this public record."
+    },
+    "database": "Actual PostgreSQL with a unique disposable schema per test file",
+    "files": [
+      "apps/api/tests/subscription.test.ts",
+      "apps/api/tests/engineering.test.ts",
+      "apps/api/tests/budget.test.ts",
+      "apps/api/tests/participation.test.ts",
+      "apps/api/tests/reporting.test.ts"
+    ],
+    "testFilesPassed": 5,
+    "testsPassed": 87,
+    "testsFailed": 0,
+    "exitCode": 0,
+    "durationSeconds": 43.88,
+    "toolSession": 62072,
+    "rawLog": null,
+    "rawLogLimitation": "The terminal result was returned directly by the execution tool. No independent full raw log was retained; counts and duration transcribe that result."
+  },
+  "domain": {
+    "command": "rtk proxy pnpm --filter @coform/domain test",
+    "testFilesPassed": 9,
+    "testsPassed": 199,
+    "testsFailed": 0,
+    "exitCode": 0,
+    "durationSeconds": 0.98,
+    "toolSession": 78106,
+    "rawLog": null
+  },
+  "checks": [
+    "API TypeScript typecheck passed",
+    "Contracts TypeScript typecheck passed",
+    "Domain TypeScript typecheck passed",
+    "git diff --check passed"
+  ],
+  "coverage": [
+    "Owner-only connection declaration and expiring consent without automatic execution",
+    "Revocation, reconnect and removed-agent consent handling",
+    "Owner-scoped attempt and concurrent reservation limits, including equal opaque connection IDs across owners",
+    "Original captured-source access after mutable work source changes",
+    "Cached document and engineering admission reauthorization",
+    "Exact engineering attempt/reservation/broker account binding independent of JSONB key ordering",
+    "Subscription token coverage with null monetary observations and rejected API invoice settlement",
+    "Immutable document review candidate with human acceptance still pending"
+  ],
+  "cleanup": {
+    "checkedAt": "2026-10-08T17:40:12.553Z",
+    "remainingSchemas": [],
+    "readOnly": true,
+    "schemaPatterns": [
+      "subscription_<uuid>",
+      "coform_engineering_<uuid>",
+      "coform_budget_<uuid>",
+      "participation_<uuid>",
+      "coform_report_<uuid>"
+    ],
+    "rawRecordFile": "/tmp/coform-subscription-schema-cleanup.json",
+    "rawRecordSha256": "6bb8a40cd493b84811e7c319ed64fb5bb1341ca54ce01422305d0e5591c37c18",
+    "scope": "Test teardown completed successfully; this later read-only catalog check found no remaining schemas matching any of the five exact UUID prefixes. Individual generated schema names were not separately retained. Shared PostgreSQL server and database were preserved."
+  },
+  "sourceSnapshot": {
+    "timing": "post-verification",
+    "capturedAt": "2026-10-08T17:40:12.677528Z",
+    "unchangedDuringRunProven": false,
+    "scope": "Owned implementation and test files only; not the complete transitive dependency closure. No before/after source hash pair was captured for this focused run.",
+    "files": [
+      {
+        "path": "apps/api/src/subscription.ts",
+        "sha256": "0a115c1222aaed8071e52a647d40dcaa32e46b3a4ed02ac14d602d0403dc783c"
+      },
+      {
+        "path": "apps/api/src/app.ts",
+        "sha256": "31dbb8cd488058d5075e41273ee9543fde8ed6566ed1c98aeb9bab05c3841a38"
+      },
+      {
+        "path": "apps/api/src/budgets.ts",
+        "sha256": "25adff6902bdecdcc111318d3883f11d4d69cd4122aaf5b1709e89d683b460eb"
+      },
+      {
+        "path": "apps/api/src/engineering.ts",
+        "sha256": "fda3b1a4f9640b223cc1cb512cd6dd6a4e822c11458b21b3a7ad454a76598562"
+      },
+      {
+        "path": "apps/api/src/participation.ts",
+        "sha256": "4df8f73608d13624378280de8fde623edff8bcd09b07a6462fe2b5df0ce8eae0"
+      },
+      {
+        "path": "apps/api/src/reporting.ts",
+        "sha256": "2d6e45f02b23156d5b6f73ee53c0190fe9999c792018261c89c63b7fb0dc25c5"
+      },
+      {
+        "path": "apps/api/src/server.ts",
+        "sha256": "dbc5f6320bd0676c2ee9732a4386d1e9f00fa7d34022b384bda62358ed8721e6"
+      },
+      {
+        "path": "apps/api/tests/subscription.test.ts",
+        "sha256": "8c6a9284fd18c9f3185d6f3637bbab02f26fe68a30fc34ff2c8d11b19a1c10f3"
+      },
+      {
+        "path": "apps/api/tests/engineering.test.ts",
+        "sha256": "9a8e508016e9fb9066f26069e2521edfec313e9b027cec86374cbf53b65a8675"
+      },
+      {
+        "path": "packages/contracts/src/subscription.ts",
+        "sha256": "d43c3c46c2884cc69fa22cc31e024dc02b699c57f9e930af0aa95813e5ecdfa7"
+      },
+      {
+        "path": "packages/contracts/src/document-suggestions.ts",
+        "sha256": "6d3698f182ab037da3784f04894ff8d3f79de33b829c2f2d6c9c98eb8c7fce8a"
+      },
+      {
+        "path": "packages/contracts/src/engineering.ts",
+        "sha256": "9ef69662c9b173218dd2644335a1942634bb6176cf4c5b7812d5a7b39de26cfc"
+      },
+      {
+        "path": "packages/contracts/src/execution.ts",
+        "sha256": "a36ad5e3078e747eaf0ec8fe1a1d39d70d0ed78b16873008ed176ab58e778674"
+      },
+      {
+        "path": "packages/contracts/src/index.ts",
+        "sha256": "28b22e3495359ddf9a29476dba2443748023dffdd2a8ca60d42f4368753f1713"
+      },
+      {
+        "path": "packages/contracts/src/participation.ts",
+        "sha256": "123e0f9278eae8c99c58744a57c6abc9861a352bed42972f55a9bba96e9a8dab"
+      },
+      {
+        "path": "packages/contracts/src/reporting.ts",
+        "sha256": "0cdbd2e6e972b176ec73975e88319e56fb2f7c3cfc88ddf1c5082824f5ac8bdb"
+      },
+      {
+        "path": "packages/domain/src/subscription.ts",
+        "sha256": "10166b49a4a90a1c0ce4817332a0086234a7e6c63ad09acd47d50777a4f6f22b"
+      },
+      {
+        "path": "packages/domain/src/budget.ts",
+        "sha256": "9f5918eba33441702e02d8d15bd4b549ecaf748d00a15788d0a28fd570e316d0"
+      },
+      {
+        "path": "packages/domain/src/engineering.ts",
+        "sha256": "b36b19de604329a5524e2936c34fde7a0769c3058358045d17392c6a85637380"
+      },
+      {
+        "path": "packages/domain/src/index.ts",
+        "sha256": "814964691149db67f5b2d1749ef1dca48204c36c4f98166b49a30470aea76a14"
+      },
+      {
+        "path": "packages/domain/test/subscription.test.ts",
+        "sha256": "7d048944ecfb6cce7bdece4a3763889304853aa14e9b72fac92bf03e75c27a3c"
+      },
+      {
+        "path": "scripts/provider-setup/plan.ts",
+        "sha256": "54715b3bcc33f57476de1dbe3d9a5129a3955f243dc6972b470331d5cfb903ca"
+      }
+    ]
+  },
+  "limits": {
+    "liveProviderCalls": 0,
+    "realSubscriptionAccountsUsed": 0,
+    "liveSubscriptionConformance": false,
+    "syntheticObservation": "Account status/ref and service/provider output were synthetic protocol fixtures. PostgreSQL and domain execution were real.",
+    "independentHumanAcceptance": false,
+    "recoveryCertification": "This record does not certify subscription credential backup/restore or a real completed engagement."
+  }
+}

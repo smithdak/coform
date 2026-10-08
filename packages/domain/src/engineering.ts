@@ -107,10 +107,15 @@ export async function assertEngineeringEligibility(input: EngineeringEligibility
     'GRANT_DENIED', 'The durable conformance report does not establish these exact runtime claims');
   }
   const required = spec.requiredCapabilities; const actual = runtime.capabilities;
-  invariant(runtime.mode === 'fixture' ? reservation.moneyStatus === 'not-applicable' && reservation.costMinor === 0 : reservation.moneyStatus !== 'not-applicable',
+  const subscriptionProvider = runtime.mode === 'provider' && runtime.provider && 'authentication' in runtime.provider && runtime.provider.authentication === 'chatgpt-plan';
+  invariant(runtime.mode === 'fixture' || subscriptionProvider ? reservation.moneyStatus === 'not-applicable' && reservation.costMinor === 0 : reservation.moneyStatus !== 'not-applicable',
     'BUDGET_EXHAUSTED', 'Fixture and provider execution require distinct explicit monetary accounting');
-  invariant(runtime.mode !== 'provider' || reservation.costMinor === runtime.provider?.reservationMinor && reservation.costMinor > 0,
+  invariant(runtime.mode !== 'provider' || subscriptionProvider || runtime.provider && 'reservationMinor' in runtime.provider && reservation.costMinor === runtime.provider.reservationMinor && reservation.costMinor > 0,
     'BUDGET_EXHAUSTED', 'Provider execution requires its exact positive operator-configured monetary reservation');
+  invariant(Boolean(reservation.subscription) === Boolean(subscriptionProvider) && (!reservation.subscription || reservation.subscription.purpose === 'engineering' && reservation.subscription.agentId === spec.work.assignee.id && reservation.subscription.model === runtime.provider?.model),
+    'GRANT_DENIED', 'Subscription engineering requires its exact owner consent, agent and model binding');
+  invariant(!subscriptionProvider || runtime.provider && 'connection' in runtime.provider && JSON.stringify(runtime.provider.connection) === JSON.stringify(reservation.subscription?.connection),
+    'GRANT_DENIED', 'Subscription conformance belongs to the exact admitted account connection');
   invariant((!required.structuredOutput || actual.structuredOutput) && actual.interrupt && (!required.interrupt || actual.interrupt) &&
     actual.toolAuthorization !== 'none' && (required.toolAuthorization === 'none' || actual.toolAuthorization === required.toolAuthorization) &&
     (required.resume === 'none' || actual.resume === required.resume) && (required.usage === 'unavailable' || actual.usage === required.usage) &&
@@ -156,7 +161,7 @@ export async function assertEngineeringEligibility(input: EngineeringEligibility
     environment: 'development', grantGeneration: grant.revocationGeneration, estimatedCostMinor: reservation.costMinor, estimatedRuntimeSeconds: reservation.runtimeSeconds }, input.now);
 }
 
-const bindingKeys = ['scope', 'specId', 'specDigest', 'workItemId', 'workRevision', 'runId', 'attemptId', 'actor', 'runtimeId', 'runtimeRevision', 'adapterVersion', 'mode', 'conformanceId', 'repositoryId', 'repositoryRevision', 'baseCommit', 'baseAdoption', 'contextBundleId', 'contextBundleDigest', 'budgetReservationId', 'grantId', 'grantGeneration', 'workspaceId', 'workerId', 'fencingGeneration', 'deadlineAt'] as const;
+const bindingKeys = ['subscription', 'scope', 'specId', 'specDigest', 'workItemId', 'workRevision', 'runId', 'attemptId', 'actor', 'runtimeId', 'runtimeRevision', 'adapterVersion', 'mode', 'conformanceId', 'repositoryId', 'repositoryRevision', 'baseCommit', 'baseAdoption', 'contextBundleId', 'contextBundleDigest', 'budgetReservationId', 'grantId', 'grantGeneration', 'workspaceId', 'workerId', 'fencingGeneration', 'deadlineAt'] as const;
 function assertBinding(attempt: EngineeringAttempt, record: Pick<EngineeringAttempt, typeof bindingKeys[number]>): void {
   for (const key of bindingKeys) invariant(JSON.stringify(attempt[key]) === JSON.stringify(record[key]), 'STALE_FENCE', `The engineering ${key} binding changed`);
 }
@@ -181,6 +186,7 @@ export async function assertEngineeringAttemptAuthority(input: EngineeringAuthor
   const request = EngineeringBrokerRequestSchema.parse(input.request);
   const action = EngineeringBrokerActionSchema.parse(input.action);
   assertSpecAttempt(input.spec, attempt); assertBinding(attempt, request);
+  invariant(JSON.stringify(attempt.subscription) === JSON.stringify(BudgetReservationSchema.parse(input.reservation).subscription), 'STALE_FENCE', 'The attempt lost its exact admitted subscription authority');
   invariant(attempt.status === 'dispatched' && attempt.mode === input.runtime.mode && attempt.adapterVersion === input.runtime.adapterVersion && attempt.conformanceId === input.conformance.id &&
     attempt.attemptId === input.reservation.attemptId && attempt.grantGeneration === input.grant.revocationGeneration && attempt.deadlineAt === input.reservation.deadlineAt,
   'STALE_FENCE', 'The attempt no longer owns its exact runtime, grant, reservation, and deadline');

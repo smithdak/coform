@@ -1,15 +1,16 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
-import { IdSchema, MessageRevisionSchema, ParticipationContextSchema, ParticipationJobSchema, ParticipationResultSchema, SharedParticipationPolicySchema, type Actor, type ActorRef, type Channel, type Membership, type MessageRevision, type ParticipationJob, type Scope, type SharedParticipationPolicy, type WorkItem } from '@coform/contracts';
+import { subscriptionRuntimeName, IdSchema, MessageRevisionSchema, ParticipationContextSchema, ParticipationJobSchema, ParticipationResultSchema, SharedParticipationPolicySchema, type Actor, type ActorRef, type Channel, type Membership, type MessageRevision, type ParticipationJob, type Scope, type SharedParticipationPolicy, type WorkItem } from '@coform/contracts';
 import { assertHumanAdministrator, assertRevision, authorizeParticipation, DomainError, sameScope } from '@coform/domain';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 import type { ExecutionBudgets } from './budgets.js';
+import type { SubscriptionPolicy } from './subscription.js';
 import type { DocumentProviderPolicy } from './document-provider.js';
 
 type Environment = { Variables: { actor: Actor } }; type ApiContext = Context<Environment>;
 type Services = {
-  database: Database; budgets: ExecutionBudgets; documentProvider: DocumentProviderPolicy;
+  database: Database; budgets: ExecutionBudgets; documentProvider: DocumentProviderPolicy; subscription: SubscriptionPolicy;
   channel(sql: SqlConnection, id: string, actor: ActorRef, write?: boolean): Promise<Channel>;
   membership(sql: SqlConnection, actor: ActorRef, scope: Scope, write?: boolean): Promise<Membership>;
   entity<T extends { scope: Scope }>(sql: SqlConnection, kind: string, id: string, actor: ActorRef, write?: boolean): Promise<T>;
@@ -25,7 +26,7 @@ const policyId = (channelId: string, agentId: string) => `participation-${digest
 
 /** Shared replies have their own durable attempts. They never execute work or import private sessions. */
 export function registerParticipation(app: Hono<Environment>, services: Services) {
-  const { database, budgets, documentProvider, channel, membership, entity, command, parse } = services;
+  const { database, budgets, documentProvider, subscription, channel, membership, entity, command, parse } = services;
   async function administrator(sql: SqlConnection, actor: Actor, room: Channel) {
     assertHumanAdministrator(actor, await membership(sql, actor, room.scope, true));
     await channel(sql, room.id, actor, true);
@@ -42,7 +43,13 @@ export function registerParticipation(app: Hono<Environment>, services: Services
     return ParticipationJobSchema.parse(value);
   }
   async function authorize(sql: SqlConnection, job: ParticipationJob, checkContext = true, checkProvider = true) {
-    if (checkProvider) await documentProvider.authorize(sql, job, { kind: 'agent', id: job.agentId }, 'participation');
+    if (checkProvider) { if (job.subscription) await subscription.authorize(sql, job, { kind: 'agent', id: job.agentId }, 'participation'); else await documentProvider.authorize(sql, job, { kind: 'agent', id: job.agentId }, 'participation'); }
+    if (job.subscription) {
+      const owner = { kind: 'human', id: job.subscription.connection.ownerId } as const;
+      await channel(sql, job.channelId, owner);
+      for (const message of job.context.messages) await entity(sql, 'message', message.id, owner);
+      if (job.source.kind === 'assignment') await entity(sql, 'work', job.source.workItemId, owner);
+    }
     const policy = SharedParticipationPolicySchema.parse(await getEntity(sql, 'participation-policy', job.policyId));
     if (policy.revision !== job.policyRevision || !sameScope(policy.scope, job.scope)) return denied('Shared response settings changed. Make a new request under the current policy.');
     authorizeParticipation(policy, { channelId: job.channelId, runId: job.id, source: job.requestedBy, mentionedActorIds: job.source.kind === 'mention' ? [job.agentId] : [], ...(job.source.kind === 'assignment' ? { assignedActorId: job.agentId } : {}), eventType: job.source.kind, causalDepth: 0, priorResponseCount: 0 });
@@ -94,10 +101,12 @@ export function registerParticipation(app: Hono<Environment>, services: Services
     const context = accepted.success ? accepted.data : ParticipationContextSchema.parse({ ...fullContext, messages: messages.slice(-1).map(message => ({ ...message, body: message.body.slice(0, 2000) })), omittedMessages: Math.max(0, thread.length - 1), ...(work ? { assignment: { id: work.id, revision: work.revision, title: work.title, objective: work.objective.slice(0, 2000) } } : {}) });
     const job = ParticipationJobSchema.parse({ id, scope: source.scope, channelId: source.channelId, threadId: source.threadId, agentId: agent.id, requestedBy: ref(actor), policyId: policy.id, policyRevision: policy.revision, source: work ? { kind: 'assignment', workItemId: work.id, workRevision: work.revision, messageId: source.id, messageRevision: source.revision } : { kind: 'mention', messageId: source.id, messageRevision: source.revision }, context, contextDigest: digest(context), status: accepted.success ? 'queued' : 'blocked', summary: accepted.success ? 'Waiting for the shared response worker and engagement allowance.' : 'This request exceeds the shared response context allowance. The original message or task was saved; ask a shorter question to request a response.', fencingGeneration: 1, createdAt: now(), updatedAt: now() });
     try {
-      const binding = await documentProvider.binding(job.scope, { kind: 'agent', id: job.agentId });
-      if (binding) job.documentProvider = binding;
+      const subscriptionBinding = await subscription.binding(sql, job.scope, { kind: 'agent', id: job.agentId }, 'participation');
+      if (subscriptionBinding) job.subscription = subscriptionBinding;
+      else { const binding = await documentProvider.binding(job.scope, { kind: 'agent', id: job.agentId }); if (binding) job.documentProvider = binding; }
       await authorize(sql, job, accepted.success, false);
-      await documentProvider.admit(sql, job, { kind: 'agent', id: job.agentId }, 'participation');
+      if (job.subscription) await subscription.admit(sql, job, { kind: 'agent', id: job.agentId }, 'participation');
+      else await documentProvider.admit(sql, job, { kind: 'agent', id: job.agentId }, 'participation');
     }
     catch (error) { if (error instanceof Error && (error instanceof DomainError || 'status' in error && [403, 404].includes(Number(error.status)))) return; throw error; }
     await save(sql, job);
@@ -184,7 +193,7 @@ export function registerParticipation(app: Hono<Environment>, services: Services
     return context.json(await command(context, job.scope, input, async sql => {
       const current = await raw(sql, job.id); await authorize(sql, current);
       if (current.status !== 'queued' || current.workerId || current.budgetReservationId) return denied('This shared response attempt was already dispatched or ended.');
-      const reservation = await budgets.admit(sql, { scope: job.scope, workItemId: job.source.kind === 'assignment' ? job.source.workItemId : job.source.messageId, executionId: job.id, executionKind: 'participation', fencingGeneration: 1, ...(current.documentProvider ? { documentProvider: current.documentProvider } : {}) });
+      const reservation = await budgets.admit(sql, { scope: job.scope, workItemId: job.source.kind === 'assignment' ? job.source.workItemId : job.source.messageId, executionId: job.id, executionKind: 'participation', fencingGeneration: 1, ...(current.documentProvider ? { documentProvider: current.documentProvider } : {}), ...(current.subscription ? { subscription: current.subscription } : {}) });
       const admitted = { ...current, budgetReservationId: reservation.id, attemptId: reservation.attemptId };
       const dispatched = await budgets.dispatch(sql, admitted, input.workerId);
       return { job: await save(sql, { ...admitted, workerId: input.workerId, executionDeadlineAt: dispatched.deadlineAt!, status: 'running', summary: 'Preparing one bounded response to the shared request.', updatedAt: now() }) };
@@ -203,10 +212,11 @@ export function registerParticipation(app: Hono<Environment>, services: Services
       const message = MessageRevisionSchema.parse({ id: randomUUID(), scope: current.scope, channelId: current.channelId, threadId: current.threadId, revision: 1, author: ref(agent), body: input.result.body, mentions: [], causalDepth: 1, runId: current.id, createdAt: now() });
       await putEntity(sql, 'message', message); await putEntity(sql, 'message-revision', { ...message, id: `${message.id}:1`, messageId: message.id }, true);
       await budgets.stopped(sql, current, null);
-      const changed = await save(sql, { ...current, status: 'replied', reservationClosedAt: now(), summary: 'Response posted. Provider cost remains unreported until reconciled.', responseMessageId: message.id, runtime: input.result.runtime, usage: input.result.usage, updatedAt: now() });
+      const changed = await save(sql, { ...current, status: 'replied', reservationClosedAt: now(), summary: current.subscription ? 'Response posted using the account owner’s ChatGPT plan. Plan usage and monetary charges remain unmeasured by Coform.' : 'Response posted. Provider cost remains unreported until reconciled.', responseMessageId: message.id, runtime: input.result.runtime, usage: input.result.usage, updatedAt: now() });
       await appendEvent(sql, { type: 'message.created', scope: message.scope, aggregateId: message.id, payload: { message, channelId: message.channelId } });
+      if (current.subscription) await subscription.authorize(sql, current, { kind: 'agent', id: current.agentId }, 'participation');
       return { job: changed };
-    }, async sql => { const current = await raw(sql, job.id); await authorize(sql, current); if (current.workerId !== input.workerId || current.contextDigest !== input.contextDigest || current.documentProvider && input.result.runtime !== `${current.documentProvider.provider}:${current.documentProvider.model}`) return denied('This response belongs to another worker, context or provider.'); }));
+    }, async sql => { const current = await raw(sql, job.id); await authorize(sql, current); if (current.workerId !== input.workerId || current.contextDigest !== input.contextDigest || current.subscription && input.result.runtime !== subscriptionRuntimeName(current.subscription.model) || current.documentProvider && input.result.runtime !== `${current.documentProvider.provider}:${current.documentProvider.model}`) return denied('This response belongs to another worker, context or provider.'); }));
   });
   app.post('/api/internal/participation/:id/stopped', async context => {
     const job = await raw(database, context.req.param('id')); const input = await parse(context, z.strictObject({ workerId: IdSchema, reason: z.enum(['unconfigured', 'uncertain', 'provider-failed']) }));

@@ -4,10 +4,12 @@ import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { ContextManifestSchema, EngineeringBaseAdoptionSchema, EngineeringJobSchema, EngineeringObservationSchema, engineeringBaseAdoptionPayload, engineeringSpecPayload, type EngineeringObservation, type EngineeringJob, type RepositoryCandidateReceipt } from '@coform/contracts';
+import { ContextManifestSchema, EngineeringBaseAdoptionSchema, EngineeringJobSchema, EngineeringObservationSchema, SubscriptionExecutionBindingSchema, engineeringBaseAdoptionPayload, engineeringSpecPayload, type EngineeringObservation, type EngineeringJob, type RepositoryCandidateReceipt } from '@coform/contracts';
+import type { SubscriptionWorker } from '@coform/subscription-worker';
 import { assertEngineeringAttemptAuthority, assertEngineeringCandidateReceipt, assertEngineeringCheckpoint, assertEngineeringEligibility, engineeringDigest } from '@coform/domain';
 import { createEngineeringCandidateStore, createLocalEnvironmentLock, digest, engineeringCandidateRef, integrationReceiptDigest, manifest, manifestDigest, type CandidatePublicationIntent, type EngineeringBaseProof } from '@coform/delivery';
 import { engineeringCheckpoint, engineeringFixture } from '../../../packages/domain/src/engineering-fixture.js';
+import { createSubscriptionRuntimes } from '../../../packages/runtime-subscription/src/index.js';
 import { createEngineeringWorker } from '../src/worker.js';
 import { EngineeringWorkerConfigSchema } from '../src/config.js';
 import type { EngineeringApi } from '../src/api.js';
@@ -303,6 +305,107 @@ test('provider edits without a preceding read are denied before checkpoint or Gi
   };
   const result = await createEngineeringWorker(f.config, f.api, f.f.attempt.workerId, { providerRuntime: { generate } }).runNext();
   expect(result?.status).toBe('blocked'); expect(result?.summary).toContain('preceding file read'); expect(f.events).not.toContain('checkpoint-api'); expect(f.getIntent()).toBeUndefined();
+});
+
+// The only injected boundary is HTTP: the supervisor, broker, checkpoint and Git
+// adapters execute normally. These local conformance records are not live account evidence.
+async function subscriptionFixture() {
+  const state = await fixture(); const f = state.f;
+  const connection = { id: 'synthetic-plan-connection', ownerId: f.spec.work.accountableOwner.id, revision: 1, digest: digest('synthetic-authority') };
+  const provider = { provider: 'openai' as const, authentication: 'chatgpt-plan' as const, connection, model: 'injected-plan-model', maxSteps: 4, maxResponseBytes: 1_000_000 };
+  const binding = SubscriptionExecutionBindingSchema.parse({ version: 1, provider: 'openai', authentication: 'chatgpt-plan', connection,
+    consentId: 'synthetic-human-consent', consentRevision: 1, consentDigest: digest('synthetic-consent'), scope: f.attempt.scope,
+    agentId: f.attempt.actor.id, purpose: 'engineering', model: provider.model, limits: { runtimeSeconds: 60, attempts: 1, concurrency: 1 },
+    expiresAt: new Date(Date.now() + 120_000).toISOString() });
+  f.runtime = { ...f.runtime, mode: 'provider', provider };
+  f.conformance = { ...f.conformance, mode: 'provider', evidenceKind: 'provider-account', provider };
+  f.attempt = { ...f.attempt, mode: 'provider', subscription: binding };
+  f.reservation = { ...f.reservation, subscription: binding };
+  for (const artifact of f.conformanceEvidence) {
+    artifact.body = JSON.stringify({ ...JSON.parse(artifact.body), mode: 'provider', evidenceKind: 'provider-account', executionSource: 'actual-provider-session', sessionRef: 'synthetic-test-not-live', provider });
+    artifact.digest = await engineeringDigest(artifact.body);
+  }
+  state.config.providers = [{ runtimeId: f.runtime.id, runtimeRevision: f.runtime.revision, adapterVersion: f.runtime.adapterVersion, repositoryId: f.repository.id, provider }];
+  state.config.fixtures = [];
+  const initialJob = EngineeringJobSchema.parse({ ...state.initialJob, mode: 'provider', provider, subscription: binding }); state.setJob(initialJob);
+  const requests: { url: string; body?: Record<string, unknown> }[] = [];
+  let inferenceCount = 0;
+  const fetch = vi.fn<typeof globalThis.fetch>(async (url, init = {}) => {
+    expect(init.redirect).toBe('manual');
+    requests.push({ url: String(url), ...(init.body ? { body: JSON.parse(String(init.body)) as Record<string, unknown> } : {}) });
+    if (String(url) === 'https://api.openai.com/v1/models') {
+      expect(init.method).toBe('GET'); return Response.json({ models: [{ slug: provider.model, display_name: 'Synthetic account model', visibility: 'list' }] });
+    }
+    expect(String(url)).toBe('https://api.openai.com/v1/responses'); expect(init.method).toBe('POST');
+    const body = JSON.parse(String(init.body)) as { input: { type?: string; call_id?: string; output?: string }[] };
+    const step = ++inferenceCount;
+    const read = body.input.find(value => value.type === 'function_call_output' && value.call_id === 'read_1');
+    const output = step === 1 ? [{ type: 'function_call', namespace: 'coform', name: 'readFiles', call_id: 'read_1', arguments: JSON.stringify({ paths: ['src/client.js'] }) }]
+      : step === 2 ? [{ type: 'function_call', namespace: 'coform', name: 'applyChanges', call_id: 'edit_1', arguments: JSON.stringify({ edits: [{ path: 'src/client.js', expectedDigest: (JSON.parse(read!.output!) as { files: { digest: string }[] }).files[0]!.digest, content: 'export const label = "Subscription change";' }] }) }]
+        : [{ type: 'message', role: 'assistant', status: 'completed', content: [{ type: 'output_text', text: 'Source changed; independent verification remains pending.' }] }];
+    expect(step).toBeLessThanOrEqual(3);
+    return new Response(`data: ${JSON.stringify({ type: 'response.completed', response: { id: `resp_subscription_${step}`, model: provider.model, status: 'completed', output, usage: { input_tokens: 10, output_tokens: 20 } } })}\n\n`, { headers: { 'Content-Type': 'text/event-stream' } });
+  });
+  const subscriptionWorker: SubscriptionWorker = {
+    assertBinding: vi.fn(value => { expect(value).toEqual(binding); }),
+    observe: vi.fn(async () => ({ connection, status: 'ready' as const, planUsageEnabled: true })),
+    runtimes: vi.fn(input => createSubscriptionRuntimes({ model: binding.model, expectedConnection: connection, deadlineAt: input.deadlineAt,
+      ...(input.maxSteps === undefined ? {} : { maxSteps: input.maxSteps }), ...(input.maxResponseBytes === undefined ? {} : { maxResponseBytes: input.maxResponseBytes }),
+      authorize: input.authorize, credential: async () => ({ accessToken: 'synthetic-no-account-token', connection }) }, { fetch })),
+  };
+  const paidFallback = vi.fn();
+  const worker = createEngineeringWorker(state.config, state.api, f.attempt.workerId, { subscriptionWorker, providerRuntime: { generate: paidFallback } });
+  return { ...state, initialJob, provider, binding, subscriptionWorker, fetch, requests, paidFallback, worker };
+}
+
+test('subscription SSE completes real broker edits and a bound Git checkpoint without API-key fallback', async () => {
+  const f = await subscriptionFixture(); const checkpoint = vi.spyOn(f.api, 'checkpoint');
+  const result = await f.worker.runNext(); expect(result?.status, result?.summary).toBe('verifying');
+  expect(result?.subscription).toEqual(f.binding);
+  expect(result?.providerUsage).toEqual({ provider: f.provider, steps: 3, inputTokens: 30, outputTokens: 60, costMinor: null });
+  expect(checkpoint.mock.calls[0]![1].checkpoint.subscription).toEqual(f.binding);
+  expect(f.getReceipt()?.checkpointDigest).toBe(checkpoint.mock.calls[0]![1].checkpoint.digest);
+  expect(await git(f.repo, 'show', `${f.getReceipt()!.candidateCommit}:src/client.js`)).toContain('Subscription change');
+  expect(await git(f.repo, 'rev-parse', 'HEAD')).toBe(f.f.attempt.baseCommit);
+  expect(f.requests.map(value => value.url)).toEqual(['https://api.openai.com/v1/models', ...Array<string>(3).fill('https://api.openai.com/v1/responses')]);
+  const readOutput = (f.requests[2]!.body!['input'] as { type?: string; call_id?: string; output?: string }[]).find(value => value.type === 'function_call_output' && value.call_id === 'read_1');
+  expect(JSON.parse(readOutput!.output!)).toMatchObject({ files: [{ path: 'src/client.js', content: 'export const label = "Old";' }] });
+  expect(f.f.reservation.moneyStatus).toBe('not-applicable'); expect(f.f.budget.reservedMinor).toBe(0); expect(f.paidFallback).not.toHaveBeenCalled();
+  await expect(f.worker.run(f.initialJob)).rejects.toThrow('durable attempt marker'); expect(f.fetch).toHaveBeenCalledTimes(4);
+});
+
+test.each(['missing-worker', 'connection', 'conformance-authentication', 'conformance-connection'] as const)('subscription %s drift cannot invoke either inference path', async change => {
+  const f = await subscriptionFixture(); const dispatch = vi.spyOn(f.api, 'dispatch');
+  if (change === 'connection') f.config.providers![0]!.provider = { ...f.provider, connection: { ...f.provider.connection, revision: 2 } };
+  if (change === 'conformance-authentication') f.f.conformance.provider = { provider: 'openai', model: f.provider.model, maxSteps: 4, maxOutputTokens: 1024, reservationMinor: 50 };
+  if (change === 'conformance-connection') f.f.conformance.provider = { ...f.provider, connection: { ...f.provider.connection, revision: 2 } };
+  const worker = createEngineeringWorker(f.config, f.api, f.f.attempt.workerId, { ...(change === 'missing-worker' ? {} : { subscriptionWorker: f.subscriptionWorker }), providerRuntime: { generate: f.paidFallback } });
+  if (change === 'missing-worker' || change === 'connection') { await expect(worker.runNext()).rejects.toThrow('subscription'); expect(dispatch).not.toHaveBeenCalled(); }
+  else expect((await worker.runNext())?.status).toBe('blocked');
+  expect(f.fetch).not.toHaveBeenCalled(); expect(f.paidFallback).not.toHaveBeenCalled(); expect(f.getIntent()).toBeUndefined();
+});
+
+test('cancellation after a real subscription file read preserves the attempt and refuses new-worker replay', async () => {
+  const f = await subscriptionFixture(); const controller = new AbortController(); const fetch = f.fetch.getMockImplementation()!;
+  let readObserved = false;
+  f.fetch.mockImplementation(async (url, init) => {
+    if (String(url).endsWith('/responses')) {
+      const body = JSON.parse(String(init?.body)) as { input: { type?: string; call_id?: string; output?: string }[] };
+      const read = body.input.find(value => value.type === 'function_call_output' && value.call_id === 'read_1');
+      if (read) {
+        expect(JSON.parse(read.output!)).toMatchObject({ files: [{ path: 'src/client.js', content: 'export const label = "Old";' }] });
+        readObserved = true; controller.abort(new Error('Owner cancelled subscription execution')); throw controller.signal.reason;
+      }
+    }
+    return fetch(url, init);
+  });
+  const result = await f.worker.runNext(controller.signal); expect(result?.status).toBe('blocked');
+  expect(readObserved).toBe(true); expect(f.events).not.toContain('checkpoint-api'); expect(f.getIntent()).toBeUndefined();
+  expect(await git(f.repo, 'for-each-ref', '--format=%(refname)', 'refs/coform')).toBe('');
+  expect(f.f.reservation.subscription).toEqual(f.binding); expect(f.f.reservation.moneyStatus).toBe('not-applicable');
+  const calls = f.fetch.mock.calls.length;
+  const restarted = createEngineeringWorker(f.config, f.api, 'new-subscription-supervisor', { subscriptionWorker: f.subscriptionWorker, providerRuntime: { generate: f.paidFallback } });
+  await expect(restarted.run(f.initialJob)).rejects.toThrow('durable attempt marker'); expect(f.fetch).toHaveBeenCalledTimes(calls); expect(f.paidFallback).not.toHaveBeenCalled();
 });
 
 

@@ -9,8 +9,8 @@
   "scripts": {
     "dev": "tsx scripts/with-env.ts turbo run dev --filter=@coform/web --filter=@coform/api",
     "build": "turbo run build",
-    "typecheck": "turbo run typecheck && tsc --project scripts/tsconfig.engineering.json && tsc --project scripts/tsconfig.recovery.json && tsc --project scripts/tsconfig.release.json && tsc --project scripts/tsconfig.provider-setup.json && tsc --project scripts/tsconfig.delivery-setup.json && tsc --project scripts/tsconfig.document-provider-setup.json",
-    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts && node --import tsx scripts/installation-setup.test.ts && node --import tsx scripts/setup-team.test.ts && node --import tsx scripts/team-storage.test.ts && pnpm test:recovery && pnpm test:release && pnpm test:provider-setup && pnpm test:delivery-setup && pnpm test:worker-restarts && pnpm test:document-provider-setup && pnpm test:realtime-restarts && pnpm test:scheduling-overlap",
+    "typecheck": "turbo run typecheck && tsc --project scripts/tsconfig.engineering.json && tsc --project scripts/tsconfig.recovery.json && tsc --project scripts/tsconfig.release.json && tsc --project scripts/tsconfig.provider-setup.json && tsc --project scripts/tsconfig.delivery-setup.json && tsc --project scripts/tsconfig.document-provider-setup.json && tsc --project scripts/tsconfig.subscription-setup.json",
+    "test": "turbo run test --concurrency=1 && node --import tsx scripts/local-dispatcher-config.test.ts && node --import tsx scripts/installation-setup.test.ts && node --import tsx scripts/setup-team.test.ts && node --import tsx scripts/team-storage.test.ts && pnpm test:recovery && pnpm test:release && pnpm test:provider-setup && pnpm test:delivery-setup && pnpm test:worker-restarts && pnpm test:document-provider-setup && pnpm test:realtime-restarts && pnpm test:scheduling-overlap && pnpm test:subscription-setup",
     "test:e2e": "playwright test",
     "test:browser:ci": "node --import tsx scripts/verify-browser.ts",
     "test:browser:onboarding": "playwright test --config playwright.onboarding.config.ts",
@@ -66,7 +66,9 @@
     "document-provider:setup": "node --import tsx scripts/document-provider-setup/cli.ts",
     "test:document-provider-setup": "node --import tsx --test scripts/document-provider-setup/boundaries.test.ts scripts/document-provider-setup/document-provider-setup.test.ts",
     "test:realtime-restarts": "node --import tsx --test scripts/verification/realtime-restart-fixture.test.ts",
-    "recovery:temporal": "node --import tsx scripts/recovery/temporal-operations-cli.ts"
+    "recovery:temporal": "node --import tsx scripts/recovery/temporal-operations-cli.ts",
+    "subscription:setup": "node --import tsx scripts/subscription-setup/cli.ts",
+    "test:subscription-setup": "node --import tsx --test scripts/subscription-setup/cli.test.ts"
   },
   "devDependencies": {
     "zod": "catalog:",

@@ -16,7 +16,8 @@
     "@coform/runtime-engineering": "workspace:*",
     "zod": "catalog:",
     "@coform/runtime-api": "workspace:*",
-    "@coform/installation": "workspace:*"
+    "@coform/installation": "workspace:*",
+    "@coform/subscription-worker": "workspace:*"
   },
   "devDependencies": {
     "tsx": "catalog:",

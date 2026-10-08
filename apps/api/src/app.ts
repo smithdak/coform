@@ -16,7 +16,7 @@ import {
   type RequirementVersion, type RequirementAcceptance, type BusinessBinding,
   type LiveDocumentProposal, type DocumentRun, type DocumentSuggestionTarget,
   type PrerequisiteAcceptanceBindingRef, type DispatcherBinding, type GitHubSourceConfiguration,
-  type DocumentProviderConfiguration,
+  type DocumentProviderConfiguration, type SubscriptionConnectionRef, subscriptionRuntimeName,
 } from '@coform/contracts';
 import { assertRevision, assertMembership, assertChannelAccess, assertScope, assertPublishAudience, assertRequirementContext, assertBusinessEvidence, transitionWorkItem, handoffWorkItem, completeDocumentSuggestionWork, DomainError } from '@coform/domain';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type FileBlobStore, type Row, type SqlConnection } from '@coform/persistence';
@@ -41,6 +41,7 @@ import { CanonicalDocumentError } from '@coform/document-sync/canonical';
 import { DeliveryError, DeliveryJobSchema, type DeliveryJob, type DeliveryConfiguration } from '@coform/delivery';
 import { AuthenticationError, registerAuthentication, publicAuthenticationPath, onboardingState, type OidcConfiguration, type OidcFetch } from './auth.js';
 import { registerParticipation } from './participation.js';
+import { createSubscriptionPolicy, registerSubscriptionRoutes } from './subscription.js';
 import { createDocumentProviderPolicy, registerDocumentProviderSetup } from './document-provider.js';
 import { registerReporting, ReportingError } from './reporting.js';
 import { registerBudgetReconciliation, BudgetReconciliationError } from './budget-reconciliation.js';
@@ -76,6 +77,7 @@ export type AppOptions = {
   runnerConfigured?: boolean;
   providersConfigured?: boolean;
   documentProvider?: DocumentProviderConfiguration;
+  subscriptionObserver?: (connection: SubscriptionConnectionRef) => Promise<unknown>;
   seedSample?: boolean;
   webDistDir?: string;
   artifactStore?: FileBlobStore;
@@ -137,7 +139,8 @@ export async function createApp(options: AppOptions) {
   if (options.harness) await putEntity(database, 'actor', { id: 'service-harness', kind: 'service', name: 'Native agent bridge', role: 'Private subscription-backed agent sessions', availability: 'active' });
   if (options.documentProvider && options.providersConfigured) throw new Error('Scoped and legacy document provider declarations are mutually exclusive.');
   const documentProvider = createDocumentProviderPolicy(options.documentProvider);
-  const budgets = createExecutionBudgets(database, { ...(options.executionLimits ? { limits: options.executionLimits } : {}), providersConfigured: options.providersConfigured ?? false, ...(options.documentProvider ? { documentProvider: options.documentProvider } : {}) });
+  const subscription = createSubscriptionPolicy({ membership, observeConnection: options.subscriptionObserver });
+  const budgets = createExecutionBudgets(database, { subscription, ...(options.executionLimits ? { limits: options.executionLimits } : {}), providersConfigured: options.providersConfigured ?? false, ...(options.documentProvider ? { documentProvider: options.documentProvider } : {}) });
   await budgets.initialize();
   const dispatchers = await createDispatcherStore(database, options.dispatcherBindings ?? []);
   const app = new Hono<Environment>();
@@ -463,12 +466,14 @@ export async function createApp(options: AppOptions) {
       if (receipt.result !== null) {
         if (receipt.result && typeof receipt.result === 'object' && 'run' in receipt.result) {
           const run = receipt.result.run as Run;
+          if (run.subscription) await authorizeDocumentRuntime(sql, run);
           if (run.prerequisiteBinding) await prerequisites.retained(sql, run.scope, run.prerequisiteBinding, run.actor);
           if (run.documentTask?.kind === 'suggest-document') {
             await suggestions.targetForRun(sql, run, true);
             if (run.outputProposalId) await entity(sql, 'document-proposal', run.outputProposalId, run.actor);
           }
         }
+        if (receipt.result && typeof receipt.result === 'object' && 'job' in receipt.result && /^\/api\/work-items\/[^/]+\/engineering$/.test(context.req.path)) await engineering.authorizeSubscriptionReceipt(sql, receipt.result.job);
         if (actor.kind !== 'service' && receipt.result && typeof receipt.result === 'object') {
           const retained = receipt.result as Record<string, unknown>;
           if (context.req.path.includes('/effort') && retained['entry'] && typeof retained['entry'] === 'object' && 'id' in retained['entry'] && typeof retained['entry'].id === 'string') await entity(sql, 'effort', retained['entry'].id, actor);
@@ -532,6 +537,7 @@ export async function createApp(options: AppOptions) {
     // signals. Domain payloads may contain internal actor/work/source identities.
     if ((await membership(sql, actor, ScopeSchema.parse(event['scope']))).role === 'guest') return false;
     const payload = event['payload'] as Record<string, unknown>;
+    if (event['type'] === 'subscription.updated') return payload['ownerId'] === actor.id;
     if (event['type'] === 'work.native-progress') return typeof payload['updateId'] === 'string' && await visible(sql, actor, 'harness-work-update', payload['updateId']);
     if (event['type'] === 'attention.updated') return payload['recipientId'] === actor.id && ['message', 'work'].includes(String(payload['sourceKind'])) && typeof payload['sourceId'] === 'string' && await visible(sql, actor, String(payload['sourceKind']), payload['sourceId']);
     if (String(event['type']).startsWith('channel.') && typeof payload['channelId'] === 'string') return visible(sql, actor, 'channel', payload['channelId']);
@@ -1263,6 +1269,15 @@ export async function createApp(options: AppOptions) {
     });
   });
 
+  async function authorizeDocumentRuntime(sql: SqlConnection, run: Run) {
+    if (!run.subscription) return documentProvider.authorize(sql, run, run.actor, 'document');
+    const owner = { kind: 'human', id: run.subscription.connection.ownerId } as const;
+    await entity(sql, 'work', run.workItemId, owner);
+    if (run.contextBundleId) { const bundle = await recordedContext(sql, run); for (const source of [...bundle.sources, ...bundle.omissions]) await entity(sql, source.kind, source.id, owner); }
+    if (run.documentTask?.kind === 'suggest-document') { const target = await suggestions.targetForRun(sql, run, true); await entity(sql, 'document', target.documentId, owner); }
+    await subscription.authorize(sql, run, run.actor, run.documentTask?.kind === 'suggest-document' ? 'suggestion' : 'document');
+  }
+
   // Internal services call the same transaction boundary and retain human/agent attribution.
   app.get('/api/internal/events', async (context) => context.json({ events: await events(database, undefined, context.req.query('after') ?? '0') }));
   app.get('/api/internal/work-items/:id', async (context) => {
@@ -1288,14 +1303,15 @@ export async function createApp(options: AppOptions) {
       const generation = Math.max(0, ...prior.map((run) => run.fencingGeneration)) + 1;
       let grant: Grant = { id: randomUUID(), scope: current.scope, actor: current.assignee, operations: [suggestionTarget ? 'document.propose' : 'prepare-document'], targetIds: suggestionTarget ? [current.id, suggestionTarget.documentId, suggestionTarget.id] : [current.id], generation, expiresAt: new Date(Date.now() + 10 * 60_000).toISOString() };
       const run: Run = { id: randomUUID(), scope: current.scope, workItemId: current.id, workRevision: current.revision, actor: current.assignee, ...(current.documentTask ? { documentTask: current.documentTask } : {}), businessBinding: await requirements.currentBusinessBinding(sql, current), ...(current.prerequisiteBinding ? { prerequisiteBinding: current.prerequisiteBinding } : {}), fencingGeneration: generation, grantId: grant.id, status: 'running', summary: suggestionTarget ? 'Preparing a suggestion for the captured document selection.' : 'Preparing an attributed draft within the assigned work scope.', createdAt: now(), updatedAt: now(), leaseExpiresAt: new Date(Date.now() + 60_000).toISOString() };
-      const providerBinding = await documentProvider.binding(current.scope, current.assignee);
-      if (providerBinding) run.documentProvider = providerBinding;
-      await documentProvider.admit(sql, run, current.assignee, 'document');
+      const subscriptionBinding = await subscription.binding(sql, current.scope, current.assignee, suggestionTarget ? 'suggestion' : 'document');
+      if (subscriptionBinding) { run.subscription = subscriptionBinding; await entity(sql, 'work', current.id, { kind: 'human', id: subscriptionBinding.connection.ownerId }); await subscription.admit(sql, run, current.assignee, subscriptionBinding.purpose); }
+      else { const providerBinding = await documentProvider.binding(current.scope, current.assignee); if (providerBinding) run.documentProvider = providerBinding; await documentProvider.admit(sql, run, current.assignee, 'document'); }
       if (current.delegationBinding) run.delegationBinding = current.delegationBinding;
-      const reservation = await budgets.admit(sql, { scope: current.scope, workItemId: current.id, executionId: run.id, executionKind: 'document', fencingGeneration: generation, ...(run.documentProvider ? { documentProvider: run.documentProvider } : {}), ...(current.delegationBinding ? { parentAllocationId: current.delegationBinding.allocationId } : {}) });
+      const reservation = await budgets.admit(sql, { scope: current.scope, workItemId: current.id, executionId: run.id, executionKind: 'document', fencingGeneration: generation, ...(run.documentProvider ? { documentProvider: run.documentProvider } : {}), ...(run.subscription ? { subscription: run.subscription } : {}), ...(current.delegationBinding ? { parentAllocationId: current.delegationBinding.allocationId } : {}) });
       run.budgetReservationId = reservation.id; run.attemptId = reservation.attemptId;
       grant = await delegation.admit(sql, current, run, reservation, grant);
       const bundle = await contextForRun(sql, run, current, suggestionTarget ? suggestions.reservedCharacters(suggestionTarget) : 0);
+      if (run.subscription) for (const source of [...bundle.sources, ...bundle.omissions]) await entity(sql, source.kind, source.id, { kind: 'human', id: run.subscription.connection.ownerId });
       run.contextBundleId = bundle.id;
       run.contextBundleDigest = bundle.digest;
       const work = transitionWorkItem(current, 'running', current.revision, now(), undefined, await listEntities<WorkItem>(sql, 'work', current.scope.engagementId));
@@ -1317,7 +1333,7 @@ export async function createApp(options: AppOptions) {
     if (!original) throw new HttpError(404, 'NOT_FOUND', 'Execution not found.');
     const authorizeDispatch = async (sql: SqlConnection) => {
       const current = (await getEntity<Run>(sql, 'run', original.id, true))!;
-      await documentProvider.authorize(sql, current, current.actor, 'document');
+      await authorizeDocumentRuntime(sql, current);
       const grant = await getEntity<Grant>(sql, 'grant', current.grantId);
       suggestions.assertGrant(current, grant);
       if (current.status !== 'running' || current.fencingGeneration !== input.fencingGeneration || !grant || grant.revokedAt || grant.generation !== input.fencingGeneration || Date.parse(grant.expiresAt) <= Date.now() || Date.parse(current.leaseExpiresAt) <= Date.now()) throw new HttpError(409, 'STALE_FENCE', 'This execution no longer has dispatch authority.');
@@ -1347,7 +1363,8 @@ export async function createApp(options: AppOptions) {
     if (!original) throw new HttpError(404, 'NOT_FOUND', 'Execution not found.');
     const assertCurrentFence = async (sql: SqlConnection) => {
       const current = (await getEntity<Run>(sql, 'run', original.id, true))!;
-      await documentProvider.authorize(sql, current, current.actor, 'document');
+      await authorizeDocumentRuntime(sql, current);
+      if (current.subscription && ((input.status === 'verifying' || input.runtime) && input.runtime !== subscriptionRuntimeName(current.subscription.model) || input.usage?.costMinor != null)) throw new HttpError(409, 'STALE_PROVIDER', 'Subscription results require the admitted runtime and unmeasured monetary usage.');
       if (current.documentProvider && (input.status === 'verifying' || input.runtime) && input.runtime !== `${current.documentProvider.provider}:${current.documentProvider.model}`) throw new HttpError(409, 'STALE_PROVIDER', 'The result runtime differs from its admitted provider.');
       const grant = await getEntity<Grant>(sql, 'grant', current.grantId);
       const work = (await getEntity<WorkItem>(sql, 'work', current.workItemId, true))!;
@@ -1414,6 +1431,7 @@ export async function createApp(options: AppOptions) {
       await putEntity(sql, 'run', run);
       await putEntity(sql, 'work', workItem);
       await appendEvent(sql, { type: `run.${input.status}`, scope: work.scope, aggregateId: run.id, payload: { run, workItem, ...(artifact ? { artifact } : {}), ...(proposal ? { proposalId: proposal.id } : {}) } });
+      if (current.subscription) await subscription.authorize(sql, current, current.actor, current.documentTask?.kind === 'suggest-document' ? 'suggestion' : 'document');
       return { run, workItem, ...(artifact ? { artifact } : {}), ...(document ? { document } : {}), ...(proposal ? { proposal } : {}) };
     }, assertCurrentFence));
   });
@@ -1427,7 +1445,7 @@ export async function createApp(options: AppOptions) {
     if (run.documentTask?.kind === 'suggest-document') target = await suggestions.targetForRun(database, run, true);
     let bundle: ContextBundle | undefined;
     if (run.status === 'running' && work) {
-      await documentProvider.authorize(database, run, run.actor, 'document');
+      await authorizeDocumentRuntime(database, run);
       await delegation.execution(database, run, work, grant);
       await entity(database, 'work', work.id, run.actor);
       await prerequisites.current(database, work, run.prerequisiteBinding, run.actor);
@@ -1521,14 +1539,15 @@ export async function createApp(options: AppOptions) {
   const prerequisites = registerDependencyPlanRoutes(app, { database, entity, channel, workContainer, command, parse, readArtifact, currentRecords: requirements.currentRecords, recordsFor: requirements.recordsFor });
   const proposals = registerDocumentProposalRoutes(app, { database, actorForSession, entity, channel, command, parse, readArtifact, prerequisites, assertBusinessBinding: requirements.assertBusinessBinding, documents: documentStates });
   const suggestions = registerDocumentSuggestionRoutes(app, { database, actorForSession, entity, command, parse, documents: documentStates, proposals, budgets, prerequisites, currentRecords: requirements.currentRecords, recordsFor: requirements.recordsFor, currentBusinessBinding: requirements.currentBusinessBinding, assertBusinessBinding: requirements.assertBusinessBinding, contextForRun });
-  const engineering = registerEngineeringRoutes(app, { database, entity, command, parse, authorizedInputs, artifactAudience, persistArtifact, budgets, prerequisites, contextForRun, acceptedRequirements: (sql, work) => requirements.currentRecords(sql, work), assertBusinessBinding: requirements.assertBusinessBinding }, options.engineering);
+  const engineering = registerEngineeringRoutes(app, { database, entity, command, parse, authorizedInputs, artifactAudience, persistArtifact, budgets, subscription, prerequisites, contextForRun, acceptedRequirements: (sql, work) => requirements.currentRecords(sql, work), assertBusinessBinding: requirements.assertBusinessBinding }, options.engineering);
   const delegation = registerDelegationRoutes(app, { database, budgets, entity, membership, workContainer, authorizeWorkSnapshot, authorizedInputs, command, parse, fenceChild: fenceRuns });
   const delivery = registerDeliveryRoutes(app, { database, entity, command, parse, authorizedInputs, artifactAudience, persistArtifact, budgets, prerequisites, currentBusinessBinding: requirements.currentBusinessBinding, assertBusinessBinding: requirements.assertBusinessBinding }, options.delivery, allowedOrigins);
   registerDispatcherRoutes(app, { store: dispatchers, parse });
   const harnessApi = registerHarnessApi(app, { database, budgets, entity, membership, authorizeWorkSnapshot, assertSession: assertPublicCommandSession, command, parse }, options.harness);
   registerWorkspaceManagementRoutes(app, { database, entity, channel, membership, visible, command, parse, nativeAttention: harnessApi.attention, channelMembersChanged });
   registerAgentConfiguration(app, { database, entity, channel, membership, command, parse }, options.engineering);
-  const participation = registerParticipation(app, { database, budgets, documentProvider, channel, membership, entity, command, parse });
+  const participation = registerParticipation(app, { database, budgets, documentProvider, subscription, channel, membership, entity, command, parse });
+  registerSubscriptionRoutes(app, { database, policy: subscription, entity, membership, command, parse, session: (sql, context) => assertPublicCommandSession(context, sql) });
   registerDocumentProviderSetup(app, { database, budgets, entity, membership, configured: Boolean(options.documentProvider || options.providersConfigured), session: (sql, context) => assertPublicCommandSession(context, sql) });
   registerEngagementExport(app, { database, entity, channel, membership, readArtifact, assertSession: assertPublicCommandSession });
   registerDisciplineCitations(app, { database, entity, channel, readArtifact, assertSession: assertPublicCommandSession });

@@ -26,11 +26,11 @@ export const EngagementReportSchema = z.strictObject({
   window: z.strictObject({ days: z.number().int().positive(), since: TimestampSchema, until: TimestampSchema }),
   coverage: z.literal('currently-authorized-shared-records'),
   provider: z.strictObject({
-    attempts: z.number().int().nonnegative(), inputTokens: z.number().int().nonnegative().nullable(), outputTokens: z.number().int().nonnegative().nullable(), inputReportedAttempts: z.number().int().nonnegative(), outputReportedAttempts: z.number().int().nonnegative(),
+    attempts: z.number().int().nonnegative(), subscriptionAttempts: z.number().int().nonnegative().default(0), inputTokens: z.number().int().nonnegative().nullable(), outputTokens: z.number().int().nonnegative().nullable(), inputReportedAttempts: z.number().int().nonnegative(), outputReportedAttempts: z.number().int().nonnegative(),
     currency: z.string().regex(/^[A-Z]{3}$/).nullable(), observedMinor: z.number().int().nonnegative().nullable(), reportedChargeAttempts: z.number().int().nonnegative(), unknownChargeAttempts: z.number().int().nonnegative(), pendingChargeAttempts: z.number().int().nonnegative(), historicalUsage: z.enum(['none', 'unmetered', 'unavailable']),
   }).refine(value => value.inputReportedAttempts <= value.attempts && value.outputReportedAttempts <= value.attempts
     && (value.inputTokens === null) === (value.inputReportedAttempts === 0) && (value.outputTokens === null) === (value.outputReportedAttempts === 0)
-    && value.reportedChargeAttempts + value.unknownChargeAttempts + value.pendingChargeAttempts === value.attempts
+    && value.reportedChargeAttempts + value.unknownChargeAttempts + value.pendingChargeAttempts + value.subscriptionAttempts === value.attempts
     && (value.observedMinor === null) === (value.reportedChargeAttempts === 0) && (value.observedMinor === null || value.currency !== null), 'Usage totals must preserve their reported coverage'),
   outcomes: page(ReportOutcomeSchema), rework: page(ReportReworkSchema), currentReworkTasks: z.number().int().nonnegative(),
   effort: page(EffortViewSchema).extend({ recordedMinutes: z.number().int().nonnegative().nullable(), recordedEntries: z.number().int().nonnegative(), voidedEntries: z.number().int().nonnegative(), measurement: z.literal('explicit-self-report') }).refine(value => value.recordedEntries + value.voidedEntries === value.total && (value.recordedMinutes === null) === (value.recordedEntries === 0), 'Effort totals must distinguish unrecorded time from explicit reports'),

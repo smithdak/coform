@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "profile": "fresh-team-subscription-settings-synthetic-observer@1",
+  "status": "passed",
+  "recordedAt": "2026-10-08T17:33:04.484710+00:00",
+  "source": {
+    "kind": "working-tree",
+    "gitHead": "cbf7986c1523bd1e346d6a77360aadfd1eb42cc2",
+    "selectedSourceHashes": {
+      "apps/api/src/subscription.ts": "0a115c1222aaed8071e52a647d40dcaa32e46b3a4ed02ac14d602d0403dc783c",
+      "apps/web/src/Settings.tsx": "d21f51bbe70afa0d9990dfb19625c2eeb99c9dd20500575428b65d30da7d7217",
+      "apps/web/src/SubscriptionSettings.test.tsx": "4c7803d129f5e85267e8b30323376bed32d6d891c36f6c2cfad713d621461754",
+      "apps/web/src/SubscriptionSettings.tsx": "565c2ba29fa1909d4ad5c68907eb8edf64a212f9d250319ac6912b3544871132",
+      "apps/web/src/subscription-settings.css": "41cdab27fbbdd044e026101f934adc4b8c901a2ab608ca7a54ff011b2dca3357",
+      "e2e/subscription-settings.spec.ts": "08a72c5fea57d6e04200a4576f0576a9c3c673a1c713e54c3f8a5b3ab46035bd",
+      "packages/contracts/src/subscription.ts": "d43c3c46c2884cc69fa22cc31e024dc02b699c57f9e930af0aa95813e5ecdfa7",
+      "playwright.onboarding.config.ts": "b96f8ccf76bb82beafd4e39fd7a50ceaea67528a87f2ff4c84c8a5bfe26ef2dc",
+      "scripts/onboarding-fixture.ts": "a75c799070028dfbea55c8b41d948eb439f98cdc6389d78f987dcec09064d121"
+    },
+    "webDistHashes": {
+      "apps/web/dist/assets/Budget-BBJVbby0.js": "574b1b4da0e496444c51595b6de92742bfa835c45709ac78a387bcbf37ff60ac",
+      "apps/web/dist/assets/ChannelManager-CkcaMN_Z.js": "65d809c16115d9b1364d5e58d184f9d7987976d5a62a1de2f7fa5fb810d0eec0",
+      "apps/web/dist/assets/ChannelManager-Z3nSTD2G.css": "4a63ef7ff9f8b3283020a5c050fd4051ecbf7ab0b6e6b30dafa9f58a5d163105",
+      "apps/web/dist/assets/Delivery-CIyjxWle.css": "533601babb304a0f1ef61cd2c712492d731adf49df579051a1441e87c280c0fb",
+      "apps/web/dist/assets/Delivery-kVQHPfFx.js": "6be9c7437c63b0fb75ac1f1ca855aa4da5f784d65dc47fb500821e87e777ecc2",
+      "apps/web/dist/assets/DependencyPlans-DahzVXny.js": "0c6d0979fb430510b464364392853f47440fa4af1494c67da35955b6ccb82047",
+      "apps/web/dist/assets/Documents-DVmK5oxz.js": "2bcefa093c098880681919a14a8b568b2fb793ba488a07ca5783a5b56a286d14",
+      "apps/web/dist/assets/Documents-DXZjXBjJ.css": "bbbee45134e48cc2d65ad6a2f0dbe06b2ad64cbdd0ab0075eed6c47f1a5e9507",
+      "apps/web/dist/assets/EngagementReport-J7-r6Ypf.css": "d502e532605c79fb4c79a50be20dcaff718aea93c9d215831f1fd2922d543c97",
+      "apps/web/dist/assets/EngagementReport-Yn-UAO2j.js": "d261a148d8abf6f380a1b9dd38f601c1e1a584c97b2c85fa09795893dbecf484",
+      "apps/web/dist/assets/Engineering-CKnGofph.js": "bb5c78b6aa1ec994524772f5ac67ec8ceb590c1c0671362d12ab92da03e64f88",
+      "apps/web/dist/assets/HarnessConnections-B4dMVfwp.css": "8553a2bf015b516ea7739aead8a9af7f4256eb1683744a5e7f92ccf46813c7c1",
+      "apps/web/dist/assets/HarnessConnections-Bp1NeFfu.js": "5a7a68506c3c82089cfa0f82247a7b92ed35b1acd3b5bd5cf842bbfeb34cc44f",
+      "apps/web/dist/assets/Inbox-CNldAKQn.css": "d835ceac1135b621d1c2fd9ad547020474aae3a267499507fba373456c77d9d4",
+      "apps/web/dist/assets/Inbox-g2js2jbJ.js": "b8299cee482082e65dc4aacaab7c288f23cc512974c46ea9cc46ac068c5b114d",
+      "apps/web/dist/assets/Settings-B8lunn2z.css": "e95351d5e41eb640349e60b23770204084d8c07a96d75c17555598d50627c9f9",
+      "apps/web/dist/assets/Settings-CULreXgA.js": "23c283745964ffadc5ef0a2cd7c0177c3f1bde27f4aa224a42ad6bcf762f5e78",
+      "apps/web/dist/assets/WorkSessions-HZrOYWGC.css": "298d626e372ea1f67c055dc99ec5eb8f5b173d02c593419d3a78c6042e68a09b",
+      "apps/web/dist/assets/WorkSessions-j3uLUtxA.js": "77999bddc9d1c063fe26aba55df8f4840e797139bf8b6ab95e90b6cd1ddddcdf",
+      "apps/web/dist/assets/arrow-left-gCIb7YuQ.js": "7516bb029d487cabba09e5b479c2357e8530ef744dbe805a291896bd1e91d750",
+      "apps/web/dist/assets/components-BsEF7B9l.js": "36bc594f17c5fcc9c3a49b29b09c9bf72a9d5104ce00663693e26c586612bf59",
+      "apps/web/dist/assets/external-link-wsJXVSGH.js": "113e7b39887f38a1810c01474e759b09f766d93203aaccd408f3f1ed7a0f4285",
+      "apps/web/dist/assets/index-B6p7u0Oi.js": "0ac198543b42e9adfadc4b844aaeb2a7a0aef4b2c4ae6ee224e5fdefa62417de",
+      "apps/web/dist/assets/index-CzCBlNKX.css": "df39ac7f7841c0fb7feccbb46c483bdca143f8f09554b7ea9a3990dfacc9aa00",
+      "apps/web/dist/assets/refresh-cw-BQM9Thyf.js": "9dfec162ee09ec3d0d17aea5675f1b8821c361e836b6273833f1fd2a6f1d5646",
+      "apps/web/dist/assets/terminal-B9HxTq8s.js": "7d1ee661e6d4c537ab1fa938b1e73df250f053fc438f4b104b8dd84192e26d4c",
+      "apps/web/dist/assets/workspace-command-CpAa2WpV.js": "fe394c934e66ebf49ba4bf3c355cada06f22454c68367c8e59f4f13f87abe567",
+      "apps/web/dist/favicon.svg": "b584bf1f09224333c135dfc49736eb922fa5ad6b7c22f92983f7b76e9974072b",
+      "apps/web/dist/index.html": "864a1ba7e53ee32601f7c23386cd41222b88f4ff79b2b916fc2748fd17b9a6f9"
+    },
+    "all38SelectedFilesUnchangedBeforeAfter": true,
+    "scope": "The nine selected source files and complete 29-file web distribution are pinned; this is not a whole-repository immutable-source claim."
+  },
+  "command": "COFORM_ONBOARDING_FIXTURE_PORT=3119 COFORM_ONBOARDING_TEST_DATABASE_URL=<explicit-disposable-loopback-PostgreSQL> PLAYWRIGHT_BROWSERS_PATH=/tmp/coform-playwright-browsers pnpm exec playwright test --config playwright.onboarding.config.ts e2e/subscription-settings.spec.ts",
+  "result": {
+    "startTime": "2026-10-08T17:31:04.743Z",
+    "duration": 10451.526,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "rawReport": {
+    "path": "artifacts/onboarding-postgres-browser-report.json",
+    "sha256": "61cdc033bd7be7337c1fba14b015160756ee80a62869a80a048742673930f5a0"
+  },
+  "checks": [
+    "Fresh signed synthetic OIDC owner and generated team, scope and agent IDs",
+    "Downloaded setup selection contains only exact owner, full scope and selected agent IDs",
+    "Synthetic connection observation is protected by a fixture-only header outside the product router",
+    "Connection receipt registration does not automatically create consent",
+    "Keyboard acknowledgement and submit persist exact owner, model and 45s/3-attempt/2-concurrent limits in actual PostgreSQL",
+    "Consent survives a page reload",
+    "Consent can be revoked after the synthetic account disconnects; immutable retained identity and limits remain visible",
+    "Scoped WCAG2A/AA,2.1AA,2.2AA axe checks pass",
+    "Desktop1440 and mobile390 journey; acknowledgement text and input controls fit at320px too",
+    "Browser console has no page errors",
+    "Synthetic provider invocation count remains zero"
+  ],
+  "screenshots": {
+    "artifacts/screenshots/subscription-consent-desktop.png": "d458efdf56a8f08f4dc790b067e2791aa25d00e64368be9fdc3acf0283933a9a",
+    "artifacts/screenshots/subscription-consent-mobile.png": "1d32f6f71ee0e84beaa0f39346c555243d68c1a5bafd6f9609dc5fb7958090fd",
+    "artifacts/screenshots/subscription-revoked-desktop.png": "177e5c050e3e7a10ef4922e9c6652e48ed239536177c4f9679b637309cd65bfd",
+    "artifacts/screenshots/subscription-revoked-mobile.png": "18c77ec491a6688cfa57c83c02046023a057f8abb420261130adbfc84dcf33f0"
+  },
+  "visualInspection": {
+    "inspected": [
+      "artifacts/screenshots/subscription-consent-desktop.png",
+      "artifacts/screenshots/subscription-consent-mobile.png",
+      "artifacts/screenshots/subscription-revoked-mobile.png"
+    ],
+    "result": "Readable consent text and controls; earlier checkbox width clipping corrected and guarded by actual text-range bounds."
+  },
+  "cleanup": {
+    "remainingBrowserPostgreSQLSchemas": 0,
+    "fixture3119Listening": false,
+    "method": "Independent read-only PostgreSQL namespace query and TCP connection check after Playwright graceful fixture shutdown."
+  },
+  "limitations": [
+    "Synthetic OAuth identities and subscription connection observations; no real ChatGPT authentication or account entitlement claim.",
+    "No live model requests, credentials, API-key fallback or subscription allowance consumption.",
+    "Exercises setup metadata, explicit shared-work consent and revocation; separate runtime tests cover broker/model transport execution.",
+    "Agent browser review is not independent human acceptance."
+  ]
+}

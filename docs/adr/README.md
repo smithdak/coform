@@ -27,6 +27,7 @@ The decisions behind Coform’s shared workspace, execution boundaries, and deli
 | **0008** | [Keep a document and its originating discussion together](0008-linked-document-discussion.md) | [Linked discussion](../local-document-discussion.md) |
 | **0009** | [Review dependency plans and exact prerequisite acceptance](0009-reviewed-dependency-plans.md) | [Dependency plans](../local-dependency-plans.md) |
 | **0010** | [Persist dispatcher progress and pending work](0010-durable-dispatcher-progress.md) | [Dispatcher configuration](../local-dispatcher.md) |
+| **0011** | [Connect ChatGPT plan access to bounded shared execution](0011-subscription-shared-execution.md) | [Release backlog](../release-program.json) |
 
 ## Use a decision record
 

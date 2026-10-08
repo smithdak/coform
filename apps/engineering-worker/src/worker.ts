@@ -1,3 +1,4 @@
+import type { SubscriptionWorker } from '@coform/subscription-worker';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { EngineeringAdmissionRejectionSchema, EngineeringAttemptSchema, EngineeringBrokerActionSchema, EngineeringBrokerRequestSchema, EngineeringJobSchema, RepositoryCandidateReceiptSchema, ScopeSchema, type EngineeringAttempt, type EngineeringJob, type RepositoryCandidateReceipt } from '@coform/contracts';
@@ -20,7 +21,7 @@ const JournalSchema = z.strictObject({ version: z.literal(1), jobId: z.string(),
 type Journal = z.infer<typeof JournalSchema>;
 class AttemptAlreadyRecorded extends Error {}
 class AdmissionUnavailable extends Error {}
-export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api: EngineeringApi, workerId: string, options: { clock?: () => Date; heartbeatMs?: number; providerApiKey?: string; providerRuntime?: EngineeringProviderRuntime } = {}) {
+export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api: EngineeringApi, workerId: string, options: { clock?: () => Date; heartbeatMs?: number; providerApiKey?: string; providerRuntime?: EngineeringProviderRuntime; subscriptionWorker?: SubscriptionWorker } = {}) {
   const config = EngineeringWorkerConfigSchema.parse(structuredClone(rawConfig));
   const clock = options.clock ?? (() => new Date());
   const repositoryLock = (signal?: AbortSignal) => createLocalEnvironmentLock(join(config.candidateJournalRoot, '.repository-locks'), signal);
@@ -36,6 +37,8 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
     const fixture = config.fixtures.find((entry) => entry.runtimeId === attempt.runtimeId && entry.repositoryId === target.id);
     const provider = config.providers?.find((entry) => entry.runtimeId === attempt.runtimeId && entry.repositoryId === target.id);
     const runtime = attempt.mode === 'fixture' ? fixture : attempt.mode === 'provider' ? provider : undefined;
+    if (attempt.subscription && (attempt.actor.kind !== 'agent' || attempt.actor.id !== attempt.subscription.agentId || attempt.subscription.purpose !== 'engineering' || scopeDigest(attempt.subscription.scope) !== scopeDigest(attempt.scope))) throw new Error('The engineering subscription is bound to a different actor or scope.');
+    if (JSON.stringify(attempt.subscription) !== JSON.stringify(job.subscription)) throw new Error('The engineering attempt changed its subscription consent.');
     if (attempt.workerId !== workerId || attempt.runId !== job.id || attempt.attemptId !== job.attemptId || attempt.fencingGeneration !== job.fencingGeneration || attempt.deadlineAt !== job.executionDeadlineAt || scopeDigest(attempt.scope) !== scopeDigest(job.scope)) throw new Error('The API returned a different engineering execution binding');
     if (!runtime || attempt.status !== 'dispatched' || attempt.runtimeRevision !== runtime.runtimeRevision || attempt.adapterVersion !== runtime.adapterVersion || attempt.repositoryRevision !== target.revision || (!attempt.baseAdoption && attempt.baseCommit !== target.baseCommit)) throw new Error('Only the exact configured engineering runtime and pinned repository base may execute');
     return { target, fixture, provider };
@@ -44,10 +47,12 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
     let job = EngineeringJobSchema.parse(jobValue);
     // Copy the admitted identity: an API response must not replace the proof,
     // including by mutating a previously returned object in place.
+    const subscriptionIdentity = JSON.stringify(job.subscription);
     const prerequisiteId = job.prerequisiteBinding?.id;
     const prerequisiteDigest = job.prerequisiteBinding?.digest;
     const acceptJob = (value: EngineeringJob): EngineeringJob => {
       const current = EngineeringJobSchema.parse(value);
+      if (JSON.stringify(current.subscription) !== subscriptionIdentity) throw new Error('The API changed the admitted subscription consent.');
       if (current.prerequisiteBinding?.id !== prerequisiteId || current.prerequisiteBinding?.digest !== prerequisiteDigest) {
         throw new Error('The API changed the admitted prerequisite acceptance proof');
       }
@@ -60,7 +65,13 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
     const providerBinding = config.providers?.find((entry) => entry.repositoryId === target.id && entry.runtimeId === job.runtimeId);
     if (!providerBinding && !config.fixtures.some((fixture) => fixture.repositoryId === target.id && fixture.runtimeId === job.runtimeId)) throw new Error('No operator-configured engineering runtime matches this job');
     // Do not dispatch and consume an attempt when this supervisor has no provider credential.
-    const providerRuntime = providerBinding ? options.providerRuntime ?? createEngineeringProviderRuntime({ ...providerBinding.provider, apiKey: options.providerApiKey ?? '' }) : undefined;
+    const subscriptionProvider = providerBinding && 'authentication' in providerBinding.provider ? providerBinding.provider : undefined;
+    if (subscriptionProvider) {
+      if (JSON.stringify(subscriptionProvider.connection) !== JSON.stringify(job.subscription?.connection)) throw new Error('The subscription account differs from its certified provider registration.');
+      if (!options.subscriptionWorker || !job.subscription || job.subscription.purpose !== 'engineering' || job.subscription.model !== subscriptionProvider.model || scopeDigest(job.subscription.scope) !== scopeDigest(job.scope)) throw new Error('The engineering subscription is not configured for this exact admitted job.');
+      options.subscriptionWorker.assertBinding(job.subscription);
+    } else if (job.subscription) throw new Error('An API-key or fixture runtime cannot execute a subscription-bound job.');
+    const providerRuntime = providerBinding && !('authentication' in providerBinding.provider) ? options.providerRuntime ?? createEngineeringProviderRuntime({ ...providerBinding.provider, apiKey: options.providerApiKey ?? '' }) : undefined;
     await privateDirectory(config.dataRoot);
     await privateDirectory(config.candidateJournalRoot);
     const journalRoot = join(config.dataRoot, 'attempts'); await privateDirectory(journalRoot);
@@ -126,8 +137,9 @@ export function createEngineeringWorker(rawConfig: EngineeringWorkerConfig, api:
           loadAuthority: async () => authorize(),
           loadBase: async (binding, signal) => { current(); compareCurrentAttempt(job, binding); return repositoryLock(signal)(`${scopeDigest(job.scope)}:${target.id}`, () => loadEngineeringRepositoryBase({ ...target, executionDeadlineAt: attempt.deadlineAt }, binding.baseCommit, signal)); },
         });
-        const result = attempt.mode === 'provider' && provider && providerRuntime
-          ? await runProviderEngineering({ attempt, tools: workspace, signal: controller.signal, generate: (execute) => providerRuntime.generate({ contextBundle: authority.contextBundle, allowedPaths: authority.spec.pathPolicy.allowedPaths, execute, authorize: async () => { await authorize(); } }, controller.signal) })
+        const activeProviderRuntime = subscriptionProvider ? options.subscriptionWorker!.runtimes({ binding: job.subscription!, deadlineAt: attempt.deadlineAt, maxSteps: subscriptionProvider.maxSteps, maxResponseBytes: subscriptionProvider.maxResponseBytes, authorize: async () => { await authorize(); } }).engineering : providerRuntime;
+        const result = attempt.mode === 'provider' && provider && activeProviderRuntime
+          ? await runProviderEngineering({ attempt, tools: workspace, signal: controller.signal, generate: (execute) => activeProviderRuntime.generate({ contextBundle: authority.contextBundle, allowedPaths: authority.spec.pathPolicy.allowedPaths, execute, authorize: async () => { await authorize(); } }, controller.signal) })
           : await runDeterministicEngineeringFixture({ attempt, tools: workspace, replacements: fixture!.replacements, signal: controller.signal });
         current();
         if (result.mode === 'provider' && provider) {
