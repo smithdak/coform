@@ -210,7 +210,7 @@ Keep these existing evidence scopes distinct:
 | --- | --- |
 | [Release source/image verification](release-packaging.md) pins Git source, Node bytes, built web inventory and actual immutable image | Operator review of the selected release and dependency trust; no claim that every dependency or OS byte was independently certified |
 | [Promotion and reopening](upgrade-promotion-verification.md) replaces the maintenance API, reopens it, starts all four core roles and captures a new archive for its recorded exact release pair | No optional host workers, live issuer/provider or real operator decision in that fixture; not every future release pair is compatible |
-| [Current-image successor rehearsal](container-recovery-launch.md#current-runtime-installed-rehearsal) retires the source, launches and restarts all four core roles, verifies editor reconnect and optional engineering/delivery supervisors, and captures a second archive | Exact `35b847f`/`75e8e0a` images with unchanged `a60eeb3` tooling; later runtime additions need another image checkpoint. Staging the next archive does not activate another generation; no live-provider or independent installed acceptance |
+| [Current-image successor rehearsal](container-recovery-launch.md#current-runtime-installed-rehearsal) retires the source, launches and restarts all four core roles, verifies editor reconnect and optional engineering/delivery supervisors, captures a second archive, and reopens the same Temporal container through reviewed controls | The complete 1551.058-second cycle uses exact `b8ac29e` tooling/original image and the documentation-only `1c5adf2` candidate. Later stock-Docker compatibility handling has separate actual CI evidence. Staging the next archive does not activate another generation; no live-provider or independent installed acceptance |
 | [Worker interruption checks](worker-restart-authority.md) preserve attempts, deadlines, permissions and unknown charges with synthetic transport | Live cancellation/billing and the operator's complete installed engagement remain unaccepted |
 
 [Effective inventory capture](recovery-inventory.md) is implemented for the supported
@@ -239,11 +239,16 @@ For the same-release recovery rehearsal, follow this order:
    for configured host engineering/delivery supervisors in this Compose profile;
    do not launch duplicate host API/runner/realtime/workflow processes. Check new
    OIDC sign-in and current access, and verify old sessions/service tokens fail.
-4. Generate the distinct [successor inventory](recovery-successor-inventory.md)
-   with all four verified launch directories, original exact PostgreSQL object,
-   recovered Temporal and every configured host supervisor. Then stop the writers,
-   explicitly refresh the stopped inventory, and capture, verify and stage the
-   next archive. An API-only health check cannot establish repeatable recovery.
+4. [Initialize the private Temporal operator journal](recovery-successor-inventory.md#initialize-the-temporal-operator-journal)
+   while every configured optional supervisor is still observable. Then generate
+   the distinct [successor inventory](recovery-successor-inventory.md) with all
+   four verified launch directories, original exact PostgreSQL object, recovered
+   Temporal, its selected journal and every configured host supervisor. Stop all
+   core and optional writers, review and apply the Temporal stop plan, and confirm
+   its exact container is exited. Explicitly refresh the stopped inventory before
+   capturing, verifying and staging the next archive. Review and apply a separate
+   Temporal reopen plan, then refresh the inventory again before resuming core
+   services. An API-only health check cannot establish repeatable recovery.
 
 Routine recovered-core restart is implemented through reviewed `restart-plan`,
 `restart`, `verify`, and observation-only `observe-start` commands. Preserve the
@@ -265,8 +270,12 @@ remains a status check and cannot substitute for this reviewed reopen command.
 The [focused mechanism rehearsal](../artifacts/temporal-operator-verification.json)
 passes eight TAP results with actual PostgreSQL/Temporal, unchanged workflow
 histories and exact cleanup. It uses a synthetic application and injected foreign
-process visibility. A new full installed-image cycle now includes this operator
-sequence; its final result must be recorded separately before extending that claim.
+process visibility. The [full installed-image cycle](../artifacts/installed-temporal-cycle-verification.json)
+also passes this operator sequence, all core restarts, realtime reconnect and the
+second archive in 1551.058 seconds, with 574 unchanged committed source files.
+Its post-reopen checks preserve workflow history, accounting and current access.
+The exact source/image and foreign-process-visibility limitations remain in the
+report; independent operator acceptance is still required.
 
 The [production-worker interruption checks](worker-restart-verification.md) and
 [authority/deadline extension](worker-restart-authority.md) retain 12 actual-process

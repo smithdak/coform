@@ -524,12 +524,15 @@
         "Existing WebSocket reconnects and fresh client reloads API-created durable document; revoked member refused",
         "Original unknown charge, attempt/deadline, dormant history and revoked credentials preserved",
         "Actual engineering/delivery supervisors, complete inventory, stopped refresh and second verified/staged archive",
-        "Exact owned container and private path cleanup independently confirmed"
+        "Exact owned container and private path cleanup independently confirmed",
+        "Reviewed same-container Temporal stop/archive/reopen preserves original namespace/history, permissions and accounting"
       ],
-      "boundary": "One actual Docker/PostgreSQL/Temporal case passed1424.667seconds, zero skips,558 measured files match unchanged a60eeb3 commit. Original35b847f andcandidate75e8e0a images predate later invitation/channel/citation changes. Synthetic sessions/accounting, idle provider queues, foreign-process visibility injected; no independent installed acceptance or second full generation activation.",
+      "boundary": "Current full cycle passes 1/1 with zero skips in 1551.058 seconds; 574 unchanged measured files match exact b8ac29e tooling/original image, with the documentation-only 1c5adf2 candidate. All eleven phases and exact cleanup are independently audited. Later stock-Docker compatibility tooling has separate actual CI evidence. Synthetic sessions/accounting, idle provider queues, injected foreign-process visibility; no live-provider or independent human acceptance, or second full generation activation.",
       "recordedReports": [
         "artifacts/installed-core-restart-verification.json",
-        "artifacts/installed-core-restart-independent-audit.json"
+        "artifacts/installed-core-restart-independent-audit.json",
+        "artifacts/installed-temporal-cycle-verification.json",
+        "artifacts/installed-temporal-cycle-independent-audit.json"
       ]
     },
     {
@@ -555,9 +558,10 @@
         "Bounded retained engine history remains usable without weakening exact cursor/eviction refusal"
       ],
       "recordedReports": [
-        "artifacts/temporal-operator-verification.json"
+        "artifacts/temporal-operator-verification.json",
+        "artifacts/temporal-policy-compatibility.json"
       ],
-      "boundary": "Focused actual PG/Temporal mechanism fixture with one parent and7 subtests; synthetic app/auth, dormant+terminated histories, no activities or launched core/optional workers. Only foreign/process visibility injected. Full exact-image operator sequence and independent acceptance remain separate."
+      "boundary": "Focused actual PostgreSQL/Temporal mechanism fixture: one parent plus seven subtests pass locally and in CI after narrowly accepting stock Docker representations. Synthetic app/auth, dormant and terminated histories, no activities or launched core/optional workers; only foreign-process visibility injected. The complete installed sequence is recorded separately in installed-core-epochs-reconnect-and-optional-repeat-backup. Independent human acceptance remains open."
     }
   ],
   "externalGates": [

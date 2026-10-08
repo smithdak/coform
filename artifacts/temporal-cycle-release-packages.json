@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "status": "passed",
+  "startedAt": "2026-10-08T00:57:08.811473+00:00",
+  "directory": "/tmp/coform-final-release-pair-2opbrmt2",
+  "operations": [
+    {
+      "role": "original",
+      "action": "stage",
+      "exitCode": 0,
+      "seconds": 16.294,
+      "logSha256": "6ca3ea7b210fc77b6b61f124458f1fc430a4d7464206d1458fadab3d0b271582"
+    },
+    {
+      "role": "original",
+      "action": "build",
+      "exitCode": 0,
+      "seconds": 68.396,
+      "logSha256": "18a3d0fb222e258617b2f36d3c13b59cdcb7ae2e0b83d6013ee15dca4fc1a47e"
+    },
+    {
+      "role": "original",
+      "action": "verify",
+      "exitCode": 0,
+      "seconds": 15.996,
+      "logSha256": "18a3d0fb222e258617b2f36d3c13b59cdcb7ae2e0b83d6013ee15dca4fc1a47e"
+    },
+    {
+      "role": "candidate",
+      "action": "stage",
+      "exitCode": 0,
+      "seconds": 16.453,
+      "logSha256": "2fa0aca552124ad425e138f6af38016ad70f14b9444a2435e930efb5e6509da1"
+    },
+    {
+      "role": "candidate",
+      "action": "build",
+      "exitCode": 0,
+      "seconds": 71.365,
+      "logSha256": "05e6bed096dae83355f3aaa07fff2b2463d114e0b4b750d26f9b6f8ce457959d"
+    },
+    {
+      "role": "candidate",
+      "action": "verify",
+      "exitCode": 0,
+      "seconds": 13.787,
+      "logSha256": "05e6bed096dae83355f3aaa07fff2b2463d114e0b4b750d26f9b6f8ce457959d"
+    }
+  ],
+  "packages": {
+    "original": {
+      "directory": "/tmp/coform-final-release-pair-2opbrmt2/original-release",
+      "revision": "b8ac29e7113b498e299da8afe54880ec966e1797",
+      "sourceDigest": "3a3fc821a3608bf7723ceeadb4841afff8e1b3919fcac095c4055a5eb289b106",
+      "sourceFiles": 1366,
+      "imageId": "sha256:cf1a820756b907eaa4ace126fa613c35e47f7028ce13d10487ef82a777275a55",
+      "imageReceiptDigest": "26c003c58b611885ac58f04d136bc2960be56d4a5da29c42389d88909300831b",
+      "sourceManifestSha256": "62fc2e17027fc35ab439410d1c54f8223d759a26fdf54faa0a485ca97d960f99",
+      "imageReceiptSha256": "14915641fb47027f21d53d60fee2ce295c999c47bd9a7c22a1752d5932671e1e"
+    },
+    "candidate": {
+      "directory": "/tmp/coform-final-release-pair-2opbrmt2/candidate-release",
+      "revision": "1c5adf21caef6af78d5e2e3ce52ca264efb5978c",
+      "sourceDigest": "cef1dbecff6f4845b9e6ddb77dd16ddf06ae3aa2a4ec2ab3e467a74806679563",
+      "sourceFiles": 1366,
+      "imageId": "sha256:0869a643268d9098fafcd7dc87c011afbb5e392ae51d694b02ba4eca93f11850",
+      "imageReceiptDigest": "c05875f0f735b86c270bc087db93a3d06b249a67b0e4b2bc707a032892cccefd",
+      "sourceManifestSha256": "4da0f8928423d9c13135905f03c34ff9786b9f0409a7cab54447aef854b0b7b7",
+      "imageReceiptSha256": "bbe8e558fcf6f850961d0fa62e88edebcd42ac40c80bf3015b72972807de5b4a"
+    }
+  },
+  "completedAt": "2026-10-08T01:00:34.698692+00:00",
+  "limitations": [
+    "Exact b8ac29e implementation and1c5adf2 documentation-only successor built and separately verified. Runtime dependencies retain frozen-lockfile trust boundary.",
+    "The later db9204d change fixes only an ArtifactComparison unit assertion; these image receipts do not claim that later test-source identity.",
+    "Full installed operator-cycle and independent human acceptance are recorded separately; build/verification alone does not certify them.",
+    "Subsequent diagnostics and equivalent stock-Docker policy handling are not present in these exact b8ac29e/1c5adf2 image receipts. The 7522e31 code candidate has separate CI source/image receipts and actual operator verification in temporal-policy-compatibility.json."
+  ],
+  "subsequentTestOnlyCommit": "db9204d",
+  "changesAfterCandidate": [
+    "apps/web/src/ArtifactComparison.test.tsx"
+  ],
+  "subsequentToolingCommits": [
+    "8becf65",
+    "7522e31"
+  ]
+}

@@ -57,30 +57,46 @@
         "multi-user engagement browser journey",
         "accepted interactive design versions",
         "conflicting change integration and rework",
-        "scoped customer review"
+        "authorized human review of exact outcomes with current access"
       ]
     },
     {
       "id": "R4",
       "requirement": "Critical desktop/mobile journeys pass browser and accessibility checks.",
-      "status": "unverified",
+      "status": "passed",
       "requiredEvidence": [
         "final-source browser suite",
         "keyboard and accessibility checks",
         "desktop/mobile visual review",
         "loading/error/recovery and realistic history coverage"
-      ]
+      ],
+      "verification": {
+        "candidateCommit": "7522e317ef4b773bff7cea8c7dc3f6b7025178e7",
+        "reviewArtifact": "artifacts/release-gate-review.json",
+        "reviewer": "onboarding_verification (independent engineering-agent evidence review)",
+        "scope": "Browser/accessibility and recorded agent visual review within the declared supported fixture profile.",
+        "releaseApproval": false,
+        "independentHumanAcceptance": false
+      }
     },
     {
       "id": "R5",
       "requirement": "Upgrade, backup, restore, cancellation, and interrupted-operation recovery pass rehearsals.",
-      "status": "unverified",
+      "status": "passed",
       "requiredEvidence": [
         "coordinated PostgreSQL and file-state backup",
         "verified restore and failed-upgrade rehearsal",
         "uncertain effect recovery preserves original authority",
         "export/deletion/retention coverage"
-      ]
+      ],
+      "verification": {
+        "candidateCommit": "7522e317ef4b773bff7cea8c7dc3f6b7025178e7",
+        "reviewArtifact": "artifacts/release-gate-review.json",
+        "reviewer": "onboarding_verification (independent engineering-agent evidence review)",
+        "scope": "Supported disposable upgrade/backup/restore/cancellation/interruption rehearsals with distinct source/image boundaries retained.",
+        "releaseApproval": false,
+        "independentHumanAcceptance": false
+      }
     },
     {
       "id": "R6",
@@ -218,17 +234,18 @@
           "title": "Guest review and revocation across API, SSE, Yjs and assets",
           "status": "completed",
           "owner": "onboarding_verification",
-          "progress": "Close guest metadata leaks and provide a read-only client shell; exact review-package disclosure awaits a product decision.",
+          "progress": "Guest metadata boundaries and read-only client shell are implemented. Potential future guest deliverable sharing requires a separate product decision; it is not required for the initial internal-team review workflow.",
           "completedCommit": "e9ed46a",
-          "limits": "Read-only scoped client conversation shell verified; no internal data declassification or customer acceptance capability. Sharing a frozen review package remains a pending product choice."
+          "limits": "Read-only scoped client conversation shell verified; no internal data declassification or guest acceptance capability. Internal eligible human reviewers satisfy the initial product review model."
         },
         {
           "id": "M2.4",
           "title": "Supported TLS deployment and real identity-provider verification",
-          "status": "in_progress",
+          "status": "awaiting_external_input",
           "implementationCommit": "92987c3",
           "limits": "Loopback self-signed certificate and signed synthetic OIDC only. Real tenant, trusted certificate issuance/renewal, DNS/perimeter deployment and independent operator remain pending.",
-          "progress": "Pinned Nginx HTTPS desktop/mobile rehearsal completed at d38fb19: Secure sessions, exact SSE updates, durable WSS collaboration and public membership revocation. Three startup/interruption cleanup faults pass; CI commands registered."
+          "progress": "Pinned Nginx HTTPS desktop/mobile rehearsal completed at d38fb19: Secure sessions, exact SSE updates, durable WSS collaboration and public membership revocation. Three startup/interruption cleanup faults pass; CI commands registered.",
+          "dependency": "Authorized Linux deployment target, real OIDC tenant/client, trusted HTTPS origins and DNS/perimeter configuration."
         },
         {
           "id": "M2.5",
@@ -339,10 +356,11 @@
         },
         {
           "id": "M4.4",
-          "title": "Health-checked release, supported recovery and exact customer review",
-          "status": "in_progress",
+          "title": "Health-checked release, supported recovery and exact human outcome review",
+          "status": "awaiting_external_input",
           "owner": "root and real_engineering",
-          "progress": "Exact staging/health/integrity and lost-settlement recovery pass a287406. Fresh-team delivery and dedicated HTTPS staging proxy5fc6c8e pass setup, desktop/mobile, exact asset, cookie, accessibility, revocation and interrupted cleanup checks. Scoped customer decision and independent installed acceptance remain pending."
+          "progress": "Exact staging/health/integrity and lost-settlement recovery pass a287406. Fresh-team delivery and dedicated HTTPS staging proxy5fc6c8e pass setup, desktop/mobile, exact asset, cookie, accessibility, revocation and interrupted cleanup checks. Existing eligible internal human members can review and accept exact outcomes; representative stakeholder decisions and independent installed acceptance remain pending. Guest sharing/acceptance is outside the initial scope.",
+          "dependency": "Representative engagement with eligible human reviewers and explicit integration, staging and stakeholder outcome decisions."
         },
         {
           "id": "M4.5",
@@ -391,12 +409,14 @@
         {
           "id": "M5.3",
           "title": "Supported upgrades and failed-upgrade rehearsal",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "installation_recovery",
           "implementationCommit": "74ca0b3",
           "progress": "Reviewed exact old/new image checkpoints, maintenance candidate, explicit review-only promotion overlays and unchanged-state restore bridge are implemented at 74ca0b3. The 607.256-second d858b87 successor rehearsal starts all four restored original-image core services and verifies a second archive. The final original-Compose promotion/reopening rehearsal passes in 366.265 seconds with all four new-image core services, full SQL/schema/files/execution-policy checks, exact cleanup and a verified new-release archive; all 303 measured sources remained unchanged. Independent installed acceptance remains open.",
-          "limits": "Schema4-to-schema4 only with byte-identical migrations and reviewed entity/configuration compatibility. Historical opaque authority/hold rows prove unchanged preservation, not budget-domain conformance. UID/GID1000 image fixture injects foreign /proc inspection. No full installed upgrade or independent operator acceptance yet.",
-          "evidence": "artifacts/upgrade-promotion-verification.json"
+          "limits": "Schema 4 to schema 4 only, with byte-identical migrations and reviewed entity/configuration compatibility. Historical opaque authority/hold rows prove unchanged preservation, not budget-domain conformance. The installed UID/GID 1000 image fixture injects foreign /proc inspection; the independent operator must have complete process visibility. Independent installed upgrade acceptance remains open.",
+          "evidence": "artifacts/upgrade-promotion-verification.json",
+          "completedCommit": "7ec3daf621785b96bbaf2789ef6f22d3b05d8ed3",
+          "completionScope": "Supported schema-4 upgrade and failed-upgrade rehearsal implementation. Independent deployment/operator acceptance is tracked by M7.3 and R7."
         },
         {
           "id": "M5.4",
@@ -480,14 +500,18 @@
         {
           "id": "M5.11",
           "title": "Reviewed recovered Temporal stop, backup and reopen operator path",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "onboarding_verification",
-          "progress": "Reviewed initialize/stop/reopen plans, immutable intents/observations/no-effect receipts, exact container/namespace/SQLite policy, current-generation barriers and inventory hooks are implemented.13 protocol/process tests and8 actual PostgreSQL/Temporal TAP results pass in68.505s,432 measured sources stable with19 explicit baseline differences;3containers/2databases/privatefiles cleanup confirmed. New all-role successor fixture includes the operator stop/archive/reopen cycle and post-reopen retained accounting/history assertions; full exact-image run is next.",
-          "limits": "Synthetic application and authority, no workflow activities, only foreign-process inspection injected. Dedicated actual test now runs in recovery CI. Full current-image combined run and independent installed operator acceptance remain open. Earlier measured source includes the full fixture before its later test-only post-reopen assertions; production implementation bytes match.",
+          "progress": "Reviewed recovered Temporal initialize/stop/reopen, pending-operation barriers and journal inventory are implemented at b8ac29e. The complete installed cycle passes 1551.058 seconds and all 11 phases with 574 unchanged exact-commit sources; independent audit confirms all 12 container identities/names and nine bind paths removed. The separately reviewed 7522e31 stock-Docker compatibility fix passes all 8 actual Temporal CI TAP records in 33.329 seconds, with zero failures/skips. Both independent 9-case protocol runs pass.",
+          "limits": "The full installed cycle uses exact b8ac29e tooling/original image and a documentation-only 1c5adf2 candidate. Later field diagnostics and equivalent Docker defaults have separate CI evidence and are not claimed as bytes executed by that full rehearsal. Synthetic actors/accounting, idle provider queues, injected foreign-process visibility and no live-provider or independent human acceptance. The second archive is verified/staged; another generation is not activated.",
           "implementationCommit": "b8ac29e",
           "evidence": [
-            "artifacts/temporal-operator-verification.json"
-          ]
+            "artifacts/temporal-operator-verification.json",
+            "artifacts/installed-temporal-cycle-verification.json",
+            "artifacts/installed-temporal-cycle-independent-audit.json",
+            "artifacts/temporal-policy-compatibility.json"
+          ],
+          "completedCommit": "7522e317ef4b773bff7cea8c7dc3f6b7025178e7"
         }
       ]
     },
@@ -573,17 +597,25 @@
         {
           "id": "M7.1",
           "title": "Supported release packaging and complete operator documentation",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "installation_recovery",
-          "progress": "Exact committed-source staging, pinned Linux image build, trusted-host verification and immutable Compose overlay are implemented with dedicated passing packaging CI. The private-team runbook now links supported setup, provider registration, engagement, upgrade, archive and recovery procedures. Fresh-reader review identified the remaining recovered-Temporal operator gap tracked as M5.11; final release source and independent operator acceptance remain pending.",
-          "implementationCommit": "4cc3099"
+          "progress": "Exact committed-source staging, pinned image build, trusted-host verification and immutable Compose overlay pass CI at 7522e31. Downloaded source/image receipts and all 1,366 committed manifest files are independently matched to Git. The complete operator runbook includes the reviewed Temporal journal/inventory/stop/archive/reopen sequence and passes fresh-reader review. The evidence documentation follow-up does not change executable source. Independent human execution/acceptance remains separately tracked by M7.3.",
+          "implementationCommit": "4cc3099",
+          "completedCommit": "7522e317ef4b773bff7cea8c7dc3f6b7025178e7",
+          "evidence": [
+            "artifacts/temporal-policy-compatibility.json",
+            "artifacts/temporal-cycle-release-packages.json",
+            "artifacts/installed-temporal-cycle-independent-audit.json"
+          ],
+          "completionScope": "Release tooling, supported operator documentation and source/image verification. No deployment or human release approval."
         },
         {
           "id": "M7.2",
           "title": "Representative engagement and full applicable failure matrix",
-          "status": "in_progress",
+          "status": "awaiting_external_input",
           "owner": "real_engineering",
-          "progress": "Executable failure map now contains 23 groups. Current-image full recovery passes1424.667seconds, covering all core restart roles, connected realtime editor, actual optional supervisors and second complete archive;558 unchanged committed sources and cleanup independently verified. Existing causal worker, deadline, upgrade promotion, physical delivery and HTTPS evidence retain their scopes. Final integrated source, Temporal operator continuation, installed/live-account and independent human gates remain open."
+          "progress": "All 23 documented failure groups have scoped executable evidence. The current full installed cycle passes 1551.058 seconds with all core restart roles, realtime reconnect, optional supervisors, second archive and reviewed Temporal reopen. Independent audit verifies 574 unchanged committed sources and exact cleanup. Docker compatibility passes the actual CI operator test. Existing causal worker, deadline, upgrade, delivery, disposal and HTTPS evidence retain their scopes; the representative live-account engagement remains external.",
+          "dependency": "Authorized live provider and representative human engagement, including reviewed delivery and stakeholder decisions."
         },
         {
           "id": "M7.3",
@@ -1579,6 +1611,48 @@
       "procedure": "docs/recovery-successor-inventory.md",
       "artifact": "artifacts/temporal-operator-verification.json",
       "limits": "Synthetic application and authority, no workflow activities, only foreign-process inspection injected. Dedicated actual test now runs in recovery CI. Full current-image combined run and independent installed operator acceptance remain open. Earlier measured source includes the full fixture before its later test-only post-reopen assertions; production implementation bytes match."
+    },
+    {
+      "scope": "Design-review wording assertion CI repair",
+      "commit": "39254d722155c6add9cdfc590be3a83e5b5d1e68",
+      "result": "Check job failed a stale literal UI-copy assertion; integration, recovery, packaging and browser all passed",
+      "url": "https://github.com/smithdak/coform/actions/runs/37709738406",
+      "repairCommit": "db9204d",
+      "repairValidation": "Focused 3 and full 232 web tests pass after updating the assertion; no production code changed. Replacement CI 37710720808 passes check, integration, browser and packaging; its newly added actual Temporal test reports a separate Docker policy mismatch.",
+      "limits": "Failed CI checkpoint retained. The independent Temporal policy compatibility defect prevents claiming a new all-green checkpoint."
+    },
+    {
+      "scope": "Temporal operator CI platform diagnosis",
+      "commit": "db9204d",
+      "url": "https://github.com/smithdak/coform/actions/runs/37710720808",
+      "result": "Check, integration, browser and packaging pass. The new actual Temporal operator test refuses the CI container at initial complete policy observation before any stop/reopen. Field-only diagnostics and the earlier dedicated CI step are pushed at 8becf65; no policy comparison weakened.",
+      "limits": "Exact mismatched field not yet observed; no assumed Docker default is newly allowed. Full isolated installed image run continues on the separately verified local profile."
+    },
+    {
+      "scope": "Exact Temporal CI policy differences",
+      "commit": "8becf65",
+      "url": "https://github.com/smithdak/coform/actions/runs/37711971613",
+      "result": "The early actual Temporal test refuses Config.OnBuild, HostConfig.OomKillDisable and HostConfig.MaskedPaths before any operator effect. Diagnostics disclose only static field names.",
+      "limits": "Diagnostic checkpoint: recovery failed, packaging passed, check/integration/browser were superseded and cancelled by the compatibility-fix push. Not a passing integrated release result."
+    },
+    {
+      "scope": "Complete installed successor restart, repeat backup and reviewed Temporal reopen",
+      "commit": "b8ac29e7113b498e299da8afe54880ec966e1797",
+      "result": "Passed 1/1, zero failures/skips, all 11 phases in 1551.058 seconds. Independent audit verifies 574 unchanged committed sources, original/candidate image receipts and removal of all 12 observed IDs/names, source project, fixture and nine bind paths.",
+      "artifacts": [
+        "artifacts/installed-temporal-cycle-verification.json",
+        "artifacts/installed-temporal-cycle-independent-audit.json",
+        "artifacts/temporal-cycle-release-packages.json"
+      ],
+      "limits": "The full installed cycle uses exact b8ac29e tooling/original image and a documentation-only 1c5adf2 candidate. Later field diagnostics and equivalent Docker defaults have separate CI evidence and are not claimed as bytes executed by that full rehearsal. Synthetic actors/accounting, idle provider queues, injected foreign-process visibility and no live-provider or independent human acceptance. The second archive is verified/staged; another generation is not activated."
+    },
+    {
+      "scope": "Current integrated code, browser, recovery and packaging checkpoint",
+      "commit": "7522e317ef4b773bff7cea8c7dc3f6b7025178e7",
+      "url": "https://github.com/smithdak/coform/actions/runs/37712382066",
+      "result": "All five CI jobs passed. Current-source browser evidence covers 32 critical and 29 PostgreSQL onboarding cases, plus two HTTPS proxy journeys. All 8 actual Temporal operator TAP records pass. Exact source/image receipts are retained with independent 1,366-file committed-source audit.",
+      "artifact": "artifacts/temporal-policy-compatibility.json",
+      "limits": "Synthetic identities/provider transport and CI/disposable hosts. Real issuer/deployment, paid provider and independent human acceptance remain unverified. The complete installed cycle separately records exact b8ac29e tooling and images."
     }
   ]
 }

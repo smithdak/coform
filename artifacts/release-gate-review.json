@@ -1,0 +1,438 @@
+{
+  "version": 1,
+  "kind": "coform-release-gate-evidence-review",
+  "recordedAt": "2026-10-08T01:35:18.989023+00:00",
+  "reviewer": {
+    "agent": "onboarding_verification",
+    "role": "coordinated engineering agent independently reviewing retained evidence",
+    "independentHumanAcceptance": false
+  },
+  "status": "scoped-evidence-review-complete",
+  "releaseApproved": false,
+  "supportedProfile": {
+    "application": "Initial private-team Linux/amd64, PostgreSQL18/schema4, GitHub read connector, one configured OpenAI coding provider, representative issue-tracker/static private staging.",
+    "browser": "Chromium desktop/mobile repository viewports; history also includes320px reflow. Actual-PG signed-synthetic OIDC onboarding and isolated PGlite collaboration/private-session fixtures; self-signed loopback HTTPS checks.",
+    "recovery": "Supported same-release/schema4 recovery and reviewed schema4 upgrade pair; UID/GID1000, original authority available, private bind stores, logical PostgreSQL capture, local Temporal, four core roles and optional engineering/delivery supervisors.",
+    "decisionBoundary": "Automated/disposable-fixture and agent evidence review; not independent human acceptance, deployment permission, provider spending approval or overall release approval."
+  },
+  "candidateCommit": "7522e317ef4b773bff7cea8c7dc3f6b7025178e7",
+  "ciRunId": 37712382066,
+  "ciRunUrl": "https://github.com/smithdak/coform/actions/runs/37712382066",
+  "ciScope": "All five jobs succeeded at the exact candidate. The named current browser and actual Temporal steps support R4/R5; successful CI is not independent human acceptance.",
+  "currentBrowser": {
+    "jobId": 113101184388,
+    "jobName": "browser",
+    "jobUrl": "https://github.com/smithdak/coform/actions/runs/37712382066/job/113101184388",
+    "conclusion": "success",
+    "completedAt": "2026-10-08T01:29:10Z",
+    "jobLogSha256": "b1d5c9505cc70fec9cadb0e6ed2c5635117f57fac4e9ee9d52e6a9bb6877b51a",
+    "coreCriticalAndOnboardingCases": 61
+  },
+  "sourceContinuity": {
+    "baselineCommit": "5e04c29b794008c8220a3b89893bf378df2fd706",
+    "copyFollowUpCommit": "30bc6de96c2a3c663a41b00e23b54959665d5f90",
+    "candidateCommit": "7522e317ef4b773bff7cea8c7dc3f6b7025178e7",
+    "comparedPaths": [
+      "apps",
+      "packages",
+      "e2e",
+      "playwright.onboarding.config.ts",
+      "playwright.config.ts",
+      "scripts/onboarding-fixture.ts",
+      "scripts/verify-browser.ts"
+    ],
+    "gitCommands": [
+      "git diff --name-only 5e04c29 7522e31 -- <comparedPaths>",
+      "git diff --name-only 30bc6de 7522e31 -- <comparedPaths>",
+      "git diff --name-only 7522e31 -- <comparedPaths>",
+      "git ls-files --others --exclude-standard -- <comparedPaths>"
+    ],
+    "baselineToCandidateChangedFiles": [
+      "apps/web/src/ArtifactComparison.test.tsx",
+      "apps/web/src/ArtifactComparison.tsx",
+      "e2e/artifact-comparison.spec.ts"
+    ],
+    "copyFollowUpToCandidateChangedFiles": [
+      "apps/web/src/ArtifactComparison.test.tsx"
+    ],
+    "candidateToReviewedWorkingTreeChangedFiles": [],
+    "reviewedDifference": "Measured confirmation wording and matching browser expectation are the only production/browser changes since the baseline. Later db9204d repairs the unit-test copy assertion. No production apps/packages/browser-fixture changes follow30bc6de.",
+    "baselineApplicationFilesRehashed": 457,
+    "applicationDifferencesFromBaseline": [
+      {
+        "path": "apps/web/src/ArtifactComparison.test.tsx",
+        "baselineSha256": "d7375d6603025e983f73e83925f032ced681e7f49e67ef88ebcce1a7602cfae3",
+        "observedSha256": "69cf174851b0f6c3f9dac0591fb96bf69a5fd5b2d52e304efc31e9bb9859b1a7"
+      },
+      {
+        "path": "apps/web/src/ArtifactComparison.tsx",
+        "baselineSha256": "38ac74a284c5db3a101a0af520e79e16e89f2e9355f0cbb21c5628fcc13ae52c",
+        "observedSha256": "60939f2fc1f6fbfb758e4d45646eb1b72790081e67e7ccff6aee212d6b64b362"
+      }
+    ],
+    "wordingHashChecks": [
+      {
+        "path": "apps/web/src/ArtifactComparison.tsx",
+        "expectedSha256": "60939f2fc1f6fbfb758e4d45646eb1b72790081e67e7ccff6aee212d6b64b362",
+        "observedSha256": "60939f2fc1f6fbfb758e4d45646eb1b72790081e67e7ccff6aee212d6b64b362",
+        "matches": true
+      },
+      {
+        "path": "e2e/artifact-comparison.spec.ts",
+        "expectedSha256": "9a10d8e16a072564cd97f038dd4fae45e7eefc67daf27558c45011e3c7715ff2",
+        "observedSha256": "9a10d8e16a072564cd97f038dd4fae45e7eefc67daf27558c45011e3c7715ff2",
+        "matches": true
+      }
+    ],
+    "fullRecoveryToolingCommit": "b8ac29e7113b498e299da8afe54880ec966e1797",
+    "fullRecoverySources": 574,
+    "laterCompatibilityCommit": "7522e317ef4b773bff7cea8c7dc3f6b7025178e7",
+    "recoveryBoundary": "Full installed cycle executes exact b8 tooling and retained original/candidate images. Later safe diagnostics/additive Docker28 stock representations execute in separately recorded7522 CI; this is not a full7522 installed run.",
+    "untrackedFilesWithinComparedPaths": []
+  },
+  "evidence": [
+    {
+      "id": "browser-baseline",
+      "path": "artifacts/current-runtime-ui-load-5e04c29.json",
+      "fileSha256": "533929027cc286f01d348e1f5efd07e1f9b8f67686d7e51823fa702dd0d7ef51",
+      "summary": "61 distinct cases:32 critical+29 actual-PostgreSQL onboarding; zero failed/skipped/retried;737 unchanged sources at5e04c29."
+    },
+    {
+      "id": "browser-baseline-audit",
+      "path": "artifacts/current-runtime-ui-load-5e04c29-independent-audit.json",
+      "fileSha256": "550c12e8a5eb68a7a8a5436c80c64bfa42bd6b51b8104c61e76eb40d498294d6",
+      "summary": "Independent agent rehash of737 committed sources and29 web files, raw browser results and cleanup."
+    },
+    {
+      "id": "wording-follow-up",
+      "path": "artifacts/comparison-wording-verification.json",
+      "fileSha256": "36f833279679e79837241810ccc309f7a88fa2bcdfbc4913e56d04114c1ef7f9",
+      "summary": "Measured copy-only30bc6de change; two existing desktop/mobile comparison cases rerun."
+    },
+    {
+      "id": "visual-review",
+      "path": "artifacts/current-collaboration-visual-review.json",
+      "fileSha256": "3271f90b906fa2862b1197bd261971bb4b3c19f373fe683dc64d986e8b372927",
+      "summary": "Named agent visual observations and desktop/mobile screenshot hashes, including both post-copy comparison captures."
+    },
+    {
+      "id": "history-review",
+      "path": "artifacts/private-team-browser-checkpoint.json",
+      "fileSha256": "3da1124b80fbe5abf47421d4c03f28adafa1e8924ae420fed63c6289b4dbd046",
+      "summary": "Realistic-history/retry/keyboard/narrow-reflow and selected visual review; later full checkpoints rerun these journeys."
+    },
+    {
+      "id": "full-temporal-cycle",
+      "path": "artifacts/installed-temporal-cycle-verification.json",
+      "fileSha256": "91492efd814e4ed5d48649d3914ed183488404fdebd66e9fab701f72ae673145",
+      "summary": "1551.058s,1/1,zero failures/skips;574 exact unchanged b8 sources and11 phases through reviewed Temporal reopen after second archive."
+    },
+    {
+      "id": "full-temporal-cycle-audit",
+      "path": "artifacts/installed-temporal-cycle-independent-audit.json",
+      "fileSha256": "d51115fb398250a302c928e15352e480d75ce8e491ceaa47b3a0b4bf462aef1e",
+      "summary": "Independent source/TAP/phase/image-receipt/runtime audit;12 exact container IDs/names,nine private bind paths and fixture base absent."
+    },
+    {
+      "id": "application-upgrade",
+      "path": "artifacts/application-upgrade-verification.json",
+      "fileSha256": "52f1f1f10375d68f12ad7d7beefcab7ab65ee8866817f0c35ceafb869560ceaf",
+      "summary": "Actual interrupted candidate initialization, unchanged-state restore proof and distinct restored PostgreSQL database."
+    },
+    {
+      "id": "upgrade-promotion",
+      "path": "artifacts/upgrade-promotion-verification.json",
+      "fileSha256": "088bf0e5a84aede3f204492ffaf0f63ad27b925f4b823e6288a73865275cabd0",
+      "summary": "366.265s maintenance/promotion/reopen rehearsal; four core roles, SQL/schema/files checks and verified new-release archive."
+    },
+    {
+      "id": "delivery-effects",
+      "path": "artifacts/release-delivery-effects-report.json",
+      "fileSha256": "3e52aa167f7b70a4ff44551e30e811b0fa9559aa02dfd159e201d8631f5a46b3",
+      "summary": "Actual Git/staging effects, lost-settlement observation and current authority revocation without repeat effect."
+    },
+    {
+      "id": "worker-interruption",
+      "path": "artifacts/worker-restart-report.json",
+      "fileSha256": "892031776034c9d351e7b264bbd64dc73887d34b9daa87d4b20d256d881733b3",
+      "summary": "Seven actual-process cases retain exact attempts/results, avoid duplicate model requests and preserve unknown charge holds."
+    },
+    {
+      "id": "worker-authority",
+      "path": "artifacts/worker-restart-authority-report.json",
+      "fileSha256": "1b19ca911d6ec8f3c394517c6eec32a35d4eaf6fd77c5604938d0020329cffac",
+      "summary": "Five actual-process pre-journal/revocation/real60-second expiry cases retain original authority/accounting."
+    },
+    {
+      "id": "disposal",
+      "path": "artifacts/disposal-verification.json",
+      "fileSha256": "21df92df487ea592f21cb4ba17ccfc4a3e3c7ed2efdd4f09fc1e9e9997387284",
+      "summary": "Five actual PostgreSQL/Git/Docker removal cases plus SQL authority/state checks; original identity, retained archive/output and permanent retirement."
+    },
+    {
+      "id": "fresh-storage-removal",
+      "path": "artifacts/private-storage-rehearsal.json",
+      "fileSha256": "1fdceeeaef6961e3bc9ecebf047e0d739e77427fffe83522f76d1ac9d1583a67",
+      "summary": "Fresh supported private-bind setup, current inventory, archive and reviewed operational removal preserve PostgreSQL server."
+    },
+    {
+      "id": "current-browser-ci",
+      "path": "artifacts/temporal-policy-compatibility.json",
+      "jsonPointer": "/ci/browser",
+      "sectionSha256": "657a7322b24d72965de08b54895d39c7f7b866c2795bd078547c393bf1bf5436",
+      "digestEncoding": "UTF-8 compact JSON with recursively lexicographically sorted object keys, array order preserved and ensure_ascii=false (Unicode encoded directly as UTF-8)",
+      "completedAt": "2026-10-08T01:29:10Z",
+      "jobLogSha256": "b1d5c9505cc70fec9cadb0e6ed2c5635117f57fac4e9ee9d52e6a9bb6877b51a",
+      "summary": "Exact7522 checkout/web build:32 critical+29 actual-PG onboarding+2 HTTPSproxy cases; no failure/skip/retry."
+    },
+    {
+      "id": "temporal-compatibility-ci",
+      "path": "artifacts/temporal-policy-compatibility.json",
+      "jsonPointer": "/ci/actualTemporalOperator",
+      "sectionSha256": "acc7cbc6f1c21ca7697d67311f30ae4930fe21a6a42f192890376ab2ff2bd921",
+      "digestEncoding": "UTF-8 compact JSON with recursively lexicographically sorted object keys, array order preserved and ensure_ascii=false (Unicode encoded directly as UTF-8)",
+      "completedAt": "2026-10-08T01:21:52Z",
+      "jobLogSha256": "d27703ce0e80cbb04f29574c113c9d3052155df938a75e7d61a05604aa7efd4f",
+      "summary": "Exact7522 actual PostgreSQL/Temporal CI step:8 TAP records/7 leaf cases,zero failure/skip/cancellation; separate from exact-b8 installed run."
+    },
+    {
+      "id": "final-ci",
+      "path": "artifacts/temporal-policy-compatibility.json",
+      "fileSha256": "3c15292ece56088a6566f6d898e5cadcdd97647bbcadf0be1f520b6c88c20938",
+      "summary": "Final exact 7522e31 CI evidence: all five jobs passed, per-job log/API hashes, complete browser case results and actual Temporal compatibility result."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "R1",
+      "status": "unverified",
+      "reason": "No completion decision for this criterion is made by this review; it requires its own evidence conclusion."
+    },
+    {
+      "id": "R2",
+      "status": "unverified",
+      "reason": "No completion decision for this criterion is made by this review; it requires its own evidence conclusion."
+    },
+    {
+      "id": "R3",
+      "status": "unverified",
+      "reason": "No completion decision for this criterion is made by this review; it requires its own evidence conclusion."
+    },
+    {
+      "id": "R4",
+      "status": "passed",
+      "scope": "Browser/accessibility and recorded agent visual review within the declared supported fixture profile.",
+      "evidenceMapping": [
+        {
+          "requiredEvidence": "final-source browser suite",
+          "status": "satisfied",
+          "evidenceIds": [
+            "browser-baseline",
+            "browser-baseline-audit",
+            "wording-follow-up",
+            "current-browser-ci"
+          ],
+          "reason": "Current CI builds exact7522 and passes all61 critical/onboarding cases; measured copy-only follow-up and source comparison establish application continuity."
+        },
+        {
+          "requiredEvidence": "keyboard and accessibility checks",
+          "status": "satisfied",
+          "evidenceIds": [
+            "browser-baseline",
+            "current-browser-ci",
+            "history-review",
+            "wording-follow-up"
+          ],
+          "reason": "Keyboard focus/navigation/retry, touch/reflow/contrast and scoped axe WCAG2A/AA,2.1AA,2.2AA assertions pass in selected rendered contexts."
+        },
+        {
+          "requiredEvidence": "desktop/mobile visual review",
+          "status": "satisfied",
+          "evidenceIds": [
+            "visual-review",
+            "history-review",
+            "wording-follow-up"
+          ],
+          "reason": "Retained hashes and named agent observations cover selected desktop/mobile/narrow views and post-copy comparison captures; no later production UI change."
+        },
+        {
+          "requiredEvidence": "loading/error/recovery and realistic history coverage",
+          "status": "satisfied",
+          "evidenceIds": [
+            "browser-baseline",
+            "history-review",
+            "current-browser-ci"
+          ],
+          "reason": "Current suites cover1000 messages/200 tasks, failed-load retry, invitation response loss, revoked access, provider-receipt retry, durable collaboration and retained drafts."
+        }
+      ],
+      "evidenceIds": [
+        "final-ci"
+      ]
+    },
+    {
+      "id": "R5",
+      "status": "passed",
+      "scope": "Supported disposable upgrade/backup/restore/cancellation/interruption rehearsals with distinct source/image boundaries retained.",
+      "evidenceMapping": [
+        {
+          "requiredEvidence": "coordinated PostgreSQL and file-state backup",
+          "status": "satisfied",
+          "evidenceIds": [
+            "full-temporal-cycle",
+            "full-temporal-cycle-audit",
+            "fresh-storage-removal"
+          ],
+          "reason": "Current complete inventory rejects active writers/interrupted refresh; reviewed stop, stopped refresh and second PostgreSQL/file archive verify and stage before exact Temporal reopen."
+        },
+        {
+          "requiredEvidence": "verified restore and failed-upgrade rehearsal",
+          "status": "satisfied",
+          "evidenceIds": [
+            "application-upgrade",
+            "upgrade-promotion",
+            "full-temporal-cycle",
+            "full-temporal-cycle-audit"
+          ],
+          "reason": "Interrupted initialization preserves the supported checkpoint and restores a distinct database; original-release successor activation and all core/optional services precede repeat backup."
+        },
+        {
+          "requiredEvidence": "uncertain effect recovery preserves original authority",
+          "status": "satisfied",
+          "evidenceIds": [
+            "delivery-effects",
+            "worker-interruption",
+            "worker-authority",
+            "full-temporal-cycle",
+            "temporal-compatibility-ci"
+          ],
+          "reason": "Lost effect settlement observes original Git/staging changes; twelve process interruption/revocation/deadline cases preserve attempts/holds. Container/Temporal response-loss recovery forbids blind replay and retains namespace/history/generation."
+        },
+        {
+          "requiredEvidence": "export/deletion/retention coverage",
+          "status": "satisfied",
+          "evidenceIds": [
+            "current-browser-ci",
+            "disposal",
+            "fresh-storage-removal"
+          ],
+          "reason": "Both current PG desktop/mobile readable-export cases pass. Supported removal retains verified archive, approval/accounting, delivered output and permanent fences; replaced/unclassified/unresolved state refuses."
+        }
+      ],
+      "conditionsNowSatisfied": [
+        "Current full cycle:11 phases and exact source checks passed.",
+        "Independent source/image-receipt/runtime/cleanup audit passed.",
+        "Exact7522 actual compatibility CI step and recovery job passed."
+      ],
+      "separateGates": "Live remote-provider cancellation/billing remains R2; independent human operator completion remains R7.",
+      "evidenceIds": [
+        "final-ci"
+      ]
+    },
+    {
+      "id": "R6",
+      "status": "unverified",
+      "reason": "No completion decision for this criterion is made by this review; it requires its own evidence conclusion."
+    },
+    {
+      "id": "R7",
+      "status": "unverified",
+      "reason": "No completion decision for this criterion is made by this review; it requires its own evidence conclusion."
+    }
+  ],
+  "taskRecommendations": [
+    {
+      "id": "M5.3",
+      "recommendation": "completed",
+      "scope": "Supported schema4 upgrade/failed-upgrade rehearsal; independent human acceptance remains M7.3."
+    },
+    {
+      "id": "M5.11",
+      "recommendation": "completed",
+      "scope": "Reviewed operator path, full cycle/cleanup audit and actual CI compatibility verified."
+    },
+    {
+      "id": "M7.1",
+      "recommendation": "completed-after-final-record-reconciliation",
+      "scope": "Packaging/runbook implementation; attach final CI/image receipts and reconcile runbook evidence. No human acceptance inferred."
+    },
+    {
+      "id": "M2.4",
+      "recommendation": "awaiting_external_input",
+      "scope": "Real OIDC tenant,trusted TLS/DNS and authorized deployment verification."
+    },
+    {
+      "id": "M4.4",
+      "recommendation": "awaiting_external_input",
+      "scope": "Representative stakeholder outcome/delivery decisions; internal-member exact review implemented,guest sharing not required."
+    },
+    {
+      "id": "M7.2",
+      "recommendation": "awaiting_external_input-after-final-failure-record-reconciliation",
+      "scope": "Representative live-provider engagement remains; failure rehearsals retain distinct evidence scopes."
+    },
+    {
+      "id": "M7.3",
+      "recommendation": "awaiting_external_input",
+      "scope": "Independent human operator and stakeholder acceptance."
+    }
+  ],
+  "limitations": [
+    "Agent review, not independent human acceptance; grants no installation, spending, delivery or release authorization.",
+    "Other criteria remain unverified in this record; passing R4/R5 does not declare release completion.",
+    "Current CI browser evidence is the complete numbered case log plus exact checkout/build. Successful raw Playwright JSON was not uploaded; no new CI screenshot inspection claimed.",
+    "Baseline61, comparison follow-up2 and current core CI61 are separate runs, not124 distinct journeys. Current CI separately records two HTTPSproxy cases.",
+    "Synthetic identities/providers; scoped axe and selected visual review do not establish full assistive-technology certification or real issuer deployment.",
+    "Foreign-process visibility is injected in recovery fixtures; production requires complete Linux /proc visibility and original authority. Optional provider queues are idle; no live provider run occurs in the installed rehearsal.",
+    "No native retained session/worktree or hard-loss recovery, second full generation activation, named-volume migration, remote/secure erasure or per-engagement hard-deletion certification.",
+    "Decommission is logical removal of operational copies with retained archives/provenance/tombstones; no automatic archive expiry or remote-provider deletion."
+  ],
+  "ciResult": {
+    "conclusion": "success",
+    "completedAt": "2026-10-08T01:33:11Z",
+    "runJsonSha256": "910722419b6640a22dba59c1c9823e079b8b836128fa8415550b05e7c7a3e41a",
+    "jobsJsonSha256": "96037d1a7edb2e5f0a000497913c4db359a263f75ec3a509dcd6ed2f14824da0",
+    "jobs": [
+      {
+        "name": "browser",
+        "id": 113101184388,
+        "conclusion": "success",
+        "completedAt": "2026-10-08T01:29:10Z",
+        "url": "https://github.com/smithdak/coform/actions/runs/37712382066/job/113101184388",
+        "logSha256": "b1d5c9505cc70fec9cadb0e6ed2c5635117f57fac4e9ee9d52e6a9bb6877b51a"
+      },
+      {
+        "name": "packaging",
+        "id": 113101184523,
+        "conclusion": "success",
+        "completedAt": "2026-10-08T01:23:54Z",
+        "url": "https://github.com/smithdak/coform/actions/runs/37712382066/job/113101184523",
+        "logSha256": "e94c1607095702fb47e0258691ce7a93a2cf5638a36870aa3cb7376339d8806e"
+      },
+      {
+        "name": "integration",
+        "id": 113101184543,
+        "conclusion": "success",
+        "completedAt": "2026-10-08T01:33:09Z",
+        "url": "https://github.com/smithdak/coform/actions/runs/37712382066/job/113101184543",
+        "logSha256": "462bc373e43594329889ec886164546c10b56c2d2b2bf190b7f71a357c14d10c"
+      },
+      {
+        "name": "recovery",
+        "id": 113101184570,
+        "conclusion": "success",
+        "completedAt": "2026-10-08T01:26:36Z",
+        "url": "https://github.com/smithdak/coform/actions/runs/37712382066/job/113101184570",
+        "logSha256": "d27703ce0e80cbb04f29574c113c9d3052155df938a75e7d61a05604aa7efd4f"
+      },
+      {
+        "name": "check",
+        "id": 113101184657,
+        "conclusion": "success",
+        "completedAt": "2026-10-08T01:33:11Z",
+        "url": "https://github.com/smithdak/coform/actions/runs/37712382066/job/113101184657",
+        "logSha256": "720c8098147ff6fd21074a3255f8c8f5cd6178111b822b0322e2e670ef5b17b2"
+      }
+    ]
+  }
+}

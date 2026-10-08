@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "status": "passed",
+  "checkedAt": "2026-10-08T01:29:20.569745+00:00",
+  "report": {
+    "path": "/tmp/coform-final-core-8cv03g7s/checkout/artifacts/installed-temporal-cycle-verification.json",
+    "sha256": "91492efd814e4ed5d48649d3914ed183488404fdebd66e9fab701f72ae673145"
+  },
+  "expectedCommit": "b8ac29e7113b498e299da8afe54880ec966e1797",
+  "testCounts": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "tapDurationMs": 1550962.558648,
+  "wrapperDurationSeconds": 1551.058,
+  "measuredSourceFiles": 574,
+  "selectedCommittedFileSetMatches": true,
+  "recordedCurrentAndCommittedSourceHashesMatch": true,
+  "baselineDifferences": 0,
+  "recordedPhaseSequence": [
+    "source-services-observed",
+    "original-release-restore-certified",
+    "replacement-generation-active",
+    "all-core-restarts-and-realtime-reconnect-verified",
+    "all-successor-services-ready",
+    "complete-successor-inventory",
+    "successor-inventory-rehearsed",
+    "all-writers-stopped",
+    "stopped-inventory-refreshed",
+    "second-archive-verified",
+    "temporal-reopened-after-second-archive"
+  ],
+  "imageReceiptsMatchRetainedReleasePackages": true,
+  "hostRuntimeHashAndVersionMatch": true,
+  "cleanup": {
+    "exactObservedContainerIdsAbsent": [
+      "64feaa704f902183ecb57d9f930b6e58f8508e0ebd78d6960b547bb16d8899d0",
+      "1fe1463ae250b40d2d35eb5eadd1db33272edbf7c2feb99fe7f42247620b12dc",
+      "dafbbafad2a7c620262b3f2b39aaf73c76e9c3d12eba5189aa569c7e3b6440ea",
+      "3992fda746b4015f73aee1465c2507b7892fc5c71d7e3cb389bb17a261ec3b70",
+      "7886a0f94a534d920f53afcf6caff132ad9ed7f942a5a19d7ac6b264a35d9cab",
+      "1d0087a17f09e40f714bb73303b6787f27b158199b901f64e877cdf45ee64b2e",
+      "f580d9abe14f7212d3a84632196a074b2bafee5470f3571536dac38452fdf104",
+      "f16105bc0c798ad0284834b1ef40d98aee37727d64e144b2349cd3b1364a6df2",
+      "9937a76ce4aa0e29745db3443dbbb037d13952f092cd5a708c8a4e2e9145a6ef",
+      "16e33f1b2195429ea7475c37e99f7fa1c8bb6f8c967c213dcbd7378045d09ef3",
+      "439c4ad86ac8368484da506895f19992adc18637dc02271fa44136cb61a68d3f",
+      "a2a09a48de249b83a9706d581b88e00ff1f9bd0284ba3364b3808eff0bb42571"
+    ],
+    "exactObservedContainerNamesAbsent": [
+      "coform_successor_885df005db06-postgres",
+      "coform_successor_885df005db06-runner",
+      "coform_successor_885df005db06-realtime",
+      "coform_successor_885df005db06-api",
+      "coform_successor_885df005db06-workflow-worker",
+      "coform_successor_885df005db06-temporal",
+      "coform-upgrade-e018762a-23b9-4c64-9ab8-f43eb3558abc",
+      "coform-recovery-4dbe5710-ec79-403a-801a-ae1972e31ba6",
+      "coform-recovered-api-b4e96040-3f5f-463b-8b7b-e124b13295a0",
+      "coform-recovered-runner-4cc94b6b-af8c-435b-8f11-228342f4150e",
+      "coform-recovered-realtime-cfbc036b-a94c-4313-b511-0f5853d1e096",
+      "coform-recovered-workflow-e999783b-d4f2-4809-b103-848979da8607"
+    ],
+    "sourceComposeProjectEmpty": "coform_successor_885df005db06",
+    "fixtureDirectoryAbsent": "/tmp/coform-recovery-b3Piu3",
+    "observedBindMountPathsAbsent": [
+      "/tmp/coform-recovery-b3Piu3/api-volume",
+      "/tmp/coform-recovery-b3Piu3/control",
+      "/tmp/coform-recovery-b3Piu3/original-web",
+      "/tmp/coform-recovery-b3Piu3/postgres-volume",
+      "/tmp/coform-recovery-b3Piu3/replacement/roots/root-1/artifacts",
+      "/tmp/coform-recovery-b3Piu3/replacement/roots/root-12/runner",
+      "/tmp/coform-recovery-b3Piu3/replacement/roots/root-13",
+      "/tmp/coform-recovery-b3Piu3/runner-volume",
+      "/tmp/coform-recovery-b3Piu3/state/temporal"
+    ]
+  },
+  "subsequentTooling": {
+    "commits": [
+      "8becf65",
+      "7522e31"
+    ],
+    "scope": "Safe policy diagnostics and additive stock Docker28 host-policy representations were added after this exact b8 rehearsal; this audit does not claim those later bytes executed in the full fixture. Their focused and CI verification is recorded separately."
+  },
+  "limits": [
+    "Read-only audit; no image build/verification, event queries, service start/stop, or cleanup mutations.",
+    "Checks package correspondence to retained previously verified receipts; does not rerun independent image byte verification.",
+    "Retains the rehearsal limitations: fixture-only foreign-process inspection, synthetic issuer/domain/accounting, idle workers and no live provider invocation; independent installed operator acceptance remains pending."
+  ]
+}
