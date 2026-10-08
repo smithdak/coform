@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "kind": "installed-subscription-execution-verification",
+  "status": "passed",
+  "scope": "actual installed document and participation execution; synthetic identity and Responses; no full recovery or live acceptance claim",
+  "command": "rtk proxy env COFORM_TEST_SUBSCRIPTION_INSTALLATION=1 COFORM_SUBSCRIPTION_INSTALLATION_PACKAGE=/tmp/coform-subscription-checkpoint-7f31f89.HlIoL8/release COFORM_SUBSCRIPTION_INSTALLATION_REPORT=/tmp/coform-subscription-installation-final.json node --import tsx --test scripts/verification/subscription-installation.test.ts",
+  "test": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "testDurationMs": 164150.216721,
+    "tapTotalDurationMs": 165078.688618
+  },
+  "rawEvidence": [
+    {
+      "path": "/tmp/coform-subscription-installation-final.json",
+      "sha256": "bc10625b9784940e7351daefff3f37e215327107c7d243031cb13a5f3bc6f78e"
+    },
+    {
+      "path": "/tmp/coform-subscription-installation-final.tap",
+      "sha256": "893177d0451ae8048e120b9dda2f9f2a9fcb4b5ab3279778b37d2bc1cfd70ed5"
+    }
+  ],
+  "sourceBoundary": {
+    "committedHostTooling": "b8ee7b666005beb90b1bc06cb4695cd16e456b96",
+    "committedImageRuntime": "7f31f89a88652be332c6f0371fea28de32b58c3d",
+    "selectedBeforeAfterFingerprint": "5f294cbf26f9a8a07e0f9d2458755e5bf3a4bdf447c98f80aaaad5e3b3d2385d",
+    "selectedSourcesUnchanged": true,
+    "fingerprintImplementation": "scripts/verification/subscription-installation.ts#subscriptionInstallationSourceFingerprint",
+    "fixtureFilesWereUncommittedAtRun": true,
+    "fixtureFileHashes": {
+      "observation": "post-verification snapshot of the five unchanged fixture files; aggregate selected fingerprint was checked before and after the run",
+      "files": [
+        {
+          "path": "scripts/verification/subscription-installation-preload.test.ts",
+          "sha256": "5c456bb9fd675ddddffb2009bc66f6906daba5fdc1a9f3f2700333151858fa84"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-preload.ts",
+          "sha256": "a082eddd7daf3dec8e449c79f084c398fc97fddee561b83e2371a503f459c951"
+        },
+        {
+          "path": "scripts/verification/subscription-installation-workflow.ts",
+          "sha256": "8d3b67eaca44503c1a73df125432c8a628a3531d57e2b13ea7c9ab4032920680"
+        },
+        {
+          "path": "scripts/verification/subscription-installation.test.ts",
+          "sha256": "3b6ee0c664cdc2f93b1057164cf7f2fe0589b961713c2ce3379dea1df0c9b64e"
+        },
+        {
+          "path": "scripts/verification/subscription-installation.ts",
+          "sha256": "986bd09bcf50ba0f257a366bcb4bd1254b409003e2b87a7ad101fc27298b2902"
+        }
+      ]
+    },
+    "notAnExactEntireCheckoutAtHead": true,
+    "postVerificationChange": "Default raw report destination changed to subscription-installation-report.json after this run so repeated rehearsals cannot overwrite this curated evidence; execution and cleanup code unchanged."
+  },
+  "additionalVerification": {
+    "strictReleaseTypes": "pnpm exec tsc --project scripts/tsconfig.release.json passed before installed run",
+    "transportGuard": {
+      "command": "node --import tsx --test scripts/verification/subscription-installation-preload.test.ts",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "actual child process; fixed synthetic provider and internal API allowlist; all other fetch refused; no network calls"
+    }
+  },
+  "cleanupObservation": {
+    "version": 1,
+    "checkedAt": "2026-10-08T18:40:48.090647+00:00",
+    "observer": "separate read-only same-agent observation after test completion; not independent human acceptance",
+    "inputReportSha256": "bc10625b9784940e7351daefff3f37e215327107c7d243031cb13a5f3bc6f78e",
+    "exactRecordedContainerIdsAbsent": 8,
+    "recordedNamesAbsent": true,
+    "projectEmpty": true,
+    "recordedVolumeAbsent": true,
+    "exactNetworkIdAndNameAbsent": true,
+    "baseAndPrivateStoresAbsent": true
+  },
+  "result": {
+    "version": 1,
+    "passed": true,
+    "startedAt": "2026-10-08T18:36:43.289Z",
+    "sourceFingerprint": "5f294cbf26f9a8a07e0f9d2458755e5bf3a4bdf447c98f80aaaad5e3b3d2385d",
+    "sourcesUnchanged": true,
+    "toolingRevision": "b8ee7b666005beb90b1bc06cb4695cd16e456b96",
+    "imageRevision": "7f31f89a88652be332c6f0371fea28de32b58c3d",
+    "runtimeSourceCorrespondence": {
+      "files": 222,
+      "authority": "byte-equal-complete-core-runtime-manifest",
+      "imageSourceDigest": "4586ddcd1842d5693e94afe09cdf169527d2c1500458aac4d859ec30869855d8"
+    },
+    "imageId": "sha256:7eb164f75f0ea407518b7eba74198f319c0cfab7da9f695ece571d2512ade6d1",
+    "imageReceiptFileSha256": "970e4970bf8470f0e391db41ff0bc283bdd1e59ea497608661b0fab9075c4d83",
+    "imageReceiptDigest": "6f9e14478d68eb9182139a1a6f516eaeb397a5bf5aff84436cb0e967f49242e5",
+    "observation": "actual-docker-original-compose-private-bind-stores-with-explicit-injected-Responses-adapter",
+    "initialInventoryDigest": "d34d104c6f9a27ab3812b878530d00f73a1dbf9a6e9b9d55e87ea5fcb34a843f",
+    "provider": {
+      "identity": "signed-synthetic-subscription",
+      "transport": "explicit-runner-only-preload",
+      "adapterSha256": "a082eddd7daf3dec8e449c79f084c398fc97fddee561b83e2371a503f459c951",
+      "calls": 3,
+      "realProviderCalls": 0,
+      "auth": {
+        "syntheticExchanges": 1,
+        "syntheticRefreshes": 0,
+        "realAccountCalls": 0
+      }
+    },
+    "workflow": {
+      "sharedReplyId": "reply-42b106c2abfc84fd465060e20bd3a1cd064bb47fe5bbf39ca80dc4bcdd3cc0f3",
+      "workItemId": "ccefc59c-e5f0-4d6f-8abd-4912f2ff7eeb",
+      "runId": "01e4b4fc-dbc9-4a7a-b5f4-e6c3536627dd",
+      "artifactId": "1b3d6a6b-e172-4d19-b7b7-def404219a23",
+      "artifactDigest": "2ae0e57e2c85101500b6d98fb03d116558e5c0989a35f426e323d0acfa9e8c43",
+      "evidenceId": "6c0baf1d-7e6a-4463-a693-a65106fe7b9b",
+      "syntheticHumanAcceptance": true,
+      "revokedWorkId": "82e353d2-140c-46f8-8252-42638097d18d",
+      "disabledConsentRevision": 2,
+      "revokedResultPublished": false,
+      "originalDeadlineAt": "2026-10-08T18:38:54.582Z",
+      "heldUntilFixedDeadline": true,
+      "finalUsageUnmeasured": true
+    },
+    "inventory": {
+      "fixtureAdapterRefused": true,
+      "cleanRunnerRecreated": true,
+      "cleanConfigurationDigest": "f539237a6f78b88bf882d902ae1385e2b2ab96bc82c3195e344818afec1cc618",
+      "currentManifestFileSha256": "880d74c8e24c335804952a8e26effbb2c4a9197afec310109c0c52afe5069633"
+    },
+    "ownedResources": {
+      "base": "/tmp/coform-subscription-installation-5jEJhZ",
+      "containers": [
+        {
+          "id": "2151b7b354a53cccc31ffe0e9b35e313a77355b5e015a8adc50adcc7a65bcab0",
+          "name": "coform_subscription_89dd19df48ca401db7d5d7e8df738d51-api-1"
+        },
+        {
+          "id": "c64f5f5edce28f6de789074b52ae55eb7bd0592da7c0763cd32c4e07651ab9ea",
+          "name": "coform_subscription_89dd19df48ca401db7d5d7e8df738d51-runner-1"
+        },
+        {
+          "id": "28bfaeba9ed4560aeddcb8d805705ca76e568a3a341843163188287a4c4a2a41",
+          "name": "coform_subscription_89dd19df48ca401db7d5d7e8df738d51-realtime-1"
+        },
+        {
+          "id": "0f6736b2df10e9250263dccaa8bd1b429300330fb6f863831dc76f8b7b5d629f",
+          "name": "coform_subscription_89dd19df48ca401db7d5d7e8df738d51-workflow-worker-1"
+        },
+        {
+          "id": "98bfb3cb8777a9adc2ec613e1a1230ed42dd14acafca8a1ebfbbfd3d22ac1b3c",
+          "name": "coform_subscription_89dd19df48ca401db7d5d7e8df738d51-postgres-1"
+        },
+        {
+          "id": "62211d6f0be5deb05f09fd8f87ccbe2574a019febc8fcd24e332e1c01848f0d8",
+          "name": "coform_subscription_89dd19df48ca401db7d5d7e8df738d51-temporal-1"
+        },
+        {
+          "id": "9547139f9521247373618edd1f0e27a969f840050c9f2a4ed5e447e356f58c20",
+          "name": "coform_subscription_89dd19df48ca401db7d5d7e8df738d51-runner-1"
+        },
+        {
+          "id": "c7104d92f03bb96e8b00bbded9c9197216de9e806d1cad1b9cf34d2daf01d534",
+          "name": "coform_subscription_89dd19df48ca401db7d5d7e8df738d51-runner-1"
+        }
+      ],
+      "volumes": [
+        {
+          "name": "coform_subscription_89dd19df48ca401db7d5d7e8df738d51_postgres-data",
+          "digest": "bc28404f4abdc94fb773fbef3a8da592b4bc7022432dc8ba761de8e5ba45ccd8"
+        }
+      ],
+      "network": {
+        "id": "00e7c0bb56ee01d03247b05b05d335383817ccc218a0e587d8b04d628ac62842",
+        "name": "coform_subscription_89dd19df48ca401db7d5d7e8df738d51_default"
+      },
+      "privateStores": [
+        "/tmp/coform-subscription-installation-5jEJhZ/stores/api",
+        "/tmp/coform-subscription-installation-5jEJhZ/stores/runner",
+        "/tmp/coform-subscription-installation-5jEJhZ/stores/temporal"
+      ]
+    },
+    "actualIdentityAccountCalls": 0,
+    "syntheticIdentityRequests": 3,
+    "installedResourcesTouched": false,
+    "operator": {
+      "uid": 1000,
+      "gid": 1000
+    },
+    "limitations": [
+      "The runner alone loads a declared read-only fixture preload. Application runtime bytes match the verified image, but Responses/catalog transport is injected; no live account or provider capability certification.",
+      "The ordinary bridge is not OS egress isolation. The preload refuses fetches outside the fixed synthetic provider URLs and the exact internal API; all credential bytes are synthetic.",
+      "Signed synthetic OIDC bootstrap runs in-process against actual disposable installed PostgreSQL; container issuer/TLS handshake and independent human acceptance remain unverified.",
+      "Review and acceptance commands are synthetic human-role protocol actions, never real stakeholder acceptance.",
+      "This slice exercises installed document/participation execution only. Complete coordinated subscription recovery is a separate follow-on."
+    ],
+    "durationMs": 164145,
+    "cleanup": {
+      "completed": true,
+      "fixtureContainersAndVolumesRemoved": true,
+      "privateFilesRemoved": true,
+      "sharedInstallationTouched": false
+    }
+  }
+}

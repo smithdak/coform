@@ -213,7 +213,8 @@
           "progress": "Protected SIWC authorization, exact owner/registration generations, rotating-refresh serialization, same-app transfer and uncertain-request non-replay implemented; 20 synthetic OAuth tests pass, including two real local processes. Live owner sign-in remains unverified.",
           "evidence": [
             "artifacts/subscription-local-verification.json"
-          ]
+          ],
+          "implementationCommit": "6c52748e68c7a790bd4c9f1be00e12f526c30ef8"
         },
         {
           "id": "M1.10",
@@ -224,7 +225,8 @@
           "progress": "All four shared runtime interfaces use completed subscription Responses with bounded context, deadline and tools; 24 transport cases and 39 supervisor cases pass, including six subscription cases through real broker/Git. No live model calls.",
           "evidence": [
             "artifacts/subscription-local-verification.json"
-          ]
+          ],
+          "implementationCommit": "6c52748e68c7a790bd4c9f1be00e12f526c30ef8"
         },
         {
           "id": "M1.11",
@@ -236,7 +238,8 @@
           "evidence": [
             "artifacts/subscription-local-verification.json",
             "artifacts/subscription-api-verification.json"
-          ]
+          ],
+          "implementationCommit": "6c52748e68c7a790bd4c9f1be00e12f526c30ef8"
         },
         {
           "id": "M1.12",
@@ -248,7 +251,8 @@
           "evidence": [
             "artifacts/subscription-local-verification.json",
             "artifacts/subscription-browser-verification.json"
-          ]
+          ],
+          "implementationCommit": "6c52748e68c7a790bd4c9f1be00e12f526c30ef8"
         },
         {
           "id": "M1.13",
@@ -259,6 +263,30 @@
           "progress": "Separate subscription preparation, protocol, bounded account probe and reviewed publication are implemented. Seven fresh signed-OIDC PostgreSQL setup cases and 226 package-owned protocol cases pass. Exact current account/model/scope/source binding, durable request intents, uncertain-result non-replay and synthetic-publication refusal are verified. The launcher uses the selected installation lifecycle and exact engineering purpose/model binding.",
           "evidence": [
             "artifacts/subscription-engineering-setup-verification.json"
+          ],
+          "implementationCommit": "7f31f89a88652be332c6f0371fea28de32b58c3d"
+        },
+        {
+          "id": "M1.14",
+          "title": "Fresh-team subscription engineering through the actual HTTP API, broker and Git",
+          "status": "completed",
+          "owner": "real_engineering",
+          "implementationCommit": "e110f6e",
+          "progress": "One signed-OIDC PostgreSQL rehearsal passes in 28.371s with 191 unchanged selected source hashes. It produces one real Git candidate from synthetic Responses, preserves the protected builder and original branch, refuses revoked in-flight effects, retains unknown usage and the original deadline, and refuses new-worker replay after renewed consent. Eight existing delivery setup regressions pass.",
+          "evidence": [
+            "artifacts/subscription-engineering-engagement-verification.json"
+          ],
+          "limits": "Injected account/model transport and capability evidence. No live provider, independent application build, installed delivery or human outcome acceptance is claimed."
+        },
+        {
+          "id": "M1.15",
+          "title": "Installed subscription participation and document execution with clean production inventory",
+          "status": "completed",
+          "owner": "onboarding_verification",
+          "progress": "One actual installed PostgreSQL/Temporal/API/runner rehearsal passes in 164.150s on the exact 7f31f89 image, with all 222 core runtime sources matching and selected sources unchanged. Shared replies, immutable document candidates, premature acceptance refusal, synthetic human-role review, revoked-response refusal, fixed deadlines and retained unknown usage pass. The fixture transport is refused by inventory; removing it restores valid production inventory. Separate exact-resource cleanup observation passes.",
+          "limits": "Synthetic OIDC, subscription credentials, Responses and human-role review. No live account or complete subscription restore claim.",
+          "evidence": [
+            "artifacts/subscription-installation-verification.json"
           ]
         }
       ]
@@ -578,11 +606,17 @@
           "title": "Subscription installation inventory, credential-safe backup and fresh-sign-in recovery",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "progress": "Registration-only recovery metadata, exclusive retirement/redaction and fresh disconnected-host restoration are implemented; 28 auth cases pass after the final lock-order correction. Three actual PostgreSQL activation cases preserve current global admission/consent history and append disabled consent without resetting usage. Five actual network-isolated probes in the exact 6c52748 image prove old credentials cannot be reused after retirement. Archive/inventory/compiler integration and complete installed rehearsal remain in progress. The final real SIGKILL regression preserves staged bytes on a wrong operation, then resumes the original retirement; eight registrations retire in324ms. Seven CLI cases cover exact private quarantine of unknown partial files; the separate registration-only inventory helper passes4/4.",
+          "progress": "Registration-only recovery metadata, exclusive retirement/redaction and fresh disconnected-host restoration are implemented; 28 auth cases pass after the final lock-order correction. Three actual PostgreSQL activation cases preserve current global admission/consent history and append disabled consent without resetting usage. Five actual network-isolated probes in the exact 6c52748 image prove old credentials cannot be reused after retirement. Archive/inventory/compiler integration and complete installed rehearsal remain in progress. The final real SIGKILL regression preserves staged bytes on a wrong operation, then resumes the original retirement; eight registrations retire in324ms. Seven CLI cases cover exact private quarantine of unknown partial files; the separate registration-only inventory helper passes4/4. Capture-only inventory/archive support is committed at b8ee7b6: registration metadata is captured, credential roots remain excluded, current authority and quiescence are checked, and unsupported activation/upgrade/disposal refuse explicitly. Final five focused cases pass after42 preceding capture/compiler/inventory regressions.",
           "limits": "Source-available recovery only. Previous-image proof uses the recorded pre-lock-cleanup host helper; the later correction has focused auth verification. No copied rotating tokens, remote revocation or complete installed subscription restore is claimed. Fresh owner sign-in, exact observed configuration and fresh consent remain required.",
           "evidence": [
             "artifacts/subscription-recovery-primitives-verification.json",
             "artifacts/subscription-atomic-recovery-verification.json"
+          ],
+          "remaining": [
+            "Reviewed source-available retirement prelude and fresh owner sign-in with exact observed successor declaration",
+            "Runner activation and disabled consent carry-forward without predicting future connection authority",
+            "Engineering recovery with new reviewed account conformance and immutable old delivery receipts",
+            "Complete installed subscription backup/restore/interruption/reopening rehearsal and independent acceptance"
           ]
         }
       ]
