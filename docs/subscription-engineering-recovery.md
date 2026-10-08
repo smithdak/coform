@@ -22,11 +22,26 @@ revision must advance the captured authority. Preparation may narrow the agent o
 scope selection, but cannot broaden the original engineering binding. A catalog
 read is not an inference probe or evidence of remaining plan allowance.
 
-Use the reviewed host source checkout and frozen dependencies. Keep its source
-unchanged throughout protocol verification and publication. Run as the owner of
-the private recovery, credential and configuration files. A separate mode-0600
-password file supplies the stopped source database credential; the password is
-read into memory and is never included in the certificate or command output.
+Use a separate reviewed operator tooling checkout with frozen dependencies,
+outside the source application/build, captured roots, staged replacement,
+credential stores and lifecycle control. Keep its source unchanged throughout
+preparation, protocol verification, probing and publication: the commands hash
+their working tree and run the fixed suites from it. Keep the original
+`sourceApplicationDirectory` and `sourceWebDistDirectory` in the accepted recovery
+plan; the tooling copy does not replace their authority. Do not install tooling
+dependencies into an immutable release package.
+
+Change the original operator shell to that tooling checkout before running the
+commands below. A shell or `pnpm` parent left inside the stopped source or target
+trees causes the process preflight to refuse; a subshell does not relocate its
+parent. Run as the owner of the private recovery, credential and configuration
+files with the [required Linux process visibility](recovery-activation.md#operator-activation-command).
+A separate mode-0600 password file supplies the stopped source database credential;
+the password is read into memory and never included in the certificate or output.
+
+```sh
+cd /absolute/reviewed-operator-tooling
+```
 
 ## Prepare exact recovered authority
 

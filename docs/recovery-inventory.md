@@ -208,10 +208,13 @@ metadata before and after the database dump. The Linux process preflight also
 checks the excluded credential directory for live writers. Generation and capture
 never retire the source or change its registrations.
 
-This slice supports metadata-only capture, checksum verification and quarantine
-staging. **Subscription activation, application upgrade and decommission remain
-refused** until their reviewed credential-retirement and fresh-sign-in protocols
-are integrated. Staging an archive does not restore a usable subscription. Never
-copy old rotating token files into a replacement or attempt an automatic refresh.
-The existing non-subscription installed recovery evidence does not certify this
-extension; retain that limitation in the release acceptance record.
+This inventory supports metadata-only capture, checksum verification and
+quarantine staging. Continue with the separate
+[fresh-owner recovery procedure](subscription-recovery.md) for reviewed source
+credential retirement, a tokenless target and fresh sign-in before activation.
+Its installed runner-only rehearsal includes a second clean archive; account and
+Responses transport are synthetic, and human acceptance is still pending.
+Engineering recovery and subscription upgrade need their own installed evidence;
+upgrade excludes optional host supervisors, and subscription decommission remains
+refused. Staging an archive never restores a usable subscription. Do not copy old
+rotating token files into a replacement or attempt an automatic refresh.

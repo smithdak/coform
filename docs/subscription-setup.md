@@ -60,7 +60,7 @@ Use a freshly reviewed Coform release image containing this integration, preserv
 ```sh
 docker compose EXISTING_REVIEWED_COMPOSE_ARGUMENTS \
   -f /absolute/private/coform-subscription/setup/runner-selection/compose.subscription.json \
-  --profile app up -d --no-build --pull never runner
+  --profile app up -d --no-deps --no-build --pull never runner
 ```
 
 Do not use this example to build over an installed image or silently restart queued work. Review pending attempts and deployment authority first. After the runner can observe the connection, register the owner receipt and give explicit, expiring consent for each scope/agent/purpose/model with local time, attempt, and concurrency limits. Work retains its exact captured consent and connection revision. Reconnecting or disconnecting changes that authority; it does not revive old attempts.
@@ -78,7 +78,7 @@ pnpm subscription:setup prepare-worker \
   --output /absolute/private/coform-subscription/setup/engineering-selection
 ```
 
-Follow [subscription engineering registration](subscription-engineering.md) before installing the subscription overlay: its initial inventory must observe the original supported installation. After that registration and its conformance checks pass, the dedicated host launcher can run:
+Follow [subscription engineering registration](subscription-engineering.md) before installing its API/worker configuration. That helper requires a current original-Compose inventory and no existing engineering registration. An already configured subscription runner can be inventoried with registration-only metadata; do not remove its settings to prepare engineering. Keep the inspected configuration unchanged throughout preparation, probing and publication. After registration and its conformance checks pass, the dedicated host launcher can run:
 
 ```sh
 node --import tsx scripts/subscription-setup/start-engineering.ts \
@@ -146,6 +146,8 @@ pnpm subscription:setup quarantine-write \
 
 The command checks the original store, file inode, size, and hash under its authority and registration locks. It preserves the bytes with `0600` permissions, never promotes them to a registration, refuses replaced files and existing destinations, and allows an exact retry after a lost move response. Keep quarantine private and excluded from all archives. Then retry the same reviewed retirement operation. `--quiesced` is an operator attestation; these locks do not stop arbitrary old binaries or copied credentials, so installed writers still need the installation's independent stopped-process and generation fence.
 
-The [effective recovery inventory](recovery-inventory.md#subscription-registration-capture) can capture current registration metadata while excluding all rotating credential files. Capture, checksum verification and quarantine staging do not authorize restored execution. The [fresh-owner recovery procedure](subscription-recovery.md) adds reviewed registration retirement and post-login runner activation; its installed end-to-end verification is still pending. **Subscription application upgrade and decommission remain refused.** Earlier installed recovery evidence does not certify this extension. Never restore old access/refresh tokens and try them automatically: a backup may predate token rotation or revocation. Replacement registration primitives create a fresh disconnected host and newer authority; after actual owner sign-in, a separate review pins the exact observed connection and model selection before workers can start, followed by new consent. Keep the current verification and engineering limitations in the operator release acceptance record.
+The [effective recovery inventory](recovery-inventory.md#subscription-registration-capture) captures current registration metadata while excluding all rotating credential files. Capture, checksum verification and quarantine staging do not authorize restored execution. The [fresh-owner recovery procedure](subscription-recovery.md) adds reviewed registration retirement and post-login runner activation. Its installed runner-only rehearsal passed with synthetic accounts and Responses, including fresh consent, new work and a second clean backup; it does not certify a real account or independent human acceptance.
+
+Installed engineering recovery and subscription upgrade require their separate evidence. The upgrade extension is limited to the original Compose runner profile without optional host supervisors; do not apply it to subscription engineering. Subscription decommission remains refused. Never restore old access/refresh tokens and try them automatically: a backup may predate token rotation or revocation. Recovery creates a fresh disconnected host and newer authority; after actual owner sign-in, a separate review pins the exact observed connection and model selection before workers can start, followed by new consent. Keep these limits in the operator release acceptance record.
 
 Protocol references: [Registration and sign-in](https://developers.openai.com/siwc/token-sharing-open-source/sign-in), [Accounts and sessions](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions), [Self-hosted VMs](https://developers.openai.com/siwc/token-sharing-open-source/self-hosted-vms), and [Models and inference](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference).

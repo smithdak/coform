@@ -14,7 +14,7 @@ below.
 | Installation | One Linux/amd64 host, local Docker Engine, stock PostgreSQL 18/schema 4, the pinned single-host Temporal profile and private installation authority; the fresh bind-store profile requires UID/GID 1000:1000 |
 | Human identity | One configured OIDC issuer, verified email, invitation-only membership, HTTPS outside loopback |
 | Source integration | GitHub, exact Markdown path/commit imports, current scoped source authorization |
-| Coding | One operator-configured OpenAI engineering runtime through the protected file broker; live account conformance and spending approval required |
+| Coding | One owner-authorized ChatGPT-plan connection through Coform's SIWC integration and protected file broker; live account conformance and explicit quota-use consent required |
 | Application | Dependency-free offline Node build of a static browser application; the representative issue tracker uses browser-local persistence |
 | Verification | Independent protected Chromium scenarios and exact output digests, plus attributed human evidence |
 | Delivery | Explicit human development integration and a separate private staging promotion |
@@ -37,8 +37,9 @@ Use a clean, separately authorized evaluation installation. Record:
   complete Linux process visibility before scheduling recovery; the production
   tools refuse unreadable `/proc` state. Keep secrets out of the report.
 - Identity issuer, GitHub repository identity and exact permitted source revision,
-  provider/runtime/model/conformance identity, evaluation allowance and actual
-  spending authorization.
+  provider/runtime/model/conformance identity, local execution allowance and
+  explicit authorization to consume the selected ChatGPT plan. Record observed
+  usage without inventing a monetary price or remaining plan quota.
 - Named operator and reviewer, their responsibilities, date, and the person who
   will make required delivery and stakeholder acceptance decisions. A development
   agent's fixture result does not substitute for independent operator acceptance.
@@ -111,13 +112,18 @@ operator's issuer, trusted certificate, DNS or network perimeter.
    accepted document. Definition acceptance does not accept an implementation.
    Keep the original source available to the owner, assigned agent and intended
    reviewers.
-2. Before agent-assisted discovery, complete [document-provider registration](document-provider.md)
-   for the generated engagement and selected agents while monetary allowances
-   remain zero and work is idle. Review and install its generated API/runner
-   configuration separately, regenerate the changed inventory, then explicitly
-   set the engagement allowance. Enable a channel's shared-participation policy
-   only if shared replies are intended; a human mention or assignment is a
-   chargeable request once enabled. Create discovery, strategy, architecture and
+2. Before agent-assisted discovery, complete [subscription setup](subscription-setup.md)
+   with the owner's actual ChatGPT sign-in and returned model catalog. Prepare
+   and review the runner declaration for the generated scope, selected agents and
+   document/suggestion/participation purposes. Install its exact credential bind
+   only on the runner, regenerate the current inventory, then import the
+   nonsecret owner receipt through Coform. Grant explicit, expiring consent for
+   each selected purpose/model and set local runtime, attempt and concurrency
+   limits. The engagement allowance applies independently; subscription execution
+   requires no API key, positive API monetary allowance or billing receipt.
+   Enable a channel's shared-participation policy only if replies are intended;
+   a human mention or assignment can then consume the authorized plan allowance.
+   Create discovery, strategy, architecture and
    delivery-plan work using the [discipline profiles](discipline-deliverables.md).
    Review exact citations,
    distinguish observations from assumptions/proposals, and have another eligible
@@ -125,12 +131,16 @@ operator's issuer, trusted certificate, DNS or network perimeter.
 3. Create at least two [interactive design alternatives](design-review.md),
    compare their behavior with another person, and accept the selected immutable
    version. Bind implementation work to that accepted design and conditions.
-4. Follow [first provider registration](provider-engineering.md): prepare the
-   disabled registration and protocol evidence first, then obtain the separate
-   account/model/conformance allowance decision before its live account probe.
-   Review the actual account result and independent billing receipt before
-   publishing and installing that exact registration. Fixture or injected SDK
-   results cannot supply the live account record. Its seven-day conformance
+4. Follow [first subscription engineering registration](subscription-engineering.md):
+   prepare a separate engineering-purpose declaration, disabled registration and
+   protocol evidence first. Obtain the separate account/model/conformance
+   quota-use decision before the bounded live account probe. Review its actual
+   response provenance and observed usage before publishing and installing that
+   exact registration; no API billing settlement is required. Keep the runner's
+   other declared purposes when installing the engineering API configuration.
+   Grant explicit engineering consent only after the configured runner can
+   observe the exact owner connection. Fixture or injected Responses cannot
+   supply the live account record. Its seven-day conformance
    lifetime is a separate limit; the account probe alone does not establish live
    cancellation, resumed sessions or useful application delivery. Review the
    [browser application profile](browser-application-profile.md) and its protected
@@ -156,15 +166,15 @@ operator's issuer, trusted certificate, DNS or network perimeter.
    internal human acceptance roles alone do not certify customer identity or
    business impact. Guest access currently supports scoped client conversations;
    a guest cannot accept an internal deliverable.
-9. Reconcile after each chargeable attempt, not only at the end of the engagement.
-   In **Settings → Agents & execution → Provider receipts**, review the original
-   authorized work and record its actual provider receipt using the
-   [receipt workflow](execution-limits.md). An unknown amount keeps its hold and
-   blocks another chargeable dispatch in the engagement; do not substitute zero
-   or infer money from token counts. Use [engagement reporting](engagement-reporting.md)
+9. Review each attempt's recorded outcome and token coverage. Subscription
+   monetary usage and remaining plan allowance stay unreported; never enter a
+   zero-dollar API receipt to clear them or infer money from token counts.
+   Interrupted work retains its original deadline and uncertain outcome; fresh
+   sign-in or consent cannot replay it. Use [engagement reporting](engagement-reporting.md)
    to record attempts, rework and explicit self-reported operator effort separately
-   from fixed charged runtime allowances. The registration probe's billing
-   settlement is a separate operator record from these ordinary work receipts.
+   from fixed charged runtime allowances. The [provider receipt workflow](execution-limits.md)
+   applies only to separately configured metered API attempts; it is not a
+   prerequisite or reconciliation mechanism for this subscription profile.
 
 The live provider account/run, representative human engagement and stakeholder
 acceptance remain open release gates. Existing automatic tests establish the
@@ -230,7 +240,14 @@ For the same-release recovery rehearsal, follow this order:
 2. Stage into a new private destination and prepare a distinct empty
    `coform_restore_*` database. Use current per-service environment snapshots,
    the exact same-release host checkout/web assets and the original external
-   lifecycle authority in the activation request. Review the complete immutable
+   lifecycle authority in the activation request. For subscription state, first
+   complete the [reviewed registration-only prelude](subscription-recovery.md):
+   permanently retire/redact the source credentials, restore a disconnected
+   registration, obtain fresh owner sign-in, and prepare the actual new reference.
+   Include that accepted prelude and fresh runner preparation in the activation
+   request. Engineering additionally needs its fresh conformance certificate
+   before plan compilation; its installed recovery evidence remains pending.
+   Review the complete immutable
    plan, including lost work and retained monetary uncertainty, before `apply`.
    Full activation owns the coordinated target cutover; do not run the standalone
    `authorize-targets` operation first as an extra preparatory step.
@@ -239,6 +256,9 @@ For the same-release recovery rehearsal, follow this order:
    for configured host engineering/delivery supervisors in this Compose profile;
    do not launch duplicate host API/runner/realtime/workflow processes. Check new
    OIDC sign-in and current access, and verify old sessions/service tokens fail.
+   Restored subscription consent is explicitly disabled. Register the fresh
+   observed account receipt and grant new consent for new work; retain historical
+   admissions and interrupted usage without replaying them.
 4. [Initialize the private Temporal operator journal](recovery-successor-inventory.md#initialize-the-temporal-operator-journal)
    while every configured optional supervisor is still observable. Then generate
    the distinct [successor inventory](recovery-successor-inventory.md) with all
@@ -288,7 +308,12 @@ member, verify its digest and contents, and repeat after a permission change.
 The complete download must reflect current permissions or fail. This JSON copy
 does not restore an installation or grant another person access to its contents.
 For a separately reviewed whole-installation removal, follow
-[retention and decommissioning](retention-and-decommission.md). Rehearse with
+[retention and decommissioning](retention-and-decommission.md) only within its
+supported profile. Its planner currently refuses subscription configurations:
+credential-safe decommission is remaining implementation, not a procedure to
+bypass by omitting the credential store or removing its inventory descriptor.
+Keep the installation stopped and its records retained until that extension is
+reviewed and rehearsed. For supported non-subscription removal, rehearse with
 disposable targets, confirm the retained archive and delivered outputs survive,
 and record interrupted retry results. No retained copy expires automatically.
 

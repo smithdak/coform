@@ -3,10 +3,13 @@
 This extension restores **registration metadata only**. Rotating access, refresh,
 ID-token, authorization and transfer files never enter the archive. Its current
 implementation supports a stopped, available original installation and a newly
-prepared runner declaration. Installed end-to-end verification is still pending;
-the earlier recovery reports do not certify this extension. Subscription
-engineering requires its separate fresh conformance certificate. Subscription
-application upgrade and decommission remain refused.
+prepared runner declaration. The installed runner-only rehearsal below passed
+with synthetic accounts and Responses, including a second clean archive.
+Subscription engineering requires its separate fresh conformance certificate
+and installed rehearsal. Subscription upgrade evidence is separate and pending;
+its extension excludes optional host supervisors. Subscription decommission
+remains refused. No fixture result certifies live account access or independent
+human acceptance.
 
 Use the existing [archive and activation procedure](recovery-activation.md) for
 private configuration, exact release checks, source process visibility, a fresh
@@ -122,12 +125,20 @@ reconciles current permissions/accounting, stops old work and grants, and create
 a fresh dispatcher namespace. Every retained current subscription consent becomes
 an explicit disabled next revision, with immutable admissions/history preserved.
 
-After normal core container launch, import the fresh nonsecret account receipt
-through the current owner's authenticated API and explicitly grant new consent.
-No restored task or uncertain provider request is replayed. Generate a new
-successor inventory; it captures current registration metadata and the reviewed
-configuration/launch history while excluding the credential root. Stop every
-writer and use the reviewed Temporal stop sequence before taking the next backup.
+After [normal core container launch](container-recovery-launch.md), sign into
+Coform again through the retained OIDC provider; archived browser sessions are
+invalidated. Import the fresh nonsecret account receipt through the current
+owner's authenticated API and explicitly grant new consent. No restored task or
+uncertain provider request is replayed.
+
+Initialize the [recovered Temporal journal](recovery-successor-inventory.md#initialize-the-temporal-operator-journal)
+before the first successor inventory, while optional supervisors are still
+observable. Generate that inventory with every selected core/optional service;
+it captures current registration metadata and reviewed configuration/launch
+history while excluding the credential root. Before the next backup, stop every
+application/worker writer, apply the reviewed Temporal stop, explicitly refresh
+the inventory, then capture, verify and stage. Do not use a stale pre-stop manifest
+or an unreviewed `docker start` to reopen the recovered Temporal service.
 
 ## Engineering certificate before final activation
 
@@ -179,6 +190,29 @@ restoring bearer-token backups, or relaxing original account identity. Keep its
 installed rehearsal outcome and any remaining engineering/upgrade limitations in
 the release acceptance record.
 
+## Installed runner recovery evidence
+
+The [installed recovery record](../artifacts/subscription-installation-recovery-verification.json)
+passed **1/1 with no skips or failures in 955.404 seconds**. Its 736 selected
+sources were unchanged: 730 matched `7d7dc44313b0c2fd506eb745d86678b1d9d5fb17`
+and six recorded fixture corrections differed. All 222 runtime files matched
+the verified image. The record retains the three earlier failed attempts and an
+independent agent source, receipt and exact-resource cleanup audit.
+
+This disposable Linux/PostgreSQL 18 run exercised source retirement and token
+redaction, a disconnected target, fresh synthetic sign-in, normal activation,
+four clean core launch receipts, disabled old consent and immutable history,
+fresh consent and one new artifact, preservation of an interrupted admission
+without replay, a reviewed clean runner restart, and a second token-free archive.
+The clean launcher and inventory checks ran before separately declared synthetic
+Responses injection, which was removed before the second archive.
+
+Account/OIDC/Responses and human-role commands were synthetic; foreign `/proc`
+inspection was injected. Actual Docker authority, PostgreSQL clients, lifecycle
+and credential checks ran in production code. This proves neither a live account
+nor independent operator/stakeholder acceptance, installed engineering recovery,
+subscription upgrade, or activation of a second recovered generation.
+
 ## Focused implementation evidence
 
 The [runner recovery implementation record](../artifacts/subscription-runner-recovery-implementation.json)
@@ -193,10 +227,10 @@ transitive dependency closure. The retained TAP SHA-256 is
 These tests use real private stores, locks, archive bytes and signed synthetic
 OAuth, with explicit simulated application, database-snapshot and stopped-writer
 observations in the prelude fixture. They establish the refusal and retry rules,
-fresh owner reference and narrowed runner compilation. They do not establish an
-installed restore, clean successor startup or second backup; that rehearsal is
-still pending. Engineering certificate integration, subscription upgrade/failure
-recovery, decommission and real-account acceptance require separate evidence.
+fresh owner reference and narrowed runner compilation. Those focused tests alone
+do not establish installed restoration; the separate installed record above
+provides that runner-only evidence. Engineering recovery, subscription upgrade,
+decommission and real-account acceptance retain their separate limits.
 
 The separate [engineering integration record](../artifacts/subscription-engineering-recovery-integration.json)
 records **26/26 focused tests, zero skips/failures, 19.142 seconds**, with passing

@@ -39,11 +39,15 @@ private setup files and credentials; packaged workers use UID 1000.
    policy. For the initial application profile, use the protected builder and
    source paths in [delivery prerequisites](provider-delivery.md#check-the-prerequisites).
 
-**Ordering matters:** finish this preparation, probe and publication before
-installing the subscription runner overlay. The current general inventory profile
-refuses subscription configuration/credential roots. Do not remove or hide an
-installed configuration to bypass that check. Subscription recovery remains a
-separate implementation and release gate until its complete workflow is verified.
+**Ordering matters:** keep the inspected installation unchanged throughout this
+preparation, probe and publication. Install the new API/engineering configuration
+only afterward. A subscription runner may already be installed: the original
+Compose inventory supports its exact private credential bind and captures only
+registration metadata. Include its prepared files as described in
+[subscription inventory](recovery-inventory.md#subscription-registration-capture),
+and never remove or hide its configuration to bypass inspection. First registration
+still refuses an existing engineering runtime; restored installations use the
+separate recovery-certificate procedure.
 
 Save a current browser session as a private mode-0600 file containing one
 `coform_session=VALUE` line. It is sent only to the selected product origin and is
@@ -199,9 +203,12 @@ from the live memory-file task; it does not claim live interruption, a resumed
 session or OS network confinement.
 
 Review/render the original immutable image/storage/source overlays together with
-the generated `subscription-engineering.compose.json` and the selected prepared
-`compose.subscription.json`. Under the normal maintenance procedure, recreate
-only the intended API and runner. Keep credentials mounted only on that runner
+the generated `subscription-engineering.compose.json` and the runner's selected
+`compose.subscription.json`. Keep the runner's document/suggestion/participation
+selection when using a separate engineering-only preparation: that preparation's
+runner overlay would replace the runner's declared purposes. Under the normal
+maintenance procedure, recreate only the intended API and, if its declaration
+changed, runner. Keep credentials mounted only on that runner
 and available to the deliberately selected host engineering process. Import the
 owner receipt in settings once the runner observes it, then grant explicit
 engineering consent with local runtime/attempt/concurrency limits. Preserve the
@@ -218,8 +225,11 @@ Create and accept real requirements and business conditions in the product befor
 starting ordinary work. The private candidate, independently verified build,
 integration and release each retain their existing reviews. The
 [delivery setup guide](provider-delivery.md) describes the physical protected
-profile, but its current inventory limitation must also be resolved before
-claiming an installed subscription engagement/recovery workflow complete.
+profile. Its first-registration helper requires a current original-Compose
+inventory with exactly one observed engineering supervisor and no existing
+delivery binding. Include the subscription preparation and the same excluded
+credential store in that inventory. Installed engineering recovery, live account
+capability and independent human acceptance remain separate evidence.
 
 ## Reproduce the no-account setup rehearsal
 
@@ -238,6 +248,9 @@ evidence. No provider account, installed configuration or real allowance is used
 
 The [recorded setup rehearsal](../artifacts/subscription-engineering-setup-verification.json)
 passed 7 setup checks and 226 protocol tests across 10 suites in 116.9 seconds.
+It pins its measured source fingerprint and explicitly excludes the subsequent
+auth lock-order cleanup; current CI executes the protocol against its own source.
+The result is synthetic capability-path verification, not live account certification.
 
 ## Recover an existing engineering registration
 
@@ -247,6 +260,3 @@ its connection reference. Use the separate
 before compiling the reviewed activation plan. It preserves the previous
 runtime's evidence and creates a new runtime identity. First-registration commands
 above continue to refuse existing registrations.
-It pins its measured source fingerprint and explicitly excludes the subsequent
-auth lock-order cleanup; current CI executes the protocol against its own source.
-The result is synthetic capability-path verification, not live account certification.
