@@ -176,10 +176,14 @@
         {
           "id": "M1.8",
           "title": "Installed document-provider first registration with exact image and fresh team",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "real_engineering",
-          "progress": "Rehearse original Compose inventory, generated scoped configuration and runner-only credential installation on an exact current image, using signed synthetic identity and zero monetary allowance.",
-          "limits": "No live provider calls or account conformance; human allowance and participation decisions remain separate."
+          "progress": "Exact991b2db tooling rehearsed fresh signed synthetic OIDC onboarding against installed PostgreSQL, actual container API configuration, prepare/publish and API/runner recreation. All194 core runtime files match35b847f image. New configured inventory validates actual identities and runner-only credential; zero allowance/no execution records preserved. One installed rehearsal passed79.107s with exact cleanup.",
+          "limits": "No live provider calls or account conformance; human allowance and participation decisions remain separate.",
+          "implementationCommit": "991b2db",
+          "evidence": [
+            "artifacts/document-provider-installation-verification.json"
+          ]
         }
       ]
     },
@@ -225,6 +229,22 @@
           "implementationCommit": "92987c3",
           "limits": "Loopback self-signed certificate and signed synthetic OIDC only. Real tenant, trusted certificate issuance/renewal, DNS/perimeter deployment and independent operator remain pending.",
           "progress": "Pinned Nginx HTTPS desktop/mobile rehearsal completed at d38fb19: Secure sessions, exact SSE updates, durable WSS collaboration and public membership revocation. Three startup/interruption cleanup faults pass; CI commands registered."
+        },
+        {
+          "id": "M2.5",
+          "title": "Recover invitation creation after committed response loss",
+          "status": "in_progress",
+          "owner": "onboarding_verification",
+          "progress": "Independent code audit found retry generates a fresh command key. Retain exact original invitation intent across Settings navigation and recheck current administrator/channel authority before URL replay.",
+          "limits": "Private invitation receipt must remain actor/scope-bound; accepted, expired, revoked or inaccessible invitations cannot disclose a saved URL."
+        },
+        {
+          "id": "M2.6",
+          "title": "Review and adjust existing human and agent channel access",
+          "status": "in_progress",
+          "owner": "root",
+          "progress": "Implement bounded existing-channel human/agent membership changes with current human administrator authority, both ACL halves in one transaction, source audience checks and irreversible execution fences. Independent review covers remove/restore and retained agent replies.",
+          "limits": "Guest access stays client-only; no role escalation, private-session sharing or automatic job restart."
         }
       ]
     },
@@ -314,6 +334,14 @@
           "status": "in_progress",
           "owner": "root and real_engineering",
           "progress": "Exact staging/health/integrity and lost-settlement recovery pass a287406. Fresh-team delivery and dedicated HTTPS staging proxy5fc6c8e pass setup, desktop/mobile, exact asset, cookie, accessibility, revocation and interrupted cleanup checks. Scoped customer decision and independent installed acceptance remain pending."
+        },
+        {
+          "id": "M4.5",
+          "title": "Open exact authorized discipline citations during review",
+          "status": "in_progress",
+          "owner": "real_engineering",
+          "progress": "Discovery/strategy/architecture reader currently exposes opaque source IDs and digests without navigation. Add exact-version authorized source inspection and explicit unavailable states.",
+          "limits": "No broad source audience expansion; current permission and immutable digest must agree."
         }
       ]
     },
@@ -390,7 +418,7 @@
           "title": "Reviewed routine service restart and lost-start-response observation",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "progress": "Reviewed API/realtime epochs, immutable guarded start observations and explicit zero-effect continuation are implemented. Eight focused Docker/record cases pass in 47.788s with strict types and independent review. The guard fixes verified-image inspection evicting bounded Docker history. Combined optional-worker/restart/archive rehearsal now runs from an isolated clean 0218f21 checkout; no combined pass claimed yet.",
+          "progress": "Reviewed API/realtime restart epochs, immutable guarded start observations and explicit zero-effect continuation are implemented. Obsolete unused tolerance proof removed;9 actual Docker guard cases pass. Three failed combined attempts remain recorded. Full current-image all-role rehearsal runs in isolated a60eeb3 with Docker history fault tests excluded.",
           "limits": "Initial launch currently refuses restart. A service crash does not inherently require database restoration. Old runner attempts retain their unknown holds and deadlines rather than being silently reclaimed.",
           "implementationCommit": "0218f21"
         },
@@ -398,8 +426,8 @@
           "id": "M5.8",
           "title": "Complete recovered engineering and delivery supervisor inventory and second backup",
           "status": "in_progress",
-          "owner": "onboarding_verification",
-          "progress": "Actual source and activated engineering/delivery supervisors, exact compiled JSON authority, complete target/configuration inventory and a second verified archive passed a 647.7-second development rehearsal. Final combined optional/restart run failed safely in startup-event observation before reaching repeat backup; source-pinned combined verification remains pending.",
+          "owner": "root",
+          "progress": "Actual source and activated engineering/delivery supervisors, exact compiled authority and complete target/configuration inventory are implemented. Three combined rehearsal failures remain recorded; latest was deliberate concurrent global Docker history eviction and failed closed. Full isolated current-image all-role/repeat-archive verification is running with exclusive Docker test ownership.",
           "limits": "Process observer fixtures alone do not certify complete optional-worker recovery. No provider dispatch or business acceptance in this infrastructure rehearsal."
         },
         {
@@ -417,8 +445,8 @@
           "title": "Installed runner/workflow restart epochs and realtime reconnection evidence",
           "status": "in_progress",
           "owner": "root",
-          "progress": "35b847f fixes upgraded TCP transport shutdown, unpublished loading-room races and bounded drain failures. Six actual PostgreSQL cases and14 realtime regressions pass. Four-role container epochs and fresh matching-image rehearsal are in progress; earlier images cannot certify the new runtime.",
-          "limits": "Ordinary worker restart remains refused until implementation and its installed fixture pass. Existing worker reports are synthetic transport evidence, not live provider billing acceptance."
+          "progress": "35b847f realtime shutdown has six actual PostgreSQL and14 transport regression passes. da04d83 implements reviewed restart epochs for all four roles,20k/100MB recovery inventory bounds and exact runtime-source correspondence. Full a60eeb3 isolated rehearsal uses35b847f/75e8e0a immutable images and all194 core runtime bytes match.",
+          "limits": "Full installed all-role/reconnect/repeat-backup pass pending. No live provider billing or human acceptance in this infrastructure rehearsal."
         }
       ]
     },
@@ -473,6 +501,17 @@
           "progress": "Settings now provides bounded current-source-filtered provider reservations and an explicit administrator receipt review. Exact retry survives a committed lost response; current source revocation hides the draft and session expiry denies the final read. PostgreSQL API, desktop/mobile browser, visual and accessibility checks pass.",
           "limits": "Synthetic receipts only. Unknown or inaccessible/private-harness work remains closed; no inferred free usage, automatic settlement or real billing acceptance.",
           "completedCommit": "0ac30e9"
+        },
+        {
+          "id": "M6.6",
+          "title": "Accurate human acceptance labels and current-runtime polish verification",
+          "status": "completed",
+          "owner": "root",
+          "progress": "Work acceptance labels accurately identify a human decision. Frozen da04d83 checkpoint passed32 critical browser and23 PostgreSQL onboarding cases with zero retries/failures/skips and scoped axe assertions. All240 load responses correct; worst p95=642ms, p99=676ms against1000/2500ms bounds. All723 measured sourcefiles unchanged; exact commit baseline matches.",
+          "limits": "UI/load evidence predates the subsequent channel membership, citation reader and invitation retry changes. Local synthetic accounts and load do not supply real customer identity, final-host capacity or stakeholder acceptance. Original bare-bind cleanup diagnostic is retained with independent no-listener/TIME_WAIT verification.",
+          "evidence": [
+            "artifacts/current-runtime-ui-load-da04d83.json"
+          ]
         }
       ]
     },
@@ -1398,6 +1437,28 @@
       "procedure": "docs/realtime-recovery.md",
       "artifact": "artifacts/realtime-shutdown-verification.json",
       "limits": "Synthetic sessions, loopback transport, no installed-image or independent acceptance. Frozen owned-file manifest is post-run; final executable timeout exit was reviewed and typechecked after runtime tests."
+    },
+    {
+      "scope": "Scoped provider and receipt UI integrated checkpoint",
+      "commit": "4ccd211fda83ff2eff7312859f22c63701aad974",
+      "result": "All five CI jobs passed: check, integration, recovery, packaging and browser",
+      "url": "https://github.com/smithdak/coform/actions/runs/37704413544",
+      "limits": "Includes scoped provider setup and administrator receipt UI. Later realtime shutdown, installed-role restart and invitation polish require their next integrated checkpoint."
+    },
+    {
+      "scope": "Installed first document-provider registration",
+      "commit": "991b2dbdcfc6afaafd1137fb451b84588d53137e",
+      "result": "One exact-image Docker installation rehearsal passed79.107s;194 core runtime source files match35b847f, zero allowance and no execution records, complete resource cleanup",
+      "procedure": "docs/document-provider.md",
+      "artifact": "artifacts/document-provider-installation-verification.json",
+      "limits": "Signed synthetic OIDC runs in-process against installed PostgreSQL. Real issuer/container TLS, paid provider execution and independent human acceptance are not verified."
+    },
+    {
+      "scope": "Frozen current runtime desktop/mobile/accessibility and request load",
+      "commit": "da04d83585e7c8b9e87e46bfb158299e719db4bc",
+      "result": "32 critical+23 PostgreSQL onboarding browser cases pass with0fail/skip/retry;240/240 request responses correct with maxp95=642ms/maxp99=676ms;723 sourcefiles unchanged",
+      "artifact": "artifacts/current-runtime-ui-load-da04d83.json",
+      "limits": "Original bind/TIME_WAIT wrapper diagnostic retained with independent listener/process/schema cleanup verification. Predates later invitation/channel/citation changes; automated scoped axe checks do not constitute manual assistive-technology or final-host acceptance."
     }
   ]
 }

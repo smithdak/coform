@@ -138,7 +138,7 @@ test('blocked deliverable explains decision eligibility and links to context and
     await expect(panel.getByRole('region', { name: 'Work context and activity', exact: true })).toBeFocused();
     const decision = panel.getByRole('button', { name: 'Review & decide', exact: true });
     await expect(decision).toBeDisabled();
-    const guidance = panel.getByText('Customer decisions are unavailable while work is blocked.', { exact: false });
+    const guidance = panel.getByText('Acceptance decisions are unavailable while work is blocked.', { exact: false });
     await guidance.scrollIntoViewIfNeeded();
     await expect(guidance).toBeVisible();
     await expect(panel.getByRole('textbox', { name: 'Reason', exact: true })).toHaveCount(0);

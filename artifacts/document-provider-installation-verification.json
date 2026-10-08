@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "passed": true,
+  "startedAt": "2026-10-08T00:10:05.519Z",
+  "sourceFingerprint": "49dfe26c728e9882ea18237128858b15a748d4b9a3d3f5fc66d795f027c34358",
+  "sourcesUnchanged": true,
+  "toolingRevision": "991b2dbdcfc6afaafd1137fb451b84588d53137e",
+  "imageRevision": "35b847ffb0237111f2b7ee18a692d08dc10208d9",
+  "runtimeSourceCorrespondence": {
+    "files": 194,
+    "authority": "byte-equal-complete-core-runtime-manifest",
+    "imageSourceDigest": "bc3015d6ad677967a7593d9462a1e8e7ed22382856e897c1f9c11e3af170664d"
+  },
+  "imageId": "sha256:ab17d2132f62f6e59707369657815c65639c1b0bed8906099fbb0248702d7dc4",
+  "imageReceiptDigest": "f9c88d0cfd8e1ad13f534a0a7165b8f6f7f87cbd442fd769b5c3ad94791cef94",
+  "observation": "actual-docker-original-compose-private-bind-stores",
+  "providerConfigurationDigest": "f7ec43d8df51f59e28cab370371178c3a6e53148a73864d1220cafeb9d26fd12",
+  "overlayDigest": "f79d0077e9af2e40c3796a3e7041b919b775ebd4376b1f96349706ca31ce0e43",
+  "initialInventoryDigest": "679485c0c645e073292c5e6cd9bbbb2e9c8649a33ae06b1969df504cff743160",
+  "currentInventoryDigest": "815b3da0f27d661594745b06cf68a5e2c02148e1d2284d517e5c9dfb2f9f7c63",
+  "apiRecreated": true,
+  "runnerRecreated": true,
+  "unrelatedContainersPreserved": true,
+  "providerCredentialRecipients": [
+    "runner"
+  ],
+  "initialAllowanceMinor": 0,
+  "finalAllowanceMinor": 0,
+  "createdWorkOrExecutionRecords": 0,
+  "externalProviderNetwork": "ordinary-supported-bridge-no-egress-isolation",
+  "paidProviderCalls": 0,
+  "actualIdentityAccountCalls": 0,
+  "syntheticIdentityRequests": 3,
+  "installedResourcesTouched": false,
+  "operator": {
+    "uid": 1000,
+    "gid": 1000
+  },
+  "limitations": [
+    "The supported bridge has no OS egress isolation; synthetic invalid credentials, zero allowance and verified empty execution queues prevent provider dispatch in this fixture.",
+    "Signed synthetic OIDC bootstrap runs in-process against the disposable installed PostgreSQL; container issuer/TLS handshake remains unverified.",
+    "Authenticated configuration/readiness/install/inventory paths use actual immutable Docker containers over loopback HTTP; HTTPS is separate evidence.",
+    "Realtime/workflow remain created and stopped; no agent execution, live account conformance or independent human acceptance is claimed."
+  ],
+  "durationMs": 79107,
+  "cleanup": {
+    "completed": true,
+    "fixtureContainersAndVolumesRemoved": true,
+    "privateFilesRemoved": true,
+    "sharedInstallationTouched": false
+  }
+}

@@ -238,5 +238,19 @@ immutable API image over loopback HTTP. This does not prove the container's real
 issuer/TLS handshake, a live provider account, HTTPS operation, worker execution,
 or independent human acceptance. The fixture remains disabled without its
 explicit opt-in; an enabled failure retains private coded diagnostics and fails
-if resource cleanup cannot be confirmed. Installation evidence is pending its
-first complete recorded run.
+if resource cleanup cannot be confirmed.
+
+The [recorded installation rehearsal](../artifacts/document-provider-installation-verification.json)
+passed on 2026-10-08 UTC in 79.107 seconds from tooling commit
+`991b2dbdcfc6afaafd1137fb451b84588d53137e`. All 194 core runtime files matched
+the verified image built from `35b847ffb0237111f2b7ee18a692d08dc10208d9`.
+The API and runner were recreated with the generated overlay; the new inventory
+validated their actual identities, runner-only credential and exact declaration.
+The allowance remained zero, no work or execution records were created, and
+container, volume, network and private-file cleanup completed. Measured sources
+remained unchanged with fingerprint
+`49dfe26c728e9882ea18237128858b15a748d4b9a3d3f5fc66d795f027c34358`;
+the report's SHA-256 is
+`f198bd8408a4ba949300b035a788dc82c77df9f8877dd5ff0e6da3fead2c323d`.
+The report's `imageReceiptDigest` is the SHA-256 of the complete receipt file;
+the image verifier also validates the receipt's internal canonical digest.
