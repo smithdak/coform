@@ -42,7 +42,7 @@ export async function boundedResponse(response: Response, limit: number) {
 }
 
 /** The cookie remains only in the caller and request headers, never in a plan. */
-export async function currentAuthority(request: ProviderSetupRequest, cookie: string, transport: ProductTransport = fetch) {
+export async function currentAuthority(request: Pick<ProviderSetupRequest, 'apiOrigin' | 'scope' | 'ownerId' | 'agentId' | 'repository' | 'runtimeId'>, cookie: string, transport: ProductTransport = fetch) {
   if (!/^coform_session=[A-Za-z0-9_-]{16,256}$/.test(cookie)) throw new Error('A single current product session cookie is required');
   const get = async (suffix: string) => {
     const response = await transport(`${request.apiOrigin}${suffix}`, { method: 'GET', headers: { Cookie: cookie, Origin: request.apiOrigin }, redirect: 'error', signal: AbortSignal.timeout(10_000) });
@@ -76,7 +76,7 @@ export function registration(request: ProviderSetupRequest, conformanceId: strin
   const worker = EngineeringWorkerConfigSchema.parse({ version: 1, ...request.worker, repositories: [{ id: repository.id, scope: request.scope, revision: 1, rootPath: request.repository.rootPath, ref: request.repository.ref, baseCommit: repository.baseCommit, effectLockPath: request.repository.effectLockPath }], fixtures: [], providers: [{ runtimeId: runtime.id, runtimeRevision: runtime.revision, adapterVersion: runtime.adapterVersion, repositoryId: repository.id, provider: request.provider }] });
   return { repository, runtime, worker };
 }
-export async function repositoryProof(request: ProviderSetupRequest) {
+export async function repositoryProof(request: Pick<ProviderSetupRequest, 'repository' | 'scope'>) {
   const binding = { ...request.repository, scope: request.scope, revision: 1, deadlineAt: new Date(Date.now() + 20_000).toISOString() };
   const signal = AbortSignal.timeout(20_000), before = await physicalRepository(binding, signal);
   const base = await loadEngineeringRepositoryBase(binding, request.repository.baseCommit, signal);

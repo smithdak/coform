@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { generateKeyPairSync, sign } from 'node:crypto';
+import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import { chmod, mkdtemp, readFile, readdir, rm, stat, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createSubscriptionAuth, startSubscriptionLoopback, type SubscriptionAuth } from '../src/index.js';
+import { createSubscriptionAuth, RegistrationRecoveryMetadataSchema, restoreSubscriptionRegistrationMetadata, startSubscriptionLoopback, type SubscriptionAuth } from '../src/index.js';
+import { connectionPath } from '../src/records.js';
+import { withStoreLock } from '../src/store.js';
 import { ISSUER, RESOURCE, SCOPES } from '../src/types.js';
 
 const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -14,8 +16,8 @@ const jwk = { ...pair.publicKey.export({ format: 'jwk' }), kid: 'fixture', use: 
 const bases: string[] = [];
 const selection = { ownerId: 'human:owner/with-dots.', connectionId: 'subscription-1' };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
-async function fixture() {
-  const directory = await mkdtemp(join(tmpdir(), 'coform-subscription-auth-')); bases.push(directory); await chmod(directory, 0o700);
+async function fixture(existingDirectory?: string) {
+  const directory = existingDirectory ?? await mkdtemp(join(tmpdir(), 'coform-subscription-auth-')); if (!existingDirectory) bases.push(directory); await chmod(directory, 0o700);
   let now = Date.now(); let nonce = ''; let clientId = 'oaiapp_one'; let subject = 'subject-one';
   let scope = SCOPES; let claims: Record<string, unknown> = {}; let tokenFailure = false; let revokeFailure = false;
   let exchange = 0; let refresh = 0; let revocations = 0; let lastTokenBody = new URLSearchParams();
@@ -207,4 +209,114 @@ describe('protected ChatGPT subscription authentication', () => {
     try { const outputs = await Promise.all([run(), run()]); expect(outputs.map((v) => JSON.parse(v))).toEqual([connected.connection, connected.connection]); expect(f.counts().refresh).toBe(1); }
     finally { server.closeAllConnections(); await new Promise<void>((done) => server.close(() => done())); }
   }, 20_000);
+});
+
+describe('registration-only subscription recovery', () => {
+  async function target() { const parent = await mkdtemp(join(tmpdir(), 'coform-subscription-recovery-')); bases.push(parent); await chmod(parent, 0o700); return join(parent, 'restored'); }
+  it('captures no token, PKCE, email, or refresh state and validates every registration', async () => {
+    const f = await fixture(); const ready = await f.connect(); await f.begin();
+    const metadata = await f.auth.captureRecoveryMetadata();
+    expect(metadata.registrations[0]!.connection).toEqual(ready.connection);
+    expect(metadata.registrations[0]!.clientId).toBe('oaiapp_one'); expect(metadata.registrations[0]!.identity!.subject).toBe('subject-one');
+    expect(JSON.stringify(metadata)).not.toMatch(/accessToken|refreshToken|idToken|credentials|verifier|nonce|same@example|refresh-secret|one-shot/);
+    expect(RegistrationRecoveryMetadataSchema.safeParse({ ...metadata, credentials: 'forbidden' }).success).toBe(false);
+    expect(RegistrationRecoveryMetadataSchema.safeParse({ ...metadata, registrations: [{ ...metadata.registrations[0], clientId: 'another-client' }] }).success).toBe(false);
+    await f.auth.cancelAuthorization(selection); expect(await f.auth.captureRecoveryMetadata()).toEqual(metadata);
+  });
+  it('permanently fences all new tooling and clears material legacy credential readers would use', async () => {
+    const f = await fixture(); const ready = await f.connect(); await f.begin();
+    const metadata = await f.auth.captureRecoveryMetadata(), destinationDirectory = await target(), operationId = randomUUID();
+    const input = { metadata, acceptedMetadataDigest: metadata.digest, destinationDirectory, operationId };
+    const retired = await f.auth.retireForRecovery(input);
+    expect(retired.remoteRevocation).toBe('not-requested'); expect(f.counts().revocations).toBe(0);
+    expect(await f.auth.retireForRecovery(input)).toEqual(retired); expect(await f.auth.inspectRecoveryRetirement()).toEqual(retired);
+    const legacy = JSON.parse(await readFile(connectionPath(f.directory, selection), 'utf8'));
+    expect(legacy.status).toBe('disconnected'); expect(legacy.credentials).toBeUndefined(); expect(legacy.pending).toBeUndefined(); expect(legacy.transferPending).toBeUndefined();
+    expect(legacy.clientId).toBe('oaiapp_one'); expect(legacy.identity.subject).toBe('subject-one');
+    const recreated = createSubscriptionAuth({ directory: f.directory, fetch: f.mockFetch });
+    for (const operation of [() => recreated.initializeHost(), () => recreated.observe(selection), () => recreated.accessToken({ expectedConnection: ready.connection }),
+      () => recreated.beginAuthorization({ ...selection, label: 'retry', redirectUri: 'http://127.0.0.1:1455/auth/callback' }),
+      () => recreated.disconnect(selection), () => recreated.captureRecoveryMetadata()]) await expect(operation()).rejects.toThrow('SUBSCRIPTION_STORE_RETIRED');
+    await expect(f.auth.retireForRecovery({ ...input, operationId: randomUUID() })).rejects.toThrow('SUBSCRIPTION_RECOVERY_ALREADY_RETIRED');
+  });
+  it('waits for legacy per-registration locks before touching or certifying credential retirement', async () => {
+    const f = await fixture(); await f.connect(); const metadata = await f.auth.captureRecoveryMetadata();
+    let unlock!: () => void; const blocked = new Promise<void>(resolve => { unlock = resolve; });
+    let enter!: () => void; const entered = new Promise<void>(resolve => { enter = resolve; });
+    const legacy = withStoreLock(f.directory, JSON.stringify(selection), undefined, async () => { enter(); await blocked; }, false);
+    await entered; let settled = false;
+    const retirement = f.auth.retireForRecovery({ metadata, acceptedMetadataDigest: metadata.digest, destinationDirectory: await target(), operationId: randomUUID() }).then(value => { settled = true; return value; });
+    try { await new Promise(resolve => setTimeout(resolve, 80)); expect(settled).toBe(false); expect(JSON.parse(await readFile(connectionPath(f.directory, selection), 'utf8')).credentials).toBeDefined(); }
+    finally { unlock(); }
+    await legacy; await retirement; expect(settled).toBe(true);
+  });
+  it('serializes retirement with refresh and preserves current metadata across ordinary token rotation', async () => {
+    const f = await fixture(); const ready = await f.connect(), metadata = await f.auth.captureRecoveryMetadata(); f.advance(3_590_000);
+    let release!: () => void; const blocked = new Promise<void>(resolve => { release = resolve; });
+    let enter!: () => void; const entered = new Promise<void>(resolve => { enter = resolve; });
+    f.refreshHook(async () => { enter(); await blocked; });
+    const refreshing = f.auth.accessToken({ expectedConnection: ready.connection }); await entered;
+    let settled = false; const retiring = f.auth.retireForRecovery({ metadata, acceptedMetadataDigest: metadata.digest, destinationDirectory: await target(), operationId: randomUUID() }).then(value => { settled = true; return value; });
+    try { await new Promise(resolve => setTimeout(resolve, 80)); expect(settled).toBe(false); } finally { release(); }
+    await refreshing; await retiring; expect(f.counts().refresh).toBe(1);
+    await expect(f.auth.accessToken({ expectedConnection: ready.connection })).rejects.toThrow('SUBSCRIPTION_STORE_RETIRED');
+  });
+  it('resumes interrupted redaction without changing its accepted authority or reviving any credential', async () => {
+    const f = await fixture(); await f.connect(); f.setClient('oaiapp_two'); await f.connect({ ...selection, connectionId: 'subscription-2' });
+    const metadata = await f.auth.captureRecoveryMetadata(), input = { metadata, acceptedMetadataDigest: metadata.digest, destinationDirectory: await target(), operationId: randomUUID() };
+    await expect(f.auth.retireForRecovery(input, { afterRedaction: async index => { if (index === 0) throw new Error('fixture interruption'); } })).rejects.toThrow('fixture interruption');
+    expect(await f.auth.inspectRecoveryRetirement()).toBeUndefined();
+    await expect(f.auth.observe(selection)).rejects.toThrow('SUBSCRIPTION_STORE_RETIRED');
+    await expect(f.auth.retireForRecovery({ ...input, destinationDirectory: `${input.destinationDirectory}-other` })).rejects.toThrow('SUBSCRIPTION_RECOVERY_ALREADY_RETIRED');
+    const retired = await f.auth.retireForRecovery(input); expect(await f.auth.inspectRecoveryRetirement()).toEqual(retired);
+    for (const entry of metadata.registrations) {
+      const raw = await readFile(connectionPath(f.directory, { ownerId: entry.connection.ownerId, connectionId: entry.connection.id }), 'utf8');
+      expect(raw).not.toMatch(/accessToken|refreshToken|idToken|credentials|transferPending|pending/);
+    }
+  });
+  it('restores a distinct host with newer disconnected authority and requires fresh same-account sign-in', async () => {
+    const f = await fixture(); const ready = await f.connect(), metadata = await f.auth.captureRecoveryMetadata();
+    const directory = await target(), operationId = randomUUID();
+    const retirement = await f.auth.retireForRecovery({ metadata, acceptedMetadataDigest: metadata.digest, destinationDirectory: directory, operationId });
+    const input = { metadata, acceptedMetadataDigest: metadata.digest, retirement, acceptedRetirementDigest: retirement.digest, directory, operationId };
+    const restored = await restoreSubscriptionRegistrationMetadata(input); expect(await restoreSubscriptionRegistrationMetadata(input)).toEqual(restored);
+    expect(restored.destination.hostId).not.toBe(metadata.source.hostId); expect(restored.registrations[0]!.connection.revision).toBe(ready.connection.revision + 1);
+    expect(JSON.stringify(restored)).not.toMatch(/accessToken|refreshToken|idToken|credentials|verifier|same@example|refresh-secret/);
+    const targetAuth = await fixture(directory), disconnected = await targetAuth.auth.observe(selection);
+    expect(disconnected.status).toBe('disconnected'); expect(disconnected.planUsageEnabled).toBe(false);
+    await expect(targetAuth.auth.accessToken({ expectedConnection: disconnected.connection })).rejects.toThrow('SUBSCRIPTION_REAUTHORIZATION_REQUIRED');
+    expect(targetAuth.counts()).toEqual({ exchange: 0, refresh: 0, revocations: 0 });
+    targetAuth.setSubject('different-account'); await expect(targetAuth.connect()).rejects.toThrow('SUBSCRIPTION_AUTHORIZATION_FAILED');
+    targetAuth.setSubject('subject-one'); const reconnected = await targetAuth.connect(); expect(reconnected.status).toBe('ready');
+    expect(reconnected.connection.revision).toBe(ready.connection.revision + 2); expect(reconnected.connection.digest).not.toBe(ready.connection.digest);
+    expect(targetAuth.counts().refresh).toBe(0);
+    await expect(restoreSubscriptionRegistrationMetadata(input)).rejects.toThrow('SUBSCRIPTION_RECOVERY_DESTINATION_CHANGED');
+    expect((await targetAuth.auth.observe(selection)).connection).toEqual(reconnected.connection);
+  });
+  it('refuses stale authority, overlapping stores, unknown files and unapproved restoration receipts', async () => {
+    const f = await fixture(); await f.connect(); const metadata = await f.auth.captureRecoveryMetadata(), directory = await target(), operationId = randomUUID();
+    await expect(f.auth.retireForRecovery({ metadata, acceptedMetadataDigest: metadata.digest, destinationDirectory: join(f.directory, 'copy'), operationId })).rejects.toThrow('SUBSCRIPTION_RECOVERY_PATH_OVERLAP');
+    await f.connect(); await expect(f.auth.retireForRecovery({ metadata, acceptedMetadataDigest: metadata.digest, destinationDirectory: directory, operationId })).rejects.toThrow('SUBSCRIPTION_RECOVERY_AUTHORITY_CHANGED');
+    const current = await f.auth.captureRecoveryMetadata();
+    const retired = await f.auth.retireForRecovery({ metadata: current, acceptedMetadataDigest: current.digest, destinationDirectory: directory, operationId });
+    await expect(restoreSubscriptionRegistrationMetadata({ metadata: current, acceptedMetadataDigest: current.digest, retirement: retired, acceptedRetirementDigest: '0'.repeat(64), directory, operationId })).rejects.toThrow('SUBSCRIPTION_RECOVERY_RETIREMENT_MISMATCH');
+    const other = await fixture(); await other.connect(); await symlink(connectionPath(other.directory, selection), join(other.directory, 'unexpected'));
+    await expect(other.auth.captureRecoveryMetadata()).rejects.toThrow('SUBSCRIPTION_RECOVERY_UNKNOWN_FILE');
+  });
+  it('requires completed source redaction and recovers a lost destination publication response without overwrite', async () => {
+    const f = await fixture(); await f.connect(); const metadata = await f.auth.captureRecoveryMetadata(), directory = await target(), operationId = randomUUID();
+    const retire = { metadata, acceptedMetadataDigest: metadata.digest, destinationDirectory: directory, operationId };
+    await expect(f.auth.retireForRecovery(retire, { afterIntent: async () => { throw new Error('intent-only interruption'); } })).rejects.toThrow('intent-only interruption');
+    const incomplete = JSON.parse(await readFile(join(f.directory, 'retirement-intent.json'), 'utf8'));
+    await expect(restoreSubscriptionRegistrationMetadata({ metadata, acceptedMetadataDigest: metadata.digest, retirement: incomplete, acceptedRetirementDigest: incomplete.digest, directory, operationId })).rejects.toThrow('SUBSCRIPTION_RECOVERY_RETIREMENT_MISMATCH');
+    await expect(stat(directory)).rejects.toMatchObject({ code: 'ENOENT' });
+    const retirement = await f.auth.retireForRecovery(retire), input = { metadata, acceptedMetadataDigest: metadata.digest, retirement, acceptedRetirementDigest: retirement.digest, directory, operationId };
+    await expect(restoreSubscriptionRegistrationMetadata(input, { beforePublication: async () => { throw new Error('unpublished interruption'); } })).rejects.toThrow('unpublished interruption');
+    await expect(stat(directory)).rejects.toMatchObject({ code: 'ENOENT' });
+    expect((await readdir(join(directory, '..'))).filter(name => name.startsWith('.subscription-recovery-'))).toEqual([]);
+    await expect(restoreSubscriptionRegistrationMetadata(input, { afterPublication: async () => { throw new Error('lost response'); } })).rejects.toThrow('lost response');
+    const before = await readFile(join(directory, 'recovery-origin.json'), 'utf8');
+    expect((await restoreSubscriptionRegistrationMetadata(input)).digest).toBe(JSON.parse(before).digest);
+    expect(await readFile(join(directory, 'recovery-origin.json'), 'utf8')).toBe(before);
+  });
 });

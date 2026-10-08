@@ -78,7 +78,7 @@ pnpm subscription:setup prepare-worker \
   --output /absolute/private/coform-subscription/setup/engineering-selection
 ```
 
-After that registration and its conformance checks pass, the dedicated host launcher can run:
+Follow [subscription engineering registration](subscription-engineering.md) before installing the subscription overlay: its initial inventory must observe the original supported installation. After that registration and its conformance checks pass, the dedicated host launcher can run:
 
 ```sh
 node --import tsx scripts/subscription-setup/start-engineering.ts \
@@ -122,6 +122,29 @@ To disconnect locally, use `disconnect` with the same directory, selection, and 
 ## Interruption and recovery limits
 
 An interrupted one-shot code exchange keeps the issued client ID and requires a fresh authorization. An interrupted refresh is `refresh-uncertain`; Coform does not repeat the possibly consumed rotating token. Reconnect the same registration and renew consent after checking the new reference. Routine successful refresh does not change the authority revision.
+
+A hard process death can leave a private `.write-*` temporary file. Recovery never adopts its contents as account authority. During a reviewed retirement retry, it removes only a complete staged redaction or receipt that exactly matches that operation and its destination. Partial or unrecognized contents stop recovery. Do not inspect their text or delete them with a wildcard: they may contain tokens.
+
+Stop every process using this credential store, including older Coform CLI versions. Inspect only filenames, physical identities, sizes, and hashes, saving a new private proof file:
+
+```sh
+pnpm subscription:setup interrupted-writes \
+  --directory /absolute/private/coform-subscription/credentials \
+  --output /absolute/private/coform-subscription/setup/interrupted-write-proof.json
+```
+
+Review the selected filename and hash in that proof. Create a separate `0700` quarantine directory on the same filesystem, outside every credential, configuration, and archive root. Move one exact inspected file using a new destination filename:
+
+```sh
+pnpm subscription:setup quarantine-write \
+  --directory /absolute/private/coform-subscription/credentials \
+  --file /absolute/private/coform-subscription/setup/interrupted-write-proof.json \
+  --name EXACT_INSPECTED_WRITE_FILENAME \
+  --output /absolute/private/subscription-quarantine/preserved-write.bin \
+  --quiesced
+```
+
+The command checks the original store, file inode, size, and hash under its authority and registration locks. It preserves the bytes with `0600` permissions, never promotes them to a registration, refuses replaced files and existing destinations, and allows an exact retry after a lost move response. Keep quarantine private and excluded from all archives. Then retry the same reviewed retirement operation. `--quiesced` is an operator attestation; these locks do not stop arbitrary old binaries or copied credentials, so installed writers still need the installation's independent stopped-process and generation fence.
 
 **The current general backup/restore profile deliberately rejects subscription environment and credential roots.** Its earlier recovery evidence does not certify this new integration. Never restore old access/refresh tokens and try them automatically: a backup may predate token rotation or revocation. The next supported extension will retain registration metadata, create a fresh disconnected host/authority generation, require owner sign-in and new consent, and preserve uncertain work/usage without replay. Until that complete workflow is implemented and rehearsed, keep this limitation in the operator release acceptance record.
 

@@ -37,7 +37,7 @@ export async function readPrivate(path: string): Promise<string> {
 }
 export async function atomicPrivate(path: string, value: unknown, check: () => void = () => undefined): Promise<void> {
   await privateDirectory(dirname(path));
-  const temp = join(dirname(path), `.write-${randomUUID()}`);
+  const temp = join(dirname(path), `.write-${hash(path)}-${randomUUID()}`);
   const handle = await open(temp, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
   try {
     try { await handle.writeFile(`${JSON.stringify(value)}\n`); await handle.sync(); } finally { await handle.close(); }
@@ -52,7 +52,7 @@ export async function atomicPrivate(path: string, value: unknown, check: () => v
 
 /** Kernel lock, including across independent runner/CLI processes. Never delete a lock inode. */
 export async function withStoreLock<T>(directory: string, key: string, signal: AbortSignal | undefined,
-  action: (check: () => void, signal: AbortSignal) => Promise<T>, createDirectory = true): Promise<T> {
+  action: (check: () => void, signal: AbortSignal) => Promise<T>, createDirectory = true, mode: 'exclusive' | 'shared' = 'exclusive'): Promise<T> {
   await privateDirectory(directory, createDirectory);
   signal?.throwIfAborted();
   const root = await lstat(directory);
@@ -62,7 +62,7 @@ export async function withStoreLock<T>(directory: string, key: string, signal: A
   if (!stat.isFile() || stat.uid !== uid() || (stat.mode & 0o777) !== 0o600 || stat.nlink !== 1) { await fd.close(); fail('SUBSCRIPTION_PRIVATE_LOCK_REQUIRED'); }
   const controller = new AbortController();
   const combined = signal ? AbortSignal.any([signal, controller.signal, AbortSignal.timeout(30_000)]) : AbortSignal.any([controller.signal, AbortSignal.timeout(30_000)]);
-  const child = spawn('/usr/bin/flock', ['--exclusive', '--timeout', '10', '/proc/self/fd/3', process.execPath, '-e', "process.stdout.write('locked\\n');process.stdin.resume()"], {
+  const child = spawn('/usr/bin/flock', [`--${mode}`, '--timeout', '10', '/proc/self/fd/3', process.execPath, '-e', "process.stdout.write('locked\\n');process.stdin.resume()"], {
     stdio: ['pipe', 'pipe', 'pipe', fd.fd], env: { PATH: '/usr/bin:/bin', LANG: 'C' },
   });
   child.stdin!.on('error', () => undefined); child.stderr!.resume();
@@ -90,4 +90,20 @@ export async function withStoreLock<T>(directory: string, key: string, signal: A
     await Promise.race([closed, new Promise<void>((done) => setTimeout(() => { child.kill('SIGKILL'); done(); }, 1000).unref())]);
     await fd.close();
   }
+}
+
+export const AUTHORITY_LOCK = 'store-authority';
+export async function assertStoreAvailable(directory: string): Promise<void> {
+  for (const name of ['retirement-intent.json', 'retired.json']) {
+    try { await readPrivate(join(directory, name)); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue; throw error; }
+    fail('SUBSCRIPTION_STORE_RETIRED');
+  }
+}
+export async function withStoreAuthority<T>(directory: string, signal: AbortSignal | undefined,
+  action: (check: () => void, signal: AbortSignal) => Promise<T>, createDirectory = false): Promise<T> {
+  return withStoreLock(directory, AUTHORITY_LOCK, signal, async (check, lockedSignal) => {
+    await assertStoreAvailable(directory); check();
+    return action(check, lockedSignal);
+  }, createDirectory, 'shared');
 }

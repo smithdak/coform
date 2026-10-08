@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "status": "passed",
+  "evidenceKind": "agent-observed-recovery-primitives",
+  "recordedAt": "2026-10-08T18:04:39.012998+00:00",
+  "scope": "Actual disposable PostgreSQL state activation plus a network-isolated old-image credential-retirement check; not a complete installed subscription restore.",
+  "baselineCommit": "6c52748e68c7a790bd4c9f1be00e12f526c30ef8",
+  "database": {
+    "command": "rtk proxy env COFORM_ACTIVATION_TEST_DATABASE_URL='<disposable-loopback-PostgreSQL-URL>' node --import tsx --test --test-concurrency=1 scripts/recovery/activation-state.test.ts scripts/recovery/activation-subscription.test.ts",
+    "environment": {
+      "variable": "COFORM_ACTIVATION_TEST_DATABASE_URL",
+      "host": "127.0.0.1",
+      "port": 32768,
+      "database": "coform",
+      "role": "coform",
+      "credential": "Disposable fixture password omitted from this public record"
+    },
+    "tests": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 5331.945252
+    },
+    "rawTap": {
+      "localPath": "/tmp/coform-subscription-activation-final.tap",
+      "sha256": "0f21c1ce88bce495e177bf137d22e0ce9558c3eb2b46a295506694332a9a2ffe"
+    },
+    "sourceEvidence": {
+      "timing": "Post-verification snapshot; no before/after or complete dependency-closure claim",
+      "files": [
+        {
+          "path": "scripts/recovery/activation-state.ts",
+          "sha256": "f276020672c5432ac73216634766d5531efcf1560e7b249a7e295759e0356b89"
+        },
+        {
+          "path": "scripts/recovery/activation-state.test.ts",
+          "sha256": "aa49c76b49de36034d4eb12c92e4ebb365f2a70e7e0c0e8d74ec2b0c0c2dfc48"
+        },
+        {
+          "path": "scripts/recovery/activation-subscription.test.ts",
+          "sha256": "5665f8bc7be6e74bbde7cda2a88ca9a9d66c7f8c78e7794bf0e78141adef85d2"
+        }
+      ]
+    },
+    "verified": [
+      "Current immutable admissions and consent versions are carried globally, including post-backup scopes.",
+      "Held reservations preserve exact subscription bindings, paid unknown-cost holds, current revocations and original deadlines.",
+      "Restored consent retains a disabled current pointer and an appended valid next version; fresh consent cannot reset lifetime admissions.",
+      "Interrupted consent fencing rolls back atomically; exact retry does not repeat or revive execution.",
+      "Missing or changed immutable history, rewound declarations and unlinked bindings refuse before mutation."
+    ],
+    "cleanup": {
+      "newSubscriptionCases": "Each created database OID is recorded, checked before removal and checked absent afterward inside the two tests.",
+      "existingActivationCase": "Existing fixture cleanup completed as part of its successful test.",
+      "independentPostRunDatabaseCatalogAudit": false
+    }
+  },
+  "oldImage": {
+    "command": "rtk proxy env COFORM_SUBSCRIPTION_AUTH_CONTAINER_PACKAGE=/tmp/coform-subscription-core-6c52748.Vi8now/release node --import tsx --test scripts/verification/subscription-auth-container.test.ts",
+    "releasePackage": "/tmp/coform-subscription-core-6c52748.Vi8now/release",
+    "revision": "6c52748e68c7a790bd4c9f1be00e12f526c30ef8",
+    "imageId": "sha256:4663f68d3ddaafc7edb883d7df6646350ba9c11b559a9972914f7e20103a6905",
+    "imageReceiptDigest": "9fc50706d0bb74cc3519ceafd893f0c949e424a8ab806df85ca82100a4d2fc7f",
+    "tests": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 29287.089392
+    },
+    "rawTap": {
+      "localPath": "/tmp/coform-subscription-auth-container.tap",
+      "sha256": "06cd2b0d7311b432493eeb1c52a63d44bbb3aaa9929a292a01875b18159141e0"
+    },
+    "execution": "Actual verified old image; UID/GID1000, no network, read-only root, only the fresh synthetic credential directory bound. Current host helper performs retirement/restoration.",
+    "verified": {
+      "oldImageReady": true,
+      "oldImageDeniedAfterRedaction": true,
+      "restoredTokenless": true,
+      "oldReferenceDeniedAfterFreshSignIn": true,
+      "newReferenceReadyAfterFreshSignIn": true
+    },
+    "calls": {
+      "source": {
+        "syntheticExchanges": 1,
+        "syntheticRefreshes": 0,
+        "realAccountCalls": 0
+      },
+      "replacement": {
+        "syntheticExchanges": 1,
+        "syntheticRefreshes": 0,
+        "realAccountCalls": 0
+      },
+      "realProviderCalls": 0
+    },
+    "retirement": {
+      "metadataDigest": "cf4fdb1d3eaa1059da91b76e8cf77a70a69d4dabeffaf67ca54c05d89f63254d",
+      "retirementDigest": "6dedb8af5fc9b92c9924d1ed5e85a3f131cac226e8bbb339094ba8fcb97a195a",
+      "restorationDigest": "7daa29b955ea64cc511c699352be414307ddcb13cced035ea72ecbc54b0a1daa"
+    },
+    "sourceEvidence": {
+      "scope": "Explicit selected auth/contracts/release verifier/fixture source files; this is not a full repository dependency closure",
+      "selectedFileCount": 61,
+      "beforeAfterUnchanged": true,
+      "files": [
+        {
+          "path": "package.json",
+          "sha256": "fea1e7dd3ac14bdd3b22de7afa4fc6a80778d40f966f8bd50e74cd28d395730d"
+        },
+        {
+          "path": "packages/contracts/src/artifacts.ts",
+          "sha256": "ac017505c414bf068dca4148617d1b179cab48b0d6f2167011e7e857bf37e3c9"
+        },
+        {
+          "path": "packages/contracts/src/budget-reconciliation.ts",
+          "sha256": "dd1870ca02d6fee1f85581331d479e60f85036a44f2de3285e55dcb27ea1e8c3"
+        },
+        {
+          "path": "packages/contracts/src/collaboration.ts",
+          "sha256": "176948877b67ff6f4d209f31c375a9073406d1bc4e03a795add90da06ba49f3c"
+        },
+        {
+          "path": "packages/contracts/src/context.ts",
+          "sha256": "c97543fe77c9bfb3f758d7dae2b0634d2bed57ab70f096fc05c98e69ddb18ea9"
+        },
+        {
+          "path": "packages/contracts/src/core.ts",
+          "sha256": "076db02d8555c01485bed5a29f1e9812ac79dad3fde928a4f9f1cdb2a57424b4"
+        },
+        {
+          "path": "packages/contracts/src/delegation-refs.ts",
+          "sha256": "4713534341951ce87be8748172abbcda863d87e6117f06ec0188c9e153c649b3"
+        },
+        {
+          "path": "packages/contracts/src/delegation.ts",
+          "sha256": "26843475cb52e029f878c35706f8079f9d6a1ad25e2a572ff0e75d834ff60208"
+        },
+        {
+          "path": "packages/contracts/src/design.ts",
+          "sha256": "170890e2af3f0783f6b813afd3ce207fe2831681f6261a6b8d6850819d1d54c9"
+        },
+        {
+          "path": "packages/contracts/src/discipline-citations.ts",
+          "sha256": "0ef909f96ac51fbe03eccaae1f303e7d50de6c576eadaf5ccd8df3effdcf9173"
+        },
+        {
+          "path": "packages/contracts/src/disciplines.ts",
+          "sha256": "5a751415e34653aeb093efbf6de2ceca0e72be366a5f5366bb2b2f24b4ee570f"
+        },
+        {
+          "path": "packages/contracts/src/dispatcher.ts",
+          "sha256": "fa324c8f271901dc452f066bca30053cbb6711e23271539f5431d70729b7d6ef"
+        },
+        {
+          "path": "packages/contracts/src/document-proposals.ts",
+          "sha256": "b3369e13ed6ce3da16997a77675fb36b3c08572d28305ed5b03cda8b96773c65"
+        },
+        {
+          "path": "packages/contracts/src/document-provider.ts",
+          "sha256": "42fab372a5f47df04a82d5169f1be059de7932aa65dd6845221c5b6dabdc3cad"
+        },
+        {
+          "path": "packages/contracts/src/document-suggestions.ts",
+          "sha256": "6d3698f182ab037da3784f04894ff8d3f79de33b829c2f2d6c9c98eb8c7fce8a"
+        },
+        {
+          "path": "packages/contracts/src/engineering-base.ts",
+          "sha256": "7f8a0424ee5f0d3329e87dc06b694afb44949a3cd937fd63aebe157ae9cf11b7"
+        },
+        {
+          "path": "packages/contracts/src/engineering.ts",
+          "sha256": "9ef69662c9b173218dd2644335a1942634bb6176cf4c5b7812d5a7b39de26cfc"
+        },
+        {
+          "path": "packages/contracts/src/execution.ts",
+          "sha256": "a36ad5e3078e747eaf0ec8fe1a1d39d70d0ed78b16873008ed176ab58e778674"
+        },
+        {
+          "path": "packages/contracts/src/harness.ts",
+          "sha256": "31be25cde9c7a0447409da3c8dc8793187ab2a1afe6bf0b90f7eea95c687ffbd"
+        },
+        {
+          "path": "packages/contracts/src/index.ts",
+          "sha256": "28b22e3495359ddf9a29476dba2443748023dffdd2a8ca60d42f4368753f1713"
+        },
+        {
+          "path": "packages/contracts/src/participation.ts",
+          "sha256": "123e0f9278eae8c99c58744a57c6abc9861a352bed42972f55a9bba96e9a8dab"
+        },
+        {
+          "path": "packages/contracts/src/planning-refs.ts",
+          "sha256": "36a32c63887d1a762bb83352cc8c3ffa3b93545def45b315f7411050b938170a"
+        },
+        {
+          "path": "packages/contracts/src/portability.ts",
+          "sha256": "d244d7410b2d3b8826bfa613ddcae3dbe4ab43413d95942d5571d4a80945930c"
+        },
+        {
+          "path": "packages/contracts/src/reporting.ts",
+          "sha256": "0cdbd2e6e972b176ec73975e88319e56fb2f7c3cfc88ddf1c5082824f5ac8bdb"
+        },
+        {
+          "path": "packages/contracts/src/requirements.ts",
+          "sha256": "afe8ee0e9f157c1d1d0d2325fad0b2c4018baf2d7cc4f22ef24aa5c3a76b85fa"
+        },
+        {
+          "path": "packages/contracts/src/reviewed-plans.ts",
+          "sha256": "1755e3279c5ad513d47e997934f80fa4e9fd782b3efcdedabf9986aeb97fb5e9"
+        },
+        {
+          "path": "packages/contracts/src/sources.ts",
+          "sha256": "6ce30ad06932b85eb30f912670b8651e0f3c6caefbae1cdd7dff704b11af6110"
+        },
+        {
+          "path": "packages/contracts/src/subscription.ts",
+          "sha256": "d43c3c46c2884cc69fa22cc31e024dc02b699c57f9e930af0aa95813e5ecdfa7"
+        },
+        {
+          "path": "packages/contracts/src/work.ts",
+          "sha256": "4e54e191d6d1f44c505b05666b0c6114057dc2e3f45d6f1fded29103250d6f0e"
+        },
+        {
+          "path": "packages/contracts/src/workspace-management.ts",
+          "sha256": "ec29527700fb5b9a4d4609afb8873a2f2bea8a2d8ac75518e89451e5fc4b715e"
+        },
+        {
+          "path": "packages/subscription-auth/src/index.ts",
+          "sha256": "1625ea580824c7a2196d5f4e0e509731272a14cc43c6ff727c966e690edc8cdc"
+        },
+        {
+          "path": "packages/subscription-auth/src/loopback.ts",
+          "sha256": "3a2d5b2ed0306c31b5f55b08d5f791eca0e52f3a45c16418eaa4830d73007497"
+        },
+        {
+          "path": "packages/subscription-auth/src/oauth.ts",
+          "sha256": "42b9222197cd6b136f5252561de2466b78dd72473012ffc166964cdfbcd09154"
+        },
+        {
+          "path": "packages/subscription-auth/src/records.ts",
+          "sha256": "cd6f00a8b219096addaf88c28824d35bb2f3cd8f04a9070b3aeba28412102baf"
+        },
+        {
+          "path": "packages/subscription-auth/src/recovery.ts",
+          "sha256": "b926c00908d37a0b3b9b968789e23a22b5980c23e80c058096ee881e92b3d1e6"
+        },
+        {
+          "path": "packages/subscription-auth/src/store.ts",
+          "sha256": "d969364fcc9d5224c307f5f6892bb17445c57fac693d551a928e25b5c4ace55a"
+        },
+        {
+          "path": "packages/subscription-auth/src/transfer.ts",
+          "sha256": "cee629a7c21e6c2396664b40888baabd493d374f37b651154a8436b57bd97a9b"
+        },
+        {
+          "path": "packages/subscription-auth/src/types.ts",
+          "sha256": "bfd9b396dd5005096cd21da334c0a8de91166034bb75583dc55bcaa3dc7bc09c"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "2c8efecda4e63c60ceed97bc75f72cdb2647d72471bb131eaefb447dc27b69d0"
+        },
+        {
+          "path": "scripts/release/activation-container-cli.ts",
+          "sha256": "9b6f6d1896ff645ccaaf93c95d0debdaeeaf7fe94de580717adc5872a021fbdc"
+        },
+        {
+          "path": "scripts/release/activation-container-epochs.ts",
+          "sha256": "ab43a7a346c115c41906a15339047f4bf47fd0559b5cb1629d14941d82787238"
+        },
+        {
+          "path": "scripts/release/activation-container-guards.ts",
+          "sha256": "5882693160eaafedecfd6a8abc4b4b02c95ef9cd6f63665e91873c4eb4dab31b"
+        },
+        {
+          "path": "scripts/release/activation-container-restart-fixture.ts",
+          "sha256": "1f3ca372bad259f9c58ef01474a139141a87d5d04a2c55af2895cc53c1eb3b80"
+        },
+        {
+          "path": "scripts/release/activation-container.ts",
+          "sha256": "022240376c08cd9218664773f5370e43ff6106b894ad3db9f302b080ba04a343"
+        },
+        {
+          "path": "scripts/release/cli.ts",
+          "sha256": "72eff8c4ecf8ed3b79ffa2f6deefa0ba070dfe19ab04cf04749a590a0b075807"
+        },
+        {
+          "path": "scripts/release/common.ts",
+          "sha256": "8f3d72cf263ac08e4d099adbcf90b056f3d3011c2132a8f9ba175bc05dd6d7b4"
+        },
+        {
+          "path": "scripts/release/filesystem.ts",
+          "sha256": "9f83f0dcb6d359346c7c216e35e37c54d7b945c01a967ad1ba1ea553186424a3"
+        },
+        {
+          "path": "scripts/release/image.ts",
+          "sha256": "c42939b423ab32b2378cc5dacb1420796778b0e1e145d4e926f59b38cf58239e"
+        },
+        {
+          "path": "scripts/release/package.ts",
+          "sha256": "8d0d101490a327b92591c733963869830b6c9330079f71eadf0e35eaaf70f056"
+        },
+        {
+          "path": "scripts/release/upgrade-candidate.ts",
+          "sha256": "72b13044a22c5c460b138007e2e315e618f0eab4027c33bf674a6fe94a827506"
+        },
+        {
+          "path": "scripts/release/upgrade-checkpoint.ts",
+          "sha256": "4b0b5c5ec22fa22a3be7e04c99f121109d5ed162fcd72e35f9eee9a92c2fb661"
+        },
+        {
+          "path": "scripts/release/upgrade-cli.ts",
+          "sha256": "79453968ad24b04d44a79323d94b40eb13538606ce177e0b205605d2829f0381"
+        },
+        {
+          "path": "scripts/release/upgrade-compatibility.ts",
+          "sha256": "047d38684cf6903a555f2850db5bf69cf11c96502244edecc5619ea9d54daf4f"
+        },
+        {
+          "path": "scripts/release/upgrade-plan.ts",
+          "sha256": "03214073177aa3a3d37f25946f415a6758d235a006a6b5327043b3f02913ef5c"
+        },
+        {
+          "path": "scripts/release/upgrade-promotion.ts",
+          "sha256": "f44e84cec2acd51cb4dab89da0fbd38f3445da49fc6faa766498c41cca847ed3"
+        },
+        {
+          "path": "scripts/release/upgrade-record.ts",
+          "sha256": "f9fc1da89391b9199a44465d2e620fcb1e2df63e0765339cb59cc4a4140c9496"
+        },
+        {
+          "path": "scripts/release/upgrade-state.ts",
+          "sha256": "0b62650fe74dc70147547fa489f952aaa04df5aa2418bf13338f59bf550369a3"
+        },
+        {
+          "path": "scripts/release/verifier.ts",
+          "sha256": "1f52f8524f7667e0d72537514030b18fab62e2e3787456a0bff2462e9da150e0"
+        },
+        {
+          "path": "scripts/verification/subscription-auth-container.test.ts",
+          "sha256": "beded52f3da53ddb2bdcefe2d313ff8c439916bdd3cba70304a1a64b4b3ec7f9"
+        },
+        {
+          "path": "scripts/verification/subscription-auth-container.ts",
+          "sha256": "66d655b724e8d0af90dcced3cf7b489060df2bd2866991a59cf1bea77633bd99"
+        },
+        {
+          "path": "scripts/verification/subscription-fixture-auth.ts",
+          "sha256": "586b38ac02c5e9dabeef0c3393bb636c00c0cffbe8a5e4d9727bf6d3a7b9507c"
+        }
+      ]
+    },
+    "cleanup": {
+      "testAssertions": {
+        "exactContainerIdsAbsent": true,
+        "privateFixtureDirectoryAbsent": true
+      },
+      "independentPostRunObservation": {
+        "reviewer": "same agent; separate read-only Docker/list filesystem observation, not independent human acceptance",
+        "recordedExactContainerIdsAbsent": 5,
+        "privateFixtureDirectoryAbsent": true
+      },
+      "ownedContainers": [
+        {
+          "id": "d58b0855edc20b8bfff3d26417fb10d09aeaa4ab869b43e853c3e60827c63a56",
+          "name": "coform-subscription-auth-0399b6e8-7729-4b72-b692-e056d883ebce"
+        },
+        {
+          "id": "31f578056533250aa6c3e813af12f8b0a6bd657793301c549995f28cc1c5dd06",
+          "name": "coform-subscription-auth-095a90f7-40a6-4cb6-9e01-cc3b1445988e"
+        },
+        {
+          "id": "30a9f8ab984a0b7c6a75a271586aacf5f3944aa5fb0da9dc9e4978cd65bbb6a5",
+          "name": "coform-subscription-auth-40200887-8183-4c13-87a7-a45b701ba3f2"
+        },
+        {
+          "id": "13e30ad3a0c474a61569c231938d4eccd525a5be26f66f4163d058b34486fc06",
+          "name": "coform-subscription-auth-590d7813-6e0b-421e-ae0a-3d0f8a6817d0"
+        },
+        {
+          "id": "140d3139ffe55014af2b807d69178258a75860040c851961531c958374095721",
+          "name": "coform-subscription-auth-00cc99a9-8e08-432d-bdcd-3a6feb443a8d"
+        }
+      ],
+      "privateFixtureDirectory": "/tmp/coform-subscription-auth-container-rJVX49"
+    }
+  },
+  "validation": [
+    "Strict recovery and release TypeScript checks passed.",
+    "git diff --check passed."
+  ],
+  "limits": [
+    "OAuth exchanges used locally signed synthetic identities and injected transport; zero live account or provider calls.",
+    "The old application image is exactly the committed 6c52748 source; the host retirement helper is the recorded later working-tree source.",
+    "The 61 selected before/after hashes do not claim a complete transitive repository closure.",
+    "Database verification is a targeted activation/state rehearsal, not full coordinated files/Temporal/service restoration.",
+    "No installed data or shared PostgreSQL server was removed; no remote revocation or secure erasure is claimed.",
+    "Real owner sign-in, real provider execution, complete subscription installation/recovery and independent human acceptance remain unverified."
+  ]
+}

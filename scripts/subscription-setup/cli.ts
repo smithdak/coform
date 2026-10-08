@@ -6,7 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { createSubscriptionAuth, startSubscriptionLoopback, type SubscriptionAuth, type SubscriptionConnectionRef } from '../../packages/subscription-auth/src/index.js';
+import { createSubscriptionAuth, startSubscriptionLoopback, inspectSubscriptionInterruptedWrites, quarantineSubscriptionInterruptedWrite, SubscriptionInterruptedWritesSchema, type SubscriptionAuth, type SubscriptionConnectionRef } from '../../packages/subscription-auth/src/index.js';
+import { atomicPrivate, privateDirectory, withStoreLock } from '../../packages/subscription-auth/src/store.js';
 import { listSubscriptionModels } from '../../packages/runtime-subscription/src/index.js';
 import { SubscriptionConnectionObservationSchema, SubscriptionConnectionRefSchema, SubscriptionModelChoiceSchema } from '../../packages/contracts/src/index.js';
 import { prepareSubscriptionWorker, readOperatorFile, SubscriptionSetupSelectionSchema } from './prepare.js';
@@ -49,16 +50,36 @@ async function openBrowser(url: string, signal: AbortSignal) {
     child.once('close', (code) => code === 0 ? done() : reject(new Error('SUBSCRIPTION_BROWSER_UNAVAILABLE')));
   });
 }
+async function publishInspection(path: string, value: unknown) {
+  if (resolve(path) !== path) error('SUBSCRIPTION_RECEIPT_PATH_MUST_BE_ABSOLUTE'); await privateDirectory(dirname(path));
+  return withStoreLock(dirname(path), `inspection:${path}`, undefined, async check => {
+    try { await lstat(path); error('SUBSCRIPTION_RECEIPT_ALREADY_EXISTS'); } catch (failure) { if ((failure as NodeJS.ErrnoException).code !== 'ENOENT') throw failure; }
+    await atomicPrivate(path, SubscriptionInterruptedWritesSchema.parse(value), check);
+  }, false);
+}
 export async function runSubscriptionSetup(argv: string[], dependencies: CliDependencies = {}) {
   const parsed = parseArgs({ args: argv, allowPositionals: true, strict: true, options: {
     directory: { type: 'string' }, owner: { type: 'string' }, connection: { type: 'string' }, label: { type: 'string' },
     receipt: { type: 'string' }, file: { type: 'string' }, 'accepted-digest': { type: 'string' }, reconsent: { type: 'boolean' },
     selection: { type: 'string' }, model: { type: 'string' }, purposes: { type: 'string' }, agents: { type: 'string' }, output: { type: 'string' },
+    name: { type: 'string' }, quiesced: { type: 'boolean' },
   } });
   if (parsed.positionals.length !== 1 || !parsed.values.directory || resolve(parsed.values.directory) !== parsed.values.directory) error('SUBSCRIPTION_EXPLICIT_PRIVATE_DIRECTORY_REQUIRED');
   const command = parsed.positionals[0]!;
   const auth = dependencies.auth ?? createSubscriptionAuth({ directory: parsed.values.directory });
   const output = dependencies.stdout ?? ((value: string) => process.stdout.write(`${value}\n`));
+  if (command === 'interrupted-writes') {
+    const result = await inspectSubscriptionInterruptedWrites({ directory: parsed.values.directory });
+    if (parsed.values.output) await publishInspection(parsed.values.output, result);
+    output(JSON.stringify(result)); return result;
+  }
+  if (command === 'quarantine-write') {
+    const inspection = SubscriptionInterruptedWritesSchema.parse(JSON.parse(await readOperatorFile(parsed.values.file ?? error('SUBSCRIPTION_QUARANTINE_REVIEW_REQUIRED'), true)));
+    if (inspection.store.directory !== parsed.values.directory) error('SUBSCRIPTION_QUARANTINE_STORE_CHANGED');
+    const result = await quarantineSubscriptionInterruptedWrite({ inspection, name: parsed.values.name ?? error('SUBSCRIPTION_QUARANTINE_REVIEW_REQUIRED'),
+      destination: parsed.values.output ?? error('SUBSCRIPTION_OUTPUT_REQUIRED'), quiesced: parsed.values.quiesced === true });
+    output(JSON.stringify(result)); return result;
+  }
   if (command === 'host') { const result = { version: 1, hostId: await auth.initializeHost() }; output(JSON.stringify(result)); return result; }
   if (command === 'prepare-worker') {
     const result = await prepareSubscriptionWorker({ auth, directory: parsed.values.directory, connectionId: parsed.values.connection ?? error('SUBSCRIPTION_CONNECTION_REQUIRED'),

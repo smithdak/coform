@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "kind": "subscription-atomic-crash-recovery-verification",
+  "recordedAt": "2026-10-08T18:27:25.516013+00:00",
+  "passed": true,
+  "baselineCommit": "9521d3a29a9d56fd21b2461c438bc05efa1b7536",
+  "sourceBoundary": "Explicit working-tree source hashes below; this supplements historical helper evidence and includes the later staged-write cleanup and quarantine-fsync fixes.",
+  "runtime": {
+    "node": "v22.23.2",
+    "platform": "Linux development host"
+  },
+  "command": "rtk proxy node --import tsx scripts/verification/subscription-atomic-interruption.test.ts",
+  "results": {
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "durationMs": 3190.879897,
+    "eightRegistrationRetirementMs": 323.905174,
+    "existingAuthorityDeadlineMs": 30000
+  },
+  "checks": [
+    "Actual child fsyncs redacted staged bytes, then is killed with SIGKILL before atomic rename",
+    "Wrong operation refuses without changing exact staged bytes",
+    "Accepted original retirement resumes, removes only exact classified residue, fences source and clears credentials",
+    "Eight distinct synthetic registrations retire under the existing deadline"
+  ],
+  "review": [
+    "Retained operation and lifecycle authority are checked before staged-write cleanup",
+    "Quarantine retry fsyncs both source and destination directories; separate CLI tests belong to their owning evidence"
+  ],
+  "sourcesUnchanged": true,
+  "sources": [
+    {
+      "path": "scripts/verification/subscription-atomic-interruption.test.ts",
+      "sha256": "cab65acb7a9d815d18f990cc082715a2293e37edcf4c46cf435c026e16a01bb9"
+    },
+    {
+      "path": "scripts/verification/subscription-fixture-auth.ts",
+      "sha256": "586b38ac02c5e9dabeef0c3393bb636c00c0cffbe8a5e4d9727bf6d3a7b9507c"
+    },
+    {
+      "path": "packages/subscription-auth/src/index.ts",
+      "sha256": "bead1c75aed6aafb25f51163792d7669fbd7d331b36fd8f9a77a7a0261f2f478"
+    },
+    {
+      "path": "packages/subscription-auth/src/interrupted.ts",
+      "sha256": "91fdad3ef020dd07b2fe4414cbaa62a397bdaddb9fe97a32bd2708413e49fc71"
+    },
+    {
+      "path": "packages/subscription-auth/src/loopback.ts",
+      "sha256": "3a2d5b2ed0306c31b5f55b08d5f791eca0e52f3a45c16418eaa4830d73007497"
+    },
+    {
+      "path": "packages/subscription-auth/src/oauth.ts",
+      "sha256": "42b9222197cd6b136f5252561de2466b78dd72473012ffc166964cdfbcd09154"
+    },
+    {
+      "path": "packages/subscription-auth/src/records.ts",
+      "sha256": "cd6f00a8b219096addaf88c28824d35bb2f3cd8f04a9070b3aeba28412102baf"
+    },
+    {
+      "path": "packages/subscription-auth/src/recovery.ts",
+      "sha256": "7cfeb7de6ffe7defd0f304513e75ad66b6ddd0cd5416d38845a4689bf463fc06"
+    },
+    {
+      "path": "packages/subscription-auth/src/store.ts",
+      "sha256": "ce8d28d85d2704fba366764ff87248280df5440f7b3081221a5b3afe820ed5d1"
+    },
+    {
+      "path": "packages/subscription-auth/src/transfer.ts",
+      "sha256": "27f7d7932dde751b15341f7aae4ba6561bcb4bf00eba41754751055a4d3b117a"
+    },
+    {
+      "path": "packages/subscription-auth/src/types.ts",
+      "sha256": "bfd9b396dd5005096cd21da334c0a8de91166034bb75583dc55bcaa3dc7bc09c"
+    }
+  ],
+  "rawLog": {
+    "path": "/tmp/coform-subscription-atomic-final.log",
+    "sha256": "3df7d66107eae70e8d099a9c64009c94ad300e93be2c353971669e2962deab4f"
+  },
+  "cleanup": {
+    "ownedChildExited": true,
+    "ownedTemporaryDirectoriesRemovedByFinally": true
+  },
+  "limitations": [
+    "All credentials and OAuth exchanges synthetic; zero real account/model calls",
+    "No Docker or installed resources",
+    "Eight registrations are a measured private-team example, not certification of the128-registration schema bound",
+    "SIGKILL is actual process interruption; physical power-loss durability is not simulated"
+  ]
+}

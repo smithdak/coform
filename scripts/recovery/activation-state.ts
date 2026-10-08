@@ -4,6 +4,7 @@ import {
   ActorSchema, BudgetReservationSchema, BudgetSchema, ChannelSchema, DocumentRunSchema,
   EngineeringAttemptSchema, EngineeringJobSchema, EngineeringObservationSchema, MembershipSchema, ParticipationJobSchema, ScopeSchema,
   SharedParticipationPolicySchema, WorkItemSchema,
+  SubscriptionAdmissionSchema, SubscriptionConnectionRegistrationSchema, SubscriptionConsentSchema, SubscriptionConsentVersionSchema, SubscriptionExecutionBindingSchema, subscriptionConsentPayload, type SubscriptionConsent,
   SourceRevocationSchema, SourceBindingRevocationSchema, DelegationRevocationSchema,
   DelegationProposalSchema, DelegationDecisionSchema, DelegationMandateSchema, DelegationAllocationSchema, DelegationExecutionSchema,
 } from '../../packages/contracts/src/index.js';
@@ -28,8 +29,10 @@ export const ActivationSnapshotSchema = z.strictObject({
 export type ActivationSnapshot = z.infer<typeof ActivationSnapshotSchema>;
 export type ActivationLimits = { maxEntities: number; maxBytes: number; deadline: number; signal?: AbortSignal };
 const delegationHistory = { 'delegation-proposal': DelegationProposalSchema, 'delegation-decision': DelegationDecisionSchema, 'delegation-mandate': DelegationMandateSchema, 'delegation-allocation': DelegationAllocationSchema, 'delegation-execution': DelegationExecutionSchema };
-const accountingKinds = new Set([...Object.keys(delegationHistory), 'execution-budget', 'budget-reservation', 'budget-ledger-entry', 'budget-provider-receipt', 'budget-legacy-hold']);
-const immutableAccounting = new Set([...Object.keys(delegationHistory), 'budget-ledger-entry', 'budget-provider-receipt', 'budget-legacy-hold']);
+const subscriptionHistory = { 'subscription-admission': SubscriptionAdmissionSchema, 'subscription-consent-version': SubscriptionConsentVersionSchema };
+const subscriptionSecurityKinds = new Set(['subscription-connection', 'subscription-consent']);
+const accountingKinds = new Set([...Object.keys(subscriptionHistory), ...Object.keys(delegationHistory), 'execution-budget', 'budget-reservation', 'budget-ledger-entry', 'budget-provider-receipt', 'budget-legacy-hold']);
+const immutableAccounting = new Set([...Object.keys(subscriptionHistory), ...Object.keys(delegationHistory), 'budget-ledger-entry', 'budget-provider-receipt', 'budget-legacy-hold']);
 const securityKinds = new Set(['membership', 'channel', 'participation-policy']);
 const revocationKinds = new Set(['source-revocation', 'source-binding-revocation', 'delegation-revocation']);
 const grantKinds = new Set(['grant', 'delivery-grant', 'engineering-grant', 'engineering-publication-grant', 'engineering-observation-grant']);
@@ -101,6 +104,40 @@ export const DatabaseActivationPlanSchema = z.strictObject({
 });
 export type DatabaseActivationPlan = z.infer<typeof DatabaseActivationPlanSchema>;
 
+function validateSubscriptionHistory(entities: readonly Entity[]) {
+  const versions = new Map<string, SubscriptionConsent>();
+  const grouped = new Map<string, SubscriptionConsent[]>();
+  for (const value of entities.filter(value => value.kind === 'subscription-consent-version')) {
+    const version = SubscriptionConsentVersionSchema.parse(value.body), consent = version.consent;
+    if (version.id !== `${consent.id}:${consent.revision}` || version.consentId !== consent.id || scopeKey(version.scope) !== scopeKey(consent.scope) || createHash('sha256').update(subscriptionConsentPayload(consent)).digest('hex') !== consent.digest) throw new Error('Subscription consent history lost its exact immutable identity or digest');
+    if (versions.has(version.id)) throw new Error('Subscription consent history contains duplicate versions');
+    versions.set(version.id, consent);
+    const history = grouped.get(consent.id) ?? []; history.push(consent); grouped.set(consent.id, history);
+  }
+  const declarations = entities.filter(value => value.kind === 'subscription-connection').map(value => SubscriptionConnectionRegistrationSchema.parse(value.body));
+  const declarationKeys = new Set(declarations.map(value => JSON.stringify([scopeKey(value.scope), value.connection.ownerId, value.connection.id])));
+  const current = new Map(entities.filter(value => value.kind === 'subscription-consent').map(value => { const consent = SubscriptionConsentSchema.parse(value.body); return [consent.id, consent] as const; }));
+  for (const [id, history] of grouped) {
+    history.sort((a, b) => a.revision - b.revision);
+    const first = history[0]!, latest = history.at(-1)!;
+    if (history.some((consent, index) => consent.revision !== index + 1 || scopeKey(consent.scope) !== scopeKey(first.scope) || consent.agentId !== first.agentId || consent.purpose !== first.purpose || consent.createdAt !== first.createdAt) || activationDigest(current.get(id) ?? null) !== activationDigest(latest)) throw new Error('Subscription consent history or current pointer is incomplete or changed');
+  }
+  for (const consent of current.values()) {
+    if (!versions.has(`${consent.id}:${consent.revision}`) || !declarationKeys.has(JSON.stringify([scopeKey(consent.scope), consent.connection.ownerId, consent.connection.id]))) throw new Error('Subscription consent lost its retained version or connection declaration');
+  }
+  const admissions = new Map(entities.filter(value => value.kind === 'subscription-admission').map(value => { const admission = SubscriptionAdmissionSchema.parse(value.body); return [admission.id, admission] as const; }));
+  for (const admission of admissions.values()) {
+    const binding = admission.binding, consent = versions.get(`${binding.consentId}:${binding.consentRevision}`);
+    if (!consent || !consent.enabled || scopeKey(admission.scope) !== scopeKey(binding.scope)) throw new Error('Subscription admission lost its original consent authority');
+    const expected = SubscriptionExecutionBindingSchema.parse({ version: 1, provider: 'openai', authentication: 'chatgpt-plan', connection: consent.connection, consentId: consent.id, consentRevision: consent.revision, consentDigest: consent.digest, scope: consent.scope, agentId: consent.agentId, purpose: consent.purpose, model: consent.model, limits: consent.limits, expiresAt: consent.expiresAt });
+    if (activationDigest(binding) !== activationDigest(expected)) throw new Error('Subscription admission changed its original consent binding');
+  }
+  for (const value of entities.filter(value => value.kind === 'budget-reservation')) {
+    const reservation = BudgetReservationSchema.parse(value.body);
+    if (reservation.subscription && activationDigest(admissions.get(reservation.executionId)?.binding ?? null) !== activationDigest(reservation.subscription)) throw new Error('Subscription reservation lost its immutable admission binding');
+  }
+}
+
 /** Prepare exact current-authority and lost-work evidence before any restored mutation. */
 export function planDatabaseActivation(input: { source: ActivationSnapshot; restored: ActivationSnapshot; operationId: string; createdAt: string; archiveDigest: string }): DatabaseActivationPlan {
   const source = ActivationSnapshotSchema.parse(input.source), restored = ActivationSnapshotSchema.parse(input.restored);
@@ -109,7 +146,20 @@ export function planDatabaseActivation(input: { source: ActivationSnapshot; rest
   const current = new Map(source.entities.map(value => [key(value), value]));
   const scopes = new Set(restored.entities.filter(value => value.kind === 'engagement').map(value => scopeKey(value.body['scope'])));
   const inScope = (value: Entity) => value.body['scope'] && scopes.has(scopeKey(value.body['scope']));
-  const security = source.entities.filter(value => (securityKinds.has(value.kind) || revocationKinds.has(value.kind)) && inScope(value));
+  const security = source.entities.filter(value => subscriptionSecurityKinds.has(value.kind) || (securityKinds.has(value.kind) || revocationKinds.has(value.kind)) && inScope(value));
+  // Subscription history crosses engagement backup boundaries: deleting a
+  // post-backup admission would reset the owner's account attempt allowance.
+  validateSubscriptionHistory(source.entities);
+  validateSubscriptionHistory(restored.entities);
+  for (const value of restored.entities.filter(value => subscriptionSecurityKinds.has(value.kind))) {
+    const latest = current.get(key(value));
+    if (!latest || scopeKey(latest.body['scope']) !== scopeKey(value.body['scope']) || Number(latest.body['revision']) < Number(value.body['revision'])) throw new Error('Current subscription authority cannot omit, rescope or rewind a restored declaration');
+    if (latest.body['revision'] === value.body['revision'] && activationDigest(latest) !== activationDigest(value)) throw new Error('The same subscription authority revision changed after the backup');
+    if (value.kind === 'subscription-connection') {
+      const before = SubscriptionConnectionRegistrationSchema.parse(value.body), after = SubscriptionConnectionRegistrationSchema.parse(latest.body);
+      if (before.connection.id !== after.connection.id || before.connection.ownerId !== after.connection.ownerId || after.connection.revision < before.connection.revision || after.connection.revision === before.connection.revision && after.connection.digest !== before.connection.digest || before.createdAt !== after.createdAt) throw new Error('Current subscription connection changed its retained ownership or authority');
+    }
+  }
   for (const value of restored.entities.filter(value => revocationKinds.has(value.kind))) {
     const latest = current.get(key(value));
     if (!latest || activationDigest(latest) !== activationDigest(value)) throw new Error('Current source cannot remove or alter an immutable source revocation');
@@ -155,11 +205,11 @@ export function planDatabaseActivation(input: { source: ActivationSnapshot; rest
     }
     if (value.kind === 'budget-reservation') {
       const before = BudgetReservationSchema.parse(value.body), after = BudgetReservationSchema.parse(latest.body);
-      const immutable = ['id', 'budgetId', 'scope', 'workItemId', 'executionKind', 'executionId', 'attemptId', 'fencingGeneration', 'parentAllocationId', 'costMinor', 'runtimeSeconds', 'generationUnits', 'createdAt'] as const;
+      const immutable = ['id', 'budgetId', 'scope', 'workItemId', 'executionKind', 'executionId', 'attemptId', 'fencingGeneration', 'parentAllocationId', 'subscription', 'costMinor', 'runtimeSeconds', 'generationUnits', 'createdAt'] as const;
       if (immutable.some(field => activationDigest(before[field] ?? null) !== activationDigest(after[field] ?? null)) || after.revision < before.revision || before.workerId && (before.workerId !== after.workerId || before.dispatchedAt !== after.dispatchedAt || before.deadlineAt !== after.deadlineAt)) throw new Error('Current source reservation changed its original execution authority');
     }
   }
-  for (const value of accounting) { if (Object.hasOwn(delegationHistory, value.kind)) delegationHistory[value.kind as keyof typeof delegationHistory].parse(value.body); if (value.kind === 'execution-budget') BudgetSchema.parse(value.body); if (value.kind === 'budget-reservation') BudgetReservationSchema.parse(value.body); }
+  for (const value of accounting) { if (Object.hasOwn(subscriptionHistory, value.kind)) subscriptionHistory[value.kind as keyof typeof subscriptionHistory].parse(value.body); if (Object.hasOwn(delegationHistory, value.kind)) delegationHistory[value.kind as keyof typeof delegationHistory].parse(value.body); if (value.kind === 'execution-budget') BudgetSchema.parse(value.body); if (value.kind === 'budget-reservation') BudgetReservationSchema.parse(value.body); }
   const budgets = accounting.filter(value => value.kind === 'execution-budget').map(value => BudgetSchema.parse(value.body));
   const reservations = accounting.filter(value => value.kind === 'budget-reservation').map(value => BudgetReservationSchema.parse(value.body));
   for (const reservation of reservations) if (!budgets.some(budget => budget.id === reservation.budgetId && scopeKey(budget.scope) === scopeKey(reservation.scope))) throw new Error('A current reservation has no matching budget authority');
@@ -255,10 +305,20 @@ export async function applyDatabaseActivation(input: { database: Database; sourc
     const budgets = createExecutionBudgets(input.database);
     for (const value of plan.currentAccounting.filter(value => value.kind === 'budget-reservation')) {
       const held = BudgetReservationSchema.parse(value.body);
-      await budgets.fence(sql, { id: held.executionId, scope: held.scope, budgetReservationId: held.id, attemptId: held.attemptId, fencingGeneration: held.fencingGeneration, ...(held.workerId ? { workerId: held.workerId } : {}) });
+      await budgets.fence(sql, { id: held.executionId, scope: held.scope, budgetReservationId: held.id, attemptId: held.attemptId, fencingGeneration: held.fencingGeneration, ...(held.subscription ? { subscription: held.subscription } : {}), ...(held.workerId ? { workerId: held.workerId } : {}) });
     }
     let fenced = 0;
     for (const value of snapshot.entities) { const changed = fenceEntity(value, plan.createdAt); if (changed) { await put(changed); fenced++; } }
+    // A retained disabled pointer deliberately prevents legacy paid-provider
+    // fallback. Recovery does not infer new account consent from restored bytes.
+    for (const value of plan.currentSecurity.filter(value => value.kind === 'subscription-consent')) {
+      const previous = SubscriptionConsentSchema.parse(value.body);
+      const body = { ...previous, enabled: false, revision: previous.revision + 1, updatedAt: plan.createdAt };
+      const consent = SubscriptionConsentSchema.parse({ ...body, digest: createHash('sha256').update(subscriptionConsentPayload(body)).digest('hex') });
+      await putEntity(sql, 'subscription-consent-version', SubscriptionConsentVersionSchema.parse({ id: `${consent.id}:${consent.revision}`, scope: consent.scope, consentId: consent.id, consent }), true);
+      await putEntity(sql, 'subscription-consent', consent);
+      fenced++;
+    }
     // A restored child requires a fresh human mandate: immutable delegation
     // history and leaf holds survive, but no old parent pointer can admit work.
     await sql.query("DELETE FROM public.entities WHERE kind='delegation-parent'");

@@ -10,6 +10,7 @@ type Context = {
   transport: AuthTransport;
   locked<T>(selection: Selection, operation: OperationOptions, action: (record: Registration | undefined, save: (record: Registration) => Promise<void>, signal: AbortSignal) => Promise<T>): Promise<T>;
   initializeHost(operation: OperationOptions): Promise<string>;
+  readHost(): Promise<string>;
   observation(record: Registration, now: number): SubscriptionObservation;
   reference(record: Registration): SubscriptionConnectionRef;
   sameReference(a: SubscriptionConnectionRef, b: SubscriptionConnectionRef): boolean;
@@ -69,7 +70,7 @@ export function transferOperations(context: Context) {
       const access = await validateToken(context.transport, config, bundle.credentials.accessToken, { audience: RESOURCE, subject: bundle.identity.subject, clientId: bundle.clientId }, signal);
       const signedScopes = typeof access.scope === 'string' ? [...new Set(access.scope.split(/\s+/).filter(Boolean))].sort().join(' ') : '';
       if (signedScopes !== [...bundle.credentials.scopes].sort().join(' ') || !signedScopes.split(' ').includes('chatgpt.tokens.use.direct') || bundle.credentials.expiresAt > Number(access.exp) * 1000 + 1000) fail('SUBSCRIPTION_TRANSFER_SCOPE_INVALID');
-      const hostId = await context.initializeHost({ signal });
+      const hostId = await context.readHost();
       if (hostId === bundle.sourceHostId) fail('SUBSCRIPTION_TRANSFER_SAME_HOST');
       const next: Registration = { version: 1, app: 'Coform', ...selection, hostId, bindingNonce: record?.bindingNonce ?? randomUUID(), revision: (record?.revision ?? 0) + 1,
         label: bundle.label, clientId: bundle.clientId, identity: { issuer: bundle.identity.issuer, subject: bundle.identity.subject, ...(typeof identity.email === 'string' ? { email: identity.email } : {}) },

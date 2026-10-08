@@ -162,7 +162,7 @@
           "status": "in_progress",
           "dependency": "Live sign-in to Coform and scoped owner consent remain required for account verification; no separate API billing account is presumed.",
           "owner": "coordinated subscription implementation team",
-          "progress": "Core Coform-owned sign-in, shared subscription transport, scoped consent, workers and browser setup are implemented and locally verified. Seed-free engineering account conformance and installed subscription recovery are the next unblocked implementation slices; real sign-in and human delivery remain separate gates."
+          "progress": "Core Coform-owned sign-in, subscription transport, scoped consent, workers and browser setup are implemented at 6c52748. Fresh-team subscription engineering registration passes seven PostgreSQL setup cases and 226 protocol cases with no live calls. Installed subscription recovery is in progress; real owner sign-in, useful inference and human delivery remain separate gates."
         },
         {
           "id": "M1.5",
@@ -253,10 +253,13 @@
         {
           "id": "M1.13",
           "title": "Seed-free subscription engineering conformance and reviewed runtime registration",
-          "status": "in_progress",
+          "status": "completed",
           "owner": "real_engineering",
-          "limits": "Existing paid-provider setup remains separate. Subscription worker configuration alone does not register or certify an engineering account.",
-          "progress": "Independent design review complete: separate subscription plan/protocol/probe/publication path must pin current account/model, operator declaration, source and repository, preserve unknown usage and refuse replay. Implementation follows the core subscription checkpoint."
+          "limits": "No live sign-in, plan usage or installed engineering configuration claimed. Original Compose inventory and first registration only; subscription overlay installation follows conformance/publication until the new inventory profile is implemented. The measured protocol fingerprint predates the separately tested auth lock-order cleanup.",
+          "progress": "Separate subscription preparation, protocol, bounded account probe and reviewed publication are implemented. Seven fresh signed-OIDC PostgreSQL setup cases and 226 package-owned protocol cases pass. Exact current account/model/scope/source binding, durable request intents, uncertain-result non-replay and synthetic-publication refusal are verified. The launcher uses the selected installation lifecycle and exact engineering purpose/model binding.",
+          "evidence": [
+            "artifacts/subscription-engineering-setup-verification.json"
+          ]
         }
       ]
     },
@@ -354,7 +357,7 @@
           "title": "Reviewed delegation, parent-child reservations and human takeover",
           "status": "completed",
           "owner": "real_engineering",
-          "progress": "Immutable human-reviewed one-level mandates, 1–4 specialist document children, parent allocation caps, explicit child Start and parent takeover/revocation are implemented.",
+          "progress": "Immutable human-reviewed one-level mandates, 1\u20134 specialist document children, parent allocation caps, explicit child Start and parent takeover/revocation are implemented.",
           "completedCommit": "b64b53b",
           "implementationCommit": "263b63b",
           "limits": "One dispatched attempt per child; no automatic or recursive plan generation, live provider conformance, or upfront global-capacity entitlement. Original source authority is rechecked on historical artifacts and reports."
@@ -575,8 +578,12 @@
           "title": "Subscription installation inventory, credential-safe backup and fresh-sign-in recovery",
           "status": "in_progress",
           "owner": "installation_recovery",
-          "progress": "Current recovery compiler correctly refuses unrecognized subscription credential paths. Design preserves nonsecret registration history, excludes rotating bearer credentials from runnable restore, and requires fresh owner sign-in and consent. Existing R5 evidence remains scoped to earlier supported services.",
-          "limits": "Do not treat copied rotating tokens as current authority or claim installed subscription recovery from authentication unit tests."
+          "progress": "Registration-only recovery metadata, exclusive retirement/redaction and fresh disconnected-host restoration are implemented; 28 auth cases pass after the final lock-order correction. Three actual PostgreSQL activation cases preserve current global admission/consent history and append disabled consent without resetting usage. Five actual network-isolated probes in the exact 6c52748 image prove old credentials cannot be reused after retirement. Archive/inventory/compiler integration and complete installed rehearsal remain in progress. The final real SIGKILL regression preserves staged bytes on a wrong operation, then resumes the original retirement; eight registrations retire in324ms. Seven CLI cases cover exact private quarantine of unknown partial files; the separate registration-only inventory helper passes4/4.",
+          "limits": "Source-available recovery only. Previous-image proof uses the recorded pre-lock-cleanup host helper; the later correction has focused auth verification. No copied rotating tokens, remote revocation or complete installed subscription restore is claimed. Fresh owner sign-in, exact observed configuration and fresh consent remain required.",
+          "evidence": [
+            "artifacts/subscription-recovery-primitives-verification.json",
+            "artifacts/subscription-atomic-recovery-verification.json"
+          ]
         }
       ]
     },
@@ -681,6 +688,17 @@
           "evidence": [
             "artifacts/current-runtime-ui-load-da04d83.json"
           ]
+        },
+        {
+          "id": "M6.7",
+          "title": "Subscription account concurrency across independent engagements",
+          "status": "completed",
+          "owner": "root",
+          "progress": "Eight simultaneous dispatches across four engagements admit exactly one account invocation. Exact-key replay preserves the original deadline and reservation; completion admits one new winner. All13 subscription API cases pass on actual PostgreSQL and PGlite with no live provider calls.",
+          "evidence": [
+            "artifacts/subscription-concurrency-verification.json"
+          ],
+          "limits": "Synthetic identities and model observation; no selected-deployment latency, provider throughput or plan-allowance claim."
         }
       ]
     },
@@ -982,7 +1000,7 @@
       "result": "18 persistence and 335 PostgreSQL API cases passed locally",
       "procedure": "docs/supported-upgrade.md",
       "checks": [
-        "Schema 1–4 preservation and concurrent startup",
+        "Schema 1\u20134 preservation and concurrent startup",
         "Pending DDL/ledger rollback on SQL failure and exact retry",
         "Actual startup process killed in migration 3; rollback then restart",
         "Future/gapped/invalid histories refused without data changes",
@@ -1781,6 +1799,21 @@
         "Exact source, raw report, artifact archive and receipt hashes independently checked."
       ],
       "limits": "No real provider account/bill, selected deployment capacity or independent human acceptance. CI cleanup is script-reported; independently observed local cleanup and full installed recovery have separate evidence. Packaging records 24 passing cases and six explicit environment/profile skips."
+    },
+    {
+      "scope": "Subscription foundation and CI repair",
+      "commit": "6c52748e68c7a790bd4c9f1be00e12f526c30ef8",
+      "url": "https://github.com/smithdak/coform/actions/runs/37819033869",
+      "result": "Integration, browser, recovery and packaging passed; check failed at seven API test deadlines. Serial API execution at31280a0 passes407 locally with8 optional skips; all five replacement CI jobs passed.",
+      "artifacts": [
+        "artifacts/subscription-local-verification.json",
+        "artifacts/subscription-api-verification.json",
+        "artifacts/subscription-browser-verification.json",
+        "artifacts/subscription-ci-verification.json"
+      ],
+      "limits": "No live account or installed subscription recovery certification. Deadlines and assertions unchanged.",
+      "repairCommit": "31280a079067386ba8ef4ae0c0874ff9151d8e33",
+      "repairUrl": "https://github.com/smithdak/coform/actions/runs/37821970992"
     }
   ]
 }

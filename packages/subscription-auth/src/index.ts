@@ -1,21 +1,22 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { atomicPrivate, hash, privateDirectory, readPrivate, withStoreLock } from './store.js';
+import { atomicPrivate, readPrivate, withStoreAuthority, withStoreLock } from './store.js';
+import { HostSchema, connectionPath, connectionReference as reference, parsePrivateJson as json, readHost as readStoreHost, readRegistration } from './records.js';
 import { discovery, equalSecret, pkceChallenge, request, tokenResponse, validateToken, type AuthTransport } from './oauth.js';
 import { CALLBACK_PATH, ISSUER, RESOURCE, SCOPES, RecordSchema, SelectionSchema, fail,
   type Registration, type Selection, type SubscriptionConnectionRef, type SubscriptionObservation, type OperationOptions } from './types.js';
 import { transferOperations } from './transfer.js';
+import { recoveryOperations } from './recovery.js';
+export { RegistrationRecoveryMetadataSchema, SubscriptionRetirementReceiptSchema, SubscriptionRestoreReceiptSchema, restoreSubscriptionRegistrationMetadata } from './recovery.js';
+export type { RegistrationRecoveryMetadata, SubscriptionRetirementReceipt, SubscriptionRestoreReceipt } from './recovery.js';
 export { SubscriptionAuthError } from './types.js';
 export type { Selection, SubscriptionConnectionRef, SubscriptionObservation, OperationOptions } from './types.js';
 export { startSubscriptionLoopback } from './loopback.js';
+export { SubscriptionInterruptedWritesSchema, inspectSubscriptionInterruptedWrites, quarantineSubscriptionInterruptedWrite } from './interrupted.js';
+export type { SubscriptionInterruptedWrites } from './interrupted.js';
 const random = () => randomBytes(32).toString('base64url');
 const enabled = (record: Registration) => ['chatgpt.tokens.use.direct', 'resource.invoke'].every((scope) => record.credentials?.scopes.includes(scope));
-function json(raw: string): unknown { try { return JSON.parse(raw); } catch { fail('SUBSCRIPTION_RECORD_INVALID'); } }
-function reference(record: Registration): SubscriptionConnectionRef {
-  const { ownerId, connectionId, revision, bindingNonce, hostId, clientId, identity } = record;
-  return { id: connectionId, ownerId, revision, digest: hash(JSON.stringify({ ownerId, connectionId, revision, bindingNonce, hostId, clientId, identity: identity && { issuer: identity.issuer, subject: identity.subject } })) };
-}
 function observation(record: Registration, now: number): SubscriptionObservation {
   const credentials = record.credentials;
   let status = record.status === 'transferred' ? 'disconnected' as const : record.status;
@@ -38,32 +39,26 @@ export type SubscriptionAuthOptions = {
 };
 export function createSubscriptionAuth(options: SubscriptionAuthOptions) {
   const transport: AuthTransport = { fetch: options.fetch ?? fetch, now: options.now ?? Date.now };
-  const pathFor = (selection: Selection) => join(options.directory, `connection-${hash(JSON.stringify(SelectionSchema.parse(selection)))}.json`);
-  async function readHost(): Promise<string> {
-    try {
-      await privateDirectory(options.directory);
-      return z.object({ version: z.literal(1), app: z.literal('Coform'), hostId: z.string().regex(/^urn:uuid:[0-9a-f-]{36}$/) }).strict().parse(json(await readPrivate(join(options.directory, 'host.json')))).hostId;
-    } catch { fail('SUBSCRIPTION_HOST_INVALID'); }
-  }
+  const pathFor = (selection: Selection) => connectionPath(options.directory, selection);
+  const readHost = () => readStoreHost(options.directory);
   async function initializeHost(operation: OperationOptions = {}): Promise<string> {
-    return withStoreLock(options.directory, 'host', operation.signal, async (check) => {
+    return withStoreAuthority(options.directory, operation.signal, async (_authorityCheck, authoritySignal) => withStoreLock(options.directory, 'host', authoritySignal, async (check) => {
       await options.assertActive?.(); check();
       const path = join(options.directory, 'host.json');
-      try { return z.object({ version: z.literal(1), app: z.literal('Coform'), hostId: z.string().regex(/^urn:uuid:[0-9a-f-]{36}$/) }).strict().parse(json(await readPrivate(path))).hostId; }
+      try { return HostSchema.parse(json(await readPrivate(path))).hostId; }
       catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') fail('SUBSCRIPTION_HOST_INVALID'); }
       const hostId = `urn:uuid:${randomUUID()}`;
       await atomicPrivate(path, { version: 1, app: 'Coform', hostId }, check); return hostId;
-    });
+    }), true);
   }
   async function locked<T>(selection: Selection, operation: OperationOptions, action: (record: Registration | undefined, save: (record: Registration) => Promise<void>, signal: AbortSignal) => Promise<T>): Promise<T> {
     selection = SelectionSchema.parse(selection);
-    const hostId = await readHost();
-    return withStoreLock(options.directory, JSON.stringify(selection), operation.signal, async (check, signal) => {
+    await readHost(); // Read-only observation must not initialize a missing store or host.
+    return withStoreAuthority(options.directory, operation.signal, async (_authorityCheck, authoritySignal) => {
+      const hostId = await readHost();
+      return withStoreLock(options.directory, JSON.stringify(selection), authoritySignal, async (check, signal) => {
       await options.assertActive?.(); check();
-      let record: Registration | undefined;
-      try { const parsed = RecordSchema.safeParse(json(await readPrivate(pathFor(selection)))); if (!parsed.success) fail('SUBSCRIPTION_RECORD_INVALID'); record = parsed.data; }
-      catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
-      if (record && (record.ownerId !== selection.ownerId || record.connectionId !== selection.connectionId || record.hostId !== hostId)) fail('SUBSCRIPTION_RECORD_BINDING_INVALID');
+      const record = await readRegistration(options.directory, selection, hostId);
       const save = async (next: Registration) => {
         await options.assertActive?.(); check();
         if (next.hostId !== hostId || next.ownerId !== selection.ownerId || next.connectionId !== selection.connectionId) fail('SUBSCRIPTION_RECORD_BINDING_INVALID');
@@ -71,7 +66,8 @@ export function createSubscriptionAuth(options: SubscriptionAuthOptions) {
         await atomicPrivate(pathFor(selection), parsed.data, check);
       };
       return action(record, save, signal);
-    }, false);
+      }, false);
+    });
   }
   async function observe(selection: Selection, operation: OperationOptions = {}): Promise<SubscriptionObservation> {
     return locked(selection, operation, async (record) => { if (!record) fail('SUBSCRIPTION_CONNECTION_NOT_FOUND'); return observation(record, transport.now()); });
@@ -83,7 +79,7 @@ export function createSubscriptionAuth(options: SubscriptionAuthOptions) {
     return locked(selection, operation, async (existing, save, signal) => {
       if (existing?.transferPending) fail('SUBSCRIPTION_TRANSFER_PENDING');
       const config = await discovery(transport, signal);
-      const hostId = await initializeHost({ signal });
+      const hostId = await readHost();
       const record: Registration = existing ?? { version: 1, app: 'Coform', ...selection, hostId, bindingNonce: randomUUID(), revision: 1,
         label: z.string().min(1).max(100).parse(input.label), status: 'disconnected', refreshPending: false };
       const pending = { state: random(), nonce: random(), verifier: random(), redirectUri: redirect.toString(), expiresAt: transport.now() + 600_000, phase: 'waiting' as const };
@@ -193,7 +189,8 @@ export function createSubscriptionAuth(options: SubscriptionAuthOptions) {
       return { ...observation(disconnected, transport.now()), remoteRevocation: disconnected.remoteRevocation };
     });
   }
-  const transfers = transferOperations({ transport, locked, initializeHost, observation, reference, sameReference });
-  return { initializeHost, observe, beginAuthorization, cancelAuthorization, completeAuthorization, accessToken, disconnect, ...transfers };
+  const transfers = transferOperations({ transport, locked, initializeHost, readHost, observation, reference, sameReference });
+  const recovery = recoveryOperations(options);
+  return { initializeHost, observe, beginAuthorization, cancelAuthorization, completeAuthorization, accessToken, disconnect, ...transfers, ...recovery };
 }
 export type SubscriptionAuth = ReturnType<typeof createSubscriptionAuth>;

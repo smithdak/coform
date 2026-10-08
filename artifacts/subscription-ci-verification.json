@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "status": "passed",
+  "recordedAt": "2026-10-08T18:23:22.299100+00:00",
+  "commit": "31280a079067386ba8ef4ae0c0874ff9151d8e33",
+  "url": "https://github.com/smithdak/coform/actions/runs/37821970992",
+  "jobs": {
+    "check": "success",
+    "integration": "success",
+    "browser": "success",
+    "recovery": "success",
+    "packaging": "success"
+  },
+  "previousRun": {
+    "commit": "6c52748e68c7a790bd4c9f1be00e12f526c30ef8",
+    "url": "https://github.com/smithdak/coform/actions/runs/37819033869",
+    "failedJob": "check",
+    "cause": "Seven API tests exceeded their existing deadlines with two workers; remaining four jobs passed."
+  },
+  "repair": "Serialize API test files on constrained runners; retain existing assertions and deadlines.",
+  "localVerification": {
+    "apiPassed": 407,
+    "optionalSkipped": 8,
+    "durationSeconds": 275.38
+  },
+  "rawCheckLog": {
+    "path": "/tmp/coform-subscription-ci-serial.log",
+    "sha256": "c351e6c4812c5197ebd13dc144da10bd082fce2d87d0ca6a324d7d289e99a13e"
+  },
+  "limits": [
+    "Exact committed subscription foundation and API concurrency repair only; later engineering setup and credential recovery have separate evidence.",
+    "Synthetic account/identity fixtures; no live subscription inference or full installed subscription recovery claim."
+  ],
+  "ciApiVerification": {
+    "filesPassed": 35,
+    "testsPassed": 407,
+    "optionalSkipped": 8,
+    "durationSeconds": 393.32
+  }
+}

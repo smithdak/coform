@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "kind": "subscription-engineering-setup-protocol-verification",
+  "recordedAt": "2026-10-08T18:04:55.298Z",
+  "passed": true,
+  "source": {
+    "baseCommit": "6c52748e68c7a790bd4c9f1be00e12f526c30ef8",
+    "state": "reviewed working-tree slice; not an exact committed checkout",
+    "fingerprint": "adaae274bbbf106067ede8961c46c41c2136c05536da93d5967335492c7eaac3",
+    "unchangedDuringMeasuredProtocolAndSetup": true,
+    "fingerprintFunction": "scripts/provider-setup/subscription-plan.ts:subscriptionSetupSourceFingerprint",
+    "checkpointNote": "outer checkpoint during early setup; protocol also independently compares before and after",
+    "ownedFiles": [
+      {
+        "path": "scripts/provider-setup/subscription-plan.ts",
+        "sha256": "7057c950fab808f40ae402ab174a8211d79fd8b5e39e67ff925e251003fd9eb7"
+      },
+      {
+        "path": "scripts/provider-setup/subscription-protocol.ts",
+        "sha256": "9dea01d31adff9d24b3e855f67afd19b202165ebe0c12025d094f0485ea66ed1"
+      },
+      {
+        "path": "scripts/provider-setup/subscription-probe.ts",
+        "sha256": "c7cc56dbf05a0d43330ae3f105df223db1be9fb078c2731fbda4a890ec5c297b"
+      },
+      {
+        "path": "scripts/provider-setup/subscription-publish.ts",
+        "sha256": "4ff0d0ff972edea370ae921794d3ac857fe7a21432ee309481e02f73d8a7e9fa"
+      },
+      {
+        "path": "scripts/provider-setup/subscription.test.ts",
+        "sha256": "6972e10e56294879ead8f5cf186e3443564cf4ea068768651a9419febdaed79f"
+      },
+      {
+        "path": "scripts/provider-setup/cli.ts",
+        "sha256": "4a4b4c6836d5189636fcc4f7a03215759edc9e8ebc0af75b51df2952448d3a73"
+      },
+      {
+        "path": "scripts/provider-setup/plan.ts",
+        "sha256": "2e34f0ae6624d76846d7c5ac636991cebccfa077f44f57de6c3934fff1d09061"
+      }
+    ],
+    "laterChangeExcluded": "After the measured hold ended, subscription-auth index.ts/transfer.ts changed nested host reads to avoid reacquiring an already-held shared authority lock. Later credential crash-recovery fixes have separate targeted evidence; this report does not certify those later bytes."
+  },
+  "runtime": {
+    "node": "v22.23.2",
+    "platform": "Linux development host",
+    "database": "actual disposable PostgreSQL; unique schema"
+  },
+  "command": "COFORM_SUBSCRIPTION_SETUP_TEST_DATABASE_URL=postgres://USER:PASSWORD@127.0.0.1:PORT/DISPOSABLE_DB node --import tsx scripts/provider-setup/subscription.test.ts",
+  "setup": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "durationMs": 116862.385411
+  },
+  "protocol": {
+    "suites": 10,
+    "passed": 226,
+    "failed": 0,
+    "skipped": 0,
+    "accountCalls": 0
+  },
+  "otherChecks": {
+    "providerSetupTypecheck": "passed",
+    "paidPathDefaultRegressions": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 1,
+      "skipReason": "separate paid-provider PostgreSQL rehearsal requires its explicit opt-in URL"
+    },
+    "diffCheck": "passed",
+    "independentSourceReview": "onboarding_verification: no material blocker"
+  },
+  "checks": [
+    "Fresh signed OIDC onboarding and actual API-created scoped agent; no seed identities",
+    "Pure synthetic configuration reaches actual worker/configuration/domain/API validators",
+    "Exact owner/full scope/agent membership revision/prepared model/account/installation checks",
+    "Disabled pending registration and zero ordinary jobs, reservations or consent",
+    "Current missing catalog model: one synthetic GET, zero inference, no retry",
+    "Durable intent before dispatch; pre-dispatch interruption cannot retry",
+    "Partial SSE retains unknown actual-format response ID and cannot retry",
+    "Lost completed response cannot retry or publish",
+    "Successful synthetic memory read/edit remains non-live and publication is refused",
+    "Source/connection evidence drift refused; original Git source unchanged"
+  ],
+  "cleanup": {
+    "selectedSchemaDropped": true,
+    "independentRemainingSetupSchemaCount": 0,
+    "independentRemainingOwnedFixtureDirectoryCount": 0,
+    "installedResourcesTouched": false
+  },
+  "evidence": {
+    "rawLog": "/tmp/coform-subscription-engineering-setup.log",
+    "rawLogSha256": "b82689777449480b234e6f3cab205bece88c1e4c0cac31e5b0a0f889ec781168",
+    "providerNetworkCalls": 0,
+    "paidCalls": 0
+  },
+  "limitations": [
+    "OIDC issuer, model Responses transport, auth observation and Docker inspection are injected; product API and PostgreSQL are real",
+    "No real ChatGPT sign-in, plan allowance consumption, live cancellation/recovery or account certification",
+    "No installed service changes or complete installed subscription delivery/recovery acceptance",
+    "Positive assembly is formatting/schema verification only and bypasses no production publication gate",
+    "Local response-byte/context/deadline/step limits are not an exact output-token or remaining-plan quota cap"
+  ]
+}
