@@ -34,7 +34,8 @@ test('compares independently fetched exact versions without mutating the task or
   expect(api).toHaveBeenCalledWith('/api/artifacts/second', expect.objectContaining({ signal: expect.any(AbortSignal) }));
   expect(vi.mocked(api).mock.calls.every(([, options]) => !options?.method)).toBe(true);
   const submit = node.querySelector<HTMLButtonElement>('button.button.primary')!; expect(submit.disabled).toBe(true);
-  expect(node.textContent).toContain('This does not accept or release the work.');
+  expect(node.querySelector('.comparison-introduction')?.textContent).toContain('independent evidence and a human acceptance decision remain required.');
+  expect(node.querySelector('.comparison-confirmation')?.textContent).toBe('I choose this version for review. Acceptance and release require separate decisions.');
   await act(async () => node.querySelector<HTMLInputElement>('input[type=radio]:not(:disabled)')!.click());
   expect(submit.disabled).toBe(true); expect(select).not.toHaveBeenCalled();
 });
