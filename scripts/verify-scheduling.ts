@@ -15,7 +15,7 @@ import { createDatabase, getEntity, listEntities, putEntity, appendEvent } from 
 import { createDispatcherApi } from '../apps/workflow-worker/src/api.js';
 import { createDispatcher } from '../apps/workflow-worker/src/coordinator.js';
 import { createSchedulingTemporal, schedulingActivity, schedulingTemporalImage } from './verify-scheduling-temporal.js';
-import { createSchedulingOverlap, completedSelectedOverlap, type OverlapCandidate } from './verify-scheduling-overlap.js';
+import { createSchedulingOverlap, completedSelectedOverlap, schedulingOverlapMaxMs, schedulingRunnerReadinessMs, type OverlapCandidate } from './verify-scheduling-overlap.js';
 import { delegationUsage } from '../packages/domain/src/delegation.js';
 import type { ArtifactVersion, Budget, BudgetReservation, Channel, DelegationDetail, DelegationProposal, DocumentRun, Membership, Scope, WorkItem, DispatcherBinding } from '../packages/contracts/src/index.js';
 import type { DeliveryActivities, PreparedRun } from '../packages/workflows/src/index.js';
@@ -25,7 +25,7 @@ const rawUrl = process.env['TEST_DATABASE_URL']; assert.ok(rawUrl, 'Set TEST_DAT
 const url = new URL(rawUrl); assert.ok(['postgres:', 'postgresql:'].includes(url.protocol) && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) && !url.search && !url.hash);
 const profile = { engagements: 4, approvedMandates: 8, childrenPerMandate: 4, childTasks: 32, initiallyEligibleChildren: 24, recoveredSourceChildren: 4, dispatcherReplicas: 2, runnerProcesses: 2, runnerCapacity: 1, temporalWorkers: 1, temporalActivitySlotsPerWorker: 2, providerDelayMs: [80, 160, 240], providerReservationMinor: 50, syntheticBillMinor: 3, parentConcurrency: 1, globalConcurrencyPerEngagement: 2, unknownScopeConcurrency: 1, overlapCoordination: 'The first observed actual provider entrant from each of two predeclared healthy engagement cohorts waits for both entries; later same-engagement entrants continue immediately. All calls then use their original synthetic delay.' };
 // Declare limits before measurement. A failed limit remains failed in the report.
-const limits = { totalMeasuredMs: 180_000, initialConsiderationMaxMs: 15_000, eligibleCompletionMaxMs: 120_000, sourceRecoveryMaxMs: 60_000, providerInvocationsPerRun: 1, unexpectedErrors: 0, overlapRendezvousMaxMs: 10_000 };
+const limits = { totalMeasuredMs: 180_000, initialConsiderationMaxMs: 15_000, eligibleCompletionMaxMs: 120_000, sourceRecoveryMaxMs: 60_000, providerInvocationsPerRun: 1, unexpectedErrors: 0, runnerReadinessMaxMs: schedulingRunnerReadinessMs, overlapCoordinationAllowanceMs: 10_000, overlapInterruptedRunnerRestarts: 2, overlapRendezvousMaxMs: schedulingOverlapMaxMs };
 const measuredSources = ['scripts/verify-scheduling-overlap.ts', 'scripts/verify-scheduling-overlap.test.ts', 'scripts/verify-scheduling.ts', 'scripts/verify-scheduling-provider.ts', 'scripts/verify-scheduling-runner.ts', 'scripts/verify-scheduling-temporal.ts', 'apps/api/src/app.ts', 'apps/api/src/budgets.ts', 'apps/api/src/delegation.ts', 'apps/api/src/dispatcher.ts', 'apps/api/src/source-ingestion.ts', 'apps/api/src/github-source.ts', 'apps/workflow-worker/src/coordinator.ts', 'apps/workflow-worker/src/api.ts', 'apps/workflow-worker/src/temporal.ts', 'apps/runner/src/execution.ts', 'apps/runner/src/journal.ts', 'packages/workflows/src/index.ts', 'packages/persistence/src/dispatcher.ts', 'packages/domain/src/budget.ts', 'packages/domain/src/delegation.ts', 'packages/runtime-api/src/index.ts'];
 const fingerprint = async () => Object.fromEntries(await Promise.all(measuredSources.map(async path => [path, createHash('sha256').update(await readFile(path)).digest('hex')])));
 const sourceHashes = await fingerprint();
@@ -88,7 +88,7 @@ async function launchRunner(index: number, port = 0): Promise<void> {
   const child = fork(new URL('./verify-scheduling-runner.ts', import.meta.url), [config], { execArgv: ['--import', 'tsx'], env: { PATH: process.env['PATH'], LANG: 'C' }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
   let diagnostics = ''; child.stderr?.on('data', (chunk: Buffer) => { diagnostics = (diagnostics + chunk.toString()).slice(-4000); });
   await new Promise<void>((resolveReady, reject) => {
-    const timer = setTimeout(() => { child.kill('SIGKILL'); reject(new Error(`Runner readiness deadline: ${diagnostics}`)); }, 15_000);
+    const timer = setTimeout(() => { child.kill('SIGKILL'); reject(new Error(`Runner readiness deadline: ${diagnostics}`)); }, limits.runnerReadinessMaxMs);
     child.once('error', error => { clearTimeout(timer); reject(error); }); child.once('exit', code => { clearTimeout(timer); reject(new Error(`Runner exited before readiness (${code}): ${diagnostics}`)); });
     child.on('message', (input: unknown) => {
       const event = input as { type: string; port?: number; workerId?: string; runId?: string; workItemId?: string; at?: string; delayMs?: number };

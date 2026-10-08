@@ -758,6 +758,17 @@
             "artifacts/subscription-concurrency-verification.json"
           ],
           "limits": "Synthetic identities and model observation; no selected-deployment latency, provider throughput or plan-allowance claim."
+        },
+        {
+          "id": "M6.8",
+          "title": "Account for deliberate runner restarts in the synthetic overlap deadline",
+          "status": "completed",
+          "owner": "root",
+          "progress": "A documented40-second fixture gate includes10 seconds coordination and two existing15-second readiness windows. All22 local checks pass in74.275 seconds, all11 focused cases and strict helper types pass, and independent review/cleanup observation pass. All other latency and accounting limits remain unchanged.",
+          "evidence": [
+            "artifacts/scheduling-restart-budget-verification.json"
+          ],
+          "limits": "The original7d7dc44 CI10-second failure remains failed and did not evaluate final checks. New local overlap completed within10 seconds; the revised timing branch has deterministic helper coverage. Replacement CI is pending; no production SLA or live-provider capacity claim."
         }
       ]
     },

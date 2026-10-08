@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict';
 
+export const schedulingRunnerReadinessMs = 15_000;
+// This synthetic workload can restart the other single-slot runner twice while
+// the first selected invocation waits. Those existing readiness bounds count
+// inside one fixed wall-clock deadline; no restart or continuation extends it.
+export const schedulingOverlapMaxMs = 10_000 + 2 * schedulingRunnerReadinessMs;
+
 export type OverlapSelection = { workItemId: string; engagementId: string };
 export type OverlapCandidate = OverlapSelection & { parentAllocationId: string };
 export type OverlapArrival = { workItemId: string; runId: string; at: string; runner: number };
@@ -15,7 +21,7 @@ export function createSchedulingOverlap(input: {
   assert.ok(input.candidates.length >= 2 && input.candidates.length <= 24);
   assert.equal(new Set(input.candidates.map(row => row.workItemId)).size, input.candidates.length);
   assert.equal(new Set(input.candidates.map(row => row.engagementId)).size, 2);
-  assert.ok(Number.isSafeInteger(input.deadlineMs) && input.deadlineMs > 0 && input.deadlineMs <= 10_000);
+  assert.ok(Number.isSafeInteger(input.deadlineMs) && input.deadlineMs > 0 && input.deadlineMs <= schedulingOverlapMaxMs);
   const candidates = input.candidates.map(row => ({ ...row }));
   const selected: OverlapCandidate[] = [], arrivals: OverlapArrival[] = [];
   const continued: Array<OverlapCandidate & OverlapArrival> = [];
@@ -73,7 +79,7 @@ export function waitForSchedulingOverlap(input: {
   signal: AbortSignal;
   subscribe(listener: (message: unknown) => void): () => void;
 }) {
-  assert.ok(Number.isSafeInteger(input.deadlineMs) && input.deadlineMs > 0 && input.deadlineMs <= 10_000);
+  assert.ok(Number.isSafeInteger(input.deadlineMs) && input.deadlineMs > 0 && input.deadlineMs <= schedulingOverlapMaxMs);
   input.signal.throwIfAborted();
   return new Promise<void>((resolve, reject) => {
     const deadline = Date.now() + input.deadlineMs;

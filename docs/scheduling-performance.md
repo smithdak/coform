@@ -18,14 +18,17 @@ its entry signal arrives, before its result is known. The first selected invocat
 other cohort's first invocation to enter on a distinct runner. Later invocations
 from an already represented cohort continue immediately. Both selected calls
 then perform their ordinary synthetic delay. This
-rendezvous has a ten-second deadline from the first entry; timeout or cancellation
+rendezvous has a forty-second deadline from the first entry; timeout or cancellation
 fails the run. It changes no task ordering, admission policy, worker capacity or
 allowance. Arrival, release and return evidence distinguish the added wait from
 the configured delay. Successful concurrency requires both selected invocations
 to return and their actual start/return intervals to overlap strictly. An
-unmatched start cannot satisfy that check. The ten-second fixture bound is not a
-product scheduling guarantee and stays inside the existing completion and total
-measurement limits below.
+unmatched start cannot satisfy that check. This fixed fixture bound includes ten
+seconds of coordination and the two existing fifteen-second runner-readiness
+windows for the deliberately injected crashes. Restarts and same-cohort
+continuations never reset the original deadline. It is not a product scheduling
+guarantee and stays inside the existing completion and total measurement limits
+below.
 
 Limits are declared before measurement: 15 seconds to first consider every queued child, 120 seconds for every initially eligible child to reach independent review, 60 seconds for all source-dependent children after source access returns, and 180 seconds for the measured workload. The complete setup/execution lifetime is bounded at five minutes. Work that lacks current source access or a reconciled monetary allowance is excluded from the eligible completion denominator and remains visible in the trace.
 
@@ -104,3 +107,23 @@ The report path is separate from the retained historical report. Helper fault
 checks also run through `pnpm test:scheduling-overlap` as part of the standard
 test command. CI evidence remains a synthetic development-host observation;
 release-host capacity and actual provider billing still require their own checks.
+
+The recovery CI run at `7d7dc44` failed the previous ten-second rendezvous while
+one selected invocation held its runner and the other runner completed two
+intentional kill/restart cycles plus same-cohort work. It aborted after 17.111
+measured seconds, before evaluating the final checks; cleanup passed. The
+failed report remains a failure. The revised forty-second synthetic profile
+accounts for those preexisting restart windows. It keeps the 15/120/60/180-second
+consideration, eligible completion, source recovery and total limits, all
+accounting caps, once-only execution and completed cross-engagement overlap
+requirements unchanged.
+
+The [revised-profile verification](../artifacts/scheduling-restart-budget-verification.json)
+passes all22 checks in74.275 seconds. First consideration is at most1.843 seconds,
+healthy completion46.698 seconds, and recovered-source completion27.477 seconds.
+The selected pair enters2.839 seconds apart;123 accounting transitions retain
+the original caps and the interrupted50-minor-unit unknown hold. Eleven helper
+checks pass, including a fixed-clock two-restart window and late-entry refusal.
+Independent post-run observation confirms the exact Temporal container, PostgreSQL
+schema, private directory and API/runner listeners are absent. The earlier
+failed CI trace and its unevaluated final assertions remain recorded separately.

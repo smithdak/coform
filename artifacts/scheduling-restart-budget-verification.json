@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "kind": "scheduling-fixture-restart-budget-correction",
+  "recordedAt": "2026-10-08T19:42:23.973933+00:00",
+  "passed": true,
+  "change": "Prospective40s fixed synthetic overlap deadline =10s coordination + two existing15s runner-readiness windows. Restarts and continuations do not extend the first-arrival deadline.",
+  "unchangedBounds": {
+    "totalMeasuredMs": 180000,
+    "initialConsiderationMaxMs": 15000,
+    "eligibleCompletionMaxMs": 120000,
+    "sourceRecoveryMaxMs": 60000,
+    "providerInvocationsPerRun": 1,
+    "unexpectedErrors": 0
+  },
+  "failedCi": {
+    "url": "https://github.com/smithdak/coform/actions/runs/37831759986/job/113498620118",
+    "commit": "7d7dc44313b0c2fd506eb745d86678b1d9d5fb17",
+    "reportSha256": "224161b3c5c4f6fbb5afa6ca0b3fdb82359cdce75fd5781ed15134168445c3cf",
+    "logSha256": "9c40f7dbc9b42210566c337a9a80c870e668752cb971b9765fde94a1ca482eed",
+    "passed": false,
+    "durationMs": 17111,
+    "deadlineMs": 10000,
+    "error": [
+      "The selected second provider invocation did not enter within the declared overlap deadline."
+    ],
+    "providerEvents": [
+      {
+        "type": "provider-started",
+        "runId": "9f3add9e-4036-4b10-a321-10fb6637ccf1",
+        "workItemId": "ac18cba9-f984-4161-8f08-c387a5e04d44",
+        "at": "2026-10-08T19:26:47.629Z",
+        "delayMs": 240,
+        "runner": 0
+      },
+      {
+        "type": "provider-started",
+        "runId": "71fd7c3e-0263-4808-bc97-b5fcb39e608d",
+        "workItemId": "8b4e6673-e3a1-4415-9bfb-602cdfd5fb02",
+        "at": "2026-10-08T19:26:49.578Z",
+        "delayMs": 240,
+        "runner": 1
+      },
+      {
+        "type": "provider-returned",
+        "runId": "71fd7c3e-0263-4808-bc97-b5fcb39e608d",
+        "workItemId": "8b4e6673-e3a1-4415-9bfb-602cdfd5fb02",
+        "at": "2026-10-08T19:26:49.820Z",
+        "delayMs": 240,
+        "runner": 1
+      },
+      {
+        "type": "checkpoint-committed-response-withheld",
+        "runId": "71fd7c3e-0263-4808-bc97-b5fcb39e608d",
+        "workItemId": "8b4e6673-e3a1-4415-9bfb-602cdfd5fb02",
+        "at": "2026-10-08T19:26:50.068Z",
+        "runner": 1
+      },
+      {
+        "type": "provider-started",
+        "runId": "30aa5f60-5f7e-45d4-abd7-8c5997edc416",
+        "workItemId": "94220e28-eada-467f-aeb7-873d0434a3cf",
+        "at": "2026-10-08T19:26:53.031Z",
+        "delayMs": 30000,
+        "runner": 1
+      },
+      {
+        "type": "provider-started",
+        "runId": "51906821-731d-4843-899d-1c1951cc3546",
+        "workItemId": "44db3c2d-a589-46f0-bd1f-72c65a1fe298",
+        "at": "2026-10-08T19:26:56.976Z",
+        "delayMs": 240,
+        "runner": 1
+      },
+      {
+        "type": "provider-returned",
+        "runId": "51906821-731d-4843-899d-1c1951cc3546",
+        "workItemId": "44db3c2d-a589-46f0-bd1f-72c65a1fe298",
+        "at": "2026-10-08T19:26:57.218Z",
+        "delayMs": 240,
+        "runner": 1
+      },
+      {
+        "type": "scheduling-overlap-failed",
+        "runId": "9f3add9e-4036-4b10-a321-10fb6637ccf1",
+        "workItemId": "ac18cba9-f984-4161-8f08-c387a5e04d44",
+        "at": "2026-10-08T19:26:57.631Z",
+        "runner": 0
+      }
+    ],
+    "faults": [
+      {
+        "type": "duplicate-dispatch-confirmed",
+        "runId": "71fd7c3e-0263-4808-bc97-b5fcb39e608d",
+        "atMs": 9037.505573999999
+      },
+      {
+        "type": "checkpoint-committed-response-withheld",
+        "runId": "71fd7c3e-0263-4808-bc97-b5fcb39e608d",
+        "atMs": 11214.301083999999,
+        "oldWorkerId": "9f2fb81b-d001-40e8-9ca3-6cd6897cd79b",
+        "newWorkerId": "b04eab63-a415-495f-a00a-678cc61dee77"
+      },
+      {
+        "type": "provider-interrupted",
+        "runId": "30aa5f60-5f7e-45d4-abd7-8c5997edc416",
+        "atMs": 14013.495533999998,
+        "oldWorkerId": "b04eab63-a415-495f-a00a-678cc61dee77",
+        "newWorkerId": "889a7257-124c-453c-b46c-9f0394a3dcd0"
+      }
+    ],
+    "cleanup": {
+      "passed": true,
+      "errors": []
+    },
+    "finalChecks": "Not evaluated; the old10s profile remains failed."
+  },
+  "baselineReproduction": {
+    "report": "/tmp/coform-scheduling-ci-diagnosis-before.json",
+    "sha256": "f9979349c53a78450309319a5863027b9e7f55dcd1a964e61265e8d3c592dc12",
+    "passedChecks": 22,
+    "durationMs": 83718,
+    "deadlineMs": 10000,
+    "interpretation": "An unchanged local reproduction passed; the CI failure is sensitive to execution and restart ordering."
+  },
+  "verifiedNewProfile": {
+    "command": "TEST_DATABASE_URL=<disposable-local-PostgreSQL> COFORM_TEMPORAL_RECOVERY_IMAGE=<pinned-image-from-report> COFORM_SCHEDULING_REPORT=<report-path> pnpm verify:scheduling",
+    "rawReport": "/tmp/coform-scheduling-restart-budget.json",
+    "sha256": "fab54e6acd366bac8f2be1e897c602a0ac894265d958681e8aae0d078f4db946",
+    "node": "v22.23.2",
+    "temporalImage": "temporalio/temporal:1.6.1@sha256:0936c35553b2d8d13c368e44f2628d4d12d4d53d45046f0673c4726499e9a3c0",
+    "limits": {
+      "totalMeasuredMs": 180000,
+      "initialConsiderationMaxMs": 15000,
+      "eligibleCompletionMaxMs": 120000,
+      "sourceRecoveryMaxMs": 60000,
+      "providerInvocationsPerRun": 1,
+      "unexpectedErrors": 0,
+      "runnerReadinessMaxMs": 15000,
+      "overlapCoordinationAllowanceMs": 10000,
+      "overlapInterruptedRunnerRestarts": 2,
+      "overlapRendezvousMaxMs": 40000
+    },
+    "durationMs": 74275,
+    "checks": {
+      "initialOrderPreserved": true,
+      "everyChildConsidered": true,
+      "initialConsiderationBounded": true,
+      "everyEligibleChildCompleted": true,
+      "eligibleCompletionBounded": true,
+      "sourceRecoveryBounded": true,
+      "unrelatedProgressDuringOutage": true,
+      "sourceCallsWaitedForRecovery": true,
+      "noDuplicateInvocation": true,
+      "interruptedInvocationRetained": true,
+      "committedResultResumed": true,
+      "duplicateDispatchIdempotent": true,
+      "globalCapsHeld": true,
+      "parentCapsHeld": true,
+      "simultaneousHealthyInvocations": true,
+      "selectedCompletedInvocationsOverlap": true,
+      "supersededObservationsRetainedCurrentIntent": true,
+      "noUnexpectedResponses": true,
+      "totalDurationBounded": true,
+      "everyEligibleChildInvokedOnce": true,
+      "unknownMoneyBlockedFurtherInvocation": true,
+      "sourcesUnchanged": true
+    },
+    "firstConsiderationMaxMs": 1842.5731869999981,
+    "healthyCompletionMaxMs": 46698,
+    "sourceRecoveryMaxMs": 27477,
+    "overlapElapsedMs": 2839,
+    "accountingTransitions": 123,
+    "unknownHoldMinor": 50,
+    "sourceHashes": {
+      "scripts/verify-scheduling-overlap.ts": "2938644523cceaab341d60bc36f497fb3ff45e5afdf039bd2d155f5b40817d97",
+      "scripts/verify-scheduling-overlap.test.ts": "9200d124c8737f15a7962beb19835ff35857b8aafc24c654fbf001781616ac4c",
+      "scripts/verify-scheduling.ts": "2832c58523ea360c8283524bc92630cd9cad118825ee6eb76d8457fb9e71c936",
+      "scripts/verify-scheduling-provider.ts": "3946233779f75648223d5f1e10f073ecb8d4415d19c5b73c7ab5e0e06edbb18f",
+      "scripts/verify-scheduling-runner.ts": "8a6698079e561cf8a8ed993fab33cab99a114b4630e5615456b08d975f0189bc",
+      "scripts/verify-scheduling-temporal.ts": "884cd99944a0d4b2c8964944503b47d4d618b966b3a52f2286a74820eba41d81",
+      "apps/api/src/app.ts": "31dbb8cd488058d5075e41273ee9543fde8ed6566ed1c98aeb9bab05c3841a38",
+      "apps/api/src/budgets.ts": "25adff6902bdecdcc111318d3883f11d4d69cd4122aaf5b1709e89d683b460eb",
+      "apps/api/src/delegation.ts": "35dc8816dc494819a055b0475913635ba1542206861ed69eb684345d5231cbcb",
+      "apps/api/src/dispatcher.ts": "3eb1feb18c17bed1bc4e13ced4860c77bc57dcbe49c5f39cacc763f00e65f661",
+      "apps/api/src/source-ingestion.ts": "e513d6a986f0451ff7ece3263c8381fd677277535f130e48e1f8828da5a72319",
+      "apps/api/src/github-source.ts": "8974e83daf8fa0ac4485c1d968f464c88f647c94d79e7c2bc3904f39935e6eaf",
+      "apps/workflow-worker/src/coordinator.ts": "a5e441fc3f653bcd63af32a2c0a1208edd0da801c5f935ef772b4fb369841a04",
+      "apps/workflow-worker/src/api.ts": "386a6590e210bc3a0aba3a7b7b1aacc7c49652a240748d258e8804b146552a6e",
+      "apps/workflow-worker/src/temporal.ts": "0bd59910ab630bf07412b36ccf0388a9f73f1777140db2e651d4877ce55ca678",
+      "apps/runner/src/execution.ts": "ea364cc7fe96d45ad2463f8e232fd02556b159634b61d80d20619f4d761d82ee",
+      "apps/runner/src/journal.ts": "d5e2014a6d829eefcceba73471d2d5dceac31357f27e827f0b0d9f7f871e4c3d",
+      "packages/workflows/src/index.ts": "b8ac0326cd4f8bbccab1dff8f1471e9f2e1117b3c4df286a2231e72cac947846",
+      "packages/persistence/src/dispatcher.ts": "fd59014883f08f0ccd9195d3d798259059ccfe9c735e4992ad42dc5825b7117f",
+      "packages/domain/src/budget.ts": "9f5918eba33441702e02d8d15bd4b549ecaf748d00a15788d0a28fd570e316d0",
+      "packages/domain/src/delegation.ts": "9fafea97c6d350cc8e6a073a7e374936a50d12c4607dae5661dfb89af6c3c179",
+      "packages/runtime-api/src/index.ts": "ff515a37fb2a6eba4371f03858daa7f4a1138ab7e6dd4378f4306ccfc4cd3878"
+    },
+    "sourcesUnchangedDuringRun": true
+  },
+  "helperTests": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "rawLog": "/tmp/coform-scheduling-overlap-budget-final.tap",
+    "sha256": "9e4bd54e4a269c808f85d1e10076b9d26c5200b0a5201c02b138779d05b006b4",
+    "strictTypes": "passed with explicit Node types",
+    "typeLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postRehearsalChange": "Test-only empty-array assertion changed to a length assertion to prevent TypeScript never[] narrowing; final11 helper tests and typecheck rerun. Executed scheduling runtime is unchanged.",
+    "finalTestFileSha256": "af364d30e7519c29762edf94aa37ff3be38b72d552d21a7746d4e332d84d9c30"
+  },
+  "cleanup": {
+    "observedAt": "2026-10-08T19:41:38.645Z",
+    "report": "/tmp/coform-scheduling-restart-budget.json",
+    "owned": {
+      "schema": "coform_scheduling_79a6fa055f2d4eed87316950038a213a",
+      "schemaOid": "196119",
+      "temporaryDirectory": "/tmp/coform-scheduling-C9NjzF",
+      "apiOrigin": "http://127.0.0.1:35343",
+      "temporalContainerId": "a8e8c7faef5fe0c1660c6573beb08c23594c550687344ae10eec9e15254cc73d",
+      "runnerGenerations": [
+        {
+          "index": 1,
+          "generation": 1,
+          "processId": 1924177,
+          "workerId": "e0a0f0d8-cf8b-42a2-a0aa-3b1611cd8d40",
+          "port": 34187
+        },
+        {
+          "index": 0,
+          "generation": 1,
+          "processId": 1924176,
+          "workerId": "c1724939-5c7b-48f0-a07e-ea9066f49fff",
+          "port": 45981
+        },
+        {
+          "index": 0,
+          "generation": 2,
+          "processId": 1926732,
+          "workerId": "fd93c59a-f21f-46ec-89b4-892d281748e7",
+          "port": 45981
+        },
+        {
+          "index": 0,
+          "generation": 3,
+          "processId": 1928212,
+          "workerId": "2c51c321-7be0-4a8e-879b-0899a579b9f9",
+          "port": 45981
+        }
+      ]
+    },
+    "passed": true,
+    "checks": {
+      "dockerAbsent": true,
+      "schemaAbsent": true,
+      "privateDirectoryAbsent": true,
+      "apiAndRunnerListenersClosed": true
+    },
+    "limitation": "Independent post-run observation of exact recorded resources; no production resources inspected or removed."
+  },
+  "limitations": [
+    "Synthetic fixture capacity profile, not a production fairness SLA or release-host capacity certification.",
+    "No live provider, external GitHub, identity tenant or actual billing.",
+    "Selected22 file hashes, not a full transitive source closure; the recorded test-only post-run change is explicit.",
+    "New CI replacement remains to run; this record does not claim the old failed job passed."
+  ],
+  "independentReview": {
+    "agent": "real_engineering",
+    "accepted": true,
+    "selectedCompletedOverlapMs": 81,
+    "sourceAudit": "21/22 current hashes match; reversing only the disclosed test assertion type fix reproduces the remaining measured hash.",
+    "boundaryEvidence": "The new local pair entered within10s. The30s accepted/40s refused branch is demonstrated by deterministic helper clocks; affected CI fault ordering still requires replacement CI."
+  }
+}

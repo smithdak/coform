@@ -2,11 +2,32 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { test } from 'node:test';
 import { setTimeout as pause } from 'node:timers/promises';
-import { completedSelectedOverlap, createSchedulingOverlap, waitForSchedulingOverlap, type OverlapArrival, type OverlapEvent } from './verify-scheduling-overlap.js';
+import { completedSelectedOverlap, createSchedulingOverlap, schedulingOverlapMaxMs, waitForSchedulingOverlap, type OverlapArrival, type OverlapEvent } from './verify-scheduling-overlap.js';
 
 const selected = [{ workItemId: 'work-a', engagementId: 'eng-a' }, { workItemId: 'work-b', engagementId: 'eng-b' }];
 const candidates = selected.map(row => ({ ...row, parentAllocationId: `parent-${row.engagementId}` }));
 const arrival = (index: number): OverlapArrival => ({ workItemId: selected[index]!.workItemId, runId: `run-${index}`, runner: index, at: new Date().toISOString() });
+
+test('the revised fixed deadline accommodates two readiness windows and still refuses a late cohort', t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 0 });
+  const failures: string[] = [], releases: unknown[] = [];
+  const gate = createSchedulingOverlap({ candidates, deadlineMs: schedulingOverlapMaxMs, onFailure: message => failures.push(message) });
+  try {
+    gate.enter(arrival(0), value => releases.push(value));
+    t.mock.timers.tick(15_000); t.mock.timers.tick(15_000);
+    assert.equal(gate.snapshot().releasedAt, null); assert.equal(failures.length, 0);
+    gate.enter(arrival(1), value => releases.push(value));
+    assert.equal(gate.snapshot().elapsedMs, 30_000); assert.equal(releases.length, 2);
+  } finally { gate.close(); }
+  const late = createSchedulingOverlap({ candidates, deadlineMs: schedulingOverlapMaxMs, onFailure: message => failures.push(message) });
+  try {
+    late.enter(arrival(0), () => assert.fail('An expired invocation was released'));
+    t.mock.timers.tick(40_000);
+    late.enter(arrival(1), () => assert.fail('A late cohort was released'));
+    assert.equal(failures.length, 1); assert.equal(late.snapshot().releasedAt, null);
+  } finally { late.close(); }
+  assert.throws(() => createSchedulingOverlap({ candidates, deadlineMs: 40_001, onFailure() {} }));
+});
 
 test('both actual entered callbacks stay pending until two exact distinct arrivals release them', async () => {
   const failures: string[] = [], events: OverlapEvent[] = [];

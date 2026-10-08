@@ -8,13 +8,13 @@ import { z } from 'zod';
 import { createPreparationApi, createPreparationExecutor } from '../apps/runner/src/execution.js';
 import { RunJournal } from '../apps/runner/src/journal.js';
 import { schedulingProvider } from './verify-scheduling-provider.js';
-import { waitForSchedulingOverlap } from './verify-scheduling-overlap.js';
+import { schedulingOverlapMaxMs, waitForSchedulingOverlap } from './verify-scheduling-overlap.js';
 
 const require = createRequire(new URL('../apps/api/package.json', import.meta.url));
 const { Hono } = require('hono') as typeof import('../apps/api/node_modules/hono');
 
 const path = process.argv[2]; assert.ok(path && path.startsWith('/tmp/coform-scheduling-'));
-const config = z.strictObject({ api: z.url(), token: z.string(), journal: z.string(), port: z.number().int(), uncertainWorkIds: z.array(z.string()), lostResultWorkId: z.string(), injectLostResult: z.boolean(), overlapWorkIds: z.array(z.string()).length(24), overlapDeadlineMs: z.number().int().positive().max(10_000) }).parse(JSON.parse(await readFile(path, 'utf8')));
+const config = z.strictObject({ api: z.url(), token: z.string(), journal: z.string(), port: z.number().int(), uncertainWorkIds: z.array(z.string()), lostResultWorkId: z.string(), injectLostResult: z.boolean(), overlapWorkIds: z.array(z.string()).length(24), overlapDeadlineMs: z.number().int().positive().max(schedulingOverlapMaxMs) }).parse(JSON.parse(await readFile(path, 'utf8')));
 assert.equal(new URL(config.api).hostname, '127.0.0.1'); assert.ok(config.journal.startsWith('/tmp/coform-scheduling-'));
 const shutdown = new AbortController(); const workerId = randomUUID();
 const emit = (event: unknown) => process.send?.(event);
