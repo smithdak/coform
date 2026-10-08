@@ -71,8 +71,20 @@ after 16.261 measured seconds, before evaluating the final 22 checks. The
 [independent audit](../artifacts/current-scheduling-f2ac2be-independent-audit.json)
 records unchanged sources and cleanup. Selecting the first actual entry per
 predefined cohort removes this task-order assumption without changing dispatch
-order, capacity, allowances or the deadline. That revised profile requires a new
-measured result.
+order, capacity, allowances or the deadline.
+
+The corrected cohort profile at exact `b639561` [passed all 22 checks](../artifacts/current-scheduling-b639561.json)
+in 52.754 measured seconds on Node 22.23.2. All 32 children were first considered
+within 1.224 seconds; the healthy engagement completion maxima were 30.607 and
+33.451 seconds, and the four source-dependent children completed within 19.194
+seconds after access returned. The selected pair entered 2.919 seconds apart and
+both returned, with 81 milliseconds of strict interval overlap across distinct
+runners, engagements and parent allocations. All 28 eligible children completed;
+123 accounting transitions stayed within the original caps, with no explicit
+operator retry. The interrupted invocation retained its unknown 50-minor-unit
+hold. The [independent audit](../artifacts/current-scheduling-b639561-independent-audit.json)
+binds the result to all 755 unchanged committed files and independently verifies
+owned-resource cleanup. The two earlier failures remain separate results.
 
 Recovery CI executes the declared workload against its disposable PostgreSQL
 service and cached Temporal image, and uploads `scheduling-current-verification`.

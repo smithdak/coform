@@ -1,0 +1,515 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-current-scheduling-audit",
+  "recordedAt": "2026-10-08T02:25:49.723481+00:00",
+  "candidateCommit": "b63956191da40a3c53cbd784f9ab8364a79a7d13",
+  "auditCompleted": true,
+  "workloadPassed": true,
+  "result": "coordinated-cohort-profile-passed",
+  "input": {
+    "path": "artifacts/current-scheduling-b639561.json",
+    "sha256": "53e31486d865fa8e6978b72f9aa6ba429b0a253788e0ea33bbcb20811d3f6aaa",
+    "rawReportSha256": "0157a8d241c93f16857a3615f3debe80d5a469fbd2d5dddcf24ada974eb0f812",
+    "logSha256": "48e5484889110144a6e9996e0c3f1507ebcb42abd3a6f3079579d737dc6c907d",
+    "isolatedCheckout": "/tmp/coform-current-scheduling-b639561-1py6a1c6/checkout"
+  },
+  "sourceVerification": {
+    "passed": true,
+    "exactCommittedTrackedFiles": 755,
+    "independentlyPinnedBeforeAfterFiles": 755,
+    "beforeAfterManifestEqual": true,
+    "currentBytesAndExecutableModesMatchGitBlobs": true,
+    "selectedFileSetMatchesCommit": true,
+    "checkoutClean": true,
+    "scriptDeclaredSourceHashesVerified": 22,
+    "sourceManifestSha256": "1367aa51e1cce6afd2a1f76cb329c26b94b37cf6949b529e8b63957b00cdf55f"
+  },
+  "resultVerification": {
+    "consoleMatchesRawReport": true,
+    "exitCode": 0,
+    "passedChecks": 22,
+    "totalChecks": 22,
+    "failedChecks": [],
+    "measuredDurationMs": 52754,
+    "wrapperWallDurationMs": 74166,
+    "consideredChildren": 32,
+    "eligibleChildrenCompleted": 28,
+    "healthyCompleted": 24,
+    "recoveredSourceCompleted": 4,
+    "providerStarts": 29,
+    "providerReturns": 28,
+    "maximumInvocationsPerRun": 1,
+    "healthyConcurrentInvocations": 2,
+    "requiredHealthyConcurrentInvocations": 2,
+    "maxInitialConsiderationMs": 1223.8924789999983,
+    "maxHealthyCompletionMs": 33451,
+    "maxSourceRecoveryCompletionMs": 19194,
+    "unknownReservedMinor": 50,
+    "unknownObservedMinor": null,
+    "globalAndParentLedgerCapsRecomputed": true,
+    "faultTypes": [
+      "checkpoint-committed-response-withheld",
+      "duplicate-dispatch-confirmed",
+      "provider-interrupted"
+    ],
+    "retainedWorkflowHistories": 32,
+    "unexpectedResponses": 0
+  },
+  "overlapVerification": {
+    "selectionRule": "first-observed-actual-provider-entry-per-predeclared-healthy-engagement",
+    "predeclaredCandidates": 24,
+    "candidateCohorts": 2,
+    "selectedFirstActualEntryPerCohort": true,
+    "distinctParentAllocations": true,
+    "distinctRunners": true,
+    "closedSelectedIntervals": [
+      {
+        "workItemId": "8ba62276-2564-4c4f-b1ef-b2c0b5cbdf7a",
+        "engagementId": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "parentAllocationId": "19c01cd1-19a7-4f30-9e45-c3eac3c0ae42",
+        "runId": "f7f37eab-d385-4c00-bfa4-40e9edebd2d7",
+        "runner": 0,
+        "start": "2026-10-08T02:22:42.748Z",
+        "returned": "2026-10-08T02:22:45.908Z",
+        "fromMs": 1791426162748.0,
+        "toMs": 1791426165908.0
+      },
+      {
+        "workItemId": "376a7fd1-0e4b-42af-ac80-e3a419ad8c9f",
+        "engagementId": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "parentAllocationId": "368a1700-e9ac-4b3b-9787-82e3e58b7408",
+        "runId": "8dbb23be-12b0-47a6-a23e-1236ee4eaf82",
+        "runner": 1,
+        "start": "2026-10-08T02:22:45.667Z",
+        "returned": "2026-10-08T02:22:45.748Z",
+        "fromMs": 1791426165667.0,
+        "toMs": 1791426165748.0
+      }
+    ],
+    "strictOverlapMs": 81.0,
+    "rendezvousElapsedMs": 2919,
+    "rendezvousDeadlineMs": 10000,
+    "otherCandidatesContinued": 22,
+    "noIncompleteInterruptedIntervalCounted": true
+  },
+  "fixtureAttribution": {
+    "observerReadyBeforeInvocation": true,
+    "initialSchedulingSchemas": 0,
+    "exactReportContainerObserved": true,
+    "exactReportSchemaObserved": true,
+    "liveBudgetIDsMatchReport": true,
+    "liveChildWorkIDsMatchConsideration": true,
+    "mappedChildren": 32,
+    "mappedParents": 8,
+    "liveWorkloadBudgets": [
+      {
+        "id": "budget-1cfb8c79b86b81cb1f0ed91821646ef75364a4b704bf757b051ee6aad8d07810",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830"
+      },
+      {
+        "id": "budget-2e5ce5d030f81cfd1ce4c23eb415f691b337f7d6d796a3756b1242f3f067479e",
+        "engagement_id": "schedule-unknown-8bf7c524-e0f8-4aeb-888b-7a68549169a6"
+      },
+      {
+        "id": "budget-662f871b02e07f169aa7e88048f026dced89a49188e4f3ba3005a5fcd59f8168",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a"
+      },
+      {
+        "id": "budget-f56c7ed6a5d687b9b2f471fb738b8389dcd1de9f39ac2156d10481ecbdd9a12a",
+        "engagement_id": "schedule-source-e98b7f11-a158-4c9f-a526-071d9705803c"
+      }
+    ],
+    "childLineageMap": [
+      {
+        "id": "0687947f-52bf-416e-ab01-605f4d27e719",
+        "engagement_id": "schedule-source-e98b7f11-a158-4c9f-a526-071d9705803c",
+        "mandate_id": "40defc37-88f9-4e7c-bd8a-ee40e80bc670",
+        "allocation_id": "3e44d58b-cf22-4463-86ea-1d1371e3bf01",
+        "node_id": "e1b2825f-4cb2-4915-91ba-1b998f5ed3da",
+        "parent_work_id": "d338bd90-6907-4791-ac7d-cf3a584f7a14"
+      },
+      {
+        "id": "2af7d70f-124d-4121-a4f2-b9981e3acc9c",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "mandate_id": "d370a4cf-5475-4361-900a-8955d668145e",
+        "allocation_id": "19c01cd1-19a7-4f30-9e45-c3eac3c0ae42",
+        "node_id": "a73c5ef2-8c18-4ec3-96bc-32f8b9a5424e",
+        "parent_work_id": "1943a257-b2e6-4402-8ebe-76615b0fbcfd"
+      },
+      {
+        "id": "376a7fd1-0e4b-42af-ac80-e3a419ad8c9f",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "mandate_id": "bd5e94cb-00e4-4296-ab7e-0a1b2c335005",
+        "allocation_id": "368a1700-e9ac-4b3b-9787-82e3e58b7408",
+        "node_id": "b2bdf42d-1076-4809-bcb7-2a7525798796",
+        "parent_work_id": "4a384780-d599-459e-b33f-a725344b976c"
+      },
+      {
+        "id": "47be6412-bf90-4adf-b896-f061f230427d",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "mandate_id": "d370a4cf-5475-4361-900a-8955d668145e",
+        "allocation_id": "19c01cd1-19a7-4f30-9e45-c3eac3c0ae42",
+        "node_id": "4367685f-caf8-49fa-b6d3-3d3c0ce34bee",
+        "parent_work_id": "1943a257-b2e6-4402-8ebe-76615b0fbcfd"
+      },
+      {
+        "id": "48f39ee4-9edd-49b9-b24f-eefc771e2a09",
+        "engagement_id": "schedule-source-e98b7f11-a158-4c9f-a526-071d9705803c",
+        "mandate_id": "40defc37-88f9-4e7c-bd8a-ee40e80bc670",
+        "allocation_id": "3e44d58b-cf22-4463-86ea-1d1371e3bf01",
+        "node_id": "9ff603dc-4aa4-44de-a8df-7cc6b4738212",
+        "parent_work_id": "d338bd90-6907-4791-ac7d-cf3a584f7a14"
+      },
+      {
+        "id": "4d674254-d47d-40e5-a1b0-7f099fbae57c",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "mandate_id": "bd5e94cb-00e4-4296-ab7e-0a1b2c335005",
+        "allocation_id": "368a1700-e9ac-4b3b-9787-82e3e58b7408",
+        "node_id": "97d557b3-c925-4fa2-9966-068e6f4ce392",
+        "parent_work_id": "4a384780-d599-459e-b33f-a725344b976c"
+      },
+      {
+        "id": "54dc5568-b903-45e0-b40d-7f5c01683e47",
+        "engagement_id": "schedule-unknown-8bf7c524-e0f8-4aeb-888b-7a68549169a6",
+        "mandate_id": "74a62b05-61b9-46c9-a470-010f593fd8c7",
+        "allocation_id": "923e646a-d7c4-43e3-bfed-5c885d591d4c",
+        "node_id": "8337efb4-08c9-45a3-a165-d863c37966ce",
+        "parent_work_id": "ab1bea9f-c446-4709-a236-06296ca33e46"
+      },
+      {
+        "id": "5da1906c-df8b-46a9-8d97-1b63a2f28371",
+        "engagement_id": "schedule-unknown-8bf7c524-e0f8-4aeb-888b-7a68549169a6",
+        "mandate_id": "74a62b05-61b9-46c9-a470-010f593fd8c7",
+        "allocation_id": "923e646a-d7c4-43e3-bfed-5c885d591d4c",
+        "node_id": "ddd1ac13-9ec7-42fb-92bb-f58d80bc2d96",
+        "parent_work_id": "ab1bea9f-c446-4709-a236-06296ca33e46"
+      },
+      {
+        "id": "5e3f61bb-2279-4ff2-b71f-95658a8733ab",
+        "engagement_id": "schedule-source-e98b7f11-a158-4c9f-a526-071d9705803c",
+        "mandate_id": "40defc37-88f9-4e7c-bd8a-ee40e80bc670",
+        "allocation_id": "3e44d58b-cf22-4463-86ea-1d1371e3bf01",
+        "node_id": "e5eb453a-fbb9-42b9-9dd6-909260489cb2",
+        "parent_work_id": "d338bd90-6907-4791-ac7d-cf3a584f7a14"
+      },
+      {
+        "id": "5e432186-7de1-4d03-966e-6337a9e674ab",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "mandate_id": "bd5e94cb-00e4-4296-ab7e-0a1b2c335005",
+        "allocation_id": "368a1700-e9ac-4b3b-9787-82e3e58b7408",
+        "node_id": "98199fa0-5ad2-4c9a-aeae-eba8c3f1b4ed",
+        "parent_work_id": "4a384780-d599-459e-b33f-a725344b976c"
+      },
+      {
+        "id": "6490fdc5-2096-4d51-8d76-d82ff5d18e21",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "mandate_id": "6b8c08bd-d5bc-4b8d-b79f-de672de76fb5",
+        "allocation_id": "35dca47a-5ee4-446c-bb92-3c8f894ed404",
+        "node_id": "3c5f7b1d-faf0-4d6b-bab9-e3c3b34dfc29",
+        "parent_work_id": "007dbd6d-e886-47c4-b143-defbce401a01"
+      },
+      {
+        "id": "6977c0a0-2bcc-4ae3-9cf1-025d42cea7d1",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "mandate_id": "75d1671a-2b79-498c-931e-4041cfbe661c",
+        "allocation_id": "847d8b5c-fe77-49cd-adf4-1dcdc33ca6ed",
+        "node_id": "dea1925c-bfc4-47b8-9763-5ec972e9787a",
+        "parent_work_id": "d82c50e0-56aa-4344-ba3a-ea0632a5571c"
+      },
+      {
+        "id": "6e1a11d9-ad83-4b21-be9d-47ed86df278a",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "mandate_id": "bd5e94cb-00e4-4296-ab7e-0a1b2c335005",
+        "allocation_id": "368a1700-e9ac-4b3b-9787-82e3e58b7408",
+        "node_id": "2aeeafe9-46c3-43b4-be01-7a0425d59e3e",
+        "parent_work_id": "4a384780-d599-459e-b33f-a725344b976c"
+      },
+      {
+        "id": "73148665-9053-49ba-a45a-7e465a996a70",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "mandate_id": "5324e93e-3e2e-4711-bd69-9275e291fd87",
+        "allocation_id": "af3e9015-5cbf-467e-ac38-9559e53e9343",
+        "node_id": "eb6f937a-fdee-477d-b127-92a163c7612d",
+        "parent_work_id": "442a5fc9-6152-43a9-bd9f-eb3fc6343a33"
+      },
+      {
+        "id": "7ba74e57-d584-4fe0-88aa-dfc2f39cd497",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "mandate_id": "75d1671a-2b79-498c-931e-4041cfbe661c",
+        "allocation_id": "847d8b5c-fe77-49cd-adf4-1dcdc33ca6ed",
+        "node_id": "3ba9f627-b2bc-40f9-b7ab-d38db6518d1d",
+        "parent_work_id": "d82c50e0-56aa-4344-ba3a-ea0632a5571c"
+      },
+      {
+        "id": "82360667-a93e-434c-bdaa-c8ac596a3c12",
+        "engagement_id": "schedule-unknown-8bf7c524-e0f8-4aeb-888b-7a68549169a6",
+        "mandate_id": "74a62b05-61b9-46c9-a470-010f593fd8c7",
+        "allocation_id": "923e646a-d7c4-43e3-bfed-5c885d591d4c",
+        "node_id": "7a17210b-468a-453b-87a4-26aac7257b23",
+        "parent_work_id": "ab1bea9f-c446-4709-a236-06296ca33e46"
+      },
+      {
+        "id": "8ba62276-2564-4c4f-b1ef-b2c0b5cbdf7a",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "mandate_id": "d370a4cf-5475-4361-900a-8955d668145e",
+        "allocation_id": "19c01cd1-19a7-4f30-9e45-c3eac3c0ae42",
+        "node_id": "8ccf93fc-de23-4105-847c-6ae0f9b67742",
+        "parent_work_id": "1943a257-b2e6-4402-8ebe-76615b0fbcfd"
+      },
+      {
+        "id": "93115550-9c64-48ab-a468-a4fb86c3c076",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "mandate_id": "6b8c08bd-d5bc-4b8d-b79f-de672de76fb5",
+        "allocation_id": "35dca47a-5ee4-446c-bb92-3c8f894ed404",
+        "node_id": "6ccfb934-9b07-483e-877b-4c79e9cc9c3a",
+        "parent_work_id": "007dbd6d-e886-47c4-b143-defbce401a01"
+      },
+      {
+        "id": "9be4cbe0-1d26-4318-baff-61fe08a6f2c8",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "mandate_id": "75d1671a-2b79-498c-931e-4041cfbe661c",
+        "allocation_id": "847d8b5c-fe77-49cd-adf4-1dcdc33ca6ed",
+        "node_id": "54e8e061-a643-4d2f-a233-82f5081435cc",
+        "parent_work_id": "d82c50e0-56aa-4344-ba3a-ea0632a5571c"
+      },
+      {
+        "id": "a951959f-24fc-4878-b7e5-0b592f3a0421",
+        "engagement_id": "schedule-source-e98b7f11-a158-4c9f-a526-071d9705803c",
+        "mandate_id": "40defc37-88f9-4e7c-bd8a-ee40e80bc670",
+        "allocation_id": "3e44d58b-cf22-4463-86ea-1d1371e3bf01",
+        "node_id": "8ccd444f-fdde-4483-84b7-be37f7cf9026",
+        "parent_work_id": "d338bd90-6907-4791-ac7d-cf3a584f7a14"
+      },
+      {
+        "id": "b4081721-b5ad-4609-ab51-c50240b1877d",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "mandate_id": "6b8c08bd-d5bc-4b8d-b79f-de672de76fb5",
+        "allocation_id": "35dca47a-5ee4-446c-bb92-3c8f894ed404",
+        "node_id": "ea1c463d-6ac2-4b6e-a397-a9180a8cb35b",
+        "parent_work_id": "007dbd6d-e886-47c4-b143-defbce401a01"
+      },
+      {
+        "id": "b4577617-34fa-4f84-bfdc-eab422315249",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "mandate_id": "84e20f15-ab3a-4666-84e1-bccc61b1aba9",
+        "allocation_id": "80fde5fa-a1d8-4ac9-8c9d-5bbf2898f1c9",
+        "node_id": "4ee85f1f-df17-4c9e-9583-e6c9a2adc911",
+        "parent_work_id": "7f0f4491-b96a-4ca5-a608-13c7958cb0d7"
+      },
+      {
+        "id": "b53f6dd5-8462-4c28-b562-eb7494555e95",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "mandate_id": "5324e93e-3e2e-4711-bd69-9275e291fd87",
+        "allocation_id": "af3e9015-5cbf-467e-ac38-9559e53e9343",
+        "node_id": "5c25049e-0382-40d1-91ca-3ce7acb04aa2",
+        "parent_work_id": "442a5fc9-6152-43a9-bd9f-eb3fc6343a33"
+      },
+      {
+        "id": "bb38b6dd-7578-4b08-9dee-efd2ba455353",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "mandate_id": "d370a4cf-5475-4361-900a-8955d668145e",
+        "allocation_id": "19c01cd1-19a7-4f30-9e45-c3eac3c0ae42",
+        "node_id": "ed1fff5f-bd24-460f-8db1-34c5ebc944fa",
+        "parent_work_id": "1943a257-b2e6-4402-8ebe-76615b0fbcfd"
+      },
+      {
+        "id": "bfc4cde2-6add-4773-b7ce-545b5d234f4f",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "mandate_id": "84e20f15-ab3a-4666-84e1-bccc61b1aba9",
+        "allocation_id": "80fde5fa-a1d8-4ac9-8c9d-5bbf2898f1c9",
+        "node_id": "e2614e58-f520-47e7-a0e8-6fe4a836776a",
+        "parent_work_id": "7f0f4491-b96a-4ca5-a608-13c7958cb0d7"
+      },
+      {
+        "id": "c4734e72-fdc6-4dc4-8dbf-33eef5dbaa64",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "mandate_id": "75d1671a-2b79-498c-931e-4041cfbe661c",
+        "allocation_id": "847d8b5c-fe77-49cd-adf4-1dcdc33ca6ed",
+        "node_id": "59de2852-3cf1-4739-a33d-a131fa678f5f",
+        "parent_work_id": "d82c50e0-56aa-4344-ba3a-ea0632a5571c"
+      },
+      {
+        "id": "c4c1b25c-237c-4a09-9436-4caa7a9a6fdc",
+        "engagement_id": "schedule-unknown-8bf7c524-e0f8-4aeb-888b-7a68549169a6",
+        "mandate_id": "74a62b05-61b9-46c9-a470-010f593fd8c7",
+        "allocation_id": "923e646a-d7c4-43e3-bfed-5c885d591d4c",
+        "node_id": "a306a1c1-95d9-42f1-87d1-d1335937fe6e",
+        "parent_work_id": "ab1bea9f-c446-4709-a236-06296ca33e46"
+      },
+      {
+        "id": "cb244bb8-4e8e-4daf-9889-171b8e0a1333",
+        "engagement_id": "schedule-healthy-a-c20d3b05-f11f-4e41-b85d-56aeed2b5830",
+        "mandate_id": "6b8c08bd-d5bc-4b8d-b79f-de672de76fb5",
+        "allocation_id": "35dca47a-5ee4-446c-bb92-3c8f894ed404",
+        "node_id": "affb12ec-dbf6-42ff-b2ae-a01f038f046a",
+        "parent_work_id": "007dbd6d-e886-47c4-b143-defbce401a01"
+      },
+      {
+        "id": "cbf20627-3375-499a-a7b0-1daac7aef135",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "mandate_id": "84e20f15-ab3a-4666-84e1-bccc61b1aba9",
+        "allocation_id": "80fde5fa-a1d8-4ac9-8c9d-5bbf2898f1c9",
+        "node_id": "d84c8590-d633-4b80-a2e9-36f5eec1b11f",
+        "parent_work_id": "7f0f4491-b96a-4ca5-a608-13c7958cb0d7"
+      },
+      {
+        "id": "e2784fd7-878b-48ce-b048-b0576d642874",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "mandate_id": "5324e93e-3e2e-4711-bd69-9275e291fd87",
+        "allocation_id": "af3e9015-5cbf-467e-ac38-9559e53e9343",
+        "node_id": "cbc8b0d7-56df-4679-b4b9-2122d1382758",
+        "parent_work_id": "442a5fc9-6152-43a9-bd9f-eb3fc6343a33"
+      },
+      {
+        "id": "e9ff51fc-02b2-406d-ba23-a6abdc26fb8c",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "mandate_id": "5324e93e-3e2e-4711-bd69-9275e291fd87",
+        "allocation_id": "af3e9015-5cbf-467e-ac38-9559e53e9343",
+        "node_id": "81c85302-2dc0-4edd-8b23-6bd7080ba0aa",
+        "parent_work_id": "442a5fc9-6152-43a9-bd9f-eb3fc6343a33"
+      },
+      {
+        "id": "ea586347-c8bb-4a77-9d85-93c25f273e0a",
+        "engagement_id": "schedule-healthy-b-24850d05-9538-474c-a9c1-10c7e1ee0d2a",
+        "mandate_id": "84e20f15-ab3a-4666-84e1-bccc61b1aba9",
+        "allocation_id": "80fde5fa-a1d8-4ac9-8c9d-5bbf2898f1c9",
+        "node_id": "9dc02db5-3184-4d73-aba1-6e69a1b00a37",
+        "parent_work_id": "7f0f4491-b96a-4ca5-a608-13c7958cb0d7"
+      }
+    ],
+    "reportedRunnerGenerations": [
+      {
+        "index": 1,
+        "generation": 1,
+        "processId": 566301,
+        "workerId": "3fb6259f-24ab-4684-8fad-be712fed8142",
+        "port": 36245
+      },
+      {
+        "index": 0,
+        "generation": 1,
+        "processId": 566300,
+        "workerId": "3dbabf9f-2cb2-482f-a04f-d3f1e1fd5731",
+        "port": 40617
+      },
+      {
+        "index": 0,
+        "generation": 2,
+        "processId": 567321,
+        "workerId": "beb5d6f3-50b7-4d05-939f-8d28e58df87c",
+        "port": 40617
+      },
+      {
+        "index": 0,
+        "generation": 3,
+        "processId": 567602,
+        "workerId": "3b9cbf10-eb48-4ea2-b98f-3f79b2f67e01",
+        "port": 40617
+      }
+    ]
+  },
+  "cleanupVerification": {
+    "checkedAt": "2026-10-08T02:24:33.976Z",
+    "containers": [
+      {
+        "id": "efcee604028dd3de86396658b88994f1c795c189c960fefde9cea79e36b51c73",
+        "name": "coform-scheduling-4dda4042-c7dc-4e71-9007-7b3bb8a2c20b",
+        "idAbsent": true,
+        "nameAbsent": true,
+        "bindPaths": [
+          {
+            "path": "/tmp/coform-scheduling-a3tQ27/temporal",
+            "absent": true
+          }
+        ]
+      }
+    ],
+    "base": "/tmp/coform-scheduling-a3tQ27",
+    "baseAbsent": true,
+    "processes": [
+      {
+        "pid": 566031,
+        "startTime": "20725215",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 566032,
+        "startTime": "20725215",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 566300,
+        "startTime": "20725806",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 566301,
+        "startTime": "20725806",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 567321,
+        "startTime": "20727785",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 567602,
+        "startTime": "20728313",
+        "sameProcessAbsent": true
+      }
+    ],
+    "allReportedRunnerGenerationsObserved": true,
+    "schema": {
+      "name": "coform_scheduling_fa83b58a87ad4f6385b81b9612373a28",
+      "oid": "178595",
+      "absent": true,
+      "remaining": []
+    },
+    "ports": [
+      36245,
+      40617,
+      44773
+    ],
+    "remainingListeners": [],
+    "sharedPostgres": {
+      "id": "82c4998c485627b715ec650ae36d7b22e4aef1f7664b86cf6ba7cd5842e1d541",
+      "running": true,
+      "unchangedIdentity": true
+    },
+    "passed": true
+  },
+  "limits": {
+    "totalMeasuredMs": 180000,
+    "initialConsiderationMaxMs": 15000,
+    "eligibleCompletionMaxMs": 120000,
+    "sourceRecoveryMaxMs": 60000,
+    "providerInvocationsPerRun": 1,
+    "unexpectedErrors": 0,
+    "overlapRendezvousMaxMs": 10000
+  },
+  "limitations": [
+    "This is the separately declared coordinated-demand cohort profile. The failed uncoordinated bc26 and failed preselected-work f2 attempts remain retained; this pass does not relabel them.",
+    "The fixture selects the first actual provider entry from each of two declared healthy engagement cohorts and holds it for at most 10 seconds before release. It demonstrates concurrent capacity under coordinated demand, not spontaneous overlap of the former 80/160/240ms profile.",
+    "Synthetic model/GitHub/billing and disposable team data only; no paid provider/account/live-service acceptance or target deployment-host capacity measurement. Host runtime is Node 22.23.2, not a Node 24 deployment-host certificate.",
+    "All 22 source-bound checks passed. This audit independently recomputes emitted ordering, counters, latency bounds, closed cohort intervals, fault presence, invocation uniqueness and accounting caps. Internal source-recovery transition timestamps not serialized by the fixture remain supported by the exact committed test assertions rather than independently reconstructed internal state.",
+    "No Docker writes, event-history queries, image verification, or fixture cleanup mutations were performed by the independent auditor. Shared disposable PostgreSQL remains intact."
+  ],
+  "preservedFailureEvidenceVerified": [
+    {
+      "path": "artifacts/current-scheduling-bc26b96.json",
+      "sha256": "f8e1dd92b7e4988f96c2ba1f71208059a2fc98e51b65b34bba8dd1afb9b5fcc7"
+    },
+    {
+      "path": "artifacts/current-scheduling-bc26b96-independent-audit.json",
+      "sha256": "b8c849ee877948a7522edb9b6acd0fa141ac50efef762c728af207b4a4406386"
+    },
+    {
+      "path": "artifacts/current-scheduling-f2ac2be.json",
+      "sha256": "1dd3f63334257b6d40f8011a7d401956ba30a0b74bfbc15acf819c43d4047f49"
+    },
+    {
+      "path": "artifacts/current-scheduling-f2ac2be-independent-audit.json",
+      "sha256": "90dd2a13d12004cb9271af1d1dbbc17d6be80ef8cfe94a6a1a76425bdcf584ef"
+    }
+  ]
+}

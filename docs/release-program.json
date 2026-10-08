@@ -549,8 +549,8 @@
           "completedCommit": "ca6ccab",
           "limits": "Development-host profile with injected model transport and explicit synthetic billing. Source hashes and cleanup are retained. Deployment-host capacity, live provider latency/billing and production service objectives remain R6 gates.",
           "verificationRefresh": {
-            "status": "in_progress",
-            "candidateCommit": "f2ac2be29a58626b0586b133322c1586f42e38e6",
+            "status": "passed_local_pending_ci",
+            "candidateCommit": "b63956191da40a3c53cbd784f9ab8364a79a7d13",
             "reason": "Five measured scheduling runtime/harness sources changed since the recorded development-host run. Before this refresh, CI compiled this standalone workload but did not execute it.",
             "procedure": "docs/scheduling-performance.md",
             "scope": "Existing 32-child development-host workload, all 21 original assertions and unchanged bounds, plus a bounded selected-pair overlap assertion; isolated frozen checkout, explicit disposable PostgreSQL/Temporal, synthetic model/billing, no account spending.",
@@ -562,13 +562,21 @@
               "result": "20/21 checks passed in 54.311 measured seconds; actual healthy provider peak 1, required 2. All latency, budget, interruption and once-only execution gates passed; 753 exact unchanged sources and owned cleanup independently verified.",
               "commit": "bc26b96ac8e3208a3c17e705d734a7f256c78d1a"
             },
-            "nextAction": "Measure the independently reviewed first-observed actual-entry selection from two predefined healthy engagement cohorts. All 24 candidate IDs/scopes/parents are fixed before dispatch; latch exact work/run/runner identities at entry and immediately continue later same-engagement invocations. Preserve ten-second deadline, original routing/workload/bounds and both failed reports. Require completed selected overlap, never queued work or unmatched starts.",
+            "nextAction": "Push the reviewed fixture and retained evidence and require the full workload to pass in recovery CI. Live provider billing and deployment-host R6 verification remain external gates.",
             "secondAttempt": {
               "status": "failed",
               "commit": "f2ac2be29a58626b0586b133322c1586f42e38e6",
               "artifact": "artifacts/current-scheduling-f2ac2be.json",
               "independentAudit": "artifacts/current-scheduling-f2ac2be-independent-audit.json",
               "result": "The fixed first-created task pair did not rendezvous within 10 seconds. The first selected call was held while another runner completed other calls; selected second task never entered. Aborted after 16.261 measured seconds; final 22 checks were not evaluated. 755 exact sources unchanged; exact cleanup audit retained separately."
+            },
+            "latestAttempt": {
+              "status": "passed",
+              "commit": "b63956191da40a3c53cbd784f9ab8364a79a7d13",
+              "artifact": "artifacts/current-scheduling-b639561.json",
+              "independentAudit": "artifacts/current-scheduling-b639561-independent-audit.json",
+              "result": "All 22 checks pass in 52.754 measured seconds. 755 exact sources unchanged; completed selected calls overlap for 81ms on distinct runners/engagements/parents, rendezvous 2919ms under 10000ms. All 28 eligible children finish; 123 accounting transitions within original caps; unknown 50-minor-unit hold retained; no explicit retries.",
+              "auditSha256": "0d071cc0f7cf0e3a6a608c4cda2a4281234df45f81cb57ed62b3fe8c01fb954b"
             }
           }
         },
@@ -1676,6 +1684,17 @@
       "result": "All five CI jobs passed. Current-source browser evidence covers 32 critical and 29 PostgreSQL onboarding cases, plus two HTTPS proxy journeys. All 8 actual Temporal operator TAP records pass. Exact source/image receipts are retained with independent 1,366-file committed-source audit.",
       "artifact": "artifacts/temporal-policy-compatibility.json",
       "limits": "Synthetic identities/provider transport and CI/disposable hosts. Real issuer/deployment, paid provider and independent human acceptance remain unverified. The complete installed cycle separately records exact b8ac29e tooling and images."
+    },
+    {
+      "scope": "Current coordinated scheduling workload and exact cleanup",
+      "commit": "b63956191da40a3c53cbd784f9ab8364a79a7d13",
+      "result": "All 22 declared checks passed in 52.754 seconds. Independent audit verifies 755 unchanged committed sources, 81ms strict completed overlap across distinct runners/engagements/parents, all 28 eligible tasks, 123 bounded accounting transitions and exact owned-resource cleanup.",
+      "procedure": "docs/scheduling-performance.md",
+      "artifacts": [
+        "artifacts/current-scheduling-b639561.json",
+        "artifacts/current-scheduling-b639561-independent-audit.json"
+      ],
+      "limits": "Node22.23.2 development host, synthetic model latency and billing, explicit bounded simultaneous demand. Earlier bc26b96 and f2ac2be failures remain recorded. New recovery CI executes this workload; its result is pending. Real-provider billing and selected deployment capacity remain R6 gates."
     }
   ]
 }
