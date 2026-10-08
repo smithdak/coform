@@ -34,7 +34,8 @@
     "browser": "failed; separately diagnosed rework focus race"
   },
   "limitations": [
-    "Integration and recovery now pass within unchanged20-minute job limits. The overall run remains failed on the separately diagnosed browser race."
+    "All five replacement jobs pass at352086a within their original20-minute limits. Earlier failure evidence remains retained.",
+    "These are synthetic protocol/CI checks, not live provider or deployment performance certification."
   ],
   "subsequentCi": {
     "url": "https://github.com/smithdak/coform/actions/runs/37836791659",
@@ -69,6 +70,15 @@
       "conclusion": "success",
       "startedAt": "2026-10-08T20:13:10Z",
       "completedAt": "2026-10-08T20:14:00Z"
+    }
+  },
+  "completeReplacementCi": {
+    "status": "passed",
+    "commit": "352086aae907f6be877f90b571e6d26fb1cb4409",
+    "url": "https://github.com/smithdak/coform/actions/runs/37839383577",
+    "raw": {
+      "path": "/tmp/coform-ci-352086a-completed.json",
+      "sha256": "a434b80c06312df2af1db8d58360cd9d4a6715ba8a28e6c3c0e62de49081a24f"
     }
   }
 }

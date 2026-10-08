@@ -35,8 +35,8 @@
     "reviewedFileSha256": "3a96b6d1e2ec3946cce86a65ac75159469ff9c54541bb7dbf06b6dab5810a1bc"
   },
   "limitations": [
-    "Synthetic service/identity protocol; actual Docker/Git/provider evidence remains separate.",
-    "Replacement integration passes, including the complete delivery-effects step. Overall CI remains failed on a separate browser race. No product performance improvement or new latency guarantee is claimed."
+    "All five replacement jobs pass at352086a within their original20-minute limits. Earlier failure evidence remains retained.",
+    "These are synthetic protocol/CI checks, not live provider or deployment performance certification."
   ],
   "subsequentCi": {
     "url": "https://github.com/smithdak/coform/actions/runs/37836791659",
@@ -71,6 +71,15 @@
       "conclusion": "success",
       "startedAt": "2026-10-08T20:13:10Z",
       "completedAt": "2026-10-08T20:14:00Z"
+    }
+  },
+  "completeReplacementCi": {
+    "status": "passed",
+    "commit": "352086aae907f6be877f90b571e6d26fb1cb4409",
+    "url": "https://github.com/smithdak/coform/actions/runs/37839383577",
+    "raw": {
+      "path": "/tmp/coform-ci-352086a-completed.json",
+      "sha256": "a434b80c06312df2af1db8d58360cd9d4a6715ba8a28e6c3c0e62de49081a24f"
     }
   }
 }

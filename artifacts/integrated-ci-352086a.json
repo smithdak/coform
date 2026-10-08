@@ -1,0 +1,436 @@
+{
+  "version": 1,
+  "kind": "integrated-ci-checkpoint",
+  "status": "passed",
+  "commit": "352086aae907f6be877f90b571e6d26fb1cb4409",
+  "url": "https://github.com/smithdak/coform/actions/runs/37839383577",
+  "raw": {
+    "path": "/tmp/coform-ci-352086a-completed.json",
+    "sha256": "a434b80c06312df2af1db8d58360cd9d4a6715ba8a28e6c3c0e62de49081a24f"
+  },
+  "jobs": [
+    {
+      "name": "integration",
+      "conclusion": "success",
+      "startedAt": "2026-10-08T20:25:55Z",
+      "completedAt": "2026-10-08T20:38:53Z",
+      "durationSeconds": 778,
+      "url": "https://github.com/smithdak/coform/actions/runs/37839383577/job/113524580015",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Initialize containers",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm install --global pnpm@11.22.0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:postgres",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node --import tsx scripts/setup-team.test.ts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:document-provider-setup",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:delivery-setup",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run docker pull \"$COFORM_DELIVERY_DOCKER_IMAGE\"",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node --import tsx scripts/installation-setup.test.ts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run docker pull --platform linux/amd64 \"$COFORM_BROWSER_DOCKER_IMAGE\"",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:subscription-engagement",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm --filter @coform/delivery test",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm verify:delivery-effects",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Stop containers",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "check",
+      "conclusion": "success",
+      "startedAt": "2026-10-08T20:25:53Z",
+      "completedAt": "2026-10-08T20:40:10Z",
+      "durationSeconds": 857,
+      "url": "https://github.com/smithdak/coform/actions/runs/37839383577/job/113524580161",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm install --global pnpm@11.22.0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm check",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "browser",
+      "conclusion": "success",
+      "startedAt": "2026-10-08T20:25:54Z",
+      "completedAt": "2026-10-08T20:35:48Z",
+      "durationSeconds": 594,
+      "url": "https://github.com/smithdak/coform/actions/runs/37839383577/job/113524580228",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Initialize containers",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm install --global pnpm@11.22.0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm exec playwright install --with-deps chromium",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm --filter @coform/web build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:browser:ci",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:browser:onboarding",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run docker pull nginx@sha256:0985e772fb9f729e6fa0980da05fca5d9c468e870eed43071545afa9d2e27d94",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:proxy-fixture",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:browser:proxy",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run docker pull node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run docker pull --platform linux/amd64 mcr.microsoft.com/playwright@sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm verify:delivery-proxy",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:delivery-proxy-interruption",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Stop containers",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "recovery",
+      "conclusion": "success",
+      "startedAt": "2026-10-08T20:25:54Z",
+      "completedAt": "2026-10-08T20:41:09Z",
+      "durationSeconds": 915,
+      "url": "https://github.com/smithdak/coform/actions/runs/37839383577/job/113524580251",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Initialize containers",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm install --global pnpm@11.22.0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run docker pull node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run docker pull \"$COFORM_TEMPORAL_RECOVERY_IMAGE\"",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node --import tsx --test scripts/recovery/temporal-operator.test.ts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm verify:scheduling",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:realtime-restarts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:worker-restarts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node --import tsx --test scripts/worker-restarts-extended.test.ts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:recovery",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node --import tsx --test scripts/release/upgrade-state.test.ts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:postgres-schema",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test:provider-setup",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Stop containers",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "packaging",
+      "conclusion": "success",
+      "startedAt": "2026-10-08T20:25:53Z",
+      "completedAt": "2026-10-08T20:28:38Z",
+      "durationSeconds": 165,
+      "url": "https://github.com/smithdak/coform/actions/runs/37839383577/job/113524580274",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm install --global pnpm@11.22.0",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run docker pull node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Stage exact committed release",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm release:package build --directory \"$COFORM_RELEASE_TEST_PACKAGE\" --timeout-seconds 900",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run COFORM_CONTAINER_GUARD_PACKAGE=\"$COFORM_RELEASE_TEST_PACKAGE\" pnpm test:release",
+          "conclusion": "success"
+        },
+        {
+          "name": "Retain nonsecret release evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "confirmed": [
+    "All five unchanged20-minute CI jobs pass, including PostgreSQL integration, scheduling/recovery, complete browser/proxy journeys and exact release packaging.",
+    "The deterministic channel-review and integration-rework focus regressions pass in the integrated browser job.",
+    "The previously cancelled delivery-effects step and moved provider-setup step both complete successfully."
+  ],
+  "limits": [
+    "This checkpoint covers committed352086a bytes. Later working-tree engineering, upgrade and decommission changes require their own verification.",
+    "Synthetic identity/provider protocol and CI infrastructure do not establish live subscription access, final deployment capacity or independent human acceptance."
+  ]
+}
