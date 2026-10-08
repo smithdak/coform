@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "scope": "Focused invitation creation recovery and private receipt authorization; not a complete release-candidate or live identity-provider certification.",
+  "startedAt": "2026-10-08T00:13:27.598Z",
+  "profile": {
+    "database": "isolated PostgreSQL schema",
+    "identity": "signed synthetic OIDC",
+    "providerInvocations": 0,
+    "installedChanges": false,
+    "dockerOperations": false
+  },
+  "checks": {
+    "api": {
+      "passed": 25,
+      "durationSeconds": 4.44,
+      "command": "TEST_DATABASE_URL=<disposable-loopback-postgresql> pnpm --filter @coform/api exec vitest run tests/auth.test.ts"
+    },
+    "ui": {
+      "passed": 6,
+      "durationSeconds": 1.4,
+      "command": "pnpm --filter @coform/web exec vitest run src/Onboarding.test.tsx src/TeamInvitations.test.tsx"
+    },
+    "browser": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "durationMs": 20034.667,
+      "viewports": [
+        "1440x1000",
+        "390x844"
+      ],
+      "scenarios": [
+        "Committed lost-response, Settings navigation, original key/body/link/expiry, one durable invitation",
+        "Current revoked administrator cannot recover cached private URL; retained invitation count remains one",
+        "Original fresh-team invitation, collaboration and revocation journey"
+      ],
+      "accessibility": "axe WCAG2A/AA,2.1AA,2.2AA; no violations in unconfirmed/recovered invitation states; horizontal fit and recovered-link focus asserted",
+      "visualReview": [
+        "artifacts/screenshots/invitation-unconfirmed-desktop.png",
+        "artifacts/screenshots/invitation-unconfirmed-mobile.png",
+        "artifacts/screenshots/invitation-recovered-desktop.png",
+        "artifacts/screenshots/invitation-recovered-mobile.png"
+      ]
+    },
+    "types": [
+      "API",
+      "web",
+      "engineering scripts"
+    ],
+    "build": "web passed",
+    "diffCheck": "passed",
+    "pglite": {
+      "passed": 23,
+      "skipped": 2,
+      "durationSeconds": 4.85,
+      "skipReason": "Concurrent paused-read logout and expiry regressions require actual PostgreSQL."
+    }
+  },
+  "authorityRegressions": [
+    "Cached POST receipt checks current inviter and original channels before returning private URL",
+    "Read-only receipt eligibility requires original requesting creator, live invitation, exact scope and current channel access; GET returns no URL/token",
+    "Still-admin source loss/archival denies replay and saved-link display despite stale parent data; restoring access preserves original receipt and expiry",
+    "Accepted/revoked/expired/wrong-scope and other-creator receipts cannot display a private link",
+    "Actor/engagement-scoped memory recovery; session reset clears private results",
+    "Shared engagement read lock and final expiry/session checks prevent stale eligibility during concurrent logout or delayed channel reads."
+  ],
+  "ownedSourcesUnchangedDuringFinalBrowserRun": true,
+  "browserReport": {
+    "path": "artifacts/invitation-recovery-postgres-browser-report.json",
+    "fileSha256": "f5a9d9167d22e94b0cfd13d88eb043b3f74b26343d1955de581c3788c7c0f974"
+  },
+  "screenshots": [
+    {
+      "path": "artifacts/screenshots/invitation-unconfirmed-desktop.png",
+      "fileSha256": "5e8f4eb0f578ff6e6fd69130297584a5922d84b2cb8701f6865e8a32fb4f03e5"
+    },
+    {
+      "path": "artifacts/screenshots/invitation-unconfirmed-mobile.png",
+      "fileSha256": "90eb94138ef62dfc2b2d546a690a74d58e3c9c51a10224160a12624b3a28a275"
+    },
+    {
+      "path": "artifacts/screenshots/invitation-recovered-desktop.png",
+      "fileSha256": "f2ad0fac5ec89be462499700d3dace667ee1135cd40fdc16dcf7efcb743cd3da"
+    },
+    {
+      "path": "artifacts/screenshots/invitation-recovered-mobile.png",
+      "fileSha256": "ccef7acaeeda3cd772e65026206554d594f67f5ec5c48fe4758de39341963fe2"
+    }
+  ],
+  "limits": [
+    "Read-only source manifest covers the nine named changed files, not the full imported application closure.",
+    "Recovery is memory-only within the signed-in page; reload/sign-out clears it. Operators inspect/revoke unused pending invitations before replacement.",
+    "No live OIDC tenant, provider, independent operator acceptance or installed deployment exercised."
+  ],
+  "browserOwnedSourceSha256": {
+    "apps/api/src/auth.ts": "d37ecb24b28f61efe43b1a86215f498ace2ead03bebbaa84ff023fed347470fb",
+    "apps/api/tests/auth.test.ts": "07b2f1573924924093f8f7780f5187919849a825f0570c9161c27b4dd592a847",
+    "apps/web/src/TeamInvitations.tsx": "4fa1c6c459a3d731e818f4bf8d7b4a5b03bef0ad46740ae73c55855d85be2614",
+    "apps/web/src/TeamInvitations.test.tsx": "7ed493437afbbaeb29244eae6621668bc73a0ab00d9e8ae21665c6341a1d13c6",
+    "apps/web/src/Onboarding.test.tsx": "36b0049fcdb1eabbade1fa66415b5787bcd282ddc3dc22b95ebe3c21c8d7a816",
+    "apps/web/src/Settings.tsx": "0f033c387b9fe9d234874af49df1c77840a554918a90642cc2b4fcea7bd256d8",
+    "e2e/invitation-recovery.spec.ts": "079a8f1a499f5bf32df4edeffb7c7db323d63a12a9fbdef27c35bba593f515aa",
+    "playwright.onboarding.config.ts": "3d21d3a4d861cc6b68da6309090270d1baa85ba1fd7f24558a51da8db83ad9a7",
+    "docs/team-onboarding.md": "4a078a12e52f5bc68e04fbf044a962c9c6b954e94a010aa7b5241c92e3e0496c"
+  },
+  "finalOwnedSourceSha256": {
+    "apps/api/src/auth.ts": "20f754ef37ce42d1a642f0e28f6d688ab29fd8ecb95efb58603c885f4fd72305",
+    "apps/api/tests/auth.test.ts": "aff51475a544b14e4c5d61e77a7eb9ed864ab5da8659e896c260e67a100137b3",
+    "apps/web/src/TeamInvitations.tsx": "4fa1c6c459a3d731e818f4bf8d7b4a5b03bef0ad46740ae73c55855d85be2614",
+    "apps/web/src/TeamInvitations.test.tsx": "7ed493437afbbaeb29244eae6621668bc73a0ab00d9e8ae21665c6341a1d13c6",
+    "apps/web/src/Onboarding.test.tsx": "36b0049fcdb1eabbade1fa66415b5787bcd282ddc3dc22b95ebe3c21c8d7a816",
+    "apps/web/src/Settings.tsx": "0f033c387b9fe9d234874af49df1c77840a554918a90642cc2b4fcea7bd256d8",
+    "e2e/invitation-recovery.spec.ts": "079a8f1a499f5bf32df4edeffb7c7db323d63a12a9fbdef27c35bba593f515aa",
+    "playwright.onboarding.config.ts": "3d21d3a4d861cc6b68da6309090270d1baa85ba1fd7f24558a51da8db83ad9a7",
+    "docs/team-onboarding.md": "4a078a12e52f5bc68e04fbf044a962c9c6b954e94a010aa7b5241c92e3e0496c"
+  },
+  "apiFollowUp": {
+    "scope": "API-only listing/receipt eligibility serialization, final expiry and uncached current-session validation after the browser run. Browser source hashes remain the earlier measured revision.",
+    "files": [
+      "apps/api/src/auth.ts",
+      "apps/api/tests/auth.test.ts"
+    ],
+    "verifiedWith": "25/25 actual PostgreSQL auth tests; browser was not rerun for this API-only follow-up.",
+    "regressions": [
+      "Logout while the real PostgreSQL channel read is paused returns SESSION_EXPIRED, with no eligible private receipt.",
+      "Invitation expiry during the paused channel read returns available=false."
+    ],
+    "locking": "Shared engagement advisory transaction lock; no authLock acquisition; current session checked immediately before response."
+  }
+}

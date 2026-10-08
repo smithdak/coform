@@ -190,14 +190,36 @@ export function registerAuthentication(app: Hono<Environment>, deps: {
     });
     return context.json(result, 201);
   });
-  app.get('/api/engagements/:id/invitations', async context => {
-    const engagement = await getEntity<{ id: string; scope: Scope }>(database, 'engagement', context.req.param('id'));
+  app.get('/api/engagements/:id/invitations', async context => database.transaction(async sql => {
+    await sql.query("SET LOCAL statement_timeout = '10s'");
+    // Writers (including invitation acceptance) take the exclusive engagement
+    // lock. This read never acquires authLock, so it cannot invert that order.
+    await sql.query('SELECT pg_advisory_xact_lock_shared(hashtext($1))', [context.req.param('id')]);
+    const engagement = await getEntity<{ id: string; scope: Scope }>(sql, 'engagement', context.req.param('id'));
     if (!engagement) throw new AuthenticationError(403, 'ACCESS_DENIED', 'This engagement is unavailable.');
-    await administrator(database, context.get('actor'), engagement.scope);
-    const invitations = await database.query<Invitation>('SELECT id,email,role,channel_ids,expires_at,accepted_at,revoked_at FROM invitations WHERE scope->>\'engagementId\' = $1 ORDER BY created_at DESC LIMIT 100', [engagement.id]);
-    const memberships = (await listEntities<Membership>(database, 'membership', engagement.id)).filter(member => !member.revokedAt);
-    return context.json({ enabled: Boolean(settings), invitations, memberships });
-  });
+    await administrator(sql, context.get('actor'), engagement.scope);
+    const invitations = await sql.query<Invitation>('SELECT id,email,role,channel_ids,expires_at,accepted_at,revoked_at FROM invitations WHERE scope->>\'engagementId\' = $1 ORDER BY created_at DESC LIMIT 100', [engagement.id]);
+    const memberships = (await listEntities<Membership>(sql, 'membership', engagement.id)).filter(member => !member.revokedAt);
+    const requestedReceipt = context.req.query('receiptId');
+    let receiptAccess: { id: string; available: boolean } | undefined;
+    if (requestedReceipt !== undefined) {
+      const id = z.string().min(1).max(128).parse(requestedReceipt);
+      receiptAccess = { id, available: false };
+      const [invitation] = await sql.query<Invitation>('SELECT * FROM invitations WHERE id = $1 AND scope->>\'engagementId\' = $2 AND expires_at > clock_timestamp() AND accepted_at IS NULL AND revoked_at IS NULL', [id, engagement.id]);
+      if (invitation && invitation.invited_by === context.get('actor').id && sameScope(invitation.scope, engagement.scope)) {
+        try { await invitationChannels(sql, invitation); receiptAccess.available = true; }
+        catch (error) { if (!(error instanceof AuthenticationError && error.status === 403)) throw error; }
+      }
+    }
+    if (receiptAccess?.available) {
+      const current = await sql.query('SELECT id FROM invitations WHERE id = $1 AND expires_at > clock_timestamp() AND accepted_at IS NULL AND revoked_at IS NULL', [receiptAccess.id]);
+      receiptAccess.available = current.length === 1;
+    }
+    // READ COMMITTED gives this final check the current session even when logout
+    // happened while the channel walk was waiting. No cached session is reused.
+    await deps.assertSession(context, sql);
+    return context.json({ enabled: Boolean(settings), invitations, memberships, ...(receiptAccess ? { receiptAccess } : {}) });
+  }));
   app.post('/api/engagements/:id/invitations', async context => {
     if (!settings) throw new AuthenticationError(503, 'IDENTITY_UNCONFIGURED', 'Configure team sign-in before inviting people.');
     const input = await deps.parse(context, z.strictObject({ email: emailSchema, role: z.enum(['admin', 'member', 'guest']), channelIds: z.array(z.string().min(1).max(128)).min(1).max(100) }), 16_384);
@@ -210,7 +232,9 @@ export function registerAuthentication(app: Hono<Environment>, deps: {
       const token = secret(); const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
       await sql.query('INSERT INTO invitations (id,token_hash,email,issuer,scope,role,channel_ids,invited_by,expires_at) VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8,$9)', [invite.id, hash(token), invite.email, invite.issuer, JSON.stringify(invite.scope), invite.role, JSON.stringify(invite.channel_ids), actor.id, expiresAt]);
       return { id: invite.id, email: invite.email, role: invite.role, expiresAt, url: `${webOrigin}/#invitation=${token}` };
-    }, async sql => { await administrator(sql, context.get('actor'), engagement.scope); });
+    }, async sql => {
+      await invitationChannels(sql, { scope: engagement.scope, role: input.role, channel_ids: [...new Set(input.channelIds)], invited_by: context.get('actor').id });
+    });
     return context.json(receipt, 201);
   });
   app.delete('/api/engagements/:id/invitations/:invitationId', async context => {

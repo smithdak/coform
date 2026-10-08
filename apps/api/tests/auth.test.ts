@@ -1,6 +1,6 @@
 import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
-import { createDatabase, getEntity, listEntities, putEntity, type Database } from '@coform/persistence';
+import { createDatabase, getEntity, listEntities, putEntity, type Database, type Row } from '@coform/persistence';
 import type { Actor, Channel, Membership, Scope } from '@coform/contracts';
 import { createApp } from '../src/app.js';
 import type { OidcFetch } from '../src/auth.js';
@@ -191,6 +191,74 @@ it('does not elevate existing members through invitations and revalidates admin 
   const ownerPermission = (await listEntities<Membership>(database, 'membership')).find(member => member.role === 'admin')!;
   await putEntity(database, 'membership', { ...ownerPermission, role: 'member' });
   expect((await request(`/api/engagements/${scope.engagementId}/invitations`, 'POST', invitation.body, owner, invitation.key)).status).toBe(403);
+});
+
+it.each(['channel-removed', 'membership-channel-removed', 'channel-archived'] as const)('rechecks %s before replaying a private invitation receipt and preserves the original on restored access', async change => {
+  const { owner, scope, channels } = await boot(); const room = channels[0]!;
+  const invitation = await invite(owner, scope, [room.id]);
+  const [original] = await database.query<{ id: string; token_hash: string; expires_at: Date | string; channel_ids: string[] }>('SELECT id,token_hash,expires_at,channel_ids FROM invitations WHERE id = $1', [invitation.id]);
+  const permission = (await listEntities<Membership>(database, 'membership'))[0]!;
+  if (change === 'channel-removed') await putEntity(database, 'channel', { ...room, memberIds: [] });
+  if (change === 'membership-channel-removed') await putEntity(database, 'membership', { ...permission, channelIds: [] });
+  if (change === 'channel-archived') await putEntity(database, 'channel', { ...room, archivedAt: new Date().toISOString() });
+  const denied = await request(`/api/engagements/${scope.engagementId}/invitations`, 'POST', invitation.body, owner, invitation.key);
+  expect(denied.status).toBe(403); const deniedBody = await denied.json(); expect(deniedBody).not.toHaveProperty('url'); expect(JSON.stringify(deniedBody)).not.toContain(invitation.token);
+  const eligibility = await json<{ receiptAccess: { id: string; available: boolean } }>(await request(`/api/engagements/${scope.engagementId}/invitations?receiptId=${invitation.id}`, 'GET', undefined, owner));
+  expect(eligibility.receiptAccess).toEqual({ id: invitation.id, available: false }); expect(JSON.stringify(eligibility)).not.toContain(invitation.token);
+  await putEntity(database, 'channel', room); await putEntity(database, 'membership', permission);
+  const replay = await json<{ id: string; url: string }>(await request(`/api/engagements/${scope.engagementId}/invitations`, 'POST', invitation.body, owner, invitation.key), 201);
+  expect(replay).toMatchObject({ id: invitation.id, url: invitation.url });
+  const eligible = await json<{ receiptAccess: { id: string; available: boolean } }>(await request(`/api/engagements/${scope.engagementId}/invitations?receiptId=${invitation.id}`, 'GET', undefined, owner));
+  expect(eligible.receiptAccess).toEqual({ id: invitation.id, available: true }); expect(JSON.stringify(eligible)).not.toContain(invitation.token);
+  expect(await database.query('SELECT id,token_hash,expires_at,channel_ids FROM invitations')).toEqual([original]);
+});
+
+it('authorizes saved invitation link display only for its creator and live exact-scope invitation', async () => {
+  const { owner, scope, channels } = await boot(); const invitation = await invite(owner, scope, [channels[0]!.id]);
+  const adminInvite = await invite(owner, scope, [channels[0]!.id], 'admin@example.com', 'admin');
+  const administrator = cookie(await login({ sub: 'second-admin', email: 'admin@example.com' }, adminInvite.token), 'coform_session');
+  const read = async (id: string, session = owner) => json<{ receiptAccess: { id: string; available: boolean } }>(await request(`/api/engagements/${scope.engagementId}/invitations?receiptId=${id}`, 'GET', undefined, session));
+  expect((await read(invitation.id, administrator)).receiptAccess.available).toBe(false);
+  expect((await read(adminInvite.id)).receiptAccess.available).toBe(false); // accepted
+  expect((await read('not-an-invitation')).receiptAccess.available).toBe(false);
+  await database.query("UPDATE invitations SET expires_at = clock_timestamp() - interval '1 second' WHERE id = $1", [invitation.id]);
+  expect((await read(invitation.id)).receiptAccess.available).toBe(false);
+  const revoked = await invite(owner, scope, [channels[0]!.id], 'revoked@example.com');
+  await request(`/api/engagements/${scope.engagementId}/invitations/${revoked.id}`, 'DELETE', undefined, owner);
+  expect((await read(revoked.id)).receiptAccess.available).toBe(false);
+  const changed = await invite(owner, scope, [channels[0]!.id], 'changed-scope@example.com');
+  await database.query("UPDATE invitations SET scope = jsonb_set(scope,'{workspaceId}','\"another-workspace\"') WHERE id = $1", [changed.id]);
+  expect((await read(changed.id)).receiptAccess.available).toBe(false);
+});
+
+it.skipIf(!process.env['TEST_DATABASE_URL']).each(['session-logout', 'invitation-expiry'] as const)('does not publish saved-link eligibility after %s during the current channel walk', async change => {
+  const { owner, scope, channels } = await boot(); const invitation = await invite(owner, scope, [channels[0]!.id]);
+  let reached!: () => void, resume!: () => void;
+  const entered = new Promise<void>(resolve => { reached = resolve; }), release = new Promise<void>(resolve => { resume = resolve; }); let armed = false;
+  const observed: Database = { ...database, transaction: action => database.transaction(sql => action({
+    async query<T extends Row>(statement: string, parameters?: unknown[]) {
+      const rows = await sql.query<T>(statement, parameters);
+      if (armed && parameters?.[0] === 'channel' && parameters[1] === channels[0]!.id) { armed = false; reached(); await release; }
+      return rows;
+    },
+  })) };
+  app = await createApp({ ...options(), database: observed });
+  let expiresAt = 0;
+  if (change === 'invitation-expiry') {
+    const [row] = await database.query<{ expires_ms: string }>("UPDATE invitations SET expires_at=clock_timestamp()+interval '1 second' WHERE id = $1 RETURNING (extract(epoch FROM expires_at)*1000)::text AS expires_ms", [invitation.id]);
+    expiresAt = Number(row!.expires_ms);
+  }
+  armed = true;
+  const pending = request(`/api/engagements/${scope.engagementId}/invitations?receiptId=${invitation.id}`, 'GET', undefined, owner);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([entered, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Invitation channel walk did not reach its gate')), 2000); })]);
+    if (change === 'session-logout') expect((await request('/api/auth/session', 'DELETE', undefined, owner)).status).toBe(200);
+    else await new Promise(resolve => setTimeout(resolve, Math.max(0, expiresAt - Date.now()) + 20));
+  } finally { if (timer) clearTimeout(timer); resume(); }
+  const response = await pending;
+  if (change === 'session-logout') expect(await json(response, 401)).toMatchObject({ error: { code: 'SESSION_EXPIRED' } });
+  else expect(await json(response)).toMatchObject({ receiptAccess: { id: invitation.id, available: false } });
 });
 
 it('revokes the session on logout and refuses owner setup from an expired session', async () => {

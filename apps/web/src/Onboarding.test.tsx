@@ -6,11 +6,12 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { api, type EngagementData } from './api';
 import { Onboarding, SignIn } from './Onboarding';
 import { TeamInvitations } from './TeamInvitations';
+import { clearCreationRecoveries } from './creation-recovery';
 
 vi.mock('./api', async () => ({ ...await vi.importActual('./api'), api: vi.fn() }));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const mounted: Array<{ root: Root; node: HTMLDivElement; client: QueryClient }> = [];
-beforeEach(() => { window.history.replaceState(null, '', '/'); vi.mocked(api).mockReset(); });
+beforeEach(() => { clearCreationRecoveries(); window.history.replaceState(null, '', '/'); vi.mocked(api).mockReset(); });
 afterEach(async () => { for (const { root, node, client } of mounted.splice(0)) { await act(async () => root.unmount()); client.clear(); node.remove(); } vi.restoreAllMocks(); });
 async function mount(children: ReactNode) {
   const node = document.createElement('div'); document.body.append(node); const root = createRoot(node);
@@ -60,18 +61,18 @@ test('client invitations expose client channels only, create a shareable link, a
   const data = { engagement: { id: 'eng' }, members: [], channels: [{ id: 'internal', name: 'Internal planning', visibility: 'internal', scope }, { id: 'client', name: 'Client review', visibility: 'client', scope }] } as unknown as EngagementData;
   const path = '/api/engagements/eng/invitations'; let created = false; let revoked = false;
   vi.mocked(api).mockImplementation(async (url, options) => {
-    if (options?.method === 'POST') { created = true; return { url: 'https://coform.example/#invitation=private-link' }; }
+    if (options?.method === 'POST') { created = true; return { id: 'invite', email: 'client@example.com', role: 'guest', expiresAt: '2099-01-01T00:00:00Z', url: `${window.location.origin}/#invitation=${'a'.repeat(43)}` }; }
     if (options?.method === 'DELETE') { revoked = true; return { revoked: true }; }
-    if (url === path) return { enabled: true, invitations: created ? [{ id: 'invite', email: 'client@example.com', role: 'guest', expires_at: '2099-01-01T00:00:00Z', accepted_at: null, revoked_at: revoked ? '2026-01-01' : null }] : [], memberships: [] };
+    if (url.startsWith(path)) return { enabled: true, receiptAccess: { id: 'invite', available: !revoked }, invitations: created ? [{ id: 'invite', email: 'client@example.com', role: 'guest', expires_at: '2099-01-01T00:00:00Z', accepted_at: null, revoked_at: revoked ? '2026-01-01' : null }] : [], memberships: [] };
     throw new Error(`Unexpected request ${url}`);
   });
-  const node = await mount(<TeamInvitations data={data} />);
+  const node = await mount(<TeamInvitations data={data} actorId="owner" />);
   const select = node.querySelector<HTMLSelectElement>('#invite-role')!;
   await act(async () => { select.value = 'guest'; select.dispatchEvent(new Event('change', { bubbles: true })); });
   expect(node.querySelector('fieldset')!.textContent).not.toContain('Internal planning'); expect(node.querySelector('fieldset')!.textContent).toContain('Client review');
   await input(node, 'invite-email', 'client@example.com');
   await act(async () => { node.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click(); }); await submit(node);
-  expect(api).toHaveBeenCalledWith(path, { method: 'POST', body: { email: 'client@example.com', role: 'guest', channelIds: ['client'] } });
+  expect(api).toHaveBeenCalledWith(path, { method: 'POST', body: { email: 'client@example.com', role: 'guest', channelIds: ['client'] }, idempotencyKey: expect.any(String) });
   expect(node.querySelector<HTMLInputElement>('#invitation-created-link')!.value).toContain('#invitation=');
   await act(async () => { node.querySelector<HTMLButtonElement>('[aria-label="Revoke invitation for client@example.com"]')!.click(); }); await settle();
   expect(api).toHaveBeenCalledWith(`${path}/invite`, { method: 'DELETE' }); expect(node.textContent).toContain('Revoked');
