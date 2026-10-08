@@ -24,7 +24,7 @@
     "release:package": "node --import tsx scripts/release/cli.ts",
     "release:upgrade": "node --import tsx scripts/release/upgrade-cli.ts",
     "test:release": "node --import tsx --test --test-concurrency=1 scripts/release/package.test.ts scripts/release/filesystem.test.ts scripts/release/image.test.ts scripts/release/upgrade-state.test.ts scripts/release/upgrade-record.test.ts scripts/release/upgrade.test.ts scripts/release/upgrade-successor.test.ts scripts/release/activation-container-epochs.test.ts scripts/release/activation-container-guards.test.ts scripts/verification/owned-container-cleanup.test.ts scripts/verification/installed-runtime-source.test.ts",
-    "test:recovery": "node --import tsx --test --test-concurrency=1 scripts/recovery/archive.test.ts scripts/recovery/postgres.test.ts scripts/recovery/authorize-targets.test.ts scripts/recovery/activation-state.test.ts scripts/recovery/activation-database.test.ts scripts/recovery/activation-temporal.test.ts scripts/recovery/activation-inventory.test.ts scripts/recovery/activation-configuration.test.ts scripts/recovery/activation-application.test.ts scripts/recovery/activation.test.ts scripts/recovery/process-launch.test.ts scripts/recovery/inventory.test.ts scripts/recovery/inventory-compose.test.ts scripts/recovery/postgres-authority.test.ts scripts/recovery/disposal.test.ts scripts/recovery/inventory-compiled-host.test.ts scripts/recovery/inventory-successor-postgres.test.ts scripts/recovery/inventory-successor-targets.test.ts scripts/recovery/inventory-successor-bounds.test.ts",
+    "test:recovery": "node --import tsx --test --test-concurrency=1 scripts/recovery/archive.test.ts scripts/recovery/postgres.test.ts scripts/recovery/authorize-targets.test.ts scripts/recovery/activation-state.test.ts scripts/recovery/activation-database.test.ts scripts/recovery/activation-temporal.test.ts scripts/recovery/activation-inventory.test.ts scripts/recovery/activation-configuration.test.ts scripts/recovery/activation-application.test.ts scripts/recovery/activation.test.ts scripts/recovery/process-launch.test.ts scripts/recovery/inventory.test.ts scripts/recovery/inventory-compose.test.ts scripts/recovery/postgres-authority.test.ts scripts/recovery/disposal.test.ts scripts/recovery/inventory-compiled-host.test.ts scripts/recovery/inventory-successor-postgres.test.ts scripts/recovery/inventory-successor-targets.test.ts scripts/recovery/inventory-successor-bounds.test.ts scripts/recovery/temporal-operations.test.ts scripts/recovery/activation-service-process.test.ts scripts/recovery/temporal-operator.test.ts",
     "check": "pnpm typecheck && pnpm test && pnpm build",
     "dev:full": "tsx scripts/with-env.ts turbo run dev --filter=!@coform/delivery-worker --filter=!@coform/engineering-worker --filter=!@coform/harness",
     "preflight": "tsx scripts/preflight.ts",
@@ -64,7 +64,8 @@
     "test:worker-restarts": "node --import tsx --test scripts/worker-restarts.test.ts",
     "document-provider:setup": "node --import tsx scripts/document-provider-setup/cli.ts",
     "test:document-provider-setup": "node --import tsx --test scripts/document-provider-setup/boundaries.test.ts scripts/document-provider-setup/document-provider-setup.test.ts",
-    "test:realtime-restarts": "node --import tsx --test scripts/verification/realtime-restart-fixture.test.ts"
+    "test:realtime-restarts": "node --import tsx --test scripts/verification/realtime-restart-fixture.test.ts",
+    "recovery:temporal": "node --import tsx scripts/recovery/temporal-operations-cli.ts"
   },
   "devDependencies": {
     "zod": "catalog:",

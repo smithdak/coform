@@ -18,6 +18,7 @@ import type { InspectedRecoveryConfiguration } from './inventory-profile.js';
 import { assertSuccessorPostgresContinuity } from './inventory-successor-postgres.js';
 import { inspectSuccessorTargetConfigurations } from './inventory-successor-targets.js';
 import { maximumSuccessorAuthorityFiles, successorAuthorityCollector } from './inventory-successor-bounds.js';
+import { inspectTemporalOperationJournal } from './temporal-operations.js';
 
 export const successorCore = ['api', 'runner', 'realtime', 'workflow'] as const;
 export const RecoveryContainerInventorySelectionSchema = z.strictObject({
@@ -84,6 +85,11 @@ export async function prepareSuccessorInventory(raw: RecoveryContainerInventoryS
     roots.push({ id: 'temporary', path, components: [...new Set([...components, ...children.flatMap(child => child.components)])] });
   }
   await sourceFile(join(input.staged, 'ACTIVATION-PLAN.json')); await sourceFile(join(input.staged, 'ACTIVATION-VERIFIED.json'));
+  const temporalJournal = await inspectTemporalOperationJournal(input.staged, limits);
+  if (temporalJournal) {
+    await addRoot(temporalJournal.directory, ['configuration']);
+    for (const path of temporalJournal.files) await sourceFile(path);
+  }
   const targetConfigurations = await inspectSuccessorTargetConfigurations(plan, sourceFile);
   if (targetConfigurations) await addRoot(targetConfigurations, ['configuration']);
   for (const root of plan.sourceConfiguration.roots) await addRoot(restoredPath(plan.sourceConfiguration, input.staged, root.path), root.components);

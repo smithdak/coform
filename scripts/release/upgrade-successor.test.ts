@@ -21,6 +21,7 @@ import { encodeInventoryEnvironment } from '../recovery/inventory-common.js';
 import { inventoryFixture } from '../recovery/inventory-fixture.js';
 import { validateRecoveryInspection, writeComposeInventory } from '../recovery/inventory.js';
 import { writeSuccessorInventory } from '../recovery/inventory-successor.js';
+import { applyTemporalOperation, initializeTemporalJournal, inspectTemporalOperationJournal, prepareTemporalOperation } from '../recovery/temporal-operations.js';
 import { postgresAdapter } from '../recovery/postgres.js';
 import { digest } from './common.js';
 import { inspectContainerActivation, observeContainerStart, prepareContainerActivation, readContainerActivationVerification, startContainerActivation, stopContainerActivation, verifyContainerActivation } from './activation-container.js';
@@ -250,9 +251,16 @@ test(includeOptionalWorkers ? 'actual engineering and delivery supervisors survi
         assert.equal((await fetch(`${endpoints.api}/api/internal/${role}/jobs?status=queued`, { headers: { authorization: `Bearer ${optionalWorkers.apiEnvironment[key]}` } })).status, 401);
       }
     }
+    // Select the journal while every optional supervisor remains observable so
+    // the first inventory captures its topology without inventing stopped PIDs.
+    const temporalRequest = { version: 1 as const, staged, directory: join(fixture.base, 'temporal-operator'), reviewer: 'Disposable successor operator rehearsal' };
+    const temporalDependencies = { inspectProcesses: async () => {} };
+    const temporalBinding = await initializeTemporalJournal(temporalRequest, launchOptions().limits, temporalDependencies);
+    await assert.rejects(prepareTemporalOperation({ ...temporalRequest, action: 'stop' }, launchOptions().limits, temporalDependencies), /Stop every recovered core service/);
     const inventorySelection = { version: 1 as const, profile: 'linux-recovery-containers@1' as const, staged, directory: join(fixture.base, 'successor-inventory'), launchDirectories, postgresContainer: fixture.selection.containers.postgres, hostSupervisors: successorHosts, databasePasswordEnvironment: 'COFORM_BACKUP_PASSWORD', limits: { maxBytes: 200_000_000, maxEntries: 10_000, timeoutMs: 120_000 } };
     if (optionalWorkers) await assert.rejects(writeSuccessorInventory({ ...inventorySelection, directory: join(fixture.base, 'omitted-worker-inventory'), hostSupervisors: [] }, 'generate', {}, launchOptions().limits), /Every installed successor supervisor/);
     const successorInventory = await writeSuccessorInventory(inventorySelection, 'generate', {}, launchOptions().limits);
+    assert.ok(successorInventory.configuration.roots.some(root => root.path === temporalRequest.directory));
     progress('complete-successor-inventory');
     await validateRecoveryInspection(successorInventory.configuration, launchOptions().limits);
     await assert.rejects(validateRecoveryInspection(successorInventory.configuration, launchOptions().limits, { requireStopped: true }), /writer is still active/);
@@ -270,7 +278,11 @@ test(includeOptionalWorkers ? 'actual engineering and delivery supervisors survi
     for (const child of childLaunches.reverse()) await stopContainerActivation(child.directory, launchOptions().limits);
     await stopContainerActivation(launchRequest.directory, launchOptions().limits);
     await recoveredTemporal.close(); connections.splice(connections.indexOf(recoveredTemporal), 1);
-    await docker('stop', '--time', '10', `coform-recovery-${prepared.plan.replacement.generationId}`);
+    const temporalStop = await prepareTemporalOperation({ ...temporalRequest, action: 'stop' }, launchOptions().limits, temporalDependencies);
+    await assert.rejects(writeSuccessorInventory(inventorySelection, 'refresh', {}, launchOptions().limits), /pending reviewed operation/);
+    const temporalStopped = await applyTemporalOperation({ directory: temporalRequest.directory, acceptedPlanDigest: temporalStop.digest, quiesced: true }, launchOptions().limits, temporalDependencies);
+    assert.equal(temporalStopped.execution.containerId, temporalBinding.containerId);
+    assert.equal(temporalStopped.execution.state.Status, 'exited');
     progress('all-writers-stopped');
     const refreshed = await writeSuccessorInventory(inventorySelection, 'refresh', {}, launchOptions().limits);
     await validateRecoveryInspection(refreshed.configuration, launchOptions().limits, { requireStopped: true });
@@ -280,16 +292,38 @@ test(includeOptionalWorkers ? 'actual engineering and delivery supervisors survi
     const verifiedArchive = await verifyArchive(repeatArchive, repeated.manifestSha256, launchOptions().limits);
     progress('second-archive-verified');
     assert.equal(verifiedArchive.configuration.database.name, targetDatabase); assert.equal(verifiedArchive.configuration.lifecycle?.binding.generationId, prepared.plan.replacement.generationId);
+    assert.ok(verifiedArchive.configuration.roots.some(root => root.path === temporalRequest.directory));
     if (optionalWorkers) {
       assert.equal(verifiedArchive.configuration.configuration.engineering.length, 1); assert.equal(verifiedArchive.configuration.configuration.delivery.length, 1);
       assert.ok(verifiedArchive.configuration.roots.some(root => root.components.includes('repositories')));
       assert.ok(verifiedArchive.configuration.roots.some(root => root.path === join(staged, 'restored-configuration')));
     }
     await stageRestore({ archive: repeatArchive, destination: join(fixture.base, 'successor-backup-rehearsal'), manifestSha256: repeated.manifestSha256 });
-    await assert.rejects(startContainerActivation({ directory: launchRequest.directory, acceptedPlanDigest: launch.digest, continueCreated: true }, launchOptions()), /never-started|cannot replay/);
+    await assert.rejects(startContainerActivation({ directory: launchRequest.directory, acceptedPlanDigest: launch.digest, continueCreated: true }, launchOptions()), /never-started|cannot replay|pending or stopped/);
+    const temporalReopen = await prepareTemporalOperation({ ...temporalRequest, action: 'reopen' }, launchOptions().limits, temporalDependencies);
+    const reopened = await applyTemporalOperation({ directory: temporalRequest.directory, acceptedPlanDigest: temporalReopen.digest, quiesced: true }, launchOptions().limits, temporalDependencies);
+    assert.equal(reopened.execution.containerId, temporalBinding.containerId);
+    assert.equal(reopened.execution.state.Status, 'running');
+    assert.equal(reopened.namespace?.namespaceId, temporalBinding.namespace.namespaceId);
+    assert.equal((await inspectTemporalOperationJournal(staged, launchOptions().limits))?.receiptDigest, reopened.digest);
+    database = await createDatabase({ url: prepared.plan.replacementDatabaseUrl });
+    const afterReopen = (await getEntity<BudgetReservation>(database, 'budget-reservation', reservation.id))!;
+    assert.equal(afterReopen.moneyStatus, 'unknown'); assert.equal(afterReopen.attemptId, reservation.attemptId); assert.equal(afterReopen.deadlineAt, reservation.deadlineAt); assert.equal(afterReopen.costMinor, reservation.costMinor);
+    assert.equal((await getEntity<WorkItem>(database, 'work', work.id))!.status, 'blocked'); assert.ok((await getEntity<Membership>(database, 'membership', member.id))!.revokedAt);
+    assert.equal((await database.query('SELECT * FROM sessions')).length, 0); assert.equal((await database.query('SELECT * FROM dispatcher_pending_work')).length, 0);
+    await database.close(); database = undefined;
+    const afterBackupTemporal = await Connection.connect({ address: request.temporalAddress, connectTimeout: 10_000 }); connections.push(afterBackupTemporal);
+    const afterBackupWorkflow = new Client({ connection: afterBackupTemporal, namespace: 'default' }).workflow.getHandle('original-uncertain-work', retainedRunId);
+    assert.equal((await afterBackupWorkflow.describe()).runId, retainedRunId);
+    assert.equal((await afterBackupWorkflow.fetchHistory()).events?.filter((event: { activityTaskScheduledEventAttributes?: unknown }) => event.activityTaskScheduledEventAttributes).length, 0);
+    assert.equal((await afterBackupTemporal.workflowService.countWorkflowExecutions({ namespace: prepared.plan.configuration.dispatcher.namespace })).count?.toString(), '0');
+    await afterBackupTemporal.close(); connections.splice(connections.indexOf(afterBackupTemporal), 1);
+    const reopenedInventory = await writeSuccessorInventory(inventorySelection, 'refresh', {}, launchOptions().limits);
+    await assert.rejects(validateRecoveryInspection(reopenedInventory.configuration, launchOptions().limits, { requireStopped: true }), /writer is still active/);
+    progress('temporal-reopened-after-second-archive');
     await docker('start', started.containerId); await eventually(async () => (await fetch(endpoints.api + '/api/health')).status === 200);
     await assert.rejects(inspectContainerActivation(launchRequest.directory, launchOptions().limits), /restarted outside/);
-    await assert.rejects(validateRecoveryInspection(refreshed.configuration, launchOptions().limits), /restarted outside/);
+    await assert.rejects(validateRecoveryInspection(reopenedInventory.configuration, launchOptions().limits), /restarted outside/);
 
   } catch (error) {
     failure = error;

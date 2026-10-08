@@ -2,13 +2,38 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
-import { ContainerStartGuardSchema, eventNanoseconds, eventSince, guardPath, proveGuardedContainerStart, readContainerEventInterval, readContainerStartGuards } from './activation-container-guards.js';
+import { ContainerStartGuardSchema, eventNanoseconds, eventSince, guardPath, proveGuardedContainerStart, readContainerEventInterval, readRetainedContainerEventCursor, readContainerStartGuards } from './activation-container-guards.js';
 import { command, digest } from './common.js';
 import { verifyBuiltRelease } from './image.js';
 import { writeUpgradeRecord } from './upgrade-record.js';
 
 const id = 'a'.repeat(64), planDigest = 'b'.repeat(64), before = '2026-10-07T01:02:00Z', after = '2026-10-07T01:02:01.123456789Z';
 function guard(overrides = {}) { const payload = { version: 1, sequence: 1, planDigest, containerId: id, epochPlanDigest: null, previousGuardDigest: null, previousNoEffectProof: null, stateDigest: 'c'.repeat(64), createdAt: '2026-10-07T01:00:00Z', previousStartedAt: '0001-01-01T00:00:00Z', previousFinishedAt: '0001-01-01T00:00:00Z', observedAt: before, cursor: { id: 'd'.repeat(64), action: 'destroy', timeNano: (eventNanoseconds(before) - 1n).toString() }, ...overrides }; return ContainerStartGuardSchema.parse({ ...payload, digest: digest(payload) }); }
+
+test('a quiet daemon retains a usable old cursor without weakening bounded exact-history proof', async () => {
+  const oldCursor = { id: 'd'.repeat(64), action: 'die', timeNano: (eventNanoseconds(before) - 120_000_000_000n).toString() };
+  let retained = [oldCursor];
+  // Simulate Docker's retained global event buffer, applying its --since filter.
+  // The previous minute-only query loses the still-retained two-minute-old event.
+  const execute = async (args: string[]) => {
+    const since = args[args.indexOf('--since') + 1]!;
+    const [seconds, fraction = ''] = since.split('.');
+    const cutoff = since.includes('T') ? eventNanoseconds(since) : BigInt(seconds!) * 1_000_000_000n + BigInt(fraction.padEnd(9, '0'));
+    return Buffer.from(retained.filter(event => BigInt(event.timeNano) >= cutoff).map(event => `${event.action}\t${event.id}\t${event.timeNano}`).join('\n'));
+  };
+  assert.deepEqual(await readContainerEventInterval(execute, '2026-10-07T01:01:00Z'), []);
+  const cursor = await readRetainedContainerEventCursor(execute);
+  assert.deepEqual(cursor, oldCursor);
+  const reviewed = guard({ cursor }), start = { id, action: 'start', timeNano: (eventNanoseconds(after) + 1n).toString() };
+  retained = [oldCursor, start];
+  assert.equal(proveGuardedContainerStart(reviewed, after, await readContainerEventInterval(execute, eventSince(cursor.timeNano)), 1).targetStarts.length, 1);
+  retained = [start];
+  assert.throws(() => proveGuardedContainerStart(reviewed, after, retained, 1), /cursor is no longer retained/);
+  retained = Array(257).fill(oldCursor);
+  await assert.rejects(readRetainedContainerEventCursor(execute), /exceeds its bound/);
+  retained = [];
+  await assert.rejects(readRetainedContainerEventCursor(execute), /no retained event cursor/);
+});
 
 test('guarded proof requires the exact retained global cursor and one target start, with immutable zero-effect continuation', async () => {
   const first = guard(), start = { id, action: 'start', timeNano: (eventNanoseconds(after) + 1n).toString() }, other = { id: 'e'.repeat(64), action: 'start', timeNano: eventNanoseconds(after).toString() };
@@ -65,7 +90,7 @@ test('actual release verification evicts old engine history but guarded capture 
   const docker = (args: string[]) => command('docker', ['--host', 'unix:///var/run/docker.sock', '--config', directory, ...args], limits);
   let containerId: string | undefined;
   const state = async () => JSON.parse((await docker(['inspect', containerId!])).toString())[0] as { Id: string; Created: string; State: { StartedAt: string; FinishedAt: string } };
-  const cursor = async () => (await readContainerEventInterval(docker, new Date(Date.now() - 60_000).toISOString())).at(-1)!;
+  const cursor = async () => readRetainedContainerEventCursor(docker);
   try {
     containerId = (await docker(['create', '--pull', 'never', 'node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e', 'node', '-e', 'setInterval(()=>{},1000)'])).toString().trim();
     const original = await state();

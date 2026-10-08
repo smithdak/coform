@@ -34,6 +34,15 @@ export async function readContainerEventInterval(execute: (args: string[]) => Pr
   if (events.length > 256 || events.some((event, index) => index > 0 && BigInt(event.timeNano) < BigInt(events[index - 1]!.timeNano))) throw new Error('Docker retained event interval exceeds its bound or is unordered');
   return events;
 }
+
+/** A quiet daemon may retain its latest event for much longer than a minute.
+ * Ask for the complete retained buffer; the same 256-event/parser and caller
+ * command bounds still apply. Later proofs must retain this exact cursor. */
+export async function readRetainedContainerEventCursor(execute: (args: string[]) => Promise<Buffer>) {
+  const cursor = (await readContainerEventInterval(execute, '0')).at(-1);
+  if (!cursor) throw new Error('Docker has no retained event cursor for a bounded start guard');
+  return cursor;
+}
 export async function readContainerStartGuards(directory: string, expected: { planDigest: string; containerId: string; epochPlanDigest: string | null }, limits: Limits, epoch?: number) {
   bounded(limits); const prefix = guardPrefix(epoch), names = (await readdir(directory)).filter(name => name.startsWith(prefix)).sort();
   if (names.length > 64 || names.some((name, index) => name !== `${prefix}${String(index + 1).padStart(4, '0')}.json`)) throw new Error('Container start guards are unclassified, gapped or excessive');

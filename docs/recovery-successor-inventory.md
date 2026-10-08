@@ -13,6 +13,45 @@ authority, and readable process evidence for every configured host worker. It
 does not support native harness state or an API-only recovery. An installed
 engineering or delivery worker cannot be omitted to obtain a successful check.
 
+## Initialize the Temporal operator journal
+
+Do this while the recovered Temporal server is still on its original activated
+execution and optional host supervisors are still available for observation.
+The supported operator commands control only the exact Temporal container in
+`ACTIVATION-VERIFIED.json`. They never create another container or namespace,
+start a worker, invoke a workflow, or reconcile a provider charge.
+
+Create `/srv/private-operator/temporal-initialize.json` privately (mode 0600):
+
+```json
+{
+  "version": 1,
+  "staged": "/srv/private-recovery/restored-001",
+  "directory": "/srv/private-operator/temporal-journal-001",
+  "reviewer": "named installation operator"
+}
+```
+
+```bash
+pnpm recovery:temporal initialize --request /srv/private-operator/temporal-initialize.json
+pnpm recovery:temporal status --directory /srv/private-operator/temporal-journal-001
+```
+
+Initialization records the original running execution and its existing namespace;
+it performs no Docker effect. Its private journal directory must be outside the
+checkout, restored stores and external lifecycle root. The complete supported
+Docker Config/HostConfig, pinned image, exact container ID, SQLite inode and
+private directory identity are checked. Custom runtime policy is refused, not
+adopted from an arbitrary live container. A server manually restarted after
+activation cannot be retroactively adopted. Retain this one selected journal for
+the generation; do not create replacements when an operation is unresolved.
+
+The first inventory below captures the selected journal and actual optional
+worker processes. If adopting these controls after an older inventory already
+exists, choose a new inventory directory and observe every configured optional
+supervisor while it is still running. Adding the journal changes capture topology;
+a refresh cannot invent a prior observation of a stopped process.
+
 ## Select the reviewed launch records
 
 Create a private selection file in an operator-owned mode-0700 directory outside
@@ -97,11 +136,29 @@ immutable compiled worker bindings and the target receipt linked by activation
 verification. Missing files, extra partial publications or changed bindings are
 refused. These retained cutover records do not supply new service credentials.
 
-Stop each core service with the reviewed launcher, stop optional host workers
-under their normal supervisor procedure, and stop the exact recovered Temporal
-container using the activation procedure. Leave PostgreSQL running. Complete a
-fresh explicit inventory refresh after stopping, then run the normal preflight
-and capture commands:
+Stop each core service with the reviewed launcher and stop optional host workers
+under their normal supervisor procedure. Leave PostgreSQL running. Create a
+private stop request using the same `version`, `staged`, `directory` and `reviewer`
+fields as initialization, plus `"action": "stop"`:
+
+```bash
+pnpm recovery:temporal plan --request /srv/private-operator/temporal-stop.json
+```
+
+Read the exact private `TEMPORAL-0001-PLAN.json` in the selected journal (the
+sequence increases for later operations), verify its action and original
+execution, and accept the returned plan digest:
+
+```bash
+pnpm recovery:temporal apply --directory /srv/private-operator/temporal-journal-001 --accept <reviewed-stop-plan-digest> --quiesced
+pnpm recovery:temporal status --directory /srv/private-operator/temporal-journal-001
+```
+
+Proceed only when status confirms `exited`. Core selection/launch locks serialize
+the operation with supported service starts, and Linux process inspection checks
+host writers. `--quiesced` is the operator's additional stopped-writer attestation,
+not a substitute for those checks. Complete a fresh explicit inventory refresh
+before running the normal preflight and capture commands:
 
 ```bash
 pnpm recovery:inventory refresh --selection /srv/private-operator/successor-selection.json
@@ -114,9 +171,9 @@ node --import tsx scripts/recovery/cli.ts verify --archive /srv/private-backups/
 Supply the database password through the private environment variable named in
 the selection, as for ordinary recovery. `--stopped` checks selected writers; the
 full preflight still checks PostgreSQL clients and open source files. It does not
-fence an unlisted writer or authorize a restart. Read the recovery launcher's
-current restart limitations before stopping an installation you intend to reopen.
-An unrecorded `docker start` changes the pinned start timestamp and is refused.
+fence an unlisted writer or authorize a restart. An unrecorded `docker start`
+changes the pinned execution and is refused. No command here changes provider
+holds, grant decisions, dispatcher cursors, worker attempts or namespace history.
 
 Refresh publishes a durable pending marker before changing snapshots and publishes
 the manifest last. Interruption blocks validation and capture until another
@@ -133,15 +190,93 @@ core-service restart keeps its original records and every execution epoch;
 the inventory also retains each exact, hash-linked pre-start guard. An unfinished
 or unverified epoch blocks current inventory.
 
+## Reopen after a verified backup
+
+Keep every worker stopped. Write a new private request with the same staged and
+journal paths, `"action": "reopen"`, and the reviewing operator. Review its new
+plan digest before applying:
+
+```bash
+pnpm recovery:temporal plan --request /srv/private-operator/temporal-reopen.json
+pnpm recovery:temporal apply --directory /srv/private-operator/temporal-journal-001 --accept <reviewed-reopen-plan-digest> --quiesced
+pnpm recovery:temporal status --directory /srv/private-operator/temporal-journal-001
+```
+
+Reopen requires the current active generation and exact last stopped execution.
+It starts that same container once, verifies the same namespace ID, description,
+generation markers and retention, and records readiness. Existing running and
+closed workflow histories are allowed; they are not reset, recreated or required
+to be empty. Temporal may naturally advance server-side timers after reopening;
+workers remain stopped until explicitly restarted through their own supported
+reviewed procedure. This operation never grants permission to replay uncertain
+provider work. A retired generation can still be safely stopped or inspected,
+but cannot reopen.
+
+After Temporal reports `running`, follow the core and optional worker restart
+procedures in [container recovery launch](container-recovery-launch.md). A pending
+or stopped Temporal journal blocks supported new service starts. Refresh the
+complete inventory after the new execution receipts and actual host observations
+are ready. An older inventory never silently adopts new Temporal operation files.
+
+Each journal supports at most 64 explicitly reviewed operations and is append-only.
+Retain the plan, intent, observation, completion receipt and any no-effect closure.
+An unresolved operation blocks current inventory and another plan. Commands default
+to a 120-second bound (`--timeout-ms` accepts 1,000–300,000); interruption does not
+imply that Docker rejected an already accepted effect.
+
+If the command loses a response, first inspect status, then observe the same
+accepted plan:
+
+```bash
+pnpm recovery:temporal observe --directory /srv/private-operator/temporal-journal-001 --accept <same-plan-digest> --quiesced
+```
+
+Observation never issues another stop/start. A lost start is accepted only when
+Docker still retains the exact pre-start global event cursor and one corresponding
+start. Missing or extra lifecycle events leave the result uncertain; do not erase
+receipts or manually restart. A durably published observation can finish its
+receipt after event history expires, provided the exact execution is unchanged.
+
+For a plan never accepted, or an accepted reopen proven to have made **zero**
+starts with unchanged stopped state and complete retained event history, explicitly
+close it without performing an effect:
+
+```bash
+pnpm recovery:temporal resolve-no-effect --directory /srv/private-operator/temporal-journal-001 --accept <same-plan-digest> --quiesced
+```
+
+A later attempt needs a new reviewed plan chained to that retained closure. An
+uncertain accepted stop cannot be declared unperformed while still running; it
+must be observed stopped. Missing event proof, changed identities or incomplete
+private publications require investigation and remain blocked. These controls
+make no promise to reconstruct lost daemon history or delete prior decisions.
+
 ## Verification limits
 
-The complete core-container recovery rehearsal includes a second verified archive
-only when its recorded assertions explicitly report that result. Process-level
-compiled-environment tests cover both optional worker roles, but do not by
-themselves prove a complete optional-worker recovery and second backup. Those
-positive engagement rehearsals and independent operator acceptance remain
-separate evidence. No inventory check constitutes human delivery approval, a
-provider spending decision, or permission to delete operational or retained data.
+The recorded [installed all-role rehearsal](../artifacts/installed-core-restart-verification.json)
+passed 1/1 with zero skips in 1,424.667 seconds. Its
+[independent agent audit](../artifacts/installed-core-restart-independent-audit.json)
+verified all 558 measured source files against exact committed revision
+`a60eeb`, before/after stability, and owned fixture cleanup. That checkpoint used
+the original `35b` and candidate `75` image receipts recorded in the report;
+it includes all core roles, optional supervisors, browser reconnect, restart
+receipts and a second verified/staged archive. Use the report's full immutable
+image IDs, not those shorthand labels, for reproduction.
+
+That earlier checkpoint predates these Temporal operator controls and does not
+certify later source changes. The separate [Temporal operator rehearsal](../artifacts/temporal-operator-verification.json)
+passed 8/8 tests with zero skips in 68.505 seconds; all 432 measured source files
+remained unchanged. It exercised genuine PostgreSQL/Temporal activation, original
+execution initialization, nonempty running/closed histories, exact host-policy
+refusal, zero-effect closure, response-loss observation and retirement/replacement
+refusal. Three owned container IDs, two database OIDs and temporary files were
+independently confirmed removed. This focused fixture uses a tiny committed
+synthetic application, synthetic actor/OIDC configuration and no execution workers
+or workflow activities; it does not certify a released-image engagement.
+Foreign-process inspection remains fixture-injected;
+production `/proc` visibility and an independent human operator's engagement and
+recovery acceptance are still required. No inventory check constitutes human
+delivery approval, a provider spending decision, or permission to delete data.
 
 The optional-service rehearsal is selected explicitly, with two existing verified
 release packages and an available package store:

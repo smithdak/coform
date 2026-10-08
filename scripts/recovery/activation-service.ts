@@ -6,11 +6,15 @@ import { assertRetiredGeneration, createInstallationGuard } from '../../packages
 import { inspectRecoveryApplication } from './activation-application.js';
 import { readActivationPlan, type InstallationActivationPlan } from './activation-plan.js';
 import { activationDigest } from './activation-state.js';
+import { VerifiedReceiptSchema } from './activation.js';
 import type { RecoveryInspectionLimits } from './archive.js';
+import { superviseActivatedProcess } from './activation-service-process.js';
+import { withRecoveryLocks } from './authorize-targets.js';
+import { assertTemporalServiceLaunchAllowed } from './temporal-operation-records.js';
 
 /** No fallback to the launcher's environment or old .env authority. The service
  * still performs its own production lifecycle guard before opening listeners. */
-export async function validatedActivatedService(staged: string, name: string, callerLimits: RecoveryInspectionLimits = {}) {
+export async function validatedActivationAuthority(staged: string, callerLimits: RecoveryInspectionLimits = {}, options: { requireActive?: boolean } = {}) {
   const bounded = () => { callerLimits.signal?.throwIfAborted(); if (Date.now() >= (callerLimits.deadline ?? Infinity)) throw new Error('Activated service verification deadline expired'); };
   bounded();
   const plan = await readActivationPlan(staged);
@@ -18,16 +22,13 @@ export async function validatedActivatedService(staged: string, name: string, ca
   if (!plan || plan.request.staged !== staged) throw new Error('An immutable activated installation plan is required');
   const evidence = await readPrivateRecoveryRecord(join(staged, 'ACTIVATION-VERIFIED.json'));
   if (!evidence) throw new Error('Installation verification has not completed');
-  const parsed = JSON.parse(evidence.toString('utf8')) as { planDigest?: string; configurationDigest?: string };
+  const parsed = VerifiedReceiptSchema.parse(JSON.parse(evidence.toString('utf8')));
   const planDigest = activationDigest(plan);
   if (parsed.planDigest !== planDigest || parsed.configurationDigest !== plan.configuration.digest) throw new Error('Installation verification differs from its plan');
   const active = await readPrivateRecoveryRecord(join(plan.replacement.controlDirectory, 'generations', plan.replacement.generationId, 'active.json'));
   if (!active || activationDigest(JSON.parse(active.toString('utf8'))) !== activationDigest({ version: 1, operationId: plan.operationId, evidenceDigest: activationDigest(parsed) })) throw new Error('Replacement generation has not activated this exact verification');
   await assertRetiredGeneration(plan.previous, { version: 1, operationId: plan.operationId, evidenceDigest: planDigest });
-  await createInstallationGuard(plan.replacement).assertActive();
-  const selected = plan.configuration.services.find(service => service.name === name);
-  const directories: Record<string, string> = { api: 'api', runner: 'runner', workflow: 'workflow-worker', realtime: 'realtime', harness: 'harness', engineering: 'engineering-worker', delivery: 'delivery-worker' };
-  if (!selected || !directories[name] || selected.packageName !== `@coform/${directories[name]}`) throw new Error('Service is not installed in this reviewed recovery profile');
+  if (options.requireActive !== false) await createInstallationGuard(plan.replacement).assertActive();
   const limits = { maxEntities: plan.request.maxDatabaseEntries, maxBytes: plan.request.maxDatabaseBytes, deadline: Math.min(callerLimits.deadline ?? Infinity, Date.now() + Math.min(plan.request.timeoutMs, 60_000)), ...(callerLimits.signal ? { signal: callerLimits.signal } : {}) };
   if (activationDigest(await inspectRecoveryApplication({ directory: plan.application.directory, webDistDirectory: plan.application.webDistDirectory, limits })) !== activationDigest(plan.application)) throw new Error('Reviewed application release changed before service start');
   for (const file of plan.configuration.files) {
@@ -36,6 +37,14 @@ export async function validatedActivatedService(staged: string, name: string, ca
     if (!bytes || activationDigest(JSON.parse(bytes.toString('utf8'))) !== activationDigest(JSON.parse(file.content))) throw new Error('Published service credentials or bindings changed');
   }
   bounded();
+  return { plan, planDigest, evidence: parsed };
+}
+
+export async function validatedActivatedService(staged: string, name: string, callerLimits: RecoveryInspectionLimits = {}) {
+  const { plan } = await validatedActivationAuthority(staged, callerLimits);
+  const selected = plan.configuration.services.find(service => service.name === name);
+  const directories: Record<string, string> = { api: 'api', runner: 'runner', workflow: 'workflow-worker', realtime: 'realtime', harness: 'harness', engineering: 'engineering-worker', delivery: 'delivery-worker' };
+  if (!selected || !directories[name] || selected.packageName !== `@coform/${directories[name]}`) throw new Error('Service is not installed in this reviewed recovery profile');
   return { plan, selected, entrypoint: join(plan.application.directory, 'apps', directories[name]!, 'src', 'server.ts') };
 }
 
@@ -46,15 +55,15 @@ export async function activatedService(staged: string, name: string): Promise<{ 
 }
 
 export async function runActivatedService(staged: string, name: string): Promise<void> {
-  const service = await activatedService(staged, name);
-  const child = spawn(service.plan.application.runtime.path, ['--import', service.loader, service.entrypoint], { cwd: service.plan.application.directory, env: service.environment, shell: false, stdio: 'inherit' });
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const stop = () => { child.kill('SIGTERM'); timer ??= setTimeout(() => child.kill('SIGKILL'), service.plan.replacement.shutdownTimeoutMs + 1000); };
-  process.once('SIGTERM', stop); process.once('SIGINT', stop);
-  try {
-    await new Promise<void>((resolve, reject) => {
-      child.once('error', () => reject(new Error('Activated service could not start')));
-      child.once('close', code => code === 0 ? resolve() : reject(new Error('Activated service exited; inspect its private service journal')));
+  await superviseActivatedProcess(async register => {
+    // Serialize validation/spawn, not service lifetime. After spawn, the exact
+    // cwd is visible to the Temporal controller's complete /proc writer check.
+    await withRecoveryLocks([join(staged, '.temporal-operations.lock')], async held => {
+      const service = await activatedService(staged, name);
+      await assertTemporalServiceLaunchAllowed(staged, { deadline: Date.now() + 30_000 }); held();
+      const child = spawn(service.plan.application.runtime.path, ['--import', service.loader, service.entrypoint], { cwd: service.plan.application.directory, env: service.environment, shell: false, stdio: 'inherit' });
+      register(child, service.plan.replacement.shutdownTimeoutMs);
+      await new Promise<void>((resolve, reject) => { child.once('spawn', resolve); child.once('error', () => reject(new Error('Activated service could not start'))); });
     });
-  } finally { if (timer) clearTimeout(timer); process.off('SIGTERM', stop); process.off('SIGINT', stop); }
+  });
 }

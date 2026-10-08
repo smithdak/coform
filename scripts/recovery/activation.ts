@@ -18,7 +18,7 @@ import { postgresAdapter, assertNoOpenSourceFiles } from './postgres.js';
 
 const checksum = z.string().regex(/^[a-f0-9]{64}$/);
 const TargetsReceiptSchema = z.strictObject({ version: z.literal(1), planDigest: checksum, targets: z.number().int().nonnegative(), planFingerprint: checksum.nullable(), stableInventoryDigest: checksum });
-const VerifiedReceiptSchema = z.strictObject({ version: z.literal(1), operationId: z.string().uuid(), planDigest: checksum, databaseStateDigest: checksum, configurationDigest: checksum, targetReceiptDigest: checksum, temporal: z.strictObject({ containerId: z.string(), imageId: z.string(), directoryIdentity: z.string(), address: z.string(), planDigest: checksum, namespaceId: z.string(), namespace: z.string(), workflows: z.literal(0), schedules: z.literal(0) }) });
+export const VerifiedReceiptSchema = z.strictObject({ version: z.literal(1), operationId: z.string().uuid(), planDigest: checksum, databaseStateDigest: checksum, configurationDigest: checksum, targetReceiptDigest: checksum, temporal: z.strictObject({ containerId: z.string(), imageId: z.string(), directoryIdentity: z.string(), address: z.string(), planDigest: checksum, namespaceId: z.string(), namespace: z.string(), workflows: z.literal(0), schedules: z.literal(0) }) });
 export type ActivationEvidence = z.infer<typeof VerifiedReceiptSchema>;
 const within = (root: string, path: string) => path === root || path.startsWith(root + '/');
 function bounded(limits: ActivationLimits) { limits.signal?.throwIfAborted(); if (Date.now() >= limits.deadline) throw new Error('Installation activation deadline expired'); }

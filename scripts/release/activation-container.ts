@@ -1,3 +1,4 @@
+import { assertTemporalServiceLaunchAllowed } from '../recovery/temporal-operation-records.js';
 import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
@@ -16,7 +17,7 @@ import { ReleaseImageReceiptSchema, verifyBuiltRelease } from './image.js';
 import { ReleaseManifestSchema } from './package.js';
 import { readUpgradeRecord, writeUpgradeRecord } from './upgrade-record.js';
 import { ContainerExecutionSchema, ContainerVerificationSchema, ContainerRestartPlanSchema, ContainerRestartIntentSchema, ContainerRestartLaunchedSchema, ContainerRestartVerifiedSchema, containerEpochPath, readContainerExecutionHistory, timestampNanoseconds } from './activation-container-epochs.js';
-import { ContainerStartGuardSchema, ContainerGuardProofSchema, assertGuardedStartProof, eventSince, guardPath, proveGuardedContainerStart, readContainerEventInterval, readContainerStartGuards, type ContainerGuardProof, type ContainerStartGuard } from './activation-container-guards.js';
+import { ContainerStartGuardSchema, ContainerGuardProofSchema, assertGuardedStartProof, eventSince, guardPath, proveGuardedContainerStart, readContainerEventInterval, readRetainedContainerEventCursor, readContainerStartGuards, type ContainerGuardProof, type ContainerStartGuard } from './activation-container-guards.js';
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const absolute = z.string().refine(path => isAbsolute(path) && resolve(path) === path && path !== '/' && !/[,\x00-\x1f\x7f]/.test(path));
@@ -163,6 +164,7 @@ export async function startContainerActivation(input: { directory: string; accep
   return withRecoveryLocks([join(input.directory, 'container.lock')], async held => {
     if (input.acceptedPlanDigest !== plan.digest) throw new Error('Explicit acceptance of the exact container launch plan is required');
     await assertSelected(plan, options.limits);
+    await assertTemporalServiceLaunchAllowed(plan.request.staged, options.limits);
     const started = await exists(join(input.directory, 'CONTAINER-STARTED.json'));
     let priorGuardProof: ContainerGuardProof | undefined;
     if (started && !input.continueCreated) throw new Error('Container start intent already exists; inspect or stop it without replaying startup');
@@ -311,8 +313,7 @@ async function observeGuard(plan: ContainerActivationPlan, guard: ContainerStart
 async function publishStartGuard(plan: ContainerActivationPlan, state: Awaited<ReturnType<typeof executionState>>, limits: Limits, held: () => void, epoch?: RestartPlan, previousProof?: ContainerGuardProof) {
   const guards = await startGuards(plan, state.Id, limits, epoch), previous = guards.at(-1);
   if (previous ? previousProof?.guardDigest !== previous.digest || previousProof.targetStarts.length !== 0 || previous.stateDigest !== digest(state.State) : previousProof) throw new Error('A new start guard requires exact immutable no-effect continuation proof');
-  const events = await readContainerEventInterval(args => docker(plan.request.directory, args, limits), new Date(Date.now() - 60_000).toISOString());
-  const cursor = events.at(-1); if (!cursor) throw new Error('Docker has no retained event cursor for a bounded start guard');
+  const cursor = await readRetainedContainerEventCursor(args => docker(plan.request.directory, args, limits));
   if (digest(await executionState(plan, state.Id, limits)) !== digest(state)) throw new Error('Container changed across pre-start cursor capture');
   const payload = { version: 1, sequence: guards.length + 1, planDigest: plan.digest, containerId: state.Id, epochPlanDigest: epoch?.digest ?? null, previousGuardDigest: previous?.digest ?? null, previousNoEffectProof: previousProof ?? null, stateDigest: digest(state.State), createdAt: state.Created, previousStartedAt: state.State.StartedAt, previousFinishedAt: state.State.FinishedAt, observedAt: new Date().toISOString(), cursor };
   const guard = ContainerStartGuardSchema.parse({ ...payload, digest: digest(payload) });
@@ -321,6 +322,7 @@ async function publishStartGuard(plan: ContainerActivationPlan, state: Awaited<R
   return guard;
 }
 async function restartPreflight(plan: ContainerActivationPlan, options: Options) {
+  await assertTemporalServiceLaunchAllowed(plan.request.staged, options.limits);
   await assertContainerActivationPlan(plan, options.limits);
   const { plan: activation } = await validatedActivatedService(plan.request.staged, plan.service, options.limits);
   await validateRecoveryInspection(activation.sourceConfiguration, options.limits, { requireStopped: true });

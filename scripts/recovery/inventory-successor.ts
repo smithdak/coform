@@ -11,6 +11,7 @@ import { InventoryDigestSchema, InventoryPathSchema, inventoryBounded, inventory
 import { inspectCompiledHostSupervisor, validateCompiledHostProcessEvidence } from './inventory-host.js';
 import { prepareSuccessorInventory, RecoveryContainerInventorySelectionSchema, SuccessorAuthoritySchema, successorCore, successorPhysicalRoot, inspectSuccessorDatabase, type RecoveryContainerInventorySelection, type SuccessorInventoryDependencies } from './inventory-successor-profile.js';
 import { assertSuccessorAuthorityCount } from './inventory-successor-bounds.js';
+import { inspectTemporalOperationJournal } from './temporal-operations.js';
 
 const namedFile = z.strictObject({ path: InventoryPathSchema, digest: InventoryDigestSchema });
 export const SuccessorInspectionManifestSchema = z.strictObject({
@@ -36,6 +37,11 @@ async function filesUnchanged(files: { path: string; digest: string }[], limits:
   }
 }
 async function currentAuthority(manifest: Manifest, limits: InspectionLimits, stopped: boolean) {
+  const temporalJournal = await inspectTemporalOperationJournal(manifest.selection.staged, limits);
+  if (temporalJournal) {
+    const recorded = manifest.authority.sourceFiles.filter(file => file.path === join(manifest.selection.staged, 'TEMPORAL-SELECTED.json') || file.path.startsWith(temporalJournal.directory + '/')).map(file => file.path).sort();
+    if (inventoryObjectDigest(recorded) !== inventoryObjectDigest([...temporalJournal.files].sort())) throw new Error('Temporal operation history changed; explicitly refresh the complete successor inventory');
+  }
   for (const expected of manifest.authority.roots) if (inventoryObjectDigest(await successorPhysicalRoot(expected.path)) !== inventoryObjectDigest(expected)) throw new Error('Successor captured root identity, mode or owner changed');
   for (const expected of manifest.authority.containers) {
     const actual = await inspectComposeContainer(expected.identity, limits);

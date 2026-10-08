@@ -136,6 +136,7 @@ jobs:
           COFORM_RECOVERY_TEST_PASSWORD: isolated-ci-only
           COFORM_ACTIVATION_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
           COFORM_TEMPORAL_RECOVERY_TEST: '1'
+          COFORM_TEMPORAL_OPERATOR_TEST: '1'
           COFORM_INVENTORY_COMPOSE_TEST: '1'
       - run: node --import tsx --test scripts/release/upgrade-state.test.ts
         env:
