@@ -146,12 +146,16 @@ workflow only after reviewing the current queue and zero allowances. Preserve
 existing journals. This first-registration guide does not authorize replay of an
 uncertain old attempt. Do not use abbreviated commands that omit selected files.
 
-Refresh inventory with the new actual container identities. Retain the generated
+Select the new actual container identities and retain the generated
 plan/configuration/receipt/overlay/environment files and the private credential
-file in `operatorConfigurationFiles`. The generator captures separate effective
-API and runner environments; recovery validates the declaration pair and carries
-the credential only into the runner's successor environment. Keep all private
-files outside the source checkout and in the backup's selected configuration.
+file in `operatorConfigurationFiles`. These added configuration roots change the
+recovery topology: choose a new private inventory `directory`, run inventory
+`generate`, and review the resulting recovery configuration before selecting it
+for backup. Keep the prior inventory for provenance; `refresh` deliberately
+refuses a topology change. The generator captures separate effective API and
+runner environments; recovery validates the declaration pair and carries the
+credential only into the runner's successor environment. Keep all private files
+outside the source checkout and in the backup's selected configuration.
 
 Only then make separate product decisions:
 

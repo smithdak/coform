@@ -220,11 +220,13 @@ export async function rehearseDocumentProviderInstallation(input: { packageDirec
     assert.deepEqual((await json<{ budget: Budget }>(origin, endpoint + '/budget', team.cookie)).budget, budgetBefore);
     const emptyKinds = ['work', 'run', 'participation-job', 'participation-policy', 'budget-reservation', 'artifact', 'requirement-decision', 'document-provider-admission'];
     assert.equal(Number((await database.query<{ count: string }>('SELECT count(*)::text AS count FROM entities WHERE kind=ANY($1::text[])', [emptyKinds]))[0]!.count), 0);
-    progress('refresh-current-inventory');
-    const finalSelection = { ...selection, containers: { ...selection.containers, api: afterIds['api']!, runner: afterIds['runner']! }, operatorConfigurationFiles: [...operatorFiles, credentialFile, join(review, 'plan.json'), ...['plan.json', 'configuration.json', 'publication.json', 'api.env', 'runner.env', 'document-provider.compose.json'].map(name => join(publicationDirectory, name))] };
-    const currentInventory = await writeComposeInventory(finalSelection, 'refresh'); await validateRecoveryInspection(currentInventory.configuration);
+    progress('generate-configured-inventory');
+    // New registration/credential roots change the selected recovery topology.
+    // Preserve the original inventory and explicitly generate/review a new one.
+    const finalSelection = { ...selection, directory: join(base, 'inventory-configured'), containers: { ...selection.containers, api: afterIds['api']!, runner: afterIds['runner']! }, operatorConfigurationFiles: [...operatorFiles, credentialFile, join(review, 'plan.json'), ...['plan.json', 'configuration.json', 'publication.json', 'api.env', 'runner.env', 'document-provider.compose.json'].map(name => join(publicationDirectory, name))] };
+    const currentInventory = await writeComposeInventory(finalSelection, 'generate'); await validateRecoveryInspection(currentInventory.configuration);
     for (const name of ['api', 'runner', 'realtime', 'workflow']) {
-      const values = parseEnv(await readFile(join(selection.directory, `${name}.env`), 'utf8'));
+      const values = parseEnv(await readFile(join(finalSelection.directory, `${name}.env`), 'utf8'));
       assert.ok((values['COFORM_DOCUMENT_OPENAI_API_KEY'] === 'synthetic-invalid-no-account-document-key') === (name === 'runner'));
       assert.equal(values['COFORM_DOCUMENT_PROVIDER_CONFIG'], ['api', 'runner'].includes(name) ? JSON.stringify(configuration) : undefined);
     }
