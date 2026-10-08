@@ -212,3 +212,41 @@ synthetic evidence and a real private synthetic-auth store. It covers historical
 expiry, exact evidence/preparation binding, disconnect/reconnect refusal and zero
 network calls. This tests validation of already accepted records; it does not
 exercise publication or establish actual account conformance.
+
+## Installed recovery rehearsal
+
+The [installed engineering recovery record](../artifacts/subscription-engineering-installation-recovery-verification.json)
+passes all 26 phases in 890.161 seconds. It starts an actual source engineering
+host and protected Git repository, captures and retires source authority,
+activates four clean core services, requires fresh consent, and executes three
+synthetic Responses through the real restored worker and file broker to produce
+a candidate. The base and protected builder stay unchanged. Clean host
+restoration, complete successor inventory and a second verified/staged archive
+also pass.
+
+The independent audit verifies 765 unchanged source byte/mode records, including
+26 explicit operator overlays over `ffb0492`, and 222 exact-image runtime sources.
+It checks receipt/certificate lineage, candidate authority and exact cleanup.
+Both earlier fixture setup failures remain recorded. Later authentication and
+decommission changes have separate evidence; this is not a full current-image
+release acceptance record.
+
+Run from a separate frozen tooling checkout with a matching verified release
+package and a populated offline pnpm store. The harness creates disposable
+PostgreSQL/Temporal/core containers and host workers, then checks exact cleanup.
+Its outer deadline is 30 minutes; individual operation limits stay fixed.
+
+```sh
+COFORM_TEST_SUBSCRIPTION_ENGINEERING_RECOVERY=1 \
+COFORM_SUBSCRIPTION_INSTALLATION_PACKAGE=/PRIVATE/VERIFIED_RELEASE \
+COFORM_SUBSCRIPTION_ENGINEERING_PNPM_STORE=/PRIVATE/PNPM_STORE \
+COFORM_SUBSCRIPTION_ENGINEERING_RECOVERY_REPORT=/PRIVATE/engineering-recovery.json \
+  pnpm test:subscription-engineering-recovery
+```
+
+Account/catalog/Responses, human commands and retained conformance shapes are
+synthetic. Foreign process visibility is injected; actual container, database,
+credential, lifecycle and immutable activation checks run normally. No account
+probe or certificate publication occurs. Monetary usage remains unknown, and
+this rehearsal does not perform candidate build verification, delivery or human
+acceptance. Those retain their separate release evidence and decisions.

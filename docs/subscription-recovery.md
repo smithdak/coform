@@ -185,8 +185,10 @@ Ordinary admission still enforces conformance expiry and new owner consent.
 Launch the optional engineering worker with the normal activated host-service
 command; do not edit the compiled environment or add an API overlay afterward.
 Retain both the original physical cutover records and the fresh certificate for
-the successor inventory. Installed engineering recovery verification remains
-pending; this integration is not covered by the runner-focused evidence below.
+the successor inventory. The separate [installed engineering recovery record](../artifacts/subscription-engineering-installation-recovery-verification.json)
+passes all 26 phases in 890.161 seconds, including the actual host worker and
+protected Git candidate after fresh synthetic consent. Account conformance is
+shaped fixture evidence; live probing/publication and human acceptance remain open.
 
 The initial profile does not support lost-source recovery, automatic login,
 restoring bearer-token backups, or relaxing original account identity. Keep its
@@ -246,4 +248,6 @@ The new compiler fixture constructs retained certificate/account/protocol record
 shapes while exercising real private stores, signed synthetic sign-in and prepared
 files. It verifies immutable compilation, later phase checks and historical target
 preservation; it does not establish certificate publication, account capability or
-installed engineering recovery. Those remain separate acceptance steps.
+installed engineering recovery. The installed record above supplies the separate
+synthetic recovery proof; actual account capability and publication remain
+acceptance steps.

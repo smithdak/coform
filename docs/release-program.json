@@ -627,10 +627,10 @@
         {
           "id": "M5.12",
           "title": "Subscription installation inventory, credential-safe backup and fresh-sign-in recovery",
-          "status": "in_progress",
+          "status": "awaiting_external_input",
           "owner": "installation_recovery",
-          "progress": "Installed runner recovery passes in955.392 seconds; interrupted-upgrade recovery passes in1077.777 seconds. Successful subscription promotion now passes in455.701 seconds with845 unchanged tooling files,222 runtime-image sources and independent source/receipt/14-container cleanup audit: separate explicit promotion/reopening, all four candidate-image services, retained credential/account/history authority and a new verified/staged archive. Installed engineering recovery is running after two retained fixture setup failures were corrected without changing production limits.",
-          "limits": "Synthetic account/model/identity and human-role commands; foreign-process visibility injected. No live-account capability, real tenant sign-in or independent operator acceptance. Installed engineering recovery remains unverified. Both measured images predate later frontend/decommission changes. Subscription decommission is tracked separately in M5.13.",
+          "progress": "All declared installed synthetic recovery mechanics now pass: runner recovery955.392s, interrupted-upgrade recovery1077.777s, promotion455.701s and engineering recovery890.161s. Engineering completes26 phases through source host inventory, credential retirement/fresh sign-in, immutable activation, four clean core launches, fresh consent, a real protected Git candidate, clean host restoration and a second verified/staged archive. Independent audit confirms765 stable byte/mode sources,222 exact-image runtime files, receipt/certificate lineage and exact resource cleanup. Both initial fixture failures and their causal fixes remain recorded.",
+          "limits": "Synthetic account/catalog/Responses, shaped engineering conformance and human-role commands; foreign-process visibility injected. No actual account probe/certificate publication, live account capability or independent operator acceptance. Engineering candidate build/delivery has separate evidence. Measured images predate later frontend/decommission changes, which have distinct evidence. Subscription decommission remains M5.13.",
           "evidence": [
             "artifacts/subscription-recovery-primitives-verification.json",
             "artifacts/subscription-atomic-recovery-verification.json",
@@ -639,10 +639,11 @@
             "artifacts/subscription-engineering-recovery-integration.json",
             "artifacts/subscription-installation-recovery-verification.json",
             "artifacts/subscription-interrupted-upgrade-verification.json",
-            "artifacts/subscription-upgrade-promotion-verification.json"
+            "artifacts/subscription-upgrade-promotion-verification.json",
+            "artifacts/subscription-engineering-installation-recovery-verification.json"
           ],
           "remaining": [
-            "Installed engineering recovery with reviewed conformance and newly consented protected candidate",
+            "Actual owner sign-in and account conformance/publication in the supported deployment",
             "Independent real-account and operator acceptance"
           ]
         },
@@ -810,6 +811,25 @@
             "artifacts/integrated-ci-352086a.json"
           ],
           "limits": "Synthetic identities and controlled event ordering, zero live provider calls. Independent human acceptance and later source changes remain separate."
+        },
+        {
+          "id": "M6.11",
+          "title": "Measure concurrent subscription execution through coordinator, Temporal and runner",
+          "status": "in_progress",
+          "owner": "onboarding_verification",
+          "progress": "Independent gap review found that the measured scheduling workload uses the paid runtime, while subscription concurrency proof directly posts API results and installed subscription execution is sequential. Implementing a separate declared synthetic Responses workload through actual subscription runtime and Temporal execution, with independent owner accounts and shared-account competition. Existing paid workload and production limits remain unchanged.",
+          "remaining": [
+            "Declare representative workload, latency thresholds and unchanged local attempts/runtime/parent limits before running",
+            "Measure independent-account overlap, shared-account serialization and interrupted-attempt non-replay through actual execution",
+            "Verify retained null money, reported tokens and immutable reservations/history",
+            "Independently audit source provenance, resource cleanup and truthful capacity limits"
+          ],
+          "limits": "Synthetic account/provider transport only. Does not establish actual plan throughput, remaining quota, selected deployment capacity or independent human release acceptance.",
+          "priorEvidence": [
+            "artifacts/subscription-concurrency-verification.json",
+            "artifacts/scheduling-ci-verification.json",
+            "artifacts/subscription-installation-verification.json"
+          ]
         }
       ]
     },
