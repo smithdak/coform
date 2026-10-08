@@ -118,6 +118,16 @@ jobs:
           COFORM_RECOVERY_TEST_CONTAINER: ${{ job.services.postgres.id }}
           COFORM_RECOVERY_TEST_PASSWORD: isolated-ci-only
           COFORM_ACTIVATION_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform
+      - run: pnpm verify:scheduling
+        env:
+          COFORM_SCHEDULING_REPORT: ${{ github.workspace }}/artifacts/scheduling-current-ci-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scheduling-current-verification
+          path: artifacts/scheduling-current-ci-report.json
+          if-no-files-found: ignore
+          retention-days: 7
       - run: pnpm test:realtime-restarts
         env:
           COFORM_REALTIME_RESTART_TEST_DATABASE_URL: postgres://coform:isolated-ci-only@127.0.0.1:5432/coform

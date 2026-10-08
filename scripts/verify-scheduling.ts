@@ -15,6 +15,7 @@ import { createDatabase, getEntity, listEntities, putEntity, appendEvent } from 
 import { createDispatcherApi } from '../apps/workflow-worker/src/api.js';
 import { createDispatcher } from '../apps/workflow-worker/src/coordinator.js';
 import { createSchedulingTemporal, schedulingActivity, schedulingTemporalImage } from './verify-scheduling-temporal.js';
+import { createSchedulingOverlap, completedSelectedOverlap, type OverlapSelection } from './verify-scheduling-overlap.js';
 import { delegationUsage } from '../packages/domain/src/delegation.js';
 import type { ArtifactVersion, Budget, BudgetReservation, Channel, DelegationDetail, DelegationProposal, DocumentRun, Membership, Scope, WorkItem, DispatcherBinding } from '../packages/contracts/src/index.js';
 import type { DeliveryActivities, PreparedRun } from '../packages/workflows/src/index.js';
@@ -22,10 +23,10 @@ import type { DeliveryActivities, PreparedRun } from '../packages/workflows/src/
 // This profile never reads .env, installed records or provider account configuration.
 const rawUrl = process.env['TEST_DATABASE_URL']; assert.ok(rawUrl, 'Set TEST_DATABASE_URL to a disposable local PostgreSQL database.');
 const url = new URL(rawUrl); assert.ok(['postgres:', 'postgresql:'].includes(url.protocol) && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) && !url.search && !url.hash);
-const profile = { engagements: 4, approvedMandates: 8, childrenPerMandate: 4, childTasks: 32, initiallyEligibleChildren: 24, recoveredSourceChildren: 4, dispatcherReplicas: 2, runnerProcesses: 2, runnerCapacity: 1, temporalWorkers: 1, temporalActivitySlotsPerWorker: 2, providerDelayMs: [80, 160, 240], providerReservationMinor: 50, syntheticBillMinor: 3, parentConcurrency: 1, globalConcurrencyPerEngagement: 2, unknownScopeConcurrency: 1 };
+const profile = { engagements: 4, approvedMandates: 8, childrenPerMandate: 4, childTasks: 32, initiallyEligibleChildren: 24, recoveredSourceChildren: 4, dispatcherReplicas: 2, runnerProcesses: 2, runnerCapacity: 1, temporalWorkers: 1, temporalActivitySlotsPerWorker: 2, providerDelayMs: [80, 160, 240], providerReservationMinor: 50, syntheticBillMinor: 3, parentConcurrency: 1, globalConcurrencyPerEngagement: 2, unknownScopeConcurrency: 1, overlapCoordination: 'First child of each distinct healthy engagement waits inside its actual provider invocation for both selected entries, then continues its original synthetic delay.' };
 // Declare limits before measurement. A failed limit remains failed in the report.
-const limits = { totalMeasuredMs: 180_000, initialConsiderationMaxMs: 15_000, eligibleCompletionMaxMs: 120_000, sourceRecoveryMaxMs: 60_000, providerInvocationsPerRun: 1, unexpectedErrors: 0 };
-const measuredSources = ['scripts/verify-scheduling.ts', 'scripts/verify-scheduling-provider.ts', 'scripts/verify-scheduling-runner.ts', 'scripts/verify-scheduling-temporal.ts', 'apps/api/src/app.ts', 'apps/api/src/budgets.ts', 'apps/api/src/delegation.ts', 'apps/api/src/dispatcher.ts', 'apps/api/src/source-ingestion.ts', 'apps/api/src/github-source.ts', 'apps/workflow-worker/src/coordinator.ts', 'apps/workflow-worker/src/api.ts', 'apps/workflow-worker/src/temporal.ts', 'apps/runner/src/execution.ts', 'apps/runner/src/journal.ts', 'packages/workflows/src/index.ts', 'packages/persistence/src/dispatcher.ts', 'packages/domain/src/budget.ts', 'packages/domain/src/delegation.ts', 'packages/runtime-api/src/index.ts'];
+const limits = { totalMeasuredMs: 180_000, initialConsiderationMaxMs: 15_000, eligibleCompletionMaxMs: 120_000, sourceRecoveryMaxMs: 60_000, providerInvocationsPerRun: 1, unexpectedErrors: 0, overlapRendezvousMaxMs: 10_000 };
+const measuredSources = ['scripts/verify-scheduling-overlap.ts', 'scripts/verify-scheduling-overlap.test.ts', 'scripts/verify-scheduling.ts', 'scripts/verify-scheduling-provider.ts', 'scripts/verify-scheduling-runner.ts', 'scripts/verify-scheduling-temporal.ts', 'apps/api/src/app.ts', 'apps/api/src/budgets.ts', 'apps/api/src/delegation.ts', 'apps/api/src/dispatcher.ts', 'apps/api/src/source-ingestion.ts', 'apps/api/src/github-source.ts', 'apps/workflow-worker/src/coordinator.ts', 'apps/workflow-worker/src/api.ts', 'apps/workflow-worker/src/temporal.ts', 'apps/runner/src/execution.ts', 'apps/runner/src/journal.ts', 'packages/workflows/src/index.ts', 'packages/persistence/src/dispatcher.ts', 'packages/domain/src/budget.ts', 'packages/domain/src/delegation.ts', 'packages/runtime-api/src/index.ts'];
 const fingerprint = async () => Object.fromEntries(await Promise.all(measuredSources.map(async path => [path, createHash('sha256').update(await readFile(path)).digest('hex')])));
 const sourceHashes = await fingerprint();
 const output = resolve(process.env['COFORM_SCHEDULING_REPORT'] ?? 'artifacts/release-scheduling-report.json');
@@ -53,8 +54,12 @@ const workflows: Array<{ workflowId: string; workItemId: string; result: string;
 const dispatcherFailures: unknown[] = [], faults: Array<{ type: string; runId: string; atMs: number; oldWorkerId?: string; newWorkerId?: string }> = [];
 const retries: Array<{ workItemId: string; revision: number; reason: string }> = [];
 const runners: Array<{ child: ChildProcess; port: number; workerId: string; directory: string; generation: number }> = [];
+const runnerGenerations: Array<{ index: number; generation: number; processId: number; workerId: string; port: number }> = [];
+let schemaOid: string | undefined;
 const faultHandled = new Set<string>(); const asynchronous = new Set<Promise<void>>(); const asynchronousErrors: string[] = [];
 const children: WorkItem[] = [], mandates: DelegationDetail[] = []; const readyAt = new Map<string, number>(), completedAt = new Map<string, number>();
+let overlapSelection: OverlapSelection[] = [];
+let overlap: ReturnType<typeof createSchedulingOverlap> | undefined;
 let uncertainWorkId = '', lostResultWorkId = '', started = 0, restoredAt = 0, observedUnknownAt = 0, restoredWallTime = 0;
 let result: Record<string, unknown> = {}, failed: unknown;
 class RequestFailure extends Error { constructor(readonly status: number, readonly code: string) { super(`Synthetic rehearsal request refused: ${status}/${code}`); } }
@@ -79,7 +84,7 @@ async function stopRunner(index: number) {
 async function launchRunner(index: number, port = 0): Promise<void> {
   const directory = runners[index]?.directory ?? join(base, `runner-${index}`); await mkdir(directory, { mode: 0o700, recursive: true });
   const generation = (runners[index]?.generation ?? 0) + 1; const config = join(base, `runner-${index}-${generation}.json`);
-  await writeFile(config, JSON.stringify({ api: origin, token: serviceToken, journal: directory, port, uncertainWorkIds: children.filter(work => work.scope.engagementId === scopes.unknown.engagementId).map(work => work.id), lostResultWorkId, injectLostResult: !faultHandled.has('checkpoint-committed-response-withheld') }), { mode: 0o600 });
+  await writeFile(config, JSON.stringify({ api: origin, token: serviceToken, journal: directory, port, uncertainWorkIds: children.filter(work => work.scope.engagementId === scopes.unknown.engagementId).map(work => work.id), lostResultWorkId, injectLostResult: !faultHandled.has('checkpoint-committed-response-withheld'), overlapWorkIds: overlapSelection.map(row => row.workItemId), overlapDeadlineMs: limits.overlapRendezvousMaxMs }), { mode: 0o600 });
   const child = fork(new URL('./verify-scheduling-runner.ts', import.meta.url), [config], { execArgv: ['--import', 'tsx'], env: { PATH: process.env['PATH'], LANG: 'C' }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
   let diagnostics = ''; child.stderr?.on('data', (chunk: Buffer) => { diagnostics = (diagnostics + chunk.toString()).slice(-4000); });
   await new Promise<void>((resolveReady, reject) => {
@@ -87,8 +92,13 @@ async function launchRunner(index: number, port = 0): Promise<void> {
     child.once('error', error => { clearTimeout(timer); reject(error); }); child.once('exit', code => { clearTimeout(timer); reject(new Error(`Runner exited before readiness (${code}): ${diagnostics}`)); });
     child.on('message', (input: unknown) => {
       const event = input as { type: string; port?: number; workerId?: string; runId?: string; workItemId?: string; at?: string; delayMs?: number };
-      if (event.type === 'runner-ready') { clearTimeout(timer); runners[index] = { child, directory, port: event.port!, workerId: event.workerId!, generation }; resolveReady(); return; }
+      if (event.type === 'runner-ready') { clearTimeout(timer); runners[index] = { child, directory, port: event.port!, workerId: event.workerId!, generation }; runnerGenerations.push({ index, generation, processId: child.pid!, workerId: event.workerId!, port: event.port! }); resolveReady(); return; }
       if (event.runId && event.workItemId && event.at) providerEvents.push({ type: event.type, runId: event.runId, workItemId: event.workItemId, at: event.at, ...(event.delayMs === undefined ? {} : { delayMs: event.delayMs }), runner: index });
+      if (event.type === 'provider-started' && event.runId && event.workItemId && event.at) overlap?.enter({ runId: event.runId, workItemId: event.workItemId, at: event.at, runner: index }, message => {
+        child.send(message, error => { if (error) overlap?.fail('The selected provider process lost its overlap IPC connection.'); });
+      });
+      if (event.type === 'scheduling-overlap-failed' && overlapSelection.some(row => row.workItemId === event.workItemId)
+        && overlap?.snapshot().arrivals.some(row => row.workItemId === event.workItemId && row.runId === event.runId && row.runner === index)) overlap.fail('A selected provider invocation refused or aborted its bounded overlap wait.');
       if (event.type === 'duplicate-dispatch-confirmed') faults.push({ type: event.type, runId: event.runId!, atMs: performance.now() - started });
       const uncertain = event.type === 'provider-started' && children.some(work => work.id === event.workItemId && work.scope.engagementId === scopes.unknown.engagementId);
       const lost = event.type === 'checkpoint-committed-response-withheld';
@@ -119,6 +129,8 @@ async function settleKnownReceipts() {
   }
 }
 try {
+  const [schemaIdentity] = await database.query<{ oid: string }>('SELECT oid::text AS oid FROM pg_namespace WHERE nspname=$1', [schema]);
+  assert.ok(schemaIdentity); schemaOid = schemaIdentity.oid;
   const app = await createApp({ database, webOrigin, sessionTokens: { [syntheticToken]: 'human-alex' }, serviceToken, providersConfigured: true, dispatcherBindings: [binding], executionLimits: { limitMinor: 1000, providerReservationMinor: 50, runtimeLimitSeconds: 2400, generationLimit: 20, concurrencyLimit: 2 }, githubSources: { bindings: [githubBinding] }, githubCredentials: () => 'synthetic-scheduling-no-account', githubFetch: async (url, options) => sourceOnline ? github.fetch(url, options) : new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } }) });
   const template = (await getEntity<{ id: string; scope: Scope; name: string }>(database, 'engagement', northstarScope.engagementId))!;
   const memberships = await listEntities<Membership>(database, 'membership', northstarScope.engagementId); const templateChannels = await listEntities<Channel>(database, 'channel', northstarScope.engagementId);
@@ -149,6 +161,8 @@ try {
   }
   uncertainWorkId = children.find(work => work.scope.engagementId === scopes.unknown.engagementId)!.id;
   lostResultWorkId = children.find(work => work.scope.engagementId === scopes.healthyA.engagementId)!.id;
+  overlapSelection = [scopes.healthyA, scopes.healthyB].map(scope => ({ workItemId: children.find(work => work.scope.engagementId === scope.engagementId)!.id, engagementId: scope.engagementId }));
+  overlap = createSchedulingOverlap({ selected: overlapSelection, deadlineMs: limits.overlapRendezvousMaxMs, onFailure(message) { asynchronousErrors.push(message); shutdown.abort(new Error(message)); } });
   await Promise.all([launchRunner(0), launchRunner(1)]);
   const availableRunners = new Set([0, 1]);
   const activities: DeliveryActivities = {
@@ -261,6 +275,7 @@ try {
     globalCapsHeld: budgetEntries.every(row => row.budget.activeReservations <= row.budget.concurrencyLimit && row.budget.consumedRuntimeSeconds + row.budget.reservedRuntimeSeconds <= row.budget.runtimeLimitSeconds && row.budget.observedMinor + row.budget.reservedMinor <= row.budget.limitMinor && row.budget.consumedGenerations + row.budget.reservedGenerations <= row.budget.generationLimit),
     parentCapsHeld: allocationHistory.every(row => { const limits = allocations.find(allocation => allocation.id === row.allocationId)!.limits; return row.usage.costMinor <= limits.costMinor && row.usage.runtimeSeconds <= limits.runtimeSeconds && row.usage.generations <= limits.generations && row.usage.concurrency <= limits.concurrency; }),
     simultaneousHealthyInvocations: peakHealthyProviderInvocations === profile.runnerProcesses,
+    selectedCompletedInvocationsOverlap: overlap.snapshot().releasedAt !== null && overlap.snapshot().failure === null && completedSelectedOverlap(overlapSelection, providerEvents),
     supersededObservationsRetainedCurrentIntent: outOfOrderObservations.length === 3,
     noUnexpectedResponses: unexpectedResponses.length === limits.unexpectedErrors,
     totalDurationBounded: measuredDurationMs <= limits.totalMeasuredMs,
@@ -271,6 +286,7 @@ try {
   result = { checks, passed: Object.values(checks).every(Boolean), durationMs: measuredDurationMs, unexpectedResponses, completions, consideration, workflows, histories, providerEvents, invocationCounts: invocations, operations, faults, explicitOperatorRetries: retries, dispatcherFailures, allocations, allocationHistory, accountingTransitions: budgetEntries, peakHealthyProviderInvocations, outOfOrderObservations, budgets: scopedBudgets, reservations, initialOrder, peakGlobalReservations: Object.fromEntries(Object.values(scopes).map(scope => [scope.engagementId, Math.max(0, ...budgetEntries.filter(row => row.budget.scope.engagementId === scope.engagementId).map(row => row.budget.activeReservations))])), githubProtocolRequests: github.requests.length };
 } catch (error) { failed = error; result = { ...result, passed: false, error: error instanceof Error ? error.message : 'Unknown rehearsal failure', durationMs: started ? Math.round(performance.now() - started) : null, providerEvents, operations, faults, dispatcherFailures, asynchronousErrors }; }
 finally {
+  overlap?.close();
   clearTimeout(lifetime); process.removeListener('SIGINT', interrupted); process.removeListener('SIGTERM', interrupted);
   shutdown.abort(); await Promise.allSettled(loops); await Promise.allSettled(asynchronous);
   const cleanupErrors: Array<{ phase: string; error: string }> = [];
@@ -286,7 +302,7 @@ finally {
   await clean('database', () => database.close());
   await clean('temporary-files', () => rm(base, { recursive: true, force: true }));
   await mkdir(dirname(output), { recursive: true });
-  await writeFile(output, JSON.stringify({ schemaVersion: 1, recordedAt: new Date().toISOString(), profile, limits, sourceHashes, temporalImage: schedulingTemporalImage, syntheticProvider: true, providerAccountUsed: false, sdkVersions: { ai: JSON.parse(await readFile('packages/runtime-api/node_modules/ai/package.json', 'utf8')).version as string, temporalWorker: JSON.parse(await readFile('apps/workflow-worker/node_modules/@temporalio/worker/package.json', 'utf8')).version as string }, ...result, cleanup: { passed: cleanupErrors.length === 0, errors: cleanupErrors }, ...(failed ? { passed: false } : {}), environment: { node: process.version, platform: process.platform, architecture: process.arch, availableParallelism: availableParallelism(), cpu: cpus()[0]?.model, memoryBytes: totalmem(), postgres: postgresVersion }, limitsOfEvidence: ['Disposable synthetic team/scoped PostgreSQL records, actual loopback API, coordinator, Temporal workflows and single-slot runner processes.', 'Installed document SDK uses injected model transport with deterministic latency and output. No provider account, internet GitHub, identity tenant, installed workspace, or real provider bill was used.', 'Billing receipts are explicit synthetic three-minor-unit observations; interrupted charges remain unknown with holds. Monetary/runtime allowance is not measured provider cost or elapsed runtime.', 'Orders measure durable consideration, not global FIFO execution/completion or a production SLA. Excludes production network, live model variance, and external webhooks.'] }, null, 2) + '\n');
+  await writeFile(output, JSON.stringify({ schemaVersion: 1, recordedAt: new Date().toISOString(), profile, limits, sourceHashes, temporalImage: schedulingTemporalImage, syntheticProvider: true, providerAccountUsed: false, sdkVersions: { ai: JSON.parse(await readFile('packages/runtime-api/node_modules/ai/package.json', 'utf8')).version as string, temporalWorker: JSON.parse(await readFile('apps/workflow-worker/node_modules/@temporalio/worker/package.json', 'utf8')).version as string }, ...result, overlapRendezvous: overlap?.snapshot() ?? null, ownedResources: { schema, schemaOid: schemaOid ?? null, temporaryDirectory: base, apiOrigin: origin, temporalContainerId: temporal?.containerId ?? null, runnerGenerations }, cleanup: { passed: cleanupErrors.length === 0, errors: cleanupErrors }, ...(failed ? { passed: false } : {}), environment: { node: process.version, platform: process.platform, architecture: process.arch, availableParallelism: availableParallelism(), cpu: cpus()[0]?.model, memoryBytes: totalmem(), postgres: postgresVersion }, limitsOfEvidence: ['Disposable synthetic team/scoped PostgreSQL records, actual loopback API, coordinator, Temporal workflows and single-slot runner processes.', 'Installed document SDK uses injected model transport with deterministic latency and output. No provider account, internet GitHub, identity tenant, installed workspace, or real provider bill was used.', 'Billing receipts are explicit synthetic three-minor-unit observations; interrupted charges remain unknown with holds. Monetary/runtime allowance is not measured provider cost or elapsed runtime.', 'The two preselected healthy model invocations have an explicit bounded IPC rendezvous before their original delays. This coordinated profile proves overlap under simultaneous demand, not spontaneous overlap of the former uncoordinated short-delay profile.', 'Orders measure durable consideration, not global FIFO execution/completion or a production SLA. Excludes production network, live model variance, and external webhooks.'] }, null, 2) + '\n');
 }
 console.log(JSON.stringify({ passed: result['passed'] === true && !failed, report: output, checks: result['checks'], error: result['error'] }));
 if (failed || result['passed'] !== true) process.exitCode = 1;

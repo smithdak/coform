@@ -547,7 +547,22 @@
           "owner": "real_engineering",
           "progress": "Real PostgreSQL/API, two coordinator replicas, one Temporal worker and two single-slot runner processes complete the declared 32-child workload within bounds. All 21 consideration, progress, accounting and failure checks pass; 28 eligible children finish and one interrupted invocation retains its unknown hold.",
           "completedCommit": "ca6ccab",
-          "limits": "Development-host profile with injected model transport and explicit synthetic billing. Source hashes and cleanup are retained. Deployment-host capacity, live provider latency/billing and production service objectives remain R6 gates."
+          "limits": "Development-host profile with injected model transport and explicit synthetic billing. Source hashes and cleanup are retained. Deployment-host capacity, live provider latency/billing and production service objectives remain R6 gates.",
+          "verificationRefresh": {
+            "status": "in_progress",
+            "candidateCommit": "bc26b96ac8e3208a3c17e705d734a7f256c78d1a",
+            "reason": "Five measured scheduling runtime/harness sources changed since the recorded development-host run. Before this refresh, CI compiled this standalone workload but did not execute it.",
+            "procedure": "docs/scheduling-performance.md",
+            "scope": "Existing 32-child development-host workload, all 21 original assertions and unchanged bounds, plus a bounded selected-pair overlap assertion; isolated frozen checkout, explicit disposable PostgreSQL/Temporal, synthetic model/billing, no account spending.",
+            "independentAudit": "installation_recovery",
+            "firstAttempt": {
+              "status": "failed",
+              "artifact": "artifacts/current-scheduling-bc26b96.json",
+              "independentAudit": "artifacts/current-scheduling-bc26b96-independent-audit.json",
+              "result": "20/21 checks passed in 54.311 measured seconds; actual healthy provider peak 1, required 2. All latency, budget, interruption and once-only execution gates passed; 753 exact unchanged sources and owned cleanup independently verified."
+            },
+            "nextAction": "Measure the independently reviewed fixture at an exact committed checkpoint, with a separate resource/source/result audit. Eight helper fault tests and strict engineering type checking pass. Require distinct actual entries and closed overlapping start/return intervals; keep the earlier failed report. Recovery CI now executes and uploads this workload."
+          }
         },
         {
           "id": "M6.4",

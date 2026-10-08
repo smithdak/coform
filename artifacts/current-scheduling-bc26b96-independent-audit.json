@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-current-scheduling-audit",
+  "recordedAt": "2026-10-08T02:04:02.850307+00:00",
+  "candidateCommit": "bc26b96ac8e3208a3c17e705d734a7f256c78d1a",
+  "auditCompleted": true,
+  "workloadPassed": false,
+  "result": "declared-concurrency-gate-failure-confirmed",
+  "input": {
+    "path": "artifacts/current-scheduling-bc26b96.json",
+    "sha256": "f8e1dd92b7e4988f96c2ba1f71208059a2fc98e51b65b34bba8dd1afb9b5fcc7",
+    "rawReportSha256": "d165750b062b09397480f6d643f8eba70a8c219ab59342d983bd02fcd173ff9b",
+    "logSha256": "1c3d22ff02d505933c7016274434990c2d86ca3e6f17d5b66d48921a0cdb79d8",
+    "isolatedCheckout": "/tmp/coform-current-scheduling-bc26b96-3xblg5tu/checkout"
+  },
+  "sourceVerification": {
+    "passed": true,
+    "exactCommittedTrackedFiles": 753,
+    "beforeAfterManifestEqual": true,
+    "currentBytesAndExecutableModesMatchGitBlobs": true,
+    "selectedFileSetMatchesCommit": true,
+    "checkoutClean": true,
+    "independentBeforeAfterFiles": 667,
+    "scriptDeclaredSourceHashesVerified": 20,
+    "sourceManifestSha256": "de011080fb8ceecda809b1043fe7f48bd350d9fa0c37a9d84ab8080942437bd1"
+  },
+  "resultVerification": {
+    "consoleMatchesRawReport": true,
+    "exitCode": 1,
+    "passedChecks": 20,
+    "totalChecks": 21,
+    "failedChecks": [
+      "simultaneousHealthyInvocations"
+    ],
+    "measuredDurationMs": 54311,
+    "wrapperWallDurationMs": 77322,
+    "consideredChildren": 32,
+    "eligibleChildrenCompleted": 28,
+    "healthyCompleted": 24,
+    "recoveredSourceCompleted": 4,
+    "providerStarts": 29,
+    "providerReturns": 28,
+    "maximumInvocationsPerRun": 1,
+    "healthyConcurrentInvocations": 1,
+    "requiredHealthyConcurrentInvocations": 2,
+    "maxInitialConsiderationMs": 1171.2230019999988,
+    "maxHealthyCompletionMs": 35594,
+    "maxSourceRecoveryCompletionMs": 18640,
+    "unknownReservedMinor": 50,
+    "unknownObservedMinor": null,
+    "globalAndParentLedgerCapsRecomputed": true,
+    "faultTypes": [
+      "checkpoint-committed-response-withheld",
+      "duplicate-dispatch-confirmed",
+      "provider-interrupted"
+    ],
+    "retainedWorkflowHistories": 32,
+    "unexpectedResponses": 0
+  },
+  "cleanupVerification": {
+    "passed": true,
+    "checkedAt": "2026-10-08T02:02:01.594447+00:00",
+    "containers": [
+      {
+        "id": "644fe505dd03146667a1665faba2a6df76b3986529b856a0aaa40025d9cdcdde",
+        "name": "coform-scheduling-e2976cf9-db72-4596-96bd-a0c6233d07ff",
+        "mounts": [
+          {
+            "type": "bind",
+            "source": "/tmp/coform-scheduling-2GpOlg/temporal",
+            "target": "/recovery",
+            "rw": true
+          }
+        ],
+        "idAbsent": true,
+        "nameAbsent": true,
+        "bindPathsAbsent": true,
+        "idCheckedAt": "2026-10-08T02:02:24.758738+00:00",
+        "nameCheckedAt": "2026-10-08T02:02:24.995759+00:00"
+      }
+    ],
+    "base": "/tmp/coform-scheduling-2GpOlg",
+    "baseAbsent": true,
+    "processes": [
+      {
+        "pid": 536640,
+        "startTime": "20591235",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 536641,
+        "startTime": "20591235",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 536681,
+        "startTime": "20591857",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 536682,
+        "startTime": "20591857",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 537395,
+        "startTime": "20593226",
+        "sameProcessAbsent": true
+      },
+      {
+        "pid": 537548,
+        "startTime": "20593479",
+        "sameProcessAbsent": true
+      }
+    ],
+    "sharedPostgres": {
+      "id": "82c4998c485627b715ec650ae36d7b22e4aef1f7664b86cf6ba7cd5842e1d541",
+      "running": true,
+      "unchangedIdentity": true
+    },
+    "initialDiagnostic": "Generic docker inspect returned No such container; initial diagnostic only recognized No such object. Explicit container inspect below verifies exact absence.",
+    "observedSchema": {
+      "checkedAt": "2026-10-08T02:01:57.574Z",
+      "schema": "coform_scheduling_216efe41d03e47589afd3b563b3788cf",
+      "oid": "177761",
+      "absent": true,
+      "remaining": [],
+      "attribution": "Only scheduling schema present at observer start during the exclusive run. Live budget-ID correlation was attempted after fixture cleanup and failed42P01; absence is exact, origin is temporal/exclusive-window correlation."
+    }
+  },
+  "limitations": [
+    "The failed concurrency condition is retained;20 passing checks do not establish the current scheduling gate. Both runner processes progressed, but none of the24 healthy80/160/240ms injected provider intervals overlapped. This alone does not establish whether production scheduling or workload timing caused the missed overlap.",
+    "Synthetic provider/GitHub/billing and disposable team data only; no paid provider/account/live-service acceptance or target deployment-host capacity measurement.",
+    "753-file before/after manifests are independently verified against current physical bytes and exact committed Git blobs. A separate pre-run audit directly pinned667 source/configuration files; the remaining pre-run evidence is the execution wrapper manifest.",
+    "The only observed scheduling schema existed when the observer began after test startup. Exact OID/name absence is independently verified; direct budget-ID attribution was attempted after cleanup and returned42P01. Schema association relies on the exclusive scheduling run/time window, not a claimed internal schema receipt.",
+    "The report does not serialize every internal causal timestamp; this audit independently recomputes the listed counters, ordering, bounds, fault presence, concurrency, and accounting caps, and binds other declared checks to the exact reviewed test source.",
+    "No Docker writes, event-history queries, image verification, or fixture cleanup mutations were performed by the independent auditor. Shared disposable PostgreSQL remains intact."
+  ]
+}

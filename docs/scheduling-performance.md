@@ -10,6 +10,19 @@ Four synthetic engagements contain eight human-reviewed delegation mandates, eac
 
 Two real dispatcher coordinator replicas consume the PostgreSQL outbox. One real Temporal worker runs the production workflow with two activity slots; an explicit transport pool sends execution to two real, single-slot runner subprocesses. The installed AI SDK and document runtime use an injected model transport with fixed 80/160/240 ms delays and structured discovery output. The interruption target delays 30 seconds so the harness can kill its process after receiving the invocation-start signal. No provider account or internet GitHub request is used.
 
+The current profile additionally coordinates two preselected healthy tasks, one
+from each healthy engagement, to test capacity under simultaneous demand. The
+first actual model invocation waits for the second actual invocation to enter on
+a distinct runner. Both then perform their ordinary synthetic delay. This
+rendezvous has a ten-second deadline from the first entry; timeout or cancellation
+fails the run. It changes no task ordering, admission policy, worker capacity or
+allowance. Arrival, release and return evidence distinguish the added wait from
+the configured delay. Successful concurrency requires both selected invocations
+to return and their actual start/return intervals to overlap strictly. An
+unmatched start cannot satisfy that check. The ten-second fixture bound is not a
+product scheduling guarantee and stays inside the existing completion and total
+measurement limits below.
+
 Limits are declared before measurement: 15 seconds to first consider every queued child, 120 seconds for every initially eligible child to reach independent review, 60 seconds for all source-dependent children after source access returns, and 180 seconds for the measured workload. The complete setup/execution lifetime is bounded at five minutes. Work that lacks current source access or a reconciled monetary allowance is excluded from the eligible completion denominator and remains visible in the trace.
 
 Each leaf reserves 50 currency minor units, 120 seconds, and one generation. Each mandate caps its four children at 200 minor units, 480 seconds, four generations, and one simultaneous execution. Healthy engagements permit two simultaneous reservations; the interrupted engagement permits one. Every cap is checked against all retained accounting transitions, including intermediate parent allocation usage. Successful synthetic invocations report unknown provider cost through the real runtime; the synthetic operator later submits an explicit three-minor-unit billing receipt through the public API. The interrupted invocation keeps its unknown 50-minor-unit hold. A reservation allowance is not a measured provider bill or elapsed runtime.
@@ -18,7 +31,8 @@ Each leaf reserves 50 currency minor units, 120 seconds, and one generation. Eac
 
 The report retains source hashes, Node and SDK versions, the pinned Temporal image, declared limits, actual HTTP outcomes, queue consideration order, Temporal workflow history summaries, provider invocation timestamps, all budget transitions, final reservations, and parent allocation histories. It requires two simultaneously active healthy provider invocations, so a populated queue alone does not count as concurrent execution.
 
-The assertions cover:
+The assertions cover the original 21 checks plus the selected pair's bounded,
+completed overlap:
 
 - Durable oldest-due consideration across the 25-row poll boundary, including an unavailable-source engagement placed first; both healthy engagements make progress before that source recovers.
 - Concurrent admission under parent and engagement caps, and independent progress while another engagement retains unknown money.
@@ -34,3 +48,19 @@ These are bounded development-host evidence, not a global FIFO execution/complet
 ## Recorded development-host result
 
 The October 7, 2026 report passed all 21 assertions in 72.3 seconds. Every queued child received its first consideration within 1.17 seconds. The healthy engagement completion maxima were 28.3 and 43.5 seconds; all four source-dependent children completed within 28.7 seconds after access returned. Healthy provider concurrency reached two, each parent allocation peaked at one, and healthy engagement reservations peaked at two. The report retains 123 accounting transitions and 29 invocations: 28 completed children and one interrupted invocation with an unknown 50-minor-unit hold. This run required no explicit retry after a proven unused reservation. Both injected process interruptions recovered as specified, and owned resource cleanup passed. The source hashes and environment details in the JSON identify the exact measured tree; a later source change requires a new run.
+
+The uncoordinated profile was repeated at exact `bc26b96` after five measured
+sources changed. That [run failed](../artifacts/current-scheduling-bc26b96.json)
+the simultaneous-invocation check: actual healthy calls peaked at one. The other
+20 checks passed in 54.311 measured seconds, including every latency, accounting,
+once-only execution and interruption bound. The [independent audit](../artifacts/current-scheduling-bc26b96-independent-audit.json)
+confirms 753 unchanged committed files and exact cleanup. This failed result is
+retained; the coordinated profile above must establish its own measured result
+and does not turn that earlier run into a pass.
+
+Recovery CI executes the declared workload against its disposable PostgreSQL
+service and cached Temporal image, and uploads `scheduling-current-verification`.
+The report path is separate from the retained historical report. Helper fault
+checks also run through `pnpm test:scheduling-overlap` as part of the standard
+test command. CI evidence remains a synthetic development-host observation;
+release-host capacity and actual provider billing still require their own checks.

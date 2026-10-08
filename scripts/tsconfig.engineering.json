@@ -36,6 +36,8 @@
     "setup-team.ts",
     "setup-team.test.ts",
     "verify-scheduling.ts",
+    "verify-scheduling-overlap.ts",
+    "verify-scheduling-overlap.test.ts",
     "verify-scheduling-provider.ts",
     "verify-scheduling-runner.ts",
     "verify-scheduling-temporal.ts",

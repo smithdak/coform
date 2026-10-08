@@ -8,12 +8,13 @@ import { z } from 'zod';
 import { createPreparationApi, createPreparationExecutor } from '../apps/runner/src/execution.js';
 import { RunJournal } from '../apps/runner/src/journal.js';
 import { schedulingProvider } from './verify-scheduling-provider.js';
+import { waitForSchedulingOverlap } from './verify-scheduling-overlap.js';
 
 const require = createRequire(new URL('../apps/api/package.json', import.meta.url));
 const { Hono } = require('hono') as typeof import('../apps/api/node_modules/hono');
 
 const path = process.argv[2]; assert.ok(path && path.startsWith('/tmp/coform-scheduling-'));
-const config = z.strictObject({ api: z.url(), token: z.string(), journal: z.string(), port: z.number().int(), uncertainWorkIds: z.array(z.string()), lostResultWorkId: z.string(), injectLostResult: z.boolean() }).parse(JSON.parse(await readFile(path, 'utf8')));
+const config = z.strictObject({ api: z.url(), token: z.string(), journal: z.string(), port: z.number().int(), uncertainWorkIds: z.array(z.string()), lostResultWorkId: z.string(), injectLostResult: z.boolean(), overlapWorkIds: z.array(z.string()).length(2), overlapDeadlineMs: z.number().int().positive().max(10_000) }).parse(JSON.parse(await readFile(path, 'utf8')));
 assert.equal(new URL(config.api).hostname, '127.0.0.1'); assert.ok(config.journal.startsWith('/tmp/coform-scheduling-'));
 const shutdown = new AbortController(); const workerId = randomUUID();
 const emit = (event: unknown) => process.send?.(event);
@@ -33,7 +34,17 @@ const api = { ...original, async current(id: string) { const state = await origi
     await pause(30_000, undefined, { signal: shutdown.signal });
   }
 } };
-const runtime = schedulingProvider({ uncertainWorkIds: config.uncertainWorkIds, emit });
+const runtime = schedulingProvider({ uncertainWorkIds: config.uncertainWorkIds, emit, async waitForOverlap(event, signal) {
+  if (!config.overlapWorkIds.includes(event.workItemId)) return;
+  try {
+    await waitForSchedulingOverlap({ arrival: event, deadlineMs: config.overlapDeadlineMs, signal: signal ? AbortSignal.any([shutdown.signal, signal]) : shutdown.signal,
+      subscribe(listener) { process.on('message', listener); return () => process.removeListener('message', listener); },
+    });
+  } catch (error) {
+    emit({ type: 'scheduling-overlap-failed', workItemId: event.workItemId, runId: event.runId, at: new Date().toISOString() });
+    throw error;
+  }
+} });
 const executor = createPreparationExecutor({ api, journal: new RunJournal(config.journal), runtime, workerId, signal: shutdown.signal });
 const app = new Hono();
 app.get('/health', context => context.json({ status: 'healthy', workerId }));
