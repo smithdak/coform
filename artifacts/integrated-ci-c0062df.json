@@ -1,0 +1,611 @@
+{
+  "version": 1,
+  "kind": "integrated-ci-checkpoint",
+  "status": "passed",
+  "head": "c0062dfc8bf747780319b877021c2f2b564ce2fe",
+  "runId": 37845269796,
+  "url": "https://github.com/smithdak/coform/actions/runs/37845269796",
+  "rawEvidence": {
+    "path": "/tmp/coform-ci-c0062df-completed.json",
+    "sha256": "ce0172907de04c32c19acdd6a01e527619bf1ae8c2110c4de72443c3df2092a5"
+  },
+  "jobs": [
+    {
+      "id": 113544459427,
+      "name": "integration",
+      "status": "completed",
+      "conclusion": "success",
+      "durationSeconds": 770.0,
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 2,
+          "name": "Initialize containers",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 4,
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 5,
+          "name": "Run npm install --global pnpm@11.22.0",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 6,
+          "name": "Run pnpm install --frozen-lockfile",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 7,
+          "name": "Run pnpm test:postgres",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 8,
+          "name": "Run node --import tsx scripts/setup-team.test.ts",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 9,
+          "name": "Run pnpm test:document-provider-setup",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 10,
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 11,
+          "name": "Run pnpm test:delivery-setup",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 12,
+          "name": "Run docker pull \"$COFORM_DELIVERY_DOCKER_IMAGE\"",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 13,
+          "name": "Run node --import tsx scripts/installation-setup.test.ts",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 14,
+          "name": "Run docker pull --platform linux/amd64 \"$COFORM_BROWSER_DOCKER_IMAGE\"",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 15,
+          "name": "Run pnpm test:subscription-engagement",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 16,
+          "name": "Run pnpm --filter @coform/delivery test",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 17,
+          "name": "Run pnpm verify:delivery-effects",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 18,
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 34,
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 35,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 36,
+          "name": "Stop containers",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 37,
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": 113544459699,
+      "name": "packaging",
+      "status": "completed",
+      "conclusion": "success",
+      "durationSeconds": 188.0,
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 4,
+          "name": "Run npm install --global pnpm@11.22.0",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 5,
+          "name": "Run pnpm install --frozen-lockfile",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 6,
+          "name": "Run docker pull node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 7,
+          "name": "Stage exact committed release",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 8,
+          "name": "Run pnpm release:package build --directory \"$COFORM_RELEASE_TEST_PACKAGE\" --timeout-seconds 900",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 9,
+          "name": "Run COFORM_CONTAINER_GUARD_PACKAGE=\"$COFORM_RELEASE_TEST_PACKAGE\" pnpm test:release",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 10,
+          "name": "Retain nonsecret release evidence",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 11,
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 21,
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 22,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 23,
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": 113544459717,
+      "name": "recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "durationSeconds": 934.0,
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 2,
+          "name": "Initialize containers",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 4,
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 5,
+          "name": "Run npm install --global pnpm@11.22.0",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 6,
+          "name": "Run pnpm install --frozen-lockfile",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 7,
+          "name": "Run docker pull node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 8,
+          "name": "Run docker pull \"$COFORM_TEMPORAL_RECOVERY_IMAGE\"",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 9,
+          "name": "Run node --import tsx --test scripts/recovery/temporal-operator.test.ts",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 10,
+          "name": "Run pnpm verify:scheduling",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 11,
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 12,
+          "name": "Run pnpm test:realtime-restarts",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 13,
+          "name": "Run pnpm test:worker-restarts",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 14,
+          "name": "Run node --import tsx --test scripts/worker-restarts-extended.test.ts",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 15,
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 16,
+          "name": "Run pnpm test:recovery",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 17,
+          "name": "Run node --import tsx --test scripts/release/upgrade-state.test.ts",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 18,
+          "name": "Run pnpm test:postgres-schema",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 19,
+          "name": "Run pnpm test:provider-setup",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 36,
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 37,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 38,
+          "name": "Stop containers",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 39,
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": 113544459866,
+      "name": "check",
+      "status": "completed",
+      "conclusion": "success",
+      "durationSeconds": 583.0,
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 4,
+          "name": "Run npm install --global pnpm@11.22.0",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 5,
+          "name": "Run pnpm install --frozen-lockfile",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 6,
+          "name": "Run pnpm check",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 11,
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 12,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 13,
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": 113544460046,
+      "name": "browser",
+      "status": "completed",
+      "conclusion": "success",
+      "durationSeconds": 482.0,
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 2,
+          "name": "Initialize containers",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 4,
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 5,
+          "name": "Run npm install --global pnpm@11.22.0",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 6,
+          "name": "Run pnpm install --frozen-lockfile",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 7,
+          "name": "Run pnpm exec playwright install --with-deps chromium",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 8,
+          "name": "Run pnpm --filter @coform/web build",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 9,
+          "name": "Run pnpm test:browser:ci",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 10,
+          "name": "Run pnpm test:browser:onboarding",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 11,
+          "name": "Run docker pull nginx@sha256:0985e772fb9f729e6fa0980da05fca5d9c468e870eed43071545afa9d2e27d94",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 12,
+          "name": "Run pnpm test:proxy-fixture",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 13,
+          "name": "Run pnpm test:browser:proxy",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 14,
+          "name": "Run docker pull node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 15,
+          "name": "Run docker pull --platform linux/amd64 mcr.microsoft.com/playwright@sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 16,
+          "name": "Run pnpm verify:delivery-proxy",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 17,
+          "name": "Run pnpm test:delivery-proxy-interruption",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 18,
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 19,
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "number": 36,
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 37,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 38,
+          "name": "Stop containers",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "number": 39,
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "scope": "All five committed-source CI jobs at the subscription decommission/upgrade/engineering-fixture checkpoint. Actual installed rehearsals retain their separate source and image boundaries.",
+  "limitations": [
+    "CI does not establish live subscription capability, a selected external deployment or independent human acceptance.",
+    "The installed engineering recovery and new installed decommission results are separate artifacts; opt-in installed profiles are not claimed to run inside these CI jobs.",
+    "Later evidence-only changes and the new subscription scheduling verifier are outside this CI checkpoint."
+  ]
+}
