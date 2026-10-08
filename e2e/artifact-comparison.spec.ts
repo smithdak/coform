@@ -51,7 +51,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
       await currentDialog.getByRole('button', { name: `Review task revision ${second.workItem.revision + 1}`, exact: true }).click();
       await currentDialog.getByRole('radio', { name: `Version ${first.artifact.revision}`, exact: true }).check();
       await currentDialog.getByRole('textbox', { name: 'Why choose this version?', exact: true }).fill('The first alternative makes the intended next action clearer.');
-      await currentDialog.getByRole('checkbox', { name: 'I choose these exact bytes for review. This does not accept or release the work.', exact: true }).check();
+      await currentDialog.getByRole('checkbox', { name: 'I choose this version for review. Acceptance and release require separate decisions.', exact: true }).check();
       await page.addScriptTag({ path: axePath });
       const violations = await page.evaluate(async () => {
         const axe = (window as unknown as { axe: { run: (context: Element, options: unknown) => Promise<{ violations: unknown[] }> } }).axe;

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "status": "passed",
+  "scope": "copy-only confirmation wording in design comparison; version selection still requires separate acceptance and release decisions",
+  "sourceFiles": {
+    "apps/web/src/ArtifactComparison.tsx": "60939f2fc1f6fbfb758e4d45646eb1b72790081e67e7ccff6aee212d6b64b362",
+    "e2e/artifact-comparison.spec.ts": "9a10d8e16a072564cd97f038dd4fae45e7eefc67daf27558c45011e3c7715ff2"
+  },
+  "sourceFilesUnchanged": true,
+  "operations": [
+    {
+      "name": "web-build",
+      "exitCode": 0,
+      "seconds": 1.919,
+      "logSha256": "9f36fad133511497aa336cf2696935a98dcc39303c8d83af0e451e8774d2a69d"
+    },
+    {
+      "name": "comparison-browser",
+      "exitCode": 0,
+      "seconds": 10.735,
+      "logSha256": "da2c21299ed29a505bb8a62c099187d7bc82a405dbf823f4a055a0ee737149a9"
+    }
+  ],
+  "browserStats": {
+    "startTime": "2026-10-08T00:43:56.510Z",
+    "duration": 6140.168,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "rawReportSha256": "656a2e23621878855a5b0dc9471ae563305d4ca06b9959df5175c8c92ec0f891",
+  "limits": [
+    "Measured closure includes only two changed files; complete application evidence remains the frozen5e04c29 checkpoint.",
+    "Uses isolated PGlite and synthetic fixtures; no live account or installed acceptance."
+  ]
+}
