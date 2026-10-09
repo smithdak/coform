@@ -11,6 +11,7 @@ import { PrerequisiteObservations, PrerequisiteTaskLink, requiresPrerequisiteRev
 import { ResolutionGuide } from './ResolutionGuide';
 import type { WorkNextStep } from './work-next-step';
 import './work-resolution.css';
+import { reviewActorAllowed } from './ReviewPolicy';
 
 export function WorkResolutionGuide({ work, data, actor, artifact, step, onOpen, onStart, onDependencies, onRead, onReviewCondition }: {
   work: WorkItem; data: EngagementData; actor: Actor; artifact: ArtifactVersion | undefined; step: WorkNextStep;
@@ -43,7 +44,7 @@ export function WorkResolutionGuide({ work, data, actor, artifact, step, onOpen,
   const failed = work.status === 'failed';
   const passing = passingBusinessEvidence(work, artifact, data);
   const remaining = conditions.filter(({ version }) => !passing.some(item => item.requirementVersion === version.id));
-  const reviewers = artifact ? data.members.filter(member => member.kind === 'human' && member.id !== artifact.createdBy.id && member.id !== work.assignee.id && !(artifact.contributors ?? []).some(author => author.id === member.id)) : [];
+  const reviewers = artifact ? data.members.filter(member => reviewActorAllowed(work, artifact, member)) : [];
   const waitingForReviewer = step.target === 'evidence' && !step.form && remaining.length > 0;
   function openContext(target: 'context' | 'settings') { onOpen({ title: step.title, detail: step.detail, label: step.label, target }); }
   async function copyTaskLink() {
@@ -67,6 +68,6 @@ export function WorkResolutionGuide({ work, data, actor, artifact, step, onOpen,
       <p className="resolution-question">Which condition will you review?</p>
       <div className="resolution-paths">{remaining.map(({ version }) => <button type="button" key={version.id} onClick={() => onReviewCondition(version.id)}><span><strong>{version.title}</strong><span>Record your observations for definition v{version.revision}.</span></span><ArrowRight size={16} /></button>)}</div>
     </> : <div className="resolution-actions">{primary}</div>}
-    {waitingForReviewer ? <div className="resolution-reviewer"><p>{reviewers.length ? `People who may review: ${reviewers.map(member => member.name).join(', ')}.` : 'Ask your workspace administrator to arrange access for an independent human reviewer.'}</p><button type="button" className="text-button" onClick={() => { void copyTaskLink(); }}><ClipboardCopy size={14} />Copy task link</button><span role="status">{copied ? 'Task link copied.' : ''}</span>{copyFailed ? <label>Copy this task link<input readOnly value={taskUrl} onFocus={event => event.target.select()} /></label> : null}</div> : null}
+    {waitingForReviewer ? <div className="resolution-reviewer"><p>{reviewers.length ? `Eligible reviewers: ${reviewers.map(member => member.name).join(', ')}.` : 'Assign an eligible reviewer below, or ask your administrator to configure the review policy and team access.'}</p><button type="button" className="text-button" onClick={() => { void copyTaskLink(); }}><ClipboardCopy size={14} />Copy task link</button><span role="status">{copied ? 'Task link copied.' : ''}</span>{copyFailed ? <label>Copy this task link<input readOnly value={taskUrl} onFocus={event => event.target.select()} /></label> : null}</div> : null}
   </ResolutionGuide>;
 }

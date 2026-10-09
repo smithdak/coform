@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "kind": "configurable-deliverable-review-verification",
+  "recordedAt": "2026-10-09T15:23:20.428480+00:00",
+  "scope": "Working-tree review policy implementation; independent agent or human default, immutable policy and actual assigned execution provenance. No live provider/account/customer acceptance claim.",
+  "focusedChecks": {
+    "domain": {
+      "passed": 202,
+      "failed": 0,
+      "note": "Entire domain suite, including retained legacy human review behavior."
+    },
+    "apiActualPostgreSQL": {
+      "passed": 31,
+      "failed": 0,
+      "durationSeconds": 33.0,
+      "suites": [
+        "apps/api/tests/reviews.test.ts",
+        "apps/api/tests/requirements.test.ts"
+      ],
+      "command": "TEST_DATABASE_URL=<disposable PostgreSQL URL> pnpm exec vitest run tests/reviews.test.ts tests/requirements.test.ts --maxWorkers=1",
+      "cwd": "apps/api",
+      "executionSession": 25351,
+      "coverage": [
+        "actual assigned agent run and structured checkpoint",
+        "evidence-only and review-and-decide separation",
+        "inconclusive and failed findings",
+        "withdrawal/source/assignment drift refusal with retained accounting",
+        "exact result receipt identity and forged decision refusal",
+        "historical original candidate access after replacement",
+        "terminal read/idempotent checkpoint without reinvocation"
+      ],
+      "sourceBoundary": "Completed after exact decision authorization addition; terminal output retained by execution session, not a separately hashed raw API report."
+    },
+    "webWholeSuite": {
+      "passed": 254,
+      "failed": 0,
+      "sourceBoundary": "Earlier working-tree checkpoint before final focus/audience and decision-provenance follow-ups; final focused component cases cover focus/audience changes."
+    },
+    "reviewPolicyComponents": {
+      "passed": 5,
+      "failed": 0,
+      "durationSeconds": 1.19,
+      "executionSession": 96318,
+      "coverage": [
+        "explicit policy acknowledgment and exact digest",
+        "background refresh preserves focused control; authority errors hide cached data",
+        "changed policy invalidates confirmation",
+        "same original request after unknown save",
+        "separate recovery key and current candidate audience eligibility"
+      ]
+    },
+    "apiTypecheck": {
+      "passed": true,
+      "executionSession": 78114
+    }
+  },
+  "browser": {
+    "stats": {
+      "startTime": "2026-10-09T15:16:02.825Z",
+      "duration": 12187.41,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "checks": [
+      {
+        "title": "configure, assign and withdraw an agent review with explicit policy on desktop",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 5212,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "configure, assign and withdraw an agent review with explicit policy on mobile",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 4563,
+            "retry": 0
+          }
+        ]
+      }
+    ],
+    "report": {
+      "path": "/tmp/coform-review-policy-final/browser.json",
+      "sha256": "003133d1ae76ecadcd2512290175329d45e14384cbfab36eff3c9ab2236a23db"
+    },
+    "command": "COFORM_ONBOARDING_FIXTURE_PORT=3125 COFORM_ONBOARDING_TEST_DATABASE_URL=<disposable loopback PostgreSQL URL> PLAYWRIGHT_BROWSERS_PATH=/tmp/coform-playwright-browsers pnpm exec playwright test --config /tmp/coform-review-policy-final/playwright.config.ts",
+    "selectedSources": {
+      "count": 54,
+      "beforeEqualsAfter": true,
+      "files": [
+        {
+          "path": "apps/api/src/reviews.ts",
+          "sha256": "2bfdf32d53941dacd7a83372364c9859ceda617ab14b5c3812e37212e4bc8357"
+        },
+        {
+          "path": "apps/api/src/app.ts",
+          "sha256": "55931b77c9f75783b195be71b3e4f78ac739b7b2419dfb1257e6a31ba1d2932a"
+        },
+        {
+          "path": "apps/api/src/requirements.ts",
+          "sha256": "fcdf6d48218ef5d207f71942dc372e8052de944aaee2c5374299f92f470938be"
+        },
+        {
+          "path": "apps/api/src/document-suggestions.ts",
+          "sha256": "ab97eaa0be79536b2ba7f0974ad616ae8779641bace23d52192872dbda62ded3"
+        },
+        {
+          "path": "packages/contracts/src/reviews.ts",
+          "sha256": "a63e6e5c436b19ac0207928370e52c8ebbcc1fc007e630beb19d380c6119bdea"
+        },
+        {
+          "path": "packages/contracts/src/review-refs.ts",
+          "sha256": "1d48a2ad3b91be89170a9dc1ba181301ec7501b02416c7cfd269ca41da3ce24c"
+        },
+        {
+          "path": "packages/contracts/src/artifacts.ts",
+          "sha256": "16cd7f99c4bc902bf3709f20536274f10eb92e296752d5b4f32ccc7d74b61016"
+        },
+        {
+          "path": "packages/contracts/src/work.ts",
+          "sha256": "1f1bd771bcc166ea0667ccca93bd8e051fe34f6d429b610f6969046b6c01cf82"
+        },
+        {
+          "path": "packages/contracts/src/reviewed-plans.ts",
+          "sha256": "f667b34f939fdf4adc23f0906a05430fafdcad7ea37b3a9b3e01c6ca2eb5985a"
+        },
+        {
+          "path": "packages/domain/src/reviews.ts",
+          "sha256": "c82571ec9decb89596c2f361c92abd559fb437fe63f7c7fd56121f3db786f4db"
+        },
+        {
+          "path": "packages/domain/src/requirements.ts",
+          "sha256": "4e0e62b1e529925aaa73c3c9ecc8c93700574571a335bf0bf7a4283ae9baf86b"
+        },
+        {
+          "path": "packages/domain/src/acceptance.ts",
+          "sha256": "4288a16ceb6f4dc63f35360a254b551b3e77661297e3d6c8ec69997a9f3625e0"
+        },
+        {
+          "path": "packages/domain/src/reviewed-plans.ts",
+          "sha256": "b6cc1dd89b4004222dc74966a2d9d7146c09e3eccf5ad41728e05118e40d32e8"
+        },
+        {
+          "path": "apps/web/src/ReviewPolicy.tsx",
+          "sha256": "177768069428a076686ffec00542e824474c5664c7614ca1c95dc1e18b755814"
+        },
+        {
+          "path": "apps/web/src/review-policy.css",
+          "sha256": "2e452f2abd0fa10d49abd15730f7189d9f9990e93eceb949d480ab497a5ef40b"
+        },
+        {
+          "path": "apps/web/src/ReviewPolicy.test.tsx",
+          "sha256": "05e5c31a0a7b40fe5fa08c92b37b2e663df326fd8a6af5056f6bb0c0f76de014"
+        },
+        {
+          "path": "apps/web/src/Work.tsx",
+          "sha256": "bafca4fbf1c2583e1d04410cbc12c9d1fddcc75ee68c5638d8bce1f9476fc6a2"
+        },
+        {
+          "path": "apps/web/src/Conditions.tsx",
+          "sha256": "8f0f4a48fa7b326e9367361f56fceea709d08a174ce57336a1b7805a6cf2b413"
+        },
+        {
+          "path": "apps/web/src/WorkResolutionGuide.tsx",
+          "sha256": "e95bfd566450935919baa88b9a10c7f825d0780a20365ab47ae437f8a61a30a6"
+        },
+        {
+          "path": "apps/web/src/work-next-step.ts",
+          "sha256": "9ab39295008b7a28a5fa21bd2688c70bc3c3ae942bbd309a5d58c56eb826a763"
+        },
+        {
+          "path": "apps/web/src/workspace-updates.ts",
+          "sha256": "f36bb1511784826992db69c935a0cd3d815cecc3caf9fbc680171ca196b3be62"
+        },
+        {
+          "path": "apps/web/src/Settings.tsx",
+          "sha256": "0f4b84ecdd8cd0c0ff737f7c66540a506035176b2e18785266e6a12050177083"
+        },
+        {
+          "path": "apps/web/src/components.tsx",
+          "sha256": "e7a0f2671cffb48a058685f28eaf2dc3e24c6607e8ac1df79b3ae3fd11e5e728"
+        },
+        {
+          "path": "e2e/review-policy.spec.ts",
+          "sha256": "7c088449d89243841306ccb874db24331c682e028fb46a021e01576404eb6663"
+        },
+        {
+          "path": "scripts/onboarding-fixture.ts",
+          "sha256": "a75c799070028dfbea55c8b41d948eb439f98cdc6389d78f987dcec09064d121"
+        },
+        {
+          "path": "playwright.onboarding.config.ts",
+          "sha256": "67cefd5d6f835b2484ce75b16408c55f89fe4bbb69e2defa1add61c7fc1f6fdc"
+        },
+        {
+          "path": "apps/web/dist/assets/Budget-Bd35F3mD.js",
+          "sha256": "9ecbafcd9c33db7a51887793d311a734f4175f70c6a9191e1a93a3c1790217eb"
+        },
+        {
+          "path": "apps/web/dist/assets/ChannelManager-B8L7eqPf.js",
+          "sha256": "ffa5ba094f8080b718b05d19415193df8ef70321b7a3d6764c35f7f17b8b2f29"
+        },
+        {
+          "path": "apps/web/dist/assets/ChannelManager-Z3nSTD2G.css",
+          "sha256": "4a63ef7ff9f8b3283020a5c050fd4051ecbf7ab0b6e6b30dafa9f58a5d163105"
+        },
+        {
+          "path": "apps/web/dist/assets/Delivery-BGo_NKSL.js",
+          "sha256": "422519fe7e2408e14c18ec7ede4806eb18aaa77480e1b22bf95a0fe73d01ba9b"
+        },
+        {
+          "path": "apps/web/dist/assets/Delivery-CIyjxWle.css",
+          "sha256": "533601babb304a0f1ef61cd2c712492d731adf49df579051a1441e87c280c0fb"
+        },
+        {
+          "path": "apps/web/dist/assets/DependencyPlans-CR0k2V09.js",
+          "sha256": "6ecde25738f97284339ee9036fb9d5bde86b39a865a1cf3f99a7330aba7580f1"
+        },
+        {
+          "path": "apps/web/dist/assets/Documents-CWVUjzBR.js",
+          "sha256": "3ef93825e6a9e3839784cc7e40cefbac88c401ae43cc35c90e04a248df0e6969"
+        },
+        {
+          "path": "apps/web/dist/assets/Documents-DXZjXBjJ.css",
+          "sha256": "bbbee45134e48cc2d65ad6a2f0dbe06b2ad64cbdd0ab0075eed6c47f1a5e9507"
+        },
+        {
+          "path": "apps/web/dist/assets/EngagementReport-J7-r6Ypf.css",
+          "sha256": "d502e532605c79fb4c79a50be20dcaff718aea93c9d215831f1fd2922d543c97"
+        },
+        {
+          "path": "apps/web/dist/assets/EngagementReport-kis6rmN9.js",
+          "sha256": "c4faa9171433ff72122d5a97a5efa91407789f2ab68bd8b0ef517246a6beda75"
+        },
+        {
+          "path": "apps/web/dist/assets/Engineering-Ci7HZ5nn.js",
+          "sha256": "e7bac9f722539136a9ee39d162ce6256a1d60b3c69af9dc02e8d2c7e4a5b9b47"
+        },
+        {
+          "path": "apps/web/dist/assets/HarnessConnections-B4dMVfwp.css",
+          "sha256": "8553a2bf015b516ea7739aead8a9af7f4256eb1683744a5e7f92ccf46813c7c1"
+        },
+        {
+          "path": "apps/web/dist/assets/HarnessConnections-CJG8Q7kV.js",
+          "sha256": "2541489a73527608001793a825717eb7f038015fde3f0d284492b4858548fd84"
+        },
+        {
+          "path": "apps/web/dist/assets/Inbox-CNldAKQn.css",
+          "sha256": "d835ceac1135b621d1c2fd9ad547020474aae3a267499507fba373456c77d9d4"
+        },
+        {
+          "path": "apps/web/dist/assets/Inbox-zmFlcE9C.js",
+          "sha256": "9ac38ebdcdfa013cc063b413670e5c4aed73ef98e6a0710e2d933a50cf52b8d2"
+        },
+        {
+          "path": "apps/web/dist/assets/Settings-Dln11V1m.css",
+          "sha256": "0fe861284472113863c996e1482ed328e54196d1304ae34683dbdf7feae311ec"
+        },
+        {
+          "path": "apps/web/dist/assets/Settings-DyuVTSgm.js",
+          "sha256": "bc7f585f2935b3c4133a5cafbae8de9a8e2af2414b7801b6d363db2c00504b2d"
+        },
+        {
+          "path": "apps/web/dist/assets/WorkSessions-2-cgIf5_.js",
+          "sha256": "f5725e1046d20364815e51f4cc66c1c7d975746f01b3be13bb16b4fcf1d31255"
+        },
+        {
+          "path": "apps/web/dist/assets/WorkSessions-HZrOYWGC.css",
+          "sha256": "298d626e372ea1f67c055dc99ec5eb8f5b173d02c593419d3a78c6042e68a09b"
+        },
+        {
+          "path": "apps/web/dist/assets/arrow-left-00UHm7Mr.js",
+          "sha256": "f07cec00939cd4436bfdc8e05ea7a5964a0098dc5941b56612731218b29fd49b"
+        },
+        {
+          "path": "apps/web/dist/assets/components-CuWThroN.js",
+          "sha256": "2ee61ddf0893369fea79e664b2ddd3c74b0aa47dd89ad6bcadc0ca7f587f8d49"
+        },
+        {
+          "path": "apps/web/dist/assets/external-link-CUv5HvcG.js",
+          "sha256": "8bb20ee2280f044e07e34322f61e1b85e7aad2a9174191ba441eecab48b002f6"
+        },
+        {
+          "path": "apps/web/dist/assets/index-Db55T5g6.css",
+          "sha256": "0f7df3917c68a163ca6c915489c03a28aff3e3bfeb86a082e36d044202b34679"
+        },
+        {
+          "path": "apps/web/dist/assets/index-z6Sgi-xY.js",
+          "sha256": "7eb91dce1eff3506d6ba8123c452cb50613960344b723a93b43235f810efc383"
+        },
+        {
+          "path": "apps/web/dist/assets/refresh-cw-DjVih1V9.js",
+          "sha256": "6e1786e35b7f7d7646be89731c7723d27b4b552f6074bf2b7b9b0e30abbe2aa3"
+        },
+        {
+          "path": "apps/web/dist/assets/terminal-oBHEMQgS.js",
+          "sha256": "7e94054acaf0d52d507fdf330e0d01fc6ff19e21d815fa766cabcca4868cf280"
+        },
+        {
+          "path": "apps/web/dist/favicon.svg",
+          "sha256": "b584bf1f09224333c135dfc49736eb922fa5ad6b7c22f92983f7b76e9974072b"
+        },
+        {
+          "path": "apps/web/dist/index.html",
+          "sha256": "ee94b1fb54949f318a3e0b1fa6cfbfdaa56b3e4e090d98c4f275af0f37d4cf2c"
+        }
+      ],
+      "beforeManifestSHA256": "a3a7b86d259ba8fab00884aacb4d58cf01d656e966c6cf00916a44e78922b18a",
+      "afterManifestSHA256": "a3a7b86d259ba8fab00884aacb4d58cf01d656e966c6cf00916a44e78922b18a"
+    },
+    "coverage": [
+      "fresh signed synthetic OIDC and generated owner/team/agent identities",
+      "actual authorized source/condition/candidate commands",
+      "keyboard agent assignment creates proposed task with zero admitted runs",
+      "withdrawal fences proposed review",
+      "explicit settings change preserves old task policy until selected",
+      "no-additional-review explicit human acceptance creates no invented evidence",
+      "scoped axe WCAG2/2.1/2.2 A/AA",
+      "desktop1440x1000 and mobile390x844 control bounds/no horizontal overflow"
+    ],
+    "screenshots": [
+      {
+        "path": "artifacts/screenshots/review-assignment-desktop.png",
+        "sha256": "e3cb14df67432a1700906fd7b58d0a89e7e9f96b1126c465602c2abc52a94daf",
+        "visuallyInspected": true
+      },
+      {
+        "path": "artifacts/screenshots/review-assignment-mobile.png",
+        "sha256": "b12224b483033d2c717c95dac51f4c9b46aaa237e6bcbc641016de122e972dff",
+        "visuallyInspected": true
+      },
+      {
+        "path": "artifacts/screenshots/review-policy-mobile.png",
+        "sha256": "cd4439813692dcc0abc23b51a75715eb58d7344cb6e926c23aea8c5cbdd59750",
+        "visuallyInspected": true
+      },
+      {
+        "path": "artifacts/screenshots/review-policy-desktop.png",
+        "sha256": "eaa4866398b83bec8b2e45c14edc16afeb226ff6a75f0ba4861cf14748532645",
+        "visuallyInspected": false
+      }
+    ],
+    "cleanup": {
+      "playwrightExitedZero": true,
+      "fixturePort3125ObservedClosed": true,
+      "postRunMatchingBrowserSchemas": 0,
+      "boundary": "Exact browser schema UUID was not retained separately; post-run read-only catalog query found zero coform_browser_* schemas."
+    },
+    "sourceBoundary": "These54 selected source/dist hashes were unchanged throughout this browser run. Later narrow agent-decision authorization, candidate-audience eligibility, and delegation wording changes are separately tested above or by the parent\u2019s combined final browser run; this report does not relabel the earlier build."
+  },
+  "priorFailuresPreserved": [
+    {
+      "cause": "shared task draft and review command used the same recovery registry key",
+      "fix": "separate namespaced registry key and mounted regression"
+    },
+    {
+      "cause": "browser close-label mismatch and focus lost when polling disabled whole form",
+      "fix": "exact close selector; stable enabled controls with command-authority guards and focused pending-query regression"
+    },
+    {
+      "cause": "mobile test tried opening Settings behind the intentional work-panel overlay",
+      "fix": "explicitly close task details before Settings and reopen task afterward"
+    },
+    {
+      "cause": "two default5s API timeouts during concurrent suite load",
+      "fix": "unchanged tests and timeout passed in single-worker isolated-schema31-case run"
+    },
+    {
+      "cause": "new UI test artifact omitted required durable:true",
+      "fix": "complete strict synthetic artifact fixture; final5component cases passed"
+    }
+  ],
+  "limits": [
+    "Browser exercises assignment/settings/withdrawal and no-review human acceptance, not real agent inference. Actual API\u2192runner\u2192SDK injected inference/journal checks are maintained by the separate runtime test suite.",
+    "Structured document review can assess supplied immutable bytes but cannot claim an executed browser/build/deployment check.",
+    "Required scope/source acceptance and integration/release/deployment permissions remain human-owned.",
+    "Historical policy/evidence is retained; recovery evidence is independently covered by review-state tests."
+  ]
+}

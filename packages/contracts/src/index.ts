@@ -1,4 +1,5 @@
 export * from './core.js';
+export * from './agency-team.js';
 export * from './collaboration.js';
 export * from './work.js';
 export * from './artifacts.js';
@@ -26,3 +27,7 @@ export * from './document-provider.js';
 export * from './subscription.js';
 export * from './budget-reconciliation.js';
 export * from './discipline-citations.js';
+export * from './plugins.js';
+export * from './plugin-catalog.js';
+export * from './review-refs.js';
+export * from './reviews.js';

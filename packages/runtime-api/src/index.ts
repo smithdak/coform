@@ -7,6 +7,7 @@ import { ContextBundleSchema, ContextManifestSchema, DisciplineDeliverableSchema
 export { createDocumentSuggestionRuntime, suggestionSchema, suggestionPrompt, SuggestionRuntimeResultSchema, type DocumentSuggestionRuntime, type SuggestionInput, type SuggestionRuntimeResult } from './suggestion.js';
 export { createEngineeringProviderRuntime, type EngineeringProviderRuntime, type ProviderFileAction } from './engineering.js';
 export { createParticipationRuntime, type ParticipationRuntime } from './participation.js';
+export { createDeliverableReviewRuntime, reviewSchema, reviewPrompt, reviewInstructions, reviewOutputSchema, readReviewResult, DeliverableReviewRuntimeResultSchema, type ReviewInput, type DeliverableReviewRuntime, type DeliverableReviewRuntimeResult } from './review.js';
 
 export const preparationSchema = z.strictObject({ title: z.string().min(1).max(240), objective: z.string().min(1).max(20_000), contextBundle: ContextBundleSchema }).superRefine((input, context) => {
   const { digest: recordedDigest, ...contents } = input.contextBundle;

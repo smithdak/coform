@@ -51,6 +51,7 @@
 | [Local development](local-development.md) | Node/pnpm setup, collaboration, Compose installation, and verification commands |
 | [Native sessions](native-harness.md) | Registering repositories, connecting subscriptions, approvals, sharing, and recovery |
 | [Execution allowance](execution-limits.md) | Inspecting shared runtime, attempt, and monetary limits without resetting usage |
+| [Client plugins](plugins.md) | Installing agency teams, workflow templates, and approved tool integrations |
 | [Durable dispatcher](local-dispatcher.md) | Stable consumer identities, coordinated upgrades, and isolated recovery checks |
 | [Supported schema upgrades](supported-upgrade.md) | Forward migration, rollback on failure, interrupted startup rehearsal, and installed-upgrade limits |
 | [Reviewed application upgrades](application-upgrade.md) | Exact old/new image checkpoints, maintenance verification, explicit promotion and fenced restore eligibility |
@@ -76,6 +77,8 @@
 
 | Guide | Use it for |
 | :--- | :--- |
+| [Agency teams](agency-teams.md) | Default department leads, specialist teams, client setup and scoped coordination |
+| [Review policy](review-policy.md) | Independent agent or human review, explicit assignments and retained acceptance evidence |
 | [Document suggestions](local-document-proposals.md) | Saved selections, agent requests, attributed suggestions, and explicit human review |
 | [Linked discussion](local-document-discussion.md) | Keeping a document and its originating conversation visible together |
 | [Dependency plans](local-dependency-plans.md) | Proposing ordering, reviewing accepted prerequisites, and explicitly starting work |

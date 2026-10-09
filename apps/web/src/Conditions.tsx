@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Check, ClipboardCheck, FileText, Plus, ShieldCheck } from 'lucide-react';
 import { businessBindingPayload, type Actor, type ArtifactVersion, type BusinessBinding, type Evidence, type RequirementAcceptance, type RequirementRef, type RequirementVersion, type SharedDocument, type WorkItem } from '@coform/contracts';
+import { assertReviewEvidencePolicy } from '@coform/domain';
 import { api, errorMessage, type EngagementData } from './api';
 import { dateTime, ErrorNotice, Modal } from './components';
 
@@ -31,15 +32,18 @@ export function sameBusinessBinding(left: BusinessBinding | undefined, right: Bu
 }
 
 export function passingBusinessEvidence(work: WorkItem, artifact: ArtifactVersion | undefined, data: EngagementData): Evidence[] {
-  if (!artifact || artifact.attributionComplete !== true) return [];
+  if (!artifact) return [];
   const selected = currentConditions(work, data);
-  return data.evidence.filter((item) => item.workItemId === work.id && item.artifactVersionId === artifact.id && item.artifactDigest === artifact.digest && item.result === 'passed' && item.purpose === 'business-acceptance' && item.createdBy.kind === 'human' && item.createdBy.id !== artifact.createdBy.id && item.createdBy.id !== work.assignee.id && !(artifact.contributors ?? []).some((author) => author.id === item.createdBy.id) && selected.some(({ ref }) => ref.versionId === item.requirementVersion && ref.digest === item.requirementDigest && ref.acceptanceId === item.acceptanceId));
+  return data.evidence.filter(item => {
+    if (item.workItemId !== work.id || item.artifactVersionId !== artifact.id || item.artifactDigest !== artifact.digest || item.result !== 'passed' || item.purpose !== 'business-acceptance' || !selected.some(({ ref }) => ref.versionId === item.requirementVersion && ref.digest === item.requirementDigest && ref.acceptanceId === item.acceptanceId)) return false;
+    try { assertReviewEvidencePolicy(work, artifact, item); return true; } catch { return false; }
+  });
 }
 
 export function ConditionText({ version, data }: { version: RequirementVersion; data: EngagementData }) {
   const source = data.artifacts.find((artifact) => artifact.id === version.source.artifactVersionId);
   const document = data.documents.find((item) => item.id === source?.documentId);
-  return <div className="condition-text"><strong>{version.title} <span>· definition v{version.revision}</span></strong><p>{version.condition}</p><div className="condition-provenance"><FileText size={12} /><span>{document?.title ?? 'Accepted source'}{source ? ` · document revision ${source.sourceRevision}` : ''}</span></div><details className="condition-binding"><summary>Exact version & source</summary><dl><dt>Condition version</dt><dd>{version.id}</dd><dt>Condition digest</dt><dd>{version.digest}</dd><dt>Source artifact</dt><dd>{version.source.artifactVersionId}</dd><dt>Source digest</dt><dd>{version.source.artifactDigest}</dd><dt>Verification method</dt><dd>Independent human review · {version.verification.profileVersion}</dd></dl></details></div>;
+  return <div className="condition-text"><strong>{version.title} <span>· definition v{version.revision}</span></strong><p>{version.condition}</p><div className="condition-provenance"><FileText size={12} /><span>{document?.title ?? 'Accepted source'}{source ? ` · document revision ${source.sourceRevision}` : ''}</span></div><details className="condition-binding"><summary>Exact version & source</summary><dl><dt>Condition version</dt><dd>{version.id}</dd><dt>Condition digest</dt><dd>{version.digest}</dd><dt>Source artifact</dt><dd>{version.source.artifactVersionId}</dd><dt>Source digest</dt><dd>{version.source.artifactDigest}</dd><dt>Verification method</dt><dd>Original definition profile · {version.verification.profileVersion}; the task’s selected review policy determines eligible reviewers.</dd></dl></details></div>;
 }
 
 export function ConditionSelector({ data, selected, onChange, disabled = false }: { data: EngagementData; selected: RequirementRef[]; onChange: (refs: RequirementRef[]) => void; disabled?: boolean }) {
@@ -62,7 +66,7 @@ export function WorkConditions({ work, data, actor, refresh, onNotice, selection
   const [viewedRevision, setViewedRevision] = useState(work.revision);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
-  const closed = ['completed', 'cancelled', 'failed'].includes(work.status) || actor.kind !== 'human';
+  const closed = ['completed', 'cancelled', 'failed'].includes(work.status) || actor.kind !== 'human' || work.documentTask?.kind === 'review-deliverable';
   const changed = viewedRevision !== work.revision;
   function openSelection() {
     if (closed) return;

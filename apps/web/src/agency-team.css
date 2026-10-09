@@ -1,0 +1,11 @@
+.agency-departments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
+.agency-department { min-width: 0; border: 1px solid var(--border); border-radius: .75rem; padding: .85rem; }
+.agency-department h5 { margin: 0 0 .75rem; font-size: 1rem; }
+.agency-department .invitation-list { margin: .5rem 0 1rem; }
+.agency-department .invitation-list li { padding: .5rem 0; overflow-wrap: anywhere; }
+.agency-department .invitation-list li div { min-width: 0; }
+.agency-defaults { margin: 1rem 0 1.5rem; }
+.agency-defaults summary { cursor: pointer; font-weight: 600; }
+.client-setup form { display: grid; gap: .75rem; }
+.client-setup label { display: grid; gap: .35rem; }
+@media (max-width: 900px) { .agency-departments { grid-template-columns: 1fr; } }

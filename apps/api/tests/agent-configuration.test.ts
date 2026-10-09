@@ -3,6 +3,8 @@ import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
 import { type Actor, type Channel, type Membership, type Scope } from '@coform/contracts';
 import { createDatabase, getEntity, listEntities, putEntity, type Database } from '@coform/persistence';
 import { createApp } from '../src/app.js';
+import { agencyContextForActor, assertAgencyContextCurrent, assertAgencyContextReadable } from '../src/agency-context.js';
+import { contextDigestMatches, materializeContext } from '../src/context.js';
 
 const origin = 'http://localhost:5173';
 const scope: Scope = { organizationId: 'fresh-org', workspaceId: 'fresh-workspace', clientId: 'fresh-client', clientSpaceId: 'fresh-space', engagementId: 'fresh-engagement' };
@@ -41,7 +43,7 @@ test('a fresh team administrator creates one scoped assignable agent with both c
   expect(await getEntity(database, 'channel', 'fresh-channel')).toMatchObject({ revision: 2, memberIds: [owner.id, teammate.id, created.agent.id] });
   expect(await json(await request(`${endpoint}/agents`, body, cookie, key), 201)).toEqual(created);
   const configuration = await json<{ scope: Scope; agents: { actor: Actor; membership: Membership }[]; repositories: unknown[]; runtimes: unknown[] }>(await request(`${endpoint}/agent-configuration`));
-  expect(configuration).toEqual({ scope, agents: [{ actor: created.agent, membership: created.membership }], repositories: [], runtimes: [] });
+  expect(configuration).toMatchObject({ scope, agents: [{ actor: created.agent, membership: created.membership }], repositories: [], runtimes: [] });
   const task = await json<{ workItem: { assignee: { id: string; kind: string }; status: string } }>(await request(`${endpoint}/work-items`, { title: 'First real engineering work', objective: 'Implement accepted requirements', executionKind: 'engineering', assigneeId: created.agent.id }), 201);
   expect(task.workItem.assignee).toEqual({ id: created.agent.id, kind: 'agent' }); expect(task.workItem.status).toBe('proposed');
   for (const kind of ['run', 'engineering-job', 'budget-reservation', 'engineering-grant']) expect(await listEntities(database, kind)).toHaveLength(0);
@@ -70,4 +72,126 @@ test('serializes competing same-name creation without duplicate memberships', as
   const results = await Promise.all([request(`${endpoint}/agents`, body), request(`${endpoint}/agents`, { ...body, name: body.name.toUpperCase() })]);
   expect(results.map(result => result.status).sort()).toEqual([201, 409]);
   expect((await listEntities<Membership>(database, 'membership')).filter(member => member.role === 'agent')).toHaveLength(1);
+});
+
+test('concurrent defaults create one complete hierarchy, preserve existing ACLs and create no execution authority', async () => {
+  const [first, second] = await Promise.all([request(`${endpoint}/agency-team/defaults`, { definitionVersion: 1 }), request(`${endpoint}/agency-team/defaults`, { definitionVersion: 1 })]);
+  const results = await Promise.all([json<{ created: Actor[] }>(first), json<{ created: Actor[] }>(second)]);
+  expect(results.map(result => result.created.length).sort((a, b) => a - b)).toEqual([0, 12]);
+  const permissions = (await listEntities<Membership>(database, 'membership', scope.engagementId)).filter(member => member.role === 'agent');
+  expect(permissions).toHaveLength(12); expect(permissions.filter(member => member.agencyTeam?.level === 'lead')).toHaveLength(3);
+  for (const member of permissions) {
+    if (member.agencyTeam?.level === 'specialist') expect(permissions.find(parent => parent.actorId === member.agencyTeam!.leadActorId)?.agencyTeam).toMatchObject({ department: member.agencyTeam.department, level: 'lead' });
+    for (const id of member.channelIds) expect((await getEntity<Channel>(database, 'channel', id))?.memberIds).toContain(member.actorId);
+  }
+  expect((await getEntity<Membership>(database, 'membership', `${teammate.id}-membership`))?.channelIds).toEqual(['fresh-channel']);
+  for (const kind of ['run', 'work', 'delegation-mandate', 'budget-reservation', 'subscription-consent', 'participation-policy']) expect(await listEntities(database, kind)).toHaveLength(0);
+});
+test('default backfill never revives revoked roles or restores removed channel access', async () => {
+  await json(await request(`${endpoint}/agency-team/defaults`, { definitionVersion: 1 }));
+  const members = (await listEntities<Membership>(database, 'membership', scope.engagementId)).filter(member => member.role === 'agent');
+  const revoked = { ...members[0]!, revokedAt: new Date().toISOString(), channelIds: [] };
+  await putEntity(database, 'membership', revoked);
+  const restricted = { ...members[1]!, channelIds: [] }; await putEntity(database, 'membership', restricted);
+  const before = await database.query("SELECT kind,id,body FROM entities WHERE kind IN ('actor','membership','channel') ORDER BY kind,id");
+  const result = await json<{ created: unknown[]; unavailableRoleIds: string[] }>(await request(`${endpoint}/agency-team/defaults`, { definitionVersion: 1 }));
+  expect(result.created).toHaveLength(0); expect(result.unavailableRoleIds).toContain(revoked.agencyTeam!.roleId);
+  expect(await database.query("SELECT kind,id,body FROM entities WHERE kind IN ('actor','membership','channel') ORDER BY kind,id")).toEqual(before);
+});
+test('default backfill refuses inaccessible rooms atomically and cannot be used by members', async () => {
+  expect((await request(`${endpoint}/agency-team/defaults`, { definitionVersion: 1 }, memberCookie)).status).toBe(403);
+  const room = (await getEntity<Channel>(database, 'channel', 'fresh-channel'))!;
+  await putEntity(database, 'channel', { ...room, visibility: 'client' });
+  expect((await request(`${endpoint}/agency-team/defaults`, { definitionVersion: 1 })).status).toBe(403);
+  expect(await listEntities(database, 'channel')).toHaveLength(1); expect((await listEntities<Actor>(database, 'actor')).filter(actor => actor.kind === 'agent')).toHaveLength(0);
+});
+test('a platform specialist needs a current same-department lead and receives only reviewed channels', async () => {
+  await json(await request(`${endpoint}/agency-team/defaults`, { definitionVersion: 1 }));
+  const lead = (await listEntities<Membership>(database, 'membership')).find(member => member.agencyTeam?.roleId === 'engineering-lead')!;
+  const input = { ...body, name: 'Shopify Specialist', team: { department: 'engineering', leadActorId: lead.actorId, platform: 'Shopify' } };
+  expect((await request(`${endpoint}/agents`, { ...input, team: { ...input.team, department: 'design' } })).status).toBe(403);
+  expect((await request(`${endpoint}/agents`, { ...input, team: { ...input.team, providerToken: 'forbidden' } })).status).toBe(400);
+  const result = await json<{ membership: Membership }>(await request(`${endpoint}/agents`, input), 201);
+  expect(result.membership).toMatchObject({ channelIds: ['fresh-channel'], agencyTeam: { level: 'specialist', department: 'engineering', leadActorId: lead.actorId, platform: 'Shopify' } });
+  await putEntity(database, 'membership', { ...lead, revokedAt: new Date().toISOString() });
+  expect((await request(`${endpoint}/agents`, { ...input, name: 'Another specialist' })).status).toBe(403);
+});
+
+test('new clients get separate default identities and preserve current access on lost-response replay', async () => {
+  const key = randomUUID(); const input = { clientName: 'Second client', engagementName: 'Website redesign' };
+  expect((await request(`${endpoint}/clients`, input, memberCookie)).status).toBe(403);
+  const created = await json<{ scope: Scope; createdAgentCount: number }>(await request(`${endpoint}/clients`, input, cookie, key), 201);
+  expect(created.createdAgentCount).toBe(12); expect(created.scope.workspaceId).toBe(scope.workspaceId); expect(created.scope.clientId).not.toBe(scope.clientId);
+  expect(await json(await request(`${endpoint}/clients`, input, cookie, key), 201)).toEqual(created);
+  const permissions = await listEntities<Membership>(database, 'membership', created.scope.engagementId);
+  expect(permissions).toHaveLength(13); expect(permissions.filter(member => member.role !== 'agent').map(member => member.actorId)).toEqual([owner.id]);
+  expect((await request(`/engagements/${created.scope.engagementId}/agent-configuration`, undefined, memberCookie)).status).toBe(403);
+  const current = permissions.find(member => member.actorId === owner.id)!; await putEntity(database, 'membership', { ...current, revokedAt: new Date().toISOString() });
+  expect((await request(`${endpoint}/clients`, input, cookie, key)).status).toBe(403);
+  expect(await listEntities(database, 'engagement')).toHaveLength(2);
+  for (const kind of ['run', 'budget-reservation', 'subscription-consent', 'participation-policy']) expect(await listEntities(database, kind)).toHaveLength(0);
+});
+test('client creation serializes duplicate names and refuses injected scope or credentials', async () => {
+  const input = { clientName: 'Second client', engagementName: 'Website redesign' };
+  for (const injection of [{ scope }, { apiKey: 'forbidden' }, { agentIds: [teammate.id] }]) expect((await request(`${endpoint}/clients`, { ...input, ...injection })).status).toBe(400);
+  const results = await Promise.all([request(`${endpoint}/clients`, input), request(`${endpoint}/clients`, { ...input, clientName: input.clientName.toUpperCase() })]);
+  expect(results.map(result => result.status).sort()).toEqual([201, 409]);
+  expect(await listEntities(database, 'engagement')).toHaveLength(2);
+});
+
+test('adding agents cannot broaden a room with unprovable retained assignment history', async () => {
+  // A retained assignment reply whose exact work graph has gone missing must
+  // retain the same fail-closed protection as ordinary channel roster edits.
+  await putEntity(database, 'participation-job', { id: 'old-reply', scope, channelId: 'fresh-channel', source: { kind: 'assignment', workItemId: 'missing-work', workRevision: 1 }, responseMessageId: 'retained-message' }, true);
+  const before = await database.query('SELECT kind,id,body FROM entities ORDER BY kind,id');
+  for (const [path, input] of [[`${endpoint}/agents`, body], [`${endpoint}/agency-team/defaults`, { definitionVersion: 1 }]] as const) {
+    const response = await request(path, input); expect(response.status).toBe(409); expect(await response.json()).toMatchObject({ error: { code: 'CHANNEL_HISTORY_RESTRICTED' } });
+    expect(await database.query('SELECT kind,id,body FROM entities ORDER BY kind,id')).toEqual(before);
+  }
+});
+
+test('immutable role context exposes only current same-scope reports with both channel ACL halves', async () => {
+  await json(await request(`${endpoint}/agency-team/defaults`, { definitionVersion: 1 }));
+  const permissions = await listEntities<Membership>(database, 'membership', scope.engagementId);
+  const lead = permissions.find(member => member.agencyTeam?.roleId === 'engineering-lead')!;
+  const frontend = permissions.find(member => member.agencyTeam?.roleId === 'frontend-engineer')!;
+  const backend = permissions.find(member => member.agencyTeam?.roleId === 'backend-engineer')!;
+  const quality = permissions.find(member => member.agencyTeam?.roleId === 'quality-engineer')!;
+  await putEntity(database, 'membership', { ...backend, revokedAt: new Date().toISOString() });
+  for (const room of await listEntities<Channel>(database, 'channel', scope.engagementId)) await putEntity(database, 'channel', { ...room, memberIds: room.memberIds.filter(id => id !== quality.actorId) });
+  const captured = await agencyContextForActor(database, { id: lead.actorId, kind: 'agent' }, scope);
+  expect(captured?.agent.responsibility).toContain('bounded implementation work'); expect(captured?.specialists.map(member => member.id)).toEqual([frontend.actorId]);
+  expect(captured?.coordination).toBe('propose-reviewed-delegation-only');
+  const bundle = materializeContext({ id: 'context-team', scope, runId: 'run-team', workItemId: 'work-team', workRevision: 1, actor: { id: lead.actorId, kind: 'agent' }, issuedBy: { id: owner.id, kind: 'human' }, objective: 'Propose a reviewed specialist plan.', agencyContext: captured, sources: [], createdAt: new Date().toISOString() });
+  expect(contextDigestMatches(bundle)).toBe(true);
+  expect(contextDigestMatches({ ...bundle, agencyContext: { ...captured!, agent: { ...captured!.agent, responsibility: 'Altered instructions' } } })).toBe(false);
+  await putEntity(database, 'membership', { ...frontend, revision: frontend.revision + 1 });
+  await expect(assertAgencyContextReadable(database, captured, { id: lead.actorId, kind: 'agent' }, scope)).resolves.toBeUndefined();
+  await putEntity(database, 'membership', { ...frontend, channelIds: [] });
+  expect((await agencyContextForActor(database, { id: lead.actorId, kind: 'agent' }, scope))?.specialists).toEqual([]);
+  expect(bundle.agencyContext?.specialists.map(member => member.id)).toEqual([frontend.actorId]);
+  await expect(assertAgencyContextReadable(database, captured, { id: lead.actorId, kind: 'agent' }, scope)).rejects.toThrow('captured team participant');
+  await expect(assertAgencyContextCurrent(database, captured, { id: lead.actorId, kind: 'agent' }, scope)).rejects.toThrow('captured agency role or team access changed');
+});
+
+test('historical team attribution survives a removed author but never widens current reader access to named peers', async () => {
+  await json(await request(`${endpoint}/agency-team/defaults`, { definitionVersion: 1 }));
+  const permissions = await listEntities<Membership>(database, 'membership', scope.engagementId);
+  const lead = permissions.find(member => member.agencyTeam?.roleId === 'engineering-lead')!;
+  const specialist = permissions.find(member => member.agencyTeam?.roleId === 'frontend-engineer')!;
+  const author = { id: lead.actorId, kind: 'agent' } as const;
+  const reader = { id: owner.id, kind: 'human' } as const;
+  const captured = await agencyContextForActor(database, author, scope);
+  expect(captured!.specialists.map(member => member.id)).toContain(specialist.actorId);
+  await putEntity(database, 'membership', { ...lead, revokedAt: new Date().toISOString() });
+  await expect(assertAgencyContextReadable(database, captured, author, scope, reader)).resolves.toBeUndefined();
+  await expect(assertAgencyContextReadable(database, captured, author, scope)).rejects.toThrow('captured team context');
+  await expect(assertAgencyContextCurrent(database, captured, author, scope)).rejects.toThrow('current engagement membership');
+  await expect(assertAgencyContextReadable(database, captured, { id: 'different-author', kind: 'agent' }, scope, reader)).rejects.toThrow('captured team context');
+  const currentReader = permissions.find(member => member.actorId === owner.id)!;
+  await putEntity(database, 'membership', { ...currentReader, channelIds: [] });
+  await expect(assertAgencyContextReadable(database, captured, author, scope, reader)).rejects.toThrow('captured team participant');
+  await putEntity(database, 'membership', currentReader);
+  await putEntity(database, 'membership', { ...specialist, revokedAt: new Date().toISOString() });
+  await expect(assertAgencyContextReadable(database, captured, author, scope, reader)).rejects.toThrow('captured team participant');
 });

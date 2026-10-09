@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AgencyTeamAssignmentSchema } from './agency-team.js';
 
 export const IdSchema = z.string().min(1).max(128);
 export const TimestampSchema = z.iso.datetime();
@@ -35,7 +36,8 @@ export const MembershipSchema = z.strictObject({
   channelIds: z.array(IdSchema),
   revision: RevisionSchema,
   revokedAt: TimestampSchema.optional(),
-});
+  agencyTeam: AgencyTeamAssignmentSchema.optional(),
+}).refine(value => !value.agencyTeam || value.role === 'agent', { message: 'Agency team assignments require an agent membership', path: ['agencyTeam'] });
 export type Membership = z.infer<typeof MembershipSchema>;
 
 export const ClientSpaceSchema = z.strictObject({

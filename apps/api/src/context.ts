@@ -6,7 +6,7 @@ export function materializeContext(input: Omit<ContextBundle, 'digest' | 'retrie
   if (!Number.isSafeInteger(reservedCharacters) || reservedCharacters < 0 || reservedCharacters > 60_000) throw new Error('Invalid reserved context allowance');
   const sources: ContextSource[] = [];
   const omissions: ContextBundle['omissions'] = [];
-  let remaining = 60_000 - input.objective.length - reservedCharacters;
+  let remaining = 60_000 - input.objective.length - (input.agencyContext ? JSON.stringify(input.agencyContext).length : 0) - reservedCharacters;
   for (const source of input.sources) {
     if (source.body.length > remaining) omissions.push({ kind: source.kind, id: source.id, revision: source.revision, reason: 'character-budget' });
     else { sources.push(source); remaining -= source.body.length; }

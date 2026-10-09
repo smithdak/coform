@@ -32,11 +32,13 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     const session = await (await context.request.get('/api/session')).json();
     const engagementId = session.workspaces[0].clientSpaces[0].engagementId as string;
     const snapshot = await (await context.request.get(`/api/engagements/${engagementId}`)).json();
-    const design = snapshot.channels.find((channel: { name: string }) => channel.name === 'design') as { id: string; revision: number };
+    const design = snapshot.channels.find((channel: { name: string }) => channel.name === 'design') as { id: string; revision: number; memberIds: string[] };
     const general = snapshot.channels.find((channel: { name: string }) => channel.name === 'general') as { id: string };
     const headers = () => ({ Origin: baseURL!, 'Idempotency-Key': randomUUID() });
     const agentResponse = await context.request.post(`/api/engagements/${engagementId}/agents`, { headers: headers(), data: { name: 'Channel Specialist', role: 'Review channel work', channelIds: [general.id] } });
     expect(agentResponse.status()).toBe(201);
+    const specialist = (await agentResponse.json()).agent as { id: string; name: string };
+    expect(specialist.name).toBe('Channel Specialist'); expect(design.memberIds).not.toContain(specialist.id);
     const invitationResponse = await context.request.post(`/api/engagements/${engagementId}/invitations`, { headers: headers(), data: { email: 'member@example.com', role: 'admin', channelIds: [general.id] } });
     expect(invitationResponse.status()).toBe(201);
     const invitation = await invitationResponse.json();
@@ -48,6 +50,8 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
       memberPage.on('pageerror', error => errors.push(error.message));
       await memberPage.goto(invitation.url); await memberPage.getByRole('button', { name: 'Continue with Test team account' }).click();
       await expect(memberPage.locator('#workspace-heading')).toBeVisible();
+      const initialMemberSession = await (await member.request.get('/api/session')).json();
+      expect(design.memberIds).not.toContain(initialMemberSession.actor.id);
       expect((await member.request.get(`/api/channels/${design.id}/messages`)).status()).toBe(403);
       const sent: Array<{ key: string; body: string }> = [];
       await page.route(`**/api/channels/${design.id}/members`, async route => {
@@ -78,7 +82,8 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
       expect(sent).toHaveLength(2); expect(sent[1]).toEqual(sent[0]);
       await page.unroute(`**/api/channels/${design.id}/members`);
       const changed = (await (await context.request.get(`/api/engagements/${engagementId}/channels`)).json()).channels.find((channel: { id: string }) => channel.id === design.id);
-      expect(changed.revision).toBe(design.revision + 1); expect(changed.memberIds).toHaveLength(3);
+      expect(changed.revision).toBe(design.revision + 1);
+      expect([...changed.memberIds].sort()).toEqual([...design.memberIds, initialMemberSession.actor.id, specialist.id].sort());
       await memberPage.reload(); await expect(memberPage.locator('#workspace-heading')).toBeVisible();
       await openWorkspaceChannel(memberPage, 'design'); await expect(memberPage.locator('.message-text').filter({ hasText: message })).toBeVisible();
       const memberSession = await (await member.request.get('/api/session')).json();
@@ -91,14 +96,20 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
       expect((await member.request.get(`/api/channels/${general.id}/messages`)).status()).toBe(200);
       await expect(memberPage.locator('.message-text').filter({ hasText: message })).toHaveCount(0);
       const configuration = await (await context.request.get(`/api/engagements/${engagementId}/agent-configuration`)).json();
-      expect(configuration.agents[0].membership.channelIds).toEqual([general.id]);
+      const configuredSpecialist = configuration.agents.find((entry: { actor: { id: string } }) => entry.actor.id === specialist.id);
+      expect(configuredSpecialist).toBeDefined(); expect(configuredSpecialist.membership.channelIds).toEqual([general.id]);
+      const restoredRoster = (await (await context.request.get(`/api/engagements/${engagementId}/channels`)).json()).channels.find((channel: { id: string }) => channel.id === design.id);
+      expect([...restoredRoster.memberIds].sort()).toEqual([...design.memberIds].sort());
       await row.getByRole('button', { name: 'Manage access', exact: true }).click();
       await person.check();
       const beforeRace = (await (await context.request.get(`/api/engagements/${engagementId}/channels`)).json()).channels.find((channel: { id: string }) => channel.id === design.id);
       expect((await context.request.patch(`/api/channels/${design.id}`, { headers: headers(), data: { expectedRevision: beforeRace.revision, description: 'Another administrator reviewed this channel.' } })).status()).toBe(200);
       await dialog.getByRole('button', { name: 'Save channel access', exact: true }).click();
       const review = dialog.getByRole('button', { name: 'Review current channel access', exact: true });
-      await expect(review).toBeEnabled(); await review.scrollIntoViewIfNeeded();
+      // With a full agency roster the sticky footer can cover an intersecting
+      // button. Establish pointer actionability before deliberately splitting
+      // the click to exercise the refresh race below.
+      await expect(review).toBeEnabled(); await review.click({ trial: true });
       // A live refresh may begin between pointerdown and pointerup. It must not
       // disable the explicit review control and silently consume this click.
       let releaseRefresh!: () => void, sawRefresh!: () => void;
@@ -126,7 +137,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
       // nor a remount may expose that retained private source draft.
       await row.getByRole('button', { name: 'Manage access', exact: true }).click();
       const beforeRemoval = (await (await member.request.get(`/api/engagements/${engagementId}/channels`)).json()).channels.find((channel: { id: string }) => channel.id === design.id);
-      expect((await member.request.patch(`/api/channels/${design.id}/members`, { headers: headers(), data: { expectedRevision: beforeRemoval.revision, memberIds: [memberSession.actor.id] } })).status()).toBe(200);
+      expect((await member.request.patch(`/api/channels/${design.id}/members`, { headers: headers(), data: { expectedRevision: beforeRemoval.revision, memberIds: beforeRemoval.memberIds.filter((id: string) => id !== session.actor.id) } })).status()).toBe(200);
       await expect(dialog.getByRole('heading', { name: 'This channel is no longer available', exact: true })).toBeFocused();
       await expect(dialog.getByRole('checkbox')).toHaveCount(0);
       await expect(dialog.getByRole('heading', { name: 'Manage access to #design', exact: true })).toHaveCount(0);
@@ -137,7 +148,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
       const remainingSession = await (await context.request.get('/api/session')).json();
       expect(remainingSession.memberships[0].role).toBe('admin');
       const removed = (await (await member.request.get(`/api/engagements/${engagementId}/channels`)).json()).channels.find((channel: { id: string }) => channel.id === design.id);
-      expect((await member.request.patch(`/api/channels/${design.id}/members`, { headers: headers(), data: { expectedRevision: removed.revision, memberIds: [memberSession.actor.id, session.actor.id] } })).status()).toBe(200);
+      expect((await member.request.patch(`/api/channels/${design.id}/members`, { headers: headers(), data: { expectedRevision: removed.revision, memberIds: [...removed.memberIds, session.actor.id] } })).status()).toBe(200);
       await expect(dialog.getByRole('heading', { name: 'Manage access to #design', exact: true })).toBeVisible();
       await expect(person).toBeChecked();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ActorRefSchema, DigestSchema, IdSchema, RevisionSchema, ScopeSchema, TimestampSchema } from './core.js';
 import { WorkItemSchema } from './work.js';
+import { ReviewPolicySchema } from './review-refs.js';
 
 export const EffortCategorySchema = z.enum(['coordination', 'review', 'implementation', 'recovery']);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => Number.isFinite(Date.parse(`${value}T00:00:00.000Z`)) && new Date(`${value}T00:00:00.000Z`).toISOString().slice(0, 10) === value, 'Use a valid calendar date');
@@ -19,8 +20,9 @@ export type EffortRevision = z.infer<typeof EffortRevisionSchema>;
 export const EffortViewSchema = z.strictObject({ id: IdSchema, workItemId: IdSchema, workTitle: z.string(), authorId: IdSchema, authorName: z.string(), canEdit: z.boolean(), version: EffortRevisionSchema });
 export type EffortView = z.infer<typeof EffortViewSchema>;
 const page = <T extends z.ZodType>(row: T) => z.strictObject({ page: z.number().int().nonnegative(), pageSize: z.literal(20), total: z.number().int().nonnegative(), rows: z.array(row).max(20) });
-export const ReportOutcomeSchema = z.strictObject({ workItemId: IdSchema, workTitle: z.string(), artifactVersionId: IdSchema, artifactDigest: DigestSchema, decisionId: IdSchema, acceptedAt: TimestampSchema, decidedBy: IdSchema, evidenceIds: z.array(IdSchema), requirementVersions: z.array(IdSchema) });
-export const ReportReworkSchema = z.strictObject({ workItemId: IdSchema, workTitle: z.string(), decisionId: IdSchema, artifactVersionId: IdSchema, artifactDigest: DigestSchema, rejectedAt: TimestampSchema });
+const decisionProvenance = { decisionActor: ActorRefSchema.refine(actor => actor.kind === 'human' || actor.kind === 'agent'), reviewPolicy: ReviewPolicySchema.optional() };
+export const ReportOutcomeSchema = z.strictObject({ ...decisionProvenance, workItemId: IdSchema, workTitle: z.string(), artifactVersionId: IdSchema, artifactDigest: DigestSchema, decisionId: IdSchema, acceptedAt: TimestampSchema, decidedBy: IdSchema, evidenceIds: z.array(IdSchema), requirementVersions: z.array(IdSchema) });
+export const ReportReworkSchema = z.strictObject({ ...decisionProvenance, workItemId: IdSchema, workTitle: z.string(), decisionId: IdSchema, artifactVersionId: IdSchema, artifactDigest: DigestSchema, rejectedAt: TimestampSchema });
 export const EngagementReportSchema = z.strictObject({
   schemaVersion: z.literal(1), scope: ScopeSchema, generatedAt: TimestampSchema,
   window: z.strictObject({ days: z.number().int().positive(), since: TimestampSchema, until: TimestampSchema }),

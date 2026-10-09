@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DecisionSchema, PrerequisiteAcceptanceRefSchema, WorkItemSchema, WorkReadinessSchema } from '@coform/contracts';
+import { DecisionSchema, PrerequisiteAcceptanceRefSchema, ReviewPolicySchema, WorkItemSchema, WorkReadinessSchema } from '@coform/contracts';
 import { exactDecisionForAcceptance, prerequisiteCommand, PrerequisiteObservations, readinessMatchesWork, requiresPrerequisiteReview } from './WorkPrerequisites';
 import type { EngagementData } from './api';
 
@@ -60,5 +60,29 @@ describe('exact prerequisite review', () => {
     expect(hiddenActionRendered).toBe(false); expect(missing).not.toContain('Open prerequisite task');
     const unavailable = renderToStaticMarkup(<PrerequisiteObservations observations={[{ workItemId: 'predecessor', status: 'acceptance-unavailable' }]} data={data} />);
     expect(unavailable).toContain('Acceptance receipt unavailable'); expect(unavailable).toContain('completed status alone is insufficient');
+  });
+  it('displays an exact agent decision only under the matching permitted policy and retained execution references', () => {
+    const { acceptance, data, decision } = fixture();
+    const policy = ReviewPolicySchema.parse({ schemaVersion: 1, id: 'review-policy', scope, revision: 1, mode: 'independent-agent-or-human', createdBy: { id: 'alex', kind: 'human' }, createdAt: decision.createdAt, digest: '1'.repeat(64) });
+    const assignment = { id: 'assignment', digest: '2'.repeat(64) };
+    const agent = DecisionSchema.parse({ ...decision, artifactVersionId: acceptance.artifactVersionId, actor: { id: 'reviewer', kind: 'agent' }, reviewPolicy: policy, reviewAssignment: assignment,
+      reviewExecution: { assignment, runId: 'review-run', attemptId: 'attempt', workerId: 'worker', fencingGeneration: 1, contextBundleId: 'context', contextBundleDigest: '3'.repeat(64), resultDigest: '4'.repeat(64) } });
+    const receipt = { ...acceptance, work: { ...acceptance.work, reviewPolicy: policy } };
+    const authorized = { ...data, decisions: [agent] };
+    expect(exactDecisionForAcceptance(receipt, authorized)).toEqual(agent);
+    for (const patch of [{ reviewExecution: undefined }, { reviewAssignment: undefined }, { artifactVersionId: 'replacement' }, { evidenceIds: [] }, { reviewPolicy: { ...policy, mode: 'independent-human' as const } }, { reviewExecution: { ...agent.reviewExecution!, assignment: { ...assignment, digest: '5'.repeat(64) } } }]) {
+      expect(exactDecisionForAcceptance(receipt, { ...data, decisions: [{ ...agent, ...patch }] })).toBeUndefined();
+    }
+    const humanOnly = { ...policy, mode: 'independent-human' as const };
+    expect(exactDecisionForAcceptance({ ...receipt, work: { ...receipt.work, reviewPolicy: humanOnly } }, { ...data, decisions: [{ ...agent, reviewPolicy: humanOnly }] })).toBeUndefined();
+  });
+  it('preserves a human no-additional-review acceptance without fabricating evidence or agent execution', () => {
+    const { acceptance, data, decision } = fixture();
+    const policy = ReviewPolicySchema.parse({ schemaVersion: 1, id: 'review-policy', scope, revision: 1, mode: 'none', createdBy: { id: 'alex', kind: 'human' }, createdAt: decision.createdAt, digest: '1'.repeat(64) });
+    const human = { ...decision, artifactVersionId: acceptance.artifactVersionId, evidenceIds: [], reviewPolicy: policy };
+    const receipt = { ...acceptance, work: { ...acceptance.work, reviewPolicy: policy } };
+    expect(exactDecisionForAcceptance(receipt, { ...data, decisions: [human] })).toEqual(human);
+    expect(exactDecisionForAcceptance(receipt, { ...data, decisions: [{ ...human, artifactVersionId: undefined }] })).toBeUndefined();
+    expect(exactDecisionForAcceptance(receipt, { ...data, decisions: [{ ...human, actor: { id: 'reviewer', kind: 'agent' } }] })).toBeUndefined();
   });
 });

@@ -1971,5 +1971,91 @@
       "artifact": "artifacts/integrated-ci-8f933383.json",
       "limits": "Installed opt-in rehearsals and full local subscription workload have separate source-bound evidence. No live account, selected deployment capacity or independent human acceptance."
     }
-  ]
+  ],
+  "currentProductIteration": {
+    "id": "walkthrough-feedback-2026-10-09",
+    "status": "in_progress",
+    "requestedBy": "user",
+    "defaultReview": "independent agent or human",
+    "pluginScope": [
+      "agency workflows",
+      "tool integrations"
+    ],
+    "tasks": [
+      {
+        "id": "F1",
+        "title": "Stable My work navigation and sender avatar colors",
+        "owner": "onboarding_verification",
+        "status": "complete",
+        "commit": "8880ed4ebcc3d92cac51d45f23e24aeb92462608",
+        "ci": "https://github.com/smithdak/coform/actions/runs/37946313928"
+      },
+      {
+        "id": "F2",
+        "title": "Configurable review with assigned independent human or agent reviewers",
+        "owner": "real_engineering",
+        "status": "verification"
+      },
+      {
+        "id": "F3",
+        "title": "Default agency department leads and specialist teams per client",
+        "owner": "installation_recovery",
+        "status": "verification"
+      },
+      {
+        "id": "F4",
+        "title": "Installable client plugins for agency workflows and approved tool integrations",
+        "owner": "root",
+        "status": "verification"
+      },
+      {
+        "id": "F5",
+        "title": "Integrated tests, CI and visible My work walkthrough",
+        "owner": "root",
+        "status": "in_progress"
+      }
+    ],
+    "walkthrough": {
+      "url": "http://127.0.0.1:3130",
+      "provider": "synthetic; no paid provider calls",
+      "demonstrated": [
+        "private My work session setup",
+        "activity trace and exact approval",
+        "approved temporary file change",
+        "interruption with confirmed stop receipts",
+        "refresh retained transcript",
+        "new client with twelve agency agents",
+        "default independent agent-or-human policy",
+        "plugin installation and strategy proposal assigned to lead"
+      ]
+    },
+    "verification": {
+      "status": "in_progress",
+      "passed": [
+        "Full typecheck across 20 packages and script configurations",
+        "Agency onboarding: 4 desktop/mobile browser scenarios",
+        "Agency and plugin combined checks: 4 desktop/mobile scenarios with scoped WCAG 2A/AA, 2.1AA and 2.2AA checks",
+        "Review policy: 2 desktop/mobile browser scenarios with keyboard, reflow and scoped accessibility checks",
+        "Recovery: 117 passed, 21 opt-in skips",
+        "Release package tests: 22 passed, 11 opt-in skips",
+        "Review recovery PostgreSQL rollback/retry, no replay and retained unknown accounting",
+        "Final production build across 20 packages",
+        "Remaining 19-package test graph: 30 tasks successful",
+        "Final reporting API: 14 passed; report/prerequisite web: 12 passed",
+        "Dependency regression: 15 passed initially, one default timeout passed unchanged on isolated rerun",
+        "Combined browser: 33 scenarios passed; channel-access desktop/mobile rerun 2/2 after exact agency-roster assertions and pointer actionability fix",
+        "Subscription settings desktop/mobile: 2/2, exact agency roster and selected agent consent; all 37 browser scenarios now pass across the combined run and focused corrected reruns"
+      ],
+      "remaining": [
+        "Commit, push and green CI"
+      ],
+      "limitations": [
+        "Walkthrough and provider-protocol tests use synthetic model output; no live provider quality or account-billing claim",
+        "Plugin tool adapter initially supports approved GitHub Markdown references; arbitrary executable plugins and general MCP adapters remain extensions",
+        "Department leads propose reviewed bounded specialist work; provisioning itself starts no execution",
+        "Integration, release, deployment and requirement-definition acceptance remain explicit human decisions"
+      ],
+      "evidence": "artifacts/walkthrough-feedback-verification.json"
+    }
+  }
 }

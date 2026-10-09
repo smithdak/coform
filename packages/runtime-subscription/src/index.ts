@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { ContextBundleSchema, DisciplineDeliverableSchema, DocumentSuggestionResultSchema, EngineeringBrokerActionSchema, EngineeringEditsSchema, EngineeringPathSchema, ParticipationContextSchema, ParticipationResultSchema, disciplineMediaType, documentProfiles, parseDisciplineDeliverable, subscriptionRuntimeName } from '@coform/contracts';
-import { preparationSchema, suggestionPrompt, SuggestionRuntimeResultSchema, type DocumentSuggestionRuntime, type EngineeringProviderRuntime, type ParticipationRuntime, type PreparationRuntime } from '@coform/runtime-api';
+import { preparationSchema, suggestionPrompt, SuggestionRuntimeResultSchema, reviewSchema, reviewPrompt, reviewInstructions, reviewOutputSchema, readReviewResult, DeliverableReviewRuntimeResultSchema, type DeliverableReviewRuntime, type DocumentSuggestionRuntime, type EngineeringProviderRuntime, type ParticipationRuntime, type PreparationRuntime } from '@coform/runtime-api';
 import { createSubscriptionTransport, listSubscriptionModels, type ResponseInput, type SubscriptionResponse } from './transport.js';
 import { fail, type SubscriptionRuntimeConfiguration, type SubscriptionTransportDependencies } from './types.js';
 export { listSubscriptionModels } from './transport.js';
@@ -41,7 +41,7 @@ const engineeringTools = [{ type: 'namespace', name: 'coform', description: 'The
 
 /** One admitted attempt per factory. Only completed HTTP responses may produce effects or output. */
 export function createSubscriptionRuntimes(config: SubscriptionRuntimeConfiguration, dependencies: SubscriptionTransportDependencies = {}): {
-  preparation: PreparationRuntime; suggestion: DocumentSuggestionRuntime; participation: ParticipationRuntime; engineering: EngineeringProviderRuntime;
+  preparation: PreparationRuntime; suggestion: DocumentSuggestionRuntime; review: DeliverableReviewRuntime; participation: ParticipationRuntime; engineering: EngineeringProviderRuntime;
 } {
   const settings = { ...config, expectedConnection: structuredClone(config.expectedConnection) };
   const transport = createSubscriptionTransport(settings, dependencies);
@@ -80,6 +80,11 @@ export function createSubscriptionRuntimes(config: SubscriptionRuntimeConfigurat
       const prompt = suggestionPrompt(input); await begin(signal);
       const result = await textRequest(prompt, 'Suggest only a plain-text replacement for the supplied selected text and a reason, using the bounded instruction and accepted context. Empty replacement proposes deletion. You cannot select another span, edit the draft, invoke tools, or accept work. A human must review this proposal.', signal, schemaFormat('document_suggestion', DocumentSuggestionResultSchema));
       return SuggestionRuntimeResultSchema.parse({ ...DocumentSuggestionResultSchema.parse(jsonOutput(result.body)), runtime, usage: result.usage });
+    } },
+    review: { async review(input, signal) {
+      const accepted = reviewSchema.parse(input); const prompt = reviewPrompt(accepted); await begin(signal);
+      const result = await textRequest(prompt, reviewInstructions, signal, schemaFormat('deliverable_review', reviewOutputSchema(accepted)));
+      return DeliverableReviewRuntimeResultSchema.parse({ ...readReviewResult(accepted, jsonOutput(result.body)), runtime, usage: result.usage });
     } },
     participation: { async respond(input, signal) {
       const context = ParticipationContextSchema.parse(input.context);

@@ -99,7 +99,10 @@ it('onboards a fresh verified owner through signed OIDC and persists a real work
     .toEqual([{ client_id: scope.clientId, engagement_id: scope.engagementId }]);
   expect(await listEntities(database, 'installation', scope.engagementId)).toEqual([await getEntity(database, 'installation', 'private-team')]);
   expect(await listEntities(database, 'engagement')).toHaveLength(1); expect(await listEntities(database, 'channel')).toHaveLength(5);
-  expect(await listEntities(database, 'actor')).toHaveLength(1); expect(await listEntities(database, 'work')).toEqual([]);
+  expect((await listEntities<Actor>(database, 'actor')).filter(actor => actor.kind === 'human')).toHaveLength(1); expect(await listEntities(database, 'work')).toEqual([]);
+  const team = (await listEntities<Membership>(database, 'membership', scope.engagementId)).filter(member => member.role === 'agent');
+  expect(team).toHaveLength(12); expect(team.filter(member => member.agencyTeam?.level === 'lead')).toHaveLength(3);
+  for (const kind of ['run', 'budget-reservation', 'delegation-mandate', 'subscription-consent', 'participation-policy']) expect(await listEntities(database, kind)).toEqual([]);
   expect((await database.query<{ count: number }>('SELECT count(*)::int AS count FROM identities'))[0]?.count).toBe(1);
   expect((await database.query<{ token_hash: string }>('SELECT token_hash FROM sessions'))[0]?.token_hash).not.toContain(owner.split('=')[1]);
   expect((await request('/api/auth/session', 'POST', { token: 'anything-at-least-sixteen-characters' })).status).toBe(401);
@@ -156,7 +159,7 @@ it('binds state to the initiating browser, expires it, and prevents callback rep
 it('does not auto-link a different subject with the owner email after bootstrap', async () => {
   await boot();
   const response = await login({ sub: 'different-subject-same-email' });
-  expect(response.headers.get('location')).toContain('INVITATION_REQUIRED'); expect(await listEntities(database, 'actor')).toHaveLength(1);
+  expect(response.headers.get('location')).toContain('INVITATION_REQUIRED'); expect((await listEntities<Actor>(database, 'actor')).filter(actor => actor.kind === 'human')).toHaveLength(1);
 });
 
 it('accepts one invited identity with selected channels and prevents unauthorized setup, invitation creation, and replay', async () => {
@@ -184,13 +187,13 @@ it.each(['revoked', 'expired', 'inviter-revoked', 'channel-removed'] as const)('
   if (kind === 'revoked') expect((await request(`/api/engagements/${scope.engagementId}/invitations/${invitation.id}`, 'DELETE', undefined, owner)).status).toBe(200);
   if (kind === 'expired') await database.query("UPDATE invitations SET expires_at = clock_timestamp() - interval '1 second'");
   if (kind === 'inviter-revoked') {
-    const permission = (await listEntities<Membership>(database, 'membership'))[0]!;
+    const permission = (await listEntities<Membership>(database, 'membership')).find(member => member.role === 'admin')!;
     await putEntity(database, 'membership', { ...permission, revokedAt: new Date().toISOString() });
   }
   if (kind === 'channel-removed') await putEntity(database, 'channel', { ...channels[0]!, memberIds: [] });
   const response = await login({ sub: 'teammate', email: 'teammate@example.com' }, invitation.token);
   expect(cookie(response, 'coform_session')).toBe(''); expect(response.headers.get('location')).toContain('authError=');
-  expect(await listEntities(database, 'actor')).toHaveLength(1);
+  expect((await listEntities<Actor>(database, 'actor')).filter(actor => actor.kind === 'human')).toHaveLength(1);
 });
 
 it('limits clients to selected client channels and refuses internal channel invitations', async () => {
@@ -198,7 +201,7 @@ it('limits clients to selected client channels and refuses internal channel invi
   expect((await request(`/api/engagements/${scope.engagementId}/invitations`, 'POST', { email: 'client@example.com', role: 'guest', channelIds: [channels[0]!.id] }, owner)).status).toBe(403);
   const room = { ...channels[0]!, id: 'client-review', visibility: 'client' as const };
   await putEntity(database, 'channel', room);
-  const permission = (await listEntities<Membership>(database, 'membership'))[0]!;
+  const permission = (await listEntities<Membership>(database, 'membership')).find(member => member.role === 'admin')!;
   await putEntity(database, 'membership', { ...permission, channelIds: [...permission.channelIds, room.id] });
   const invitation = await invite(owner, scope, [room.id], 'client@example.com', 'guest');
   const response = await login({ sub: 'client', email: 'client@example.com' }, invitation.token); const client = cookie(response, 'coform_session');
@@ -213,7 +216,7 @@ it('does not elevate existing members through invitations and revalidates admin 
   await login({ sub: 'teammate', email: 'teammate@example.com' }, invitation.token);
   const elevation = await invite(owner, scope, [channels[0]!.id], 'teammate@example.com', 'admin');
   expect((await login({ sub: 'teammate', email: 'teammate@example.com' }, elevation.token)).headers.get('location')).toContain('ALREADY_MEMBER');
-  expect((await listEntities<Membership>(database, 'membership')).map(member => member.role).sort()).toEqual(['admin', 'member']);
+  expect((await listEntities<Membership>(database, 'membership')).filter(member => member.role !== 'agent').map(member => member.role).sort()).toEqual(['admin', 'member']);
   const ownerPermission = (await listEntities<Membership>(database, 'membership')).find(member => member.role === 'admin')!;
   await putEntity(database, 'membership', { ...ownerPermission, role: 'member' });
   expect((await request(`/api/engagements/${scope.engagementId}/invitations`, 'POST', invitation.body, owner, invitation.key)).status).toBe(403);
@@ -223,7 +226,7 @@ it.each(['channel-removed', 'membership-channel-removed', 'channel-archived'] as
   const { owner, scope, channels } = await boot(); const room = channels[0]!;
   const invitation = await invite(owner, scope, [room.id]);
   const [original] = await database.query<{ id: string; token_hash: string; expires_at: Date | string; channel_ids: string[] }>('SELECT id,token_hash,expires_at,channel_ids FROM invitations WHERE id = $1', [invitation.id]);
-  const permission = (await listEntities<Membership>(database, 'membership'))[0]!;
+  const permission = (await listEntities<Membership>(database, 'membership')).find(member => member.role === 'admin')!;
   if (change === 'channel-removed') await putEntity(database, 'channel', { ...room, memberIds: [] });
   if (change === 'membership-channel-removed') await putEntity(database, 'membership', { ...permission, channelIds: [] });
   if (change === 'channel-archived') await putEntity(database, 'channel', { ...room, archivedAt: new Date().toISOString() });

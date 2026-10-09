@@ -3,10 +3,11 @@ import { assertRunnerSubscription } from './subscription.js';
 import { SubscriptionExecutionBindingSchema, subscriptionRuntimeName } from '@coform/contracts';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { preparationSchema, SuggestionRuntimeResultSchema, type PreparationResult, type PreparationRuntime, type DocumentSuggestionRuntime, type SuggestionRuntimeResult } from '@coform/runtime-api';
+import { preparationSchema, SuggestionRuntimeResultSchema, DeliverableReviewRuntimeResultSchema, readReviewResult, type DeliverableReviewRuntime, type DeliverableReviewRuntimeResult, type PreparationResult, type PreparationRuntime, type DocumentSuggestionRuntime, type SuggestionRuntimeResult } from '@coform/runtime-api';
 import { ActorRefSchema, ScopeSchema, DocumentProviderBindingSchema, DocumentTaskSchema, DocumentProfileSchema, PrerequisiteAcceptanceBindingRefSchema, samePrerequisiteBinding, disciplineMediaType, parseDisciplineDeliverable, type DocumentProviderConfiguration } from '@coform/contracts';
 import { assertRunnerDocumentProvider } from './document-provider.js';
 import type { RunJournal } from './journal.js';
+import { reviewExecutionInput, reviewInvocationBinding, reviewJournalResult, readReviewJournalResult, assertReviewCurrent, type ReviewExecutionInput } from './review-binding.js';
 import { suggestionExecutionInput, suggestionInvocationBinding, suggestionJournalResult, readSuggestionJournalResult, type SuggestionExecutionInput } from './suggestion-binding.js';
 
 const runSchema = z.object({
@@ -18,7 +19,7 @@ const runSchema = z.object({
   prerequisiteBinding: PrerequisiteAcceptanceBindingRefSchema.optional(),
 }).passthrough();
 export const preparationStateSchema = z.object({
-  run: runSchema, work: z.object({ id: z.string(), title: z.string(), objective: z.string(), documentProfile: DocumentProfileSchema.optional() }), bundle: z.unknown().optional(), target: z.unknown().optional(),
+  run: runSchema, work: z.object({ id: z.string(), title: z.string(), objective: z.string(), documentProfile: DocumentProfileSchema.optional() }), bundle: z.unknown().optional(), target: z.unknown().optional(), review: z.unknown().optional(),
 });
 export type PreparationState = z.infer<typeof preparationStateSchema>;
 export interface PreparationApi {
@@ -51,7 +52,7 @@ export function createPreparationApi(config: { url: string; token: string }): Pr
 
 /** Dispatch is issued once by the API. Local journals never grant a new invocation. */
 export function createPreparationExecutor(config: {
-  api: PreparationApi; journal: Pick<RunJournal, 'claim' | 'confirm'>; runtime?: PreparationRuntime; suggestionRuntime?: DocumentSuggestionRuntime;
+  api: PreparationApi; journal: Pick<RunJournal, 'claim' | 'confirm'>; runtime?: PreparationRuntime; suggestionRuntime?: DocumentSuggestionRuntime; reviewRuntime?: DeliverableReviewRuntime;
   workerId: string; signal?: AbortSignal;
   documentProvider?: DocumentProviderConfiguration;
   subscriptionWorker?: SubscriptionWorker;
@@ -69,6 +70,7 @@ export function createPreparationExecutor(config: {
     // Another process may still be running. Its fixed deadline and API reconciler own cleanup.
     if (current.run.workerId && current.run.workerId !== config.workerId) return { status: 'blocked' };
     const isSuggestion = current.run.documentTask?.kind === 'suggest-document';
+    const isReview = current.run.documentTask?.kind === 'review-deliverable';
     const assertProvider = (run: PreparationState['run']) => {
       if (run.subscription) {
         if (run.documentProvider) throw new Error('A subscription execution cannot use API-key provider authority.');
@@ -76,11 +78,19 @@ export function createPreparationExecutor(config: {
       } else assertRunnerDocumentProvider(config.documentProvider, run.documentProvider, run.scope, run.actor);
     };
     assertProvider(current.run);
-    if (current.run.subscription ? !config.subscriptionWorker : isSuggestion ? !config.suggestionRuntime : !config.runtime) {
+    if (current.run.subscription ? !config.subscriptionWorker : isSuggestion ? !config.suggestionRuntime : isReview ? !config.reviewRuntime : !config.runtime) {
       await checkpoint('blocked', isSuggestion ? 'Model execution is not configured. Ask the administrator to check the selected document provider configuration and runner credential, then make a new authorized suggestion request.' : 'Model execution is not configured. Ask the administrator to check the selected document provider configuration and runner credential, then create an explicit retry.', 'blocked');
       return { status: 'blocked' };
     }
-    const preparation = isSuggestion ? undefined : preparationSchema.safeParse({ title: current.work.title, objective: current.work.objective, contextBundle: current.bundle });
+    const preparation = isSuggestion || isReview ? undefined : preparationSchema.safeParse({ title: current.work.title, objective: current.work.objective, contextBundle: current.bundle });
+    let review: ReviewExecutionInput | undefined;
+    if (isReview) {
+      try { review = reviewExecutionInput(current); }
+      catch {
+        await checkpoint('blocked', 'The review assignment, candidate, conditions or execution context no longer agree. Make a fresh authorized review request.', 'review-context-failed');
+        return { status: 'blocked' };
+      }
+    }
     let suggestion: SuggestionExecutionInput | undefined;
     if (isSuggestion) {
       try { suggestion = suggestionExecutionInput(current); }
@@ -89,7 +99,7 @@ export function createPreparationExecutor(config: {
         return { status: 'blocked' };
       }
     }
-    if (!isSuggestion && (!preparation?.success || preparation.data.contextBundle.documentProfile !== current.work.documentProfile || preparation.data.contextBundle.runId !== input.id || preparation.data.contextBundle.workItemId !== current.work.id || preparation.data.contextBundle.id !== current.run.contextBundleId || preparation.data.contextBundle.digest !== current.run.contextBundleDigest || !samePrerequisiteBinding(preparation.data.contextBundle.prerequisiteBinding, current.run.prerequisiteBinding))) {
+    if (!isSuggestion && !isReview && (!preparation?.success || preparation.data.contextBundle.documentProfile !== current.work.documentProfile || preparation.data.contextBundle.runId !== input.id || preparation.data.contextBundle.workItemId !== current.work.id || preparation.data.contextBundle.id !== current.run.contextBundleId || preparation.data.contextBundle.digest !== current.run.contextBundleDigest || !samePrerequisiteBinding(preparation.data.contextBundle.prerequisiteBinding, current.run.prerequisiteBinding))) {
       await checkpoint('blocked', 'The recorded execution context is missing or inconsistent. Reconcile the accepted sources before explicitly retrying.', 'context-failed');
       return { status: 'blocked' };
     }
@@ -109,6 +119,7 @@ export function createPreparationExecutor(config: {
     assertProvider(dispatched);
     if (JSON.stringify(dispatched.subscription) !== JSON.stringify(current.run.subscription)) throw new Error('The dispatch changed its subscription consent.');
     if (JSON.stringify(dispatched.documentProvider) !== JSON.stringify(current.run.documentProvider)) throw new Error('The dispatch changed the admitted provider identity');
+    const reviewBinding = review ? reviewInvocationBinding(review, dispatched, config.workerId) : undefined;
     const suggestionBinding = suggestion ? suggestionInvocationBinding(suggestion, dispatched, config.workerId) : undefined;
     const remainingMs = Math.min(120_000, Date.parse(dispatched.executionDeadlineAt) - Date.now());
     if (remainingMs <= 0) throw new Error('The fixed execution deadline expired before invocation');
@@ -117,9 +128,15 @@ export function createPreparationExecutor(config: {
       await checkpoint('blocked', 'A previous model invocation has an uncertain outcome. Reconcile provider usage before explicitly retrying.', 'uncertain');
       return { status: 'blocked' };
     }
-    let result: { kind: 'prepare'; value: PreparationResult } | { kind: 'suggest'; value: SuggestionRuntimeResult };
+    let result: { kind: 'prepare'; value: PreparationResult } | { kind: 'suggest'; value: SuggestionRuntimeResult } | { kind: 'review'; value: DeliverableReviewRuntimeResult };
     if (typeof receipt === 'object') {
-      if (suggestionBinding) {
+      if (review && reviewBinding) {
+        try { result = { kind: 'review', value: readReviewJournalResult(review, reviewBinding, receipt.result) }; }
+        catch {
+          await checkpoint('blocked', 'The retained review does not match its exact assignment, candidate, conditions or execution. Reconcile the retained result before retrying.', 'review-journal-failed');
+          return { status: 'blocked' };
+        }
+      } else if (suggestionBinding) {
         try { result = { kind: 'suggest', value: readSuggestionJournalResult(suggestionBinding, receipt.result) }; }
         catch {
           await checkpoint('blocked', 'The saved suggestion does not match this execution, selection, or context. Reconcile the retained result before explicitly retrying.', 'suggestion-journal-failed');
@@ -138,21 +155,30 @@ export function createPreparationExecutor(config: {
       const deadline = setTimeout(() => authority.abort(new Error('Execution runtime allowance expired')), invocationMs);
       let heartbeat = Promise.resolve();
       const timer = setInterval(() => {
-        heartbeat = heartbeat.then(() => checkpoint('running', isSuggestion ? 'Preparing a suggestion for the captured selection within its reserved allowance.' : 'Preparing the assigned document within its reserved allowance.', `heartbeat:${randomUUID()}`)).catch(() => { authority.abort(new Error('Execution authority renewal failed')); });
+        heartbeat = heartbeat.then(() => checkpoint('running', isReview ? 'Reviewing the exact candidate and selected conditions within the reserved allowance.' : isSuggestion ? 'Preparing a suggestion for the captured selection within its reserved allowance.' : 'Preparing the assigned document within its reserved allowance.', `heartbeat:${randomUUID()}`)).catch(() => { authority.abort(new Error('Execution authority renewal failed')); });
       }, 20_000);
       try {
         executionSignal.throwIfAborted();
         if (Date.now() >= Date.parse(dispatched.executionDeadlineAt)) throw new Error('The execution deadline expired before invocation');
         const subscriptionRuntimes = dispatched.subscription ? config.subscriptionWorker!.runtimes({ binding: dispatched.subscription, deadlineAt: dispatched.executionDeadlineAt, authorize: async () => {
           executionSignal.throwIfAborted();
-          const latest = (await config.api.current(input.id)).run;
+          const latestState = await config.api.current(input.id);
+          if (review && reviewBinding) assertReviewCurrent(latestState, review, reviewBinding, config.workerId);
+          const latest = latestState.run;
           if (latest.id !== dispatched.id || latest.status !== 'running' || latest.workerId !== config.workerId || latest.fencingGeneration !== dispatched.fencingGeneration || latest.executionDeadlineAt !== dispatched.executionDeadlineAt || JSON.stringify(latest.subscription) !== JSON.stringify(dispatched.subscription)) throw new Error('The subscription execution authority changed.');
           assertProvider(latest);
           executionSignal.throwIfAborted();
         } }) : undefined;
+        const reviewRuntime = dispatched.subscription ? subscriptionRuntimes?.review : config.reviewRuntime;
         const suggestionRuntime = subscriptionRuntimes?.suggestion ?? config.suggestionRuntime;
         const runtime = subscriptionRuntimes?.preparation ?? config.runtime;
-        if (suggestion && suggestionBinding && suggestionRuntime) {
+        if (review && reviewBinding && reviewRuntime) {
+          const value = DeliverableReviewRuntimeResultSchema.parse(await reviewRuntime.review(review.input, executionSignal));
+          const { runtime: _runtime, usage: _usage, ...findings } = value;
+          readReviewResult(review.input, findings);
+          result = { kind: 'review', value };
+          await config.journal.confirm(runKey, reviewJournalResult(reviewBinding, value));
+        } else if (suggestion && suggestionBinding && suggestionRuntime) {
           const value = SuggestionRuntimeResultSchema.parse(await suggestionRuntime.suggest(suggestion.input, executionSignal));
           result = { kind: 'suggest', value };
           await config.journal.confirm(runKey, suggestionJournalResult(suggestionBinding, value));
@@ -185,7 +211,15 @@ export function createPreparationExecutor(config: {
         return { status: 'blocked' };
       }
     }
-    if (result.kind === 'suggest') {
+    if (result.kind === 'review') {
+      if (!review || !reviewBinding) throw new Error('The review result has no captured execution binding.');
+      assertReviewCurrent(await config.api.current(input.id), review, reviewBinding, config.workerId);
+      config.signal?.throwIfAborted();
+      const { runtime, usage, ...findings } = result.value;
+      const reviewed = readReviewResult(review.input, findings);
+      await config.api.checkpoint(input.id, { ...base, status: 'verifying', summary: 'Agent review completed against the exact candidate and selected conditions. The application must validate its findings and review policy.',
+        review: { assignmentDigest: reviewBinding.assignmentDigest, contextBundleDigest: reviewBinding.contextBundleDigest, result: reviewed }, runtime, usage }, `result:${runKey}`);
+    } else if (result.kind === 'suggest') {
       if (!suggestionBinding || !suggestion) throw new Error('The suggestion result has no captured execution binding.');
       if (result.value.replacement === suggestion.target.anchor.expectedText) {
         await config.api.checkpoint(input.id, { ...base, status: 'blocked', executionStopped: true,

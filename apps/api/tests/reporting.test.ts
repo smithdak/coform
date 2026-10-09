@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
-import { EngagementReportSchema, type ArtifactVersion, type BudgetReservation, type DocumentRun, type EffortRevision, type EffortView, type Evidence, type Membership, type ParticipationJob, type WorkItem } from '@coform/contracts';
+import { EngagementReportSchema, type ArtifactVersion, type BudgetReservation, type ContextBundle, type DeliverableReviewAssignment, type DeliverableReviewRuntimeInput, type DocumentRun, type EffortRevision, type EffortView, type Evidence, type Membership, type ParticipationJob, type WorkItem } from '@coform/contracts';
 import { createDatabase, getEntity, listEntities, putEntity, type Database } from '@coform/persistence';
 import { createApp } from '../src/app.js';
 import { selectAcceptedRequirement } from './fixtures/requirements.js';
@@ -19,8 +19,8 @@ beforeEach(async () => {
   for (const who of ['owner', 'member']) { const result = await request('/api/auth/session', 'POST', { token: `report-${who}-token` }, ''); expect(result.status).toBe(200); const cookie = result.headers.get('set-cookie')!.split(';')[0]!; if (who === 'owner') owner = cookie; else member = cookie; }
 });
 afterAll(async () => { if (!database) return; if (process.env['TEST_DATABASE_URL']) await database.query(`DROP SCHEMA "${schema}" CASCADE`); await database.close(); });
-async function work(title = 'Reportable work') {
-  const created = await json<{ workItem: WorkItem }>(await request('/api/engagements/eng-northstar/work-items', 'POST', { title, assigneeId: 'agent-analyst' }), 201);
+async function work(title = 'Reportable work', assigneeId = 'agent-analyst') {
+  const created = await json<{ workItem: WorkItem }>(await request('/api/engagements/eng-northstar/work-items', 'POST', { title, assigneeId }), 201);
   return selectAcceptedRequirement(commands, created.workItem);
 }
 async function publish(work: WorkItem) { return json<{ artifact: ArtifactVersion; workItem: WorkItem }>(await request('/api/engagements/eng-northstar/artifacts', 'POST', { workItemId: work.id, expectedRevision: work.revision, body: 'An actual human deliverable for independent review.' }), 201); }
@@ -45,6 +45,39 @@ test('counts exact independent human acceptance and retained rejection history w
   await json(await request(`/api/work-items/${final.workItem.id}/decisions`, 'POST', { expectedRevision: final.workItem.revision, artifactVersionId: final.artifact.id, evidenceIds: [evidence.id], outcome: 'accepted', reason: 'Accept this exact independently reviewed outcome.' }), 201);
   const result = await report(); expect(result.outcomes.total).toBe(1); expect(result.outcomes.rows[0]).toMatchObject({ artifactVersionId: final.artifact.id, artifactDigest: final.artifact.digest, evidenceIds: [evidence.id], requirementVersions: [selected.version.id] }); expect(result.rework.total).toBe(1); expect(result.currentReworkTasks).toBe(0);
   await putEntity(database, 'evidence', { ...evidence, result: 'failed' }); expect((await report()).outcomes.total).toBe(0);
+});
+
+test.each(['passed', 'failed'] as const)('reports the actual agent %s decision under its pinned policy and current source authority', async result => {
+  const selected = await work('Agent-reviewed report outcome', 'human-alex'); const candidate = await publish(selected.workItem);
+  const assigned = await json<{ assignment: DeliverableReviewAssignment; work: WorkItem }>(await request(`/api/work-items/${candidate.workItem.id}/reviews`, 'POST', { expectedRevision: candidate.workItem.revision, artifactVersionId: candidate.artifact.id, reviewerId: 'agent-analyst', decision: 'review-and-decide' }), 201);
+  const ready = await json<{ workItem: WorkItem }>(await request(`/api/work-items/${assigned.work.id}`, 'PATCH', { expectedRevision: assigned.work.revision, status: 'ready' }));
+  const started = await json<{ run: DocumentRun }>(await request('/api/internal/runs', 'POST', { workItemId: ready.workItem.id, expectedRevision: ready.workItem.revision }), 201);
+  const { run } = await json<{ run: DocumentRun }>(await request(`/api/internal/runs/${started.run.id}/dispatch`, 'POST', { fencingGeneration: started.run.fencingGeneration, workerId: 'report-review-worker' }));
+  const current = await json<{ bundle: ContextBundle; review: DeliverableReviewRuntimeInput }>(await request(`/api/internal/runs/${run.id}`));
+  await json(await request(`/api/internal/runs/${run.id}/checkpoint`, 'POST', { fencingGeneration: run.fencingGeneration, workerId: 'report-review-worker', status: 'verifying', summary: 'Synthetic structured review result; no live provider.', runtime: 'synthetic-review-protocol', usage: { inputTokens: 21, outputTokens: 13, costMinor: null }, review: { assignmentDigest: assigned.assignment.digest, contextBundleDigest: current.bundle.digest, result: { checks: current.review.conditions.map(condition => ({ requirementVersion: condition.id, result, summary: 'Injected review finding over exact source bytes.' })), summary: 'Synthetic agent decision for report integration.' } } }));
+  const value = await report(member); const row = result === 'passed' ? value.outcomes.rows[0] : value.rework.rows[0];
+  expect(value.outcomes.total).toBe(result === 'passed' ? 1 : 0); expect(value.rework.total).toBe(result === 'failed' ? 1 : 0);
+  expect(row).toMatchObject({ artifactVersionId: candidate.artifact.id, decisionActor: { id: 'agent-analyst', kind: 'agent' }, reviewPolicy: candidate.workItem.reviewPolicy });
+  if (result === 'failed') {
+    const [event] = await database.query<{ sequence: number; body: { payload: { decision: { reason: string } } } }>("SELECT sequence,body FROM outbox WHERE event_type='work.decision' AND body->'payload'->'decision'->>'id'=$1", [row!.decisionId]);
+    expect(event).toBeDefined();
+    const changed = structuredClone(event!.body); changed.payload.decision.reason = 'An outbox-only narrative must not become authorized decision provenance.';
+    await database.query('UPDATE outbox SET body=$1::jsonb WHERE sequence=$2', [JSON.stringify(changed), event!.sequence]);
+    const mismatched = await request('/api/engagements/eng-northstar/report'); expect(mismatched.status).toBe(503); expect(await mismatched.json()).toMatchObject({ error: { code: 'REPORT_DECISION_INVALID' } });
+    await database.query('UPDATE outbox SET body=$1::jsonb WHERE sequence=$2', [JSON.stringify(event!.body), event!.sequence]);
+  }
+  await putEntity(database, 'artifact', { ...candidate.artifact, audience: candidate.artifact.audience.filter(id => id !== 'human-jordan') });
+  const hidden = await report(member); expect(hidden.outcomes.total).toBe(0); expect(hidden.rework.total).toBe(0); expect(JSON.stringify(hidden)).not.toContain(row!.decisionId);
+  const receipt = (await getEntity<{ id: string; result: { summary: string } }>(database, 'deliverable-review-execution', run.id))!;
+  await putEntity(database, 'deliverable-review-execution', { ...receipt, result: { ...receipt.result, summary: 'Changed retained provider result' } });
+  const refused = await request('/api/engagements/eng-northstar/report'); expect(refused.status).toBe(503); expect(await refused.json()).not.toHaveProperty('outcomes');
+});
+
+test('reports explicit human acceptance under no-additional-review without inventing evidence', async () => {
+  await json(await request('/api/engagements/eng-northstar/review-policy', 'POST', { expectedPolicyDigest: null, mode: 'none' }));
+  const selected = await work(); const candidate = await publish(selected.workItem);
+  await json(await request(`/api/work-items/${candidate.workItem.id}/decisions`, 'POST', { expectedRevision: candidate.workItem.revision, artifactVersionId: candidate.artifact.id, evidenceIds: [], outcome: 'accepted', reason: 'Explicit synthetic human decision under the selected policy.' }), 201);
+  expect((await report()).outcomes).toMatchObject({ total: 1, rows: [{ decisionActor: { id: 'human-alex', kind: 'human' }, reviewPolicy: { mode: 'none' }, evidenceIds: [] }] });
 });
 
 test('reports partial token and charge coverage from dispatched provider receipts and excludes private native attempts', async () => {

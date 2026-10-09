@@ -6,11 +6,14 @@ import {
   SharedParticipationPolicySchema, WorkItemSchema,
   SubscriptionAdmissionSchema, SubscriptionConnectionRegistrationSchema, SubscriptionConsentSchema, SubscriptionConsentVersionSchema, SubscriptionExecutionBindingSchema, subscriptionConsentPayload, type SubscriptionConsent,
   SourceRevocationSchema, SourceBindingRevocationSchema, DelegationRevocationSchema,
+  PluginInstallationSchema, PluginVersionSchema,
   DelegationProposalSchema, DelegationDecisionSchema, DelegationMandateSchema, DelegationAllocationSchema, DelegationExecutionSchema,
 } from '../../packages/contracts/src/index.js';
 import { DeliveryJobSchema } from '../../packages/delivery/src/index.js';
 import { getEntity, putEntity, type Database, type SqlConnection } from '../../packages/persistence/src/index.js';
 import { createExecutionBudgets } from '../../apps/api/src/budgets.js';
+import { validatePluginHistory } from './plugin-state.js';
+import { currentReviewState, recoveredReviewRevocations, validateReviewHistory } from './review-state.js';
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const entitySchema = z.strictObject({ kind: z.string().min(1), id: z.string().min(1), body: z.record(z.string(), z.unknown()) }).refine(value => value.body['id'] === value.id, 'Entity index and immutable identity differ');
@@ -33,7 +36,7 @@ const subscriptionHistory = { 'subscription-admission': SubscriptionAdmissionSch
 const subscriptionSecurityKinds = new Set(['subscription-connection', 'subscription-consent']);
 const accountingKinds = new Set([...Object.keys(subscriptionHistory), ...Object.keys(delegationHistory), 'execution-budget', 'budget-reservation', 'budget-ledger-entry', 'budget-provider-receipt', 'budget-legacy-hold']);
 const immutableAccounting = new Set([...Object.keys(subscriptionHistory), ...Object.keys(delegationHistory), 'budget-ledger-entry', 'budget-provider-receipt', 'budget-legacy-hold']);
-const securityKinds = new Set(['membership', 'channel', 'participation-policy']);
+const securityKinds = new Set(['membership', 'channel', 'participation-policy', 'plugin-installation', 'plugin-version']);
 const revocationKinds = new Set(['source-revocation', 'source-binding-revocation', 'delegation-revocation']);
 const grantKinds = new Set(['grant', 'delivery-grant', 'engineering-grant', 'engineering-publication-grant', 'engineering-observation-grant']);
 
@@ -141,12 +144,17 @@ export function validateSubscriptionHistory(entities: readonly Entity[]) {
 /** Prepare exact current-authority and lost-work evidence before any restored mutation. */
 export function planDatabaseActivation(input: { source: ActivationSnapshot; restored: ActivationSnapshot; operationId: string; createdAt: string; archiveDigest: string }): DatabaseActivationPlan {
   const source = ActivationSnapshotSchema.parse(input.source), restored = ActivationSnapshotSchema.parse(input.restored);
+  validatePluginHistory(source.entities, restored.entities);
+  validateReviewHistory(source.entities, restored.entities);
   if (source.database.systemIdentifier === restored.database.systemIdentifier && source.database.oid === restored.database.oid) throw new Error('Restored activation must use a distinct database');
   const old = new Map(restored.entities.map(value => [key(value), value]));
   const current = new Map(source.entities.map(value => [key(value), value]));
   const scopes = new Set(restored.entities.filter(value => value.kind === 'engagement').map(value => scopeKey(value.body['scope'])));
   const inScope = (value: Entity) => value.body['scope'] && scopes.has(scopeKey(value.body['scope']));
   const security = source.entities.filter(value => subscriptionSecurityKinds.has(value.kind) || (securityKinds.has(value.kind) || revocationKinds.has(value.kind)) && inScope(value));
+  // Immutable findings and withdrawals are global current history, like
+  // accounting. They grant neither source access nor permission to run a task.
+  security.push(...currentReviewState(source.entities));
   // Subscription history crosses engagement backup boundaries: deleting a
   // post-backup admission would reset the owner's account attempt allowance.
   validateSubscriptionHistory(source.entities);
@@ -168,6 +176,8 @@ export function planDatabaseActivation(input: { source: ActivationSnapshot; rest
     if (value.kind === 'delegation-revocation') DelegationRevocationSchema.parse(value.body);
     if (value.kind === 'source-revocation') SourceRevocationSchema.parse(value.body);
     if (value.kind === 'source-binding-revocation') SourceBindingRevocationSchema.parse(value.body);
+    if (value.kind === 'plugin-installation') PluginInstallationSchema.parse(value.body);
+    if (value.kind === 'plugin-version') PluginVersionSchema.parse(value.body);
   }
   for (const value of security) {
     const previous = old.get(key(value));
@@ -309,6 +319,11 @@ export async function applyDatabaseActivation(input: { database: Database; sourc
     }
     let fenced = 0;
     for (const value of snapshot.entities) { const changed = fenceEntity(value, plan.createdAt); if (changed) { await put(changed); fenced++; } }
+    for (const value of recoveredReviewRevocations(plan.currentSecurity, { operationId: plan.operationId, planDigest, createdAt: plan.createdAt })) {
+      bounded(input.limits);
+      await putEntity(sql, value.kind, value.body as { id: string }, true);
+      fenced++;
+    }
     // A retained disabled pointer deliberately prevents legacy paid-provider
     // fallback. Recovery does not infer new account consent from restored bytes.
     for (const value of plan.currentSecurity.filter(value => value.kind === 'subscription-consent')) {

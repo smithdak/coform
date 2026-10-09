@@ -3,6 +3,7 @@ import { DelegationBindingSchema } from './delegation-refs.js';
 import { PrerequisiteAcceptanceBindingRefSchema } from './planning-refs.js';
 import { ActorRefSchema, DigestSchema, IdSchema, RevisionSchema, ScopeSchema, TimestampSchema } from './core.js';
 import { DocumentProfileSchema } from './disciplines.js';
+import { AgencyContextSchema } from './agency-team.js';
 
 export const ContextSourceSchema = z.strictObject({
   kind: z.enum(['artifact', 'message']),
@@ -26,6 +27,7 @@ export const ContextManifestSchema = z.strictObject({
   workItemId: IdSchema,
   workRevision: RevisionSchema,
   actor: ActorRefSchema,
+  agencyContext: AgencyContextSchema.optional(),
   issuedBy: ActorRefSchema,
   objective: z.string().min(1).max(20_000),
   documentProfile: DocumentProfileSchema.optional(),
@@ -35,7 +37,7 @@ export const ContextManifestSchema = z.strictObject({
   createdAt: TimestampSchema,
 });
 export const ContextBundleSchema = ContextManifestSchema.extend({ digest: DigestSchema }).refine(
-  (bundle) => bundle.objective.length + bundle.sources.reduce((sum, source) => sum + source.body.length, 0) <= bundle.retrieval.maxCharacters,
+  (bundle) => bundle.objective.length + (bundle.agencyContext ? JSON.stringify(bundle.agencyContext).length : 0) + bundle.sources.reduce((sum, source) => sum + source.body.length, 0) <= bundle.retrieval.maxCharacters,
   'The context bundle exceeds its recorded character budget',
 );
 export type ContextBundle = z.infer<typeof ContextBundleSchema>;

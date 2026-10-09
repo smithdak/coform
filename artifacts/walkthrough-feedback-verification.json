@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "kind": "walkthrough-feedback-verification",
+  "recordedAt": "2026-10-09T15:32:10.558348+00:00",
+  "baseCommit": "8880ed4ebcc3d92cac51d45f23e24aeb92462608",
+  "sourceBoundary": "Frozen feature source; browser-only roster/pointer assertions corrected after combined run. CI for the committed slice remains pending.",
+  "checks": [
+    {
+      "command": "pnpm typecheck",
+      "result": "20 packages passed; separate script configurations also checked"
+    },
+    {
+      "command": "pnpm build",
+      "result": "20 packages passed; existing large-chunk advisory retained"
+    },
+    {
+      "command": "pnpm exec turbo run test --filter=!@coform/api --concurrency=1",
+      "result": "30 tasks succeeded across remaining 19 packages"
+    },
+    {
+      "command": "pnpm exec vitest run tests/reporting.test.ts --maxWorkers=1",
+      "cwd": "apps/api",
+      "result": "14 passed"
+    },
+    {
+      "command": "pnpm exec vitest run tests/reviews.test.ts tests/requirements.test.ts --maxWorkers=1",
+      "cwd": "apps/api",
+      "database": "disposable PostgreSQL",
+      "result": "31 passed"
+    },
+    {
+      "command": "pnpm test:recovery",
+      "result": "117 passed; 21 explicit opt-in skips"
+    },
+    {
+      "command": "pnpm test:release",
+      "result": "22 passed; 11 explicit opt-in skips"
+    }
+  ],
+  "browser": {
+    "command": "COFORM_ONBOARDING_FIXTURE_PORT=<isolated port> COFORM_CHROMIUM_PATH=<Chromium> pnpm exec playwright test --config playwright.onboarding.config.ts",
+    "result": "33 passed in combined suite; 4 roster-assumption failures corrected and passed in focused desktop/mobile reruns. No product-source changes between these runs.",
+    "reports": [
+      {
+        "path": "/tmp/coform-walkthrough-browser-initial.json",
+        "sha256": "4b9c2e9325a0e10659cb5e8043d41bb38bae24477c8a262225a1dc79e2767115",
+        "stats": {
+          "startTime": "2026-10-09T15:27:15.828Z",
+          "duration": 163381.86299999998,
+          "expected": 33,
+          "skipped": 0,
+          "unexpected": 4,
+          "flaky": 0
+        }
+      },
+      {
+        "path": "/tmp/coform-channel-access-final.json",
+        "sha256": "d357fee7bfe29456ea1efec73f4b5555f2c58e45c4c6d68a61524b834c90460e",
+        "stats": {
+          "startTime": "2026-10-09T15:30:46.192Z",
+          "duration": 16967.502,
+          "expected": 2,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      },
+      {
+        "path": "/tmp/coform-subscription-settings-browser-report.json",
+        "sha256": "0e0cb9810be9fe325303ba07b6d42ae39d46665c0ba75c5cbe95e87f16cca992",
+        "stats": {
+          "startTime": "2026-10-09T15:31:01.473Z",
+          "duration": 11563.533,
+          "expected": 2,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      }
+    ],
+    "corrections": [
+      "Compare exact retained channel members plus explicitly added members instead of empty-client counts.",
+      "Select the created specialist by its returned agent ID, not list position.",
+      "Establish pointer actionability above the sticky footer before splitting a click across live refresh.",
+      "Compare downloaded subscription roster to the exact initial agency plus new specialist; consent remains scoped to the explicit selected specialist."
+    ]
+  },
+  "priorFailures": [
+    "Full API run overlapped reporting implementation and had 3 new reporting failures; frozen reporting suite subsequently passed14/14. Earlier historical actor-departure regressions fixed and exact engineering cases passed. Final complete API coverage is required from CI.",
+    "One unchanged dependency case timed out at its existing5s deadline during concurrent work; isolated unchanged rerun passed."
+  ],
+  "walkthrough": {
+    "url": "http://127.0.0.1:3130",
+    "provider": "synthetic; no paid provider calls",
+    "demonstrated": [
+      "private My work session setup",
+      "activity trace and exact approval",
+      "approved temporary file change",
+      "interruption with confirmed stop receipts",
+      "refresh retained transcript",
+      "new client with twelve agency agents",
+      "default independent agent-or-human policy",
+      "plugin installation and strategy proposal assigned to lead"
+    ]
+  },
+  "limitations": [
+    "Walkthrough and provider-protocol tests use synthetic model output; no live provider quality or account-billing claim",
+    "Plugin tool adapter initially supports approved GitHub Markdown references; arbitrary executable plugins and general MCP adapters remain extensions",
+    "Department leads propose reviewed bounded specialist work; provisioning itself starts no execution",
+    "Integration, release, deployment and requirement-definition acceptance remain explicit human decisions"
+  ]
+}

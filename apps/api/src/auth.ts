@@ -4,7 +4,8 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import * as oidc from 'openid-client';
 import { z } from 'zod';
 import type { Actor, Channel, Membership, Scope } from '@coform/contracts';
-import { assertHumanAdministrator, assertMembership, sameScope } from '@coform/domain';
+import { assertHumanAdministrator, assertMembership, defaultAgencyTeam, sameScope } from '@coform/domain';
+import { provisionAgencyTeam } from './agency-team.js';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type Row, type SqlConnection } from '@coform/persistence';
 
 export const OidcConfigurationSchema = z.strictObject({
@@ -193,6 +194,8 @@ export function registerAuthentication(app: Hono<Environment>, deps: {
       const channels: Channel[] = ['general', 'discovery', 'design', 'engineering', 'releases'].map(name => ({ id: `channel-${randomUUID()}`, scope, name, description: '', visibility: 'internal', memberIds: [actor.id], revision: 1, createdAt }));
       for (const channel of channels) await putEntity(sql, 'channel', channel, true);
       await putEntity(sql, 'membership', { id: `membership-${randomUUID()}`, actorId: actor.id, scope, role: 'admin', channelIds: channels.map(channel => channel.id), revision: 1 } satisfies Membership, true);
+      // The scope and its rooms were created above in this transaction; no retained history exists.
+      await provisionAgencyTeam(sql, { scope, owner: actor, definition: defaultAgencyTeam, channels, channelMembersChanged: async () => {} });
       await putEntity(sql, 'installation', { ...installation, configuredAt: createdAt, scope });
       await appendEvent(sql, { type: 'engagement.created', scope, aggregateId: scope.engagementId, payload: { actorId: actor.id } });
       return { scope };

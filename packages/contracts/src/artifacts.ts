@@ -3,6 +3,7 @@ import { DelegationBindingSchema } from './delegation-refs.js';
 import { PrerequisiteAcceptanceBindingRefSchema } from './planning-refs.js';
 import { ActorRefSchema, DigestSchema, IdSchema, RevisionSchema, ScopeSchema, TimestampSchema } from './core.js';
 import { DisciplineReviewSchema } from './disciplines.js';
+import { ReviewPolicySchema, ReviewAssignmentRefSchema, ReviewExecutionRefSchema } from './review-refs.js';
 
 export const MAX_APPLIED_DOCUMENT_PROPOSALS = 64;
 const appliedProposalIds = z.array(IdSchema).max(MAX_APPLIED_DOCUMENT_PROPOSALS)
@@ -78,6 +79,9 @@ export const ArtifactVersionSchema = z.strictObject({
 export type ArtifactVersion = z.infer<typeof ArtifactVersionSchema>;
 
 export const EvidenceSchema = z.strictObject({
+  reviewPolicy: ReviewPolicySchema.optional(),
+  reviewAssignment: ReviewAssignmentRefSchema.optional(),
+  reviewExecution: ReviewExecutionRefSchema.optional(),
   id: IdSchema,
   scope: ScopeSchema,
   workItemId: IdSchema,
@@ -98,11 +102,15 @@ export const EvidenceSchema = z.strictObject({
 export type Evidence = z.infer<typeof EvidenceSchema>;
 
 export const DecisionSchema = z.strictObject({
+  reviewPolicy: ReviewPolicySchema.optional(),
+  reviewAssignment: ReviewAssignmentRefSchema.optional(),
+  reviewExecution: ReviewExecutionRefSchema.optional(),
   id: IdSchema,
   scope: ScopeSchema,
   workItemId: IdSchema,
   workRevision: RevisionSchema,
   artifactDigest: DigestSchema,
+  artifactVersionId: IdSchema.optional(),
   requirementVersions: z.array(z.string().min(1)),
   planRevision: RevisionSchema,
   policyVersion: z.string().min(1),

@@ -8,7 +8,7 @@ import { z } from 'zod';
 import {
   HarnessWorkUpdateSchema, ArtifactVersionSchema, ContextBundleSchema, DecisionSchema, EvidenceSchema, MessageRevisionSchema, EngineeringSpecSchema,
   SharedDocumentSchema, WorkItemSchema, WorkStatusSchema, RequirementVersionSchema, RequirementAcceptanceSchema, BusinessBindingSchema, ScopeSchema,
-  DocumentSuggestionCheckpointSchema, DocumentSuggestionTargetSchema,
+  DocumentSuggestionCheckpointSchema, DocumentSuggestionTargetSchema, DeliverableReviewCheckpointSchema, canonicalReviewPayload,
   PrerequisiteAcceptanceBindingRefSchema, DigestSchema, EffortEntrySchema, EffortRevisionSchema,
   requirementMediaType, requirementPayload, businessBindingPayload, validateDesignArtifact, sameDelegationBinding,
   type HarnessWorkUpdate, type Actor, type ActorRef, type ArtifactVersion, type Channel, type Decision, type Evidence,
@@ -35,6 +35,10 @@ import { createDispatcherStore, DispatcherError, registerDispatcherRoutes } from
 import { WorkspaceManagementError, registerWorkspaceManagementRoutes } from './workspace-management.js';
 import { DisciplineCitationError, registerDisciplineCitations } from './discipline-citations.js';
 import { registerAgentConfiguration } from './agent-configuration.js';
+import { registerPlugins } from './plugins.js';
+import { registerClientConfiguration } from './client-configuration.js';
+import { agencyContextForActor, assertAgencyContextCurrent, assertAgencyContextReadable } from './agency-context.js';
+import { ReviewApiError, registerReviewRoutes } from './reviews.js';
 import { HarnessApiError, registerHarnessApi, type HarnessApiOptions } from './harness-api.js';
 import { DocumentAnchorError } from '@coform/document-sync/anchors';
 import { CanonicalDocumentError } from '@coform/document-sync/canonical';
@@ -327,6 +331,7 @@ export async function createApp(options: AppOptions) {
     if (kind === 'document-proposal') await proposals.authorizeProposal(sql, result as unknown as LiveDocumentProposal, actor, write, trail, verified);
     if (kind === 'document-proposal-decision' || kind === 'document-proposal-application') await proposals.authorizeRecord(sql, kind, result, actor, trail, verified);
     if (kind === 'work') await suggestions.taskSources(sql, result as unknown as WorkItem, actor, trail, verified);
+    if (kind === 'work') await reviews.taskSources(sql, result as unknown as WorkItem, actor, trail, verified);
     if (kind === 'document-suggestion-target') await suggestions.authorizeTarget(sql, result as unknown as DocumentSuggestionTarget, actor, write, trail, verified);
     if (['evidence', 'decision', 'run', 'handoff', 'amendment'].includes(kind)) {
       const related = result as unknown as { workItemId: string };
@@ -352,6 +357,7 @@ export async function createApp(options: AppOptions) {
     }
     if (kind === 'evidence') {
       const evidence = result as unknown as Evidence;
+      await reviews.authorizeEvidence(sql, evidence, actor, trail, verified);
       const artifact = await entity<ArtifactVersion>(sql, 'artifact', evidence.artifactVersionId, actor, false, false, trail, verified);
       assertScope(evidence.scope, artifact.scope);
       if (artifact.digest !== evidence.artifactDigest) throw new HttpError(403, 'ACCESS_DENIED', 'The evidence artifact binding changed.');
@@ -364,6 +370,12 @@ export async function createApp(options: AppOptions) {
     }
     if (kind === 'decision') {
       const decision = result as unknown as Decision;
+      await reviews.authorizeDecision(sql, decision, actor, trail, verified);
+      if (decision.artifactVersionId) {
+        const candidate = await entity<ArtifactVersion>(sql, 'artifact', decision.artifactVersionId, actor, false, false, trail, verified);
+        assertScope(decision.scope, candidate.scope);
+        if (candidate.digest !== decision.artifactDigest) throw new HttpError(403, 'ACCESS_DENIED', 'The decision candidate differs from its immutable version.');
+      } else if (decision.reviewPolicy && decision.evidenceIds.length === 0) throw new HttpError(503, 'REVIEW_INTEGRITY', 'The decision lost its original candidate authority.');
       for (const id of decision.requirementVersions) {
         // Legacy unstructured names stay readable. Actual retained condition
         // versions must always authorize their original immutable source.
@@ -413,6 +425,7 @@ export async function createApp(options: AppOptions) {
     const bundle = ContextBundleSchema.parse(await getEntity(sql, 'context-bundle', id));
     assertScope(scope, bundle.scope);
     if (!contextDigestMatches(bundle)) throw new HttpError(503, 'CONTEXT_INTEGRITY_FAILURE', 'The retained artifact context failed its digest check.');
+    await assertAgencyContextReadable(sql, bundle.agencyContext, bundle.actor, bundle.scope, actor);
     if (bundle.delegationBinding) await delegation.authorizeBinding(sql, bundle.scope, bundle.delegationBinding, bundle.workItemId, actor, trail, verified);
     if (bundle.prerequisiteBinding) {
       const binding = await prerequisites.rawBinding(sql, scope, bundle.prerequisiteBinding);
@@ -597,6 +610,7 @@ export async function createApp(options: AppOptions) {
     if (error instanceof AuthenticationError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof HarnessApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof WorkspaceManagementError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
+    if (error instanceof ReviewApiError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof DisciplineCitationError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof DispatcherError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
     if (error instanceof CanonicalDocumentError) return context.json({ error: { code: error.code, message: error.message } }, error.status);
@@ -805,7 +819,8 @@ export async function createApp(options: AppOptions) {
         await channel(sql, message.channelId, assignee);
         origin = { channelId: message.channelId, threadId: message.threadId, messageId: message.id, messageRevision: message.revision };
       }
-      const workItem = WorkItemSchema.parse({ id: randomUUID(), scope: engagement.scope, revision: 1, title: input.title, objective: input.objective ?? input.title, status: 'proposed', executionKind: input.executionKind ?? 'document', ...(input.documentProfile ? { documentProfile: input.documentProfile } : {}), customerAcceptance: 'pending', accountableOwner: ref(actor), assignee: ref(assignee), contributors: [], dependencyIds: [], acceptanceRequirementVersions: [], planRevision: 1, policyVersion: 'private-v1', inputArtifactIds: input.inputArtifactIds ?? [], ...(origin ? { origin } : {}), createdAt: now(), updatedAt: now() });
+      const reviewPolicy = actor.kind === 'human' ? await reviews.ensurePolicy(sql, engagement.scope, actor) : await reviews.policy(sql, engagement.scope);
+      const workItem = WorkItemSchema.parse({ id: randomUUID(), scope: engagement.scope, revision: 1, title: input.title, objective: input.objective ?? input.title, status: 'proposed', executionKind: input.executionKind ?? 'document', ...(input.documentProfile ? { documentProfile: input.documentProfile } : {}), ...(reviewPolicy ? { reviewPolicy } : {}), customerAcceptance: 'pending', accountableOwner: ref(actor), assignee: ref(assignee), contributors: [], dependencyIds: [], acceptanceRequirementVersions: [], planRevision: 1, policyVersion: 'private-v1', inputArtifactIds: input.inputArtifactIds ?? [], ...(origin ? { origin } : {}), createdAt: now(), updatedAt: now() });
       await authorizedInputs(sql, workItem);
       await putEntity(sql, 'work', workItem);
       await participation.workAssigned(sql, workItem, actor);
@@ -902,6 +917,7 @@ export async function createApp(options: AppOptions) {
       let workItem: WorkItem;
       await delegation.fenceParent(sql, current, actor, 'The human changed parent ownership or status; descendant execution authority was revoked.');
       if (input.assigneeId) {
+        if (current.documentTask?.kind === 'review-deliverable') throw new HttpError(409, 'FRESH_REVIEW_REQUIRED', 'Withdraw this review and assign the new reviewer on the original task.');
         const assignee = await getEntity<Actor>(sql, 'actor', input.assigneeId);
         if (!assignee) throw new HttpError(422, 'INVALID_ASSIGNEE', 'This assignee does not exist.');
         await membership(sql, assignee, current.scope, true);
@@ -923,6 +939,7 @@ export async function createApp(options: AppOptions) {
         }
         if (input.status === 'ready') {
           await delegation.current(sql, current, actor);
+          await reviews.admission(sql, current);
           if (current.documentTask?.kind === 'suggest-document') throw new HttpError(409, 'FRESH_SUGGESTION_REQUIRED', 'Select saved text and ask the assigned agent to create a fresh suggestion request. The previous selection cannot be restarted.');
           await authorizedInputs(sql, current);
           for (const dependencyId of current.dependencyIds) {
@@ -986,6 +1003,8 @@ export async function createApp(options: AppOptions) {
     }
     const audience = await artifactAudience(sql, work.scope, work);
     const inputs: ArtifactVersion[] = [];
+    const reviewCandidate = await reviews.candidateInput(sql, work);
+    if (reviewCandidate) { assertPublishAudience(work.scope, audience, [reviewCandidate]); inputs.push(reviewCandidate); }
     if (work.businessBinding) {
       for (const record of await requirements.currentRecords(sql, work)) for (const artifact of [record.artifact, record.sourceArtifact]) {
         assertPublishAudience(work.scope, audience, [artifact]);
@@ -1029,21 +1048,26 @@ export async function createApp(options: AppOptions) {
     }
     for (const artifact of artifacts) sources.push({ kind: 'artifact', id: artifact.id, revision: artifact.sourceRevision, digest: artifact.digest, mediaType: artifact.mediaType, body: artifact.body });
     if (sources.length > 13) throw new HttpError(409, 'CONTEXT_LIMIT', 'The complete business conditions, their sources, and selected inputs exceed the supported context reference limit.');
-    const bundle = materializeContext({ id: randomUUID(), scope: work.scope, runId: run.id, workItemId: work.id, workRevision: work.revision, actor: run.actor, issuedBy: work.accountableOwner, objective: work.objective, ...(work.documentProfile ? { documentProfile: work.documentProfile } : {}), sources, ...(work.prerequisiteBinding ? { prerequisiteBinding: work.prerequisiteBinding } : {}), ...(work.delegationBinding ? { delegationBinding: work.delegationBinding } : {}), createdAt: now() }, reservedCharacters);
+    const bundle = materializeContext({ id: randomUUID(), scope: work.scope, runId: run.id, workItemId: work.id, workRevision: work.revision, actor: run.actor, issuedBy: work.accountableOwner, objective: work.objective, agencyContext: await agencyContextForActor(sql, run.actor, work.scope), ...(work.documentProfile ? { documentProfile: work.documentProfile } : {}), sources, ...(work.prerequisiteBinding ? { prerequisiteBinding: work.prerequisiteBinding } : {}), ...(work.delegationBinding ? { delegationBinding: work.delegationBinding } : {}), createdAt: now() }, reservedCharacters);
     assertRequirementContext(work, bundle, required);
+    if (work.documentTask?.kind === 'review-deliverable') {
+      const candidate = await reviews.candidateInput(sql, work);
+      if (!candidate || !bundle.sources.some(source => source.kind === 'artifact' && source.id === candidate.id && source.body === candidate.body && source.digest === candidate.digest)) throw new HttpError(409, 'CONTEXT_LIMIT', 'The full review candidate must fit the captured context allowance.');
+    }
     return bundle;
   }
-  async function recordedContext(sql: SqlConnection, run: Run): Promise<ContextBundle> {
+  async function recordedContext(sql: SqlConnection, run: Run, reader: ActorRef = run.actor): Promise<ContextBundle> {
     if (!run.contextBundleId) throw new HttpError(404, 'CONTEXT_UNAVAILABLE', 'This older run has no recorded context bundle.');
     const bundle = ContextBundleSchema.parse(await getEntity(sql, 'context-bundle', run.contextBundleId));
     assertScope(run.scope, bundle.scope);
     if (!contextDigestMatches(bundle) || bundle.digest !== run.contextBundleDigest || bundle.id !== run.contextBundleId || bundle.runId !== run.id || bundle.workItemId !== run.workItemId || bundle.workRevision !== run.workRevision || bundle.actor.id !== run.actor.id || bundle.actor.kind !== run.actor.kind) throw new HttpError(503, 'CONTEXT_INTEGRITY_FAILURE', 'The recorded execution inputs did not pass their integrity check.');
+    await assertAgencyContextReadable(sql, bundle.agencyContext, run.actor, run.scope, reader);
     if (!prerequisites.same(run.prerequisiteBinding, bundle.prerequisiteBinding)) throw new HttpError(503, 'DEPENDENCY_INTEGRITY_FAILURE', 'The run and its immutable context have different prerequisite receipts.');
     if (!sameDelegationBinding(run.delegationBinding, bundle.delegationBinding)) throw new HttpError(503, 'DELEGATION_INTEGRITY', 'The run and context have different delegation receipts.');
-    if (bundle.delegationBinding) await delegation.authorizeBinding(sql, bundle.scope, bundle.delegationBinding, bundle.workItemId, run.actor);
-    if (run.prerequisiteBinding) await prerequisites.retained(sql, run.scope, run.prerequisiteBinding, run.actor);
+    if (bundle.delegationBinding) await delegation.authorizeBinding(sql, bundle.scope, bundle.delegationBinding, bundle.workItemId, reader);
+    if (run.prerequisiteBinding) await prerequisites.retained(sql, run.scope, run.prerequisiteBinding, reader);
     if (run.businessBinding) {
-      const records = await requirements.recordsFor(sql, run.scope, run.businessBinding, run.actor);
+      const records = await requirements.recordsFor(sql, run.scope, run.businessBinding, reader);
       assertRequirementContext({ id: run.workItemId, revision: run.workRevision, scope: run.scope, businessBinding: run.businessBinding, acceptanceRequirementVersions: run.businessBinding.requirements.map((entry) => entry.versionId), planRevision: run.businessBinding.planRevision, policyVersion: run.businessBinding.policyVersion }, bundle, records);
     }
     return bundle;
@@ -1097,6 +1121,7 @@ export async function createApp(options: AppOptions) {
     return context.json(await command(context, engagement.scope, input, async (sql, actor) => {
       let work = await entity<WorkItem>(sql, 'work', input.workItemId, actor, true, true);
       assertRevision(work.revision, input.expectedRevision);
+      if (work.documentTask?.kind === 'review-deliverable') throw new HttpError(409, 'REVIEW_OPERATION_REQUIRED', 'An assigned review records observations through its authorized execution, not another deliverable.');
       if (['completed', 'cancelled'].includes(work.status)) throw new HttpError(409, 'INVALID_TRANSITION', 'Closed work cannot receive a replacement candidate.');
       if (work.scope.engagementId !== engagement.id) throw new HttpError(403, 'SCOPE_MISMATCH', 'This work belongs to another engagement.');
       const prerequisiteBinding = await prerequisites.capture(sql, work, actor, input.expectedPrerequisiteBindingDigest);
@@ -1147,22 +1172,22 @@ export async function createApp(options: AppOptions) {
   });
   app.post('/api/work-items/:id/evidence', async (context) => {
     const original = await entity<WorkItem>(database, 'work', context.req.param('id'), context.get('actor'), true);
-    const input = await parse(context, z.strictObject({ artifactVersionId: idSchema, requirementVersion: z.string().min(1).max(200), environment: z.string().min(1).max(500), evaluatorVersion: z.string().min(1).max(200), result: z.enum(['passed', 'failed', 'inconclusive']), disciplineReview: EvidenceSchema.shape.disciplineReview, summary: z.string().min(1).max(20_000) }));
+    const input = await parse(context, z.strictObject({ artifactVersionId: idSchema, requirementVersion: z.string().min(1).max(200), environment: z.string().min(1).max(500), evaluatorVersion: z.string().min(1).max(200), result: z.enum(['passed', 'failed', 'inconclusive']), disciplineReview: EvidenceSchema.shape.disciplineReview, reviewAssignmentId: idSchema.optional(), summary: z.string().min(1).max(20_000) }));
     return context.json(await command(context, original.scope, input, async (sql, actor) => {
-      if (actor.kind !== 'human') throw new HttpError(403, 'HUMAN_DECISION_REQUIRED', 'Business evidence requires an actual human review.');
+      if (actor.kind !== 'human') throw new HttpError(403, 'REVIEW_EXECUTION_REQUIRED', 'Agents record review evidence only through their authorized review execution.');
       const work = await entity<WorkItem>(sql, 'work', original.id, actor, true, true);
       const artifact = await entity<ArtifactVersion>(sql, 'artifact', input.artifactVersionId, actor);
       await prerequisites.candidate(sql, work, artifact, actor);
       if (artifact.scope.engagementId !== work.scope.engagementId || !artifact.audience.includes(actor.id)) throw new HttpError(403, 'SCOPE_MISMATCH', 'This artifact is not available in the engagement.');
-      if (artifact.attributionComplete !== true) throw new HttpError(409, 'ATTRIBUTION_INCOMPLETE', 'This artifact has incomplete implementation author history and cannot establish independent business verification.');
-      if (artifact.createdBy.id === actor.id || work.assignee.id === actor.id || artifact.contributors?.some((contributor) => contributor.id === actor.id)) throw new HttpError(403, 'INDEPENDENCE_REQUIRED', 'A participant independent of all authors and the assignee must verify this artifact.');
+      const reviewAssignment = await reviews.humanEvidence(sql, work, artifact, actor, input.reviewAssignmentId);
       if (work.artifactVersionId && work.artifactVersionId !== artifact.id) throw new HttpError(409, 'STALE_ACCEPTANCE', 'Verification must target the current candidate.');
       if (!work.acceptanceRequirementVersions.includes(input.requirementVersion)) throw new HttpError(422, 'UNKNOWN_REQUIREMENT', 'Evidence must verify a required acceptance version.');
       const records = await requirements.currentRecords(sql, work);
       const record = records.find((entry) => entry.version.id === input.requirementVersion);
       if (!record) throw new HttpError(409, 'BUSINESS_BINDING_REQUIRED', 'Select this exact accepted business condition before reviewing the deliverable.');
       await requirements.loadRecord(sql, work.scope, work.businessBinding!.requirements.find((entry) => entry.versionId === input.requirementVersion)!, actor);
-      const evidence = EvidenceSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, ...input, purpose: 'business-acceptance', evaluatorVersion: 'human-review@1', requirementDigest: record.version.digest, acceptanceId: record.acceptance.id, artifactDigest: artifact.digest, createdBy: ref(actor), createdAt: now() });
+      const { reviewAssignmentId: _assignmentId, ...observations } = input;
+      const evidence = EvidenceSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, ...observations, purpose: 'business-acceptance', evaluatorVersion: 'human-review@1', requirementDigest: record.version.digest, acceptanceId: record.acceptance.id, artifactDigest: artifact.digest, createdBy: ref(actor), createdAt: now(), ...(work.reviewPolicy ? { reviewPolicy: work.reviewPolicy } : {}), ...(reviewAssignment ? { reviewAssignment } : {}) });
       assertBusinessEvidence(work, artifact, record, evidence);
       await putEntity(sql, 'evidence', evidence, true);
       await appendEvent(sql, { type: 'evidence.recorded', scope: work.scope, aggregateId: evidence.id, payload: { evidence } });
@@ -1172,13 +1197,15 @@ export async function createApp(options: AppOptions) {
       await entity(sql, 'requirement-version', input.requirementVersion, context.get('actor'));
       const work = await entity<WorkItem>(sql, 'work', original.id, context.get('actor'));
       await requirements.currentRecords(sql, work);
+      const artifact = await entity<ArtifactVersion>(sql, 'artifact', input.artifactVersionId, context.get('actor'));
+      await reviews.humanEvidence(sql, work, artifact, context.get('actor'), input.reviewAssignmentId);
     }), 201);
   });
   app.post('/api/work-items/:id/decisions', async (context) => {
     const original = await entity<WorkItem>(database, 'work', context.req.param('id'), context.get('actor'), true);
     const input = await parse(context, z.strictObject({ expectedRevision: revisionSchema, artifactVersionId: idSchema, evidenceIds: z.array(idSchema).max(100), outcome: z.enum(['accepted', 'rejected']), reason: z.string().min(1).max(20_000) }));
     return context.json(await command(context, original.scope, input, async (sql, actor) => {
-      if (actor.kind !== 'human') throw new HttpError(403, 'HUMAN_DECISION_REQUIRED', 'Only a human can accept customer outcomes.');
+      if (actor.kind !== 'human') throw new HttpError(403, 'HUMAN_DECISION_REQUIRED', 'This route records a person’s decision. Agents decide only through an explicitly authorized review execution.');
       const work = await entity<WorkItem>(sql, 'work', original.id, actor, true, true);
       assertRevision(work.revision, input.expectedRevision);
       const acceptedRequirements = await requirements.currentRecords(sql, work);
@@ -1189,10 +1216,12 @@ export async function createApp(options: AppOptions) {
       const evidence: Evidence[] = [];
       for (const id of input.evidenceIds) {
         const item = await entity<Evidence>(sql, 'evidence', id, actor);
+        await reviews.evidenceCurrent(sql, item);
         if (item.workItemId !== work.id || item.artifactVersionId !== artifact.id || item.artifactDigest !== artifact.digest) throw new HttpError(409, 'STALE_ACCEPTANCE', 'Evidence must match this exact candidate and work item.');
         evidence.push(item);
       }
-      const decision = DecisionSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, workRevision: work.revision, artifactDigest: artifact.digest, requirementVersions: work.acceptanceRequirementVersions, planRevision: work.planRevision, policyVersion: work.policyVersion, evidenceIds: input.evidenceIds, actor: ref(actor), outcome: input.outcome, reason: input.reason, createdAt: now() });
+      if (work.reviewPolicy) await reviews.policyRecord(sql, work.reviewPolicy);
+      const decision = DecisionSchema.parse({ id: randomUUID(), scope: work.scope, workItemId: work.id, workRevision: work.revision, artifactVersionId: artifact.id, artifactDigest: artifact.digest, requirementVersions: work.acceptanceRequirementVersions, planRevision: work.planRevision, policyVersion: work.policyVersion, evidenceIds: input.evidenceIds, actor: ref(actor), outcome: input.outcome, reason: input.reason, createdAt: now(), ...(work.reviewPolicy ? { reviewPolicy: work.reviewPolicy } : {}) });
       const workItem = input.outcome === 'accepted'
         ? transitionWorkItem(work, 'completed', work.revision, now(), { artifact, evidence, decision, requirements: acceptedRequirements })
         : { ...transitionWorkItem(work, 'rework', work.revision, now()), customerAcceptance: 'rejected' as const };
@@ -1270,6 +1299,11 @@ export async function createApp(options: AppOptions) {
   });
 
   async function authorizeDocumentRuntime(sql: SqlConnection, run: Run) {
+    const reviewAssignment = await reviews.forRun(sql, run, run.status === 'running');
+    if (reviewAssignment) {
+      await reviews.assignmentSources(sql, reviewAssignment, run.actor);
+      await reviews.assignmentSources(sql, reviewAssignment, reviewAssignment.requestedBy);
+    }
     if (!run.subscription) return documentProvider.authorize(sql, run, run.actor, 'document');
     const owner = { kind: 'human', id: run.subscription.connection.ownerId } as const;
     await entity(sql, 'work', run.workItemId, owner);
@@ -1294,6 +1328,7 @@ export async function createApp(options: AppOptions) {
       assertRevision(current.revision, input.expectedRevision);
       if (current.executionKind === 'engineering' || current.assignee.kind !== 'agent' || current.status !== 'ready') throw new HttpError(409, 'NOT_EXECUTABLE', 'Only ready work assigned to an agent can start.');
       await delegation.current(sql, current, current.assignee);
+      await reviews.admission(sql, current);
       await prerequisites.current(sql, current, current.prerequisiteBinding, current.assignee);
       const suggestionTarget = await suggestions.admission(sql, current);
       await membership(sql, current.assignee, current.scope, true);
@@ -1301,7 +1336,7 @@ export async function createApp(options: AppOptions) {
       const prior = (await listEntities<Run>(sql, 'run', current.scope.engagementId)).filter((run) => run.workItemId === current.id);
       if (prior.some((run) => run.status === 'running' && new Date(run.leaseExpiresAt).getTime() > Date.now())) throw new HttpError(409, 'RUN_ACTIVE', 'This work already has an active execution.');
       const generation = Math.max(0, ...prior.map((run) => run.fencingGeneration)) + 1;
-      let grant: Grant = { id: randomUUID(), scope: current.scope, actor: current.assignee, operations: [suggestionTarget ? 'document.propose' : 'prepare-document'], targetIds: suggestionTarget ? [current.id, suggestionTarget.documentId, suggestionTarget.id] : [current.id], generation, expiresAt: new Date(Date.now() + 10 * 60_000).toISOString() };
+      let grant: Grant = { id: randomUUID(), scope: current.scope, actor: current.assignee, operations: [suggestionTarget ? 'document.propose' : current.documentTask?.kind === 'review-deliverable' ? 'review-deliverable' : 'prepare-document'], targetIds: suggestionTarget ? [current.id, suggestionTarget.documentId, suggestionTarget.id] : [current.id], generation, expiresAt: new Date(Date.now() + 10 * 60_000).toISOString() };
       const run: Run = { id: randomUUID(), scope: current.scope, workItemId: current.id, workRevision: current.revision, actor: current.assignee, ...(current.documentTask ? { documentTask: current.documentTask } : {}), businessBinding: await requirements.currentBusinessBinding(sql, current), ...(current.prerequisiteBinding ? { prerequisiteBinding: current.prerequisiteBinding } : {}), fencingGeneration: generation, grantId: grant.id, status: 'running', summary: suggestionTarget ? 'Preparing a suggestion for the captured document selection.' : 'Preparing an attributed draft within the assigned work scope.', createdAt: now(), updatedAt: now(), leaseExpiresAt: new Date(Date.now() + 60_000).toISOString() };
       const subscriptionBinding = await subscription.binding(sql, current.scope, current.assignee, suggestionTarget ? 'suggestion' : 'document');
       if (subscriptionBinding) { run.subscription = subscriptionBinding; await entity(sql, 'work', current.id, { kind: 'human', id: subscriptionBinding.connection.ownerId }); await subscription.admit(sql, run, current.assignee, subscriptionBinding.purpose); }
@@ -1314,6 +1349,7 @@ export async function createApp(options: AppOptions) {
       if (run.subscription) for (const source of [...bundle.sources, ...bundle.omissions]) await entity(sql, source.kind, source.id, { kind: 'human', id: run.subscription.connection.ownerId });
       run.contextBundleId = bundle.id;
       run.contextBundleDigest = bundle.digest;
+      if (current.documentTask?.kind === 'review-deliverable') await reviews.runtimeInput(sql, run, bundle);
       const work = transitionWorkItem(current, 'running', current.revision, now(), undefined, await listEntities<WorkItem>(sql, 'work', current.scope.engagementId));
       await putEntity(sql, 'grant', grant);
       await putEntity(sql, 'context-bundle', bundle, true);
@@ -1343,6 +1379,7 @@ export async function createApp(options: AppOptions) {
       await assertRunBusiness(sql, current, work);
       await authorizedInputs(sql, work);
       const bundle = await recordedContext(sql, current);
+      await assertAgencyContextCurrent(sql, bundle.agencyContext, current.actor, current.scope);
       if (current.documentTask?.kind === 'suggest-document') await suggestions.live(sql, current, work, grant, bundle, true, input.workerId);
       await budgets.authorize(sql, current, input.workerId, true);
     };
@@ -1357,7 +1394,7 @@ export async function createApp(options: AppOptions) {
   });
 
   app.post('/api/internal/runs/:id/checkpoint', async (context) => {
-    const input = await parse(context, z.strictObject({ fencingGeneration: z.number().int().positive(), workerId: idSchema.optional(), status: z.enum(['running', 'verifying', 'blocked']), summary: z.string().min(1).max(20_000), artifact: z.strictObject({ title: z.string().max(240).optional(), body: z.string().min(1).max(2_000_000), mediaType: z.enum(['text/markdown', 'application/vnd.coform.discipline-deliverable+json']).optional() }).optional(), suggestion: DocumentSuggestionCheckpointSchema.optional(), executionStopped: z.literal(true).optional(), usage: z.strictObject({ inputTokens: z.number().int().nonnegative().optional(), outputTokens: z.number().int().nonnegative().optional(), costMinor: z.number().int().nonnegative().nullable().optional() }).optional(), runtime: z.string().max(200).optional() }));
+    const input = await parse(context, z.strictObject({ fencingGeneration: z.number().int().positive(), workerId: idSchema.optional(), status: z.enum(['running', 'verifying', 'blocked']), summary: z.string().min(1).max(20_000), artifact: z.strictObject({ title: z.string().max(240).optional(), body: z.string().min(1).max(2_000_000), mediaType: z.enum(['text/markdown', 'application/vnd.coform.discipline-deliverable+json']).optional() }).optional(), suggestion: DocumentSuggestionCheckpointSchema.optional(), review: DeliverableReviewCheckpointSchema.optional(), executionStopped: z.literal(true).optional(), usage: z.strictObject({ inputTokens: z.number().int().nonnegative().optional(), outputTokens: z.number().int().nonnegative().optional(), costMinor: z.number().int().nonnegative().nullable().optional() }).optional(), runtime: z.string().max(200).optional() }));
     if (input.executionStopped && input.status !== 'blocked') throw new HttpError(422, 'INVALID_STOP_REPORT', 'A stopped-local-execution report is only valid with a blocked checkpoint.');
     const original = await getEntity<Run>(database, 'run', context.req.param('id'));
     if (!original) throw new HttpError(404, 'NOT_FOUND', 'Execution not found.');
@@ -1369,6 +1406,14 @@ export async function createApp(options: AppOptions) {
       const grant = await getEntity<Grant>(sql, 'grant', current.grantId);
       const work = (await getEntity<WorkItem>(sql, 'work', current.workItemId, true))!;
       const suggestionMode = current.documentTask?.kind === 'suggest-document';
+      const reviewMode = current.documentTask?.kind === 'review-deliverable';
+      if (reviewMode && (input.artifact || input.suggestion) || !reviewMode && input.review || input.review && input.status !== 'verifying') throw new HttpError(422, 'INVALID_OUTPUT_OPERATION', 'This execution cannot publish that review output operation.');
+      if (reviewMode && current.status !== 'running' && input.review) {
+        if (current.fencingGeneration !== input.fencingGeneration || !input.workerId) throw new HttpError(409, 'STALE_FENCE', 'The retained review receipt belongs to another execution generation.');
+        const receipt = await reviews.rawExecution(sql, current.id);
+        if (receipt.execution.workerId !== input.workerId || receipt.execution.assignment.digest !== input.review.assignmentDigest || receipt.execution.contextBundleDigest !== input.review.contextBundleDigest || canonicalReviewPayload(receipt.result) !== canonicalReviewPayload(input.review.result)) throw new HttpError(409, 'STALE_REVIEW', 'The retained review result differs from this checkpoint.');
+        await budgets.receipt(sql, current, input.workerId); return;
+      }
       if (suggestionMode && input.artifact || !suggestionMode && input.suggestion || input.suggestion && input.status !== 'verifying') throw new HttpError(422, 'INVALID_OUTPUT_OPERATION', 'This execution cannot publish that output operation.');
       if (suggestionMode && current.status !== 'running') {
         if (current.fencingGeneration !== input.fencingGeneration || !input.workerId) throw new HttpError(409, 'STALE_FENCE', 'The retained suggestion receipt belongs to another execution generation.');
@@ -1387,6 +1432,7 @@ export async function createApp(options: AppOptions) {
       await authorizedInputs(sql, work);
       if (input.status !== 'blocked' && current.contextBundleId) {
         const bundle = await recordedContext(sql, current);
+        await assertAgencyContextCurrent(sql, bundle.agencyContext, current.actor, current.scope);
         if (suggestionMode) await suggestions.live(sql, current, work, grant, bundle, false, input.workerId);
       } else if (suggestionMode) await suggestions.targetForRun(sql, current, true);
       if (current.status !== 'running') await budgets.receipt(sql, current, input.workerId);
@@ -1401,7 +1447,9 @@ export async function createApp(options: AppOptions) {
       await membership(sql, current.actor, work.scope, true);
       if (input.artifact && input.status !== 'verifying') throw new HttpError(422, 'INVALID_ARTIFACT_STATE', 'An execution artifact must be submitted for verification.');
       const suggestionMode = current.documentTask?.kind === 'suggest-document';
-      if (input.status === 'verifying' && !(suggestionMode ? input.suggestion : input.artifact)) throw new HttpError(422, suggestionMode ? 'SUGGESTION_REQUIRED' : 'ARTIFACT_REQUIRED', suggestionMode ? 'Suggestion completion requires the exact replacement and reason.' : 'Verification requires an actual produced artifact.');
+      const reviewMode = current.documentTask?.kind === 'review-deliverable';
+      if (input.status === 'verifying' && !(reviewMode ? input.review : suggestionMode ? input.suggestion : input.artifact)) throw new HttpError(422, reviewMode ? 'REVIEW_REQUIRED' : suggestionMode ? 'SUGGESTION_REQUIRED' : 'ARTIFACT_REQUIRED', reviewMode ? 'Review completion requires exact per-condition observations.' : suggestionMode ? 'Suggestion completion requires the exact replacement and reason.' : 'Verification requires an actual produced artifact.');
+      if (input.review) await reviews.publish(sql, current, await recordedContext(sql, current), input.review);
       let artifact: ArtifactVersion | undefined;
       let document: SharedDocument | undefined;
       let proposal: LiveDocumentProposal | undefined;
@@ -1425,7 +1473,7 @@ export async function createApp(options: AppOptions) {
         }
       }
       const run: Run = { ...current, status: input.status, summary: input.summary, updatedAt: now(), leaseExpiresAt: new Date(Date.now() + 60_000).toISOString(), ...(document ? { outputDocumentId: document.id } : {}), ...(proposal ? { outputProposalId: proposal.id } : {}), ...(input.usage ? { usage: input.usage } : {}), ...(input.runtime ? { runtime: input.runtime } : {}) };
-      const workItem = proposal ? completeDocumentSuggestionWork(work, work.revision, now()) : input.status === 'running' ? work : { ...work, revision: work.revision + 1, status: input.status, ...(artifact ? { artifactVersionId: artifact.id } : {}), updatedAt: now() };
+      const workItem = input.review ? WorkItemSchema.parse({ ...work, revision: work.revision + 1, status: 'completed', updatedAt: now() }) : proposal ? completeDocumentSuggestionWork(work, work.revision, now()) : input.status === 'running' ? work : { ...work, revision: work.revision + 1, status: input.status, ...(artifact ? { artifactVersionId: artifact.id } : {}), updatedAt: now() };
       if (input.status === 'blocked' && !input.executionStopped) await budgets.fence(sql, current);
       else if (input.status !== 'running') await budgets.stopped(sql, current, input.usage?.costMinor ?? null);
       await putEntity(sql, 'run', run);
@@ -1450,17 +1498,21 @@ export async function createApp(options: AppOptions) {
       await entity(database, 'work', work.id, run.actor);
       await prerequisites.current(database, work, run.prerequisiteBinding, run.actor);
       await authorizedInputs(database, work);
-      if (run.contextBundleId) bundle = await recordedContext(database, run);
+      if (run.contextBundleId) {
+        bundle = await recordedContext(database, run);
+        await assertAgencyContextCurrent(database, bundle.agencyContext, run.actor, run.scope);
+      }
     }
     const reservation = run.budgetReservationId ? await budgets.get(database, run) : undefined;
     if (run.status === 'running') await budgets.authorize(database, run, run.workerId, true);
-    return context.json({ run, work, grant, ...(reservation ? { reservation } : {}), ...(bundle ? { bundle } : {}), ...(target ? { target } : {}) });
+    const review = bundle && run.status === 'running' ? await reviews.runtimeInput(database, run, bundle) : undefined;
+    return context.json({ run, work, grant, ...(reservation ? { reservation } : {}), ...(bundle ? { bundle } : {}), ...(target ? { target } : {}), ...(review ? { review } : {}) });
   });
 
   app.get('/api/runs/:id/context', async (context) => {
     const actor = context.get('actor');
     const run = await entity<Run>(database, 'run', context.req.param('id'), actor);
-    const bundle = await recordedContext(database, run);
+    const bundle = await recordedContext(database, run, actor);
     for (const source of [...bundle.sources, ...bundle.omissions]) {
       if (source.kind === 'artifact') await entity(database, 'artifact', source.id, actor);
       else await entity(database, 'message', source.id, actor);
@@ -1535,6 +1587,7 @@ export async function createApp(options: AppOptions) {
   const documentStates = registerDocumentStateRoutes(app, { database, entity, actorForSession, command, parse });
 
   const requirements = registerRequirementRoutes(app, { database, entity, command, parse, persistArtifact, readArtifact, fenceWork: fenceRuns });
+  const reviews = registerReviewRoutes(app, { database, entity, membership, command, parse, readArtifact, requirements, fenceWork: fenceRuns, assertSession: assertPublicCommandSession });
   const sources = registerSourceIngestion(app, { database, entity, membership, command, parse, persistArtifact, readArtifact }, { ...(options.githubSources ? { configuration: options.githubSources } : {}), ...(options.githubCredentials ? { credentials: options.githubCredentials } : {}), ...(options.githubFetch ? { fetch: options.githubFetch } : {}) });
   const prerequisites = registerDependencyPlanRoutes(app, { database, entity, channel, workContainer, command, parse, readArtifact, currentRecords: requirements.currentRecords, recordsFor: requirements.recordsFor });
   const proposals = registerDocumentProposalRoutes(app, { database, actorForSession, entity, channel, command, parse, readArtifact, prerequisites, assertBusinessBinding: requirements.assertBusinessBinding, documents: documentStates });
@@ -1545,7 +1598,9 @@ export async function createApp(options: AppOptions) {
   registerDispatcherRoutes(app, { store: dispatchers, parse });
   const harnessApi = registerHarnessApi(app, { database, budgets, entity, membership, authorizeWorkSnapshot, assertSession: assertPublicCommandSession, command, parse }, options.harness);
   registerWorkspaceManagementRoutes(app, { database, entity, channel, membership, visible, command, parse, nativeAttention: harnessApi.attention, channelMembersChanged });
-  registerAgentConfiguration(app, { database, entity, channel, membership, command, parse }, options.engineering);
+  registerAgentConfiguration(app, { database, entity, channel, membership, command, parse, channelMembersChanged }, options.engineering);
+  registerPlugins(app, { database, entity, membership, command, parse, channelMembersChanged, assertSession: assertPublicCommandSession });
+  registerClientConfiguration(app, { database, entity, membership, command, parse });
   const participation = registerParticipation(app, { database, budgets, documentProvider, subscription, channel, membership, entity, command, parse });
   registerSubscriptionRoutes(app, { database, policy: subscription, entity, membership, command, parse, session: (sql, context) => assertPublicCommandSession(context, sql) });
   registerDocumentProviderSetup(app, { database, budgets, entity, membership, configured: Boolean(options.documentProvider || options.providersConfigured), session: (sql, context) => assertPublicCommandSession(context, sql) });

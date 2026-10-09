@@ -16,15 +16,22 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     await page.goto('/'); await page.getByRole('button', { name: 'Continue with Test team account' }).click();
     for (const [label, value] of [['Organization', 'Subscription Review Studio'], ['Workspace', 'Owner Consent'], ['First client', 'Example Client'], ['First engagement', 'Subscription delivery']]) await page.getByRole('textbox', { name: label!, exact: true }).fill(value!);
     await page.getByRole('button', { name: 'Create workspace', exact: true }).click(); await expect(page.locator('#workspace-heading')).toBeVisible();
+    const session = await (await context.request.get('/api/session')).json();
+    const engagementId = session.workspaces[0].clientSpaces[0].engagementId as string;
+    const initialConfiguration = await (await context.request.get(`/api/engagements/${engagementId}/agent-configuration`)).json();
+    const initialAgentIds = initialConfiguration.agents.map((entry: { actor: { id: string } }) => entry.actor.id) as string[];
+    expect(initialAgentIds.length).toBeGreaterThan(0);
     async function openSettings() { await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await page.getByRole('button', { name: 'Agents & execution', exact: true }).click(); }
     await openSettings();
     await page.getByRole('textbox', { name: 'Agent name', exact: true }).fill('Subscription Specialist');
     await page.getByRole('textbox', { name: 'Responsibility', exact: true }).fill('Prepare reviewable shared deliverables within owner consent');
     await page.getByRole('group', { name: 'Agent channels', exact: true }).getByRole('checkbox', { name: '#general', exact: true }).check();
+    const createdResponse = page.waitForResponse(response => response.url().endsWith(`/api/engagements/${engagementId}/agents`) && response.request().method() === 'POST');
     await page.getByRole('button', { name: 'Create agent', exact: true }).click();
+    const created = await createdResponse; expect(created.status()).toBe(201);
+    const specialist = (await created.json()).agent as { id: string; name: string };
+    expect(specialist.name).toBe('Subscription Specialist'); expect(initialAgentIds).not.toContain(specialist.id);
     await expect(page.getByText('Subscription Specialist is ready to receive tasks in this engagement.')).toBeVisible();
-    const session = await (await context.request.get('/api/session')).json();
-    const engagementId = session.workspaces[0].clientSpaces[0].engagementId as string;
     const endpoint = `/api/engagements/${engagementId}/subscriptions`;
     const state = async () => (await (await context.request.get(endpoint)).json()) as { connections: { connection: SubscriptionConnectionRef }[]; consents: SubscriptionConsent[] };
     expect(await state()).toMatchObject({ connections: [], consents: [] });
@@ -34,7 +41,8 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     const download = await downloaded; const stream = await download.createReadStream(); const chunks: Buffer[] = [];
     for await (const chunk of stream) chunks.push(Buffer.from(chunk));
     const selection = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { version: number; ownerId: string; scope: { engagementId: string }; agentIds: string[] };
-    expect(selection).toMatchObject({ version: 1, ownerId: session.actor.id, scope: { engagementId } }); expect(selection.agentIds).toHaveLength(1);
+    expect(selection).toMatchObject({ version: 1, ownerId: session.actor.id, scope: { engagementId } });
+    expect([...selection.agentIds].sort()).toEqual([...initialAgentIds, specialist.id].sort());
     expect(Object.keys(selection).sort()).toEqual(['agentIds', 'ownerId', 'scope', 'version']);
     await section.getByText('Connect an account', { exact: true }).click();
     expect((await context.request.post('/__fixture__/subscription-connection')).status()).toBe(403);
@@ -58,7 +66,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     await allow.focus(); await page.keyboard.press('Enter');
     await expect(section.getByText('Consent saved. Eligible work can use this connection within your selected limits.')).toBeVisible();
     const saved = (await state()).consents; expect(saved).toHaveLength(1);
-    expect(saved[0]).toMatchObject({ connection: receipt.connection, agentId: selection.agentIds[0], purpose: 'document', model: 'browser-plan-model', revision: 1, enabled: true, limits: { runtimeSeconds: 45, attempts: 3, concurrency: 2 } });
+    expect(saved[0]).toMatchObject({ connection: receipt.connection, agentId: specialist.id, purpose: 'document', model: 'browser-plan-model', revision: 1, enabled: true, limits: { runtimeSeconds: 45, attempts: 3, concurrency: 2 } });
     expect(Date.parse(saved[0]!.expiresAt) - Date.now()).toBeGreaterThan(47 * 3_600_000);
     await expect(acknowledge).not.toBeChecked();
     await page.reload(); await expect(page.locator('#workspace-heading')).toBeVisible(); await openSettings();

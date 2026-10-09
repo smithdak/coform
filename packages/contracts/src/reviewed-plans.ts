@@ -5,6 +5,7 @@ import { ConversationOriginSchema } from './collaboration.js';
 import { DecisionSchema } from './artifacts.js';
 import { BusinessBindingSchema, businessBindingPayload } from './requirements.js';
 import { DependencyPlanBindingSchema, PrerequisiteAcceptanceBindingRefSchema } from './planning-refs.js';
+import { ReviewPolicySchema } from './review-refs.js';
 
 export const MAX_PLAN_CHANGES = 32;
 export const MAX_DIRECT_PREREQUISITES = 8;
@@ -54,6 +55,7 @@ export type ReviewedDependencyPlanDecision = z.infer<typeof ReviewedDependencyPl
 
 /** Frozen acceptance facts; later ownership or selected candidates cannot redefine independence. */
 export const PrerequisiteAcceptedWorkSchema = z.strictObject({
+  reviewPolicy: ReviewPolicySchema.optional(),
   id: IdSchema, completedWorkRevision: RevisionSchema, decisionWorkRevision: RevisionSchema,
   assignee: ActorRefSchema, businessBinding: BusinessBindingSchema, documentProfile: DocumentProfileSchema.optional(),
   dependencyIds: dependencies, dependencyPlanBinding: DependencyPlanBindingSchema.optional(),

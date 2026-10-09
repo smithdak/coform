@@ -3,6 +3,7 @@ import { ActorRefSchema, IdSchema, RevisionSchema, ScopeSchema, TimestampSchema 
 import { ParticipationPolicySchema } from './collaboration.js';
 import { DocumentProviderBindingSchema } from './document-provider.js';
 import { SubscriptionExecutionBindingSchema } from './subscription.js';
+import { AgencyContextSchema } from './agency-team.js';
 
 /** First supported shared-response profile has no agent-to-agent or ambient triggers. */
 export const SharedParticipationPolicySchema = ParticipationPolicySchema.extend({
@@ -13,6 +14,7 @@ export const SharedParticipationPolicySchema = ParticipationPolicySchema.extend(
 export type SharedParticipationPolicy = z.infer<typeof SharedParticipationPolicySchema>;
 export const ParticipationContextSchema = z.strictObject({
   agent: z.strictObject({ id: IdSchema, name: z.string().min(1).max(200), role: z.string().min(1).max(120) }),
+  agencyContext: AgencyContextSchema.optional(),
   channelName: z.string().min(1).max(100),
   messages: z.array(z.strictObject({ id: IdSchema, revision: RevisionSchema, authorName: z.string().max(200), body: z.string().min(1).max(20_000) })).min(1).max(12),
   omittedMessages: z.number().int().nonnegative(),

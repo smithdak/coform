@@ -14,6 +14,8 @@ import { digest, scopeDigest } from '../../packages/delivery/src/shared.js';
 import { canonical, type RecoveryConfiguration, type RecoveryInventoryEntrySchema } from './archive.js';
 import { activationDigest, ActivationSnapshotSchema, validateSubscriptionHistory, type ActivationSnapshot, type ActivationLimits } from './activation-state.js';
 import type { Database } from '../../packages/persistence/src/index.js';
+import { validatePluginHistory } from './plugin-state.js';
+import { currentReviewState, reviewKinds, validateReviewHistory } from './review-state.js';
 
 export const inside = (parent: string, child: string) => child === parent || child.startsWith(`${parent}/`);
 export function disposalBounded(limits: ActivationLimits) { limits.signal?.throwIfAborted(); if (Date.now() >= limits.deadline) throw new Error('Decommission inspection exceeded its deadline'); }
@@ -21,18 +23,20 @@ export function disposalEnsure(value: unknown, message: string): asserts value {
 export type DisposalInventory = z.infer<typeof RecoveryInventoryEntrySchema>[];
 // Deliberately explicit. New persisted kinds need a retention review before this
 // profile can remove an installation containing them.
-const knownKinds = new Set(`actor amendment artifact budget-ledger-entry budget-legacy-hold budget-provider-receipt budget-reservation channel client context-bundle decision delegation-allocation delegation-decision delegation-execution delegation-mandate delegation-parent delegation-proposal delegation-revocation delivery-active delivery-authorization delivery-grant delivery-integration-authorization delivery-integration-cancellation delivery-integration-conflict delivery-integration-intent delivery-integration-queue delivery-integration-receipt delivery-job delivery-preview-ticket delivery-receipt dependency-plan dependency-plan-decision dependency-plan-head document document-acceptance document-proposal document-proposal-application document-proposal-decision document-suggestion-execution document-suggestion-target effort effort-revision engagement engineering-attempt engineering-base-adoption engineering-base-pointer engineering-candidate engineering-candidate-intent engineering-candidate-observation engineering-checkpoint engineering-grant engineering-job engineering-observation engineering-observation-grant engineering-publication-grant engineering-rework engineering-spec evidence execution-budget grant handoff installation membership message message-revision organization participation-job participation-policy personal-attention prerequisite-binding requirement-acceptance requirement-version run source-binding-revocation source-import source-revocation subscription-connection subscription-consent subscription-consent-version subscription-admission work workspace`.split(' '));
+const knownKinds = new Set(`actor amendment artifact budget-ledger-entry budget-legacy-hold budget-provider-receipt budget-reservation channel client context-bundle decision delegation-allocation delegation-decision delegation-execution delegation-mandate delegation-parent delegation-proposal delegation-revocation delivery-active delivery-authorization delivery-grant delivery-integration-authorization delivery-integration-cancellation delivery-integration-conflict delivery-integration-intent delivery-integration-queue delivery-integration-receipt delivery-job delivery-preview-ticket delivery-receipt dependency-plan dependency-plan-decision dependency-plan-head document document-acceptance document-proposal document-proposal-application document-proposal-decision document-suggestion-execution document-suggestion-target effort effort-revision engagement engineering-attempt engineering-base-adoption engineering-base-pointer engineering-candidate engineering-candidate-intent engineering-candidate-observation engineering-checkpoint engineering-grant engineering-job engineering-observation engineering-observation-grant engineering-publication-grant engineering-rework engineering-spec evidence execution-budget grant handoff installation membership message message-revision organization participation-job participation-policy personal-attention plugin-installation plugin-version prerequisite-binding requirement-acceptance requirement-version run source-binding-revocation source-import source-revocation subscription-connection subscription-consent subscription-consent-version subscription-admission work workspace`.split(' '));
 
 /** No time allowance, deadline, cancellation request or terminal task label is
  * accepted as proof that provider/effect accounting has settled. */
 export function classifyDisposalSnapshot(raw: ActivationSnapshot): { entities: number; accountingDigest: string; approvalDigest: string } {
   const snapshot = ActivationSnapshotSchema.parse(raw);
   validateSubscriptionHistory(snapshot.entities);
+  validatePluginHistory(snapshot.entities);
+  validateReviewHistory(snapshot.entities);
   const candidates = new Set(snapshot.entities.filter(value => value.kind === 'engineering-job' && ['confirmed', 'not-published'].includes(String(value.body['candidateOutcome']))).map(value => value.body['candidateOperationId']));
   const integrations = new Set(snapshot.entities.filter(value => value.kind === 'delivery-job' && (value.body['reconciliation'] === 'not-integrated' || value.body['status'] === 'succeeded' && value.body['integrationReceipt'])).map(value => value.body['operationId']));
   const unresolved = () => { throw new Error('Unresolved execution, effect or monetary state must be reconciled before decommissioning'); };
   for (const { kind, body } of snapshot.entities) {
-    disposalEnsure(knownKinds.has(kind), 'Unclassified retained entity state prevents decommissioning');
+    disposalEnsure(knownKinds.has(kind) || reviewKinds.has(kind), 'Unclassified retained entity state prevents decommissioning');
     try {
       if (kind === 'execution-budget') { const value = BudgetSchema.parse(body); if (value.unknownUsage || value.reservedMinor || value.activeReservations || value.reservedGenerations || value.reservedRuntimeSeconds) unresolved(); }
       if (kind === 'budget-reservation') { const value = BudgetReservationSchema.parse(body); if (!['reconciled', 'released'].includes(value.status) || !['reported', 'not-applicable'].includes(value.moneyStatus)) unresolved(); }
@@ -56,7 +60,8 @@ export function classifyDisposalSnapshot(raw: ActivationSnapshot): { entities: n
     } catch (error) { if (error instanceof z.ZodError) throw new Error('Unclassified or malformed execution state prevents decommissioning'); throw error; }
   }
   const accounting = snapshot.entities.filter(value => value.kind.startsWith('budget-') || value.kind === 'execution-budget' || value.kind.startsWith('delegation-') || value.kind === 'subscription-admission');
-  const approvals = snapshot.entities.filter(value => /decision|acceptance|authorization|receipt|revocation|candidate-intent|integration-intent/.test(value.kind) || value.kind.startsWith('subscription-'));
+  const review = new Set(currentReviewState(snapshot.entities));
+  const approvals = snapshot.entities.filter(value => review.has(value) || /decision|acceptance|authorization|receipt|revocation|candidate-intent|integration-intent/.test(value.kind) || value.kind.startsWith('subscription-'));
   return { entities: snapshot.entities.length, accountingDigest: activationDigest(accounting), approvalDigest: activationDigest(approvals) };
 }
 

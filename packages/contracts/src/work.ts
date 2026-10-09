@@ -5,6 +5,7 @@ import { BusinessBindingSchema } from './requirements.js';
 import { DependencyPlanBindingSchema, PrerequisiteAcceptanceBindingRefSchema } from './planning-refs.js';
 import { DocumentProfileSchema } from './disciplines.js';
 import { DelegationBindingSchema } from './delegation-refs.js';
+import { ReviewPolicySchema } from './review-refs.js';
 
 export const WorkStatusSchema = z.enum([
   'proposed', 'ready', 'running', 'verifying', 'waiting-for-decision',
@@ -16,10 +17,12 @@ export type WorkStatus = z.infer<typeof WorkStatusSchema>;
 export const DocumentTaskSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('prepare-document') }),
   z.strictObject({ kind: z.literal('suggest-document'), targetId: IdSchema, targetDigest: DigestSchema }),
+  z.strictObject({ kind: z.literal('review-deliverable'), targetId: IdSchema, targetDigest: DigestSchema }),
 ]);
 export type DocumentTask = z.infer<typeof DocumentTaskSchema>;
 
 export const WorkItemSchema = z.strictObject({
+  reviewPolicy: ReviewPolicySchema.optional(),
   delegationBinding: DelegationBindingSchema.optional(),
   id: IdSchema,
   revision: RevisionSchema,

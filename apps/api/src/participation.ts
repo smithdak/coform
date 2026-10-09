@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
 import { subscriptionRuntimeName, IdSchema, MessageRevisionSchema, ParticipationContextSchema, ParticipationJobSchema, ParticipationResultSchema, SharedParticipationPolicySchema, type Actor, type ActorRef, type Channel, type Membership, type MessageRevision, type ParticipationJob, type Scope, type SharedParticipationPolicy, type WorkItem } from '@coform/contracts';
+import { agencyContextForActor, assertAgencyContextCurrent } from './agency-context.js';
 import { assertHumanAdministrator, assertRevision, authorizeParticipation, DomainError, sameScope } from '@coform/domain';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 import type { ExecutionBudgets } from './budgets.js';
@@ -56,6 +57,7 @@ export function registerParticipation(app: Hono<Environment>, services: Services
     if (job.requestedBy.kind !== 'human') return denied('Only a human request can start a shared response.');
     const agent = await getEntity<Actor>(sql, 'actor', job.agentId);
     if (!agent || agent.kind !== 'agent' || agent.name !== job.context.agent.name || agent.role !== job.context.agent.role) return denied('The assigned agent identity changed.');
+    await assertAgencyContextCurrent(sql, job.context.agencyContext, agent, job.scope, job.channelId);
     const room = await channel(sql, job.channelId, agent, true);
     await channel(sql, job.channelId, job.requestedBy, true);
     if (room.archivedAt || room.visibility !== 'internal' || !sameScope(room.scope, job.scope)) return denied('Shared responses require an active internal channel.');
@@ -94,7 +96,7 @@ export function registerParticipation(app: Hono<Environment>, services: Services
       chosen.unshift(message); characters += message.body.length;
     }
     const messages = await Promise.all(chosen.map(async message => ({ id: message.id, revision: message.revision, body: message.body, authorName: (await getEntity<Actor>(sql, 'actor', message.author.id))?.name ?? 'Former participant' })));
-    const fullContext = { agent: { id: agent.id, name: agent.name, role: agent.role }, channelName: room.name, messages, omittedMessages: Math.max(0, thread.length - chosen.length), ...(work ? { assignment: { id: work.id, revision: work.revision, title: work.title, objective: work.objective } } : {}) };
+    const fullContext = { agent: { id: agent.id, name: agent.name, role: agent.role }, agencyContext: await agencyContextForActor(sql, agent, source.scope, room.id), channelName: room.name, messages, omittedMessages: Math.max(0, thread.length - chosen.length), ...(work ? { assignment: { id: work.id, revision: work.revision, title: work.title, objective: work.objective } } : {}) };
     const accepted = ParticipationContextSchema.safeParse(fullContext);
     // Oversized requests remain valid human messages/tasks. Retain a bounded,
     // non-executable diagnostic snapshot and ask for a smaller new request.

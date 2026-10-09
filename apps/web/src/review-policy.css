@@ -1,0 +1,10 @@
+.review-policy-settings { display:grid; gap:12px; margin-block:24px; padding-top:20px; border-top:1px solid var(--line); min-width:0; }
+.review-policy-settings h4,.review-policy-settings p { margin:0; }
+.review-policy-settings select,.work-review-assignments select { width:100%; min-width:0; max-width:100%; }
+.review-policy-confirm { display:flex; align-items:flex-start; gap:8px; font-size:13px; line-height:1.5; }
+.review-policy-confirm input { flex:0 0 auto; margin-top:4px; width:auto; }
+.review-policy-confirm span,.review-assignment { min-width:0; overflow-wrap:anywhere; }
+.review-assignment { padding:12px 0; border-top:1px solid var(--line); }
+.review-assignment p { margin:6px 0; }
+.review-assignment .text-button { margin-left:10px; }
+.work-review-assignments fieldset { min-width:0; }

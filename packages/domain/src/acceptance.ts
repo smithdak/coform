@@ -1,11 +1,12 @@
-import type { AcceptedRequirementRecords, ArtifactVersion, Decision, Evidence, WorkItem } from '@coform/contracts';
+import { sameReviewPolicy, type AcceptedRequirementRecords, type ArtifactVersion, type Decision, type Evidence, type WorkItem } from '@coform/contracts';
 import { assertScope, sameActor } from './authorization.js';
 import { invariant } from './errors.js';
 import { assertAcceptedRequirements, assertBusinessEvidence } from './requirements.js';
 import { assertCandidatePrerequisites } from './prerequisite-references.js';
+import { requiresIndependentReview } from './reviews.js';
 
 export type AcceptanceWork = Pick<WorkItem, 'id' | 'scope' | 'revision' | 'assignee' | 'artifactVersionId' | 'businessBinding' | 'acceptanceRequirementVersions' | 'planRevision' | 'policyVersion'> &
-  Partial<Pick<WorkItem, 'dependencyIds' | 'dependencyPlanBinding' | 'prerequisiteBinding' | 'documentProfile'>>;
+  Partial<Pick<WorkItem, 'dependencyIds' | 'dependencyPlanBinding' | 'prerequisiteBinding' | 'documentProfile' | 'reviewPolicy'>>;
 
 export interface AcceptanceInput {
   artifact: ArtifactVersion;
@@ -31,7 +32,7 @@ export function assertAcceptance(work: AcceptanceWork, input: AcceptanceInput): 
   assertScope(work.scope, decision.scope);
   assertCandidatePrerequisites(work, artifact);
   invariant(artifact.durable === true, 'NOT_DURABLE', 'Acceptance requires a durably saved artifact');
-  if (input.requireIndependentVerification !== false) {
+  if (requiresIndependentReview(work.reviewPolicy) && input.requireIndependentVerification !== false) {
     invariant(
       artifact.attributionComplete === true,
       'INDEPENDENCE_REQUIRED', artifact.documentId === undefined ? 'Independent verification requires complete implementation authorship history' : 'Independent verification requires complete document authorship history',
@@ -44,17 +45,21 @@ export function assertAcceptance(work: AcceptanceWork, input: AcceptanceInput): 
   );
   invariant(
     decision.workItemId === work.id && decision.workRevision === work.revision &&
-    decision.artifactDigest === artifact.digest && decision.planRevision === work.planRevision &&
+    decision.artifactDigest === artifact.digest && (decision.artifactVersionId === undefined ? !work.reviewPolicy : decision.artifactVersionId === artifact.id) && decision.planRevision === work.planRevision &&
     decision.policyVersion === work.policyVersion &&
     sameValues(decision.requirementVersions, work.acceptanceRequirementVersions),
     'STALE_ACCEPTANCE', 'The decision does not match the current work, artifact, requirements, plan, or policy',
   );
   invariant(decision.outcome === 'accepted', 'ACCEPTANCE_REQUIRED', 'The current deliverable has not been accepted');
-  if (input.requireHumanDecision !== false) {
+  invariant(sameReviewPolicy(work.reviewPolicy, decision.reviewPolicy), 'STALE_ACCEPTANCE', 'The acceptance decision must retain the exact reviewed policy.');
+  if (decision.actor.kind === 'agent' && work.reviewPolicy && work.reviewPolicy.mode !== 'independent-human' && work.reviewPolicy.mode !== 'none') {
+    invariant(decision.reviewAssignment && decision.reviewExecution && decision.reviewAssignment.id === decision.reviewExecution.assignment.id && decision.reviewAssignment.digest === decision.reviewExecution.assignment.digest,
+      'ACCEPTANCE_REQUIRED', 'An agent decision requires an explicitly authorized review execution.');
+  } else if (input.requireHumanDecision !== false) {
     invariant(decision.actor.kind === 'human', 'INDEPENDENCE_REQUIRED', 'A human acceptance decision is required');
   }
   invariant(work.acceptanceRequirementVersions.length > 0, 'ACCEPTANCE_REQUIRED', 'Work requires explicit acceptance conditions');
-  invariant(decision.evidenceIds.length > 0, 'ACCEPTANCE_REQUIRED', 'The decision must reference verification evidence');
+  if (work.reviewPolicy?.mode !== 'none') invariant(decision.evidenceIds.length > 0, 'ACCEPTANCE_REQUIRED', 'The decision must reference verification evidence');
   invariant(new Set(decision.evidenceIds).size === decision.evidenceIds.length, 'STALE_ACCEPTANCE', 'Evidence references must be unique');
   assertAcceptedRequirements(work, input.requirements ?? []);
 
@@ -72,7 +77,7 @@ export function assertAcceptance(work: AcceptanceWork, input: AcceptanceInput): 
       'STALE_ACCEPTANCE', 'Evidence must verify the current candidate and requirement in the required environment',
     );
     invariant(item.result === 'passed', 'ACCEPTANCE_REQUIRED', 'Failed or inconclusive evidence cannot establish acceptance');
-    if (input.requireIndependentVerification !== false) {
+    if (requiresIndependentReview(work.reviewPolicy) && input.requireIndependentVerification !== false) {
       invariant(
         !sameActor(item.createdBy, artifact.createdBy) && !sameActor(item.createdBy, work.assignee) &&
         !(artifact.contributors ?? []).some((contributor) => sameActor(contributor, item.createdBy)),
@@ -80,9 +85,11 @@ export function assertAcceptance(work: AcceptanceWork, input: AcceptanceInput): 
       );
     }
     assertBusinessEvidence(work, artifact, requirement, item);
+    if (decision.actor.kind === 'agent') invariant(sameActor(decision.actor, item.createdBy) && item.reviewExecution?.runId === decision.reviewExecution?.runId && item.reviewExecution?.resultDigest === decision.reviewExecution?.resultDigest,
+      'STALE_ACCEPTANCE', 'An agent decision must use only the evidence from its own authorized review.');
     return item;
   });
-  for (const version of work.acceptanceRequirementVersions) {
+  for (const version of work.reviewPolicy?.mode === 'none' ? [] : work.acceptanceRequirementVersions) {
     invariant(selected.some((item) => item.requirementVersion === version), 'ACCEPTANCE_REQUIRED', `Requirement ${version} lacks passing evidence`);
   }
 }

@@ -7,6 +7,7 @@ import {
 import { assertPublishAudience, assertScope, sameActor } from './authorization.js';
 import { instant, invariant } from './errors.js';
 import { assertCandidatePrerequisites } from './prerequisite-references.js';
+import { assertReviewEvidencePolicy } from './reviews.js';
 
 type BusinessWork = Pick<WorkItem, 'scope' | 'businessBinding' | 'acceptanceRequirementVersions' | 'planRevision' | 'policyVersion'>;
 const sameDigest = (left: string, right: string) => left.replace(/^sha256:/, '') === right.replace(/^sha256:/, '');
@@ -107,7 +108,7 @@ export function assertRequirementContext(
 }
 
 export function assertBusinessEvidence(
-  work: BusinessWork & Pick<WorkItem, 'id' | 'assignee'> & Partial<Pick<WorkItem, 'dependencyIds' | 'dependencyPlanBinding' | 'prerequisiteBinding' | 'documentProfile'>>,
+  work: BusinessWork & Pick<WorkItem, 'id' | 'assignee'> & Partial<Pick<WorkItem, 'dependencyIds' | 'dependencyPlanBinding' | 'prerequisiteBinding' | 'documentProfile' | 'reviewPolicy'>>,
   artifact: ArtifactVersion,
   record: AcceptedRequirementRecords,
   raw: Evidence,
@@ -131,12 +132,7 @@ export function assertBusinessEvidence(
     work.acceptanceRequirementVersions.includes(ref.versionId) &&
     evidence.workItemId === work.id && evidence.artifactVersionId === artifact.id && sameDigest(evidence.artifactDigest, artifact.digest),
   'STALE_ACCEPTANCE', 'Business evidence must bind this accepted condition, acceptance decision, and exact deliverable; protected or legacy evidence does not qualify');
-  invariant(!sameActor(evidence.createdBy, artifact.createdBy) && !sameActor(evidence.createdBy, work.assignee) &&
-    !(artifact.contributors ?? []).some((contributor) => sameActor(contributor, evidence.createdBy)),
-  'INDEPENDENCE_REQUIRED', 'An implementation author, contributor, or assignee cannot independently verify their own work');
-  invariant(artifact.attributionComplete === true,
-    'INDEPENDENCE_REQUIRED', 'Independent verification requires complete implementation authorship history');
-  invariant(evidence.createdBy.kind === 'human' && evidence.evaluatorVersion === record.version.verification.profileVersion &&
-    instant(evidence.createdAt) >= instant(record.acceptance.createdAt) && instant(evidence.createdAt) >= instant(artifact.createdAt),
-  'ACCEPTANCE_REQUIRED', 'The initial business verification profile requires an actual attributed human review after condition acceptance and artifact creation');
+  assertReviewEvidencePolicy(work, artifact, evidence);
+  invariant(instant(evidence.createdAt) >= instant(record.acceptance.createdAt) && instant(evidence.createdAt) >= instant(artifact.createdAt),
+  'ACCEPTANCE_REQUIRED', 'Review must occur after condition acceptance and artifact creation.');
 }

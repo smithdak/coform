@@ -57,7 +57,7 @@ export function Modal({ title, description, children, onClose, className = '' }:
       });
     };
   }, []);
-  return <dialog ref={ref} className={`modal ${className}`} onCancel={event => { event.preventDefault(); onClose(); }} onKeyDown={(event) => {
+  return <dialog ref={ref} className={`modal ${className}`} onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }} onKeyDown={(event) => {
     if (event.key !== 'Tab' || (event.target as Element).closest('dialog') !== event.currentTarget) return;
     const items = tabbableElements(event.currentTarget);
     const first = items[0]; const last = items.at(-1);

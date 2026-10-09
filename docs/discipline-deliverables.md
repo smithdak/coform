@@ -15,7 +15,7 @@ These are bounded document preparation capabilities. They do not perform externa
 
 In **Tasks → Add task**, choose **Document preparation** and a **Deliverable profile**. Select accepted business conditions and authorized input versions. An agent assignment alone does not start work; normal readiness, execution allowance and dispatch rules apply.
 
-Each profile has four ordered sections. Classify each claim as a source-backed observation, assumption, proposal, or missing evidence. An observation needs a citation with the exact supplied source ID, revision and digest. Missing sources cannot be cited, and a label does not prove that a claim follows from its source: the independent human reviewer must check that relationship.
+Each profile has four ordered sections. Classify each claim as a source-backed observation, assumption, proposal, or missing evidence. An observation needs a citation with the exact supplied source ID, revision and digest. Missing sources cannot be cited, and a label does not prove that a claim follows from its source: a reviewer permitted by the task’s [selected review policy](review-policy.md) must check that relationship. New tasks allow an independent agent or person by default. Agent review requires its own explicit assignment and budgeted start.
 
 Human authors use the structured editor in the task's **Deliverable** section. Incomplete writing remains editable, including an invalid structured draft; publishing requires the selected profile and complete sections. New publications are immutable candidates. The renderer treats all claim text as text and executes no authored HTML, scripts or external actions. The exact JSON can be inspected and downloaded.
 

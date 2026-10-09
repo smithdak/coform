@@ -1,0 +1,12 @@
+.plugins-settings { display: flex; flex-direction: column; gap: 20px; }
+.plugins-settings p { line-height: 1.6; }
+.plugin-list { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; list-style: none; padding: 0; margin: 12px 0; }
+.plugin-card,.plugin-review,.plugin-import { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.plugin-card h5 { font-size: var(--text-ui); margin: 0 0 6px; }
+.plugin-card-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.plugin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.plugins-settings details { margin-top: 12px; }
+.plugins-settings pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-xs); max-height: 350px; overflow: auto; padding: 12px; background: var(--surface-subtle); }
+.plugins-settings code { overflow-wrap: anywhere; font-size: var(--text-xs); }
+.plugin-review { background: var(--surface-subtle); }
+.plugin-import label { display: block; margin: 12px 0; }

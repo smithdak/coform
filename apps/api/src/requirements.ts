@@ -141,6 +141,7 @@ export function registerRequirementRoutes(app: Hono<{ Variables: { actor: Actor 
     return context.json(await command(context, original.scope, input, async (sql, actor) => {
       if (actor.kind !== 'human') return fail('HUMAN_DECISION_REQUIRED', 'A human must explicitly select the accepted business conditions.', 403);
       const current = await entity<WorkItem>(sql, 'work', original.id, actor, true, true); assertRevision(current.revision, input.expectedRevision);
+      if (current.documentTask?.kind === 'review-deliverable') return fail('FRESH_REVIEW_REQUIRED', 'Review conditions are pinned by the original assignment. Withdraw it and assign a fresh review on the target task.');
       if (['completed', 'cancelled', 'failed'].includes(current.status)) return fail('WORK_CLOSED', 'Reopen the work before selecting a different condition set.');
       const delivery = await listEntities<{ workItemId: string; kind: string; status: string }>(sql, 'delivery-job', original.scope.engagementId);
       const engineering = await listEntities<{ workItemId: string; candidateOperationId?: string; candidateOutcome?: string }>(sql, 'engineering-job', original.scope.engagementId);

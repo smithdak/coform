@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
 import { createDatabase, getEntity, listEntities, putEntity, type Database } from '@coform/persistence';
-import type { ArtifactVersion, BudgetReservation, Channel, ContextBundle, DocumentRun, SharedDocument, WorkItem } from '@coform/contracts';
+import type { ArtifactVersion, BudgetReservation, Channel, ContextBundle, DocumentRun, Membership, SharedDocument, WorkItem } from '@coform/contracts';
 import { selectAcceptedRequirement } from './fixtures/requirements.js';
 import { createApp } from '../src/app.js';
 import { replaceCanonicalContent } from './fixtures/document-state.js';
@@ -69,6 +69,7 @@ test('pins selected accepted artifacts and the exact conversation revision witho
   const result = await (await internal(`/runs/${run.id}`)).json() as { bundle: ContextBundle };
   expect(result.bundle.id).toBe(run.contextBundleId);
   expect(result.bundle.digest).toBe(run.contextBundleDigest);
+  expect(result.bundle.agencyContext).toMatchObject({ agent: { id: 'agent-analyst', name: 'Atlas', responsibility: 'Analysis agent' }, coordination: 'propose-reviewed-delegation-only' });
   expect(result.bundle.sources.map((source) => source.id)).toEqual(['message-brief', work.businessBinding!.requirements[0]!.artifactVersionId, accepted.artifact.id]);
   expect(result.bundle.sources[0]).toMatchObject({ revision: 1, channelId: 'channel-discovery', threadId: 'message-brief' });
   expect(result.bundle.sources[2]?.body).toBe(accepted.artifact.body);
@@ -96,6 +97,19 @@ test('channel audience changes fence running and queued document work without re
   expect((await internal('/runs', { workItemId: ready.id, expectedRevision: ready.revision })).status).toBe(409);
   expect((await internal(`/runs/${before.id}/checkpoint`, { fencingGeneration: before.fencingGeneration, status: 'running', summary: 'Old captured audience must remain fenced.' })).status).toBe(409);
   expect(await listEntities(database, 'run')).toHaveLength(1);
+});
+
+test('an authorized human can read immutable role attribution after its executing agent is removed', async () => {
+  const { run } = await start(await createWork());
+  const original = (await getEntity<ContextBundle>(database, 'context-bundle', run.contextBundleId))!;
+  const member = (await getEntity<Membership>(database, 'membership', 'membership-atlas'))!;
+  await putEntity(database, 'membership', { ...member, revision: member.revision + 1, revokedAt: new Date().toISOString() });
+  const response = await request(`/runs/${run.id}/context`);
+  expect(response.status, JSON.stringify(await response.clone().json())).toBe(200);
+  expect(await response.json()).toEqual({ bundle: original });
+  expect((await internal(`/runs/${run.id}`)).status).toBe(403);
+  expect((await internal(`/runs/${run.id}/checkpoint`, { fencingGeneration: run.fencingGeneration, status: 'verifying', summary: 'Removed authors cannot resume execution.', artifact: { body: 'Must not publish.' } })).status).toBe(403);
+  expect(await getEntity(database, 'context-bundle', run.contextBundleId)).toEqual(original);
 });
 
 test('a retained omitted context source still fences execution after its current input link is removed', async () => {

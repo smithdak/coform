@@ -121,7 +121,7 @@ export function registerDocumentSuggestionRoutes(app: Hono<{ Variables: { actor:
     if (!grant || grant.id !== run.grantId || !sameActor(grant.actor, run.actor)) return fail('GRANT_DENIED', 'The execution grant belongs to another actor or operation.', 403);
     assertScope(run.scope, grant.scope);
     const suggest = run.documentTask?.kind === 'suggest-document';
-    const operation = suggest ? 'document.propose' : 'prepare-document';
+    const operation = suggest ? 'document.propose' : run.documentTask?.kind === 'review-deliverable' ? 'review-deliverable' : 'prepare-document';
     if (grant.operations.length !== 1 || grant.operations[0] !== operation || !grant.targetIds.includes(run.workItemId)) return fail('GRANT_DENIED', 'The execution grant does not authorize this document operation.', 403);
     if (!suggest && (grant.targetIds.length !== 1 || grant.targetIds[0] !== run.workItemId)) return fail('GRANT_DENIED', 'The preparation grant has different target bindings.', 403);
   }

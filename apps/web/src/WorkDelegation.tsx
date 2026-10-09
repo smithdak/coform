@@ -65,7 +65,7 @@ export function WorkDelegation({ work, data, actor, refresh }: { work: WorkItem;
   return <details className="work-delegation" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>{work.delegationBinding ? 'Reviewed parent delegation' : 'Delegate specialist work'}</summary>
     {open ? <div className="delegation-content">
-      <p>Review one level of up to four document specialists. Each child allows one dispatched attempt. Approval creates proposed tasks; start each task explicitly. Each output still needs independent verification and human acceptance.</p>
+      <p>Review one level of up to four document specialists. Each child allows one dispatched attempt. Approval creates proposed tasks; start each task explicitly. Children inherit this parent’s review policy, and each output needs acceptance under that policy.</p>
       {recovery.command ? <div className="info-notice" role="status"><strong>{recovery.command.intent.saved !== undefined ? 'Change saved; refresh pending' : 'Request result unconfirmed'}</strong><p>{recovery.command.description}. The original request is retained before another change can start.</p><button className="button secondary small" type="button" disabled={pending} onClick={() => { if (recovery.command) void resolve(recovery.command); }}>{pending ? 'Checking…' : recovery.command.intent.saved !== undefined ? 'Refresh saved result' : 'Retry original request'}</button></div> : null}
       {error ? <ErrorNotice message={error} /> : null}
       {query.error ? <ErrorNotice message={errorMessage(query.error)} retry={() => { void query.refetch(); }} /> : query.isPending ? <p role="status">Loading reviewed delegation…</p> : null}

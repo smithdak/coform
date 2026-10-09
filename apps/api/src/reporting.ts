@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
-import { ArtifactVersionSchema, BudgetReservationSchema, BudgetSchema, ContextBundleSchema, DecisionSchema, DocumentRunSchema, EffortEntrySchema, EffortRevisionSchema, EffortValuesSchema, EffortViewSchema, EngagementReportSchema, EngineeringJobSchema, EngineeringSpecSchema, ParticipationJobSchema, WorkItemSchema, engineeringSpecPayload, type AcceptedRequirementRecords, type Actor, type ActorRef, type ArtifactVersion, type BusinessBinding, type Channel, type Decision, type EffortEntry, type EffortRevision, type EffortView, type EngagementReport, type Evidence, type Membership, type Scope, type WorkItem } from '@coform/contracts';
+import { ArtifactVersionSchema, BudgetReservationSchema, BudgetSchema, ContextBundleSchema, DecisionSchema, DocumentRunSchema, EffortEntrySchema, EffortRevisionSchema, EffortValuesSchema, EffortViewSchema, EngagementReportSchema, EngineeringJobSchema, EngineeringSpecSchema, ParticipationJobSchema, WorkItemSchema, canonicalReviewPayload, sameReviewPolicy, engineeringSpecPayload, type AcceptedRequirementRecords, type Actor, type ActorRef, type ArtifactVersion, type BusinessBinding, type Channel, type Decision, type EffortEntry, type EffortRevision, type EffortView, type EngagementReport, type Evidence, type Membership, type Scope, type WorkItem } from '@coform/contracts';
 import { assertRevision, assertScope, DomainError, prerequisiteAcceptance } from '@coform/domain';
 import { appendEvent, getEntity, listEntities, putEntity, type Database, type SqlConnection } from '@coform/persistence';
 import { SourceIngestionError } from './github-source.js';
@@ -133,7 +133,7 @@ export function registerReporting(app: Hono<Environment>, services: Services) {
         const evidence: Evidence[] = []; for (const id of decision.evidenceIds) evidence.push(await read<Evidence>('evidence', id));
         const requirements = await services.recordsFor(sql, work.scope, work.businessBinding, actor, new Set(), verified);
         await prerequisiteAcceptance({ work, artifact, decision, evidence, requirements });
-        outcomes.push({ workItemId: work.id, workTitle: work.title, artifactVersionId: artifact.id, artifactDigest: artifact.digest, decisionId: decision.id, acceptedAt: decision.createdAt, decidedBy: decision.actor.id, evidenceIds: decision.evidenceIds, requirementVersions: decision.requirementVersions });
+        outcomes.push({ workItemId: work.id, workTitle: work.title, artifactVersionId: artifact.id, artifactDigest: artifact.digest, decisionId: decision.id, acceptedAt: decision.createdAt, decidedBy: decision.actor.id, decisionActor: decision.actor, ...(decision.reviewPolicy ? { reviewPolicy: decision.reviewPolicy } : {}), evidenceIds: decision.evidenceIds, requirementVersions: decision.requirementVersions });
       } catch (error) { if (!invisible(error) && !(error instanceof DomainError)) throw error; }
     }
     // Rejection events retain the exact work/source snapshot that the mutable current work cannot replace.
@@ -142,10 +142,13 @@ export function registerReporting(app: Hono<Environment>, services: Services) {
     for (const event of rejectionEvents) {
       bounded(); const payload = z.object({ workItem: WorkItemSchema, decision: DecisionSchema }).parse(event.body.payload); const { decision, workItem: work } = payload;
       try {
-        await services.authorizeWorkSnapshot(sql, work, actor, false, new Set(), verified); await read('decision', decision.id); if (!work.artifactVersionId) continue;
+        await services.authorizeWorkSnapshot(sql, work, actor, false, new Set(), verified);
+        const retained = DecisionSchema.parse(await read('decision', decision.id));
+        if (canonicalReviewPayload(retained) !== canonicalReviewPayload(decision)) return fail(503, 'REPORT_DECISION_INVALID', 'The retained rework event differs from its immutable decision.');
+        if (!work.artifactVersionId) continue;
         const artifact = await read<ArtifactVersion>('artifact', work.artifactVersionId);
-        if (artifact.digest !== decision.artifactDigest || work.id !== decision.workItemId || decision.actor.kind !== 'human') continue;
-        rework.push({ workItemId: work.id, workTitle: work.title, decisionId: decision.id, artifactVersionId: artifact.id, artifactDigest: artifact.digest, rejectedAt: decision.createdAt });
+        if (artifact.digest !== decision.artifactDigest || work.id !== decision.workItemId || decision.workRevision !== work.revision - 1 || !sameReviewPolicy(work.reviewPolicy, decision.reviewPolicy) || (decision.artifactVersionId && decision.artifactVersionId !== artifact.id) || !['human', 'agent'].includes(decision.actor.kind)) continue;
+        rework.push({ workItemId: work.id, workTitle: work.title, decisionId: decision.id, artifactVersionId: artifact.id, artifactDigest: artifact.digest, rejectedAt: decision.createdAt, decisionActor: decision.actor, ...(decision.reviewPolicy ? { reviewPolicy: decision.reviewPolicy } : {}) });
       } catch (error) { if (!invisible(error)) throw error; }
     }
     const budget = (await listEntities(sql, 'execution-budget', scope.engagementId))[0]; const parsedBudget = budget ? BudgetSchema.parse(budget) : undefined;

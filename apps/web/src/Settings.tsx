@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Bot, Check, Download, FileInput, LayoutPanelLeft, SlidersHorizontal, Users } from 'lucide-react';
+import { ArrowRight, Bot, Check, Download, FileInput, LayoutPanelLeft, Puzzle, SlidersHorizontal, Users } from 'lucide-react';
 import { api, type EngagementData, type Session } from './api';
 import { Avatar, ErrorNotice, Modal } from './components';
 import { ExecutionSettings } from './ExecutionSettings';
@@ -12,14 +12,18 @@ import { ParticipationSettings } from './Participation';
 import { SubscriptionSettings } from './SubscriptionSettings';
 import { Sources } from './Sources';
 import { EngagementExport } from './EngagementExport';
+import { Plugins } from './Plugins';
+import { ClientSetup } from './ClientSetup';
+import { ReviewPolicySettings } from './ReviewPolicy';
 import './settings.css';
 
-type Section = 'layout' | 'execution' | 'access' | 'sources' | 'export';
+type Section = 'layout' | 'execution' | 'access' | 'sources' | 'plugins' | 'export';
 const sections = [
   { id: 'layout', label: 'Layout', icon: LayoutPanelLeft },
   { id: 'execution', label: 'Agents & execution', icon: SlidersHorizontal },
   { id: 'access', label: 'People & access', icon: Users },
   { id: 'sources', label: 'Sources', icon: FileInput },
+  { id: 'plugins', label: 'Plugins', icon: Puzzle },
   { id: 'export', label: 'Data export', icon: Download },
 ] as const;
 interface Readiness { providers?: { status: string }; runner?: { status: string }; workflow?: { status: string } }
@@ -51,7 +55,8 @@ export function Settings({ session, data, workspaceName, collapsed, onCollapsedC
         <section hidden={section !== 'execution'} aria-labelledby="settings-execution-title">
           <header className="settings-section-header"><h3 id="settings-execution-title">Agents & execution</h3><p>{data ? `Limits are shared by everyone working in ${data.engagement.name}.` : 'Choose an engagement to view its execution limits.'}</p></header>
           {data ? <ExecutionSettings engagementId={data.engagement.id} actor={session.actor} /> : null}
-          {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <AgentSetup key={data.engagement.id} data={data} /> : null}
+          {data && section === 'execution' ? <ReviewPolicySettings key={`review:${session.actor.id}:${data.engagement.id}`} engagementId={data.engagement.id} actorId={session.actor.id} /> : null}
+          {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <AgentSetup key={`${session.actor.id}:${data.engagement.id}`} data={data} actorId={session.actor.id} /> : null}
           {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <SubscriptionSettings key={`subscription:${session.actor.id}:${data.engagement.id}`} data={data} actorId={session.actor.id} /> : null}
           {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <ParticipationSettings key={`participation:${data.engagement.id}`} data={data} /> : null}
           {data ? <HarnessConnections engagementId={data.engagement.id} actorId={session.actor.id} /> : null}
@@ -69,8 +74,10 @@ export function Settings({ session, data, workspaceName, collapsed, onCollapsedC
           <div className="settings-account"><Avatar actor={session.actor} /><div><strong>{session.actor.name}</strong><p>{session.actor.role}</p></div><span>You</span></div>
           {data ? <><div className="settings-team-summary"><div><Users size={19} /><strong>{data.members.filter((member) => member.kind === 'human').length} people</strong></div><div><Bot size={19} /><strong>{data.members.filter((member) => member.kind === 'agent').length} agents</strong></div></div><button type="button" className="button secondary" onClick={onOpenPeople}>View people & agents<ArrowRight size={16} /></button></> : null}
           {data && section === 'access' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <TeamInvitations data={data} actorId={session.actor.id} /> : <div className="settings-access-note"><h4>Invitations and permissions</h4><p>Your workspace administrator manages invitations and access to this engagement.</p></div>}
+          {data && section === 'access' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <ClientSetup key={`${session.actor.id}:${data.engagement.id}`} data={data} actorId={session.actor.id} /> : null}
         </section>
         {section === 'sources' ? data ? <Sources key={data.engagement.id} data={data} administrator={Boolean(session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt))} /> : <p>Choose an engagement to view its sources.</p> : null}
+        {section === 'plugins' ? data ? <Plugins key={`${session.actor.id}:${data.engagement.id}`} data={data} actorId={session.actor.id} /> : <p>Choose a client to manage plugins.</p> : null}
         {section === 'export' ? <section aria-labelledby="settings-export-title"><header className="settings-section-header"><h3 id="settings-export-title">Data export</h3><p>Keep a readable copy of your engagement’s shared work.</p></header>{data ? <EngagementExport key={data.engagement.id} engagementId={data.engagement.id} /> : <p>Choose an engagement to export its shared records.</p>}</section> : null}
       </div>
     </div>

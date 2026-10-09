@@ -35,6 +35,21 @@ test('missing measurements stay unknown while explicitly reported zero remains v
   expect(() => readEngagementReport(report, 'other-engagement')).toThrow('another engagement');
 });
 
+test('accepted and rejected outcomes retain agent or human provenance and the exact selected review policy', async () => {
+  const report = empty();
+  const policy = { schemaVersion: 1 as const, id: 'policy', scope, revision: 1, mode: 'independent-agent-or-human' as const, createdBy: { id: owner.id, kind: 'human' as const }, createdAt: at, digest: 'a'.repeat(64) };
+  report.outcomes = { ...report.outcomes, total: 2, rows: [
+    { workItemId: 'work', workTitle: 'Agent-reviewed outcome', artifactVersionId: 'artifact-agent', artifactDigest: 'b'.repeat(64), decisionId: 'agent-decision', acceptedAt: at, decidedBy: 'review-agent', decisionActor: { id: 'review-agent', kind: 'agent' }, reviewPolicy: policy, evidenceIds: ['actual-evidence'], requirementVersions: ['condition'] },
+    { workItemId: 'work', workTitle: 'Explicit no-review human decision', artifactVersionId: 'artifact-human', artifactDigest: 'c'.repeat(64), decisionId: 'human-decision', acceptedAt: at, decidedBy: owner.id, decisionActor: { id: owner.id, kind: 'human' }, reviewPolicy: { ...policy, mode: 'none' }, evidenceIds: [], requirementVersions: ['condition'] },
+  ] };
+  report.rework = { ...report.rework, total: 1, rows: [{ workItemId: 'work', workTitle: 'Agent requested changes', decisionId: 'rejected', artifactVersionId: 'artifact-rejected', artifactDigest: 'd'.repeat(64), rejectedAt: at, decisionActor: { id: 'review-agent', kind: 'agent' }, reviewPolicy: policy }] };
+  vi.mocked(api).mockResolvedValue(report); const { node } = await mount();
+  expect(node.textContent).toContain('Accepted outcomes 2'); expect(node.textContent).not.toContain('Human-accepted');
+  expect(node.textContent).toContain('review-agent · Agent · Independent agent or human');
+  expect(node.textContent).toContain('owner · Human · No additional review'); expect(node.textContent).toContain('0 evidence records');
+  expect(node.textContent).toContain('Human or authorized agent rejections');
+});
+
 test('a revoked report hides cached details and closes visible effort history rather than displaying old totals', async () => {
   const row = entry(); const report = empty(); report.effort = { ...report.effort, total: 1, recordedMinutes: 35, recordedEntries: 1, rows: [row] };
   vi.mocked(api).mockImplementation(async path => path.startsWith('/api/effort/') ? { entry: row, versions: [row.version] } : report);
