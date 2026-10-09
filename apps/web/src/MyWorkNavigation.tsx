@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronRight, CircleAlert, CirclePause } from 'lucide-react';
 import { ApiError } from './api';
 import { harnessNotConfigured, useHarnessSessions } from './harness-api';
@@ -10,10 +10,17 @@ export function MyWorkNavigation({ engagementId, actorId, selectedSessionId, act
   onOpen: (sessionId: string | null, approvalId?: string) => void;
 }) {
   const query = useHarnessSessions(engagementId, actorId);
+  const [availability, setAvailability] = useState<{ engagementId: string; actorId: string; error: Error | null }>();
+  useEffect(() => {
+    if (!query.isPending) setAvailability({ engagementId, actorId, error: query.error });
+  }, [engagementId, actorId, query.isPending, query.error]);
+  // A no-data error becomes pending again during polling. Keep its settled
+  // message until a fresh result arrives, without carrying it across owners or engagements.
+  const error = query.error ?? (query.isPending && availability?.engagementId === engagementId && availability.actorId === actorId ? availability.error : null);
   const [expansion, setExpansion] = useState<boolean>();
   const expanded = expansion ?? (!compact || active);
-  const denied = query.error instanceof ApiError && [401, 403, 404].includes(query.error.status);
-  const unconfigured = harnessNotConfigured(query.error);
+  const denied = error instanceof ApiError && [401, 403, 404].includes(error.status);
+  const unconfigured = harnessNotConfigured(error);
   const sessions = denied || unconfigured ? [] : (query.data ?? []).filter(session => session.ownerId === actorId && (session.status !== 'archived' || session.id === selectedSessionId))
     .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
   const needsAttention = (session: (typeof sessions)[number]) => (session.pendingApprovalCount ?? (session.status === 'waiting-approval' ? 1 : 0)) > 0;
@@ -26,16 +33,16 @@ export function MyWorkNavigation({ engagementId, actorId, selectedSessionId, act
       <a id="nav-work" className="nav-collection-home" href={href(null)} aria-label="My work home" aria-current={active && !selectedSessionId ? 'page' : undefined} onClick={event => {
         if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault(); onOpen(null);
-      }}><span>My work</span>{needsYou > 0 && !query.error ? <span className="nav-count session-attention-count" aria-label={`${needsYou} sessions need you`}>{needsYou}</span> : <span className="nav-collection-count" aria-label={`${sessions.length} private sessions`}>{sessions.length}</span>}</a>
+      }}><span>My work</span>{needsYou > 0 && !error ? <span className="nav-count session-attention-count" aria-label={`${needsYou} sessions need you`}>{needsYou}</span> : <span className="nav-collection-count" aria-label={`${sessions.length} private sessions`}>{sessions.length}</span>}</a>
     </div>
     <div id="my-work-session-links" className="session-nav-children" hidden={!expanded}>
-      {query.isPending ? <p className="session-nav-message" role="status">Loading sessions…</p> : null}
-      {unconfigured ? <p className="session-nav-message">Private coding sessions are not configured for this installation.</p> : query.error ? <div className="session-nav-message"><span>{denied ? 'Sessions unavailable.' : sessions.length ? 'Session status could not refresh. These are the last known sessions.' : 'Sessions could not load.'}</span><button type="button" className="text-button" onClick={() => { void query.refetch(); }}>Retry</button></div> : null}
+      {query.isPending && !error ? <p className="session-nav-message" role="status">Loading sessions…</p> : null}
+      {unconfigured ? <p className="session-nav-message">Private coding sessions are not configured for this installation.</p> : error ? <div className="session-nav-message"><span>{denied ? 'Sessions unavailable.' : sessions.length ? 'Session status could not refresh. These are the last known sessions.' : 'Sessions could not load.'}</span><button type="button" className="text-button" onClick={() => { void query.refetch(); }}>Retry</button></div> : null}
       {preview.map(session => {
         const selected = active && session.id === selectedSessionId;
         const waiting = needsAttention(session);
-        const status = query.error ? 'Last known' : waiting ? 'Needs you' : session.status === 'running' ? 'Working' : session.status === 'failed' ? 'Failed' : session.status === 'interrupted' ? 'Stopped' : session.status === 'archived' ? 'Archived' : '';
-        return <a key={session.id} className={`session-nav-item ${selected ? 'is-current' : ''} ${waiting && !query.error ? 'needs-attention' : ''}`} href={href(session.id, waiting ? session.pendingApprovalId : undefined)} aria-current={selected ? 'page' : undefined} title={`${session.title}${status ? ` · ${status}` : ''}`} onClick={event => {
+        const status = error ? 'Last known' : waiting ? 'Needs you' : session.status === 'running' ? 'Working' : session.status === 'failed' ? 'Failed' : session.status === 'interrupted' ? 'Stopped' : session.status === 'archived' ? 'Archived' : '';
+        return <a key={session.id} className={`session-nav-item ${selected ? 'is-current' : ''} ${waiting && !error ? 'needs-attention' : ''}`} href={href(session.id, waiting ? session.pendingApprovalId : undefined)} aria-current={selected ? 'page' : undefined} title={`${session.title}${status ? ` · ${status}` : ''}`} onClick={event => {
           if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault(); onOpen(session.id, waiting ? session.pendingApprovalId : undefined);
         }}>
@@ -44,9 +51,9 @@ export function MyWorkNavigation({ engagementId, actorId, selectedSessionId, act
           {status ? <small>{status}</small> : null}
         </a>;
       })}
-      {!query.isPending && !query.error && !sessions.length ? <p className="session-nav-message">Your sessions will appear here.</p> : null}
+      {!query.isPending && !error && !sessions.length ? <p className="session-nav-message">Your sessions will appear here.</p> : null}
       {sessions.length > preview.length ? <a className="nav-collection-more" href={`${href(null)}#sessions=all`} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); onBrowse(); }}>All sessions <span>{sessions.length}</span><ArrowRight size={13} aria-hidden="true" /></a> : null}
     </div>
-    <span className="sr-only" role="status" aria-live="polite">{!query.error && needsYou > 0 ? `${needsYou} ${needsYou === 1 ? 'session needs' : 'sessions need'} your attention in My work.` : ''}</span>
+    <span className="sr-only" role="status" aria-live="polite">{!error && needsYou > 0 ? `${needsYou} ${needsYou === 1 ? 'session needs' : 'sessions need'} your attention in My work.` : ''}</span>
   </nav>;
 }
