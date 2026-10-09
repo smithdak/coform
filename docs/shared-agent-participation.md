@@ -4,8 +4,8 @@ An engagement administrator can enable an agent to answer human mentions and tas
 
 ## Enable a channel policy
 
-1. Create the agent in **Settings → Agents & execution** and give it a responsibility and channel membership.
-2. In **Shared agent replies**, select an internal channel and the agent. Enable automatic replies and choose human mentions, channel task assignments, or both. Save the policy.
+1. Create the agent in **Settings → Agency team** and give it a responsibility and channel membership.
+2. In **Settings → Channel participation → Shared agent replies**, select an internal channel and the agent. Enable automatic replies and choose human mentions, channel task assignments, or both. Save the policy.
 3. Use the composer’s **Mention a person or agent** control to ask the agent a question. Typing a name without selecting a mention does not trigger a response. For assignments, create or hand off a task linked to a human message in the opted-in channel.
 4. Open the source message’s thread to read the attributed response. Waiting or blocked replies appear in the conversation. The requesting person or an administrator can cancel a pending reply.
 

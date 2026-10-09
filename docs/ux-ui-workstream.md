@@ -38,7 +38,7 @@ The right panel now starts at 480px, supports pointer and keyboard resizing, and
 
 Work details lead with the title, status, assignee, exact deliverable version, qualifying condition coverage, and one state-specific next action. Recovery remains prominent. Objective, accepted inputs, allowance details, and exact artifact identifiers are secondary disclosures.
 
-Settings is available in the sidebar and top bar. Layout preferences are editable by the current user. Agents & execution exposes the existing administrator-only engagement policy with exact revision checks, stable save retries, retained drafts and confirmed-save/failed-refresh separation. Installation connections and People & access show actual configuration and membership; model credentials, invitations, role changes and access-token administration remain operator-managed or unavailable in this app. UI testing does not change installed policies.
+Settings is available in the sidebar and top bar. Layout preferences are editable by the current user. Execution limits exposes the existing administrator-only engagement policy with exact revision checks, stable save retries, retained drafts and confirmed-save/failed-refresh separation. Installation connections and People & access show actual configuration and membership; model credentials, invitations, role changes and access-token administration remain operator-managed or unavailable in this app. UI testing does not change installed policies.
 
 ### Recorded panel and Settings evidence
 

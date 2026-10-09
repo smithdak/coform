@@ -16,7 +16,7 @@ refuses them instead of replacing their authority.
 
 ## Check the prerequisites
 
-Finish OIDC onboarding and create the agent in **Settings → Agents & execution**.
+Finish OIDC onboarding and create the agent in **Settings → Agency team**.
 Install the reviewed engineering configuration and host worker using the provider
 guide, then generate a fresh [effective recovery inventory](recovery-inventory.md)
 that includes the actual engineering Node PID, private worker/key environment

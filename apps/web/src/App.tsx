@@ -1,11 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
-import { Inbox as InboxIcon, Menu, PanelLeftOpen, Plus, Settings as SettingsIcon, X } from 'lucide-react';
+import { Inbox as InboxIcon, Menu, Plus, Settings as SettingsIcon, X } from 'lucide-react';
 import { AttentionInboxSchema, type AttentionItem, type WorkItem } from '@coform/contracts';
 import { api, ApiError, errorMessage, type EngagementData, type Session } from './api';
 import { Avatar, ErrorNotice, Loading, Logo, statusLabels } from './components';
 import { tabbableElements } from './focusable';
+import type { SettingsSection } from './settings-sections';
 import type { BoardStatusFilter } from './work-board';
 import { Conversation } from './Conversation';
 import { SignIn, Onboarding, invitationFromLocation } from './Onboarding';
@@ -36,9 +37,15 @@ export function App() {
   useEffect(() => {
     // Confirm the current session before ending its UI lifetime: a late 401
     // from an older request must not discard a newly authenticated draft.
-    const expired = () => { void queryClient.invalidateQueries({ queryKey: ['session'] }); };
-    window.addEventListener('coform:session-expired', expired);
-    return () => window.removeEventListener('coform:session-expired', expired);
+    const refreshSession = () => { void queryClient.invalidateQueries({ queryKey: ['session'] }); };
+    window.addEventListener('coform:session-expired', refreshSession);
+    // Project commands run inside the private workspace cache. Refresh the
+    // authenticated session cache too so new project access appears immediately.
+    window.addEventListener('coform:session-updated', refreshSession);
+    return () => {
+      window.removeEventListener('coform:session-expired', refreshSession);
+      window.removeEventListener('coform:session-updated', refreshSession);
+    };
   }, [queryClient]);
   useEffect(() => {
     const actorId = session.data?.actor.id;
@@ -71,16 +78,17 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const spaces = session.workspaces.flatMap((workspace) => workspace.clientSpaces.map((space) => ({ ...space, workspaceName: workspace.name })));
+  const spaces = session.workspaces.flatMap((workspace) => workspace.clientSpaces.map((space) => ({ ...space, workspaceName: workspace.name, workspaceId: workspace.id })));
   const selectedSpace = spaces.find((space) => space.engagementId === search.engagement) ?? spaces[0];
   const engagementId = selectedSpace?.engagementId ?? '';
-  const spaceInboxes = useQueries({ queries: spaces.map(space => ({ queryKey: ['inbox', session.actor.id, space.id], queryFn: async ({ signal }: { signal: AbortSignal }) => {
+  const inboxSpaces = [...new Map(spaces.map(space => [space.id, space])).values()];
+  const spaceInboxes = useQueries({ queries: inboxSpaces.map(space => ({ queryKey: ['inbox', session.actor.id, space.id], queryFn: async ({ signal }: { signal: AbortSignal }) => {
     const result = AttentionInboxSchema.parse(await api(`/api/client-spaces/${encodeURIComponent(space.id)}/inbox`, { signal }));
     if (result.clientSpaceId !== space.id || result.recipientId !== session.actor.id) throw new Error('This inbox does not match the current client and account.');
     return result;
   }, refetchInterval: 30_000 })) });
-  const inbox = spaceInboxes[spaces.findIndex(space => space.id === selectedSpace?.id)] ?? { data: undefined, error: null };
-  const spaceAttention = Object.fromEntries(spaces.map((space, index) => [space.id, spaceInboxes[index]?.error ? 0 : spaceInboxes[index]?.data?.items.filter(item => item.actionState === 'needs-action' || item.readState === 'unread').length ?? 0]));
+  const inbox = spaceInboxes[inboxSpaces.findIndex(space => space.id === selectedSpace?.id)] ?? { data: undefined, error: null };
+  const spaceAttention = Object.fromEntries(inboxSpaces.map((space, index) => [space.id, spaceInboxes[index]?.error ? 0 : spaceInboxes[index]?.data?.items.filter(item => item.actionState === 'needs-action' || item.readState === 'unread').length ?? 0]));
   const engagement = useQuery({ queryKey: ['engagement', engagementId], queryFn: async ({ signal }) => {
     const snapshot = await api<EngagementData>(`/api/engagements/${engagementId}`, { signal });
     snapshotWatermark(snapshot, engagementId);
@@ -91,6 +99,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('coform:sidebar-collapsed') === 'true'; } catch { return false; } });
   const [showSearch, setShowSearch] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [settingsSection, setSettingsSection] = useState<SettingsSection>('layout');
   const [showChannelManager, setShowChannelManager] = useState(false);
   const sidebar = useRef<HTMLDivElement>(null);
   const contextPanel = useRef<HTMLElement>(null);
@@ -264,7 +273,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
     <a className="skip-link" href="#workspace-view" onClick={(event) => { event.preventDefault(); document.getElementById('workspace-view')?.focus(); }}>Skip to workspace</a>
     {mobileNav ? <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMobileNav(false)} /> : null}
     <div ref={sidebar} className={`navigation-columns ${mobileNav ? 'navigation-open' : ''}`} aria-label="Workspace navigation" inert={(smallScreen && !mobileNav) || mobileContext} role={smallScreen && mobileNav ? 'dialog' : undefined} aria-modal={smallScreen && mobileNav ? true : undefined} onKeyDown={(event) => {
-      if (!smallScreen || !mobileNav) return;
+      if (!smallScreen || !mobileNav || (event.target instanceof Element && event.target.closest('dialog'))) return;
       if (event.key === 'Escape') { event.preventDefault(); setMobileNav(false); }
       if (event.key === 'Tab') {
         const items = Array.from(sidebar.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]') ?? []).filter(item => item.getClientRects().length);
@@ -274,12 +283,13 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
       }
     }}><WorkspaceNavigation spaceAttention={spaceAttention} session={session} spaces={spaces} selectedSpace={selectedSpace} {...(data ? { data } : {})} view={search.view} {...(channel ? { channelId: channel.id } : {})} {...(inbox.data && !inbox.error ? { unread: inbox.data.items.filter(item => item.readState === 'unread').length, attention: inbox.data.items.filter(item => item.actionState === 'needs-action').length } : {})} showPeople={showPeople}
       onSpace={id => { if (!closeDiscussion()) return; void navigate({ to: '/', search: { engagement: id, channel: '', view: 'overview' } }); setShowPeople(false); setMobileNav(false); }}
-      onView={changeView} selectedSessionId={search.view === 'work' ? selectedSessionId : null} onSession={changeSession} compact={smallScreen} onBrowseSessions={() => changeSession(null, undefined, true)} onPeople={() => { if (!closeDiscussion()) return; setShowPeople(!showPeople); setSelectedWorkId(null); setMobileNav(false); }}
-      onSearch={() => { setMobileNav(false); setShowSearch(true); }} onSettings={() => { setMobileNav(false); setShowSettings(true); }}
-      onChannels={() => { setMobileNav(false); setShowChannelManager(true); }} onCollapse={() => setCollapsed(true)} onCloseMobile={() => setMobileNav(false)} onSignOut={() => { void signOut(); }}
+      onView={changeView} selectedSessionId={search.view === 'work' ? selectedSessionId : null} onSession={changeSession} compact={smallScreen} collapsed={collapsed && !smallScreen} onBrowseSessions={() => changeSession(null, undefined, true)} onPeople={() => { if (!closeDiscussion()) return; setShowPeople(!showPeople); setSelectedWorkId(null); setMobileNav(false); }}
+      onSearch={() => { setMobileNav(false); setShowSearch(true); }} onSettings={() => { setMobileNav(false); setSettingsSection('layout'); setShowSettings(true); }}
+      onProjects={() => { setMobileNav(false); setSettingsSection('project'); setShowSettings(true); }}
+      onChannels={() => { setMobileNav(false); setShowChannelManager(true); }} onCollapse={() => setCollapsed(value => !value)} onCloseMobile={() => setMobileNav(false)} onSignOut={() => { void signOut(); }}
     /></div>
     <div className="workspace-main" inert={smallScreen && mobileNav}>
-      <header className="topbar" inert={mobileContext}><div className="breadcrumb"><button ref={mobileTrigger} className="icon-button mobile-only" aria-label="Open navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={20} /></button>{collapsed && !smallScreen ? <button className="icon-button" aria-label="Expand navigation" title="Expand navigation" onClick={() => setCollapsed(false)}><PanelLeftOpen size={19} /></button> : null}<span className="breadcrumb-client">{selectedSpace.workspaceName}</span></div><div className="topbar-right"><button type="button" className="icon-button settings-topbar" aria-label="Open settings" title="Settings" onClick={() => setShowSettings(true)}><SettingsIcon size={18} /></button><span className={`connection ${connection}`} role="status" aria-label={connection === 'live' ? 'Live updates' : connection === 'connecting' ? 'Connecting to workspace updates' : 'Reconnecting to workspace updates'} title="Connection to durable workspace updates"><span />{connection === 'live' ? 'Live updates' : connection === 'connecting' ? 'Connecting' : 'Reconnecting'}</span><Avatar actor={session.actor} small /></div></header>
+      <header className="topbar" inert={mobileContext}><div className="breadcrumb"><button ref={mobileTrigger} className="icon-button mobile-only" aria-label="Open navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={20} /></button><span className="breadcrumb-client">{selectedSpace.name}</span><span className="breadcrumb-slash" aria-hidden="true">/</span><span className="breadcrumb-project">{selectedSpace.engagementName ?? data?.engagement.name ?? "Project"}</span></div><div className="topbar-right"><button type="button" className="icon-button settings-topbar" aria-label="Open settings" title="Settings" onClick={() => { setSettingsSection('layout'); setShowSettings(true); }}><SettingsIcon size={18} /></button><span className={`connection ${connection}`} role="status" aria-label={connection === 'live' ? 'Live updates' : connection === 'connecting' ? 'Connecting to workspace updates' : 'Reconnecting to workspace updates'} title="Connection to durable workspace updates"><span />{connection === 'live' ? 'Live updates' : connection === 'connecting' ? 'Connecting' : 'Reconnecting'}</span><Avatar actor={session.actor} small /></div></header>
       {globalError ? <ErrorNotice message={globalError} /> : null}
       {engagement.isPending ? <Loading /> : !data && engagement.error ? <ErrorNotice message={errorMessage(engagement.error)} retry={() => { void engagement.refetch(); }} /> : data ? <>
         {engagement.error ? <div className="workspace-refresh-error"><ErrorNotice message="The workspace could not refresh. Showing the last loaded version." retry={() => { void engagement.refetch(); }} /></div> : null}
@@ -292,7 +302,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
             {search.view === 'documents' || documentEngagement === engagementId ? <div key={engagementId} className="document-tab" hidden={search.view !== 'documents'}><Suspense fallback={<Loading text="Opening the document editor…" />}><Documents data={data} actor={session.actor} refresh={refresh} onNotice={setNotification} onSelectWork={selectWork} discussionDocumentId={activeDiscussion?.document.id ?? null} onOpenDiscussion={openDiscussion} onBeforeDocumentChange={closeDiscussion} onDocumentSelectionChange={onDocumentSelectionChange} /></Suspense></div> : null}
             {search.view === 'overview' ? <Overview data={data} onSelectWork={selectWork} onCreateWork={createWork} onViewWork={(status = 'all') => { void navigate({ to: '/', search: { engagement: engagementId, channel: channel?.id ?? '', view: 'board' }, hash: status === 'all' ? '' : `status=${status}` }); }} /> : null}
             {search.view === 'inbox' ? <Suspense fallback={<Loading text="Opening your inbox…" />}><Inbox key={selectedSpace.id} clientSpaceId={selectedSpace.id} actorId={session.actor.id} selectedWorkId={selectedWorkId} onOpen={openInboxItem} /></Suspense> : null}
-            {search.view === 'work' ? <Suspense fallback={<Loading text="Opening My work…" />}><WorkSessions key={engagementId} data={data} actor={session.actor} onNotice={setNotification} onSelectWork={selectWork} selectedSessionId={selectedSessionId} selectedApprovalId={new URLSearchParams(location.hash).get('approval')} onSelectSession={changeSession} browseAll={new URLSearchParams(location.hash).get('sessions') === 'all'} onBrowseSessions={() => changeSession(null, undefined, true)} onOpenSettings={() => setShowSettings(true)} /></Suspense> : null}
+            {search.view === 'work' ? <Suspense fallback={<Loading text="Opening My work…" />}><WorkSessions key={engagementId} data={data} actor={session.actor} onNotice={setNotification} onSelectWork={selectWork} selectedSessionId={selectedSessionId} selectedApprovalId={new URLSearchParams(location.hash).get('approval')} onSelectSession={changeSession} browseAll={new URLSearchParams(location.hash).get('sessions') === 'all'} onBrowseSessions={() => changeSession(null, undefined, true)} onOpenSettings={() => { setSettingsSection('layout'); setShowSettings(true); }} /></Suspense> : null}
             {search.view === 'code' ? <Suspense fallback={<Loading text="Opening repository delivery…" />}><CodeView data={data} actor={session.actor} onNotice={setNotification} onSelectWork={selectWork} /></Suspense> : null}
             {search.view === 'releases' ? <Suspense fallback={<Loading text="Opening release history…" />}><ReleasesView data={data} actor={session.actor} onNotice={setNotification} /></Suspense> : null}
           </main>
@@ -317,7 +327,7 @@ function Workspace({ session, onSessionEnded }: { session: Session; onSessionEnd
         {dependencyPlans?.engagementId === engagementId ? <Suspense fallback={<Loading text="Opening dependency plans…" />}><DependencyPlans key={engagementId} data={data} actor={session.actor} {...(dependencyPlans.workId ? { initialWorkId: dependencyPlans.workId } : {})} onClose={() => setDependencyPlans(null)} refresh={refresh} onNotice={setNotification} /></Suspense> : null}
         {showCreateWork ? <CreateWorkModal actorId={session.actor.id} data={data} {...(sourceMessage ? { sourceMessage } : {})} onClose={() => setShowCreateWork(false)} onCreated={async (work) => { await refresh(); setShowCreateWork(false); setSelectedWorkId(work.id); setNotification('Work item created.'); }} /> : null}
       </> : null}
-      {showSettings ? <Suspense fallback={<Loading text="Opening settings…" />}><Settings session={session} {...(data ? { data } : {})} workspaceName={selectedSpace.workspaceName} collapsed={collapsed} onCollapsedChange={setCollapsed} onClose={closeSettings} onOpenPeople={() => { setShowSettings(false); if (!closeDiscussion()) return; setSelectedWorkId(null); setShowPeople(true); }} /></Suspense> : null}
+      {showSettings ? <Suspense fallback={<Loading text="Opening settings…" />}><Settings key={`${session.actor.id}:${engagementId}`} session={session} initialSection={settingsSection} {...(data ? { data } : {})} workspaceName={selectedSpace.workspaceName} collapsed={collapsed} onCollapsedChange={setCollapsed} onClose={closeSettings} onOpenPeople={() => { setShowSettings(false); if (!closeDiscussion()) return; setSelectedWorkId(null); setShowPeople(true); }} /></Suspense> : null}
       {notification ? <div className="toast" role="status" inert={mobileContext}><span className="toast-dot" />{notification}<button className="icon-button" aria-label="Dismiss notification" onClick={() => setNotification('')}><X size={14} /></button></div> : null}
     </div>
   </div>;

@@ -1,3 +1,5 @@
+import { openClientWorkspace } from './workspace-navigation';
+import { selectSettingsSection } from './settings-navigation';
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -21,7 +23,7 @@ async function signIn(page: Page, actor: 'alex' | 'jordan' = 'alex') {
   await page.getByRole('button', { name: 'Enter workspace', exact: true }).click();
   await expect(page.locator('#workspace-heading')).toHaveText('Overview');
   await openWorkspaceNavigation(page);
-  await page.getByRole('navigation', { name: 'Client spaces', exact: true }).getByRole('link', { name: /Northstar.*client space/i }).click();
+  await openClientWorkspace(page, 'Northstar');
   await expect(page).toHaveURL(/engagement=eng-northstar(?:&|$)/);
   await expect(page.locator('#workspace-heading')).toHaveText('Overview');
   return errors;
@@ -413,7 +415,7 @@ test('sessions stay private to their owner and Settings reports the injected sig
     await expect(jordan.getByRole('heading', { name: 'Session unavailable', exact: true })).toBeVisible(); await expect(jordan.getByText(title, { exact: true })).toHaveCount(0);
     await expect(jordan.getByRole('textbox', { name: 'Prompt the coding agent', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'Open settings', exact: true }).click(); const settings = page.getByRole('dialog', { name: 'Settings', exact: true });
-    await settings.getByRole('button', { name: 'Agents & execution', exact: true }).click();
+    await selectSettingsSection(page, 'Agent connections');
     const connection = settings.locator('.harness-connection').filter({ has: page.getByRole('heading', { name: 'Codex fixture subscription', exact: true }) });
     await expect(connection).toContainText('Connected'); await expect(connection).toContainText('Deterministic injected provider. No native CLI or paid model is invoked.');
     await connection.getByRole('button', { name: 'Account sign-in', exact: true }).click();

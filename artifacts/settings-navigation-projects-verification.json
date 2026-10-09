@@ -1,0 +1,318 @@
+{
+  "recordedAt": "2026-10-09T16:19:48.669442+00:00",
+  "status": "local_verified",
+  "baseCommit": "4ed97d916bec3f3dc321fd8007378173f79a3087",
+  "scope": "Settings, functional collapsed navigation, same-client projects and client-boundary documentation",
+  "supportedClientBoundary": "One client per installation with multiple independently authorized projects. Legacy partitions remain readable; ACL separation is not separate database/process/operator isolation.",
+  "checks": [
+    {
+      "name": "Actual PostgreSQL project API",
+      "passed": 14,
+      "coverage": "Same client/clientSpace; fresh12 idle agents and owner-only human; no copied authority; strict inputs, duplicate race, current source/destination revocation before replay; additional client refused; legacy history preserved."
+    },
+    {
+      "name": "Web components",
+      "passed": 265,
+      "files": 52,
+      "durationSeconds": 4.92
+    },
+    {
+      "name": "Full typecheck",
+      "result": "20 packages and script configurations passed; final strict web build also passed."
+    },
+    {
+      "name": "Seeded navigation/settings regressions",
+      "initialPassed": 21,
+      "initialFailed": 2,
+      "result": "Both fixture-dependent failures passed with existing realtime profile; authored document title assertion corrected to current editor semantics."
+    },
+    {
+      "name": "Realtime and other-client isolation",
+      "passed": 3,
+      "durationSeconds": 4.005
+    },
+    {
+      "name": "Signed synthetic OIDC and actual PostgreSQL browser",
+      "passed": 20,
+      "skipped": 0,
+      "durationSeconds": 69.124,
+      "coverage": "Desktop/mobile onboarding, same-client project creation and no-reload picker, export, invitation retry, plugins, provider receipts, review and subscription settings."
+    },
+    {
+      "name": "Settings browser regression",
+      "passed": 2,
+      "skipped": 0,
+      "durationSeconds": 5.171,
+      "coverage": "Search/keyboard, selected section visibility, scope header, loaded review/limits/plugin controls, mobileindex,320px reflow, scoped axe, Escape/focus; no commands and unchanged allowance."
+    },
+    {
+      "name": "Independent project-switch review",
+      "passed": 7,
+      "coverage": "Committed response loss/retry; fresh scoped project; collapsed/mobile keyboard switching and scoped axe."
+    },
+    {
+      "name": "Project session-cache regression",
+      "before": "Reproduced missing new project before reload",
+      "afterPassed": 3,
+      "coverage": "Confirmed session-updated event refreshes parent session cache only after validated receipt and fresh destination membership; newly created project visible before reload."
+    },
+    {
+      "name": "Final narrow plugin reflow",
+      "passed": 3,
+      "widths": [
+        1440,
+        390,
+        320
+      ],
+      "result": "No clipped controls, internal overflow, scoped axe violations, page errors or writes."
+    }
+  ],
+  "visualReview": {
+    "widths": [
+      1440,
+      390,
+      320
+    ],
+    "sectionsInspected": 12,
+    "finding": "One long plugin button overflow at320px corrected and passed final regression; no scoped axe violations reported.",
+    "keyboardTooltip": "Mouse and keyboard hints checked, collapsed icon focus outline stays inside rail."
+  },
+  "reproduction": [
+    "pnpm typecheck",
+    "pnpm --filter @coform/web test",
+    "pnpm --filter @coform/web build",
+    "pnpm test:browser:ci (owns isolated seeded realtime fixture; includes navigation, panel and Settings cases)",
+    "COFORM_ONBOARDING_TEST_DATABASE_URL=<isolated PostgreSQL URL> pnpm test:browser:onboarding"
+  ],
+  "limitations": [
+    "Synthetic browser/model protocol fixtures; no live provider quality/billing or production capacity claim.",
+    "Existing immutable scopes are not merged or rewritten.",
+    "CI for the new commit is pending at this pre-push checkpoint.",
+    "Full-section screenshots and raw reports are local operator artifacts; durable tests and this source manifest reproduce the declared checks."
+  ],
+  "priorCI": {
+    "commit": "4ed97d916bec3f3dc321fd8007378173f79a3087",
+    "url": "https://github.com/smithdak/coform/actions/runs/37954685978",
+    "result": "all five jobs passed"
+  },
+  "reports": [
+    {
+      "path": "/tmp/coform-settings-nav-onboarding-report.json",
+      "sha256": "a4afec2fd6a8775b26de1005f45d3351c85e33fa2035b9c387131c08abb00025"
+    },
+    {
+      "path": "/tmp/coform-settings-nav-realtime-report.json",
+      "sha256": "63fbd645ffc5dde4db13ad8064ec1f601e23c5af0775ffc828bbddad12edd868"
+    },
+    {
+      "path": "/tmp/coform-settings-navigation-regressions.json",
+      "sha256": "3c8b2b906b4867b650e1b0dd4472070996399ee40bf90a1cf47840a55eabc39b"
+    },
+    {
+      "path": "/tmp/coform-settings-final-browser-report.json",
+      "sha256": "63afb238100a482934879fc5582d6941fa6e705937e929b3e042db188e37d0ed"
+    },
+    {
+      "path": "/tmp/coform-projectswitch-review/report.json",
+      "sha256": "4535cef7b8743afadc07f09836fc6f7518b72c51382c0ce3bd1a26fbbc936260"
+    },
+    {
+      "path": "/tmp/coform-projectswitch-cache-review/report.json",
+      "sha256": "60011de15be0b047ff58909be6b463147426b1a65e7d2a31c55e907506d1ee81"
+    },
+    {
+      "path": "/tmp/coform-projectswitch-cache-fixed/report.json",
+      "sha256": "2410590a212b3063ecd993d4be0dec9d72457a28b3470c65935c6714518e720a"
+    },
+    {
+      "path": "/tmp/coform-settings-redesign-verification.json",
+      "sha256": "246cbc7a04d9d1480790f02d978e4203af64e362a46705e889e125258d13e88a"
+    }
+  ],
+  "sourceManifest": [
+    {
+      "path": "apps/api/src/app.ts",
+      "sha256": "cb799745864df2b7733ad316357014acbcfaeba908e51af4cb6e0a430cdacaf3"
+    },
+    {
+      "path": "apps/api/src/client-configuration.ts",
+      "sha256": "d2165bab318f5565942362fc52f5f33e2c1083b5e9b3972946b9dd542037f49c"
+    },
+    {
+      "path": "apps/api/tests/agent-configuration.test.ts",
+      "sha256": "354838b22cc3686bad138a5ffcecdbaf3edf06a8020fb57627f9aa1f471148f8"
+    },
+    {
+      "path": "apps/web/src/AgencySetup.test.tsx",
+      "sha256": "c19b7054b4d1638b218c031706cb55cd06a5e5c6ea723102cc46a791b5700234"
+    },
+    {
+      "path": "apps/web/src/App.tsx",
+      "sha256": "eeabd96cbe0337bfbb47efe0b54703d8cd31cede0b3a9e56f18eaef790cef8a7"
+    },
+    {
+      "path": "apps/web/src/ChannelNavigation.tsx",
+      "sha256": "e6c225b9ffde4f782ef4e898971076765b29e64c4a0626b583e19717f32a2c61"
+    },
+    {
+      "path": "apps/web/src/ClientReview.test.tsx",
+      "sha256": "4207d27c823a446c146ebf621fea91e995fff695b3f0ad2392ec5d513c0e6c15"
+    },
+    {
+      "path": "apps/web/src/ClientReview.tsx",
+      "sha256": "489143b3e9c2e14f628fca5833045bb206f69183b5e65377e52c85e7bda9bece"
+    },
+    {
+      "path": "apps/web/src/ClientSetup.tsx",
+      "sha256": "93ee6f1d066d3ca2ef457a227a175e04ec97af39d3dfc6ef858e293413dfa12a"
+    },
+    {
+      "path": "apps/web/src/MyWorkNavigation.tsx",
+      "sha256": "f8f4cfb81e65b4c901689e43f502bd65d7767705467998ca8b1d2314ac552a66"
+    },
+    {
+      "path": "apps/web/src/Plugins.tsx",
+      "sha256": "8176b2c5cba8f7cc99378982e4b713c593363490d1cae6e9d23cd41764d7a42a"
+    },
+    {
+      "path": "apps/web/src/ProjectSwitcher.tsx",
+      "sha256": "c119b2599245eb159b4be100a7f26590b8be231042411597def3ff8305dcdd76"
+    },
+    {
+      "path": "apps/web/src/Settings.test.tsx",
+      "sha256": "34d26dd123ca7885f60bcf77e61f2afd71d7887830919a9842b57278f845a944"
+    },
+    {
+      "path": "apps/web/src/Settings.tsx",
+      "sha256": "24457d6af8fa40de332c4fc9c905134d3372019d0b92a3a5c9e24c33409c7516"
+    },
+    {
+      "path": "apps/web/src/WorkspaceNavigation.tsx",
+      "sha256": "9e1310a92386af87d0d2ea559a1c41c3ebb7e47e2df7f7ff95415072a3c1e87a"
+    },
+    {
+      "path": "apps/web/src/agency-team.css",
+      "sha256": "ccefa821116fb789434cba72b80a8f35afaa702ac3a5619e3489e4b7527fe507"
+    },
+    {
+      "path": "apps/web/src/api.ts",
+      "sha256": "abed51733413aed9abf60f3f68679f6ae2d56c40cc9b2ab0d95c856d2896fbe8"
+    },
+    {
+      "path": "apps/web/src/settings-sections.ts",
+      "sha256": "371d80ebc38f2ec4f58cdda734860b8cffbcf1e5b55e3ab9f8c24c5850db22f0"
+    },
+    {
+      "path": "apps/web/src/settings.css",
+      "sha256": "5cf24824a64170bf0b9fef8c8f5ccf13d47c0fca7d0fada9b606dd4e7dd6ea83"
+    },
+    {
+      "path": "apps/web/src/styles.css",
+      "sha256": "fbce262967d74770c842d89ca913b8c9e2c5eeccd29b333518181fe4dac74fb0"
+    },
+    {
+      "path": "apps/web/src/workspace-navigation.css",
+      "sha256": "eb16a487e2029c2a498fe6454e62a1bf87dba5af8ac3e124c48604d4625edd52"
+    },
+    {
+      "path": "e2e/client-work-navigation.spec.ts",
+      "sha256": "8e1a6c2ad17af60a6ccfe53fa577f0b9ad6152792e94d753f96bc418c5e6ef9e"
+    },
+    {
+      "path": "e2e/engagement-export.spec.ts",
+      "sha256": "c841f5fb5c8247e54ab1d7a09c318f3982cb0c7f9f02bb62c404ef5fd148bd4b"
+    },
+    {
+      "path": "e2e/engineering-overview.spec.ts",
+      "sha256": "a79e1acf6c96b63d5316bc3a7741bdea04134a75a8308eadbebd0ef6d289b7a7"
+    },
+    {
+      "path": "e2e/execution-settings-ux.spec.ts",
+      "sha256": "b93486f294251679fb19d6ab8af644b6305b2adf2df4123d608732b3866e086d"
+    },
+    {
+      "path": "e2e/harness-sharing.spec.ts",
+      "sha256": "f4a0b71d5f30329b71a77c1dd3963a1f1c650bba75412ab2f0a327423b6feabb"
+    },
+    {
+      "path": "e2e/harness-work.spec.ts",
+      "sha256": "de8b7c9b91c9aeef853232617817f5607dabc449187f417dad92d5a0157a6036"
+    },
+    {
+      "path": "e2e/inbox-task-panel.spec.ts",
+      "sha256": "abc442357ee5fe58994d939f7caccd564256d8dcbdca46b190406bcb08bd67b7"
+    },
+    {
+      "path": "e2e/invitation-recovery.spec.ts",
+      "sha256": "a525dcbe8fae73769b35cccb823a1c23e46be11a3e4662e999c32cc743a7cd35"
+    },
+    {
+      "path": "e2e/onboarding.spec.ts",
+      "sha256": "2d2ec4ab6dfd71e7f6c87ecd3b00cbe1de9bc1554a88caadfe0cd3008462edaa"
+    },
+    {
+      "path": "e2e/panel-layout-settings.spec.ts",
+      "sha256": "d4852f3f8097141b977dbc226f1621969c2868afb8c641bdcd86d74dea40dcca"
+    },
+    {
+      "path": "e2e/plugins.spec.ts",
+      "sha256": "0b709ede07956db13ca8d3d39dda30d001bf193642d27195ea0c8e66f6f71832"
+    },
+    {
+      "path": "e2e/provider-receipts.spec.ts",
+      "sha256": "3c8e8aa3476164101724b22b93ee39283949c43debe2b0b8e214e11bb6fe3573"
+    },
+    {
+      "path": "e2e/review-policy.spec.ts",
+      "sha256": "2859f354b739501507362b5e5b0e2a16840a276989c7c14084c0ca014b3bae54"
+    },
+    {
+      "path": "e2e/settings-navigation.spec.ts",
+      "sha256": "033e7998d84201229a36cf34eba17ef0c807e6bcab460068bedacd1bbe77fd61"
+    },
+    {
+      "path": "e2e/settings-navigation.ts",
+      "sha256": "9649ae17494c00c7accfb4d57860ccc4a6b295eeefc96ff8efee4469fd1f10f6"
+    },
+    {
+      "path": "e2e/shared-participation.spec.ts",
+      "sha256": "4991407e58e14428fe3a9d4631d6d53d3b3f0d64f1c87c4ee96872be4f1f6464"
+    },
+    {
+      "path": "e2e/sources.spec.ts",
+      "sha256": "7c73448797dea3228843febb0de04198d1be3504222e5ae80576ff653f33f929"
+    },
+    {
+      "path": "e2e/subscription-settings.spec.ts",
+      "sha256": "c1379c6044292266d7b4902c3ab808de7f65377f5c0cafda72e98e2e5542dcb3"
+    },
+    {
+      "path": "e2e/workspace-navigation.ts",
+      "sha256": "e76757e9d6ca0a2eb27735f4454e17fc60c14041aeed591ca956209f82ac35c2"
+    },
+    {
+      "path": "e2e/workspace-ux.spec.ts",
+      "sha256": "82c694eea6740b89d8d4b476f56ed46907223b36d7761e208e711c8f6833fcba"
+    },
+    {
+      "path": "e2e/workspace.spec.ts",
+      "sha256": "e98c542a0e1250fcc1d09d251fab4e37940ac316f5c8753f11d979df01f7d099"
+    },
+    {
+      "path": "packages/contracts/src/index.ts",
+      "sha256": "64b778931426fe350fa8bb2d59eac06691c27f1602519ef37a81b4ce6b841522"
+    },
+    {
+      "path": "packages/contracts/src/projects.ts",
+      "sha256": "72195c988dd568b9b1ec1b7efd6fe516eea83f0ad469955b68bfa0c1e0721671"
+    },
+    {
+      "path": "scripts/setup-harness.ts",
+      "sha256": "0be7874eb24e99e619ac33e97bad268c3daacd67ff1110bacdcac0a7a61c3a79"
+    },
+    {
+      "path": "scripts/verify-browser.ts",
+      "sha256": "017451b6b44223843664d2ff65ee8fab21723934b1cadedc9a71d7a6c4f47243"
+    }
+  ]
+}

@@ -29,6 +29,9 @@ const defaultCases = [
   'e2e/guided-work.spec.ts',
   'e2e/artifact-comparison.spec.ts',
   'e2e/integration-queue.spec.ts',
+  'e2e/client-work-navigation.spec.ts',
+  'e2e/panel-layout-settings.spec.ts',
+  'e2e/settings-navigation.spec.ts',
 ];
 const children: ChildProcess[] = [];
 let closing: Promise<void> | undefined;

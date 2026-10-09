@@ -1,3 +1,4 @@
+import { selectSettingsSection } from './settings-navigation';
 import { openWorkspaceView } from './workspace-navigation';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
@@ -101,7 +102,7 @@ async function signIn(page: Page, actor: 'alex' | 'jordan') {
 async function openExecutionSettings(page: Page) {
   await page.getByRole('button', { name: 'Open settings', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Settings', exact: true });
-  await dialog.getByRole('button', { name: 'Agents & execution', exact: true }).click();
+  await selectSettingsSection(page, 'Execution limits');
   await expect(dialog.getByRole('heading', { name: 'Shared engagement allowance', exact: true })).toBeVisible();
   return dialog;
 }

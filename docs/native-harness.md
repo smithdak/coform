@@ -55,7 +55,7 @@ Pass that gateway as `--host` during initial setup. A container cannot reach a h
 
 ### Connect an account
 
-Open **Settings → Agents & execution**, or **My work → Agent connections**. Connect ChatGPT/Codex using the provider's device sign-in. Connect Claude using its native subscription sign-in; paste the authorization code if requested. Each Coform user signs in to a separate native profile. Account credentials remain on the host. Coform checks the native client's subscription status and rejects API-key fallback for these connections.
+Open **Settings → Agent connections**, or **My work → Agent connections**. Connect ChatGPT/Codex using the provider's device sign-in. Connect Claude using its native subscription sign-in; paste the authorization code if requested. Each Coform user signs in to a separate native profile. Account credentials remain on the host. Coform checks the native client's subscription status and rejects API-key fallback for these connections.
 
 ### Prepare and send a prompt
 

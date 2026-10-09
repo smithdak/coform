@@ -49,4 +49,4 @@ const env = (key: string, value: string) => {
 const host = config.host.includes(':') ? `[${config.host}]` : config.host;
 await writePrivate(join(directory, 'api.env'), env('COFORM_HARNESS_URL', `http://${host}:${config.port}`) + env('COFORM_HARNESS_TOKEN', config.authority.token));
 console.log(`${existing ? 'Preserved' : 'Created'} native harness configuration in ${directory}.`);
-console.log('Native account profiles begin empty. Connect ChatGPT/Codex and Claude from Settings → Agents & execution. Setup does not sign in or send prompts.');
+console.log('Native account profiles begin empty. Connect ChatGPT/Codex and Claude from Settings → Agent connections. Setup does not sign in or send prompts.');

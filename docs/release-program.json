@@ -1973,108 +1973,162 @@
     }
   ],
   "currentProductIteration": {
-    "id": "walkthrough-feedback-2026-10-09",
+    "id": "settings-navigation-projects-2026-10-09",
     "status": "implemented",
     "requestedBy": "user",
-    "defaultReview": "independent agent or human",
-    "pluginScope": [
-      "agency workflows",
-      "tool integrations"
-    ],
+    "clientBoundary": "One client per installation; multiple same-client projects with separate memberships. Existing legacy client partitions remain readable without scope rewrites. Shared installations provide application ACL isolation, not separate databases or operator authority.",
     "tasks": [
       {
-        "id": "F1",
-        "title": "Stable My work navigation and sender avatar colors",
-        "owner": "onboarding_verification",
-        "status": "complete",
-        "commit": "8880ed4ebcc3d92cac51d45f23e24aeb92462608",
-        "ci": "https://github.com/smithdak/coform/actions/runs/37946313928"
-      },
-      {
-        "id": "F2",
-        "title": "Configurable review with assigned independent human or agent reviewers",
-        "owner": "real_engineering",
-        "status": "implemented",
-        "commit": "d6260b05558adcebb93a3472d6340b8860caf7d8"
-      },
-      {
-        "id": "F3",
-        "title": "Default agency department leads and specialist teams per client",
+        "id": "S1",
+        "title": "Searchable grouped Settings with responsive navigation and draft retention",
         "owner": "installation_recovery",
-        "status": "implemented",
-        "commit": "d6260b05558adcebb93a3472d6340b8860caf7d8"
+        "status": "implemented"
       },
       {
-        "id": "F4",
-        "title": "Installable client plugins for agency workflows and approved tool integrations",
-        "owner": "root",
-        "status": "implemented",
-        "commit": "d6260b05558adcebb93a3472d6340b8860caf7d8"
-      },
-      {
-        "id": "F5",
-        "title": "Integrated tests, CI and visible My work walkthrough",
+        "id": "S2",
+        "title": "Functional collapsed navigation and explicit scoped project switching",
         "owner": "root",
         "status": "implemented"
       },
       {
-        "id": "F6",
-        "title": "Compact polished My work composer and controls",
-        "owner": "root",
-        "status": "implemented",
-        "evidence": "artifacts/my-work-composer-polish-verification.json",
-        "commit": "da0bccc"
+        "id": "S3",
+        "title": "Same-client project creation and refusal of additional client creation",
+        "owner": "real_engineering",
+        "status": "implemented"
+      },
+      {
+        "id": "S4",
+        "title": "Independent access review, responsive browser verification and green CI",
+        "owner": "onboarding_verification",
+        "status": "in_progress"
       }
     ],
-    "walkthrough": {
-      "url": "http://127.0.0.1:3130",
-      "provider": "synthetic; no paid provider calls",
-      "demonstrated": [
-        "private My work session setup",
-        "activity trace and exact approval",
-        "approved temporary file change",
-        "interruption with confirmed stop receipts",
-        "refresh retained transcript",
-        "new client with twelve agency agents",
-        "default independent agent-or-human policy",
-        "plugin installation and strategy proposal assigned to lead"
-      ]
-    },
     "verification": {
-      "status": "local_verified",
       "passed": [
-        "Full typecheck across 20 packages and script configurations",
-        "Agency onboarding: 4 desktop/mobile browser scenarios",
-        "Agency and plugin combined checks: 4 desktop/mobile scenarios with scoped WCAG 2A/AA, 2.1AA and 2.2AA checks",
-        "Review policy: 2 desktop/mobile browser scenarios with keyboard, reflow and scoped accessibility checks",
-        "Recovery: 117 passed, 21 opt-in skips",
-        "Release package tests: 22 passed, 11 opt-in skips",
-        "Review recovery PostgreSQL rollback/retry, no replay and retained unknown accounting",
-        "Final production build across 20 packages",
-        "Remaining 19-package test graph: 30 tasks successful",
-        "Final reporting API: 14 passed; report/prerequisite web: 12 passed",
-        "Dependency regression: 15 passed initially, one default timeout passed unchanged on isolated rerun",
-        "Combined browser: 33 scenarios passed; channel-access desktop/mobile rerun 2/2 after exact agency-roster assertions and pointer actionability fix",
-        "Subscription settings desktop/mobile: 2/2, exact agency roster and selected agent consent; all 37 browser scenarios now pass across the combined run and focused corrected reruns",
-        "My work polish: strict web build, 9 component cases, 3 synthetic-provider browser workflows",
-        "My work polish: both composers checked at 1440,390,320px; no internal overflow or scoped accessibility violations",
-        "Feature commit d6260b0 CI: code check, browser and packaging jobs passed; setup fixture expectations caused the two other failures",
-        "Corrected provider setup: 30 actual-PostgreSQL cases passed, no skips; document and delivery setup: 14 passed, no skips",
-        "Composer independent JSX/CSS and six-viewport screenshot review found no blocker"
+        "14 actual PostgreSQL project API tests",
+        "265 web component tests across52files",
+        "Full20-package and script typecheck; final production web build",
+        "20/20 signed synthetic OIDC + actual PostgreSQL browser journeys",
+        "21 targeted seeded browser cases; two fixture-dependent cases resolved with realtime profile",
+        "3/3 realtime and other-client access follow-ups",
+        "2/2 Settings browser regressions: loaded controls, search/keyboard, scoped axe and320px reflow",
+        "Independent project review7/7 and no-reload session-cache regression3/3"
       ],
       "remaining": [
-        "GitHub Check completion for the pushed integration commit"
+        "Push and exact-commit CI"
       ],
       "limitations": [
-        "Walkthrough and provider-protocol tests use synthetic model output; no live provider quality or account-billing claim",
-        "Plugin tool adapter initially supports approved GitHub Markdown references; arbitrary executable plugins and general MCP adapters remain extensions",
-        "Department leads propose reviewed bounded specialist work; provisioning itself starts no execution",
-        "Integration, release, deployment and requirement-definition acceptance remain explicit human decisions"
+        "Synthetic fixtures use no paid provider or real model calls.",
+        "Different client operators requiring infrastructure isolation need separate installations and credentials.",
+        "No destructive migration of legacy multi-client data."
       ],
-      "evidence": "artifacts/walkthrough-feedback-verification.json",
-      "recordedAt": "2026-10-09T15:50:13.252180+00:00",
-      "ciResultSource": "https://github.com/smithdak/coform/actions/workflows/check.yml?query=branch%3Amain",
-      "ciResultNote": "This file records pre-push local verification. The Check run for the committed source is the authoritative integration result; do not infer success from this snapshot."
+      "evidence": "artifacts/settings-navigation-projects-verification.json"
     }
-  }
+  },
+  "completedProductIterations": [
+    {
+      "id": "walkthrough-feedback-2026-10-09",
+      "status": "implemented",
+      "requestedBy": "user",
+      "defaultReview": "independent agent or human",
+      "pluginScope": [
+        "agency workflows",
+        "tool integrations"
+      ],
+      "tasks": [
+        {
+          "id": "F1",
+          "title": "Stable My work navigation and sender avatar colors",
+          "owner": "onboarding_verification",
+          "status": "complete",
+          "commit": "8880ed4ebcc3d92cac51d45f23e24aeb92462608",
+          "ci": "https://github.com/smithdak/coform/actions/runs/37946313928"
+        },
+        {
+          "id": "F2",
+          "title": "Configurable review with assigned independent human or agent reviewers",
+          "owner": "real_engineering",
+          "status": "implemented",
+          "commit": "d6260b05558adcebb93a3472d6340b8860caf7d8"
+        },
+        {
+          "id": "F3",
+          "title": "Default agency department leads and specialist teams per client",
+          "owner": "installation_recovery",
+          "status": "implemented",
+          "commit": "d6260b05558adcebb93a3472d6340b8860caf7d8"
+        },
+        {
+          "id": "F4",
+          "title": "Installable client plugins for agency workflows and approved tool integrations",
+          "owner": "root",
+          "status": "implemented",
+          "commit": "d6260b05558adcebb93a3472d6340b8860caf7d8"
+        },
+        {
+          "id": "F5",
+          "title": "Integrated tests, CI and visible My work walkthrough",
+          "owner": "root",
+          "status": "implemented"
+        },
+        {
+          "id": "F6",
+          "title": "Compact polished My work composer and controls",
+          "owner": "root",
+          "status": "implemented",
+          "evidence": "artifacts/my-work-composer-polish-verification.json",
+          "commit": "da0bccc"
+        }
+      ],
+      "walkthrough": {
+        "url": "http://127.0.0.1:3130",
+        "provider": "synthetic; no paid provider calls",
+        "demonstrated": [
+          "private My work session setup",
+          "activity trace and exact approval",
+          "approved temporary file change",
+          "interruption with confirmed stop receipts",
+          "refresh retained transcript",
+          "new client with twelve agency agents",
+          "default independent agent-or-human policy",
+          "plugin installation and strategy proposal assigned to lead"
+        ]
+      },
+      "verification": {
+        "status": "verified",
+        "passed": [
+          "Full typecheck across 20 packages and script configurations",
+          "Agency onboarding: 4 desktop/mobile browser scenarios",
+          "Agency and plugin combined checks: 4 desktop/mobile scenarios with scoped WCAG 2A/AA, 2.1AA and 2.2AA checks",
+          "Review policy: 2 desktop/mobile browser scenarios with keyboard, reflow and scoped accessibility checks",
+          "Recovery: 117 passed, 21 opt-in skips",
+          "Release package tests: 22 passed, 11 opt-in skips",
+          "Review recovery PostgreSQL rollback/retry, no replay and retained unknown accounting",
+          "Final production build across 20 packages",
+          "Remaining 19-package test graph: 30 tasks successful",
+          "Final reporting API: 14 passed; report/prerequisite web: 12 passed",
+          "Dependency regression: 15 passed initially, one default timeout passed unchanged on isolated rerun",
+          "Combined browser: 33 scenarios passed; channel-access desktop/mobile rerun 2/2 after exact agency-roster assertions and pointer actionability fix",
+          "Subscription settings desktop/mobile: 2/2, exact agency roster and selected agent consent; all 37 browser scenarios now pass across the combined run and focused corrected reruns",
+          "My work polish: strict web build, 9 component cases, 3 synthetic-provider browser workflows",
+          "My work polish: both composers checked at 1440,390,320px; no internal overflow or scoped accessibility violations",
+          "Feature commit d6260b0 CI: code check, browser and packaging jobs passed; setup fixture expectations caused the two other failures",
+          "Corrected provider setup: 30 actual-PostgreSQL cases passed, no skips; document and delivery setup: 14 passed, no skips",
+          "Composer independent JSX/CSS and six-viewport screenshot review found no blocker",
+          "Check CI 37954685978: check, browser, integration, packaging and recovery all successful for 4ed97d916bec3f3dc321fd8007378173f79a3087."
+        ],
+        "remaining": [],
+        "limitations": [
+          "Walkthrough and provider-protocol tests use synthetic model output; no live provider quality or account-billing claim",
+          "Plugin tool adapter initially supports approved GitHub Markdown references; arbitrary executable plugins and general MCP adapters remain extensions",
+          "Department leads propose reviewed bounded specialist work; provisioning itself starts no execution",
+          "Integration, release, deployment and requirement-definition acceptance remain explicit human decisions"
+        ],
+        "evidence": "artifacts/walkthrough-feedback-verification.json",
+        "recordedAt": "2026-10-09T15:50:13.252180+00:00",
+        "ciResultSource": "https://github.com/smithdak/coform/actions/runs/37954685978",
+        "ciResultNote": "All five Check jobs passed for commit 4ed97d916bec3f3dc321fd8007378173f79a3087. This precedes the settings/navigation/project iteration."
+      }
+    }
+  ]
 }

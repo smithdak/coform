@@ -1,3 +1,4 @@
+import { selectSettingsSection } from './settings-navigation';
 import { createRequire } from 'node:module';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -25,7 +26,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     const selected = await selectAcceptedRequirement(command, workItem);
     const published = await saved<{ artifact: ArtifactVersion; workItem: WorkItem }>(command(`/api/engagements/${engagementId}/artifacts`, 'POST', { workItemId: workItem.id, expectedRevision: selected.workItem.revision, body: 'A readable versioned proposal retained for review.' }));
     await saved(command(`/api/work-items/${workItem.id}/decisions`, 'POST', { expectedRevision: published.workItem.revision, artifactVersionId: published.artifact.id, evidenceIds: [], outcome: 'rejected', reason: 'Keep this review history for the next revision.' }));
-    await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await page.getByRole('button', { name: 'Data export', exact: true }).click();
+    await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await selectSettingsSection(page, 'Data export');
     const dialog = page.getByRole('dialog', { name: 'Settings', exact: true }); await expect(dialog.getByRole('heading', { name: 'Download shared engagement records' })).toBeVisible();
     await page.route(`**/api/engagements/${engagementId}/export`, route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'EXPORT_CHANGED', message: 'Shared records or access changed while preparing the export. Retry to download a current copy.' } }) }), { times: 1 });
     await dialog.getByRole('button', { name: 'Download engagement JSON' }).click(); await expect(dialog.getByRole('alert')).toContainText('Retry to download a current copy.');

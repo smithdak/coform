@@ -1,6 +1,6 @@
 # Deliverable review policy
 
-New tasks default to **Independent agent or human**. An engagement administrator can choose a different default in **Settings → Agents & execution → Deliverable review policy**. Saving requires explicit confirmation and creates an immutable policy version.
+New tasks default to **Independent agent or human**. An engagement administrator can choose a different default in **Settings → Review policy**. Saving requires explicit confirmation and creates an immutable policy version.
 
 | Policy | Eligible reviewer | Acceptance |
 | --- | --- | --- |

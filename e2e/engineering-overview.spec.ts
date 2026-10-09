@@ -1,3 +1,4 @@
+import { openClientWorkspace } from './workspace-navigation';
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { EngineeringConfigurationSchema, EngineeringJobSchema, type BudgetProjection, type WorkItem } from '../packages/contracts/src/index.js';
@@ -25,7 +26,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
     await page.getByRole('button', { name: 'Enter workspace', exact: true }).click();
     await expect(page.locator('#workspace-heading')).toHaveText('Overview');
     await openWorkspaceNavigation(page);
-    await page.getByRole('navigation', { name: 'Client spaces', exact: true }).getByRole('link', { name: /Northstar.*client space/i }).click();
+    await openClientWorkspace(page, 'Northstar');
     await expect(page).toHaveURL(/engagement=eng-northstar(?:&|$)/);
     const before = await budget(page);
     const response = await page.request.get(engagementPath); expect(response.status()).toBe(200);

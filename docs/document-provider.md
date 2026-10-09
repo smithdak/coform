@@ -24,7 +24,7 @@ API/runner key-and-model mode; mixing it with the new declaration is refused.
 ## Select current authority
 
 Finish [OIDC onboarding](team-onboarding.md) and create the desired specialists
-under **Settings → Agents & execution**, with appropriate channels shared with
+under **Settings → Agency team**, with appropriate channels shared with
 the administrator. In the authenticated browser, inspect `/api/session` and
 `/api/engagements/ACTUAL_ENGAGEMENT_ID/agent-configuration`. Copy your human ID,
 the complete five-part scope and the selected agent IDs. The command independently
@@ -159,7 +159,7 @@ outside the source checkout and in the backup's selected configuration.
 
 Only then make separate product decisions:
 
-1. In **Settings → Agents & execution**, set an explicit engagement monetary,
+1. In **Settings → Execution limits**, set an explicit engagement monetary,
    runtime, generation and concurrency allowance that covers the reservation.
    A reservation is a safety hold, not a known provider price or a provider-side
    spending cap.

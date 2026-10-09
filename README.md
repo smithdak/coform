@@ -22,6 +22,10 @@
 
 Coform brings delivery leads, designers, engineers, strategists, and reviewers together inside scoped client engagements. Shared team work and private coding sessions live in one workspace, with explicit decisions about what to run, share, and accept.
 
+Use one installation for one client, with multiple projects or engagements. Each new project gets its own memberships, channels, and idle agency team; credentials, execution allowances, and account consent are not copied. Separate clients that require independent infrastructure or operators should use separate installations. [Client separation](docs/agency-teams.md#client-separation) explains the boundary and shared infrastructure limits.
+
+The sidebar’s project picker shows the current client and project. Collapsing the sidebar keeps page links, My work, channels, and Settings available as labeled icons. Settings groups project configuration, agents and work, and personal preferences into searchable sections; drafts stay intact while switching sections within the same project.
+
 | Space | What you can do |
 | :--- | :--- |
 | **Overview & Inbox** | Find open tasks, recent team activity, mentions, replies, and pending session approvals. |

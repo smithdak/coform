@@ -1,3 +1,4 @@
+import { openClientWorkspace } from './workspace-navigation';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -26,7 +27,7 @@ async function prepare(page: Page) {
   await page.getByRole('button', { name: 'Enter workspace', exact: true }).click();
   await expect(page.locator('#workspace-heading')).toBeVisible();
   await openWorkspaceNavigation(page);
-  await page.getByRole('navigation', { name: 'Client spaces', exact: true }).getByRole('link', { name: /Northstar.*client space/i }).click();
+  await openClientWorkspace(page, 'Northstar');
   await expect(page).toHaveURL(/engagement=eng-northstar(?:&|$)/);
   const budgetResponse = await page.request.get(`${engagementPath}/budget`);
   expect(budgetResponse.status()).toBe(200);

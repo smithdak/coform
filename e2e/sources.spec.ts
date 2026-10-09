@@ -1,3 +1,4 @@
+import { selectSettingsSection } from './settings-navigation';
 import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
 import { sourceCommit } from '../apps/api/tests/fixtures/github-source';
@@ -21,7 +22,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     await page.getByRole('button', { name: 'Create workspace', exact: true }).click(); await expect(page.locator('#workspace-heading')).toBeVisible();
     expect((await context.request.post('/__fixture__/sources', { headers: fixtureHeaders })).ok()).toBe(true);
     await page.getByRole('button', { name: 'Open settings', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Settings', exact: true }); await dialog.getByRole('button', { name: 'Sources', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Settings', exact: true }); await selectSettingsSection(page, 'Sources');
     await dialog.getByRole('combobox', { name: 'Repository', exact: true }).selectOption('github-reference');
     await dialog.getByRole('combobox', { name: 'Markdown file', exact: true }).selectOption('docs/requirements.md');
     const commit = dialog.getByRole('textbox', { name: 'Full Git commit', exact: true });
@@ -54,7 +55,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     await expect(referenceInput).toBeVisible(); await referenceInput.check(); await expect(referenceInput).toBeChecked();
     await task.getByRole('button', { name: 'Close dialog', exact: true }).click();
     await page.getByRole('button', { name: 'Open settings', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Sources', exact: true }).click();
+    await selectSettingsSection(page, 'Sources');
     await dialog.getByRole('button', { name: 'Revoke this version', exact: true }).click();
     await dialog.getByRole('textbox', { name: 'Reason for revocation', exact: true }).fill('Reference was withdrawn after review.');
     await dialog.getByRole('button', { name: 'Revoke source access', exact: true }).click();

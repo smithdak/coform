@@ -85,7 +85,7 @@ The provider’s access and ID tokens are used only during sign-in and are not s
 
 ## Add your first engagement agent
 
-Open **Settings → Agents & execution → Your engagement agents** as an administrator. Give the agent a name and responsibility, select its channels, and choose **Create agent**. The new identity becomes available for task assignment in this engagement. It receives no provider credentials or execution grant from creation; execution still requires the task’s explicit controls, accepted context, configured runtime, and available allowance.
+Open **Settings → Agency team** as an administrator. Give the agent a name and responsibility, select its channels, and choose **Create agent**. The new identity becomes available for task assignment in this engagement. It receives no provider credentials or execution grant from creation; execution still requires the task’s explicit controls, accepted context, configured runtime, and available allowance.
 
 The same screen lists the repositories and coding runtimes configured for this engagement. These entries are installation settings, not proof of a working provider connection. Your operator must configure a repository, runtime, and its verification evidence for the generated engagement scope before engineering can run. Configured fixture runtimes remain visibly labeled as deterministic fixtures.
 

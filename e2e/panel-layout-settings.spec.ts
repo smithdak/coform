@@ -1,3 +1,4 @@
+import { selectSettingsSection } from './settings-navigation';
 import { openWorkspaceView } from './workspace-navigation';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
@@ -166,7 +167,7 @@ test('a narrow desktop stacks readable surfaces and mobile Settings opens a full
   await page.keyboard.press('Shift+Tab'); expect(await settings(page).evaluate(element => element.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Tab'); expect(await settings(page).evaluate(element => element.contains(document.activeElement))).toBe(true);
   await settings(page).getByRole('button', { name: /^Wide.*560px/ }).click();
-  await settings(page).getByRole('button', { name: 'People & access', exact: true }).click();
+  await selectSettingsSection(page, 'People & access');
   await settings(page).getByRole('button', { name: 'View people & agents', exact: true }).click();
   await expect(settings(page)).toHaveCount(0);
   const peopleDialog = page.getByRole('dialog', { name: 'People and agents', exact: true });

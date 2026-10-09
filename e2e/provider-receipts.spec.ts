@@ -1,3 +1,4 @@
+import { selectSettingsSection } from './settings-navigation';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
@@ -22,7 +23,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     await command(`/api/channels/${channelId}/messages`, 'POST', { body: 'Please review the proposed navigation.', mentions: [agent.id] });
     await expect.poll(async () => (await (await context.request.get(`/api/channels/${channelId}/participation`)).json()).jobs[0]?.status).toBe('replied');
     const view = await (await context.request.get(`/api/engagements/${engagementId}/budget/reconciliation`)).json(); expect(view.rows).toHaveLength(1); expect(view.rows[0].canRecord).toBe(true);
-    await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await page.getByRole('button', { name: 'Agents & execution', exact: true }).click();
+    await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await selectSettingsSection(page, 'Execution limits');
     const section = page.getByRole('region', { name: 'Provider receipt reconciliation', exact: true }); await expect(section).toContainText('Charge unknown');
     await section.getByRole('button', { name: 'Review charge', exact: true }).click(); const form = section.getByRole('form', { name: 'Record provider receipt', exact: true });
     await expect(form.getByRole('textbox', { name: 'Actual charge (USD minor units)', exact: true })).toHaveValue('');
@@ -48,7 +49,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     });
     await form.getByRole('button', { name: 'Record provider receipt', exact: true }).click(); await expect(section).toContainText('Receipt result not confirmed.');
     const durable = await (await context.request.get(`/api/engagements/${engagementId}/budget/reconciliation?state=reported`)).json(); expect(durable.rows).toHaveLength(1); expect(durable.rows[0].observedMinor).toBe(125);
-    await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await page.getByRole('button', { name: 'Agents & execution', exact: true }).click();
+    await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await selectSettingsSection(page, 'Execution limits');
     await expect(section).toContainText('Receipt result not confirmed.'); await expect(form).toHaveCount(0); await expect(section).not.toContainText(view.rows[0].attemptId);
     await section.getByRole('button', { name: 'Retry exact receipt', exact: true }).click(); await expect(section).toContainText('Provider receipt recorded.'); expect(sent).toHaveLength(2); expect(sent[1]).toEqual(sent[0]);
     await section.getByRole('button', { name: 'Review another receipt', exact: true }).click(); await section.getByRole('combobox', { name: 'Show', exact: true }).selectOption('reported'); await expect(section).toContainText('125 USD minor units recorded'); await expect(section).toContainText(`synthetic-final-charge-${viewport.label}`);

@@ -3,7 +3,7 @@ import type {
   HarnessWorkUpdate, SharedDocument, WorkItem, RequirementVersion, RequirementAcceptance, BusinessBinding, Membership,
 } from '@coform/contracts';
 
-export interface ClientSpace { id: string; name: string; engagementId: string }
+export interface ClientSpace { id: string; name: string; engagementId: string; clientId?: string; engagementName?: string }
 export interface Session {
   actor: Actor;
   memberships?: Membership[];

@@ -1,3 +1,4 @@
+import { openClientWorkspace } from './workspace-navigation';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -26,7 +27,7 @@ async function signIn(page: Page, actor: 'alex' | 'jordan' = 'alex') {
   await page.getByRole('button', { name: 'Enter workspace', exact: true }).click();
   await expect(page.locator('#workspace-heading')).toHaveText('Overview');
   await navigation(page);
-  await page.getByRole('navigation', { name: 'Client spaces', exact: true }).getByRole('link', { name: /Northstar.*client space/i }).click();
+  await openClientWorkspace(page, 'Northstar');
   await expect(page).toHaveURL(/engagement=eng-northstar(?:&|$)/);
   await expect(page.locator('#workspace-heading')).toHaveText('Overview');
   const budget = await page.request.get(`${northstar}/budget`); expect(budget.status()).toBe(200);
@@ -51,43 +52,64 @@ async function command<T>(request: APIRequestContext, path: string, body: unknow
   expect(response.ok(), `${method} ${path} returned ${response.status()}`).toBe(true); return response.json() as Promise<T>;
 }
 
-test('one persistent sidebar keeps My work, shared pages, channels, and the selected client clear', async ({ page }) => {
+test('one sidebar switches scoped projects and keeps compact page, My work, and channel controls functional', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 }); const finish = await signIn(page);
-  const rail = page.getByRole('navigation', { name: 'Client spaces', exact: true });
   const sidebar = page.getByRole('complementary', { name: 'Client navigation', exact: true });
-  const railBounds = await rail.boundingBox(); const sidebarBounds = await sidebar.boundingBox();
-  expect(railBounds!.x).toBe(0); expect(railBounds!.x + railBounds!.width).toBeLessThanOrEqual(sidebarBounds!.x + 1);
-  await expect(rail.getByRole('link', { name: /Northstar.*client space/i })).toHaveAttribute('aria-current', 'page');
-  for (const label of ['Overview', 'Inbox', 'Tasks', 'Documents', 'Engineering & builds', 'Releases']) await expect(page.getByRole('navigation', { name: 'Workspace pages' }).getByRole('link', { name: new RegExp(`^${label}(?:\\s|$)`) })).toBeVisible();
+  const switcher = page.getByRole('button', { name: 'Switch project', exact: true });
+  const pages = page.getByRole('navigation', { name: 'Workspace pages', exact: true });
+  const picker = page.getByRole('dialog', { name: 'Projects', exact: true });
+  await expect(page.getByRole('navigation', { name: 'Client spaces', exact: true })).toHaveCount(0);
+  const expandedBounds = await sidebar.boundingBox(); expect(expandedBounds!.x).toBe(0);
+  await expect(switcher).toContainText('Northstar');
+  await switcher.click();
+  const currentProject = picker.getByRole('navigation', { name: 'Projects', exact: true }).locator('a[aria-current="page"]');
+  await expect(currentProject).toHaveAttribute('href', /engagement=eng-northstar(?:&|$)/);
+  await picker.getByRole('searchbox', { name: 'Search projects', exact: true }).fill('no-project-matches-this-fixture');
+  await expect(picker.getByText('No projects match “no-project-matches-this-fixture”.', { exact: true })).toBeVisible();
+  await expect(picker.getByRole('navigation', { name: 'Projects', exact: true }).getByRole('link')).toHaveCount(0);
+  await picker.getByRole('searchbox', { name: 'Search projects', exact: true }).fill('');
+  await expect(currentProject).toBeVisible(); await page.keyboard.press('Escape'); await expect(switcher).toBeFocused();
+  for (const label of ['Overview', 'Inbox', 'Tasks', 'Documents', 'Engineering & builds', 'Releases']) await expect(pages.getByRole('link', { name: label, exact: true })).toBeVisible();
   await page.screenshot({ path: 'artifacts/screenshots/ux-overview-releases-workspace-navigation-desktop.png', fullPage: true });
+
+  await page.getByRole('button', { name: 'Collapse navigation', exact: true }).click();
+  await expect(sidebar).toHaveClass(/is-collapsed/);
+  await expect.poll(async () => (await sidebar.boundingBox())!.width).toBe(64);
+  await expect(switcher).toBeVisible();
+  const tasks = pages.getByRole('link', { name: 'Tasks', exact: true });
+  await tasks.hover(); await expect(page.locator('.nav-icon-tooltip')).toHaveText('Tasks');
+  await tasks.click(); await expect(page.locator('#workspace-heading')).toHaveText('Tasks');
+  await expect(tasks).toHaveAttribute('aria-current', 'page');
   await page.getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: 'My work home', exact: true }).click();
   await expect(page.locator('#workspace-heading')).toHaveText('My work');
+  await expect(page.getByRole('heading', { name: 'What do you want to work on?', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Browse channels', exact: true }).click();
+  const channelPicker = page.getByRole('dialog', { name: 'Channels', exact: true });
+  await channelPicker.getByRole('navigation', { name: 'Project channels', exact: true }).getByRole('link', { name: 'general', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Message general', exact: true })).toBeVisible();
+  await expect(channelPicker).toHaveCount(0); await expect(sidebar).toHaveClass(/is-collapsed/);
+  await switcher.click(); await expect(currentProject).toBeVisible(); await page.keyboard.press('Escape');
+  await page.screenshot({ path: 'artifacts/screenshots/ux-workspace-navigation-collapsed.png', fullPage: true });
+  await page.getByRole('button', { name: 'Expand navigation', exact: true }).click();
+  await expect.poll(async () => (await sidebar.boundingBox())!.width).toBe(expandedBounds!.width);
   await expect(sidebar).toHaveCount(1);
   await expect(page.getByRole('complementary', { name: 'Work sessions', exact: true })).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Client areas', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('navigation', { name: 'Workspace pages', exact: true }).getByRole('link', { name: 'Tasks', exact: true })).toBeVisible();
-  const allChannels = page.getByRole('button', { name: /^Show all \d+ channels$/ });
-  if (await allChannels.isVisible()) await allChannels.click();
-  await expect(page.getByRole('navigation', { name: 'Channels', exact: true }).getByRole('link', { name: 'general', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'What do you want to work on?', exact: true })).toBeVisible();
-  await expect(page.getByRole('dialog', { name: 'Your sessions', exact: true })).toHaveCount(0);
   await teamLink(page, 'Overview');
-  await expect(page.locator('#workspace-heading')).toHaveText('Overview');
-  await rail.getByRole('link', { name: /Cedar.*client space/i }).click();
-  await expect(rail.getByRole('link', { name: /Cedar.*client space/i })).toHaveAttribute('aria-current', 'page');
+  await openClientWorkspace(page, 'Cedar');
+  await expect(switcher).toContainText('Cedar');
   await expect(page.locator('#workspace-heading')).toHaveText('Overview');
   await expect(page.getByRole('navigation', { name: 'Channels', exact: true }).locator('a[href*="channel=channel-cedar"]')).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 }); await navigation(page);
-  await expect(rail).toBeVisible(); await expect(sidebar).toBeVisible();
+  await expect(switcher).toBeVisible(); await expect(sidebar).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'artifacts/screenshots/ux-overview-releases-workspace-navigation-mobile.png', fullPage: true });
-  await rail.getByRole('link', { name: /Northstar.*client space/i }).click();
+  await openClientWorkspace(page, 'Northstar');
   await expect(page.locator('#workspace-heading')).toHaveText('Overview');
   await expect(page.getByRole('button', { name: 'Open navigation', exact: true })).toHaveAttribute('aria-expanded', 'false');
   await navigation(page); await page.getByRole('navigation', { name: 'My work', exact: true }).getByRole('link', { name: 'My work home', exact: true }).click();
   await expect(page.locator('#workspace-heading')).toHaveText('My work');
-  await expect(page.getByRole('navigation', { name: 'Client areas', exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'What do you want to work on?', exact: true })).toBeVisible();
   await teamLink(page, 'Overview');
   await expect(page.locator('#workspace-heading')).toHaveText('Overview');
@@ -273,9 +295,9 @@ test('Inbox read state is personal while action and exact client / thread / work
     await expect(row(page, workItem.title).getByRole('button', { name: 'Mark unread', exact: true })).toBeVisible();
     await expect.poll(() => page.locator('.navigation-columns').evaluate(element => element.getBoundingClientRect().right)).toBeLessThanOrEqual(0);
     await page.screenshot({ path: 'artifacts/screenshots/ux-unified-inbox-mobile.png', fullPage: true });
-    await navigation(page); await page.getByRole('navigation', { name: 'Client spaces' }).getByRole('link', { name: /Cedar.*client space/i }).click();
+    await navigation(page); await openClientWorkspace(page, 'Cedar');
     await teamLink(page, 'Inbox'); await expect(row(page, workItem.title)).toHaveCount(0); await expect(page.getByText(message.body, { exact: true })).toHaveCount(0);
-    await navigation(page); await page.getByRole('navigation', { name: 'Client spaces' }).getByRole('link', { name: /Northstar.*client space/i }).click();
+    await navigation(page); await openClientWorkspace(page, 'Northstar');
     await teamLink(page, 'Inbox'); await expect(row(page, workItem.title).getByRole('button', { name: 'Mark unread', exact: true })).toBeVisible();
     await teamLink(jordan, 'Inbox'); await expect(row(jordan, workItem.title)).toHaveCount(0);
     const ownResponse = await jordan.request.get('/api/client-spaces/space-northstar/inbox'); expect(ownResponse.status()).toBe(200);

@@ -1,3 +1,4 @@
+import { selectSettingsSection } from './settings-navigation';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
@@ -11,7 +12,7 @@ async function identity(context: BrowserContext, profile: 'owner' | 'member') {
   });
 }
 async function settings(page: Page) {
-  await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await page.getByRole('button', { name: 'People & access', exact: true }).click();
+  await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await selectSettingsSection(page, 'People & access');
   await expect(page.getByRole('heading', { name: 'Invite a teammate or client', exact: true })).toBeVisible();
 }
 for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width: 390, height: 844, label: 'mobile' }]) {

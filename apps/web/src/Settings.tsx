@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Bot, Check, Download, FileInput, LayoutPanelLeft, Puzzle, SlidersHorizontal, Users } from 'lucide-react';
+import { ArrowRight, Bot, Check, ChevronDown, Download, FileInput, FolderPlus, Gauge, LayoutPanelLeft, MessageSquare, Plug, Puzzle, Search, ShieldCheck, Users, WalletCards, X } from 'lucide-react';
+import { sameScope } from '@coform/domain';
 import { api, type EngagementData, type Session } from './api';
 import { Avatar, ErrorNotice, Modal } from './components';
 import { ExecutionSettings } from './ExecutionSettings';
@@ -13,73 +14,125 @@ import { SubscriptionSettings } from './SubscriptionSettings';
 import { Sources } from './Sources';
 import { EngagementExport } from './EngagementExport';
 import { Plugins } from './Plugins';
-import { ClientSetup } from './ClientSetup';
+import { ProjectSetup } from './ClientSetup';
 import { ReviewPolicySettings } from './ReviewPolicy';
+import { matchingSettingsSections, settingsGroups, settingsSections, type SettingsSection } from './settings-sections';
 import './settings.css';
 
-type Section = 'layout' | 'execution' | 'access' | 'sources' | 'plugins' | 'export';
-const sections = [
-  { id: 'layout', label: 'Layout', icon: LayoutPanelLeft },
-  { id: 'execution', label: 'Agents & execution', icon: SlidersHorizontal },
-  { id: 'access', label: 'People & access', icon: Users },
-  { id: 'sources', label: 'Sources', icon: FileInput },
-  { id: 'plugins', label: 'Plugins', icon: Puzzle },
-  { id: 'export', label: 'Data export', icon: Download },
-] as const;
-interface Readiness { providers?: { status: string }; runner?: { status: string }; workflow?: { status: string } }
-
-export function Settings({ session, data, workspaceName, collapsed, onCollapsedChange, onClose, onOpenPeople }: {
+interface SettingsProps {
   session: Session; data?: EngagementData; workspaceName: string;
+  initialSection?: SettingsSection;
   collapsed: boolean; onCollapsedChange: (value: boolean) => void;
   onClose: () => void; onOpenPeople: () => void;
-}) {
-  const [section, setSection] = useState<Section>('layout');
-  const { preferredWidth, setPreferredWidth, resetPreferredWidth } = usePanelWidthPreference();
-  const readiness = useQuery({ queryKey: ['readiness'], queryFn: () => api<Readiness>('/api/readiness'), enabled: section === 'execution' });
-  return <Modal title="Settings" description={workspaceName} onClose={onClose} className="workspace-settings">
+}
+const sectionIcons = { project: FolderPlus, access: Users, sources: FileInput, plugins: Puzzle, export: Download, team: Bot, models: WalletCards, limits: Gauge, review: ShieldCheck, participation: MessageSquare, connections: Plug, layout: LayoutPanelLeft };
+
+export function Settings(props: SettingsProps) {
+  // Local panel drafts and selection never cross a signed-in actor or project.
+  return <ScopedSettings key={`${props.session.actor.kind}:${props.session.actor.id}:${JSON.stringify(props.data?.scope ?? null)}`} {...props} />;
+}
+
+function ScopedSettings({ session, data, workspaceName, collapsed, onCollapsedChange, onClose, onOpenPeople, initialSection = 'layout' }: SettingsProps) {
+  const [section, setSection] = useState<SettingsSection>(initialSection);
+  const [visited, setVisited] = useState<SettingsSection[]>(['layout', initialSection]);
+  const [search, setSearch] = useState('');
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const [focusRequest, setFocusRequest] = useState(0);
+  const content = useRef<HTMLDivElement>(null);
+  const navigation = useRef<HTMLElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const focusFirstResult = useRef(false);
+  const prefix = useId();
+  const administrator = Boolean(data && session.actor.kind === 'human' && session.memberships?.some(member => member.actorId === session.actor.id && sameScope(member.scope, data.scope) && member.role === 'admin' && !member.revokedAt));
+  const available = matchingSettingsSections('', administrator);
+  const visible = matchingSettingsSections(search, administrator);
+  const selected = available.find(item => item.id === section) ?? settingsSections.find(item => item.id === 'layout')!;
+  const clientName = session.workspaces.flatMap(workspace => workspace.clientSpaces).find(space => space.engagementId === data?.engagement.id)?.name ?? workspaceName;
+  const description = data ? `${clientName} · ${data.engagement.name}` : workspaceName;
+  function select(id: SettingsSection) {
+    setVisited(current => current.includes(id) ? current : [...current, id]);
+    setSection(id); setNavigationOpen(false); setSearch(''); setFocusRequest(current => current + 1);
+  }
+  useLayoutEffect(() => {
+    if (!focusRequest && section === selected.id) return;
+    if (content.current) content.current.scrollTop = 0;
+    content.current?.querySelector<HTMLElement>('[data-settings-heading]')?.focus({ preventScroll: true });
+  }, [focusRequest, section, selected.id]);
+  useLayoutEffect(() => {
+    if (navigationOpen && focusFirstResult.current) { focusFirstResult.current = false; navigation.current?.querySelector<HTMLElement>('button')?.focus(); }
+  }, [navigationOpen]);
+  useEffect(() => {
+    if (!search.trim()) navigation.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [selected.id, navigationOpen, search]);
+  function searchKeys(event: KeyboardEvent<HTMLInputElement>) {
+    if (!visible.length || event.nativeEvent.isComposing) return;
+    if (event.key === 'Enter') { event.preventDefault(); select(visible[0]!.id); }
+    else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (navigationOpen) navigation.current?.querySelector<HTMLElement>('button')?.focus();
+      else { focusFirstResult.current = true; setNavigationOpen(true); }
+    }
+  }
+  function panel(id: SettingsSection, children: ReactNode) {
+    if (!available.some(item => item.id === id) || !visited.includes(id) && selected.id !== id) return null;
+    return <div key={id} className="settings-panel" hidden={selected.id !== id}>{children}</div>;
+  }
+  const chooseProject = <p className="settings-empty">Choose a project to view these settings.</p>;
+  return <Modal title="Settings" description={description} onClose={onClose} className="workspace-settings">
     <div className="settings-layout">
-      <nav className="settings-nav" aria-label="Settings sections">{sections.map(({ id, label, icon: Icon }) => <button type="button" key={id} aria-current={section === id ? 'page' : undefined} onClick={() => setSection(id)}><Icon size={18} /><span>{label}</span></button>)}</nav>
-      <div className="settings-content">
-        <section hidden={section !== 'layout'} aria-labelledby="settings-layout-title">
-          <header className="settings-section-header"><h3 id="settings-layout-title">Make room for your work</h3><p>These preferences apply to this browser and save as you change them.</p></header>
-          <div className="settings-field">
-            <div className="settings-field-heading"><label htmlFor="settings-panel-width">Right panel width</label><output htmlFor="settings-panel-width">{preferredWidth}px</output></div>
-            <p id="settings-panel-width-help">Give work details and discussions more space. The panel fits smaller screens automatically.</p>
-            <input id="settings-panel-width" type="range" min={360} max={720} step={1} value={preferredWidth} aria-describedby="settings-panel-width-help" onChange={(event) => setPreferredWidth(Number(event.target.value))} />
-            <div className="settings-width-presets">{[{ width: 480, label: 'Comfortable' }, { width: 560, label: 'Wide' }, { width: 640, label: 'Extra wide' }].map(({ width, label }) => <button key={width} type="button" aria-pressed={preferredWidth === width} onClick={() => setPreferredWidth(width)}><span>{label}</span><small>{width}px</small>{preferredWidth === width ? <Check size={14} aria-hidden="true" /> : null}</button>)}</div>
-            <p className="settings-tip">You can also drag the panel’s left edge, or focus the divider and use the arrow keys.</p>
-          </div>
-          <label className="settings-toggle"><span><strong>Collapse navigation</strong><small>Keep more space available for the conversation and documents.</small></span><input type="checkbox" checked={collapsed} onChange={(event) => onCollapsedChange(event.target.checked)} /></label>
-          <button type="button" className="button secondary settings-reset" onClick={() => { resetPreferredWidth(); onCollapsedChange(false); }}>Reset layout preferences</button>
-        </section>
-        <section hidden={section !== 'execution'} aria-labelledby="settings-execution-title">
-          <header className="settings-section-header"><h3 id="settings-execution-title">Agents & execution</h3><p>{data ? `Limits are shared by everyone working in ${data.engagement.name}.` : 'Choose an engagement to view its execution limits.'}</p></header>
-          {data ? <ExecutionSettings engagementId={data.engagement.id} actor={session.actor} /> : null}
-          {data && section === 'execution' ? <ReviewPolicySettings key={`review:${session.actor.id}:${data.engagement.id}`} engagementId={data.engagement.id} actorId={session.actor.id} /> : null}
-          {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <AgentSetup key={`${session.actor.id}:${data.engagement.id}`} data={data} actorId={session.actor.id} /> : null}
-          {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <SubscriptionSettings key={`subscription:${session.actor.id}:${data.engagement.id}`} data={data} actorId={session.actor.id} /> : null}
-          {data && section === 'execution' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <ParticipationSettings key={`participation:${data.engagement.id}`} data={data} /> : null}
-          {data ? <HarnessConnections engagementId={data.engagement.id} actorId={session.actor.id} /> : null}
-          <section className="settings-installation" aria-labelledby="settings-connections-title"><h4 id="settings-connections-title">Installation connections</h4>
-            {readiness.isPending ? <p role="status">Loading connection configuration…</p> : readiness.error ? <ErrorNotice message="Connection configuration could not be loaded." retry={() => { void readiness.refetch(); }} /> : <dl>{[
-              { label: 'Document model provider', status: readiness.data?.providers?.status },
-              { label: 'Execution runner', status: readiness.data?.runner?.status },
-              { label: 'Workflow service', status: readiness.data?.workflow?.status },
-            ].map(({ label, status }) => <div key={label}><dt>{label}</dt><dd>{status === 'configured' ? 'Configured' : status === 'unconfigured' ? 'Not configured' : 'Unavailable'}</dd></div>)}</dl>}
-            <p>Shared work uses its selected subscription or installation provider. Personal Codex and Claude connections support private Work sessions. This status shows configuration; successful model execution is verified separately.</p>
-          </section>
-        </section>
-        <section hidden={section !== 'access'} aria-labelledby="settings-access-title">
-          <header className="settings-section-header"><h3 id="settings-access-title">People & access</h3><p>Your account and the team in this engagement.</p></header>
-          <div className="settings-account"><Avatar actor={session.actor} /><div><strong>{session.actor.name}</strong><p>{session.actor.role}</p></div><span>You</span></div>
-          {data ? <><div className="settings-team-summary"><div><Users size={19} /><strong>{data.members.filter((member) => member.kind === 'human').length} people</strong></div><div><Bot size={19} /><strong>{data.members.filter((member) => member.kind === 'agent').length} agents</strong></div></div><button type="button" className="button secondary" onClick={onOpenPeople}>View people & agents<ArrowRight size={16} /></button></> : null}
-          {data && section === 'access' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <TeamInvitations data={data} actorId={session.actor.id} /> : <div className="settings-access-note"><h4>Invitations and permissions</h4><p>Your workspace administrator manages invitations and access to this engagement.</p></div>}
-          {data && section === 'access' && session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt) ? <ClientSetup key={`${session.actor.id}:${data.engagement.id}`} data={data} actorId={session.actor.id} /> : null}
-        </section>
-        {section === 'sources' ? data ? <Sources key={data.engagement.id} data={data} administrator={Boolean(session.memberships?.some(member => member.scope.engagementId === data.engagement.id && member.role === 'admin' && !member.revokedAt))} /> : <p>Choose an engagement to view its sources.</p> : null}
-        {section === 'plugins' ? data ? <Plugins key={`${session.actor.id}:${data.engagement.id}`} data={data} actorId={session.actor.id} /> : <p>Choose a client to manage plugins.</p> : null}
-        {section === 'export' ? <section aria-labelledby="settings-export-title"><header className="settings-section-header"><h3 id="settings-export-title">Data export</h3><p>Keep a readable copy of your engagement’s shared work.</p></header>{data ? <EngagementExport key={data.engagement.id} engagementId={data.engagement.id} /> : <p>Choose an engagement to export its shared records.</p>}</section> : null}
+      <aside className="settings-sidebar" data-open={navigationOpen}>
+        <button className="settings-mobile-toggle" type="button" aria-label="Browse settings" aria-expanded={navigationOpen} aria-controls={`${prefix}-index`} onClick={() => setNavigationOpen(current => !current)}><span><small>Browse settings</small><strong>{selected.label}</strong></span><ChevronDown size={18} aria-hidden="true" /></button>
+        <div className="settings-search"><Search size={16} aria-hidden="true" /><input ref={searchInput} type="search" aria-label="Search settings" placeholder="Find a setting…" autoComplete="off" value={search} onClick={() => setNavigationOpen(true)} onChange={event => { setSearch(event.target.value); setNavigationOpen(true); }} onKeyDown={searchKeys} />{search ? <button type="button" aria-label="Clear settings search" onClick={() => { setSearch(''); searchInput.current?.focus(); }}><X size={14} /></button> : null}</div>
+        <div className="settings-index" id={`${prefix}-index`}>
+          <nav ref={navigation} className="settings-nav" aria-label="Settings sections">
+            {settingsGroups.map(group => {
+              const items = visible.filter(item => item.group === group);
+              return items.length ? <div className="settings-nav-group" key={group}><p>{group}</p>{items.map(item => { const Icon = sectionIcons[item.id]; return <button type="button" key={item.id} aria-current={selected.id === item.id ? 'page' : undefined} onClick={() => select(item.id)}><Icon size={17} aria-hidden="true" /><span>{item.label}</span></button>; })}</div> : null;
+            })}
+            {!visible.length ? <p className="settings-no-results" role="status">No settings match “{search}”. Try a different word.</p> : null}
+          </nav>
+          <p className="settings-nav-help">Review changes before applying them. Layout preferences save automatically.</p>
+        </div>
+      </aside>
+      <div ref={content} className="settings-content" role="region" aria-labelledby={`${prefix}-heading`}>
+        <header className="settings-section-header"><p className="settings-scope">{selected.scope}</p><h3 id={`${prefix}-heading`} tabIndex={-1} data-settings-heading>{selected.label}</h3><p>{selected.description}</p></header>
+        {panel('layout', <LayoutSettings collapsed={collapsed} onCollapsedChange={onCollapsedChange} />)}
+        {panel('project', data ? <ProjectSetup data={data} actorId={session.actor.id} /> : chooseProject)}
+        {panel('team', data ? <AgentSetup data={data} actorId={session.actor.id} /> : chooseProject)}
+        {panel('models', <>{data ? administrator ? <SubscriptionSettings data={data} actorId={session.actor.id} /> : <p className="settings-empty">A project administrator can connect their account and authorize shared model work.</p> : chooseProject}<InstallationConnections /></>)}
+        {panel('limits', data ? <ExecutionSettings engagementId={data.engagement.id} actor={session.actor} /> : chooseProject)}
+        {panel('review', data ? <ReviewPolicySettings engagementId={data.engagement.id} actorId={session.actor.id} /> : chooseProject)}
+        {panel('participation', data ? <ParticipationSettings data={data} /> : chooseProject)}
+        {panel('connections', data ? <HarnessConnections engagementId={data.engagement.id} actorId={session.actor.id} /> : chooseProject)}
+        {panel('access', <><div className="settings-account"><Avatar actor={session.actor} /><div><strong>{session.actor.name}</strong><p>{session.actor.role}</p></div><span>You</span></div>
+          {data ? <><div className="settings-team-summary"><span><Users size={17} /><strong>{data.members.filter(member => member.kind === 'human').length} people</strong></span><span><Bot size={17} /><strong>{data.members.filter(member => member.kind === 'agent').length} agents</strong></span></div><button type="button" className="button secondary" onClick={onOpenPeople}>View people & agents<ArrowRight size={16} /></button></> : null}
+          {data && administrator ? <TeamInvitations data={data} actorId={session.actor.id} /> : <div className="settings-access-note"><h4>Invitations and permissions</h4><p>Your workspace administrator manages invitations and access to this project.</p></div>}</>)}
+        {panel('sources', data ? <Sources data={data} administrator={administrator} /> : chooseProject)}
+        {panel('plugins', data ? <Plugins data={data} actorId={session.actor.id} /> : chooseProject)}
+        {panel('export', data ? <EngagementExport engagementId={data.engagement.id} /> : chooseProject)}
       </div>
     </div>
   </Modal>;
+}
+
+function LayoutSettings({ collapsed, onCollapsedChange }: Pick<SettingsProps, 'collapsed' | 'onCollapsedChange'>) {
+  const { preferredWidth, setPreferredWidth, resetPreferredWidth } = usePanelWidthPreference();
+  return <><div className="settings-field"><div className="settings-field-heading"><label htmlFor="settings-panel-width">Right panel width</label><output htmlFor="settings-panel-width">{preferredWidth}px</output></div>
+    <p id="settings-panel-width-help">Give work details and discussions more space. The panel fits smaller screens automatically.</p>
+    <input id="settings-panel-width" type="range" min={360} max={720} step={1} value={preferredWidth} aria-describedby="settings-panel-width-help" onChange={event => setPreferredWidth(Number(event.target.value))} />
+    <div className="settings-width-presets">{[{ width: 480, label: 'Comfortable' }, { width: 560, label: 'Wide' }, { width: 640, label: 'Extra wide' }].map(({ width, label }) => <button key={width} type="button" aria-pressed={preferredWidth === width} onClick={() => setPreferredWidth(width)}><span>{label}</span><small>{width}px</small>{preferredWidth === width ? <Check size={14} aria-hidden="true" /> : null}</button>)}</div>
+    <p className="settings-tip">Drag the panel’s left edge, or focus its divider and use the arrow keys.</p></div>
+    <label className="settings-toggle"><span><strong>Collapse navigation</strong><small>Keep more space available for conversation and documents.</small></span><input type="checkbox" checked={collapsed} onChange={event => onCollapsedChange(event.target.checked)} /></label>
+    <button type="button" className="button secondary settings-reset" onClick={() => { resetPreferredWidth(); onCollapsedChange(false); }}>Reset layout preferences</button></>;
+}
+
+interface Readiness { providers?: { status: string }; runner?: { status: string }; workflow?: { status: string } }
+function InstallationConnections() {
+  const readiness = useQuery({ queryKey: ['readiness'], queryFn: () => api<Readiness>('/api/readiness') });
+  return <section className="settings-installation" aria-labelledby="settings-connections-title"><h4 id="settings-connections-title">Installation connections</h4>
+    {readiness.isPending ? <p role="status">Loading connection configuration…</p> : readiness.error ? <ErrorNotice message="Connection configuration could not be loaded." retry={() => { void readiness.refetch(); }} /> : <dl>{[
+      { label: 'Document model provider', status: readiness.data?.providers?.status }, { label: 'Execution runner', status: readiness.data?.runner?.status }, { label: 'Workflow service', status: readiness.data?.workflow?.status },
+    ].map(({ label, status }) => <div key={label}><dt>{label}</dt><dd>{status === 'configured' ? 'Configured' : status === 'unconfigured' ? 'Not configured' : 'Unavailable'}</dd></div>)}</dl>}
+    <p>Shared work uses its selected subscription or installation provider. Personal agent connections are separate. Configuration does not confirm successful model execution.</p>
+  </section>;
 }

@@ -1,3 +1,4 @@
+import { selectSettingsSection } from './settings-navigation';
 import { test, expect } from '@playwright/test';
 import { openWorkspaceChannel } from './workspace-navigation';
 
@@ -17,7 +18,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     await page.getByRole('textbox', { name: 'First client', exact: true }).fill('Representative Client');
     await page.getByRole('textbox', { name: 'First engagement', exact: true }).fill('Shared specialist review');
     await page.getByRole('button', { name: 'Create workspace', exact: true }).click(); await expect(page.locator('#workspace-heading')).toBeVisible();
-    await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await page.getByRole('button', { name: 'Agents & execution', exact: true }).click();
+    await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await selectSettingsSection(page, 'Agency team');
     await page.getByRole('textbox', { name: 'Agent name', exact: true }).fill('Design Specialist');
     await page.getByRole('textbox', { name: 'Responsibility', exact: true }).fill('Review accessibility and interaction tradeoffs');
     await page.getByRole('group', { name: 'Agent channels', exact: true }).getByRole('checkbox', { name: '#general', exact: true }).check();
@@ -27,6 +28,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     const engagementId = session.workspaces[0].clientSpaces[0].engagementId as string;
     const engagement = await (await context.request.get(`/api/engagements/${engagementId}`)).json();
     const channelId = engagement.channels.find((channel: { name: string }) => channel.name === 'general').id as string;
+    await selectSettingsSection(page, 'Channel participation');
     await page.getByRole('combobox', { name: 'Channel', exact: true }).selectOption(channelId);
     const policy = page.getByRole('form', { name: 'Shared replies from Design Specialist', exact: true });
     await expect(policy.getByRole('checkbox', { name: 'Allow automatic shared replies' })).not.toBeChecked();

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronRight, CircleAlert, CirclePause } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronRight, CircleAlert, CirclePause, SquareTerminal } from 'lucide-react';
 import { ApiError } from './api';
 import { harnessNotConfigured, useHarnessSessions } from './harness-api';
 import { navigationPreview } from './navigation-preview';
 
-export function MyWorkNavigation({ engagementId, actorId, selectedSessionId, active, compact, onOpen, onBrowse }: {
+export function MyWorkNavigation({ engagementId, actorId, selectedSessionId, active, compact, rail = false, onOpen, onBrowse }: {
   engagementId: string; actorId: string; selectedSessionId: string | null; active: boolean;
-  compact: boolean; onBrowse: () => void;
+  compact: boolean; rail?: boolean; onBrowse: () => void;
   onOpen: (sessionId: string | null, approvalId?: string) => void;
 }) {
   const query = useHarnessSessions(engagementId, actorId);
@@ -27,6 +27,10 @@ export function MyWorkNavigation({ engagementId, actorId, selectedSessionId, act
   const needsYou = sessions.filter(needsAttention).length;
   const preview = navigationPreview(sessions, selectedSessionId, needsAttention);
   const href = (id: string | null, approvalId?: string) => `/?${new URLSearchParams({ engagement: engagementId, view: 'work', channel: '' })}${id ? `#${new URLSearchParams({ session: id, ...(approvalId ? { approval: approvalId } : {}) })}` : ''}`;
+  if (rail) return <nav className="my-work-navigation rail-collection" aria-label="My work"><a id="nav-work" className={`nav-item ${active ? 'active' : ''}`} aria-label="My work home" data-nav-hint="My work" aria-current={active ? 'page' : undefined} href={href(null)} onClick={event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); onOpen(null);
+  }}><SquareTerminal size={18} aria-hidden="true" />{needsYou > 0 && !error ? <span className="nav-count session-attention-count" aria-label={`${needsYou} sessions need you`}>{needsYou}</span> : null}</a></nav>;
   return <nav className="my-work-navigation nav-collection" aria-label="My work">
     <div className={`nav-collection-heading ${active ? 'is-active' : ''}`}>
       <button type="button" className="icon-button nav-collection-toggle" aria-label={expanded ? 'Collapse My work sessions' : 'Expand My work sessions'} aria-expanded={expanded} aria-controls="my-work-session-links" onClick={() => setExpansion(!expanded)}>{expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</button>

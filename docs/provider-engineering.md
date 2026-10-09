@@ -31,7 +31,7 @@ inventory, and start the host engineering supervisor from the same exact checkou
 ## Observe the team and installation
 
 1. Sign in as the installation administrator, finish onboarding, and create an
-   engineering agent in **Settings → Agents & execution**. Give it an appropriate
+   engineering agent in **Settings → Agency team**. Give it an appropriate
    channel shared with the administrator. Do not start any work yet.
 2. In that authenticated browser, inspect `/api/session` and
    `/api/engagements/ACTUAL_ENGAGEMENT_ID/agent-configuration`. Copy the complete
@@ -277,7 +277,7 @@ env -i PATH="$PATH" NODE_ENV=production bash -c \
   /private/operator/provider-key.env
 ```
 
-Confirm the registered repository/runtime in **Settings → Agents & execution**.
+Confirm the registered repository/runtime in **Settings → Agency team**.
 Generate a **new** effective recovery inventory: select the actual engineering
 Node PID, its exact worker/key environment files, and the generated API overlay,
 API environment and worker JSON as applicable. Its worker state, journal,

@@ -24,9 +24,11 @@ Current capabilities, operating limits, and the evidence behind each checkpoint.
 
 ## Current checkpoint
 
-**8 October 2026 · Private-team release program in progress**
+**9 October 2026 · Private-team release program in progress**
 
 The active goal is a complete private-team engagement on Linux/PostgreSQL, GitHub, one real coding provider and one representative offline Node/static-browser application profile. The seven milestones and their release criteria are tracked in [the durable release backlog](release-program.json). Passed browser and recovery gates apply only to their declared rehearsal profiles. Overall release approval still requires actual-account, deployment and independent human evidence.
+
+The current product iteration reorganizes Settings into searchable, scoped sections, retains functional navigation when collapsed, and supports multiple projects under the installation’s existing client. Additional client creation is refused; legacy history is preserved. [Client separation](agency-teams.md#client-separation) explains why independent client operators should use separate installations. Local verification and remaining integration checks are recorded in [the durable backlog](release-program.json).
 
 The latest completed evidence is:
 
@@ -34,7 +36,7 @@ The latest completed evidence is:
 | --- | --- |
 | Installed subscription recovery | Runner restore, engineering restore, interrupted upgrade, promotion and settled decommission pass; [independent R5 review](../artifacts/subscription-recovery-gate-review.json) records the supported scope. |
 | Concurrent subscription execution | [29/29 checks pass](../artifacts/subscription-scheduling-verification.json) with independent source/cleanup audit and unchanged limits. Live plan and deployment capacity remain unverified. |
-| Integrated CI | [All five jobs pass at `8f933383`](../artifacts/integrated-ci-8f933383.json), covering checks/build, integration, recovery, browser and packaging. |
+| Integrated CI | [All five jobs pass at `4ed97d9`](https://github.com/smithdak/coform/actions/runs/37954685978), covering checks/build, integration, recovery, browser and packaging. This checkpoint precedes the Settings/navigation/project iteration. |
 | Remaining release dependencies | Actual owner sign-in/conformance, authorized tenant/TLS deployment and capacity measurement, real reviewed delivery, and independent operator/stakeholder acceptance. |
 
 <details>

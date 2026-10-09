@@ -1,3 +1,4 @@
+import { selectSettingsSection } from './settings-navigation';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
@@ -33,7 +34,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     const snapshot = await (await context.request.get(`/api/engagements/${engagementId}`)).json(); expect(snapshot.runs.filter((run: { workItemId: string }) => run.workItemId === assignment.work.id)).toHaveLength(0);
     await page.goto(`/?engagement=${engagementId}&channel=&view=board#work=${candidate.workItem.id}`); await assignments.getByRole('button', { name: 'Withdraw review', exact: true }).click(); await expect(assignments).toContainText('Withdrawn');
     await detail.getByRole('button', { name: 'Close work details', exact: true }).click();
-    await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await page.getByRole('button', { name: 'Agents & execution', exact: true }).click();
+    await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await selectSettingsSection(page, 'Review policy');
     const policy = page.locator('.review-policy-settings'); await policy.getByRole('combobox', { name: 'Reviewer requirement', exact: true }).selectOption('none'); await policy.getByRole('checkbox', { name: 'Apply this policy to new tasks. Existing decisions keep their original policy.', exact: true }).check(); await check('.review-policy-settings'); await page.screenshot({ path: `artifacts/screenshots/review-policy-${viewport.label}.png`, fullPage: true });
     await policy.getByRole('button', { name: 'Save review policy', exact: true }).click(); await expect(policy).toContainText('Review policy saved');
     await page.getByRole('dialog').getByRole('button', { name: 'Close dialog', exact: true }).click();

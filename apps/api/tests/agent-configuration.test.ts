@@ -26,6 +26,7 @@ beforeEach(async () => {
   await database.query('TRUNCATE entities,sessions,outbox,command_receipts,document_updates,operation_journal RESTART IDENTITY');
   // Explicit seed-free identity/control-plane fixture; OIDC itself is covered in auth.test.ts.
   for (const actor of [owner, teammate]) await putEntity(database, 'actor', actor, true);
+  await putEntity(database, 'client', { id: scope.clientId, organizationId: scope.organizationId, name: 'Fresh client' }, true);
   await putEntity(database, 'engagement', { id: scope.engagementId, scope, name: 'Fresh engagement', clientName: 'Fresh client' }, true);
   await putEntity(database, 'channel', { id: 'fresh-channel', scope, name: 'engineering', description: '', visibility: 'internal', memberIds: [owner.id, teammate.id], revision: 1, createdAt: new Date().toISOString() } satisfies Channel, true);
   for (const actor of [owner, teammate]) await putEntity(database, 'membership', { id: `${actor.id}-membership`, scope, actorId: actor.id, role: actor.id === owner.id ? 'admin' : 'member', channelIds: ['fresh-channel'], revision: 1 } satisfies Membership, true);
@@ -117,26 +118,63 @@ test('a platform specialist needs a current same-department lead and receives on
   expect((await request(`${endpoint}/agents`, { ...input, name: 'Another specialist' })).status).toBe(403);
 });
 
-test('new clients get separate default identities and preserve current access on lost-response replay', async () => {
-  const key = randomUUID(); const input = { clientName: 'Second client', engagementName: 'Website redesign' };
-  expect((await request(`${endpoint}/clients`, input, memberCookie)).status).toBe(403);
-  const created = await json<{ scope: Scope; createdAgentCount: number }>(await request(`${endpoint}/clients`, input, cookie, key), 201);
-  expect(created.createdAgentCount).toBe(12); expect(created.scope.workspaceId).toBe(scope.workspaceId); expect(created.scope.clientId).not.toBe(scope.clientId);
-  expect(await json(await request(`${endpoint}/clients`, input, cookie, key), 201)).toEqual(created);
+test('new projects keep one client and create separate idle identities with current access checked on replay', async () => {
+  const key = randomUUID(); const input = { engagementName: 'Website redesign' };
+  const original = await database.query<{ kind: string; id: string; body: unknown }>('SELECT kind,id,body FROM entities ORDER BY kind,id');
+  expect((await request(`${endpoint}/projects`, input, memberCookie)).status).toBe(403);
+  const created = await json<{ scope: Scope; createdAgentCount: number; clientName: string; engagementName: string }>(await request(`${endpoint}/projects`, input, cookie, key), 201);
+  expect(created.createdAgentCount).toBe(12); expect(created.scope).toEqual({ ...scope, engagementId: created.scope.engagementId }); expect(created.scope.engagementId).not.toBe(scope.engagementId);
+  expect(created).toMatchObject({ clientName: 'Fresh client', engagementName: input.engagementName });
+  expect(await json(await request(`${endpoint}/projects`, input, cookie, key), 201)).toEqual(created);
   const permissions = await listEntities<Membership>(database, 'membership', created.scope.engagementId);
   expect(permissions).toHaveLength(13); expect(permissions.filter(member => member.role !== 'agent').map(member => member.actorId)).toEqual([owner.id]);
+  for (const member of permissions.filter(member => member.role === 'agent')) {
+    expect(member.scope).toEqual(created.scope); expect(await getEntity(database, 'actor', member.actorId)).toMatchObject({ kind: 'agent', availability: 'idle' });
+    for (const id of member.channelIds) expect(await getEntity(database, 'channel', id)).toMatchObject({ scope: created.scope, memberIds: expect.arrayContaining([member.actorId]) });
+    expect((await listEntities<Membership>(database, 'membership', scope.engagementId)).some(value => value.actorId === member.actorId)).toBe(false);
+  }
   expect((await request(`/engagements/${created.scope.engagementId}/agent-configuration`, undefined, memberCookie)).status).toBe(403);
+  expect((await request(`/engagements/${created.scope.engagementId}/work-items`, { title: 'Cannot cross projects' }, memberCookie)).status).toBe(403);
+  for (const row of original) expect(await getEntity(database, row.kind, row.id)).toEqual(row.body);
+  expect(await listEntities(database, 'client')).toHaveLength(1);
+  const session = await json<{ workspaces: { clientSpaces: { id: string; clientId: string; name: string; engagementId: string; engagementName: string }[] }[] }>(await request('/session'));
+  expect(session.workspaces[0]?.clientSpaces).toEqual(expect.arrayContaining([
+    { id: scope.clientSpaceId, clientId: scope.clientId, name: 'Fresh client', engagementId: scope.engagementId, engagementName: 'Fresh engagement' },
+    { id: scope.clientSpaceId, clientId: scope.clientId, name: 'Fresh client', engagementId: created.scope.engagementId, engagementName: input.engagementName },
+  ]));
   const current = permissions.find(member => member.actorId === owner.id)!; await putEntity(database, 'membership', { ...current, revokedAt: new Date().toISOString() });
-  expect((await request(`${endpoint}/clients`, input, cookie, key)).status).toBe(403);
+  expect((await request(`${endpoint}/projects`, input, cookie, key)).status).toBe(403);
+  await putEntity(database, 'membership', current);
+  const sourcePermission = (await getEntity<Membership>(database, 'membership', `${owner.id}-membership`))!; await putEntity(database, 'membership', { ...sourcePermission, role: 'member' });
+  expect((await request(`${endpoint}/projects`, input, cookie, key)).status).toBe(403);
   expect(await listEntities(database, 'engagement')).toHaveLength(2);
-  for (const kind of ['run', 'budget-reservation', 'subscription-consent', 'participation-policy']) expect(await listEntities(database, kind)).toHaveLength(0);
+  for (const kind of ['work', 'message', 'run', 'budget-reservation', 'budget', 'subscription-consent', 'document-provider-configuration', 'participation-policy', 'delegation-mandate']) expect(await listEntities(database, kind, created.scope.engagementId)).toHaveLength(0);
 });
-test('client creation serializes duplicate names and refuses injected scope or credentials', async () => {
-  const input = { clientName: 'Second client', engagementName: 'Website redesign' };
-  for (const injection of [{ scope }, { apiKey: 'forbidden' }, { agentIds: [teammate.id] }]) expect((await request(`${endpoint}/clients`, { ...input, ...injection })).status).toBe(400);
-  const results = await Promise.all([request(`${endpoint}/clients`, input), request(`${endpoint}/clients`, { ...input, clientName: input.clientName.toUpperCase() })]);
+test('project creation serializes same-client names and refuses scope, client, identity or credential substitutions', async () => {
+  const input = { engagementName: 'Website redesign' };
+  for (const injection of [{ scope }, { clientName: 'Another client' }, { clientId: 'other' }, { apiKey: 'forbidden' }, { agentIds: [teammate.id] }]) expect((await request(`${endpoint}/projects`, { ...input, ...injection })).status).toBe(400);
+  const results = await Promise.all([request(`${endpoint}/projects`, input), request(`${endpoint}/projects`, { engagementName: input.engagementName.toUpperCase() })]);
   expect(results.map(result => result.status).sort()).toEqual([201, 409]);
-  expect(await listEntities(database, 'engagement')).toHaveLength(2);
+  expect(await listEntities(database, 'engagement')).toHaveLength(2); expect(await listEntities(database, 'client')).toHaveLength(1);
+  const source = (await getEntity<Membership>(database, 'membership', `${owner.id}-membership`))!;
+  const firstProject = (await listEntities<{ id: string; scope: Scope }>(database, 'engagement')).find(value => value.id !== scope.engagementId)!;
+  expect((await request(`/engagements/${firstProject.id}/projects`, { engagementName: 'Website redesign' })).status).toBe(409);
+  expect(await getEntity(database, 'membership', source.id)).toEqual(source);
+});
+test('second-client creation refuses without mutations and retained multi-client history is never rewritten', async () => {
+  const legacyScope = { ...scope, clientId: 'legacy-client', clientSpaceId: 'legacy-space', engagementId: 'legacy-engagement' };
+  const legacy = { id: legacyScope.engagementId, scope: legacyScope, name: 'Historical project', clientName: 'Historical client', description: 'Retained historical namespace' };
+  await putEntity(database, 'client', { id: legacyScope.clientId, organizationId: scope.organizationId, name: legacy.clientName }, true);
+  await putEntity(database, 'engagement', legacy, true);
+  await putEntity(database, 'membership', { id: 'legacy-owner-member', scope: legacyScope, actorId: owner.id, role: 'admin', channelIds: [], revision: 1 } satisfies Membership, true);
+  const before = await database.query('SELECT kind,id,body FROM entities ORDER BY kind,id');
+  const rejected = await request(`${endpoint}/clients`, { clientName: 'Forbidden new client', engagementName: 'New project' });
+  expect(rejected.status).toBe(409); expect(await rejected.json()).toMatchObject({ error: { code: 'WORKSPACE_CLIENT_FIXED' } });
+  expect(await database.query('SELECT kind,id,body FROM entities ORDER BY kind,id')).toEqual(before);
+  expect((await request(`/engagements/${legacyScope.engagementId}`)).status).toBe(200);
+  const created = await json<{ scope: Scope }>(await request(`/engagements/${legacyScope.engagementId}/projects`, { engagementName: 'Explicit legacy client follow-up' }), 201);
+  expect(created.scope).toEqual({ ...legacyScope, engagementId: created.scope.engagementId });
+  expect(await getEntity(database, 'engagement', legacy.id)).toEqual(legacy); expect(await listEntities(database, 'client')).toHaveLength(2);
 });
 
 test('adding agents cannot broaden a room with unprovable retained assignment history', async () => {

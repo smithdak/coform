@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
-import { openWorkspaceChannel } from './workspace-navigation';
+import { openProject, openWorkspaceChannel } from './workspace-navigation';
+import { selectSettingsSection } from './settings-navigation';
 
 const fixtureHeaders = { 'x-coform-onboarding-fixture': 'isolated-browser-check' };
 const axePath = createRequire(new URL('../packages/delivery/package.json', import.meta.url)).resolve('axe-core/axe.min.js');
@@ -15,7 +16,7 @@ async function identity(context: BrowserContext, profile: 'owner' | 'member' | '
 async function fits(page: Page) { expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); }
 async function settings(page: Page) {
   await page.getByRole('button', { name: 'Open settings', exact: true }).click();
-  await page.getByRole('button', { name: 'People & access', exact: true }).click();
+  await selectSettingsSection(page, 'People & access');
   await expect(page.getByRole('heading', { name: 'Invite a teammate or client' })).toBeVisible();
 }
 
@@ -40,12 +41,13 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     await fits(page); await page.screenshot({ path: `artifacts/screenshots/onboarding-owner-setup-${viewport.label}.png`, fullPage: true });
     await page.getByRole('button', { name: 'Create workspace', exact: true }).click();
     await expect(page.locator('#workspace-heading')).toBeVisible();
-    await expect(page.locator('.breadcrumb-client')).toHaveText('Release Team');
+    await expect(page.locator('.breadcrumb-client')).toHaveText('Representative Client');
+    await expect(page.locator('.breadcrumb-project')).toHaveText('Real engagement setup');
     const session = await (await context.request.get('/api/session')).json();
     expect(session.memberships).toHaveLength(1); expect(session.memberships[0].role).toBe('admin');
     const engagementId = session.workspaces[0].clientSpaces[0].engagementId as string;
     await page.getByRole('button', { name: 'Open settings', exact: true }).click();
-    await page.getByRole('button', { name: 'Agents & execution', exact: true }).click();
+    await selectSettingsSection(page, 'Agency team');
     await page.getByRole('textbox', { name: 'Agent name', exact: true }).fill('Application Engineer');
     await page.getByRole('textbox', { name: 'Responsibility', exact: true }).fill('Implement and explain reviewed application changes');
     await page.getByRole('group', { name: 'Agent channels', exact: true }).getByRole('checkbox', { name: '#engineering', exact: true }).check();
@@ -105,14 +107,15 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     expect(after.memberships.filter((membership: { revokedAt?: string }) => membership.revokedAt)).toHaveLength(1);
     expect(errors).toEqual([]);
   });
-  test(`agency departments and separate client creation preserve scope on ${viewport.label}`, async ({ page, context }) => {
+  test(`agency departments and same-client projects preserve scope on ${viewport.label}`, async ({ page, context }) => {
     expect((await context.request.post('/__fixture__/reset', { headers: fixtureHeaders })).ok()).toBe(true);
     await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: 'reduce' }); await identity(context, 'owner'); await page.goto('/');
     await page.getByRole('button', { name: 'Continue with Test team account' }).click();
     for (const [label, value] of [['Organization', 'Agency'], ['Workspace', 'Digital experience'], ['First client', 'First brand'], ['First engagement', 'First redesign']]) await page.getByRole('textbox', { name: label!, exact: true }).fill(value!);
     await page.getByRole('button', { name: 'Create workspace', exact: true }).click(); await expect(page.locator('#workspace-heading')).toBeVisible();
     const original = await (await context.request.get('/api/session')).json(); const firstId = original.memberships[0].scope.engagementId;
-    await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await page.getByRole('button', { name: 'Agents & execution', exact: true }).click();
+    await page.getByRole('button', { name: 'Open settings', exact: true }).click();
+    await selectSettingsSection(page, 'Agency team');
     for (const name of ['Digital Strategy Lead', 'Design Lead', 'Engineering Lead']) await expect(page.locator('.agency-departments strong').filter({ hasText: new RegExp(`^${name}$`) })).toBeVisible();
     await page.getByText('Add missing agency defaults', { exact: true }).click(); await page.getByRole('button', { name: 'Add missing default team', exact: true }).click(); await expect(page.locator('.agent-setup').getByRole('status')).toContainText('0 missing agents added');
     await page.getByRole('textbox', { name: 'Agent name', exact: true }).fill('Shopify specialist'); await page.getByRole('textbox', { name: 'Responsibility', exact: true }).fill('Implement reviewed storefront requirements');
@@ -125,13 +128,18 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     await page.screenshot({ path: `artifacts/screenshots/agency-team-${viewport.label}.png`, fullPage: true });
     const firstTeam = await (await context.request.get(`/api/engagements/${firstId}/agent-configuration`)).json(); expect(firstTeam.agents).toHaveLength(13);
     await page.getByRole('button', { name: 'Propose a task for Engineering Lead', exact: true }).click(); const proposal = page.getByRole('dialog', { name: 'New task', exact: true }); await expect(proposal).toBeVisible(); await expect(proposal.getByRole('combobox', { name: 'Assign to', exact: true })).toHaveValue(firstTeam.agents.find((entry: { actor: { name: string } }) => entry.actor.name === 'Engineering Lead').actor.id); await expect(proposal.getByRole('textbox', { name: 'Objective', exact: true })).toHaveValue(/delegation requires a separately reviewed mandate/); await proposal.getByRole('button', { name: 'Close dialog', exact: true }).click();
-    await page.getByRole('button', { name: 'People & access', exact: true }).click(); await page.getByRole('textbox', { name: 'New client name', exact: true }).fill('Second brand'); await page.getByRole('textbox', { name: 'First engagement name', exact: true }).fill('Second redesign');
+    await selectSettingsSection(page, 'Project setup'); await page.getByRole('textbox', { name: 'Project name', exact: true }).fill('Second redesign');
     let drop = true; const keys: string[] = [];
-    await page.route(`**/api/engagements/${firstId}/clients`, async route => { keys.push(route.request().headers()['idempotency-key']!); if (drop) { drop = false; const response = await route.fetch(); expect(response.status()).toBe(201); await route.abort('connectionreset'); } else await route.continue(); });
-    await page.getByRole('button', { name: 'Create client and team', exact: true }).click(); await expect(page.getByRole('button', { name: 'Retry client request', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Retry client request', exact: true }).click(); await expect(page.getByRole('link', { name: 'Open Second brand', exact: true })).toBeVisible(); expect(keys).toHaveLength(2); expect(keys[0]).toBe(keys[1]);
-    await page.getByRole('link', { name: 'Open Second brand', exact: true }).click(); await expect(page.locator('#workspace-heading')).toBeVisible();
+    await page.route(`**/api/engagements/${firstId}/projects`, async route => { keys.push(route.request().headers()['idempotency-key']!); if (drop) { drop = false; const response = await route.fetch(); expect(response.status()).toBe(201); await route.abort('connectionreset'); } else await route.continue(); });
+    await page.getByRole('button', { name: 'Create project and team', exact: true }).click(); await expect(page.getByRole('button', { name: 'Retry project request', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Retry project request', exact: true }).click(); await expect(page.getByRole('link', { name: 'Open Second redesign', exact: true })).toBeVisible(); expect(keys).toHaveLength(2); expect(keys[0]).toBe(keys[1]);
+    // Closing Settings must refresh the outer session's project picker without a reload.
+    await page.getByRole('dialog', { name: 'Settings', exact: true }).getByRole('button', { name: 'Close dialog', exact: true }).click();
+    await openProject(page, 'Second redesign'); await expect(page.locator('.breadcrumb-project')).toHaveText('Second redesign');
     const session = await (await context.request.get('/api/session')).json(); expect(session.memberships).toHaveLength(2); const next = session.memberships.find((member: { scope: { engagementId: string } }) => member.scope.engagementId !== firstId);
+    expect(next.scope).toEqual({ ...original.memberships[0].scope, engagementId: next.scope.engagementId });
+    expect(new Set(session.workspaces[0].clientSpaces.map((entry: { clientId: string }) => entry.clientId)).size).toBe(1);
+    expect(session.workspaces[0].clientSpaces.map((entry: { engagementName: string }) => entry.engagementName)).toEqual(expect.arrayContaining(['First redesign', 'Second redesign']));
     const secondTeam = await (await context.request.get(`/api/engagements/${next.scope.engagementId}/agent-configuration`)).json(); expect(secondTeam.agents).toHaveLength(12);
     const originalIds = new Set(firstTeam.agents.map((entry: { actor: { id: string } }) => entry.actor.id)); expect(secondTeam.agents.some((entry: { actor: { id: string } }) => originalIds.has(entry.actor.id))).toBe(false);
     const snapshot = await (await context.request.get(`/api/engagements/${next.scope.engagementId}`)).json(); expect(snapshot.workItems).toEqual([]); expect(snapshot.runs).toEqual([]);

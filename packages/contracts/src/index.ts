@@ -1,5 +1,6 @@
 export * from './core.js';
 export * from './agency-team.js';
+export * from './projects.js';
 export * from './collaboration.js';
 export * from './work.js';
 export * from './artifacts.js';

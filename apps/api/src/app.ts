@@ -689,7 +689,7 @@ export async function createApp(options: AppOptions) {
     const memberships = (await listEntities<Membership>(database, 'membership')).filter((entry) => entry.actorId === actor.id && !entry.revokedAt);
     const engagements = (await listEntities<Engagement>(database, 'engagement')).filter((entry) => memberships.some((member) => member.scope.engagementId === entry.id));
     const workspaces = await listEntities<{ id: string; name: string }>(database, 'workspace');
-    return context.json({ actor, memberships, onboarding: await onboardingState(database, actor), workspaces: [...new Set(engagements.map(entry => entry.scope.workspaceId))].map(id => ({ id, name: workspaces.find(workspace => workspace.id === id)?.name ?? 'Coform Studio', clientSpaces: engagements.filter(entry => entry.scope.workspaceId === id).map(entry => ({ id: entry.scope.clientSpaceId, name: entry.clientName, engagementId: entry.id })) })) });
+    return context.json({ actor, memberships, onboarding: await onboardingState(database, actor), workspaces: [...new Set(engagements.map(entry => entry.scope.workspaceId))].map(id => ({ id, name: workspaces.find(workspace => workspace.id === id)?.name ?? 'Coform Studio', clientSpaces: engagements.filter(entry => entry.scope.workspaceId === id).map(entry => ({ id: entry.scope.clientSpaceId, name: entry.clientName, clientId: entry.scope.clientId, engagementId: entry.id, engagementName: entry.name })) })) });
   });
   app.get('/api/engagements/:id/budget', async (context) => {
     return context.json(await database.transaction(async (sql) => {

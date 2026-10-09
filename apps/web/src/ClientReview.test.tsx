@@ -7,7 +7,8 @@ import { api, type Session } from './api';
 import { ClientReviewBoundary } from './ClientReview';
 
 vi.mock('./api', async () => ({ ...await vi.importActual('./api'), api: vi.fn() }));
-vi.mock('@tanstack/react-router', () => ({ useSearch: () => ({ engagement: 'eng', channel: 'private-channel', view: 'work' }), useNavigate: () => vi.fn() }));
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock('@tanstack/react-router', () => ({ useSearch: () => ({ engagement: 'eng', channel: 'private-channel', view: 'work' }), useNavigate: () => navigate }));
 vi.mock('./workspace-updates', async () => ({ ...await vi.importActual('./workspace-updates'), createWorkspaceUpdates: () => ({ dispose() {} }) }));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const scope = { organizationId: 'org', workspaceId: 'space', clientId: 'client', clientSpaceId: 'client-space', engagementId: 'eng' };
@@ -15,7 +16,7 @@ const session: Session = { actor: { id: 'guest', kind: 'human', name: 'Guest', r
 const snapshot = { scope, watermark: '1', engagement: { id: 'eng', name: 'Shared', description: '' }, members: [session.actor], channels: [{ id: 'shared-channel', scope, name: 'Shared updates', description: '', visibility: 'client', memberIds: ['guest'] }] };
 const messages = { messages: [{ id: 'first', threadId: 'first', channelId: 'shared-channel', scope, author: { id: 'guest', kind: 'human' }, body: 'Retained authorized update.', revision: 1, createdAt: '2026-10-07T12:00:00Z' }] };
 const mounted: Array<{ root: Root; node: HTMLDivElement; client: QueryClient }> = [];
-afterEach(async () => { for (const { root, node, client } of mounted.splice(0)) { await act(async () => root.unmount()); client.clear(); node.remove(); } vi.mocked(api).mockReset(); });
+afterEach(async () => { for (const { root, node, client } of mounted.splice(0)) { await act(async () => root.unmount()); client.clear(); node.remove(); } vi.mocked(api).mockReset(); navigate.mockReset(); });
 async function settle() { await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); }); }
 async function mount(element: ReactNode) { const node = document.createElement('div'); document.body.append(node); const root = createRoot(node); const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); mounted.push({ root, node, client }); await act(async () => root.render(<QueryClientProvider client={client}>{element}</QueryClientProvider>)); await settle(); await settle(); return { node, client }; }
 function boundary(value = session, ended = vi.fn(async () => {})) { return <ClientReviewBoundary session={value} onSessionEnded={ended}><p>Internal team workspace</p></ClientReviewBoundary>; }
@@ -38,4 +39,21 @@ test('failed current authority hides cached messages and peers immediately while
 test('internal members retain the full workspace and never mount guest queries', async () => {
   const member: Session = { ...session, memberships: session.memberships!.map(permission => ({ ...permission, role: 'member' })) };
   const { node } = await mount(boundary(member)); expect(node.textContent).toBe('Internal team workspace'); expect(api).not.toHaveBeenCalled();
+});
+
+test('guest project choices distinguish the same client while retaining exact engagement navigation', async () => {
+  const value: Session = { ...session, workspaces: [{ ...session.workspaces[0]!, clientSpaces: [
+    { id: 'client-space', name: 'Client', clientId: 'client', engagementId: 'eng', engagementName: 'Site redesign' },
+    { id: 'client-space', name: 'Client', clientId: 'client', engagementId: 'second-eng', engagementName: 'Product launch' },
+  ] }] };
+  vi.mocked(api).mockImplementation(async path => path.startsWith('/api/engagements/') ? snapshot : messages);
+  const { node } = await mount(boundary(value));
+  const select = node.querySelector('select')!;
+  expect(select.closest('label')!.textContent).toContain('Project');
+  expect([...select.options].map(option => [option.value, option.textContent])).toEqual([
+    ['eng', 'Site redesign · Client'], ['second-eng', 'Product launch · Client'],
+  ]);
+  expect(node.querySelector('.client-review-content .client-review-eyebrow')!.textContent).toBe('Client · Site redesign');
+  await act(async () => { select.value = 'second-eng'; select.dispatchEvent(new Event('change', { bubbles: true })); });
+  expect(navigate).toHaveBeenCalledWith({ to: '/', search: { engagement: 'second-eng', channel: '', view: 'overview' }, hash: '' });
 });

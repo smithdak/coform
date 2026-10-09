@@ -1,3 +1,4 @@
+import { selectSettingsSection, type SettingsSectionLabel } from './settings-navigation';
 import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
 import type { SubscriptionConnectionRef, SubscriptionConsent } from '../packages/contracts/src/index';
@@ -21,8 +22,8 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     const initialConfiguration = await (await context.request.get(`/api/engagements/${engagementId}/agent-configuration`)).json();
     const initialAgentIds = initialConfiguration.agents.map((entry: { actor: { id: string } }) => entry.actor.id) as string[];
     expect(initialAgentIds.length).toBeGreaterThan(0);
-    async function openSettings() { await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await page.getByRole('button', { name: 'Agents & execution', exact: true }).click(); }
-    await openSettings();
+    async function openSettings(section: SettingsSectionLabel = 'Shared model accounts') { await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await selectSettingsSection(page, section); }
+    await openSettings('Agency team');
     await page.getByRole('textbox', { name: 'Agent name', exact: true }).fill('Subscription Specialist');
     await page.getByRole('textbox', { name: 'Responsibility', exact: true }).fill('Prepare reviewable shared deliverables within owner consent');
     await page.getByRole('group', { name: 'Agent channels', exact: true }).getByRole('checkbox', { name: '#general', exact: true }).check();
@@ -35,6 +36,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     const endpoint = `/api/engagements/${engagementId}/subscriptions`;
     const state = async () => (await (await context.request.get(endpoint)).json()) as { connections: { connection: SubscriptionConnectionRef }[]; consents: SubscriptionConsent[] };
     expect(await state()).toMatchObject({ connections: [], consents: [] });
+    await selectSettingsSection(page, 'Shared model accounts');
     const section = page.getByRole('region', { name: 'Your ChatGPT plan for shared work', exact: true });
     await section.getByText('Connect an account', { exact: true }).click();
     const downloaded = page.waitForEvent('download'); await section.getByRole('button', { name: 'Download setup selection', exact: true }).click();

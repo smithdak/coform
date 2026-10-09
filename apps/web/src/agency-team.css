@@ -6,6 +6,6 @@
 .agency-department .invitation-list li div { min-width: 0; }
 .agency-defaults { margin: 1rem 0 1.5rem; }
 .agency-defaults summary { cursor: pointer; font-weight: 600; }
-.client-setup form { display: grid; gap: .75rem; }
-.client-setup label { display: grid; gap: .35rem; }
+.project-setup form { display: grid; gap: .75rem; }
+.project-setup label { display: grid; gap: .35rem; }
 @media (max-width: 900px) { .agency-departments { grid-template-columns: 1fr; } }

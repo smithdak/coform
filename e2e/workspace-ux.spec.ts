@@ -29,7 +29,8 @@ test('keyboard search opens authorized documents and work, and document filters 
   await expect(page.getByRole('option', { name: new RegExp(document.title) })).toHaveCount(1);
   await search.press('Enter');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.locator('.document-heading').getByRole('heading', { name: document.title, exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: `Document: ${document.title}`, exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: document.title, exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Suggest edit', exact: true })).toContainText('Suggest edit');
   await expect(page.getByRole('button', { name: 'Ask agent', exact: true })).toContainText('Ask agent');
   await expect(page).toHaveURL(new RegExp(`#document=${document.id}$`));
@@ -133,12 +134,12 @@ test('mobile navigation keeps keyboard focus inside, restores it, and the librar
   await open.click();
   const navigation = page.getByRole('dialog', { name: 'Workspace navigation' });
   await expect(navigation).toBeVisible();
-  const firstClient = navigation.getByRole('navigation', { name: 'Client spaces', exact: true }).getByRole('link').first();
-  await expect(firstClient).toBeFocused();
+  const firstControl = navigation.getByRole('button', { name: 'Close navigation', exact: true });
+  await expect(firstControl).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(firstClient).toBeFocused();
+  await expect(firstControl).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(navigation).toHaveCount(0);
   await expect(open).toBeFocused();

@@ -1,3 +1,4 @@
+import { selectSettingsSection } from './settings-navigation';
 import { createRequire } from 'node:module';
 import { test, expect, type BrowserContext } from '@playwright/test';
 
@@ -23,7 +24,7 @@ for (const viewport of [{ width: 1440, height: 1000, label: 'desktop' }, { width
     await page.getByRole('button', { name: 'Create workspace', exact: true }).click(); await expect(page.locator('#workspace-heading')).toBeVisible();
     const session = await (await context.request.get('/api/session')).json(); const engagementId = session.memberships[0].scope.engagementId;
     const endpoint = `/api/engagements/${engagementId}/plugins`;
-    await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await page.getByRole('button', { name: 'Plugins', exact: true }).click();
+    await page.getByRole('button', { name: 'Open settings', exact: true }).click(); await selectSettingsSection(page, 'Plugins');
     await page.getByRole('button', { name: 'Review Agency delivery workflows', exact: true }).click();
     const review = page.getByRole('region', { name: 'Review plugin installation' }); await expect(review).toContainText('4 workflow templates');
     expect((await (await context.request.get(endpoint)).json()).installed).toHaveLength(0);

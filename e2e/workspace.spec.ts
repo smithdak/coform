@@ -1,4 +1,4 @@
-import { openWorkspaceView, workspaceLink } from './workspace-navigation';
+import { openWorkspaceNavigation, openWorkspaceView, workspaceLink } from './workspace-navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -90,7 +90,14 @@ test('collaborative edits and deletions get durable receipts and immutable accep
 
 test('a separate client cannot retrieve or mutate the other engagement', async ({ page }) => {
   await signIn(page, 'morgan');
-  await expect(page.getByRole('navigation', { name: 'Client spaces', exact: true }).getByRole('link', { name: /Northstar.*client space/i })).toHaveCount(0);
+  await openWorkspaceNavigation(page); await page.getByRole('button', { name: 'Switch project', exact: true }).click();
+  const picker = page.getByRole('dialog', { name: 'Projects', exact: true });
+  await expect(picker).toContainText('Cedar');
+  await expect(picker).not.toContainText('Northstar');
+  await expect(picker.getByRole('link')).toHaveCount(1);
+  await expect(picker.getByRole('link')).toHaveAttribute('href', /engagement=eng-cedar(?:&|$)/);
+  await expect(picker.getByRole('combobox', { name: 'Client workspace', exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
   const denied = await page.request.get('/api/engagements/eng-northstar');
   expect(denied.status()).toBe(403);
   expect(await denied.text()).not.toContain('Campaign');

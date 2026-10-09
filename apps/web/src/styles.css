@@ -461,10 +461,6 @@ button:disabled { opacity: 1; color: #777d78; }
 .sign-in-bottom { margin-top: 24px; color: var(--muted); }
 .private-label { font-size: var(--text-xs); letter-spacing: .07em; color: var(--muted); }
 
-@media (min-width: 761px) {
-  .sidebar-collapsed .sidebar { width: 0; min-width: 0; padding-left: 0; padding-right: 0; border-right: 0; overflow: hidden; }
-  .sidebar-collapsed .sidebar > * { visibility: hidden; }
-}
 @media (max-width: 1199px) and (min-width: 761px) {
   .sidebar { width: 240px; }
   .context-panel, .context-panel.context-visible, .context-panel.discussion-panel { width: 330px; }

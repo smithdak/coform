@@ -10,6 +10,25 @@ export async function openWorkspaceNavigation(page: Page) {
   if (await expand.isVisible()) await expand.click();
 }
 
+/** Legacy fixtures can contain several client partitions; switching remains explicit. */
+export async function openClientWorkspace(page: Page, clientName: string) {
+  await openWorkspaceNavigation(page);
+  await page.getByRole('button', { name: 'Switch project', exact: true }).click();
+  const picker = page.getByRole('dialog', { name: 'Projects', exact: true });
+  const workspace = picker.getByRole('combobox', { name: 'Client workspace', exact: true });
+  if (await workspace.count()) {
+    const option = workspace.getByRole('option').filter({ hasText: clientName }).first();
+    await workspace.selectOption(await option.getAttribute('value') ?? '');
+  }
+  await picker.getByRole('navigation', { name: 'Projects', exact: true }).getByRole('link').first().click();
+}
+
+export async function openProject(page: Page, name: string) {
+  await openWorkspaceNavigation(page);
+  await page.getByRole('button', { name: 'Switch project', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Projects', exact: true }).getByRole('link', { name: `${name} project`, exact: true }).click();
+}
+
 /** Current view links are real anchors in the client sidebar, not a tab widget. */
 export function workspaceLink(page: Page, view: WorkspaceDestination) {
   if (view === 'Conversation') {
