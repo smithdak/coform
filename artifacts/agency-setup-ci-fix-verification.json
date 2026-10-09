@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-09T15:50:13.252180+00:00",
+  "originalCI": {
+    "commit": "d6260b05558adcebb93a3472d6340b8860caf7d8",
+    "run": "https://github.com/smithdak/coform/actions/runs/37952493675",
+    "passed": [
+      "check",
+      "browser",
+      "packaging"
+    ],
+    "failed": [
+      "recovery",
+      "integration"
+    ],
+    "cause": "Setup fixtures asserted two fresh actors. Onboarding now creates12 agency agents plus owner and explicitly created specialist."
+  },
+  "correction": "Assert exact OIDC owner, catalog role identities/memberships and explicit specialist. Fresh fixture permits no service actors; installed fixture permits only its original service-worker. No production behavior or test timeout changed.",
+  "sources": {
+    "scripts/delivery-setup/fixture.ts": "ed20704905d3d44f2456d36175526b4f409efbeb00a94dbfac80255cc92ca075",
+    "scripts/provider-setup/provider-setup.test.ts": "db3fecbdcc920bf504f6a75f534ed7f81d59980f53fdcf6afe02b5e48c540cfb",
+    "scripts/verification/document-provider-installation-identity.ts": "9c27d55bbbf2231d8e304ffcf165e49c91e207771ad36d91f256f21c9a082cec"
+  },
+  "checks": {
+    "providerSetupActualPostgreSQL": {
+      "passed": 30,
+      "skipped": 0,
+      "failed": 0,
+      "durationSeconds": 123.937,
+      "profiles": 3,
+      "accountCalls": 0
+    },
+    "documentAndDeliveryActualPostgreSQL": {
+      "passed": 14,
+      "skipped": 0,
+      "failed": 0,
+      "durationSeconds": 10.437
+    },
+    "types": [
+      "provider setup",
+      "delivery setup",
+      "release scripts"
+    ]
+  },
+  "rawLogs": [
+    {
+      "path": "/tmp/coform-d626-provider-setup-final.log",
+      "sha256": "67351f8de3d2f25b7a607c27e4a5ff2322b682c089cc7e7788c7fda035006ac7"
+    },
+    {
+      "path": "/tmp/coform-d626-document-delivery-final.log",
+      "sha256": "71ed956ce0bdefbd6d889f992730dedbbe1a7f47e3b051688fe0903ae7b1bf34"
+    }
+  ],
+  "sourceBoundary": "Corrected fixture hashes unchanged across final verification; HEAD remained da0bccc. Prior run intentionally refused protocol continuation when HEAD changed, retained separately and not counted as passing."
+}

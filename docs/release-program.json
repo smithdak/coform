@@ -1974,7 +1974,7 @@
   ],
   "currentProductIteration": {
     "id": "walkthrough-feedback-2026-10-09",
-    "status": "in_progress",
+    "status": "implemented",
     "requestedBy": "user",
     "defaultReview": "independent agent or human",
     "pluginScope": [
@@ -1994,32 +1994,36 @@
         "id": "F2",
         "title": "Configurable review with assigned independent human or agent reviewers",
         "owner": "real_engineering",
-        "status": "verification"
+        "status": "implemented",
+        "commit": "d6260b05558adcebb93a3472d6340b8860caf7d8"
       },
       {
         "id": "F3",
         "title": "Default agency department leads and specialist teams per client",
         "owner": "installation_recovery",
-        "status": "verification"
+        "status": "implemented",
+        "commit": "d6260b05558adcebb93a3472d6340b8860caf7d8"
       },
       {
         "id": "F4",
         "title": "Installable client plugins for agency workflows and approved tool integrations",
         "owner": "root",
-        "status": "verification"
+        "status": "implemented",
+        "commit": "d6260b05558adcebb93a3472d6340b8860caf7d8"
       },
       {
         "id": "F5",
         "title": "Integrated tests, CI and visible My work walkthrough",
         "owner": "root",
-        "status": "in_progress"
+        "status": "implemented"
       },
       {
         "id": "F6",
         "title": "Compact polished My work composer and controls",
         "owner": "root",
-        "status": "verification",
-        "evidence": "artifacts/my-work-composer-polish-verification.json"
+        "status": "implemented",
+        "evidence": "artifacts/my-work-composer-polish-verification.json",
+        "commit": "da0bccc"
       }
     ],
     "walkthrough": {
@@ -2037,7 +2041,7 @@
       ]
     },
     "verification": {
-      "status": "in_progress",
+      "status": "local_verified",
       "passed": [
         "Full typecheck across 20 packages and script configurations",
         "Agency onboarding: 4 desktop/mobile browser scenarios",
@@ -2053,11 +2057,13 @@
         "Combined browser: 33 scenarios passed; channel-access desktop/mobile rerun 2/2 after exact agency-roster assertions and pointer actionability fix",
         "Subscription settings desktop/mobile: 2/2, exact agency roster and selected agent consent; all 37 browser scenarios now pass across the combined run and focused corrected reruns",
         "My work polish: strict web build, 9 component cases, 3 synthetic-provider browser workflows",
-        "My work polish: both composers checked at 1440,390,320px; no internal overflow or scoped accessibility violations"
+        "My work polish: both composers checked at 1440,390,320px; no internal overflow or scoped accessibility violations",
+        "Feature commit d6260b0 CI: code check, browser and packaging jobs passed; setup fixture expectations caused the two other failures",
+        "Corrected provider setup: 30 actual-PostgreSQL cases passed, no skips; document and delivery setup: 14 passed, no skips",
+        "Composer independent JSX/CSS and six-viewport screenshot review found no blocker"
       ],
       "remaining": [
-        "Correct old CI onboarding fixtures for automatic agency teams",
-        "Push composer polish and fixture fixes; confirm all CI jobs"
+        "GitHub Check completion for the pushed integration commit"
       ],
       "limitations": [
         "Walkthrough and provider-protocol tests use synthetic model output; no live provider quality or account-billing claim",
@@ -2065,7 +2071,10 @@
         "Department leads propose reviewed bounded specialist work; provisioning itself starts no execution",
         "Integration, release, deployment and requirement-definition acceptance remain explicit human decisions"
       ],
-      "evidence": "artifacts/walkthrough-feedback-verification.json"
+      "evidence": "artifacts/walkthrough-feedback-verification.json",
+      "recordedAt": "2026-10-09T15:50:13.252180+00:00",
+      "ciResultSource": "https://github.com/smithdak/coform/actions/workflows/check.yml?query=branch%3Amain",
+      "ciResultNote": "This file records pre-push local verification. The Check run for the committed source is the authoritative integration result; do not infer success from this snapshot."
     }
   }
 }

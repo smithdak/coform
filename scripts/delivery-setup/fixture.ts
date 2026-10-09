@@ -2,9 +2,33 @@ import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import type { Actor, Channel, EngineeringConfiguration, Membership, Scope } from '../../packages/contracts/src/index.js';
 import type { DeliveryConfiguration } from '../../packages/delivery/src/index.js';
+import { defaultAgencyTeam } from '../../packages/domain/src/agency-team.js';
 import { createApp, type AppOptions } from '../../apps/api/src/app.js';
 import type { OidcFetch } from '../../apps/api/src/auth.js';
 import { listEntities, type Database } from '../../packages/persistence/src/index.js';
+
+/** Fresh onboarding installs the declared agency identities, never sample people
+ * or work. The fixture's explicitly created specialist is one additional actor. */
+export async function assertFreshTeamActors(database: Database, scope: Scope, owner: Actor, specialist: Actor, expectedServiceIds: readonly string[] = []) {
+  const actors = await listEntities<Actor>(database, 'actor');
+  const members = await listEntities<Membership>(database, 'membership', scope.engagementId);
+  const team = members.filter(member => member.agencyTeam);
+  assert.deepEqual(actors.filter(actor => actor.kind === 'human').map(actor => actor.id), [owner.id]);
+  assert.deepEqual(actors.filter(actor => actor.kind === 'service').map(actor => actor.id).sort(), [...expectedServiceIds].sort());
+  assert.equal(owner.kind, 'human'); assert.equal(specialist.kind, 'agent');
+  assert.equal(team.length, defaultAgencyTeam.roles.length);
+  assert.deepEqual(team.map(member => member.agencyTeam!.roleId).sort(), defaultAgencyTeam.roles.map(role => role.id).sort());
+  for (const role of defaultAgencyTeam.roles) {
+    const member = team.find(value => value.agencyTeam!.roleId === role.id)!;
+    assert.equal(member.role, 'agent'); assert.equal(member.revokedAt, undefined); assert.deepEqual(member.scope, scope);
+    assert.equal(member.agencyTeam!.definitionId, defaultAgencyTeam.id); assert.equal(member.agencyTeam!.definitionVersion, defaultAgencyTeam.version);
+    assert.equal(member.agencyTeam!.department, role.department); assert.equal(member.agencyTeam!.level, role.level);
+    const actor = actors.find(value => value.id === member.actorId); assert.equal(actor?.kind, 'agent'); assert.equal(actor?.name, role.name);
+  }
+  assert.ok(!team.some(member => member.actorId === specialist.id));
+  assert.deepEqual(actors.find(actor => actor.id === specialist.id), specialist);
+  assert.deepEqual(actors.map(actor => actor.id).sort(), [owner.id, specialist.id, ...team.map(member => member.actorId), ...expectedServiceIds].sort());
+}
 
 /** Synthetic signed IdP, ordinary fresh-team onboarding and agent creation.
  * No seeded actors, test session tokens or fabricated acceptance records. */
@@ -34,7 +58,7 @@ export async function freshDeliveryTeam(database: Database) {
   const channels = await listEntities<Channel>(database, 'channel', scope.engagementId);
   const created = await request(`/api/engagements/${scope.engagementId}/agents`, { name: 'Implementation specialist', role: 'Engineering', channelIds: [channels[0]!.id] }, cookie); assert.equal(created.status, 201);
   const agent = await created.json() as { agent: Actor; membership: Membership };
-  assert.notEqual(scope.engagementId, 'eng-northstar'); assert.notEqual(session.actor.id, 'human-alex'); assert.equal((await listEntities(database, 'actor')).length, 2);
+  assert.notEqual(scope.engagementId, 'eng-northstar'); assert.notEqual(session.actor.id, 'human-alex'); await assertFreshTeamActors(database, scope, session.actor, agent.agent);
   return { origin, scope, cookie, owner: session.actor, agent,
     transport: async (url: string, init: RequestInit) => { const target = new URL(url); assert.equal(target.origin, origin); assert.equal(init.method, 'GET'); assert.equal(init.redirect, 'error'); return app.request(target.pathname, init); },
     configure: async (engineering: EngineeringConfiguration, delivery?: DeliveryConfiguration, deliveryServiceToken?: string, runtime: Pick<AppOptions, 'engineeringServiceToken' | 'subscriptionObserver' | 'executionLimits'> = {}) => { app = await createApp({ ...options, engineering, ...(delivery ? { delivery } : {}), ...(deliveryServiceToken ? { deliveryServiceToken } : {}), ...runtime }); },

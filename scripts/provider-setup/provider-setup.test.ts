@@ -17,6 +17,7 @@ import { readProtocol, verifyProviderProtocol } from './protocol.js';
 import { publishProviderSetup } from './publish.js';
 import { inventoryFixture } from '../recovery/inventory-fixture.js';
 import { writeComposeInventory } from '../recovery/inventory.js';
+import { assertFreshTeamActors } from '../delivery-setup/fixture.js';
 
 const require = createRequire(new URL('../../packages/runtime-api/package.json', import.meta.url));
 const { MockLanguageModelV3 } = require('ai/test') as typeof import('../../packages/runtime-api/node_modules/ai/dist/test/index.js');
@@ -79,7 +80,7 @@ test('fresh signed-OIDC PostgreSQL team prepares disabled config, verifies proto
     const channels = await listEntities<Channel>(database, 'channel', scope.engagementId);
     const createdAgent = await request(`/api/engagements/${scope.engagementId}/agents`, { name: 'Implementation specialist', role: 'Engineering', channelIds: [channels[0]!.id] }, cookie); assert.equal(createdAgent.status, 201);
     const agent = await createdAgent.json() as { agent: Actor; membership: Membership };
-    assert.ok(oidcCalls >= 3); assert.equal((await listEntities(database, 'actor')).length, 2); assert.notEqual(scope.engagementId, 'eng-northstar'); assert.notEqual(session.actor.id, 'human-alex');
+    assert.ok(oidcCalls >= 3); await assertFreshTeamActors(database, scope, session.actor, agent.agent); assert.notEqual(scope.engagementId, 'eng-northstar'); assert.notEqual(session.actor.id, 'human-alex');
     const repository = join(root, 'repository'); await mkdir(repository, { mode: 0o700 });
     const git = async (...args: string[]) => (await run('git', ['-C', repository, ...args], { env: { PATH: process.env['PATH'], GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 'Isolated provider test', GIT_AUTHOR_EMAIL: 'provider-test@example.invalid', GIT_COMMITTER_NAME: 'Isolated provider test', GIT_COMMITTER_EMAIL: 'provider-test@example.invalid' } })).stdout.trim();
     await git('init', '--initial-branch=main'); await writeFile(join(repository, 'app.txt'), 'Initial source\n'); await git('add', 'app.txt'); await git('commit', '-m', 'Isolated initial source');

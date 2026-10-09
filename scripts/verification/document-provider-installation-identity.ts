@@ -4,6 +4,7 @@ import { createApp } from '../../apps/api/src/app.js';
 import type { OidcConfiguration, OidcFetch } from '../../apps/api/src/auth.js';
 import type { Actor, Membership, Scope, Channel } from '../../packages/contracts/src/index.js';
 import { listEntities, type Database } from '../../packages/persistence/src/index.js';
+import { assertFreshTeamActors } from '../delivery-setup/fixture.js';
 
 /** Deliberately in-process signed synthetic OIDC bootstrap on the disposable
  * installed database. This proves no installed issuer/TLS handshake. Subsequent
@@ -39,6 +40,6 @@ export async function bootstrapDocumentInstallationTeam(input: { database: Datab
   const channels = await listEntities<Channel>(input.database, 'channel', scope.engagementId);
   const created = await request(`/api/engagements/${scope.engagementId}/agents`, { name: 'Document specialist', role: 'Prepare bounded reviewable documents', channelIds: [channels[0]!.id] }, cookie); assert.equal(created.status, 201);
   const agent = await created.json() as { agent: Actor; membership: Membership };
-  assert.notEqual(scope.engagementId, 'eng-northstar'); assert.notEqual(session.actor.id, 'human-alex'); assert.equal((await listEntities(input.database, 'actor')).filter((actor: unknown) => (actor as Actor).kind !== 'service').length, 2);
+  assert.notEqual(scope.engagementId, 'eng-northstar'); assert.notEqual(session.actor.id, 'human-alex'); await assertFreshTeamActors(input.database, scope, session.actor, agent.agent, ['service-worker']);
   return { scope, owner: session.actor, agent: agent.agent, cookie, issuerRequests };
 }
