@@ -2000,7 +2000,8 @@
         "id": "S4",
         "title": "Independent access review, responsive browser verification and green CI",
         "owner": "onboarding_verification",
-        "status": "in_progress"
+        "status": "blocked",
+        "blocker": "GitHub account billing/spending restriction prevented all CI jobs from starting; local independent verification complete."
       }
     ],
     "verification": {
@@ -2015,15 +2016,27 @@
         "Independent project review7/7 and no-reload session-cache regression3/3"
       ],
       "remaining": [
-        "Push and exact-commit CI"
+        "Account owner resolves GitHub billing/spending restriction; rerun exact implementation CI."
       ],
       "limitations": [
         "Synthetic fixtures use no paid provider or real model calls.",
         "Different client operators requiring infrastructure isolation need separate installations and credentials.",
         "No destructive migration of legacy multi-client data."
       ],
-      "evidence": "artifacts/settings-navigation-projects-verification.json"
-    }
+      "evidence": "artifacts/settings-navigation-projects-verification.json",
+      "status": "local_verified_ci_blocked",
+      "ci": {
+        "commit": "79a878a9bd7156c6f8c3903ce9b1e0ad134af373",
+        "url": "https://github.com/smithdak/coform/actions/runs/37958383590",
+        "result": "blocked_before_execution",
+        "githubConclusion": "failure",
+        "reason": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the Billing & plans section in your settings.",
+        "jobs": 5,
+        "executedSteps": 0,
+        "requiredExternalAction": "Account owner resolves GitHub billing or spending limit, then rerun Check for the implementation commit. No billing changes or repeated reruns were attempted."
+      }
+    },
+    "commit": "79a878a9bd7156c6f8c3903ce9b1e0ad134af373"
   },
   "completedProductIterations": [
     {

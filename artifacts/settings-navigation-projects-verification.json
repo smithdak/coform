@@ -1,6 +1,6 @@
 {
   "recordedAt": "2026-10-09T16:19:48.669442+00:00",
-  "status": "local_verified",
+  "status": "local_verified_ci_blocked",
   "baseCommit": "4ed97d916bec3f3dc321fd8007378173f79a3087",
   "scope": "Settings, functional collapsed navigation, same-client projects and client-boundary documentation",
   "supportedClientBoundary": "One client per installation with multiple independently authorized projects. Legacy partitions remain readable; ACL separation is not separate database/process/operator isolation.",
@@ -87,8 +87,8 @@
   "limitations": [
     "Synthetic browser/model protocol fixtures; no live provider quality/billing or production capacity claim.",
     "Existing immutable scopes are not merged or rewritten.",
-    "CI for the new commit is pending at this pre-push checkpoint.",
-    "Full-section screenshots and raw reports are local operator artifacts; durable tests and this source manifest reproduce the declared checks."
+    "Full-section screenshots and raw reports are local operator artifacts; durable tests and this source manifest reproduce the declared checks.",
+    "GitHub rejected all five jobs before any steps because of account billing/spending restrictions. No new CI pass is claimed."
   ],
   "priorCI": {
     "commit": "4ed97d916bec3f3dc321fd8007378173f79a3087",
@@ -127,6 +127,10 @@
     {
       "path": "/tmp/coform-settings-redesign-verification.json",
       "sha256": "246cbc7a04d9d1480790f02d978e4203af64e362a46705e889e125258d13e88a"
+    },
+    {
+      "path": "/tmp/coform-ci-79a878a-startup-failure.json",
+      "sha256": "6b2c77ab7c19ededec748261b3232c33b38f2f1448093a7385ee16e26ba6eea4"
     }
   ],
   "sourceManifest": [
@@ -314,5 +318,16 @@
       "path": "scripts/verify-browser.ts",
       "sha256": "017451b6b44223843664d2ff65ee8fab21723934b1cadedc9a71d7a6c4f47243"
     }
-  ]
+  ],
+  "implementationCommit": "79a878a9bd7156c6f8c3903ce9b1e0ad134af373",
+  "ci": {
+    "commit": "79a878a9bd7156c6f8c3903ce9b1e0ad134af373",
+    "url": "https://github.com/smithdak/coform/actions/runs/37958383590",
+    "result": "blocked_before_execution",
+    "githubConclusion": "failure",
+    "reason": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the Billing & plans section in your settings.",
+    "jobs": 5,
+    "executedSteps": 0,
+    "requiredExternalAction": "Account owner resolves GitHub billing or spending limit, then rerun Check for the implementation commit. No billing changes or repeated reruns were attempted."
+  }
 }
