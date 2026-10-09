@@ -2013,6 +2013,13 @@
         "title": "Integrated tests, CI and visible My work walkthrough",
         "owner": "root",
         "status": "in_progress"
+      },
+      {
+        "id": "F6",
+        "title": "Compact polished My work composer and controls",
+        "owner": "root",
+        "status": "verification",
+        "evidence": "artifacts/my-work-composer-polish-verification.json"
       }
     ],
     "walkthrough": {
@@ -2044,10 +2051,13 @@
         "Final reporting API: 14 passed; report/prerequisite web: 12 passed",
         "Dependency regression: 15 passed initially, one default timeout passed unchanged on isolated rerun",
         "Combined browser: 33 scenarios passed; channel-access desktop/mobile rerun 2/2 after exact agency-roster assertions and pointer actionability fix",
-        "Subscription settings desktop/mobile: 2/2, exact agency roster and selected agent consent; all 37 browser scenarios now pass across the combined run and focused corrected reruns"
+        "Subscription settings desktop/mobile: 2/2, exact agency roster and selected agent consent; all 37 browser scenarios now pass across the combined run and focused corrected reruns",
+        "My work polish: strict web build, 9 component cases, 3 synthetic-provider browser workflows",
+        "My work polish: both composers checked at 1440,390,320px; no internal overflow or scoped accessibility violations"
       ],
       "remaining": [
-        "Commit, push and green CI"
+        "Correct old CI onboarding fixtures for automatic agency teams",
+        "Push composer polish and fixture fixes; confirm all CI jobs"
       ],
       "limitations": [
         "Walkthrough and provider-protocol tests use synthetic model output; no live provider quality or account-billing claim",

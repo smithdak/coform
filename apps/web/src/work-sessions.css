@@ -49,14 +49,20 @@
 .session-empty p { font-size: 15px; line-height: 1.65; color: var(--muted); margin: 0 0 20px; }
 .session-empty-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .session-composer { flex-shrink: 0; width: min(100%, 848px); align-self: center; padding: 14px 24px 20px; }
-.session-composer-box { border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); padding: 12px; }
-.session-composer-box:focus-within { border-color: var(--green); }
-.session-composer textarea { width: 100%; resize: vertical; min-height: 80px; max-height: 240px; border: 0; padding: 3px; background: transparent; color: var(--ink); font-size: 15px; line-height: 1.6; }
-.session-composer textarea:focus-visible { outline-offset: 1px; }
-.session-composer-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; }
+.session-composer-box { min-width: 0; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); padding: 12px; box-shadow: 0 2px 8px rgb(25 40 34 / 3%); }
+.session-composer-box:focus-within { border-color: var(--green); box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 12%, transparent); }
+.session-composer textarea { display: block; width: 100%; resize: vertical; min-height: 64px; max-height: 240px; border: 0; padding: 3px 4px 10px; background: transparent; color: var(--ink); font-size: 15px; line-height: 1.6; }
+.session-composer textarea:focus-visible, .session-new-composer textarea:focus-visible { outline: none; }
+.session-composer-footer { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding-top: 8px; }
+.session-agent-options { flex: 1 1 340px; min-width: 0; }
+.session-composer-actions { display: flex; flex: 1 0 auto; align-items: center; justify-content: space-between; gap: 12px; }
 .session-run-controls { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; }
-.work-sessions .session-run-controls > label { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 5px; min-width: 0; max-width: 100%; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--surface-subtle); }
-.work-sessions .session-run-controls select { width: auto; max-width: 260px; min-width: 0; min-height: 34px; margin: 0; padding: 6px 24px 6px 0; border: 0; background: transparent; font-size: 13px; color: var(--ink); }
+.work-sessions .session-run-controls > label, .work-sessions .session-setup-controls > label { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 5px; min-width: 0; max-width: 100%; padding: 0 5px; border: 0; border-radius: 6px; color: var(--muted); background: transparent; }
+.work-sessions .session-run-controls > label:hover, .work-sessions .session-setup-controls > label:hover, .session-runtime:hover { background: var(--surface-subtle); }
+.work-sessions .session-run-controls > label:focus-within, .work-sessions .session-setup-controls > label:focus-within, .session-runtime:focus-within { outline: 2px solid var(--green); outline-offset: 1px; }
+.work-sessions .session-run-controls > label > svg, .work-sessions .session-setup-controls > label > svg { flex-shrink: 0; width: 14px; height: 14px; }
+.work-sessions .session-run-controls select, .work-sessions .session-setup-controls select { width: auto; max-width: 210px; min-width: 0; min-height: 30px; margin: 0; padding: 4px 18px 4px 0; border: 0; border-radius: 0; background: transparent; font-size: 12px; line-height: 1.5; color: var(--ink); text-overflow: ellipsis; cursor: pointer; }
+.work-sessions .session-run-controls select:focus-visible, .work-sessions .session-setup-controls select:focus-visible, .session-runtime select:focus-visible { outline: none; }
 .session-run-controls select:disabled { color: var(--muted); }
 .session-permission-description { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .session-workspace-context { margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.5; }
@@ -67,9 +73,11 @@
 .session-workspace-context > div { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 4px 0 10px; }
 .session-composer-actions > span, .session-composer-help { font-size: 12px; line-height: 1.55; color: var(--muted); }
 .session-composer-help { margin: 8px 0 0; }
-.session-composer .button { min-height: 40px; }
-.session-runtime { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted); line-height: 1.5; }
-.session-runtime select { max-width: 160px; min-height: 34px; border: 1px solid var(--line); border-radius: 5px; padding: 5px 7px; background: var(--surface-subtle); color: var(--ink); font-size: 13px; }
+.work-sessions .session-composer .button, .work-sessions .session-new-submit .button { min-height: 34px; padding: 6px 11px; gap: 5px; border-radius: 8px; font-size: 13px; line-height: 1.5; }
+.session-send { flex-shrink: 0; }
+.session-runtime { display: inline-flex; align-items: center; gap: 4px; padding: 0 5px; border-radius: 6px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.session-runtime > svg { flex-shrink: 0; }
+.session-runtime select { max-width: 125px; min-height: 30px; margin: 0; border: 0; padding: 4px 18px 4px 0; background: transparent; color: var(--ink); font-size: 12px; cursor: pointer; }
 .session-trace { display: flex; flex-direction: column; height: 100%; width: 100%; min-width: 0; min-height: 0; border-left: 1px solid var(--line); background: var(--surface-subtle); }
 .session-trace-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
 .session-trace-header h3 { font-size: 15px; margin: 0; }
@@ -113,16 +121,21 @@
 .session-new label, .session-approval label, .harness-login label { display: grid; gap: 8px; font-size: 14px; line-height: 1.5; color: var(--ink); }
 .session-new input, .session-new select, .session-approval input, .session-approval select, .harness-login input { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; }
 .session-new textarea { width: 100%; min-height: 104px; max-height: 280px; margin: 0; resize: vertical; padding: 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 15px; line-height: 1.6; }
+.session-new-composer .session-opening-label { display: block; }
+.session-new .session-new-composer textarea { display: block; min-height: 88px; padding: 4px 4px 12px; border: 0; border-radius: 0; background: transparent; }
+.session-new-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.session-new-controls > .session-setup-controls { flex-basis: 100%; }
+.session-new-controls > .session-run-controls { flex: 1 1 420px; }
+.session-new-controls > .session-permission-description, .session-new-controls > .field-help, .session-new-controls > .error-notice { flex-basis: 100%; margin: 2px 4px 0; }
+.session-new-submit { margin-left: auto; color: var(--muted); font-size: 12px; }
 .session-title-label .field-help { margin: -4px 0 0; }
-.session-setup-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.session-setup-controls > label { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-subtle); color: var(--muted); }
-.session-setup-controls select { width: auto; max-width: 250px; min-width: 0; min-height: 34px; margin: 0; padding: 6px 24px 6px 0; border: 0; background: transparent; font-size: 13px; }
+.session-setup-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .session-new .stack-form { gap: 12px; }
 .session-new .stack-form > .button { align-self: flex-end; }
 .session-new-options .session-title-label { margin-bottom: 14px; }
-.session-new-sharing { border-block: 1px solid var(--line); padding: 12px 0; }
-.session-new-sharing > summary { display: flex; flex-wrap: wrap; gap: 8px; cursor: pointer; font-size: 14px; }
-.session-new-sharing > summary > span { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.session-new-sharing { padding: 4px 2px; }
+.session-new-sharing > summary { display: flex; flex-wrap: wrap; gap: 8px; cursor: pointer; font-size: 13px; }
+.session-new-sharing > summary > span { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .session-new-sharing[open] > summary { margin-bottom: 16px; }
 .session-new-sharing .session-sharing-help { margin-top: 12px; }
 .session-landing-history { max-width: 800px; margin: 36px auto 0; }
@@ -187,9 +200,9 @@
   .session-picker .button, .session-picker .icon-button { min-width: 44px; min-height: 44px; }
   .session-search input { font-size: 16px; }
   .work-sessions .session-header .button, .work-sessions .session-header .icon-button,
-  .work-sessions .session-composer .button, .harness-connection-actions .icon-button { min-width: 44px; min-height: 44px; }
+  .work-sessions .session-composer .button, .work-sessions .session-new-submit .button, .harness-connection-actions .icon-button { min-width: 44px; min-height: 44px; }
   .session-runtime select, .session-work-link select, .session-new select { min-height: 44px; font-size: 16px; }
-  .work-sessions .session-run-controls select { min-height: 44px; font-size: 16px; max-width: 260px; }
+  .work-sessions .session-run-controls select, .work-sessions .session-setup-controls select { min-height: 44px; font-size: 16px; max-width: 100%; }
   .work-sessions .session-run-controls > label { flex: 1 1 140px; }
   .session-trace-expand { flex-basis: 44px; min-height: 44px; }
   .session-list-item { padding: 14px 12px; }
@@ -207,6 +220,8 @@
   .session-transcript { min-height: 200px; padding: 14px 16px; }
   .session-composer { padding: 6px 12px 8px; }
   .session-composer-box { padding: 8px; }
+  .session-composer-footer { gap: 4px; padding-top: 4px; }
+  .session-agent-options { flex-basis: 100%; }
   .session-composer textarea { min-height: 56px; height: 56px; max-height: 180px; font-size: 16px; }
   .session-runtime select { margin: 0; }
   .session-workspace-context { margin-top: 0; }
@@ -222,7 +237,8 @@
   .session-setup-controls > label { flex: 1 1 140px; }
   .session-setup-controls select { min-height: 44px; font-size: 16px; }
   .session-new .session-setup-controls > label,
-  .session-new .session-run-controls > label { flex-basis: 100%; }
+  .session-new .session-run-controls > label { flex: 1 1 140px; }
+  .session-new .session-setup-controls > label:first-child { flex-basis: 100%; }
   .session-new .session-setup-controls select,
   .session-new .session-run-controls select { flex: 1; max-width: 100%; }
   .session-recent-row time { display: none; }

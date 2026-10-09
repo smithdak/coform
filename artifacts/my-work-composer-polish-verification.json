@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-09T15:42:42.129651+00:00",
+  "scope": "My work composer polish; synthetic local fixture, no live provider invocation",
+  "sourceFiles": {
+    "apps/web/src/WorkSessions.tsx": "077a97407513b33133870590121539be0b40f9e303f5cab4b5076f657c96a8bc",
+    "apps/web/src/work-sessions.css": "6205a7dbbdbdc9f99ab3c61fe227445a5cc9880a7d8c4a9e366ba3dbfcd2ca8b"
+  },
+  "changes": [
+    "Unified prompt and settings surface for new sessions",
+    "Compact borderless desktop selectors and smaller Send action",
+    "Clock-marked runtime control with preserved accessible name",
+    "Responsive control rows with 44px primary touch targets",
+    "Narrow 320px flex/grid min-content overflow corrected"
+  ],
+  "validation": {
+    "build": "pnpm --filter @coform/web build passed (includes strict types)",
+    "components": "SessionRunControls and SessionLanding: 9 passed",
+    "browser": {
+      "stats": {
+        "startTime": "2026-10-09T15:39:09.323Z",
+        "duration": 23323.21,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "coverage": [
+        "streamed response and exact approval",
+        "mobile denial and interrupted turn",
+        "mobile lost create-response recovery"
+      ],
+      "command": "COFORM_TEST_CLIENT_WORK=1 COFORM_TEST_ACCESS_FILE=<private fixture file> COFORM_TEST_URL=<isolated fixture URL> pnpm exec playwright test e2e/harness-work.spec.ts --grep \"streams into|denial records|mobile session creation\"",
+      "sourceBoundary": "Browser workflow checks preceded the final min-width:0 CSS correction; final production build and six viewport checks include it."
+    },
+    "visual": {
+      "results": [
+        {
+          "kind": "new",
+          "width": 1440,
+          "overflow": [],
+          "controls": [
+            {
+              "label": "Project",
+              "height": 30
+            },
+            {
+              "label": "Coding agent",
+              "height": 30
+            },
+            {
+              "label": "Branch",
+              "height": 30
+            },
+            {
+              "label": "Model",
+              "height": 30
+            },
+            {
+              "label": "Reasoning effort",
+              "height": 30
+            },
+            {
+              "label": "Approval permissions",
+              "height": 30
+            },
+            {
+              "label": "Create session",
+              "height": 34
+            },
+            {
+              "label": "Linked task",
+              "height": 40
+            }
+          ],
+          "violations": []
+        },
+        {
+          "kind": "new",
+          "width": 390,
+          "overflow": [],
+          "controls": [
+            {
+              "label": "Project",
+              "height": 44
+            },
+            {
+              "label": "Coding agent",
+              "height": 44
+            },
+            {
+              "label": "Branch",
+              "height": 44
+            },
+            {
+              "label": "Model",
+              "height": 44
+            },
+            {
+              "label": "Reasoning effort",
+              "height": 44
+            },
+            {
+              "label": "Approval permissions",
+              "height": 44
+            },
+            {
+              "label": "Create session",
+              "height": 44
+            },
+            {
+              "label": "Linked task",
+              "height": 44
+            }
+          ],
+          "violations": []
+        },
+        {
+          "kind": "new",
+          "width": 320,
+          "overflow": [],
+          "controls": [
+            {
+              "label": "Project",
+              "height": 44
+            },
+            {
+              "label": "Coding agent",
+              "height": 44
+            },
+            {
+              "label": "Branch",
+              "height": 44
+            },
+            {
+              "label": "Model",
+              "height": 44
+            },
+            {
+              "label": "Reasoning effort",
+              "height": 44
+            },
+            {
+              "label": "Approval permissions",
+              "height": 44
+            },
+            {
+              "label": "Create session",
+              "height": 44
+            },
+            {
+              "label": "Linked task",
+              "height": 44
+            }
+          ],
+          "violations": []
+        },
+        {
+          "kind": "session",
+          "width": 1440,
+          "overflow": [],
+          "controls": [
+            {
+              "label": "Model",
+              "height": 30
+            },
+            {
+              "label": "Reasoning effort",
+              "height": 30
+            },
+            {
+              "label": "Approval permissions",
+              "height": 30
+            },
+            {
+              "label": "Maximum run time",
+              "height": 30
+            },
+            {
+              "label": "Send prompt",
+              "height": 34
+            },
+            {
+              "label": "Change agent or branch in a new session",
+              "height": 19.5
+            }
+          ],
+          "violations": []
+        },
+        {
+          "kind": "session",
+          "width": 390,
+          "overflow": [],
+          "controls": [
+            {
+              "label": "Model",
+              "height": 44
+            },
+            {
+              "label": "Reasoning effort",
+              "height": 44
+            },
+            {
+              "label": "Approval permissions",
+              "height": 44
+            },
+            {
+              "label": "Maximum run time",
+              "height": 44
+            },
+            {
+              "label": "Send prompt",
+              "height": 44
+            },
+            {
+              "label": "Change agent or branch in a new session",
+              "height": 19.5
+            }
+          ],
+          "violations": []
+        },
+        {
+          "kind": "session",
+          "width": 320,
+          "overflow": [],
+          "controls": [
+            {
+              "label": "Model",
+              "height": 44
+            },
+            {
+              "label": "Reasoning effort",
+              "height": 44
+            },
+            {
+              "label": "Approval permissions",
+              "height": 44
+            },
+            {
+              "label": "Maximum run time",
+              "height": 44
+            },
+            {
+              "label": "Send prompt",
+              "height": 44
+            },
+            {
+              "label": "Change agent or branch in a new session",
+              "height": 19.5
+            }
+          ],
+          "violations": []
+        }
+      ],
+      "errors": []
+    }
+  },
+  "preview": "http://127.0.0.1:3130",
+  "ci": "Pending push of this styling slice and fixture corrections; earlier feature run identified stale initial-agent-count assumptions."
+}
